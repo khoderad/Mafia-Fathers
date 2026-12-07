@@ -203,6 +203,8 @@ export default function App() {
   const [landPlots, setLandPlots] = useState([{id:1,x:15,y:43,owned:false,built:false},{id:2,x:85,y:43,owned:false,built:false},{id:3,x:42,y:78,owned:false,built:false},{id:4,x:58,y:78,owned:false,built:false},{id:5,x:15,y:78,owned:false,built:false}]);
   const [selectedPlot, setSelectedPlot] = useState(null);
   const [notice, setNotice] = useState('Welcome home, Don. Your empire starts here.');
+  const [activeJob, setActiveJob] = useState(null);
+  const [jobNow, setJobNow] = useState(Date.now());
 
   useEffect(() => {
     let alive = true;
@@ -253,6 +255,7 @@ export default function App() {
         if (Array.isArray(data.buildings)) setBuildings(data.buildings);
         if (Array.isArray(data.landPlots)) setLandPlots(data.landPlots);
         if (typeof data.tab === 'string') setTab(data.tab);
+        if (data.activeJob && Number.isFinite(data.activeJob.endsAt)) setActiveJob(data.activeJob);
       }
       setSaveReady(true);
       setAuthLoading(false);
@@ -264,14 +267,20 @@ export default function App() {
   useEffect(() => {
     if (!session?.user?.id || !saveReady) return;
     const timer = setTimeout(async () => {
-      const save_data = { cash, respect, buildings, landPlots, tab };
+      const save_data = { cash, respect, buildings, landPlots, tab, activeJob };
       const { error } = await supabase.from('game_saves').upsert({
         user_id: session.user.id, save_data, updated_at: new Date().toISOString()
       });
       if (error) console.error('Game save failed:', error.message);
     }, 700);
     return () => clearTimeout(timer);
-  }, [session?.user?.id, saveReady, cash, respect, buildings, landPlots, tab]);
+  }, [session?.user?.id, saveReady, cash, respect, buildings, landPlots, tab, activeJob]);
+
+  useEffect(() => {
+    if (!activeJob) return;
+    const timer = setInterval(() => setJobNow(Date.now()), 250);
+    return () => clearInterval(timer);
+  }, [activeJob]);
   const active = buildings.find(b => b.id === selected);
   const plot = landPlots.find(p => p.id === selectedPlot);
   const cost = active ? active.level * 2500 : 2500;
@@ -300,8 +309,19 @@ export default function App() {
     setNotice(`${active.name} upgraded. The family grows stronger.`);
     setRespect(v => v + 10);
   }
-  function job() {
-    setCash(v => v + 1800); setRespect(v => v + 5);
+  function startJob() {
+    if (activeJob) return;
+    const startedAt = Date.now();
+    setActiveJob({ id: 'protection-run', startedAt, endsAt: startedAt + 12000 });
+    setJobNow(startedAt);
+    setNotice('Your crew is on the move. Stay sharp, Don.');
+  }
+
+  function claimJob() {
+    if (!activeJob || Date.now() < activeJob.endsAt) return;
+    setCash(v => v + 1800);
+    setRespect(v => v + 5);
+    setActiveJob(null);
     setNotice('Job completed. +$1,800 cash and +5 respect.');
   }
 
@@ -339,7 +359,7 @@ export default function App() {
       </> : <><div className="property-title"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Select a property</h2><p className="muted">Tap a building or vacant plot on the map.</p></div></div></>}</aside>
     </section>}
     {tab === 'family' && <section className="simple-panel"><p className="eyebrow">THE INNER CIRCLE</p><h2>Your Family</h2><p className="muted">Your crew is waiting for orders. Recruitment and crew roles are coming in the next build.</p><div className="feature-card"><span>♟</span><div><b>Underboss</b><small>Position available</small></div><label>LOCKED</label></div><div className="feature-card"><span>◆</span><div><b>Enforcers</b><small>Recruit your first crew</small></div><label>LOCKED</label></div></section>}
-    {tab === 'jobs' && <section className="simple-panel"><p className="eyebrow">MAKE YOUR MOVE</p><h2>Available Jobs</h2><p className="muted">Take on jobs to earn cash and respect for your family.</p><div className="job-card"><div><span className="job-type">QUICK JOB · LOW RISK</span><h3>Collect Protection Money</h3><p className="muted">A local shopkeeper needs a reminder about the family arrangement.</p><b>Reward: $1,800 + 5 Respect</b></div><button className="gold-button" onClick={job}>START JOB ↗</button></div></section>}
+    {tab === 'jobs' && <section className="simple-panel"><p className="eyebrow">MAKE YOUR MOVE</p><h2>Available Jobs</h2><p className="muted">Choose a job, send your crew, then collect the reward when they return.</p><div className="job-card"><div><span className="job-type">QUICK JOB · LOW RISK · 12 SEC</span><h3>Collect Protection Money</h3><p className="muted">Your crew is collecting the family's dues from a local business in Little Italy.</p><b>Reward: $1,800 + 5 Respect</b>{activeJob && <div className="job-progress-wrap"><div className="job-progress-label"><span>{jobNow >= activeJob.endsAt ? 'CREW RETURNED' : 'CREW IN THE FIELD'}</span><strong>{Math.max(0, Math.ceil((activeJob.endsAt - jobNow) / 1000))}s</strong></div><div className="job-progress"><i style={{width: Math.min(100, Math.max(0, ((jobNow - activeJob.startedAt) / (activeJob.endsAt - activeJob.startedAt)) * 100)) + '%'}} /></div></div>}</div>{!activeJob ? <button className="gold-button" onClick={startJob}>SEND CREW ↗</button> : <button className="gold-button" onClick={claimJob} disabled={jobNow < activeJob.endsAt}>{jobNow < activeJob.endsAt ? 'JOB IN PROGRESS…' : 'CLAIM REWARD ↗'}</button>}</div>{activeJob && <p className="job-footnote">Your job is saved automatically. You can leave and return later.</p>}</section>
     {tab === 'rankings' && <section className="simple-panel"><p className="eyebrow">WHO RULES THE CITY?</p><h2>Family Rankings</h2><div className="rank-row"><b>01</b><span>THE BLACK HAND</span><strong>9,840 PWR</strong></div><div className="rank-row"><b>02</b><span>RED CROWN</span><strong>8,210 PWR</strong></div><div className="rank-row you"><b>128</b><span>YOUR FAMILY · KHODERAD</span><strong>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')} PWR</strong></div></section>}
     {tab !== 'city' && <footer><span>MF © 2026 MAFIA FATHERS</span><span>BUILD YOUR LEGACY. RULE THE UNDERWORLD.</span><span>EARLY DEVELOPMENT BUILD</span></footer>}
   </main>;
