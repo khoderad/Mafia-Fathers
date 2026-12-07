@@ -920,3 +920,39 @@
 }
 .mission-lamp:before{opacity:.8!important}
 .mission-delivery .mission-art:before{display:none!important}
+
+
+/* PERFORMANCE PASS 21 · prioritize stable mobile rendering */
+.game-app .ios-city-map *,
+.game-app .map-world *,
+.game-app .interior-art *,
+.game-app .mission-art *{
+  animation:none!important;
+  transition:none!important;
+  scroll-behavior:auto!important;
+}
+.game-app .ios-city-map .city-traffic .svg-car{
+  animation:none!important;
+  filter:none!important;
+  will-change:auto!important;
+}
+.game-app .ios-city-map .street-glow{
+  opacity:.055!important;
+}
+.game-app .ios-city-map .lamp-core{
+  opacity:.82!important;
+}
+.game-app .ios-city-map .roof-steam{display:none!important}
+.game-app .ios-city-map .street-glows{opacity:.8}
+.game-app .map-shell,
+.game-app .map-world,
+.game-app .phaser-host{
+  contain:layout paint;
+}
+.game-app .hud-stats,
+.game-app .map-heading,
+.game-app .property-sheet{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.interior-art-npc{animation:none!important}
