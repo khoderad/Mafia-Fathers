@@ -336,6 +336,7 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [recoveryMode, setRecoveryMode] = useState(() => window.location.hash.includes('type=recovery'));
   const [profile, setProfile] = useState(null);
+  const [networkFamily,setNetworkFamily]=useState(null), [networkMembers,setNetworkMembers]=useState([]), [familyDirectory,setFamilyDirectory]=useState([]), [familyQuery,setFamilyQuery]=useState(''), [familyNotice,setFamilyNotice]=useState('Create a family or find one to join.');
   const [saveReady, setSaveReady] = useState(false);
   const [tab, setTab] = useState('city');
   const [selected, setSelected] = useState(1);
@@ -423,6 +424,8 @@ export default function App() {
     loadPlayer();
     return () => { cancelled = true; };
   }, [session?.user?.id]);
+
+  useEffect(() => { if(session?.user?.id) refreshFamilyNetwork(); }, [session?.user?.id]);
 
   useEffect(() => {
     if (!session?.user?.id || !saveReady) return;
@@ -730,6 +733,47 @@ export default function App() {
     };
   })();
 
+  async function refreshFamilyNetwork() {
+    if (!session?.user?.id) return;
+    const uid=session.user.id;
+    const {data:membership,error:me}=await supabase.from('family_memberships').select('family_id,role').eq('user_id',uid).maybeSingle();
+    if(me){setFamilyNotice(me.message);return;}
+    if(!membership){setNetworkFamily(null);setNetworkMembers([]);}
+    else {
+      const {data:family,error:fe}=await supabase.from('families').select('*').eq('id',membership.family_id).maybeSingle();
+      if(fe){setFamilyNotice(fe.message);return;}
+      const {data:members,error:re}=await supabase.from('family_memberships').select('user_id,role,joined_at').eq('family_id',membership.family_id);
+      if(re){setFamilyNotice(re.message);return;}
+      const ids=(members||[]).map(x=>x.user_id);
+      const {data:profiles}=ids.length?await supabase.from('profiles').select('id,username').in('id',ids):{data:[]};
+      setNetworkFamily({...family,myRole:membership.role});
+      setNetworkMembers((members||[]).map(x=>({...x,username:profiles?.find(p=>p.id===x.user_id)?.username||'PLAYER'})));
+    }
+    const {data:directory,error:de}=await supabase.from('families').select('id,name,leader_id,created_at').order('created_at',{ascending:false}).limit(30);
+    if(!de)setFamilyDirectory(directory||[]);
+  }
+  async function createOnlineFamily(){
+    if(!session?.user?.id)return;
+    const name=familyQuery.trim();
+    if(name.length<3||name.length>32){setFamilyNotice('Family name must contain 3 to 32 characters.');return;}
+    if(networkFamily){setFamilyNotice('Leave your current family before creating another.');return;}
+    const {data:family,error}=await supabase.from('families').insert({name,leader_id:session.user.id}).select().single();
+    if(error){setFamilyNotice(error.code==='23505'?'That family name is already taken.':error.message);return;}
+    const {error:je}=await supabase.from('family_memberships').insert({family_id:family.id,user_id:session.user.id,role:'leader'});
+    if(je){await supabase.from('families').delete().eq('id',family.id);setFamilyNotice(je.message);return;}
+    setFamilyQuery('');setFamilyNotice('Family created. You are its leader.');await refreshFamilyNetwork();
+  }
+  async function joinOnlineFamily(id){
+    if(!session?.user?.id||networkFamily)return;
+    const {error}=await supabase.from('family_memberships').insert({family_id:id,user_id:session.user.id,role:'member'});
+    if(error){setFamilyNotice(error.code==='23505'?'You already belong to a family.':error.message);return;}
+    setFamilyNotice('Welcome to your new family.');await refreshFamilyNetwork();
+  }
+  async function leaveOnlineFamily(){
+    if(!networkFamily||networkFamily.myRole==='leader'){setFamilyNotice('The leader cannot leave yet. Leadership transfer is not available.');return;}
+    const {error}=await supabase.from('family_memberships').delete().eq('user_id',session.user.id).eq('family_id',networkFamily.id);
+    if(error){setFamilyNotice(error.message);return;}setFamilyNotice('You left the family.');await refreshFamilyNetwork();
+  }
   function startJob(job) {
     if (activeJob || territoryOperation || activeFamilyBattle || pendingRaid) return;
     const lockReason = jobLock(job);
@@ -798,7 +842,22 @@ export default function App() {
         <div className="interior-detail"><p className="eyebrow">CURRENT ROOM · {insideBuilding.type}</p><h3>{activeInteriorRoom.title}</h3><p>{activeInteriorRoom.detail}</p><div className="interior-building-stat"><span>PROPERTY LEVEL</span><b>LVL {insideBuilding.level||1}</b></div><div className="interior-building-stat"><span>HOURLY CONTRIBUTION</span><b>$ {incomeRateFor(insideBuilding).toLocaleString('en-US')} / H</b></div><strong>$ {cash.toLocaleString('en-US')} <small>FAMILY CASH</small></strong><button onClick={()=>{setInsideBuilding(null);setTab(activeInteriorRoom.tab);}}>{activeInteriorRoom.action} ↗</button></div>
       </div></div>
     </div>}
-    {tab === 'family' && <section className="simple-panel"><p className="eyebrow">THE INNER CIRCLE</p><h2>Your Family</h2><p className="muted">Recruit specialists to make every operation faster and more profitable.</p><div className="family-summary"><strong>{familyMembers.length} / 5</strong><span>CREW MEMBERS</span><strong>{familyMembers.filter(m=>m.role==='Driver').length}</strong><span>DRIVERS</span><strong>{familyMembers.filter(m=>m.role==='Enforcer').length}</strong><span>ENFORCERS</span><strong>{familyMembers.filter(m=>m.role==='Accountant').length}</strong><span>ACCOUNTANTS</span></div><h3 className="family-section-title">RECRUIT NEW MEMBERS</h3><div className="recruit-grid">{recruitmentOptions.map(option=><article className="recruit-card" key={option.role}><div className="recruit-icon">{option.icon}</div><span className="job-type">{option.role.toUpperCase()}</span><h3>{option.title}</h3><p className="muted">{option.description}</p><b className="recruit-perk">{option.perk}</b><button className="gold-button" disabled={familyMembers.length>=5 || cash<option.cost} onClick={()=>recruitMember(option)}>{familyMembers.length>=5?'CREW FULL':cash<option.cost?'NOT ENOUGH CASH':`RECRUIT · ${option.cost.toLocaleString('en-US')}`}</button></article>)}</div><h3 className="family-section-title">YOUR CREW</h3>{familyMembers.length===0 ? <div className="empty-crew">You are on your own for now. Earn money on the streets before recruiting your first specialist.</div> : <div className="crew-list">{familyMembers.map(member=><div className="crew-member" key={member.id}><span>{member.icon}</span><div className="crew-member-info"><b>{member.name}</b><small>{member.role} · LEVEL {member.level || 1}</small></div><button className="train-member-button" disabled={cash < 1500 * (member.level || 1)} onClick={()=>trainMember(member.id)}>TRAIN · $ {(1500 * (member.level || 1)).toLocaleString('en-US')}</button></div>)}</div>}<div className="notice">{notice}</div></section>}
+    {tab === 'family' && <section className="simple-panel">
+      <p className="eyebrow">THE INNER CIRCLE · ONLINE NETWORK</p><h2>Your Family</h2><p className="muted">Connect with real players across the city.</p>
+      <div className="online-family-panel">
+      {networkFamily ? <><div className="online-family-heading"><div><span className="eyebrow">YOUR ONLINE FAMILY</span><h3>{networkFamily.name}</h3><small>{networkMembers.length} MEMBERS · {networkFamily.myRole.toUpperCase()}</small></div><span className="online-family-crest">MF</span></div>
+      <div className="online-family-roster">{networkMembers.map(m=><div className="online-family-member" key={m.user_id}><span>{m.role==='leader'?'♛':'♟'}</span><b>{m.username}</b><small>{m.role.toUpperCase()}</small></div>)}</div>
+      {networkFamily.myRole==='member'&&<button className="train-member-button" onClick={leaveOnlineFamily}>LEAVE FAMILY</button>}
+      {networkFamily.myRole==='leader'&&<p className="family-network-note">You are the founder. Member management and leadership transfer are coming in a later update.</p>}</>
+      : <><span className="eyebrow">START YOUR ORGANISATION</span><h3>No online family yet</h3>
+      <div className="family-create-row"><input value={familyQuery} maxLength={32} placeholder="Enter a unique family name" onChange={e=>setFamilyQuery(e.target.value)}/><button className="gold-button" onClick={createOnlineFamily}>CREATE FAMILY</button></div>
+      <p className="family-network-note">Or join an existing family. Each player can belong to one online family.</p>
+      <div className="family-directory">{familyDirectory.filter(f=>f.name.toLowerCase().includes(familyQuery.trim().toLowerCase())).map(f=><div className="family-directory-row" key={f.id}><div><b>{f.name}</b><small>{new Date(f.created_at).toLocaleDateString()}</small></div><button onClick={()=>joinOnlineFamily(f.id)}>JOIN ↗</button></div>)}{familyDirectory.length===0&&<p className="muted">No families found yet. Create the first one.</p>}</div></>}
+      <p className="family-network-notice">{familyNotice}</p></div>
+      <div className="family-summary"><strong>{familyMembers.length} / 5</strong><span>CREW MEMBERS</span><strong>{familyMembers.filter(m=>m.role==='Driver').length}</strong><span>DRIVERS</span><strong>{familyMembers.filter(m=>m.role==='Enforcer').length}</strong><span>ENFORCERS</span><strong>{familyMembers.filter(m=>m.role==='Accountant').length}</strong><span>ACCOUNTANTS</span></div>
+      <h3 className="family-section-title">RECRUIT NEW MEMBERS</h3><div className="recruit-grid">{recruitmentOptions.map(option=><article className="recruit-card" key={option.role}><div className="recruit-icon">{option.icon}</div><span className="job-type">{option.role.toUpperCase()}</span><h3>{option.title}</h3><p className="muted">{option.description}</p><b className="recruit-perk">{option.perk}</b><button className="gold-button" disabled={familyMembers.length>=5||cash<option.cost} onClick={()=>recruitMember(option)}>{familyMembers.length>=5?'CREW FULL':cash<option.cost?'NOT ENOUGH CASH':`RECRUIT · ${option.cost.toLocaleString('en-US')}`}</button></article>)}</div>
+      <h3 className="family-section-title">YOUR CREW</h3>{familyMembers.length===0?<div className="empty-crew">You are on your own for now. Earn money before recruiting your first specialist.</div>:<div className="crew-list">{familyMembers.map(member=><div className="crew-member" key={member.id}><span>{member.icon}</span><div className="crew-member-info"><b>{member.name}</b><small>{member.role} · LEVEL {member.level||1}</small></div><button className="train-member-button" disabled={cash<1500*(member.level||1)} onClick={()=>trainMember(member.id)}>TRAIN · $ {(1500*(member.level||1)).toLocaleString('en-US')}</button></div>)}</div>}<div className="notice">{notice}</div>
+    </section>}
     {tab === 'wars' && <section className="simple-panel battle-panel">
       <p className="eyebrow">FAMILY WAR ROOM</p><h2>Rival Families</h2>
       <p className="muted">Pick up to three specialists for a strike team. Their roles and training levels determine your combat power.</p>
