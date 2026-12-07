@@ -432,7 +432,9 @@ export default function App() {
     if(familyPower<target.defense){setNotice('The rival family is too strong. Build more power and return.');return;}
     setCash(v=>v-target.cost+target.reward); setRespect(v=>v+target.respectReward);
     setTerritories(list=>list.map(t=>t.id===territoryId?{...t,controlled:true}:t));
-    setNotice('Victory! '+target.name+' is now under your family control. +
+    setNotice('Victory! '+target.name+' is now under your family control. Cash reward: '+target.reward.toLocaleString('en-US')+'; Respect gained: '+target.respectReward+'.');
+  }
+  function upgradeProperty(buildingId) {
     const target = buildings.find(b => b.id === buildingId);
     if (!target) return;
     const upgradeCost = (target.level || 1) * 2500;
