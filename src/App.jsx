@@ -309,20 +309,28 @@ export default function App() {
     setNotice(`${active.name} upgraded. The family grows stronger.`);
     setRespect(v => v + 10);
   }
-  function startJob() {
+  const availableJobs = [
+    { id: 'protection-run', title: 'Collect Protection Money', description: "Collect the family's dues from a local business in Little Italy.", duration: 12000, cashReward: 1800, respectReward: 5, difficulty: 'LOW', icon: '◆' },
+    { id: 'night-delivery', title: 'Night Delivery', description: 'Move a discreet package across the district before sunrise.', duration: 25000, cashReward: 3500, respectReward: 10, difficulty: 'MEDIUM', icon: '▣' },
+    { id: 'rival-surveillance', title: 'Watch the Rivals', description: 'Keep an eye on a rival crew and bring back useful information.', duration: 40000, cashReward: 6000, respectReward: 18, difficulty: 'HIGH', icon: '◉' }
+  ];
+
+  function startJob(job) {
     if (activeJob) return;
     const startedAt = Date.now();
-    setActiveJob({ id: 'protection-run', startedAt, endsAt: startedAt + 12000 });
+    setActiveJob({ id: job.id, title: job.title, startedAt, endsAt: startedAt + job.duration, cashReward: job.cashReward, respectReward: job.respectReward });
     setJobNow(startedAt);
     setNotice('Your crew is on the move. Stay sharp, Don.');
   }
 
   function claimJob() {
     if (!activeJob || Date.now() < activeJob.endsAt) return;
-    setCash(v => v + 1800);
-    setRespect(v => v + 5);
+    const cashReward = activeJob.cashReward ?? 1800;
+    const respectReward = activeJob.respectReward ?? 5;
+    setCash(v => v + cashReward);
+    setRespect(v => v + respectReward);
     setActiveJob(null);
-    setNotice('Job completed. +$1,800 cash and +5 respect.');
+    setNotice(`Job completed. +${cashReward.toLocaleString('en-US')} cash and +${respectReward} respect.`);
   }
 
   if (recoveryMode) return <ResetPassword onComplete={() => { window.history.replaceState({}, document.title, window.location.pathname + window.location.search); setRecoveryMode(false); }} />;
@@ -359,7 +367,7 @@ export default function App() {
       </> : <><div className="property-title"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Select a property</h2><p className="muted">Tap a building or vacant plot on the map.</p></div></div></>}</aside>
     </section>}
     {tab === 'family' && <section className="simple-panel"><p className="eyebrow">THE INNER CIRCLE</p><h2>Your Family</h2><p className="muted">Your crew is waiting for orders. Recruitment and crew roles are coming in the next build.</p><div className="feature-card"><span>♟</span><div><b>Underboss</b><small>Position available</small></div><label>LOCKED</label></div><div className="feature-card"><span>◆</span><div><b>Enforcers</b><small>Recruit your first crew</small></div><label>LOCKED</label></div></section>}
-    {tab === 'jobs' && <section className="simple-panel"><p className="eyebrow">MAKE YOUR MOVE</p><h2>Available Jobs</h2><p className="muted">Choose a job, send your crew, then collect the reward when they return.</p><div className="job-card"><div><span className="job-type">QUICK JOB · LOW RISK · 12 SEC</span><h3>Collect Protection Money</h3><p className="muted">Your crew is collecting the family's dues from a local business in Little Italy.</p><b>Reward: $1,800 + 5 Respect</b>{activeJob && <div className="job-progress-wrap"><div className="job-progress-label"><span>{jobNow >= activeJob.endsAt ? 'CREW RETURNED' : 'CREW IN THE FIELD'}</span><strong>{Math.max(0, Math.ceil((activeJob.endsAt - jobNow) / 1000))}s</strong></div><div className="job-progress"><i style={{width: Math.min(100, Math.max(0, ((jobNow - activeJob.startedAt) / (activeJob.endsAt - activeJob.startedAt)) * 100)) + '%'}} /></div></div>}</div>{!activeJob ? <button className="gold-button" onClick={startJob}>SEND CREW ↗</button> : <button className="gold-button" onClick={claimJob} disabled={jobNow < activeJob.endsAt}>{jobNow < activeJob.endsAt ? 'JOB IN PROGRESS…' : 'CLAIM REWARD ↗'}</button>}</div>{activeJob && <p className="job-footnote">Your job is saved automatically. You can leave and return later.</p>}</section>}
+    {tab === 'jobs' && <section className="simple-panel"><p className="eyebrow">MAKE YOUR MOVE</p><h2>Available Jobs</h2><p className="muted">Choose a job, send your crew, then collect the reward when they return.</p><div className="jobs-grid">{availableJobs.map(job => { const isActive = activeJob?.id === job.id; const busy = Boolean(activeJob); const progress = isActive ? Math.min(100, Math.max(0, ((jobNow - activeJob.startedAt) / (activeJob.endsAt - activeJob.startedAt)) * 100)) : 0; return <article className={'job-card '+(isActive ? 'active-job-card' : '')} key={job.id}><div className="job-card-copy"><span className="job-type">{job.difficulty} · {Math.round(job.duration/1000)} SEC</span><h3>{job.title}</h3><p className="muted">{job.description}</p><b>Reward: ${job.cashReward.toLocaleString('en-US')} + {job.respectReward} Respect</b>{isActive && <div className="job-progress-wrap"><div className="job-progress-label"><span>{jobNow >= activeJob.endsAt ? 'CREW RETURNED' : 'CREW IN THE FIELD'}</span><strong>{Math.max(0, Math.ceil((activeJob.endsAt - jobNow) / 1000))}s</strong></div><div className="job-progress"><i style={{width: progress + '%'}} /></div></div>}</div>{isActive ? <button className="gold-button" onClick={claimJob} disabled={jobNow < activeJob.endsAt}>{jobNow < activeJob.endsAt ? 'JOB IN PROGRESS…' : 'CLAIM REWARD ↗'}</button> : <button className="gold-button" onClick={() => startJob(job)} disabled={busy}>{busy ? 'CREW BUSY' : 'SEND CREW ↗'}</button>}</article>; })}</div>{activeJob && <p className="job-footnote">Your crew is busy. This mission is saved automatically if you leave the game.</p>}</section>}
     {tab === 'rankings' && <section className="simple-panel"><p className="eyebrow">WHO RULES THE CITY?</p><h2>Family Rankings</h2><div className="rank-row"><b>01</b><span>THE BLACK HAND</span><strong>9,840 PWR</strong></div><div className="rank-row"><b>02</b><span>RED CROWN</span><strong>8,210 PWR</strong></div><div className="rank-row you"><b>128</b><span>YOUR FAMILY · KHODERAD</span><strong>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')} PWR</strong></div></section>}
     {tab !== 'city' && <footer><span>MF © 2026 MAFIA FATHERS</span><span>BUILD YOUR LEGACY. RULE THE UNDERWORLD.</span><span>EARLY DEVELOPMENT BUILD</span></footer>}
   </main>;
