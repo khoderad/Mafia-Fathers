@@ -204,3 +204,11 @@
 
 /* Chapter one: street-level story objective */
 .story-objective{display:flex;flex-direction:column;gap:6px;margin:16px 0;padding:13px 15px;border:1px solid #806944;background:linear-gradient(110deg,#29251c,#1b1d17);box-shadow:inset 3px 0 #c4a36a}.story-objective b{font:700 9px 'DM Sans';letter-spacing:1.5px;color:#d9bd82}.story-objective span{font-size:11px;line-height:1.6;color:#c5bdab}
+
+
+/* Chapter progression and mission locks */
+.job-lock-reason{display:block;margin-top:8px;color:#c58c63;font-size:10px;line-height:1.5;letter-spacing:.2px}
+.job-card:has(.job-lock-reason){border-color:#514237;background:linear-gradient(110deg,#24211c,#20211b)}
+.job-card .gold-button:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.45)}
+.story-objective{display:flex;flex-direction:column;gap:7px}
+.story-objective span{line-height:1.65}
