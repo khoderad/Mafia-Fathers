@@ -206,6 +206,7 @@ export default function App() {
   const [activeJob, setActiveJob] = useState(null);
   const [familyMembers, setFamilyMembers] = useState([]);
   const [jobNow, setJobNow] = useState(Date.now());
+  const [incomeCollectedAt, setIncomeCollectedAt] = useState(Date.now());
 
   useEffect(() => {
     let alive = true;
@@ -258,6 +259,7 @@ export default function App() {
         if (typeof data.tab === 'string') setTab(data.tab);
         if (data.activeJob && Number.isFinite(data.activeJob.endsAt)) setActiveJob(data.activeJob);
         if (Array.isArray(data.familyMembers)) setFamilyMembers(data.familyMembers);
+        if (Number.isFinite(data.incomeCollectedAt)) setIncomeCollectedAt(data.incomeCollectedAt);
       }
       setSaveReady(true);
       setAuthLoading(false);
@@ -269,7 +271,7 @@ export default function App() {
   useEffect(() => {
     if (!session?.user?.id || !saveReady) return;
     const timer = setTimeout(async () => {
-      const save_data = { cash, respect, buildings, landPlots, tab, activeJob, familyMembers };
+      const save_data = { cash, respect, buildings, landPlots, tab, activeJob, familyMembers, incomeCollectedAt };
       const { error } = await supabase.from('game_saves').upsert({
         user_id: session.user.id, save_data, updated_at: new Date().toISOString()
       });
@@ -283,6 +285,29 @@ export default function App() {
     const timer = setInterval(() => setJobNow(Date.now()), 250);
     return () => clearInterval(timer);
   }, [activeJob]);
+
+  const incomePerHour = buildings.reduce((total, building) => {
+    const rates = { Business: 120, Operations: 80, Security: 45, Storage: 65, HQ: 0 };
+    return total + (rates[building.type] ?? 50) * (building.level || 1);
+  }, 0);
+
+  useEffect(() => {
+    if (!session?.user?.id || !saveReady || incomePerHour <= 0) return;
+    const collectIncome = () => {
+      const now = Date.now();
+      const elapsed = Math.min(Math.max(0, now - incomeCollectedAt), 8 * 60 * 60 * 1000);
+      const earned = Math.floor(elapsed * incomePerHour / 3600000);
+      if (earned > 0) {
+        setCash(value => value + earned);
+        setIncomeCollectedAt(now);
+        setNotice("Your businesses generated $" + earned.toLocaleString("en-US") + " while you were away.");
+      }
+    };
+    collectIncome();
+    const timer = setInterval(collectIncome, 10000);
+    return () => clearInterval(timer);
+  }, [session?.user?.id, saveReady, incomePerHour, incomeCollectedAt]);
+
   const active = buildings.find(b => b.id === selected);
   const plot = landPlots.find(p => p.id === selectedPlot);
   const cost = active ? active.level * 2500 : 2500;
@@ -386,6 +411,7 @@ export default function App() {
       <div className="stat"><span>RESPECT</span><strong>{respect.toLocaleString('en-US')}</strong><small>◆ Street reputation</small></div>
       <div className="stat"><span>FAMILY RANK</span><strong># 128</strong><small>↑ Top 15% this season</small></div>
       <div className="stat"><span>POWER</span><strong>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')}</strong><small>♜ Territory strength</small></div>
+      <div className="stat income-stat"><span>HOURLY INCOME</span><strong>$ {incomePerHour.toLocaleString('en-US')}</strong><small>↗ Passive earnings</small></div>
     </section>
     <nav className="tabs game-nav">{[['city','⌂','CITY'],['family','♟','FAMILY'],['jobs','▤','JOBS'],['rankings','♛','RANKINGS']].map(([id,icon,label])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}><span>{icon}</span>{label}</button>)}</nav>
     {tab === 'city' && <section className="content-grid city-screen">
