@@ -37,7 +37,13 @@ export default function AuthGate() {
     setBusy(true);
     setMessage('');
     try {
-      if (mode === 'signup') {
+      if (mode === 'forgot') {
+        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+          redirectTo: 'https://mafia-fathers.pages.dev/',
+        });
+        if (error) throw error;
+        setMessage('If this email belongs to an account, a password reset link has been sent. Check your inbox and spam folder.');
+      } else if (mode === 'signup') {
         const cleanUsername = username.trim();
         const cleanFamily = familyName.trim() || 'New Family';
         if (!/^[A-Za-z0-9_]{3,24}$/.test(cleanUsername)) {
@@ -73,7 +79,7 @@ export default function AuthGate() {
       <div className="brand-mark">MF</div>
       <p className="eyebrow">RULE THE UNDERWORLD</p>
       <h1>MAFIA FATHERS</h1>
-      <p className="auth-subtitle">{mode === 'signup' ? 'CREATE YOUR FAMILY. CLAIM THE CITY.' : 'WELCOME BACK, DON.'}</p>
+      <p className="auth-subtitle">{mode === 'signup' ? 'CREATE YOUR FAMILY. CLAIM THE CITY.' : mode === 'forgot' ? 'RECOVER YOUR ACCOUNT.' : 'WELCOME BACK, DON.'}</p>
       <div className="auth-switch">
         <button className={mode === 'signup' ? 'active' : ''} onClick={() => {setMode('signup');setMessage('');}}>CREATE ACCOUNT</button>
         <button className={mode === 'login' ? 'active' : ''} onClick={() => {setMode('login');setMessage('');}}>SIGN IN</button>
@@ -87,10 +93,12 @@ export default function AuthGate() {
         </>}
         <label>EMAIL</label>
         <input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" placeholder="don@example.com" required />
-        <label>PASSWORD</label>
-        <input type="password" value={password} onChange={e=>setPassword(e.target.value)} minLength={8} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} placeholder="At least 8 characters" required />
-        <button className="auth-submit" disabled={busy}>{busy ? 'PLEASE WAIT...' : mode === 'signup' ? 'BUILD MY FAMILY ↗' : 'ENTER THE CITY ↗'}</button>
+        {mode !== 'forgot' && <><label>PASSWORD</label>
+        <input type="password" value={password} onChange={e=>setPassword(e.target.value)} minLength={8} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} placeholder="At least 8 characters" required /></>}
+        <button className="auth-submit" disabled={busy}>{busy ? 'PLEASE WAIT...' : mode === 'signup' ? 'BUILD MY FAMILY ↗' : mode === 'forgot' ? 'SEND RESET LINK ↗' : 'ENTER THE CITY ↗'}</button>
       </form>
+      {mode === 'login' && <button type="button" className="auth-text-link" onClick={() => {setMode('forgot');setMessage('');}}>FORGOT PASSWORD?</button>}
+      {mode === 'forgot' && <button type="button" className="auth-text-link" onClick={() => {setMode('login');setMessage('');}}>← BACK TO SIGN IN</button>}
       {mode === 'signup' && <div className="auth-resend">
         <span className="auth-resend-icon" aria-hidden="true">↻</span>
         <div className="auth-resend-copy">
