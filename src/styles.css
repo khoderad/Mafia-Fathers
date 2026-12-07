@@ -103,3 +103,21 @@
  .game-app .property-sheet{bottom:76px;padding:10px;width:250px}
  .game-app .map-heading{top:145px}
 }
+
+
+/* Land ownership and construction interface */
+.land-plot{position:absolute;z-index:3;transform:translate(-50%,-50%);pointer-events:auto;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;min-width:66px;padding:6px 7px;border:1px dashed #c4a36a;background:#171b19df;color:#e4c98e;cursor:pointer;box-shadow:0 4px 14px #0009}
+.land-plot>span{font:700 20px 'Barlow Condensed';line-height:1}
+.land-plot small{font-size:7px;letter-spacing:1px;white-space:nowrap}
+.land-plot.owned{border-style:solid;border-color:#81956b;color:#b9d09b;background:#20291ddd}
+.land-plot.chosen{outline:2px solid #e6c47f;box-shadow:0 0 18px #d5ad5b88}
+.land-description{font-size:10px;line-height:1.6;color:#aaa28f;margin:10px 0}
+.build-options{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}
+.build-option{display:flex;align-items:center;gap:7px;text-align:left;padding:9px 7px;background:#24251e;border:1px solid #62563d;color:#e8ddc8;cursor:pointer;min-width:0}
+.build-option .option-icon{font-size:19px;color:#d4b474}
+.build-option>span:nth-child(2){display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.build-option b{font-size:9px;white-space:nowrap}
+.build-option small{font-size:8px;color:#b6a47f}
+.build-option i{font-style:normal;color:#d6b77a;font-size:16px}
+.build-option:active{background:#3a3020}
+@media(max-width:700px){.land-plot{min-width:53px;padding:4px 5px}.land-plot>span{font-size:16px}.land-plot small{font-size:6px}.game-app .property-sheet:has(.build-options){max-height:47dvh;overflow-y:auto}.game-app .build-options{gap:5px;margin:7px 0}.game-app .build-option{padding:7px 5px}.game-app .build-option b{font-size:8px}}
