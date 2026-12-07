@@ -371,11 +371,21 @@ function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectP
           this.add.text(2160,1435,'MF  /  01',{fontFamily:'Arial',fontSize:'12px',color:'#8b7959',letterSpacing:3});
         }
       }
+      // Keep the large city canvas within mobile Safari's graphics-memory budget.
+      // iOS uses the Canvas renderer at half resolution to avoid WebGL context crashes.
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isSmallScreen = window.matchMedia('(max-width: 700px)').matches;
       instance = new Phaser.Game({
-        type: Phaser.AUTO, width:worldWidth, height:worldHeight, parent:host.current,
+        type: isIOS ? Phaser.CANVAS : Phaser.AUTO,
+        width:worldWidth, height:worldHeight, resolution: isIOS || isSmallScreen ? 0.5 : 1,
+        parent:host.current,
         backgroundColor:'#171b19', scene:CityScene,
         scale:{mode:Phaser.Scale.NONE},
-        render:{antialias:true, antialiasGL:true, pixelArt:false, roundPixels:false, transparent:false}
+        render:{
+          antialias:!isIOS, antialiasGL:!isIOS, pixelArt:false,
+          roundPixels:isIOS, transparent:false, powerPreference:'low-power'
+        }
       });
     }).catch(err => console.error('Unable to load city renderer',err));
     return () => { cancelled=true; instance?.destroy(true); };
