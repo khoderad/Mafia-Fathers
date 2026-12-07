@@ -315,9 +315,25 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             fontFamily:'Arial',fontSize:'10px',fontStyle:'bold',color,
             backgroundColor:'#171713',padding:{x:5,y:3},letterSpacing:1
           }).setOrigin(.5).setDepth(y+20);
-          neonSign(600,474,'FAMILY HQ');
-          neonSign(1200,744,'MF BANK');
-          neonSign(1752,459,'MOTOR WORKS');
+          const familyNeon=neonSign(600,474,'FAMILY HQ','#e2c58d');
+          const bankNeon=neonSign(1200,744,'MF BANK','#e7d19b');
+          const motorNeon=neonSign(1752,459,'MOTOR WORKS','#c6d6c9');
+          [familyNeon,bankNeon,motorNeon].forEach((sign,i)=>{
+            sign.setShadow(0,0,i===2?'#9bbab0':'#d6a95f',12,true,true);
+            this.tweens.add({targets:sign,alpha:{from:.68,to:1},duration:1750+i*430,yoyo:true,repeat:-1,ease:'Sine.easeInOut',delay:i*280});
+          });
+          // A slow dusk-to-night ambience cycle; landmarks and street lights remain visible above it.
+          const nightWash=this.add.rectangle(worldWidth/2,worldHeight/2,worldWidth,worldHeight,0x07111b,.13).setOrigin(.5).setDepth(2);
+          this.tweens.add({targets:nightWash,alpha:{from:.045,to:.22},duration:26000,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
+          // Fine rain streaks add atmosphere without a costly full-screen particle emitter.
+          for(let n=0;n<26;n++){
+            const drop=this.add.graphics();
+            drop.lineStyle(1.2,0xa9c4c7,.18+(n%4)*.045);
+            drop.beginPath();drop.moveTo(0,0);drop.lineTo(5,17);drop.strokePath();
+            drop.setPosition((n*173+91)%worldWidth,(n*251+43)%worldHeight).setDepth(1700);
+            this.tweens.add({targets:drop,x:drop.x+95,y:drop.y+340,alpha:{from:.18,to:.42},duration:3600+(n%7)*430,repeat:-1,ease:'Linear',
+              onRepeat:()=>{drop.setPosition((n*173+91)%worldWidth-80,-40-(n%5)*30);}});
+          }
           // Empty lots with painted boundaries correspond to purchasable land.
           const lot=(x,y)=>{g.lineStyle(3,0xc3a36b,.65);g.beginPath();g.moveTo(x,y-43);g.lineTo(x+76,y);g.lineTo(x,y+43);g.lineTo(x-76,y);g.closePath();g.strokePath();g.lineStyle(1,0xc3a36b,.25);g.beginPath();g.moveTo(x-30,y-15);g.lineTo(x+30,y+15);g.moveTo(x+30,y-15);g.lineTo(x-30,y+15);g.strokePath();};
           [[360,645],[2040,645],[1008,1170],[1392,1170],[360,1170]].forEach(p=>lot(p[0],p[1]));
