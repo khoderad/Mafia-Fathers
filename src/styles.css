@@ -369,3 +369,27 @@
 .sell-asset-button{width:100%;margin-top:8px;padding:11px;border:1px solid #87634c;background:#2b211b;color:#d8a887;font-size:9px;font-weight:700;letter-spacing:1px;cursor:pointer}
 .sell-asset-button:hover{background:#3a2920;border-color:#bd8a68}
 @media(max-width:640px){.market-grid{grid-template-columns:1fr}.market-card{padding:15px}.market-card>p{min-height:0}}
+
+
+/* Rival territory conquest */
+.territory-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}
+.territory-overview article{padding:16px;border:1px solid rgba(192,167,119,.24);border-radius:10px;background:linear-gradient(145deg,#292920,#1b1e19)}
+.territory-overview span{display:block;color:#a99a78;font-size:9px;letter-spacing:1.1px;font-weight:700}
+.territory-overview strong{display:block;margin-top:8px;color:#e0c17c;font:700 23px 'Barlow Condensed'}
+.territory-overview small{font:400 10px sans-serif;color:#aaa}
+.territory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:14px;margin:18px 0}
+.territory-card{display:flex;flex-direction:column;padding:18px;border:1px solid rgba(192,167,119,.22);border-radius:12px;background:linear-gradient(145deg,rgba(43,39,33,.95),rgba(22,25,22,.98))}
+.territory-card.territory-owned{border-color:#8c7544;background:linear-gradient(145deg,rgba(49,48,31,.96),rgba(24,29,21,.98))}
+.territory-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.territory-emblem{display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:#c0a77718;color:#e0c17c;font-size:23px}
+.territory-card h3{margin:0 0 7px;color:#eee5d2;font:600 22px 'Barlow Condensed'}
+.territory-card>p{font-size:11px}
+.territory-card>p b{color:#d7c18e}
+.territory-meter{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px;padding:10px 0;border-top:1px solid #ffffff12;border-bottom:1px solid #ffffff12}
+.territory-meter span,.territory-reward span{color:#a99a78;font-size:9px;letter-spacing:1px;font-weight:700}
+.territory-meter strong{color:#d7b979;font-size:12px}
+.territory-reward{display:flex;flex-direction:column;gap:5px;margin-top:12px;padding:12px;background:#c0a77712;border-radius:8px}
+.territory-reward b{color:#e0c17c;font-size:17px}
+.territory-card .gold-button{width:100%;margin-top:14px}
+.territory-card .gold-button:disabled{opacity:.48;filter:grayscale(.45);cursor:not-allowed}
+@media(max-width:640px){.territory-overview{grid-template-columns:1fr}.territory-grid{grid-template-columns:1fr}}
