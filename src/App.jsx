@@ -8,7 +8,7 @@ const initialBuildings = [
   { id: 5, name: 'Warehouse', type: 'Storage', level: 1, x: 73, y: 69, icon: '▦' },
 ];
 
-function CityMap({ buildings, selected, onSelect }) {
+function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot }) {
   const host = useRef(null);
   const game = useRef(null);
   const [view, setView] = useState({ x: 0, y: 0, zoom: 1 });
@@ -132,6 +132,7 @@ function CityMap({ buildings, selected, onSelect }) {
     <div className="map-world" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})` }}>
       <div className="phaser-host" ref={host} />
       <div className="map-buildings">
+        {plots.filter(p => !p.built).map(p => <button key={p.id} className={`land-plot ${p.owned ? 'owned' : ''} ${selectedPlot === p.id ? 'chosen' : ''}`} style={{ left: p.x + '%', top: p.y + '%' }} onClick={() => onSelectPlot(p.id)}><span>{p.owned ? '⌂' : '+'}</span><small>{p.owned ? 'OWNED LAND' : 'FOR SALE'}</small></button>)}
         {buildings.map(b => <button key={b.id} className={`building ${selected === b.id ? 'chosen' : ''}`} style={{ left: b.x + '%', top: b.y + '%' }} onClick={() => onSelect(b.id)}>
           <span className="building-icon">{b.icon}</span><span className="building-label">{b.name}</span><small>LVL {b.level}</small>
         </button>)}
@@ -149,9 +150,29 @@ export default function App() {
   const [cash, setCash] = useState(12500);
   const [respect, setRespect] = useState(120);
   const [buildings, setBuildings] = useState(initialBuildings);
+  const [landPlots, setLandPlots] = useState([{id:1,x:15,y:43,owned:false,built:false},{id:2,x:85,y:43,owned:false,built:false},{id:3,x:42,y:78,owned:false,built:false},{id:4,x:58,y:78,owned:false,built:false},{id:5,x:15,y:78,owned:false,built:false}]);
+  const [selectedPlot, setSelectedPlot] = useState(null);
   const [notice, setNotice] = useState('Welcome home, Don. Your empire starts here.');
   const active = buildings.find(b => b.id === selected);
+  const plot = landPlots.find(p => p.id === selectedPlot);
   const cost = active ? active.level * 2500 : 2500;
+  const landCost = 3000;
+  const buildingOptions = [{name:'Nightclub',type:'Business',icon:'♫',cost:4500},{name:'Garage',type:'Operations',icon:'⚒',cost:4000},{name:'Safehouse',type:'Security',icon:'◆',cost:3500},{name:'Warehouse',type:'Storage',icon:'▦',cost:5000}];
+  function buyLand() {
+    if (!plot || cash < landCost) { setNotice('Not enough cash to buy this land.'); return; }
+    setCash(v => v - landCost);
+    setLandPlots(list => list.map(p => p.id === plot.id ? {...p, owned:true} : p));
+    setNotice('Land acquired. Choose a property to build.');
+  }
+  function construct(option) {
+    if (!plot?.owned || cash < option.cost) { setNotice('Not enough cash to construct this property.'); return; }
+    const id = Math.max(0,...buildings.map(b=>b.id))+1;
+    setCash(v => v - option.cost);
+    setBuildings(list => [...list,{id,name:option.name,type:option.type,level:1,x:plot.x,y:plot.y,icon:option.icon}]);
+    setLandPlots(list => list.map(p => p.id === plot.id ? {...p,built:true} : p));
+    setSelected(id); setSelectedPlot(null);
+    setNotice(`${option.name} is now under your control.`);
+  }
 
   function upgrade() {
     if (cash < cost) { setNotice('Not enough cash for this upgrade. Complete a job first.'); return; }
@@ -184,15 +205,15 @@ export default function App() {
     {tab === 'city' && <section className="content-grid city-screen">
       <div className="city-panel map-full-panel">
         <div className="panel-heading map-heading"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Little Italy District</h2></div><span className="district-tag">CONTROLLED</span></div>
-        <CityMap buildings={buildings} selected={selected} onSelect={setSelected} />
+        <CityMap buildings={buildings} selected={selected} onSelect={id=>{setSelected(id);setSelectedPlot(null)}} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={id=>{setSelected(null);setSelectedPlot(id)}} />
         <div className="map-legend"><span><i className="legend-gold"/> YOUR BUILDINGS</span><span><i className="legend-road"/> CITY STREETS</span></div>
       </div>
-      <aside className="side-panel property-sheet"><div className="sheet-grip"/><div className="property-title"><div><p className="eyebrow">PROPERTY MANAGEMENT</p><h2>{active?.name}</h2><p className="muted">{active?.type} · Little Italy</p></div><span className="district-tag">LVL {active?.level}</span></div>
+      <aside className="side-panel property-sheet"><div className="sheet-grip"/>{plot ? <><div className="property-title"><div><p className="eyebrow">DISTRICT EXPANSION</p><h2>Vacant Land</h2><p className="muted">Little Italy · Plot #{plot.id}</p></div><span className="district-tag">{plot.owned ? 'OWNED' : 'FOR SALE'}</span></div>{!plot.owned ? <><p className="land-description">Claim this city block and expand your family territory.</p><div className="detail-row"><span>Purchase price</span><b>$ {landCost.toLocaleString('en-US')}</b></div><button className="gold-button" onClick={buyLand}>BUY THIS LAND <span>↗</span></button></> : <><p className="land-description">Choose what your family will build here.</p><div className="build-options">{buildingOptions.map(option=><button key={option.name} className="build-option" onClick={()=>construct(option)}><span className="option-icon">{option.icon}</span><span><b>{option.name}</b><small>$ {option.cost.toLocaleString('en-US')}</small></span><i>＋</i></button>)}</div></>}<div className="notice">{notice}</div></> : active ? <><div className="property-title"><div><p className="eyebrow">PROPERTY MANAGEMENT</p><h2>{active.name}</h2><p className="muted">{active.type} · Little Italy</p></div><span className="district-tag">LVL {active.level}</span></div>
         <div className="level-row"><span>BUILDING LEVEL</span><strong>LVL {active?.level}</strong></div><div className="level-track"><i style={{width:Math.min(100,active?.level*20)+'%'}}/></div>
         <div className="detail-row"><span>Upgrade cost</span><b>$ {cost.toLocaleString('en-US')}</b></div><div className="detail-row"><span>Daily influence</span><b>+{active?.level*10}</b></div>
         <button className="gold-button" onClick={upgrade}>UPGRADE PROPERTY <span>↗</span></button>
         <div className="notice">{notice}</div>
-      </aside>
+      </> : <><div className="property-title"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Select a property</h2><p className="muted">Tap a building or vacant plot on the map.</p></div></div></>}</aside>
     </section>}
     {tab === 'family' && <section className="simple-panel"><p className="eyebrow">THE INNER CIRCLE</p><h2>Your Family</h2><p className="muted">Your crew is waiting for orders. Recruitment and crew roles are coming in the next build.</p><div className="feature-card"><span>♟</span><div><b>Underboss</b><small>Position available</small></div><label>LOCKED</label></div><div className="feature-card"><span>◆</span><div><b>Enforcers</b><small>Recruit your first crew</small></div><label>LOCKED</label></div></section>}
     {tab === 'jobs' && <section className="simple-panel"><p className="eyebrow">MAKE YOUR MOVE</p><h2>Available Jobs</h2><p className="muted">Take on jobs to earn cash and respect for your family.</p><div className="job-card"><div><span className="job-type">QUICK JOB · LOW RISK</span><h3>Collect Protection Money</h3><p className="muted">A local shopkeeper needs a reminder about the family arrangement.</p><b>Reward: $1,800 + 5 Respect</b></div><button className="gold-button" onClick={job}>START JOB ↗</button></div></section>}
