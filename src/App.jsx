@@ -179,7 +179,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   useEffect(() => {
     // iOS Safari gets a lightweight SVG city map instead of the heavy Phaser scene.
     // This avoids allocating a large animated canvas/WebGL context on mobile Safari.
-    if (true) return undefined;
+    if (typeof document !== 'undefined') return undefined;
     let cancelled = false;
     let instance = null;
     import('phaser').then(({ default: Phaser }) => {
@@ -440,10 +440,10 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             <pattern id="ios-road" width="180" height="180" patternUnits="userSpaceOnUse"><path d="M0 90H180M90 0V180" stroke="#777566" strokeWidth="3" opacity=".34"/><path d="M0 84H180M84 0V180" stroke="#171b19" strokeWidth="13" opacity=".65"/></pattern>
             <linearGradient id="ios-roof" x2="1" y2="1"><stop stopColor="#8a7652"/><stop offset="1" stopColor="#4a4939"/></linearGradient>
           </defs>
-          <rect width="2600" height="3000" fill="url(#ios-ground)"/>
-          <rect width="2160" height="3000" fill="url(#ios-road)"/>
-          <path d="M2160 0H2600V3000H2160Z" fill="url(#ios-water)"/>
-          <path d="M2160 0V3000M2180 0V3000" stroke="#a18d63" strokeWidth="12" opacity=".75"/>
+          <rect width="2600" height="3200" fill="url(#ios-ground)"/>
+          <rect width="2160" height="3200" fill="url(#ios-road)"/>
+          <path d="M2160 0H2600V3200H2160Z" fill="url(#ios-water)"/>
+          <path d="M2160 0V3200M2180 0V3200" stroke="#a18d63" strokeWidth="12" opacity=".75"/>
           {Array.from({length:12},(_,i)=><path key={'wave'+i} d={'M2200 '+(70+i*120)+'q70 -22 140 0t140 0'} stroke="#8ba9a5" strokeWidth="3" opacity=".25" fill="none"/>)}
           <path d="M90 180L2050 180M90 540L2050 540M90 900L2050 900M90 1260L2050 1260M90 1620L2050 1620M90 1980L2050 1980M90 2340L2050 2340M90 2700L2050 2700M300 70V3120M780 70V3120M1260 70V3120M1740 70V3120M2220 70V3120" stroke="#171b19" strokeWidth="38" opacity=".82"/>
           <path d="M90 180L2050 180M90 540L2050 540M90 900L2050 900M90 1260L2050 1260M90 1620L2050 1620M90 1980L2050 1980M90 2340L2050 2340M90 2700L2050 2700M300 70V3120M780 70V3120M1260 70V3120M1740 70V3120M2220 70V3120" stroke="#77766a" strokeWidth="2" strokeDasharray="16 24" opacity=".55"/>
@@ -499,7 +499,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           </g>
           <text x="115" y="3010" fill="#d4bd8d" fontSize="38" letterSpacing="8">LOWER MANHATTAN</text>
           <text x="115" y="3050" fill="#9c9988" fontSize="20" letterSpacing="4">DISTRICT 02 / INDUSTRIAL QUARTER</text>
-        </svg>
+        </svg>}
       </div>
       <div className="map-buildings">
         {plots.filter(p => !p.built).map(p => <button key={p.id} className={'land-plot '+(p.owned ? 'owned ' : '')+(selectedPlot === p.id ? 'chosen' : '')} style={{ left: (p.x / 2600 * 100) + '%', top: (p.y / 3200 * 100) + '%' }} onClick={() => onSelectPlot(p.id)}><span>{p.owned ? '⌂' : '+'}</span><small>{p.owned ? 'OWNED LAND' : 'FOR SALE'}</small></button>)}
