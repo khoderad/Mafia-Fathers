@@ -346,7 +346,7 @@ export default function App() {
 
   const incomeRateFor = building => {
     const rates = { Business: 120, Operations: 80, Security: 45, Storage: 65, HQ: 0 };
-    return (rates[building.type] ?? 50) * (building.level || 1);
+    return (building.marketRate ?? rates[building.type] ?? 50) * (building.level || 1);
   };
   const incomePerHour = buildings.reduce((total, building) => total + incomeRateFor(building), 0);
 
@@ -390,7 +390,7 @@ export default function App() {
     if (!plot?.owned || cash < option.cost) { setNotice('Not enough cash to construct this property.'); return; }
     const id = Math.max(0,...buildings.map(b=>b.id))+1;
     setCash(v => v - option.cost);
-    setBuildings(list => [...list,{id,name:option.name,type:option.type,level:1,x:plot.x,y:plot.y,icon:option.icon}]);
+    setBuildings(list => [...list,{id,name:option.name,type:option.type,level:1,x:plot.x,y:plot.y,icon:option.icon,purchasePrice:option.cost}]);
     setLandPlots(list => list.map(p => p.id === plot.id ? {...p,built:true} : p));
     setSelected(id); setSelectedPlot(null);
     setNotice(`${option.name} is now under your control.`);
