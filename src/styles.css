@@ -768,3 +768,26 @@
   .game-app .map-controls{bottom:calc(66px + 104px)}
   .game-app .map-hint{bottom:calc(66px + 104px)}
 }
+
+
+/* GRAPHICS PASS 17 · lower Manhattan district atmosphere */
+.game-app .ios-city-map .district-extension{filter:drop-shadow(0 5px 5px #090c09a8)}
+.game-app .ios-city-map .street-glow{transform-box:fill-box;transform-origin:center;animation:streetGlow 3.8s ease-in-out infinite alternate}
+.game-app .ios-city-map .lamp-core{animation:lampFlicker 2.7s ease-in-out infinite}
+.game-app .ios-city-map .street-glows>g:nth-child(3n) .lamp-core{animation-delay:-.8s}
+.game-app .ios-city-map .street-glows>g:nth-child(3n+1) .lamp-core{animation-delay:-1.6s}
+.game-app .ios-city-map .svg-car{filter:drop-shadow(0 0 7px #f4d18a88)}
+.game-app .ios-city-map .car-one{animation:trafficSouth 22s linear infinite}
+.game-app .ios-city-map .car-two{animation:trafficNorth 27s linear infinite}
+.game-app .ios-city-map .steam-puff{opacity:0;transform-box:fill-box;transform-origin:center;animation:roofSteam 4.8s ease-out infinite}
+.game-app .ios-city-map .puff-b{animation-delay:2.1s}
+.game-app .ios-city-map .roof-steam>g:nth-child(2n) .steam-puff{animation-delay:-1.7s}
+@keyframes streetGlow{from{opacity:.04;transform:scale(.8)}to{opacity:.17;transform:scale(1.18)}}
+@keyframes lampFlicker{0%,100%{opacity:.9}46%{opacity:1}49%{opacity:.38}53%{opacity:.95}57%{opacity:.62}61%{opacity:1}}
+@keyframes trafficSouth{0%{transform:translate(240px,1780px)}100%{transform:translate(1900px,2550px)}}
+@keyframes trafficNorth{0%{transform:translate(1900px,2620px)}100%{transform:translate(250px,1840px)}}
+@keyframes roofSteam{0%{opacity:0;transform:translate(0,7px) scale(.65)}18%{opacity:.18}75%{opacity:.1}100%{opacity:0;transform:translate(-5px,-28px) scale(1.35)}}
+@media(prefers-reduced-motion:reduce){
+ .game-app .ios-city-map .street-glow,.game-app .ios-city-map .lamp-core,
+ .game-app .ios-city-map .svg-car,.game-app .ios-city-map .steam-puff{animation:none!important}
+}
