@@ -12,12 +12,22 @@ const initialBuildings = [
 
 function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot }) {
   const host = useRef(null);
-  const game = useRef(null);
-  const [view, setView] = useState({ x: 0, y: 0, zoom: 1 });
+  const viewport = useRef(null);
+  const [view, setView] = useState({ x: 0, y: 0, zoom: 0.62 });
   const drag = useRef(null);
   const pointers = useRef(new Map());
   const pinch = useRef(null);
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  const worldWidth = 2400;
+  const worldHeight = 1500;
+
+  function limits(zoom) {
+    const rect = viewport.current?.getBoundingClientRect();
+    return {
+      x: Math.max(0, (worldWidth * zoom - (rect?.width || 390)) / 2),
+      y: Math.max(0, (worldHeight * zoom - (rect?.height || 700)) / 2)
+    };
+  }
   function pointerDown(e) {
     if (e.target.closest('button')) return;
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -36,11 +46,18 @@ function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectP
     if (pointers.current.size === 2 && pinch.current) {
       const pts = [...pointers.current.values()];
       const distance = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
-      setView(v => ({ ...v, zoom: clamp(pinch.current.zoom * distance / pinch.current.distance, 1, 2.4) }));
+      setView(v => {
+        const zoom = clamp(pinch.current.zoom * distance / pinch.current.distance, 0.48, 1.35);
+        const max = limits(zoom);
+        return { zoom, x: clamp(v.x, -max.x, max.x), y: clamp(v.y, -max.y, max.y) };
+      });
     } else if (drag.current?.id === e.pointerId) {
       const dx = e.clientX-drag.current.x, dy = e.clientY-drag.current.y;
-      if (Math.abs(dx)+Math.abs(dy)>5) drag.current.moved = true;
-      if (drag.current.moved) setView(v => ({ ...v, x: clamp(drag.current.ox+dx, -260, 260), y: clamp(drag.current.oy+dy, -180, 180) }));
+      if (Math.abs(dx)+Math.abs(dy)>4) drag.current.moved = true;
+      if (drag.current.moved) setView(v => {
+        const max = limits(v.zoom);
+        return { ...v, x: clamp(drag.current.ox+dx, -max.x, max.x), y: clamp(drag.current.oy+dy, -max.y, max.y) };
+      });
     }
   }
   function pointerUp(e) {
@@ -48,7 +65,13 @@ function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectP
     if (pointers.current.size < 2) pinch.current = null;
     if (drag.current?.id === e.pointerId) drag.current = null;
   }
-  function zoomBy(amount) { setView(v => ({ ...v, zoom: clamp(v.zoom+amount, 1, 2.4) })); }
+  function zoomBy(amount) {
+    setView(v => {
+      const zoom = clamp(v.zoom + amount, 0.48, 1.35);
+      const max = limits(zoom);
+      return { zoom, x: clamp(v.x, -max.x, max.x), y: clamp(v.y, -max.y, max.y) };
+    });
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -59,93 +82,113 @@ function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectP
         constructor() { super('city'); }
         create() {
           const g = this.add.graphics();
-          g.fillStyle(0x171b19, 1); g.fillRect(0, 0, 1000, 620);
+          g.fillStyle(0x171b19, 1); g.fillRect(0, 0, worldWidth, worldHeight);
           const diamond = (x, y, w, h, color, alpha = 1) => {
             g.fillStyle(color, alpha); g.beginPath();
             g.moveTo(x, y-h/2); g.lineTo(x+w/2, y); g.lineTo(x, y+h/2); g.lineTo(x-w/2, y); g.closePath(); g.fillPath();
           };
-          const iso = (i, j) => ({ x: 500 + (i-j)*48, y: 58 + (i+j)*25 });
-          // Isometric city floor: every tile has its own curb and surface.
-          for (let j=0;j<11;j++) for (let i=0;i<13;i++) {
-            const p=iso(i,j), road=(i===5 || j===5), curb=(i===4 || i===6 || j===4 || j===6);
-            diamond(p.x,p.y+5,98,51,0x080a08,.35);
-            diamond(p.x,p.y,96,49,road?0x34362f:curb?0x45453a:((i+j)%2?0x343a30:0x30372e));
-            if (road) {
-              g.lineStyle(1,0x777565,.36);
-              g.beginPath();g.moveTo(p.x,p.y-22);g.lineTo(p.x+45,p.y);g.lineTo(p.x,p.y+22);g.lineTo(p.x-45,p.y);g.strokePath();
-              if (i===5 && j!==5) { g.lineStyle(2,0xb7a878,.55);g.beginPath();g.moveTo(p.x-2,p.y-16);g.lineTo(p.x+2,p.y+16);g.strokePath(); }
+          const iso = (i, j) => ({ x: 1200 + (i-j)*45, y: 95 + (i+j)*24 });
+          // A much larger isometric city grid with avenues, sidewalks and block surfaces.
+          for (let j=0;j<27;j++) for (let i=0;i<31;i++) {
+            const p=iso(i,j);
+            const avenue = i===7 || i===15 || i===23 || j===6 || j===14 || j===22;
+            const sidewalk = !avenue && (i===6 || i===8 || i===14 || i===16 || i===22 || i===24 || j===5 || j===7 || j===13 || j===15 || j===21 || j===23);
+            const shade = (i*3+j*5)%4;
+            diamond(p.x,p.y+5,94,49,0x080a08,.32);
+            diamond(p.x,p.y,92,47,avenue?0x383a34:sidewalk?0x48483d:[0x30382f,0x354033,0x394135,0x333b31][shade]);
+            if (avenue) {
+              g.lineStyle(1,0x85816e,.28);
+              g.beginPath();g.moveTo(p.x,p.y-21);g.lineTo(p.x+43,p.y);g.lineTo(p.x,p.y+21);g.lineTo(p.x-43,p.y);g.strokePath();
+              if ((i===7 || i===15 || i===23) && j%2===0) {
+                g.lineStyle(2,0xc0ad7a,.52);g.beginPath();g.moveTo(p.x-1,p.y-16);g.lineTo(p.x+1,p.y+16);g.strokePath();
+              }
             } else {
-              diamond(p.x,p.y,88,43,(i+j)%3===0?0x3c4436:0x394135,.7);
+              diamond(p.x,p.y,82,40,shade%2?0x3c4538:0x394236,.68);
             }
           }
-          // Sidewalk markings and small street details.
-          for (let j=0;j<10;j++) {
-            const p=iso(5,j);
-            if (j!==4 && j!==5) {
-              g.fillStyle(0xc0ad7a,.5);g.fillCircle(p.x+18,p.y-3,2);
-              g.fillStyle(0x171b17,1);g.fillCircle(p.x+18,p.y-3,1);
-            }
+          // Harbor canal and embankment along the eastern edge.
+          g.fillStyle(0x182b31,1);g.fillRect(2020,0,380,1500);
+          g.fillStyle(0x34505a,.9);g.fillRect(2040,0,10,1500);
+          g.fillStyle(0x6d6956,1);g.fillRect(2050,0,18,1500);
+          for(let y=35;y<1500;y+=92){
+            g.lineStyle(2,0x71909a,.28);g.beginPath();g.moveTo(2100,y);g.lineTo(2370,y+26);g.strokePath();
           }
-          const building=(x,y,w,h,top,front,side,lit=false)=>{
-            // cast shadow, front and right walls, roof, trim and windows
-            diamond(x+10,y+13,w+28,28,0x090b08,.55);
-            g.fillStyle(side,1);g.beginPath();g.moveTo(x+w/2,y-h/2);g.lineTo(x+w/2,y+h/2);g.lineTo(x+w/2,y+h/2+42);g.lineTo(x+w/2,y-h/2+42);g.closePath();g.fillPath();
-            g.fillStyle(front,1);g.beginPath();g.moveTo(x-w/2,y-h/2);g.lineTo(x+w/2,y-h/2);g.lineTo(x+w/2,y-h/2+42);g.lineTo(x-w/2,y-h/2+42);g.closePath();g.fillPath();
-            g.fillStyle(top,1);g.beginPath();g.moveTo(x,y-h/2-25);g.lineTo(x+w/2,y-h/2);g.lineTo(x,y+h/2-25);g.lineTo(x-w/2,y-h/2);g.closePath();g.fillPath();
-            g.lineStyle(2,0xc0a36d,.75);g.beginPath();g.moveTo(x,y-h/2-25);g.lineTo(x+w/2,y-h/2);g.lineTo(x,y+h/2-25);g.lineTo(x-w/2,y-h/2);g.closePath();g.strokePath();
-            for(let k=0;k<3;k++){
-              const wx=x-w/2+13+k*18;
-              g.fillStyle(lit?0xe0bd72:0x9b9b7a,.85);g.fillRect(wx,y-h/2+11,8,12);
-              g.lineStyle(1,0x282820,1);g.strokeRect(wx,y-h/2+11,8,12);
+          // A green public square with paths, benches and trees.
+          g.fillStyle(0x263c2b,1);g.fillRoundedRect(130,105,360,245,18);
+          g.lineStyle(5,0x9b916d,.45);g.strokeRoundedRect(145,120,330,215,14);
+          g.lineStyle(3,0x9a9b70,.6);g.beginPath();g.moveTo(310,125);g.lineTo(310,330);g.moveTo(150,225);g.lineTo(470,225);g.strokePath();
+          const tree=(x,y,s=1)=>{g.fillStyle(0x211d16,1);g.fillRect(x-3*s,y,6*s,16*s);g.fillStyle(0x203727,1);g.fillCircle(x,y-8*s,17*s);g.fillStyle(0x496044,.85);g.fillCircle(x-6*s,y-14*s,8*s);};
+          for(let y=145;y<320;y+=42) for(let x=165;x<465;x+=48) tree(x,y,.72);
+          // Detailed building silhouettes with layered roofs, facades and lit windows.
+          const building=(x,y,w,h,top,front,side,lit=false,floors=3)=>{
+            diamond(x+12,y+27,w+48,42,0x090b08,.62);
+            g.fillStyle(side,1);g.beginPath();g.moveTo(x+w/2,y-h/2);g.lineTo(x+w/2,y+h/2);g.lineTo(x+w/2,y+h/2+floors*17);g.lineTo(x+w/2,y-h/2+floors*17);g.closePath();g.fillPath();
+            g.fillStyle(front,1);g.beginPath();g.moveTo(x-w/2,y-h/2);g.lineTo(x+w/2,y-h/2);g.lineTo(x+w/2,y-h/2+floors*17);g.lineTo(x-w/2,y-h/2+floors*17);g.closePath();g.fillPath();
+            g.fillStyle(top,1);g.beginPath();g.moveTo(x,y-h/2-24);g.lineTo(x+w/2,y-h/2);g.lineTo(x,y+h/2-24);g.lineTo(x-w/2,y-h/2);g.closePath();g.fillPath();
+            g.lineStyle(2,0xc0a36d,.7);g.beginPath();g.moveTo(x,y-h/2-24);g.lineTo(x+w/2,y-h/2);g.lineTo(x,y+h/2-24);g.lineTo(x-w/2,y-h/2);g.closePath();g.strokePath();
+            for(let row=0;row<floors;row++) for(let k=0;k<Math.max(2,Math.floor(w/25));k++){
+              const wx=x-w/2+12+k*22, wy=y-h/2+8+row*17;
+              g.fillStyle(lit && (row+k)%2===0?0xe5c77e:0x9b9b7a,.82);g.fillRect(wx,wy,8,9);
+              g.lineStyle(1,0x282820,1);g.strokeRect(wx,wy,8,9);
             }
-            g.fillStyle(0x171914,1);g.fillRect(x-5,y+5,11,15);
+            g.fillStyle(0x171914,1);g.fillRect(x-6,y+5,12,Math.max(10,floors*4));
           };
-          // Five signature properties aligned with the selectable property markers.
-          building(250,177,76,48,0x806b4a,0x554633,0x393126,true);
-          building(730,170,82,52,0x5d5547,0x454039,0x302d28);
-          building(500,294,112,66,0x756747,0x574b34,0x383124,true);
-          building(280,421,74,47,0x555d50,0x3f493b,0x2d352b);
-          building(730,414,92,58,0x6a6048,0x4c4434,0x302b22);
-          // Trees, planters and street lamps.
-          const tree=(x,y)=>{g.fillStyle(0x211d16,1);g.fillRect(x-2,y,4,13);g.fillStyle(0x283e2c,1);g.fillCircle(x,y-5,10);g.fillStyle(0x496044,.8);g.fillCircle(x-4,y-9,5);};
-          [[130,270],[390,130],[850,280],[410,480],[850,500],[140,500],[610,115]].forEach(p=>tree(p[0],p[1]));
-          const lamp=(x,y)=>{g.lineStyle(2,0x9a8b68,1);g.beginPath();g.moveTo(x,y);g.lineTo(x,y-27);g.lineTo(x+8,y-31);g.strokePath();g.fillStyle(0xe4c783,.9);g.fillCircle(x+8,y-31,3);};
-          [[420,215],[615,390],[190,370],[820,330]].forEach(p=>lamp(p[0],p[1]));
-          // Parked cars on the avenue, rendered as tiny isometric silhouettes.
-          const car=(x,y,color)=>{diamond(x,y,34,17,0x11120f,.9);diamond(x,y-4,30,14,color);g.fillStyle(0x9ca39a,.8);g.fillRect(x-7,y-10,13,5);};
-          car(430,265,0x6c3028);car(570,345,0x77766b);car(455,420,0x293d48);car(610,218,0x8b744b);
-          this.add.text(24,18,'DISTRICT 01  /  LITTLE ITALY',{fontFamily:'Arial',fontSize:'16px',color:'#c0a777',letterSpacing:3});
-          this.add.text(24,590,'YOUR TERRITORY  •  NEW YORK',{fontFamily:'Arial',fontSize:'11px',color:'#858575',letterSpacing:3});
-          this.add.text(840,590,'MF  /  1928',{fontFamily:'Arial',fontSize:'10px',color:'#8b7959',letterSpacing:2});
+          // Landmark properties: exact positions align with the interactive map markers.
+          building(600,450,104,68,0x806b4a,0x554633,0x393126,true,4);
+          building(1752,435,112,72,0x5d5547,0x454039,0x302d28,false,4);
+          building(1200,720,154,92,0x756747,0x574b34,0x383124,true,5);
+          building(672,1050,98,64,0x555d50,0x3f493b,0x2d352b,false,3);
+          building(1752,1035,120,78,0x6a6048,0x4c4434,0x302b22,false,4);
+          // Fill the surrounding blocks with apartments, shops and workshops.
+          const blocks=[
+            [390,320,78,52],[820,300,88,58],[1020,350,84,54],[1450,300,94,62],[1880,350,92,60],
+            [360,610,86,56],[820,590,96,62],[1040,560,82,54],[1450,610,100,66],[1880,620,92,60],
+            [380,850,90,58],[900,880,96,62],[1120,920,88,58],[1450,860,100,66],[1900,870,94,62],
+            [420,1190,86,56],[850,1240,94,60],[1120,1240,84,54],[1480,1230,96,62],[1880,1200,88,58]
+          ];
+          blocks.forEach((b,n)=>building(b[0],b[1],b[2],b[3],[0x5c5948,0x665b46,0x4c594a,0x665f4b][n%4],[0x454337,0x4b4234,0x384437,0x4c4537][n%4],[0x302f28,0x342e26,0x293329,0x343026][n%4],n%5===0,2+(n%3)));
+          // Empty lots with painted boundaries correspond to purchasable land.
+          const lot=(x,y)=>{g.lineStyle(3,0xc3a36b,.65);g.beginPath();g.moveTo(x,y-43);g.lineTo(x+76,y);g.lineTo(x,y+43);g.lineTo(x-76,y);g.closePath();g.strokePath();g.lineStyle(1,0xc3a36b,.25);g.beginPath();g.moveTo(x-30,y-15);g.lineTo(x+30,y+15);g.moveTo(x+30,y-15);g.lineTo(x-30,y+15);g.strokePath();};
+          [[360,645],[2040,645],[1008,1170],[1392,1170],[360,1170]].forEach(p=>lot(p[0],p[1]));
+          // Street lamps and parked cars bring scale and life to the district.
+          const lamp=(x,y)=>{g.lineStyle(3,0x9a8b68,1);g.beginPath();g.moveTo(x,y);g.lineTo(x,y-38);g.lineTo(x+10,y-43);g.strokePath();g.fillStyle(0xe4c783,.9);g.fillCircle(x+10,y-43,4);};
+          [[540,250],[960,490],[1510,470],[1930,780],[820,970],[1510,1160],[1130,270],[400,760],[1800,1300]].forEach(p=>lamp(p[0],p[1]));
+          const car=(x,y,color)=>{diamond(x,y,42,22,0x11120f,.9);diamond(x,y-5,36,17,color);g.fillStyle(0x9ca39a,.8);g.fillRect(x-8,y-12,16,6);};
+          car(780,480,0x6c3028);car(1020,770,0x77766b);car(1480,700,0x293d48);car(520,900,0x8b744b);car(1850,980,0x6c3028);car(1320,1120,0x566b74);
+          // District labels and navigation landmarks.
+          this.add.text(115,45,'LITTLE ITALY',{fontFamily:'Arial',fontSize:'25px',color:'#c0a777',letterSpacing:5});
+          this.add.text(115,78,'DISTRICT 01  /  FAMILY TERRITORY',{fontFamily:'Arial',fontSize:'12px',color:'#858575',letterSpacing:3});
+          this.add.text(145,385,'WASHINGTON SQUARE',{fontFamily:'Arial',fontSize:'11px',color:'#a7a17f',letterSpacing:2});
+          this.add.text(2100,55,'EAST RIVER',{fontFamily:'Arial',fontSize:'16px',color:'#8da7a4',letterSpacing:4});
+          this.add.text(120,1435,'NEW YORK  •  1928',{fontFamily:'Arial',fontSize:'13px',color:'#858575',letterSpacing:4});
+          this.add.text(2160,1435,'MF  /  01',{fontFamily:'Arial',fontSize:'12px',color:'#8b7959',letterSpacing:3});
         }
       }
       instance = new Phaser.Game({
-        type: Phaser.CANVAS, width:1000, height:620, parent:host.current,
+        type: Phaser.CANVAS, width:worldWidth, height:worldHeight, parent:host.current,
         backgroundColor:'#171b19', scene:CityScene,
-        scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},
+        scale:{mode:Phaser.Scale.NONE},
         render:{antialias:true}
       });
-      game.current = instance;
     }).catch(err => console.error('Unable to load city renderer',err));
-    return () => { cancelled=true; instance?.destroy(true); game.current=null; };
+    return () => { cancelled=true; instance?.destroy(true); };
   }, []);
 
-  return <div className="map-shell" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
-    <div className="map-world" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})` }}>
+  return <div ref={viewport} className="map-shell" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
+    <div className="map-world" style={{ transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+')' }}>
       <div className="phaser-host" ref={host} />
       <div className="map-buildings">
-        {plots.filter(p => !p.built).map(p => <button key={p.id} className={`land-plot ${p.owned ? 'owned' : ''} ${selectedPlot === p.id ? 'chosen' : ''}`} style={{ left: p.x + '%', top: p.y + '%' }} onClick={() => onSelectPlot(p.id)}><span>{p.owned ? '⌂' : '+'}</span><small>{p.owned ? 'OWNED LAND' : 'FOR SALE'}</small></button>)}
-        {buildings.map(b => <button key={b.id} className={`building ${selected === b.id ? 'chosen' : ''}`} style={{ left: b.x + '%', top: b.y + '%' }} onClick={() => onSelect(b.id)}>
+        {plots.filter(p => !p.built).map(p => <button key={p.id} className={'land-plot '+(p.owned ? 'owned ' : '')+(selectedPlot === p.id ? 'chosen' : '')} style={{ left: p.x + '%', top: p.y + '%' }} onClick={() => onSelectPlot(p.id)}><span>{p.owned ? '⌂' : '+'}</span><small>{p.owned ? 'OWNED LAND' : 'FOR SALE'}</small></button>)}
+        {buildings.map(b => <button key={b.id} className={'building '+(selected === b.id ? 'chosen' : '')} style={{ left: b.x + '%', top: b.y + '%' }} onClick={() => onSelect(b.id)}>
           <span className="building-icon">{b.icon}</span><span className="building-label">{b.name}</span><small>LVL {b.level}</small>
         </button>)}
       </div>
     </div>
     <div className="map-compass">N ↑</div>
-    <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(.2)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(-.2)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => setView({x:0,y:0,zoom:1})} aria-label="Reset map">⌖</button></div>
+    <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(.12)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(-.12)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => setView({x:0,y:0,zoom:.62})} aria-label="Reset map">⌖</button></div>
     <div className="map-hint">DRAG TO EXPLORE · PINCH TO ZOOM</div>
   </div>;
 }
-
 export default function App() {
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
