@@ -1037,6 +1037,8 @@ export default function App() {
             <div className="interior-art-furniture"><i/><b/><span/></div>
             <div className="interior-art-floor-lines"/>
             <div className="interior-art-light"/>
+            <div className="interior-art-npc npc-one"><i/><b/><span/><em/></div>
+            <div className="interior-art-npc npc-two"><i/><b/><span/><em/></div>
             <div className="interior-art-caption"><span>ROOM {String(interiorProfile.rooms.findIndex(r=>r.id===interiorRoom)+1).padStart(2,'0')}</span><b>{activeInteriorRoom.title}</b><small>{activeInteriorRoom.desc}</small></div>
           </div>
           <div className="interior-art-controls"><span>EXPLORE PROPERTY</span><b>{interiorProfile.rooms.length} AREAS</b></div>
