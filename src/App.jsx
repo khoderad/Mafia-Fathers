@@ -258,6 +258,42 @@ function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectP
             [420,1190,86,56],[850,1240,94,60],[1120,1240,84,54],[1480,1230,96,62],[1880,1200,88,58]
           ];
           blocks.forEach((b,n)=>building(b[0],b[1],b[2],b[3],[0x5c5948,0x665b46,0x4c594a,0x665f4b][n%4],[0x454337,0x4b4234,0x384437,0x4c4537][n%4],[0x302f28,0x342e26,0x293329,0x343026][n%4],n%5===0,2+(n%3)));
+          // Architectural pass: rooftop machinery, cornices, fire escapes and illuminated shopfronts.
+          const rooftopDetail=(x,y,w)=>{
+            g.fillStyle(0x171a17,.95);g.fillRect(x-w*.22,y-25,w*.44,8);
+            g.fillStyle(0x777566,1);g.fillRect(x-w*.18,y-31,w*.12,6);g.fillRect(x+w*.04,y-31,w*.12,6);
+            g.lineStyle(2,0xb6a477,.48);g.beginPath();g.moveTo(x-w*.48,y-23);g.lineTo(x+w*.48,y-23);g.strokePath();
+            g.fillStyle(0xe4c783,.22);g.fillCircle(x+w*.34,y-12,9);
+          };
+          const storefront=(x,y,w,accent=0x9d7546)=>{
+            g.fillStyle(0x171714,1);g.fillRect(x-w*.32,y-3,w*.64,18);
+            g.fillStyle(accent,.95);g.fillRect(x-w*.34,y-7,w*.68,5);
+            for(let k=0;k<4;k++){g.fillStyle(k%2?0x202923:0x9a7950,.85);g.fillRect(x-w*.3+k*w*.16,y-2,w*.13,13);}
+            g.fillStyle(0xe7c982,.9);g.fillRect(x-4,y+1,8,14);
+            g.fillStyle(0xf0d99c,.18);g.fillRect(x-w*.3,y-1,w*.6,14);
+          };
+          [
+            [600,450,104],[1752,435,112],[1200,720,154],[672,1050,98],[1752,1035,120],
+            [390,320,78],[820,300,88],[1020,350,84],[1450,300,94],[1880,350,92],
+            [360,610,86],[820,590,96],[1040,560,82],[1450,610,100],[1880,620,92],
+            [380,850,90],[900,880,96],[1120,920,88],[1450,860,100],[1900,870,94]
+          ].forEach(([x,y,w],i)=>{
+            rooftopDetail(x,y,w);
+            if(i%2===0) storefront(x,y+18,w,[0x9d7546,0x76513e,0x65745a,0x8c7049][i%4]);
+            if(i%3===1){
+              const fx=x+w*.39,fy=y-7;
+              g.lineStyle(2,0x827b68,.82);g.beginPath();
+              g.moveTo(fx,fy-12);g.lineTo(fx,fy+42);g.moveTo(fx-8,fy+2);g.lineTo(fx+2,fy+2);
+              g.moveTo(fx-8,fy+20);g.lineTo(fx+2,fy+20);g.moveTo(fx-8,fy+38);g.lineTo(fx+2,fy+38);g.strokePath();
+            }
+          });
+          const neonSign=(x,y,label,color='#d8b778')=>this.add.text(x,y,label,{
+            fontFamily:'Arial',fontSize:'10px',fontStyle:'bold',color,
+            backgroundColor:'#171713',padding:{x:5,y:3},letterSpacing:1
+          }).setOrigin(.5).setDepth(y+20);
+          neonSign(600,474,'FAMILY HQ');
+          neonSign(1200,744,'MF BANK');
+          neonSign(1752,459,'MOTOR WORKS');
           // Empty lots with painted boundaries correspond to purchasable land.
           const lot=(x,y)=>{g.lineStyle(3,0xc3a36b,.65);g.beginPath();g.moveTo(x,y-43);g.lineTo(x+76,y);g.lineTo(x,y+43);g.lineTo(x-76,y);g.closePath();g.strokePath();g.lineStyle(1,0xc3a36b,.25);g.beginPath();g.moveTo(x-30,y-15);g.lineTo(x+30,y+15);g.moveTo(x+30,y-15);g.lineTo(x-30,y+15);g.strokePath();};
           [[360,645],[2040,645],[1008,1170],[1392,1170],[360,1170]].forEach(p=>lot(p[0],p[1]));
