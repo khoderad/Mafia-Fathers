@@ -64,6 +64,34 @@ function getInteriorProfile(building) {
   return interiorProfiles[building.type] || interiorProfiles.Business;
 }
 
+function MissionScene({job,activeJob,jobNow}) {
+  const progress=Math.min(100,Math.max(0,((jobNow-activeJob.startedAt)/(activeJob.endsAt-activeJob.startedAt))*100));
+  const seconds=Math.max(0,Math.ceil((activeJob.endsAt-jobNow)/1000));
+  const scenes={
+    street:{name:'MULBERRY STREET',tag:'DENSE CITY BLOCK',objective:'Blend into the evening crowd',sky:'A narrow street lined with tenements, shopfronts and warm street lamps.'},
+    car:{name:'BACK ALLEY GARAGE',tag:'VEHICLE EXTRACTION',objective:'Get the vehicle out of the district',sky:'A quiet service lane behind the neighborhood garages.'},
+    protection:{name:'LITTLE ITALY · MAIN ROAD',tag:'COLLECTION ROUTE',objective:'Complete the neighborhood collection',sky:'A row of family-owned storefronts under the glow of old lamps.'},
+    delivery:{name:'EAST DOCKS',tag:'NIGHT TRANSIT',objective:'Reach the drop point before sunrise',sky:'Industrial warehouses, wet pavement and distant harbor lights.'},
+    surveillance:{name:'RIVAL TERRITORY',tag:'RECONNAISSANCE',objective:'Observe the rival meeting point',sky:'A dim corner overlooking a guarded rival property.'}
+  };
+  const scene=scenes[job?.scene]||scenes.street;
+  return <section className={'mission-live mission-'+(job?.scene||'street')}>
+    <div className="mission-scene-top"><div><p className="eyebrow">LIVE MISSION ENVIRONMENT</p><h3>{scene.name}</h3><span>{scene.tag}</span></div><b>{seconds}s</b></div>
+    <div className="mission-art" aria-label={scene.sky}>
+      <div className="mission-moon"/><div className="mission-skyline"><i/><i/><i/><i/><i/></div>
+      <div className="mission-building mission-building-left"><i/><i/><i/><i/></div><div className="mission-building mission-building-right"><i/><i/><i/><i/></div>
+      <div className="mission-lamp lamp-left"/><div className="mission-lamp lamp-right"/>
+      <div className="mission-ground"/>
+      <div className="mission-prop">{job?.scene==='car'?'▰':job?.scene==='delivery'?'▦':job?.scene==='surveillance'?'◉':job?.scene==='protection'?'◆':'♟'}</div>
+      <div className="mission-agent"><i/><b/><span/></div>
+      <div className="mission-scene-caption">{scene.objective}</div>
+      <div className="mission-scanline"/>
+    </div>
+    <div className="mission-status"><span>FIELD PROGRESS</span><strong>{Math.round(progress)}%</strong><div><i style={{width:progress+'%'}}/></div></div>
+    <p className="mission-scene-description">{scene.sky}</p>
+  </section>;
+}
+
 function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot }) {
   const host = useRef(null);
   const viewport = useRef(null);
@@ -649,11 +677,11 @@ export default function App() {
   }
 
   const availableJobs = [
-    { id: 'pickpocket', title: 'Pickpocket on Mulberry Street', description: 'Keep your head down and make your first money on the crowded streets.', duration: 10000, cashReward: 450, respectReward: 1, difficulty: 'STARTER', icon: '♧' },
-    { id: 'car-theft', title: 'Steal a Parked Car', description: 'Take a parked car across the district. Your first step into the city’s underworld.', duration: 18000, cashReward: 1200, respectReward: 3, difficulty: 'STARTER', icon: '▰' },
-    { id: 'protection-run', title: 'Collect Protection Money', description: "Collect the family's dues from a local business in Little Italy.", duration: 12000, cashReward: 1800, respectReward: 5, difficulty: 'LOW', icon: '◆' },
-    { id: 'night-delivery', title: 'Night Delivery', description: 'Move a discreet package across the district before sunrise.', duration: 25000, cashReward: 3500, respectReward: 10, difficulty: 'MEDIUM', icon: '▣' },
-    { id: 'rival-surveillance', title: 'Watch the Rivals', description: 'Keep an eye on a rival crew and bring back useful information.', duration: 40000, cashReward: 6000, respectReward: 18, difficulty: 'HIGH', icon: '◉' }
+    { id: 'pickpocket', title: 'Pickpocket on Mulberry Street', description: 'Keep your head down and make your first money on the crowded streets.', duration: 10000, cashReward: 450, respectReward: 1, difficulty: 'STARTER', icon: '♧', scene:'street' },
+    { id: 'car-theft', title: 'Steal a Parked Car', description: 'Take a parked car across the district. Your first step into the city’s underworld.', duration: 18000, cashReward: 1200, respectReward: 3, difficulty: 'STARTER', icon: '▰', scene:'car' },
+    { id: 'protection-run', title: 'Collect Protection Money', description: "Collect the family's dues from a local business in Little Italy.", duration: 12000, cashReward: 1800, respectReward: 5, difficulty: 'LOW', icon: '◆', scene:'protection' },
+    { id: 'night-delivery', title: 'Night Delivery', description: 'Move a discreet package across the district before sunrise.', duration: 25000, cashReward: 3500, respectReward: 10, difficulty: 'MEDIUM', icon: '▣', scene:'delivery' },
+    { id: 'rival-surveillance', title: 'Watch the Rivals', description: 'Keep an eye on a rival crew and bring back useful information.', duration: 40000, cashReward: 6000, respectReward: 18, difficulty: 'HIGH', icon: '◉', scene:'surveillance' }
   ];
 
   function jobLock(job) {
@@ -703,7 +731,7 @@ export default function App() {
   })();
 
   function startJob(job) {
-    if (activeJob || territoryOperation) return;
+    if (activeJob || territoryOperation || activeFamilyBattle || pendingRaid) return;
     const lockReason = jobLock(job);
     if (lockReason) { setNotice(lockReason); return; }
     const driverLevels = familyMembers.filter(m => m.role === 'Driver').reduce((n,m) => n + (m.level || 1), 0);
@@ -713,7 +741,7 @@ export default function App() {
     const cashReward = Math.round(job.cashReward * (1 + accountantLevels * .08));
     const respectReward = Math.round(job.respectReward * (1 + enforcerLevels * .1));
     const startedAt = Date.now();
-    setActiveJob({ id: job.id, title: job.title, startedAt, endsAt: startedAt + duration, cashReward, respectReward });
+    setActiveJob({ id: job.id, title: job.title, scene:job.scene, startedAt, endsAt: startedAt + duration, cashReward, respectReward });
     setJobNow(startedAt);
     setNotice('Your crew is on the move. Stay sharp, Don.');
   }
@@ -781,7 +809,7 @@ export default function App() {
       {battleHistory.length>0&&<><h3 className="family-section-title">RECENT BATTLES</h3><div className="battle-history">{battleHistory.map(b=><div key={b.id}><span>{b.won?'VICTORY':'DEFEAT'}</span><b>{b.opponent}</b><small>{b.power} vs {b.enemyPower} PWR</small></div>)}</div></>}
       <div className="notice">{notice}</div>
     </section>}
-    {tab === 'jobs' && <section className="simple-panel"><p className="eyebrow">{storyObjective.chapter}</p><h2>{storyObjective.title}</h2><p className="muted">{storyObjective.detail}</p><div className="story-objective"><b>STORY PROGRESS · {storyObjective.progress}%</b><span>{storyObjective.status}</span><div className="story-progress"><i style={{width: storyObjective.progress + '%'}} /></div></div><h3 className="family-section-title">AVAILABLE JOBS</h3><p className="muted">Choose a job, send your crew, then collect the reward when they return.</p><div className="jobs-grid">{availableJobs.map(job => { const isActive = activeJob?.id === job.id; const busy = Boolean(activeJob || territoryOperation || activeFamilyBattle || pendingRaid); const lockReason = jobLock(job); const locked = Boolean(lockReason); const progress = isActive ? Math.min(100, Math.max(0, ((jobNow - activeJob.startedAt) / (activeJob.endsAt - activeJob.startedAt)) * 100)) : 0; return <article className={'job-card '+(isActive ? 'active-job-card' : '')} key={job.id}><div className="job-card-copy"><span className="job-type">{job.difficulty} · {Math.round(job.duration/1000)} SEC</span><h3>{job.title}</h3><p className="muted">{job.description}</p><b>Reward: ${job.cashReward.toLocaleString('en-US')} + {job.respectReward} Respect</b>{locked && <small className="job-lock-reason">🔒 {lockReason}</small>}{isActive && <div className="job-progress-wrap"><div className="job-progress-label"><span>{jobNow >= activeJob.endsAt ? 'CREW RETURNED' : 'CREW IN THE FIELD'}</span><strong>{Math.max(0, Math.ceil((activeJob.endsAt - jobNow) / 1000))}s</strong></div><div className="job-progress"><i style={{width: progress + '%'}} /></div></div>}</div>{isActive ? <button className="gold-button" onClick={claimJob} disabled={jobNow < activeJob.endsAt}>{jobNow < activeJob.endsAt ? 'JOB IN PROGRESS…' : 'CLAIM REWARD ↗'}</button> : <button className="gold-button" onClick={() => startJob(job)} disabled={busy || locked}>{locked ? 'LOCKED' : busy ? 'CREW BUSY' : 'SEND CREW ↗'}</button>}</article>; })}</div>{activeJob && <p className="job-footnote">Your crew is busy. This mission is saved automatically if you leave the game.</p>}</section>}
+    {tab === 'jobs' && <section className="simple-panel"><p className="eyebrow">{storyObjective.chapter}</p><h2>{storyObjective.title}</h2><p className="muted">{storyObjective.detail}</p><div className="story-objective"><b>STORY PROGRESS · {storyObjective.progress}%</b><span>{storyObjective.status}</span><div className="story-progress"><i style={{width: storyObjective.progress + '%'}} /></div></div><h3 className="family-section-title">AVAILABLE JOBS</h3><p className="muted">Choose a job, send your crew, then collect the reward when they return.</p>{activeJob&&<MissionScene job={availableJobs.find(j=>j.id===activeJob.id)} activeJob={activeJob} jobNow={jobNow}/>}<div className="jobs-grid">{availableJobs.map(job => { const isActive = activeJob?.id === job.id; const busy = Boolean(activeJob || territoryOperation || activeFamilyBattle || pendingRaid); const lockReason = jobLock(job); const locked = Boolean(lockReason); const progress = isActive ? Math.min(100, Math.max(0, ((jobNow - activeJob.startedAt) / (activeJob.endsAt - activeJob.startedAt)) * 100)) : 0; return <article className={'job-card '+(isActive ? 'active-job-card' : '')} key={job.id}><div className="job-card-copy"><span className="job-type">{job.difficulty} · {Math.round(job.duration/1000)} SEC</span><h3>{job.title}</h3><p className="muted">{job.description}</p><b>Reward: ${job.cashReward.toLocaleString('en-US')} + {job.respectReward} Respect</b>{locked && <small className="job-lock-reason">🔒 {lockReason}</small>}{isActive && <div className="job-progress-wrap"><div className="job-progress-label"><span>{jobNow >= activeJob.endsAt ? 'CREW RETURNED' : 'CREW IN THE FIELD'}</span><strong>{Math.max(0, Math.ceil((activeJob.endsAt - jobNow) / 1000))}s</strong></div><div className="job-progress"><i style={{width: progress + '%'}} /></div></div>}</div>{isActive ? <button className="gold-button" onClick={claimJob} disabled={jobNow < activeJob.endsAt}>{jobNow < activeJob.endsAt ? 'JOB IN PROGRESS…' : 'CLAIM REWARD ↗'}</button> : <button className="gold-button" onClick={() => startJob(job)} disabled={busy || locked}>{locked ? 'LOCKED' : busy ? 'CREW BUSY' : 'SEND CREW ↗'}</button>}</article>; })}</div>{activeJob && <p className="job-footnote">Your crew is busy. This mission is saved automatically if you leave the game.</p>}</section>}
     {tab === 'empire' && <section className="simple-panel empire-panel">
       <p className="eyebrow">YOUR HOLDINGS · LITTLE ITALY</p><h2>The Family Portfolio</h2>
       <p className="muted">Every property is an asset. Upgrade your holdings to increase their hourly income and strengthen your control of the district.</p>
