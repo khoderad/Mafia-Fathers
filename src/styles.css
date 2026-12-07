@@ -200,3 +200,7 @@
   .game-app .hud-stats .income-stat span{font-size:5px;letter-spacing:.5px}
   .game-app .hud-stats .income-stat strong{font-size:14px}
 }
+
+
+/* Chapter one: street-level story objective */
+.story-objective{display:flex;flex-direction:column;gap:6px;margin:16px 0;padding:13px 15px;border:1px solid #806944;background:linear-gradient(110deg,#29251c,#1b1d17);box-shadow:inset 3px 0 #c4a36a}.story-objective b{font:700 9px 'DM Sans';letter-spacing:1.5px;color:#d9bd82}.story-objective span{font-size:11px;line-height:1.6;color:#c5bdab}
