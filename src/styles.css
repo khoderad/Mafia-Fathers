@@ -212,3 +212,33 @@
 .job-card .gold-button:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.45)}
 .story-objective{display:flex;flex-direction:column;gap:7px}
 .story-objective span{line-height:1.65}
+
+
+/* Enterable hideout and property interiors */
+.interior-entry-button{width:100%;margin-top:8px;padding:11px 14px;border:1px solid #9a7b48;background:linear-gradient(110deg,#29251c,#1c2119);color:#e2c58d;font-size:9px;font-weight:700;letter-spacing:1.4px;cursor:pointer;display:flex;justify-content:space-between}
+.interior-entry-button:hover{background:#393020;border-color:#d4b474}
+.interior-overlay{position:absolute;z-index:35;inset:0;padding:94px 5vw 82px;background:radial-gradient(ellipse at 50% 30%,#303126,#11140ff5 72%);display:flex;flex-direction:column;gap:20px;overflow:auto}
+.interior-topline{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #8e754d66;padding-bottom:15px}
+.interior-topline h2{font:700 34px 'Barlow Condensed';letter-spacing:1px;margin:0;color:#eadfc9}
+.interior-topline span{font-size:9px;letter-spacing:1.5px;color:#8f927d}
+.interior-topline>button{border:1px solid #8e754d;background:#211f19;color:#e5c98e;padding:12px;font-size:9px;letter-spacing:1px;cursor:pointer}
+.interior-scene{width:min(100%,1000px);min-height:440px;margin:auto;display:flex;flex-direction:column;filter:drop-shadow(0 20px 35px #0008)}
+.interior-wall{height:150px;position:relative;background:linear-gradient(135deg,#3b3024,#282820 48%,#453728);border:1px solid #796044;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.interior-wall:after{content:"";position:absolute;inset:12px;border:1px solid #a68c5b44;pointer-events:none}
+.wall-sign{width:74px;height:74px;display:grid;place-items:center;border:2px solid #b7965e;color:#e2c58d;font:800 36px 'Barlow Condensed';box-shadow:0 0 30px #c19a4d33}
+.wall-lamp{position:absolute;left:15%;top:30%;color:#e4c783;font-size:28px;text-shadow:0 0 18px #e4c783}
+.wall-lamp.second{left:auto;right:15%}
+.interior-floor{flex:1;min-height:290px;padding:24px;background:linear-gradient(145deg,#4a4030,#292a22 48%,#3b3428);border:1px solid #796044;border-top:5px solid #171812;display:grid;grid-template-columns:1.2fr .8fr;gap:22px}
+.interior-room-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.interior-room{min-height:112px;padding:16px;text-align:left;background:linear-gradient(145deg,#24251f,#171914);border:1px solid #65543a;color:#e8ddc8;display:flex;flex-direction:column;align-items:flex-start;gap:7px;cursor:pointer}
+.interior-room>span{font-size:25px;color:#d4b474}
+.interior-room b{font:600 17px 'Barlow Condensed';letter-spacing:.5px}
+.interior-room small{font-size:9px;line-height:1.5;color:#999487}
+.interior-room.selected{border-color:#e0bd79;background:linear-gradient(145deg,#3a3020,#202119);box-shadow:inset 3px 0 #c4a36a}
+.interior-detail{align-self:stretch;padding:20px;background:#171914d9;border:1px solid #8e754d66;display:flex;flex-direction:column;align-items:flex-start}
+.interior-detail h3{font:600 25px 'Barlow Condensed';margin:0;color:#e5d5b5}
+.interior-detail p:not(.eyebrow){font-size:11px;line-height:1.7;color:#aaa28f}
+.interior-detail>strong{margin-top:auto;color:#dfc58e;font:600 24px 'Barlow Condensed'}
+.interior-detail>strong small{font:9px 'DM Sans';letter-spacing:1px;color:#999487;margin-left:5px}
+.interior-detail>button{width:100%;margin-top:12px;padding:12px;background:#b7965e;border:0;color:#17140f;font-size:9px;font-weight:700;letter-spacing:1px;cursor:pointer}
+@media(max-width:700px){.interior-overlay{padding:76px 10px 72px;gap:12px}.interior-topline h2{font-size:26px}.interior-topline>button{padding:9px 7px;font-size:8px}.interior-scene{min-height:0}.interior-wall{height:95px}.wall-sign{width:50px;height:50px;font-size:26px}.interior-floor{padding:10px;grid-template-columns:1fr;gap:10px}.interior-room-grid{gap:7px}.interior-room{min-height:90px;padding:10px}.interior-room b{font-size:15px}.interior-detail{padding:13px}.interior-detail h3{font-size:21px}.interior-detail>strong{margin-top:8px}}
