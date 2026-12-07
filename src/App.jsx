@@ -195,6 +195,35 @@ function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectP
           for(let y=35;y<1500;y+=92){
             g.lineStyle(2,0x71909a,.28);g.beginPath();g.moveTo(2200,y);g.lineTo(2380,y+26);g.strokePath();
           }
+          // Harbor district: layered piers, mooring posts, cargo vessel and animated water reflections.
+          const pier=(x,y,len=150)=>{
+            g.fillStyle(0x171b18,1);g.fillPoints([{x,y},{x: x+len,y:y+len*.28},{x:x+len,y:y+len*.28+12},{x,y:12+y}],true);
+            g.fillStyle(0x756b55,1);g.fillPoints([{x,y:y-5},{x:x+len,y:y+len*.28-5},{x:x+len,y:y+len*.28+5},{x,y}],true);
+            g.lineStyle(2,0xb6a27a,.45);g.beginPath();g.moveTo(x,y-5);g.lineTo(x+len,y+len*.28-5);g.strokePath();
+            for(let n=0;n<5;n++){const px=x+18+n*28,py=y+n*7;g.fillStyle(0x28251e,1);g.fillRect(px,py,5,18);}
+          };
+          pier(2020,310,130);pier(1980,650,175);pier(2010,1010,145);
+          // Cargo ship silhouette sits in the eastern channel.
+          const ship=this.add.container(2255,805);
+          const hull=this.add.graphics();
+          hull.fillStyle(0x080c0e,.55);hull.fillEllipse(8,22,190,42);
+          hull.fillStyle(0x293b40,1);hull.fillPoints([{x:-95,y:0},{x:82,y:0},{x:66,y:26},{x:-72,y:26}],true);
+          hull.fillStyle(0x9a7650,1);hull.fillRect(-48,-24,92,24);
+          hull.fillStyle(0x52636a,1);hull.fillRect(48,-45,28,45);
+          hull.fillStyle(0xe0c17c,.85);hull.fillRect(55,-38,7,8);
+          for(let n=0;n<4;n++){hull.fillStyle([0x9b6946,0x59666a,0x85734e,0x4d5a5b][n],1);hull.fillRect(-42+n*22,-20,18,16);}
+          ship.add(hull);ship.setDepth(805);
+          this.tweens.add({targets:ship,y:820,duration:6200,ease:'Sine.easeInOut',yoyo:true,repeat:-1});
+          // Cargo cranes on the quay.
+          const crane=(x,y)=>{
+            g.lineStyle(7,0x514b3d,1);g.beginPath();g.moveTo(x,y);g.lineTo(x,y-112);g.lineTo(x+72,y-112);g.lineTo(x+72,y-22);g.strokePath();
+            g.lineStyle(3,0xb69b68,.8);g.beginPath();g.moveTo(x+72,y-112);g.lineTo(x+104,y-112);g.moveTo(x+92,y-112);g.lineTo(x+92,y-54);g.strokePath();
+            g.fillStyle(0xd0b477,.8);g.fillCircle(x,y-112,6);
+          };
+          crane(2055,290);crane(2035,950);
+          const harborShimmer=this.add.graphics();
+          for(let n=0;n<24;n++){const x=2195+(n%4)*48,y=90+Math.floor(n/4)*205;harborShimmer.lineStyle(2,0x9bb7b5,.13);harborShimmer.beginPath();harborShimmer.moveTo(x,y);harborShimmer.lineTo(x+18+(n%3)*8,y+3);harborShimmer.strokePath();}
+          this.tweens.add({targets:harborShimmer,alpha:{from:.35,to:1},duration:2600,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
           // A green public square with paths, benches and trees.
           g.fillStyle(0x263c2b,1);g.fillRoundedRect(130,105,360,245,18);
           g.lineStyle(5,0x9b916d,.45);g.strokeRoundedRect(145,120,330,215,14);
