@@ -791,3 +791,50 @@
  .game-app .ios-city-map .street-glow,.game-app .ios-city-map .lamp-core,
  .game-app .ios-city-map .svg-car,.game-app .ios-city-map .steam-puff{animation:none!important}
 }
+
+
+/* GRAPHICS PASS 18 · mobile map visibility and compact HUD */
+@media(max-width:700px){
+  .game-app .hud-stats{
+    top:62px!important;left:8px!important;right:8px!important;
+    height:43px;min-height:43px;display:grid!important;
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    align-items:stretch;gap:0;padding:0;
+    background:#11150fc9!important;border:1px solid #9d855344;
+    box-shadow:0 3px 12px #0005;backdrop-filter:blur(5px);
+  }
+  .game-app .hud-stats .stat{
+    min-width:0!important;padding:3px 2px!important;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    border-right:1px solid #5b523c!important;border-bottom:0!important;
+  }
+  .game-app .hud-stats .stat span{
+    font-size:5px!important;line-height:1.1;letter-spacing:.55px!important;
+    white-space:nowrap;opacity:.72;
+  }
+  .game-app .hud-stats .stat strong{
+    font-size:14px!important;line-height:1.05;margin:3px 0 0!important;
+    white-space:nowrap;
+  }
+  .game-app .hud-stats .stat small{display:none!important}
+  .game-app .map-heading{
+    top:113px!important;left:10px!important;
+    padding:4px 7px!important;gap:6px;
+    background:#11150f9c!important;border:1px solid #9d85532b!important;
+    backdrop-filter:blur(3px);
+  }
+  .game-app .map-heading h2{font-size:14px!important}
+  .game-app .map-heading .eyebrow{font-size:6px!important;margin-bottom:1px!important}
+  .game-app .map-heading .district-tag{font-size:5px!important;padding:3px 4px!important}
+  .game-app .map-compass{top:113px!important;right:10px!important}
+  .game-app .map-hint{display:none!important}
+  .game-app .map-controls{bottom:calc(58px + 99px)!important;right:9px!important}
+  .game-app .map-controls button{width:29px;height:29px}
+  .game-app .property-sheet{bottom:62px!important}
+  .game-app .property-sheet-compact{max-height:76px!important}
+}
+@media(max-width:390px){
+  .game-app .hud-stats .stat span{font-size:4.5px!important;letter-spacing:.25px!important}
+  .game-app .hud-stats .stat strong{font-size:12px!important}
+  .game-app .map-heading h2{font-size:13px!important}
+}
