@@ -889,3 +889,34 @@
   .game-app .map-full-panel .map-compass{top:122px}
   .game-app .map-full-panel .map-controls{bottom:calc(66px + 174px)}
 }
+
+
+/* PERFORMANCE MODE · static lighting and reduced scene decoration */
+.game-app .ios-city-map .street-glow,
+.game-app .ios-city-map .lamp-core,
+.game-app .ios-city-map .steam-puff{
+  animation:none!important;
+  will-change:auto!important;
+}
+.game-app .ios-city-map .street-glow{opacity:.07!important;transform:none!important}
+.game-app .ios-city-map .lamp-core{opacity:.88!important}
+.game-app .ios-city-map .steam-puff{display:none!important}
+.game-app .ios-city-map .svg-car{filter:none!important}
+.interior-art.club .interior-art-light:after,
+.interior-art.club .interior-art-window,
+.interior-art.club .interior-art-sign,
+.interior-art.club .interior-art-npc,
+.interior-art.club .interior-art-furniture:after{
+  animation:none!important;
+  will-change:auto!important;
+}
+.interior-art.club .interior-art-light:after{opacity:.72!important;filter:none!important}
+.interior-art.club .interior-art-window{filter:none!important}
+.interior-art.club .interior-art-sign{box-shadow:0 2px 6px #0006!important}
+.interior-art.club .interior-art-furniture:after{display:none!important}
+.mission-lamp:before,
+.mission-delivery .mission-art:before{
+  animation:none!important;
+}
+.mission-lamp:before{opacity:.8!important}
+.mission-delivery .mission-art:before{display:none!important}
