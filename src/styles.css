@@ -179,3 +179,5 @@
 /* Password recovery link */
 .auth-text-link{display:block;margin:14px auto 0;padding:7px 10px;border:0;background:transparent;color:#c7a96f;font-size:9px;font-weight:700;letter-spacing:1.4px;cursor:pointer}
 .auth-text-link:hover{color:#f0d59a;text-decoration:underline}
+
+.job-progress-wrap{margin-top:16px;max-width:420px}.job-progress-label{display:flex;justify-content:space-between;align-items:center;color:#b9a77f;font-size:9px;letter-spacing:1.2px;margin-bottom:7px}.job-progress-label strong{font-size:11px;color:#e4d3ae}.job-progress{height:6px;background:#39382f;overflow:hidden}.job-progress i{height:100%;display:block;background:linear-gradient(90deg,#8c6b3f,#dfc184);transition:width .2s linear}.job-card .gold-button:disabled{opacity:.55;cursor:not-allowed;background:#71634a}.job-footnote{font-size:10px;color:#898678;margin-top:12px}
