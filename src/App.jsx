@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from './supabaseClient';
-import AuthGate from './AuthGate';
+import AuthGate, { ResetPassword } from './AuthGate';
 
 const initialBuildings = [
   { id: 1, name: 'Family Estate', type: 'HQ', level: 1, x: 50, y: 48, icon: '♜' },
@@ -192,6 +192,7 @@ function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectP
 export default function App() {
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [recoveryMode, setRecoveryMode] = useState(() => window.location.hash.includes('type=recovery'));
   const [profile, setProfile] = useState(null);
   const [saveReady, setSaveReady] = useState(false);
   const [tab, setTab] = useState('city');
@@ -211,7 +212,8 @@ export default function App() {
       setSession(data?.session ?? null);
       setAuthLoading(false);
     });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
       setSession(nextSession ?? null);
       if (!nextSession) {
         setProfile(null);
@@ -303,6 +305,7 @@ export default function App() {
     setNotice('Job completed. +$1,800 cash and +5 respect.');
   }
 
+  if (recoveryMode) return <ResetPassword onComplete={() => { window.history.replaceState({}, document.title, window.location.pathname + window.location.search); setRecoveryMode(false); }} />;
   if (authLoading) return <div className="auth-screen"><div className="auth-card"><div className="brand-mark">MF</div><h1>MAFIA FATHERS</h1><p>CONNECTING TO THE FAMILY...</p></div></div>;
   if (!session) return <AuthGate />;
 
