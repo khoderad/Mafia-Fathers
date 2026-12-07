@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { supabase } from './supabaseClient';
+import AuthGate from './AuthGate';
 
 const initialBuildings = [
   { id: 1, name: 'Family Estate', type: 'HQ', level: 1, x: 50, y: 48, icon: '♜' },
@@ -145,6 +147,10 @@ function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectP
 }
 
 export default function App() {
+  const [session, setSession] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [profile, setProfile] = useState(null);
+  const [saveReady, setSaveReady] = useState(false);
   const [tab, setTab] = useState('city');
   const [selected, setSelected] = useState(1);
   const [cash, setCash] = useState(12500);
@@ -153,6 +159,74 @@ export default function App() {
   const [landPlots, setLandPlots] = useState([{id:1,x:15,y:43,owned:false,built:false},{id:2,x:85,y:43,owned:false,built:false},{id:3,x:42,y:78,owned:false,built:false},{id:4,x:58,y:78,owned:false,built:false},{id:5,x:15,y:78,owned:false,built:false}]);
   const [selectedPlot, setSelectedPlot] = useState(null);
   const [notice, setNotice] = useState('Welcome home, Don. Your empire starts here.');
+
+  useEffect(() => {
+    let alive = true;
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!alive) return;
+      if (error) console.error('Session check failed:', error.message);
+      setSession(data?.session ?? null);
+      setAuthLoading(false);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession ?? null);
+      if (!nextSession) {
+        setProfile(null);
+        setSaveReady(false);
+      }
+    });
+    return () => { alive = false; subscription.unsubscribe(); };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadPlayer() {
+      if (!session?.user) { setSaveReady(false); return; }
+      setAuthLoading(true);
+      const user = session.user;
+      let { data: playerProfile, error: profileError } = await supabase
+        .from('profiles').select('*').eq('id', user.id).maybeSingle();
+      if (profileError) console.error('Profile load failed:', profileError.message);
+      if (!playerProfile) {
+        const suggested = (user.user_metadata?.username || user.email?.split('@')[0] || 'Player')
+          .replace(/[^A-Za-z0-9_]/g, '').slice(0, 24) || 'Player';
+        const { data: created, error: createError } = await supabase.from('profiles')
+          .insert({ id: user.id, username: suggested, family_name: user.user_metadata?.family_name || 'New Family' })
+          .select().single();
+        if (createError) console.error('Profile creation failed:', createError.message);
+        playerProfile = created;
+      }
+      const { data: saved, error: saveError } = await supabase
+        .from('game_saves').select('save_data').eq('user_id', user.id).maybeSingle();
+      if (saveError) console.error('Save load failed:', saveError.message);
+      if (cancelled) return;
+      setProfile(playerProfile ?? { username: user.email?.split('@')[0] || 'PLAYER', family_name: 'New Family' });
+      if (saved?.save_data) {
+        const data = saved.save_data;
+        if (Number.isFinite(data.cash)) setCash(data.cash);
+        if (Number.isFinite(data.respect)) setRespect(data.respect);
+        if (Array.isArray(data.buildings)) setBuildings(data.buildings);
+        if (Array.isArray(data.landPlots)) setLandPlots(data.landPlots);
+        if (typeof data.tab === 'string') setTab(data.tab);
+      }
+      setSaveReady(true);
+      setAuthLoading(false);
+    }
+    loadPlayer();
+    return () => { cancelled = true; };
+  }, [session?.user?.id]);
+
+  useEffect(() => {
+    if (!session?.user?.id || !saveReady) return;
+    const timer = setTimeout(async () => {
+      const save_data = { cash, respect, buildings, landPlots, tab };
+      const { error } = await supabase.from('game_saves').upsert({
+        user_id: session.user.id, save_data, updated_at: new Date().toISOString()
+      });
+      if (error) console.error('Game save failed:', error.message);
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [session?.user?.id, saveReady, cash, respect, buildings, landPlots, tab]);
   const active = buildings.find(b => b.id === selected);
   const plot = landPlots.find(p => p.id === selectedPlot);
   const cost = active ? active.level * 2500 : 2500;
@@ -186,10 +260,13 @@ export default function App() {
     setNotice('Job completed. +$1,800 cash and +5 respect.');
   }
 
+  if (authLoading) return <div className="auth-screen"><div className="auth-card"><div className="brand-mark">MF</div><h1>MAFIA FATHERS</h1><p>CONNECTING TO THE FAMILY...</p></div></div>;
+  if (!session) return <AuthGate />;
+
   return <main className={`app ${tab === 'city' ? 'game-app' : 'menu-app'}`}>
     <header className="topbar">
       <div className="brand"><div className="brand-mark">MF</div><div><strong>MAFIA FATHERS</strong><span>RULE THE UNDERWORLD</span></div></div>
-      <div className="player"><span className="online-dot" /> DON <b>KHODERAD</b><div className="avatar">D</div></div>
+      <div className="player"><span className="online-dot" /> DON <b>{profile?.username?.toUpperCase() || 'PLAYER'}</b><div className="avatar">D</div></div>
     </header>
     {tab !== 'city' && <section className="hero">
       <div><p className="eyebrow">THE CITY IS YOURS TO TAKE</p><h1>WELCOME BACK, <em>DON.</em></h1><p className="sub">Build your family. Control the streets. Become a legend.</p></div>
