@@ -10,6 +10,28 @@ export default function AuthGate() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
+  async function resendConfirmation() {
+    if (!email.trim()) {
+      setMessage('Enter your email address first.');
+      return;
+    }
+    setBusy(true);
+    setMessage('');
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: email.trim(),
+        options: { emailRedirectTo: 'https://mafia-fathers.pages.dev/' },
+      });
+      if (error) throw error;
+      setMessage('If this account is awaiting confirmation, a new confirmation email has been sent. Check your inbox and spam folder.');
+    } catch (error) {
+      setMessage(error.message || 'Could not resend the confirmation email. Please try again later.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function submit(event) {
     event.preventDefault();
     setBusy(true);
@@ -69,7 +91,8 @@ export default function AuthGate() {
         <input type="password" value={password} onChange={e=>setPassword(e.target.value)} minLength={8} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} placeholder="At least 8 characters" required />
         <button className="auth-submit" disabled={busy}>{busy ? 'PLEASE WAIT...' : mode === 'signup' ? 'BUILD MY FAMILY ↗' : 'ENTER THE CITY ↗'}</button>
       </form>
-      {message && <p className="auth-message">{message}</p>}
+      {mode === 'signup' && <button type="button" className="auth-switch" onClick={resendConfirmation} disabled={busy}>RESEND CONFIRMATION EMAIL</button>}
+      {message && <p className="auth-message">{message}</p>
       <p className="auth-footnote">YOUR EMPIRE IS SAVED TO YOUR ACCOUNT</p>
     </div>
   </main>;
