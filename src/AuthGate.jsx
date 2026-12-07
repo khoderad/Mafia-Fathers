@@ -100,7 +100,7 @@ export default function AuthGate() {
         <button type="button" className="auth-resend-button" onClick={resendConfirmation} disabled={busy}>
           {busy ? 'SENDING…' : 'RESEND'}
         </button>
-      </div>
+      </div>}
       {message && <p className="auth-message">{message}</p>}
       <p className="auth-footnote">YOUR EMPIRE IS SAVED TO YOUR ACCOUNT</p>
     </div>
