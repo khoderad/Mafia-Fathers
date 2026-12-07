@@ -175,3 +175,7 @@
 .auth-resend-button:disabled{opacity:.5;cursor:wait}
 .auth-card .auth-message{border:1px solid #6e5d3d;background:#211f19;color:#e0cca3;text-align:left}
 @media(max-width:380px){.auth-resend{gap:8px;padding:10px 8px}.auth-resend-copy span{font-size:8px}.auth-resend-button{padding:8px}}
+
+/* Password recovery link */
+.auth-text-link{display:block;margin:14px auto 0;padding:7px 10px;border:0;background:transparent;color:#c7a96f;font-size:9px;font-weight:700;letter-spacing:1.4px;cursor:pointer}
+.auth-text-link:hover{color:#f0d59a;text-decoration:underline}
