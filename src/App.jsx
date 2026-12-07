@@ -322,8 +322,15 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           const lot=(x,y)=>{g.lineStyle(3,0xc3a36b,.65);g.beginPath();g.moveTo(x,y-43);g.lineTo(x+76,y);g.lineTo(x,y+43);g.lineTo(x-76,y);g.closePath();g.strokePath();g.lineStyle(1,0xc3a36b,.25);g.beginPath();g.moveTo(x-30,y-15);g.lineTo(x+30,y+15);g.moveTo(x+30,y-15);g.lineTo(x-30,y+15);g.strokePath();};
           [[360,645],[2040,645],[1008,1170],[1392,1170],[360,1170]].forEach(p=>lot(p[0],p[1]));
           // Street lamps and parked cars bring scale and life to the district.
-          const lamp=(x,y)=>{g.lineStyle(3,0x9a8b68,1);g.beginPath();g.moveTo(x,y);g.lineTo(x,y-38);g.lineTo(x+10,y-43);g.strokePath();g.fillStyle(0xe4c783,.9);g.fillCircle(x+10,y-43,4);};
-          [[540,250],[960,490],[1510,470],[1930,780],[820,970],[1510,1160],[1130,270],[400,760],[1800,1300]].forEach(p=>lamp(p[0],p[1]));
+          const lamp=(x,y,index=0)=>{
+            g.lineStyle(3,0x9a8b68,1);g.beginPath();g.moveTo(x,y);g.lineTo(x,y-38);g.lineTo(x+10,y-43);g.strokePath();
+            g.fillStyle(0xe4c783,.9);g.fillCircle(x+10,y-43,4);
+            const halo=this.add.circle(x+10,y-43,24,0xe4c783,.12).setDepth(y-42);
+            const bulb=this.add.circle(x+10,y-43,5,0xffe6a3,.8).setDepth(y-41);
+            this.tweens.add({targets:halo,alpha:{from:.045,to:.19},scale:{from:.82,to:1.16},duration:1900+(index%4)*370,yoyo:true,repeat:-1,ease:'Sine.easeInOut',delay:index*130});
+            this.tweens.add({targets:bulb,alpha:{from:.62,to:1},duration:1450+(index%3)*280,yoyo:true,repeat:-1,ease:'Sine.easeInOut',delay:index*170});
+          };
+          [[540,250],[960,490],[1510,470],[1930,780],[820,970],[1510,1160],[1130,270],[400,760],[1800,1300]].forEach((p,i)=>lamp(p[0],p[1],i));
           const car=(x,y,color)=>{diamond(x,y,42,22,0x11120f,.9);diamond(x,y-5,36,17,color);g.fillStyle(0x9ca39a,.8);g.fillRect(x-8,y-12,16,6);};
           car(780,480,0x6c3028);car(1020,770,0x77766b);car(1480,700,0x293d48);car(520,900,0x8b744b);car(1850,980,0x6c3028);car(1320,1120,0x566b74);
 
