@@ -465,7 +465,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <text x="2190" y="65" fill="#a2c0c2" fontSize="24" letterSpacing="5">EAST RIVER</text>
           <text x="120" y="1450" fill="#a49b81" fontSize="20" letterSpacing="5">NEW YORK · 1928</text>
           <g className="district-extension">
-            {Array.from({length:4},(_,row)=>Array.from({length:4},(_,col)=>{ const x=520+col*470,y=1710+row*360,w=92+(col%3)*12;
+            {Array.from({length:4},(_,row)=>Array.from({length:4},(_,col)=>{ const x=520+col*470,y=1800+row*360,w=92+(col%3)*12;
               return <g key={'south-block-'+row+'-'+col} transform={'translate('+x+' '+y+')'}>
                 <path d={'M-'+w*.68+' 12L0 -'+(w*.34)+' '+w*.68+' 12 0 '+(w*.68)+'Z'} fill="#101410" opacity=".58"/>
                 <path d={'M-'+w*.58+' 0L0 -'+(w*.38)+' '+w*.58+' 0 0 '+(w*.38)+'Z'} fill={['#746448','#625b47','#52604f','#6b5b43'][(row+col)%4]} stroke="#aa9568" strokeWidth="2"/>
@@ -478,7 +478,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           </g>
           <g className="street-glows">
             {Array.from({length:18},(_,i)=>{
-              const x=240+(i%5)*430,y=1680+Math.floor(i/5)*365+(i%2)*70;
+              const x=240+(i%5)*430,y=1620+Math.floor(i/5)*360;
               return <g key={'south-lamp-'+i} transform={'translate('+x+' '+y+')'}>
                 <circle className="street-glow" r="44" fill="#e7c77f" opacity=".08"/>
                 <path d="M0 0v-48l12 -7" stroke="#9b8a65" strokeWidth="4" fill="none"/>
