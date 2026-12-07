@@ -102,6 +102,10 @@ function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectP
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const worldWidth = 2400;
   const worldHeight = 1500;
+  const isIOS = typeof navigator !== 'undefined' && (
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
 
   function limits(zoom) {
     const rect = viewport.current?.getBoundingClientRect();
@@ -156,6 +160,9 @@ function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectP
   }
 
   useEffect(() => {
+    // iOS Safari gets a lightweight SVG city map instead of the heavy Phaser scene.
+    // This avoids allocating a large animated canvas/WebGL context on mobile Safari.
+    if (isIOS) return undefined;
     let cancelled = false;
     let instance = null;
     import('phaser').then(({ default: Phaser }) => {
@@ -371,21 +378,11 @@ function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectP
           this.add.text(2160,1435,'MF  /  01',{fontFamily:'Arial',fontSize:'12px',color:'#8b7959',letterSpacing:3});
         }
       }
-      // Keep the large city canvas within mobile Safari's graphics-memory budget.
-      // iOS uses the Canvas renderer at half resolution to avoid WebGL context crashes.
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const isSmallScreen = window.matchMedia('(max-width: 700px)').matches;
       instance = new Phaser.Game({
-        type: isIOS ? Phaser.CANVAS : Phaser.AUTO,
-        width:worldWidth, height:worldHeight, resolution: isIOS || isSmallScreen ? 0.5 : 1,
-        parent:host.current,
+        type: Phaser.AUTO, width:worldWidth, height:worldHeight, parent:host.current,
         backgroundColor:'#171b19', scene:CityScene,
         scale:{mode:Phaser.Scale.NONE},
-        render:{
-          antialias:!isIOS, antialiasGL:!isIOS, pixelArt:false,
-          roundPixels:isIOS, transparent:false, powerPreference:'low-power'
-        }
+        render:{antialias:true, antialiasGL:true, pixelArt:false, roundPixels:false, transparent:false}
       });
     }).catch(err => console.error('Unable to load city renderer',err));
     return () => { cancelled=true; instance?.destroy(true); };
@@ -393,7 +390,40 @@ function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectP
 
   return <div ref={viewport} className="map-shell" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
     <div className="map-world" style={{ transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+')' }}>
-      <div className="phaser-host" ref={host} />
+      <div className="phaser-host" ref={host}>
+        {isIOS && <svg className="ios-city-map" viewBox="0 0 2400 1500" role="img" aria-label="Isometric city map of Little Italy">
+          <defs>
+            <linearGradient id="ios-ground" x2="0" y2="1"><stop stopColor="#394238"/><stop offset="1" stopColor="#202720"/></linearGradient>
+            <linearGradient id="ios-water" x2="1" y2="1"><stop stopColor="#203943"/><stop offset="1" stopColor="#10252d"/></linearGradient>
+            <pattern id="ios-road" width="180" height="180" patternUnits="userSpaceOnUse"><path d="M0 90H180M90 0V180" stroke="#777566" strokeWidth="3" opacity=".34"/><path d="M0 84H180M84 0V180" stroke="#171b19" strokeWidth="13" opacity=".65"/></pattern>
+            <linearGradient id="ios-roof" x2="1" y2="1"><stop stopColor="#8a7652"/><stop offset="1" stopColor="#4a4939"/></linearGradient>
+          </defs>
+          <rect width="2400" height="1500" fill="url(#ios-ground)"/>
+          <rect width="2160" height="1500" fill="url(#ios-road)"/>
+          <path d="M2160 0H2400V1500H2160Z" fill="url(#ios-water)"/>
+          <path d="M2160 0V1500M2180 0V1500" stroke="#a18d63" strokeWidth="12" opacity=".75"/>
+          {Array.from({length:12},(_,i)=><path key={'wave'+i} d={'M2200 '+(70+i*120)+'q70 -22 140 0t140 0'} stroke="#8ba9a5" strokeWidth="3" opacity=".25" fill="none"/>)}
+          <path d="M90 180L2050 180M90 540L2050 540M90 900L2050 900M90 1260L2050 1260M300 70V1420M780 70V1420M1260 70V1420M1740 70V1420" stroke="#171b19" strokeWidth="34" opacity=".75"/>
+          <path d="M90 180L2050 180M90 540L2050 540M90 900L2050 900M90 1260L2050 1260M300 70V1420M780 70V1420M1260 70V1420M1740 70V1420" stroke="#77766a" strokeWidth="2" strokeDasharray="16 24" opacity=".55"/>
+          <g opacity=".95">
+            {[[390,320],[820,300],[1020,350],[1450,300],[1880,350],[360,610],[820,590],[1040,560],[1450,610],[1880,620],[380,850],[900,880],[1120,920],[1450,860],[1900,870],[420,1190],[850,1240],[1120,1240],[1480,1230],[1880,1200]].map(([x,y],i)=><g key={'b'+i} transform={'translate('+x+' '+y+')'}>
+              <path d="M-65 12L0 -24 68 12 0 48Z" fill="#101410" opacity=".6"/>
+              <path d="M-58 0L0 -38 58 0 0 36Z" fill="url(#ios-roof)" stroke="#b19a6c" strokeWidth="3"/>
+              <path d="M-58 0V54L0 90V36Z" fill="#4a4031"/>
+              <path d="M58 0V54L0 90V36Z" fill="#292e27"/>
+              <path d="M-38 18v15m18 -5v15m40 -15v15" stroke="#e1c17d" strokeWidth="7" opacity=".8"/>
+            </g>)}
+          </g>
+          <g transform="translate(1200 720)"><path d="M-100 10L0 -48 100 10 0 68Z" fill="#171914"/><path d="M-88 0L0 -55 88 0 0 54Z" fill="#88734d" stroke="#d4b77f" strokeWidth="4"/><path d="M-88 0V70L0 125V54Z" fill="#554633"/><path d="M88 0V70L0 125V54Z" fill="#343126"/><text x="0" y="28" fill="#f1d99e" fontSize="22" textAnchor="middle">MF BANK</text></g>
+          <g transform="translate(600 450)"><path d="M-75 0L0 -45 75 0 0 45Z" fill="#92744d" stroke="#d2b579" strokeWidth="4"/><path d="M-75 0V70L0 115V45Z" fill="#554633"/><path d="M75 0V70L0 115V45Z" fill="#302b24"/><text x="0" y="28" fill="#f1d99e" fontSize="18" textAnchor="middle">FAMILY HQ</text></g>
+          <g transform="translate(1752 435)"><path d="M-75 0L0 -45 75 0 0 45Z" fill="#665b47" stroke="#bda475" strokeWidth="4"/><path d="M-75 0V70L0 115V45Z" fill="#494236"/><path d="M75 0V70L0 115V45Z" fill="#2f2c26"/><text x="0" y="28" fill="#f1d99e" fontSize="16" textAnchor="middle">MOTOR WORKS</text></g>
+          <g fill="#e1c17d" opacity=".75"><circle cx="550" cy="207" r="12"/><circle cx="970" cy="447" r="12"/><circle cx="1520" cy="427" r="12"/><circle cx="1940" cy="737" r="12"/><circle cx="830" cy="927" r="12"/><circle cx="1520" cy="1117" r="12"/></g>
+          <text x="115" y="65" fill="#d4bd8d" fontSize="38" letterSpacing="8">LITTLE ITALY</text>
+          <text x="115" y="105" fill="#9c9988" fontSize="20" letterSpacing="4">DISTRICT 01 / FAMILY TERRITORY</text>
+          <text x="2190" y="65" fill="#a2c0c2" fontSize="24" letterSpacing="5">EAST RIVER</text>
+          <text x="120" y="1450" fill="#a49b81" fontSize="20" letterSpacing="5">NEW YORK · 1928</text>
+        </svg>}
+      </div>
       <div className="map-buildings">
         {plots.filter(p => !p.built).map(p => <button key={p.id} className={'land-plot '+(p.owned ? 'owned ' : '')+(selectedPlot === p.id ? 'chosen' : '')} style={{ left: p.x + '%', top: p.y + '%' }} onClick={() => onSelectPlot(p.id)}><span>{p.owned ? '⌂' : '+'}</span><small>{p.owned ? 'OWNED LAND' : 'FOR SALE'}</small></button>)}
         {buildings.map(b => <button key={b.id} className={'building '+(selected === b.id ? 'chosen' : '')} style={{ left: b.x + '%', top: b.y + '%' }} onClick={() => onSelect(b.id)}>
