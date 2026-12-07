@@ -325,8 +325,10 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           const lamp=(x,y,index=0)=>{
             g.lineStyle(3,0x9a8b68,1);g.beginPath();g.moveTo(x,y);g.lineTo(x,y-38);g.lineTo(x+10,y-43);g.strokePath();
             g.fillStyle(0xe4c783,.9);g.fillCircle(x+10,y-43,4);
+            const pool=this.add.ellipse(x+7,y+5,64,25,0xe4c783,.055).setDepth(y+1);
             const halo=this.add.circle(x+10,y-43,24,0xe4c783,.12).setDepth(y-42);
             const bulb=this.add.circle(x+10,y-43,5,0xffe6a3,.8).setDepth(y-41);
+            this.tweens.add({targets:pool,alpha:{from:.025,to:.085},scaleX:{from:.86,to:1.12},duration:2400+(index%3)*330,yoyo:true,repeat:-1,ease:'Sine.easeInOut',delay:index*160});
             this.tweens.add({targets:halo,alpha:{from:.045,to:.19},scale:{from:.82,to:1.16},duration:1900+(index%4)*370,yoyo:true,repeat:-1,ease:'Sine.easeInOut',delay:index*130});
             this.tweens.add({targets:bulb,alpha:{from:.62,to:1},duration:1450+(index%3)*280,yoyo:true,repeat:-1,ease:'Sine.easeInOut',delay:index*170});
           };
