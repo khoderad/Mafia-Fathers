@@ -6,6 +6,64 @@ const initialBuildings = [
   { id: 1, name: 'Street Hideout', type: 'HQ', level: 1, x: 50, y: 48, icon: '⌂' },
 ];
 
+const interiorProfiles = {
+  HQ: {sign:'MF',subtitle:'FAMILY HEADQUARTERS',rooms:[
+    {id:'main',icon:'⌂',label:'Family Hall',desc:'Gather your inner circle',title:'The Family Hall',detail:'The heart of the family. Make plans, review your rise and decide who deserves a seat at the table.',action:'OPEN FAMILY',tab:'family'},
+    {id:'office',icon:'▤',label:'War Office',desc:'Plan your next operation',title:'War Planning Office',detail:'Choose street jobs, track your story objectives and send specialists into the field.',action:'VIEW OPERATIONS',tab:'jobs'},
+    {id:'vault',icon:'＄',label:'Cash Vault',desc:'Review family finances',title:'The Cash Vault',detail:'Your family reserves are ready to fund expansion, upgrades and carefully planned operations.',action:'VIEW PORTFOLIO',tab:'empire'},
+    {id:'crew',icon:'♟',label:'Crew Quarters',desc:'Recruit and train specialists',title:'Crew Quarters',detail:'Your trusted specialists prepare here. Train them to improve their contribution to the family.',action:'MANAGE THE FAMILY',tab:'family'}
+  ]},
+  Nightclub:{sign:'♫',subtitle:'NIGHTLIFE & ENTERTAINMENT',rooms:[
+    {id:'main',icon:'♫',label:'Main Floor',desc:'The club is open tonight',title:'Main Dance Floor',detail:'A lively room, a private stage and a steady stream of neighborhood guests keep this business moving.',action:'VIEW PORTFOLIO',tab:'empire'},
+    {id:'bar',icon:'◒',label:'The Bar',desc:'Guest service and sales',title:'The Bar',detail:'The bar serves guests throughout the night. Upgrade the property to grow its business potential.',action:'UPGRADE CLUB',tab:'empire'},
+    {id:'office',icon:'▤',label:'Manager Office',desc:'Review the business',title:'Manager Office',detail:'Keep an eye on the club, its level and the income it contributes to your family.',action:'MANAGE ASSET',tab:'empire'},
+    {id:'backstage',icon:'✦',label:'Backstage',desc:'Private family meetings',title:'Backstage Lounge',detail:'A quiet private room for trusted guests and important family conversations.',action:'VISIT FAMILY',tab:'family'}
+  ]},
+  Garage:{sign:'⚒',subtitle:'AUTOMOTIVE WORKSHOP',rooms:[
+    {id:'main',icon:'▰',label:'Workshop Bay',desc:'Vehicles under service',title:'Workshop Bay',detail:'Mechanics work on vehicles and keep the family garage operating. A higher property level strengthens the business.',action:'VIEW PORTFOLIO',tab:'empire'},
+    {id:'tools',icon:'⚒',label:'Tool Room',desc:'Equipment and upgrades',title:'Tool Room',detail:'Your tools and equipment are the backbone of this operation. Invest in the property to expand capacity.',action:'UPGRADE GARAGE',tab:'empire'},
+    {id:'office',icon:'▤',label:'Service Desk',desc:'Manage daily operations',title:'Service Desk',detail:'Review the garage asset and its contribution to the family income.',action:'MANAGE ASSET',tab:'empire'}
+  ]},
+  Safehouse:{sign:'◆',subtitle:'SECURE FAMILY RESIDENCE',rooms:[
+    {id:'main',icon:'⌂',label:'Safe Room',desc:'A secure place to regroup',title:'Safe Room',detail:'A discreet refuge where trusted family members can regroup away from the streets.',action:'MANAGE FAMILY',tab:'family'},
+    {id:'watch',icon:'◉',label:'Watch Room',desc:'Keep an eye on rivals',title:'Watch Room',detail:'Monitor rival pressure and check the districts your family currently controls.',action:'CHECK TERRITORY',tab:'territory'},
+    {id:'briefing',icon:'▤',label:'Briefing Room',desc:'Prepare family operations',title:'Briefing Room',detail:'Review the next operation and choose the right specialist for the job.',action:'PLAN OPERATIONS',tab:'jobs'}
+  ]},
+  Warehouse:{sign:'▦',subtitle:'STORAGE & LOGISTICS',rooms:[
+    {id:'main',icon:'▦',label:'Storage Floor',desc:'Family inventory space',title:'Storage Floor',detail:'A broad storage floor supports the family supply network. Property upgrades improve its value to the empire.',action:'VIEW PORTFOLIO',tab:'empire'},
+    {id:'loading',icon:'⇄',label:'Loading Dock',desc:'Goods in transit',title:'Loading Dock',detail:'Deliveries arrive and leave through the loading dock. Keep the operation upgraded and productive.',action:'VIEW OPERATIONS',tab:'jobs'},
+    {id:'office',icon:'▤',label:'Logistics Office',desc:'Manage the property',title:'Logistics Office',detail:'Review the warehouse level and its passive income for the family.',action:'MANAGE ASSET',tab:'empire'}
+  ]},
+  Business:{sign:'＄',subtitle:'FAMILY BUSINESS',rooms:[
+    {id:'main',icon:'⌂',label:'Public Floor',desc:'The business is open',title:'Business Floor',detail:'The public-facing space welcomes customers and supports the family’s legitimate income.',action:'VIEW PORTFOLIO',tab:'empire'},
+    {id:'office',icon:'▤',label:'Manager Office',desc:'Business administration',title:'Manager Office',detail:'Track the property, upgrade its facilities and improve the income it generates.',action:'MANAGE ASSET',tab:'empire'},
+    {id:'stock',icon:'▦',label:'Stock Room',desc:'Supplies and inventory',title:'Stock Room',detail:'Supplies are organized here to keep the business running smoothly.',action:'VIEW MARKET',tab:'market'}
+  ]},
+  Operations:{sign:'⚙',subtitle:'FAMILY OPERATIONS',rooms:[
+    {id:'main',icon:'⚙',label:'Operations Floor',desc:'Daily business activity',title:'Operations Floor',detail:'This operational property supports the family network and its steady flow of work.',action:'VIEW PORTFOLIO',tab:'empire'},
+    {id:'office',icon:'▤',label:'Control Office',desc:'Review the operation',title:'Control Office',detail:'Monitor the asset and invest in its next upgrade.',action:'MANAGE ASSET',tab:'empire'},
+    {id:'dispatch',icon:'⇄',label:'Dispatch Room',desc:'Coordinate the crew',title:'Dispatch Room',detail:'Your specialists are ready for new assignments when they are not already in the field.',action:'SEND THE CREW',tab:'jobs'}
+  ]}
+};
+function getInteriorProfile(building) {
+  if(!building) return interiorProfiles.HQ;
+  if(building.marketId==='laundromat') return {...interiorProfiles.Business,sign:'◉',subtitle:'LAUNDROMAT & SERVICE'};
+  if(building.marketId==='jewelry') return {...interiorProfiles.Business,sign:'◇',subtitle:'JEWELRY WORKSHOP'};
+  if(building.marketId==='car-dealer') return {...interiorProfiles.Operations,sign:'▰',subtitle:'MOTOR COMPANY'};
+  if(building.marketId==='fashion') return {...interiorProfiles.Business,sign:'✂',subtitle:'TAILOR HOUSE'};
+  if(building.marketId==='bank') return {...interiorProfiles.Business,sign:'＄',subtitle:'PRIVATE BANK',rooms:[
+    {id:'main',icon:'＄',label:'Bank Lobby',desc:'Private client reception',title:'Private Bank Lobby',detail:'Clients meet discreetly in the lobby of your growing financial institution.',action:'VIEW PORTFOLIO',tab:'empire'},
+    {id:'vault',icon:'▣',label:'Main Vault',desc:'Secure family reserves',title:'Main Vault',detail:'The vault represents the strength of your legitimate financial empire. Keep expanding the business.',action:'UPGRADE BANK',tab:'empire'},
+    {id:'office',icon:'▤',label:'Director Office',desc:'Manage the institution',title:'Director Office',detail:'Review the bank’s level and its contribution to your hourly income.',action:'MANAGE ASSET',tab:'empire'},
+    {id:'security',icon:'◈',label:'Security Room',desc:'Monitor the premises',title:'Security Room',detail:'A secure institution depends on careful oversight and a reliable family network.',action:'CHECK FAMILY',tab:'family'}
+  ]};
+  if(building.name==='Nightclub') return interiorProfiles.Nightclub;
+  if(building.name==='Garage') return interiorProfiles.Garage;
+  if(building.name==='Safehouse') return interiorProfiles.Safehouse;
+  if(building.name==='Warehouse') return interiorProfiles.Warehouse;
+  return interiorProfiles[building.type] || interiorProfiles.Business;
+}
+
 function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot }) {
   const host = useRef(null);
   const viewport = useRef(null);
@@ -411,6 +469,8 @@ export default function App() {
   }, [session?.user?.id, saveReady, incomePerHour, incomeCollectedAt]);
 
   const active = buildings.find(b => b.id === selected);
+  const interiorProfile = insideBuilding ? getInteriorProfile(insideBuilding) : interiorProfiles.HQ;
+  const activeInteriorRoom = interiorProfile.rooms.find(room=>room.id===interiorRoom) || interiorProfile.rooms[0];
   const plot = landPlots.find(p => p.id === selectedPlot);
   const cost = active ? active.level * 2500 : 2500;
   const landCost = 3000;
@@ -704,10 +764,10 @@ export default function App() {
       </> : <><div className="property-title"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Select a property</h2><p className="muted">Tap a building or vacant plot on the map.</p></div></div></>}</aside>
     </section>}
     {tab === 'city' && insideBuilding && <div className="interior-overlay">
-      <div className="interior-topline"><div><p className="eyebrow">PRIVATE PROPERTY · LITTLE ITALY</p><h2>{insideBuilding.name}</h2><span>LEVEL {insideBuilding.level} · FAMILY CONTROLLED</span></div><button onClick={()=>setInsideBuilding(null)}>← BACK TO CITY</button></div>
-      <div className="interior-scene"><div className="interior-wall"><span className="wall-sign">MF</span><span className="wall-lamp">✦</span><span className="wall-lamp second">✦</span></div><div className="interior-floor">
-        <div className="interior-room-grid">{[['main','⌂','Main Hall','The family gathers here'],['office','▤','Planning Office','Review jobs and city operations'],['vault','＄','Cash Room','Keep the family funds secure'],['crew','♟','Crew Quarters','Your specialists prepare for work']].map(([id,icon,label,desc])=><button key={id} className={'interior-room '+(interiorRoom===id?'selected':'')} onClick={()=>setInteriorRoom(id)}><span>{icon}</span><b>{label}</b><small>{desc}</small></button>)}</div>
-        <div className="interior-detail"><p className="eyebrow">CURRENT ROOM</p><h3>{{main:'The Family Hall',office:'Planning Office',vault:'Cash Room',crew:'Crew Quarters'}[interiorRoom]}</h3><p>{{main:'A quiet place behind the city noise. This is where your family story begins.',office:'Plan the next move, track available jobs and build influence across Little Italy.',vault:'Your current family balance is shown below. Every dollar earned moves the empire forward.',crew:'Your trusted specialists rest here between jobs. Recruit and train them to improve operations.'}[interiorRoom]}</p><strong>$ {cash.toLocaleString('en-US')} <small>FAMILY CASH</small></strong><button onClick={()=>{setInsideBuilding(null);setTab(interiorRoom==='crew'?'family':interiorRoom==='office'?'jobs':'city');}}>{interiorRoom==='crew'?'MANAGE THE FAMILY':interiorRoom==='office'?'VIEW AVAILABLE JOBS':'RETURN TO CITY MAP'} ↗</button></div>
+      <div className="interior-topline"><div><p className="eyebrow">PRIVATE PROPERTY · LITTLE ITALY</p><h2>{insideBuilding.name}</h2><span>{interiorProfile.subtitle} · LEVEL {insideBuilding.level||1} · FAMILY CONTROLLED</span></div><button onClick={()=>setInsideBuilding(null)}>← BACK TO CITY</button></div>
+      <div className="interior-scene"><div className="interior-wall"><span className="wall-sign">{interiorProfile.sign}</span><span className="wall-lamp">✦</span><span className="wall-lamp second">✦</span><span className="interior-wall-label">{interiorProfile.subtitle}</span></div><div className="interior-floor">
+        <div className="interior-room-grid">{interiorProfile.rooms.map(room=><button key={room.id} className={'interior-room '+(interiorRoom===room.id?'selected':'')} onClick={()=>setInteriorRoom(room.id)}><span>{room.icon}</span><b>{room.label}</b><small>{room.desc}</small></button>)}</div>
+        <div className="interior-detail"><p className="eyebrow">CURRENT ROOM · {insideBuilding.type}</p><h3>{activeInteriorRoom.title}</h3><p>{activeInteriorRoom.detail}</p><div className="interior-building-stat"><span>PROPERTY LEVEL</span><b>LVL {insideBuilding.level||1}</b></div><div className="interior-building-stat"><span>HOURLY CONTRIBUTION</span><b>$ {incomeRateFor(insideBuilding).toLocaleString('en-US')} / H</b></div><strong>$ {cash.toLocaleString('en-US')} <small>FAMILY CASH</small></strong><button onClick={()=>{setInsideBuilding(null);setTab(activeInteriorRoom.tab);}}>{activeInteriorRoom.action} ↗</button></div>
       </div></div>
     </div>}
     {tab === 'family' && <section className="simple-panel"><p className="eyebrow">THE INNER CIRCLE</p><h2>Your Family</h2><p className="muted">Recruit specialists to make every operation faster and more profitable.</p><div className="family-summary"><strong>{familyMembers.length} / 5</strong><span>CREW MEMBERS</span><strong>{familyMembers.filter(m=>m.role==='Driver').length}</strong><span>DRIVERS</span><strong>{familyMembers.filter(m=>m.role==='Enforcer').length}</strong><span>ENFORCERS</span><strong>{familyMembers.filter(m=>m.role==='Accountant').length}</strong><span>ACCOUNTANTS</span></div><h3 className="family-section-title">RECRUIT NEW MEMBERS</h3><div className="recruit-grid">{recruitmentOptions.map(option=><article className="recruit-card" key={option.role}><div className="recruit-icon">{option.icon}</div><span className="job-type">{option.role.toUpperCase()}</span><h3>{option.title}</h3><p className="muted">{option.description}</p><b className="recruit-perk">{option.perk}</b><button className="gold-button" disabled={familyMembers.length>=5 || cash<option.cost} onClick={()=>recruitMember(option)}>{familyMembers.length>=5?'CREW FULL':cash<option.cost?'NOT ENOUGH CASH':`RECRUIT · ${option.cost.toLocaleString('en-US')}`}</button></article>)}</div><h3 className="family-section-title">YOUR CREW</h3>{familyMembers.length===0 ? <div className="empty-crew">You are on your own for now. Earn money on the streets before recruiting your first specialist.</div> : <div className="crew-list">{familyMembers.map(member=><div className="crew-member" key={member.id}><span>{member.icon}</span><div className="crew-member-info"><b>{member.name}</b><small>{member.role} · LEVEL {member.level || 1}</small></div><button className="train-member-button" disabled={cash < 1500 * (member.level || 1)} onClick={()=>trainMember(member.id)}>TRAIN · $ {(1500 * (member.level || 1)).toLocaleString('en-US')}</button></div>)}</div>}<div className="notice">{notice}</div></section>}
