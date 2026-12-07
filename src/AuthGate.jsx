@@ -24,7 +24,10 @@ export default function AuthGate() {
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { data: { username: cleanUsername, family_name: cleanFamily } },
+          options: {
+            data: { username: cleanUsername, family_name: cleanFamily },
+            emailRedirectTo: 'https://mafia-fathers.pages.dev/',
+          },
         });
         if (error) throw error;
         if (!data.session) {
