@@ -699,3 +699,11 @@
 @keyframes club-sign-flicker{0%,4%,6%,100%{opacity:1}5%,55%{opacity:.62}56%{opacity:1}78%{opacity:.72}79%{opacity:1}}
 @keyframes club-dance{from{translate:0 0;rotate:-2deg}to{translate:0 -5px;rotate:2deg}}
 @media(prefers-reduced-motion:reduce){.interior-art.club .interior-art-light:after,.interior-art.club .interior-art-window,.interior-art.club .interior-art-sign,.interior-art.club .interior-art-npc{animation:none;will-change:auto}}
+
+
+/* GRAPHICS PASS 15 · nightclub moving beams and dance-floor glow */
+.interior-art.club .interior-art-furniture:after{content:"";position:absolute;left:8%;right:8%;top:-165px;height:165px;transform-origin:50% 100%;background:linear-gradient(180deg,#bd79e000 0%,#bd79e022 35%,#bd79e066 100%);clip-path:polygon(43% 0,57% 0,100% 100%,0 100%);opacity:.55;animation:club-beam-sweep 4.8s ease-in-out infinite alternate;pointer-events:none}
+.interior-art.club .interior-art-furniture:before{box-shadow:0 -4px 18px #d38be855}
+.interior-art.club .interior-art-floor-lines{background:radial-gradient(ellipse at 50% 0%,#b77ad02c,transparent 58%),repeating-linear-gradient(90deg,transparent 0 55px,#e6c88b12 56px 57px)}
+@keyframes club-beam-sweep{from{transform:rotate(-17deg) scaleX(.8);opacity:.28}to{transform:rotate(18deg) scaleX(1.15);opacity:.75}}
+@media(prefers-reduced-motion:reduce){.interior-art.club .interior-art-furniture:after{animation:none;opacity:.3}}
