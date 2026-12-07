@@ -191,3 +191,12 @@
 
 /* Specialist training controls */
 .crew-member-info{flex:1;min-width:0}.train-member-button{flex:0 0 auto;border:1px solid #8e754d;background:#2a261e;color:#dfc58e;padding:9px 10px;font-size:8px;font-weight:700;letter-spacing:.7px;cursor:pointer}.train-member-button:disabled{opacity:.45;cursor:not-allowed}.train-member-button:not(:disabled):active{background:#51412a}@media(max-width:520px){.crew-member{flex-wrap:wrap;gap:8px}.train-member-button{width:100%;margin-left:46px}}
+
+
+/* Passive income HUD */
+.game-app .hud-stats .income-stat strong{color:#d8bd83}
+@media(max-width:700px){
+  .game-app .hud-stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .game-app .hud-stats .income-stat span{font-size:5px;letter-spacing:.5px}
+  .game-app .hud-stats .income-stat strong{font-size:14px}
+}
