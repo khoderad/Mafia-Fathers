@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './supabaseClient';
 import AuthGate, { ResetPassword } from './AuthGate';
 
@@ -92,7 +92,7 @@ function MissionScene({job,activeJob,jobNow}) {
   </section>;
 }
 
-function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot }) {
+const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot }) {
   const host = useRef(null);
   const viewport = useRef(null);
   const [view, setView] = useState({ x: 0, y: 0, zoom: 0.62 });
@@ -435,7 +435,7 @@ function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectP
     <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(.12)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(-.12)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => setView({x:0,y:0,zoom:.62})} aria-label="Reset map">⌖</button></div>
     <div className="map-hint">DRAG TO EXPLORE · PINCH TO ZOOM</div>
   </div>;
-}
+});
 export default function App() {
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -463,6 +463,8 @@ export default function App() {
   const [incomeCollectedAt, setIncomeCollectedAt] = useState(Date.now());
   const [insideBuilding, setInsideBuilding] = useState(null);
   const [interiorRoom, setInteriorRoom] = useState('main');
+  const handleMapSelect = useCallback(id => { setSelected(id); setSelectedPlot(null); }, []);
+  const handlePlotSelect = useCallback(id => { setSelected(null); setSelectedPlot(id); }, []);
 
   useEffect(() => {
     let alive = true;
@@ -561,7 +563,7 @@ export default function App() {
 
   useEffect(() => {
     if (!activeJob && !territoryOperation && !pendingRaid && !activeFamilyBattle && !territories.some(t=>t.controlled)) return;
-    const timer = setInterval(() => setJobNow(Date.now()), 250);
+    const timer = setInterval(() => setJobNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [activeJob, territoryOperation, pendingRaid, activeFamilyBattle, territories]);
 
@@ -975,7 +977,7 @@ export default function App() {
     {tab === 'city' && <section className="content-grid city-screen">
       <div className="city-panel map-full-panel">
         <div className="panel-heading map-heading"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Little Italy District</h2></div><span className="district-tag">CONTROLLED</span></div>
-        <CityMap buildings={buildings} selected={selected} onSelect={id=>{setSelected(id);setSelectedPlot(null)}} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={id=>{setSelected(null);setSelectedPlot(id)}} />
+        <CityMap buildings={buildings} selected={selected} onSelect={handleMapSelect} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={handlePlotSelect} />
         <div className="map-legend"><span><i className="legend-gold"/> YOUR BUILDINGS</span><span><i className="legend-road"/> CITY STREETS</span></div>
       </div>
       <aside className="side-panel property-sheet"><div className="sheet-grip"/>{plot ? <><div className="property-title"><div><p className="eyebrow">DISTRICT EXPANSION</p><h2>Vacant Land</h2><p className="muted">Little Italy · Plot #{plot.id}</p></div><span className="district-tag">{plot.owned ? 'OWNED' : 'FOR SALE'}</span></div>{!plot.owned ? <><p className="land-description">Claim this city block and expand your family territory.</p><div className="detail-row"><span>Purchase price</span><b>$ {landCost.toLocaleString('en-US')}</b></div><button className="gold-button" onClick={buyLand}>BUY THIS LAND <span>↗</span></button></> : <><p className="land-description">Choose what your family will build here.</p><div className="build-options">{buildingOptions.map(option=><button key={option.name} className="build-option" onClick={()=>construct(option)}><span className="option-icon">{option.icon}</span><span><b>{option.name}</b><small>$ {option.cost.toLocaleString('en-US')}</small></span><i>＋</i></button>)}</div></>}<div className="notice">{notice}</div></> : active ? <><div className="property-title"><div><p className="eyebrow">PROPERTY MANAGEMENT</p><h2>{active.name}</h2><p className="muted">{active.type} · Little Italy</p></div><span className="district-tag">LVL {active.level}</span></div>
