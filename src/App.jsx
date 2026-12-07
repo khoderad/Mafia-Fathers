@@ -95,7 +95,7 @@ function MissionScene({job,activeJob,jobNow}) {
 const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot }) {
   const host = useRef(null);
   const viewport = useRef(null);
-  const [view, setView] = useState({ x: 0, y: 145, zoom: 0.42 });
+  const [view, setView] = useState({ x: 0, y: 0, zoom: 0.27 });
   const drag = useRef(null);
   const pointers = useRef(new Map());
   const pinch = useRef(null);
@@ -147,7 +147,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
         const pts = [...pointers.current.values()];
         const distance = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
         setView(v => {
-          const zoom = clamp(pinch.current.zoom * distance / pinch.current.distance, 0.34, 1.35);
+          const zoom = clamp(pinch.current.zoom * distance / pinch.current.distance, 0.24, 1.35);
           const max = limits(zoom);
           return { zoom, x: clamp(v.x, -max.x, max.x), y: clamp(v.y, -max.y, max.y) };
         });
@@ -168,7 +168,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   }
   function zoomBy(amount) {
     setView(v => {
-      const zoom = clamp(v.zoom + amount, 0.48, 1.35);
+      const zoom = clamp(v.zoom + amount, 0.24, 1.35);
       const max = limits(zoom);
       return { zoom, x: clamp(v.x, -max.x, max.x), y: clamp(v.y, -max.y, max.y) };
     });
@@ -509,7 +509,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       </div>
     </div>
     <div className="map-compass">N ↑</div>
-    <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(.12)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(-.12)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => setView({x:0,y:0,zoom:.42})} aria-label="Reset map">⌖</button></div>
+    <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(.12)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(-.12)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => setView({x:0,y:0,zoom:.27})} aria-label="Reset map">⌖</button></div>
     <div className="map-hint">DRAG TO EXPLORE · PINCH TO ZOOM</div>
   </div>;
 });
