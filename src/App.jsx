@@ -307,10 +307,10 @@ function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectP
         }
       }
       instance = new Phaser.Game({
-        type: Phaser.CANVAS, width:worldWidth, height:worldHeight, parent:host.current,
+        type: Phaser.AUTO, width:worldWidth, height:worldHeight, parent:host.current,
         backgroundColor:'#171b19', scene:CityScene,
         scale:{mode:Phaser.Scale.NONE},
-        render:{antialias:true}
+        render:{antialias:true, antialiasGL:true, pixelArt:false, roundPixels:false, transparent:false}
       });
     }).catch(err => console.error('Unable to load city renderer',err));
     return () => { cancelled=true; instance?.destroy(true); };
