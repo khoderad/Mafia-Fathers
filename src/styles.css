@@ -635,3 +635,49 @@
 .interior-room:focus-visible{outline:2px solid #e0c17c;outline-offset:2px}
 @media(max-width:700px){.interior-art{height:215px}.interior-art-caption{left:8px;bottom:8px}.interior-art-caption b{font-size:14px}.interior-art-window{border-width:5px}.interior-art-sign{min-width:68px;padding:6px 9px}.interior-art-controls{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.interior-room{transition:none}}
+
+
+/* GRAPHICS PASS 13 · living interiors and room-specific set dressing */
+.interior-art-npc{position:absolute;z-index:4;bottom:20%;width:22px;height:62px;filter:drop-shadow(0 5px 5px #0009);animation:interior-idle 2.8s ease-in-out infinite}
+.interior-art-npc.npc-one{left:58%}
+.interior-art-npc.npc-two{left:78%;bottom:18%;transform:scale(.82);animation-delay:-1.2s}
+.interior-art-npc i{position:absolute;top:0;left:7px;width:10px;height:12px;border-radius:50%;background:#c59b78;border:1px solid #342a22}
+.interior-art-npc i:after{content:"";position:absolute;left:-2px;top:-3px;width:14px;height:6px;border-radius:7px 7px 2px 2px;background:#28231c}
+.interior-art-npc b{position:absolute;top:12px;left:3px;width:18px;height:28px;border-radius:5px 5px 2px 2px;background:linear-gradient(90deg,#252923,#596057 48%,#252923);border:1px solid #8e7955}
+.interior-art-npc span{position:absolute;top:38px;left:5px;width:6px;height:20px;background:#211e19;box-shadow:8px 0 #211e19}
+.interior-art-npc em{position:absolute;top:18px;left:-3px;width:5px;height:22px;background:#b58d6b;transform:rotate(12deg);transform-origin:top;border-radius:4px}
+.interior-art-npc.npc-two b{background:linear-gradient(90deg,#49362d,#86634b 48%,#49362d)}
+.interior-art-npc.npc-two i:after{background:#554231}
+@keyframes interior-idle{0%,100%{translate:0 0}50%{translate:0 -3px}}
+.interior-art-npc:after{content:"";position:absolute;bottom:-4px;left:0;width:24px;height:6px;border-radius:50%;background:#0007;filter:blur(2px)}
+.interior-art.bank .interior-art-npc.npc-one{left:19%;bottom:20%}
+.interior-art.bank .interior-art-npc.npc-two{left:76%;bottom:19%}
+.interior-art.garage .interior-art-npc b,.interior-art.motor .interior-art-npc b{background:linear-gradient(90deg,#293b43,#55717a 48%,#293b43)}
+.interior-art.jewelry .interior-art-npc b{background:linear-gradient(90deg,#27251e,#8a744d 48%,#27251e)}
+.interior-art.club .interior-art-npc b{background:linear-gradient(90deg,#30223d,#8c4f81 48%,#30223d)}
+.interior-art.fashion .interior-art-npc b{background:linear-gradient(90deg,#49332e,#a77b68 48%,#49332e)}
+.interior-art.warehouse .interior-art-npc b{background:linear-gradient(90deg,#343a2e,#69704c 48%,#343a2e)}
+.interior-art.safehouse .interior-art-npc{opacity:.82}
+.interior-art.room-office .interior-art-object{left:17%;width:27%;height:13%;bottom:22%}
+.interior-art.room-office .interior-art-furniture{right:18%;width:35%;height:18%;bottom:17%}
+.interior-art.room-office .interior-art-furniture:before{background:linear-gradient(90deg,#7c6240,#c2a16b,#7c6240)}
+.interior-art.room-vault .interior-art-furniture,.interior-art.room-security .interior-art-furniture{right:8%;width:20%;height:11%;bottom:18%}
+.interior-art.room-security .interior-art-object{left:17%;width:28%;height:25%;background:repeating-linear-gradient(90deg,#263a3a 0 7px,#59706a 8px 10px);border:3px solid #9a8b64}
+.interior-art.room-security .interior-art-object:after{content:"";position:absolute;inset:5px;background:repeating-linear-gradient(0deg,#172624 0 12px,#77918a 13px 15px);opacity:.85}
+.interior-art.room-bar .interior-art-object,.interior-art.room-backstage .interior-art-object{left:20%;width:60%;height:17%;bottom:21%;background:linear-gradient(180deg,#9b7950,#493322)}
+.interior-art.room-bar .interior-art-object i,.interior-art.room-bar .interior-art-object b,.interior-art.room-bar .interior-art-object span{top:-22px;height:20px;width:11%;border-radius:3px 3px 0 0;background:#c0a36a;box-shadow:0 0 10px #e6c77a55}
+.interior-art.room-tools .interior-art-object,.interior-art.room-stock .interior-art-object{left:12%;width:26%;height:36%;bottom:18%;background:repeating-linear-gradient(0deg,#4b3b2b 0 13px,#a08050 14px 16px)}
+.interior-art.room-tools .interior-art-furniture,.interior-art.room-stock .interior-art-furniture{right:12%;width:25%;height:30%;bottom:18%;background:repeating-linear-gradient(0deg,#54412c 0 12px,#a27c49 13px 15px)}
+.interior-art.room-crew .interior-art-object{left:13%;width:22%;height:20%;bottom:19%;border-radius:8px;background:linear-gradient(180deg,#6d6c5a,#34372f)}
+.interior-art.room-crew .interior-art-furniture{right:12%;width:25%;height:22%;bottom:19%;background:linear-gradient(180deg,#5b4a34,#28251f)}
+.interior-art.room-loading .interior-art-object,.interior-art.room-dispatch .interior-art-object{left:14%;width:29%;height:34%;bottom:18%;background:repeating-linear-gradient(90deg,#785638 0 18px,#b18a54 19px 22px)}
+.interior-art.room-watch .interior-art-object{left:14%;width:32%;height:30%;bottom:19%;background:repeating-linear-gradient(90deg,#192a2c 0 28px,#627b76 29px 31px)}
+.interior-art.room-watch .interior-art-object:after{content:"";position:absolute;inset:4px;background:linear-gradient(135deg,#9fc0b533,#101b1b),repeating-linear-gradient(90deg,transparent 0 29px,#b3c9b244 30px 31px)}
+.interior-art.room-main .interior-art-light:after{box-shadow:0 0 30px 15px #d8b46f55}
+.interior-art.room-vault .interior-art-light:after{background:#e2c47c;box-shadow:0 0 35px 20px #e2c47c66}
+.interior-art.room-backstage .interior-art-light:after,.interior-art.room-bar .interior-art-light:after{background:#b88bd4;box-shadow:0 0 32px 18px #b88bd455}
+.interior-art.room-office .interior-art-wall-clock{right:9%;top:9%}
+.interior-art.room-briefing .interior-art-object{left:30%;width:42%;height:12%;bottom:21%;background:#60492f}
+.interior-art.room-briefing .interior-art-furniture{right:10%;width:17%;height:24%;bottom:19%}
+@media(max-width:700px){.interior-art-npc{scale:.82;transform-origin:bottom center}.interior-art-npc.npc-two{scale:.7}}
+@media(prefers-reduced-motion:reduce){.interior-art-npc{animation:none}}
