@@ -12,6 +12,40 @@ const initialBuildings = [
 function CityMap({ buildings, selected, onSelect }) {
   const host = useRef(null);
   const game = useRef(null);
+  const [view, setView] = useState({ x: 0, y: 0, zoom: 1 });
+  const drag = useRef(null);
+  const pointers = useRef(new Map());
+  const pinch = useRef(null);
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  function pointerDown(e) {
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.current.size === 2) {
+      const pts = [...pointers.current.values()];
+      pinch.current = { distance: Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y), zoom: view.zoom };
+      drag.current = null;
+    } else {
+      drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: view.x, oy: view.y, moved: false };
+    }
+  }
+  function pointerMove(e) {
+    if (!pointers.current.has(e.pointerId)) return;
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.current.size === 2 && pinch.current) {
+      const pts = [...pointers.current.values()];
+      const distance = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      setView(v => ({ ...v, zoom: clamp(pinch.current.zoom * distance / pinch.current.distance, 1, 2.4) }));
+    } else if (drag.current?.id === e.pointerId) {
+      const dx = e.clientX-drag.current.x, dy = e.clientY-drag.current.y;
+      if (Math.abs(dx)+Math.abs(dy)>5) drag.current.moved = true;
+      if (drag.current.moved) setView(v => ({ ...v, x: clamp(drag.current.ox+dx, -260, 260), y: clamp(drag.current.oy+dy, -180, 180) }));
+    }
+  }
+  function pointerUp(e) {
+    pointers.current.delete(e.pointerId);
+    if (pointers.current.size < 2) pinch.current = null;
+    if (drag.current?.id === e.pointerId) drag.current = null;
+  }
+  function zoomBy(amount) { setView(v => ({ ...v, zoom: clamp(v.zoom+amount, 1, 2.4) })); }
 
   useEffect(() => {
     if (!host.current || game.current) return;
@@ -40,14 +74,18 @@ function CityMap({ buildings, selected, onSelect }) {
     return () => { game.current?.destroy(true); game.current = null; };
   }, []);
 
-  return <div className="map-shell">
-    <div className="phaser-host" ref={host} />
-    <div className="map-buildings">
-      {buildings.map(b => <button key={b.id} className={`building ${selected === b.id ? 'chosen' : ''}`} style={{ left: b.x + '%', top: b.y + '%' }} onClick={() => onSelect(b.id)}>
-        <span className="building-icon">{b.icon}</span><span className="building-label">{b.name}</span><small>LVL {b.level}</small>
-      </button>)}
+  return <div className="map-shell" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
+    <div className="map-world" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})` }}>
+      <div className="phaser-host" ref={host} />
+      <div className="map-buildings">
+        {buildings.map(b => <button key={b.id} className={`building ${selected === b.id ? 'chosen' : ''}`} style={{ left: b.x + '%', top: b.y + '%' }} onClick={() => onSelect(b.id)}>
+          <span className="building-icon">{b.icon}</span><span className="building-label">{b.name}</span><small>LVL {b.level}</small>
+        </button>)}
+      </div>
     </div>
     <div className="map-compass">N ↑</div>
+    <div className="map-controls"><button type="button" onClick={() => zoomBy(.2)} aria-label="Zoom in">+</button><button type="button" onClick={() => zoomBy(-.2)} aria-label="Zoom out">−</button><button type="button" onClick={() => setView({x:0,y:0,zoom:1})} aria-label="Reset map">⌖</button></div>
+    <div className="map-hint">DRAG TO EXPLORE · PINCH TO ZOOM</div>
   </div>;
 }
 
