@@ -91,7 +91,16 @@ export default function AuthGate() {
         <input type="password" value={password} onChange={e=>setPassword(e.target.value)} minLength={8} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} placeholder="At least 8 characters" required />
         <button className="auth-submit" disabled={busy}>{busy ? 'PLEASE WAIT...' : mode === 'signup' ? 'BUILD MY FAMILY ↗' : 'ENTER THE CITY ↗'}</button>
       </form>
-      {mode === 'signup' && <button type="button" className="auth-switch" onClick={resendConfirmation} disabled={busy}>RESEND CONFIRMATION EMAIL</button>}
+      {mode === 'signup' && <div className="auth-resend">
+        <span className="auth-resend-icon" aria-hidden="true">↻</span>
+        <div className="auth-resend-copy">
+          <strong>EMAIL DIDN'T ARRIVE?</strong>
+          <span>Check spam, or request a fresh confirmation link.</span>
+        </div>
+        <button type="button" className="auth-resend-button" onClick={resendConfirmation} disabled={busy}>
+          {busy ? 'SENDING…' : 'RESEND'}
+        </button>
+      </div>
       {message && <p className="auth-message">{message}</p>}
       <p className="auth-footnote">YOUR EMPIRE IS SAVED TO YOUR ACCOUNT</p>
     </div>
