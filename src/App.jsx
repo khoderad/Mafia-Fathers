@@ -99,6 +99,9 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const drag = useRef(null);
   const pointers = useRef(new Map());
   const pinch = useRef(null);
+  const moveFrame = useRef(0);
+  const pendingMove = useRef(null);
+  const lastMoveAt = useRef(0);
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const worldWidth = 2400;
   const worldHeight = 1500;
@@ -128,23 +131,35 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   }
   function pointerMove(e) {
     if (!pointers.current.has(e.pointerId)) return;
-    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointers.current.size === 2 && pinch.current) {
-      const pts = [...pointers.current.values()];
-      const distance = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
-      setView(v => {
-        const zoom = clamp(pinch.current.zoom * distance / pinch.current.distance, 0.48, 1.35);
-        const max = limits(zoom);
-        return { zoom, x: clamp(v.x, -max.x, max.x), y: clamp(v.y, -max.y, max.y) };
-      });
-    } else if (drag.current?.id === e.pointerId) {
-      const dx = e.clientX-drag.current.x, dy = e.clientY-drag.current.y;
-      if (Math.abs(dx)+Math.abs(dy)>4) drag.current.moved = true;
-      if (drag.current.moved) setView(v => {
-        const max = limits(v.zoom);
-        return { ...v, x: clamp(drag.current.ox+dx, -max.x, max.x), y: clamp(drag.current.oy+dy, -max.y, max.y) };
-      });
-    }
+    // Coalesce high-frequency touch events into at most one map update per animation frame.
+    pendingMove.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    if (moveFrame.current) return;
+    moveFrame.current = requestAnimationFrame(timestamp => {
+      moveFrame.current = 0;
+      const next = pendingMove.current;
+      pendingMove.current = null;
+      if (!next || !pointers.current.has(next.id)) return;
+      // Cap touch-driven React updates to roughly 30fps on mobile Safari.
+      if (timestamp - lastMoveAt.current < 30) return;
+      lastMoveAt.current = timestamp;
+      pointers.current.set(next.id, { x: next.x, y: next.y });
+      if (pointers.current.size === 2 && pinch.current) {
+        const pts = [...pointers.current.values()];
+        const distance = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+        setView(v => {
+          const zoom = clamp(pinch.current.zoom * distance / pinch.current.distance, 0.48, 1.35);
+          const max = limits(zoom);
+          return { zoom, x: clamp(v.x, -max.x, max.x), y: clamp(v.y, -max.y, max.y) };
+        });
+      } else if (drag.current?.id === next.id) {
+        const dx = next.x-drag.current.x, dy = next.y-drag.current.y;
+        if (Math.abs(dx)+Math.abs(dy)>4) drag.current.moved = true;
+        if (drag.current.moved) setView(v => {
+          const max = limits(v.zoom);
+          return { ...v, x: clamp(drag.current.ox+dx, -max.x, max.x), y: clamp(drag.current.oy+dy, -max.y, max.y) };
+        });
+      }
+    });
   }
   function pointerUp(e) {
     pointers.current.delete(e.pointerId);
@@ -158,6 +173,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       return { zoom, x: clamp(v.x, -max.x, max.x), y: clamp(v.y, -max.y, max.y) };
     });
   }
+
+  useEffect(() => () => { if (moveFrame.current) cancelAnimationFrame(moveFrame.current); }, []);
 
   useEffect(() => {
     // iOS Safari gets a lightweight SVG city map instead of the heavy Phaser scene.
