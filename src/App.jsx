@@ -95,7 +95,7 @@ function MissionScene({job,activeJob,jobNow}) {
 const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot }) {
   const host = useRef(null);
   const viewport = useRef(null);
-  const [view, setView] = useState({ x: 0, y: 0, zoom: 0.62 });
+  const [view, setView] = useState({ x: 0, y: 145, zoom: 0.42 });
   const drag = useRef(null);
   const pointers = useRef(new Map());
   const pinch = useRef(null);
@@ -147,7 +147,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
         const pts = [...pointers.current.values()];
         const distance = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
         setView(v => {
-          const zoom = clamp(pinch.current.zoom * distance / pinch.current.distance, 0.48, 1.35);
+          const zoom = clamp(pinch.current.zoom * distance / pinch.current.distance, 0.34, 1.35);
           const max = limits(zoom);
           return { zoom, x: clamp(v.x, -max.x, max.x), y: clamp(v.y, -max.y, max.y) };
         });
