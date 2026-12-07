@@ -710,7 +710,7 @@
 
 
 /* GRAPHICS PASS 16 · compact property card and expanded city navigation */
-.game-app .map-world{width:2600px;height:2200px}
+.game-app .map-world{width:2600px;height:3000px}
 .game-app .property-sheet{
   left:auto;right:16px;bottom:76px;width:min(360px,calc(100vw - 32px));
   padding:12px 14px;background:#171914ed;border:1px solid #a68c5b88;
@@ -757,7 +757,7 @@
 .game-app .property-sheet-open .land-description{display:block}
 .game-app .property-sheet-open .build-options{display:grid}
 @media(max-width:700px){
-  .game-app .map-world{width:2600px;height:2200px}
+  .game-app .map-world{width:2600px;height:3000px}
   .game-app .property-sheet{left:10px;right:10px;bottom:67px;width:auto;padding:9px 11px}
   .game-app .property-sheet-compact{max-height:91px}
   .game-app .property-sheet-compact .property-title h2{font-size:18px}
