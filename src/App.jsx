@@ -778,6 +778,13 @@ export default function App() {
     if(error){setFamilyNotice(error.code==='23505'?'You already belong to a family.':error.message);return;}
     setFamilyNotice('Welcome to your new family.');await refreshFamilyNetwork();
   }
+  async function manageOnlineMember(userId,action){
+    if(!networkFamily||networkFamily.myRole!=='leader')return;
+    const {error}=await supabase.rpc('manage_family_member',{p_family_id:networkFamily.id,p_target_user_id:userId,p_action:action});
+    if(error){setFamilyNotice(error.message);return;}
+    setFamilyNotice(action==='transfer'?'Leadership transferred successfully.':'Member removed from your family.');
+    await refreshFamilyNetwork();
+  }
   async function leaveOnlineFamily(){
     if(!networkFamily||networkFamily.myRole==='leader'){setFamilyNotice('The leader cannot leave yet. Leadership transfer is not available.');return;}
     const {error}=await supabase.from('family_memberships').delete().eq('user_id',session.user.id).eq('family_id',networkFamily.id);
@@ -855,9 +862,9 @@ export default function App() {
       <p className="eyebrow">THE INNER CIRCLE · ONLINE NETWORK</p><h2>Your Family</h2><p className="muted">Connect with real players across the city.</p>
       <div className="online-family-panel">
       {networkFamily ? <><div className="online-family-heading"><div><span className="eyebrow">YOUR ONLINE FAMILY</span><h3>{networkFamily.name}</h3><small>{networkMembers.length} MEMBERS · {networkFamily.myRole.toUpperCase()}</small></div><span className="online-family-crest">MF</span></div>
-      <div className="online-family-roster">{networkMembers.map(m=><div className="online-family-member" key={m.user_id}><span>{m.role==='leader'?'♛':'♟'}</span><b>{m.username}</b><small>{m.role.toUpperCase()}</small></div>)}</div>
+      <div className="online-family-roster">{networkMembers.map(m=><div className="online-family-member" key={m.user_id}><span>{m.role==='leader'?'♛':'♟'}</span><b>{m.username}</b><small>{m.role.toUpperCase()}</small>{networkFamily.myRole==='leader'&&m.role!=='leader'&&<div className="online-family-actions"><button onClick={()=>manageOnlineMember(m.user_id,'transfer')}>MAKE LEADER</button><button onClick={()=>manageOnlineMember(m.user_id,'kick')}>REMOVE</button></div>}</div>)}</div>
       {networkFamily.myRole==='member'&&<button className="train-member-button" onClick={leaveOnlineFamily}>LEAVE FAMILY</button>}
-      {networkFamily.myRole==='leader'&&<p className="family-network-note">You are the founder. Member management and leadership transfer are coming in a later update.</p>}</>
+      {networkFamily.myRole==='leader'&&<p className="family-network-note">As leader, you can transfer leadership or remove a member. These actions are verified securely by the server.</p>}</>
       : <><span className="eyebrow">START YOUR ORGANISATION</span><h3>No online family yet</h3>
       <div className="family-create-row"><input value={familyQuery} maxLength={32} placeholder="Enter a unique family name" onChange={e=>setFamilyQuery(e.target.value)}/><button className="gold-button" onClick={createOnlineFamily}>CREATE FAMILY</button></div>
       <p className="family-network-note">Or join an existing family. Each player can belong to one online family.</p>
