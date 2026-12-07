@@ -432,3 +432,16 @@
 .battle-history{display:grid;gap:7px}.battle-history>div{display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(193,174,132,.16);border-radius:7px;background:rgba(255,255,255,.02)}
 .battle-history span{font-size:9px;letter-spacing:1px;color:#d4bd7d}.battle-history b{font-size:11px}.battle-history small{font-size:10px;color:#9e988b}
 @media(max-width:600px){.battle-opponents,.battle-roster{grid-template-columns:1fr}.battle-history>div{grid-template-columns:60px 1fr}.battle-history small{grid-column:2}}
+
+
+/* Property-specific interactive interiors */
+.interior-wall{background:radial-gradient(ellipse at 50% 120%,rgba(198,159,91,.2),transparent 55%),linear-gradient(135deg,#3b3024,#282820 48%,#453728)}
+.interior-wall-label{position:absolute;bottom:15px;left:0;right:0;text-align:center;color:#d4bd8d;font-size:9px;letter-spacing:3px;font-weight:700;text-shadow:0 2px 8px #000}
+.interior-room{position:relative;overflow:hidden;transition:border-color .18s ease,transform .18s ease,background .18s ease}
+.interior-room:after{content:"";position:absolute;inset:auto -25px -35px auto;width:90px;height:90px;border:1px solid rgba(212,180,116,.08);border-radius:50%;pointer-events:none}
+.interior-room:hover{transform:translateY(-2px);border-color:#b89a65}
+.interior-room.selected:before{content:"";position:absolute;top:0;right:0;width:5px;height:100%;background:#d0ad70}
+.interior-building-stat{display:flex;width:100%;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(184,154,101,.18);color:#a9a18f;font-size:9px;letter-spacing:1px}
+.interior-building-stat b{color:#e4cc98;font-size:11px;letter-spacing:.3px}
+.interior-detail>strong{margin-top:14px}
+@media(max-width:700px){.interior-wall-label{bottom:8px;font-size:8px;letter-spacing:2px}.interior-building-stat{padding:8px 0}}
