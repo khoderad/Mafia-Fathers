@@ -401,3 +401,13 @@
 .territory-operation .job-progress-label strong{font-size:13px;color:#f0d99d;font-variant-numeric:tabular-nums}
 .territory-operation .job-progress{height:7px;overflow:hidden;border-radius:20px;background:#ffffff16}
 .territory-operation .job-progress i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#98713d,#e3c47e);transition:width .2s linear}
+
+
+/* Rival counterattack alert */
+.raid-alert{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:18px 0;padding:18px;border:1px solid rgba(198,83,62,.55);border-left:4px solid #c6533e;border-radius:10px;background:linear-gradient(110deg,rgba(115,34,27,.28),rgba(22,18,16,.72));box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.raid-alert h3{margin:6px 0;color:#f0d7c8;font-size:17px}
+.raid-alert p{margin:6px 0 10px;color:#c5b7ae;font-size:12px}
+.raid-alert .eyebrow{color:#e58a70}
+.raid-countdown{display:inline-block;color:#ff9c80;font-size:11px;letter-spacing:1.5px}
+.raid-alert .gold-button{min-width:175px;background:linear-gradient(135deg,#9c4332,#c76a4a);border-color:#d98a6e}
+@media(max-width:640px){.raid-alert{align-items:stretch;flex-direction:column}.raid-alert .gold-button{width:100%}}
