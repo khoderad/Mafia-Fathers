@@ -707,3 +707,64 @@
 .interior-art.club .interior-art-floor-lines{background:radial-gradient(ellipse at 50% 0%,#b77ad02c,transparent 58%),repeating-linear-gradient(90deg,transparent 0 55px,#e6c88b12 56px 57px)}
 @keyframes club-beam-sweep{from{transform:rotate(-17deg) scaleX(.8);opacity:.28}to{transform:rotate(18deg) scaleX(1.15);opacity:.75}}
 @media(prefers-reduced-motion:reduce){.interior-art.club .interior-art-furniture:after{animation:none;opacity:.3}}
+
+
+/* GRAPHICS PASS 16 · compact property card and expanded city navigation */
+.game-app .map-world{width:2600px;height:2200px}
+.game-app .property-sheet{
+  left:auto;right:16px;bottom:76px;width:min(360px,calc(100vw - 32px));
+  padding:12px 14px;background:#171914ed;border:1px solid #a68c5b88;
+  box-shadow:0 10px 28px #0009;backdrop-filter:blur(14px);
+}
+.game-app .property-sheet-compact{
+  display:flex;flex-direction:column;gap:8px;max-height:108px;overflow:hidden;
+}
+.game-app .property-sheet-compact .sheet-grip{display:none}
+.game-app .property-sheet-compact .property-title{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0;gap:8px}
+.game-app .property-sheet-compact .property-title h2{font-size:21px;white-space:nowrap}
+.game-app .property-sheet-compact .property-title .eyebrow{font-size:7px;margin:0 0 2px}
+.game-app .property-sheet-compact .property-title .muted{font-size:9px;margin:2px 0 0}
+.game-app .property-sheet-compact .level-row,
+.game-app .property-sheet-compact .level-track,
+.game-app .property-sheet-compact .detail-row,
+.game-app .property-sheet-compact .gold-button,
+.game-app .property-sheet-compact .interior-entry-button,
+.game-app .property-sheet-compact .notice,
+.game-app .property-sheet-compact .land-description,
+.game-app .property-sheet-compact .build-options{display:none!important}
+.game-app .property-manage-toggle{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+  border:1px solid #8e754d;background:#29251d;color:#d9bd83;padding:8px 10px;
+  font-size:9px;font-weight:700;letter-spacing:1.2px;cursor:pointer
+}
+.game-app .property-manage-toggle span{font-size:14px}
+.game-app .property-sheet-open{
+  position:fixed;z-index:90;left:50%;right:auto;top:50%;bottom:auto;
+  transform:translate(-50%,-50%);width:min(440px,calc(100vw - 28px));
+  max-height:72dvh;overflow-y:auto;padding:17px 16px 15px;
+  display:block;border:1px solid #c0a16a;background:#171914f7;
+  box-shadow:0 0 0 100vmax #050705b8,0 20px 60px #000d;
+}
+.game-app .property-sheet-open .sheet-grip{display:block;width:36px;height:3px;margin:0 auto 12px;background:#9c8458;border-radius:4px}
+.game-app .property-sheet-open .property-manage-toggle{margin:12px 0}
+.game-app .property-sheet-open .property-title{display:flex;align-items:center;justify-content:space-between}
+.game-app .property-sheet-open .level-row,
+.game-app .property-sheet-open .detail-row{display:flex}
+.game-app .property-sheet-open .level-track{display:block}
+.game-app .property-sheet-open .gold-button,
+.game-app .property-sheet-open .interior-entry-button{display:flex}
+.game-app .property-sheet-open .notice{display:block}
+.game-app .property-sheet-open .land-description{display:block}
+.game-app .property-sheet-open .build-options{display:grid}
+@media(max-width:700px){
+  .game-app .map-world{width:2600px;height:2200px}
+  .game-app .property-sheet{left:10px;right:10px;bottom:67px;width:auto;padding:9px 11px}
+  .game-app .property-sheet-compact{max-height:91px}
+  .game-app .property-sheet-compact .property-title h2{font-size:18px}
+  .game-app .property-sheet-compact .property-manage-toggle{padding:6px 9px;font-size:8px}
+  .game-app .property-sheet-open{left:50%;right:auto;top:50%;bottom:auto;width:calc(100vw - 28px);max-height:72dvh;padding:14px 13px}
+  .game-app .property-sheet-open .property-title h2{font-size:22px}
+  .game-app .property-sheet-open .build-options{grid-template-columns:1fr 1fr}
+  .game-app .map-controls{bottom:calc(66px + 104px)}
+  .game-app .map-hint{bottom:calc(66px + 104px)}
+}
