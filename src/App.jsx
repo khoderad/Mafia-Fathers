@@ -165,38 +165,37 @@ export default function App() {
     setNotice('Job completed. +$1,800 cash and +5 respect.');
   }
 
-  return <main className="app">
+  return <main className={`app ${tab === 'city' ? 'game-app' : 'menu-app'}`}>
     <header className="topbar">
       <div className="brand"><div className="brand-mark">MF</div><div><strong>MAFIA FATHERS</strong><span>RULE THE UNDERWORLD</span></div></div>
       <div className="player"><span className="online-dot" /> DON <b>KHODERAD</b><div className="avatar">D</div></div>
     </header>
-    <section className="hero">
+    {tab !== 'city' && <section className="hero">
       <div><p className="eyebrow">THE CITY IS YOURS TO TAKE</p><h1>WELCOME BACK, <em>DON.</em></h1><p className="sub">Build your family. Control the streets. Become a legend.</p></div>
       <div className="season"><span>SEASON 01</span><strong>THE RISE</strong><small>NEW YORK · 1928</small></div>
-    </section>
-    <section className="stats">
+    </section>}
+    <section className="stats hud-stats">
       <div className="stat"><span>CASH</span><strong>$ {cash.toLocaleString('en-US')}</strong><small>↗ Family funds</small></div>
       <div className="stat"><span>RESPECT</span><strong>{respect.toLocaleString('en-US')}</strong><small>◆ Street reputation</small></div>
       <div className="stat"><span>FAMILY RANK</span><strong># 128</strong><small>↑ Top 15% this season</small></div>
       <div className="stat"><span>POWER</span><strong>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')}</strong><small>♜ Territory strength</small></div>
     </section>
-    <nav className="tabs">{[['city','⌂','CITY'],['family','♟','FAMILY'],['jobs','▤','JOBS'],['rankings','♛','RANKINGS']].map(([id,icon,label])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}><span>{icon}</span>{label}</button>)}</nav>
-    {tab === 'city' && <section className="content-grid">
-      <div className="city-panel"><div className="panel-heading"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Little Italy District</h2></div><span className="district-tag">CONTROLLED</span></div>
+    <nav className="tabs game-nav">{[['city','⌂','CITY'],['family','♟','FAMILY'],['jobs','▤','JOBS'],['rankings','♛','RANKINGS']].map(([id,icon,label])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}><span>{icon}</span>{label}</button>)}</nav>
+    {tab === 'city' && <section className="content-grid city-screen">
+      <div className="city-panel map-full-panel">
+        <div className="panel-heading map-heading"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Little Italy District</h2></div><span className="district-tag">CONTROLLED</span></div>
         <CityMap buildings={buildings} selected={selected} onSelect={setSelected} />
-        <div className="map-legend"><span><i className="legend-gold"/> YOUR BUILDINGS</span><span><i className="legend-road"/> CITY STREETS</span><span>CLICK A BUILDING TO MANAGE</span></div>
+        <div className="map-legend"><span><i className="legend-gold"/> YOUR BUILDINGS</span><span><i className="legend-road"/> CITY STREETS</span></div>
       </div>
-      <aside className="side-panel"><p className="eyebrow">PROPERTY MANAGEMENT</p><h2>{active?.name}</h2><p className="muted">{active?.type} · Little Italy</p>
+      <aside className="side-panel property-sheet"><div className="sheet-grip"/><div className="property-title"><div><p className="eyebrow">PROPERTY MANAGEMENT</p><h2>{active?.name}</h2><p className="muted">{active?.type} · Little Italy</p></div><span className="district-tag">LVL {active?.level}</span></div>
         <div className="level-row"><span>BUILDING LEVEL</span><strong>LVL {active?.level}</strong></div><div className="level-track"><i style={{width:Math.min(100,active?.level*20)+'%'}}/></div>
         <div className="detail-row"><span>Upgrade cost</span><b>$ {cost.toLocaleString('en-US')}</b></div><div className="detail-row"><span>Daily influence</span><b>+{active?.level*10}</b></div>
         <button className="gold-button" onClick={upgrade}>UPGRADE PROPERTY <span>↗</span></button>
         <div className="notice">{notice}</div>
-        <div className="side-divider"/><p className="eyebrow">FAMILY BUSINESS</p><p className="muted">Keep your businesses growing to increase your influence across the city.</p>
       </aside>
     </section>}
     {tab === 'family' && <section className="simple-panel"><p className="eyebrow">THE INNER CIRCLE</p><h2>Your Family</h2><p className="muted">Your crew is waiting for orders. Recruitment and crew roles are coming in the next build.</p><div className="feature-card"><span>♟</span><div><b>Underboss</b><small>Position available</small></div><label>LOCKED</label></div><div className="feature-card"><span>◆</span><div><b>Enforcers</b><small>Recruit your first crew</small></div><label>LOCKED</label></div></section>}
     {tab === 'jobs' && <section className="simple-panel"><p className="eyebrow">MAKE YOUR MOVE</p><h2>Available Jobs</h2><p className="muted">Take on jobs to earn cash and respect for your family.</p><div className="job-card"><div><span className="job-type">QUICK JOB · LOW RISK</span><h3>Collect Protection Money</h3><p className="muted">A local shopkeeper needs a reminder about the family arrangement.</p><b>Reward: $1,800 + 5 Respect</b></div><button className="gold-button" onClick={job}>START JOB ↗</button></div></section>}
     {tab === 'rankings' && <section className="simple-panel"><p className="eyebrow">WHO RULES THE CITY?</p><h2>Family Rankings</h2><div className="rank-row"><b>01</b><span>THE BLACK HAND</span><strong>9,840 PWR</strong></div><div className="rank-row"><b>02</b><span>RED CROWN</span><strong>8,210 PWR</strong></div><div className="rank-row you"><b>128</b><span>YOUR FAMILY · KHODERAD</span><strong>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')} PWR</strong></div></section>}
-    <footer><span>MF © 2026 MAFIA FATHERS</span><span>BUILD YOUR LEGACY. RULE THE UNDERWORLD.</span><span>EARLY DEVELOPMENT BUILD</span></footer>
-  </main>;
+    {tab !== 'city' && <footer><span>MF © 2026 MAFIA FATHERS</span><span>BUILD YOUR LEGACY. RULE THE UNDERWORLD.</span><span>EARLY DEVELOPMENT BUILD</span></footer>}
 }
