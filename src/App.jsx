@@ -417,7 +417,10 @@ export default function App() {
     setBuildings(list=>list.filter(b=>b.id!==buildingId));
     setLandPlots(list=>list.map(p=>p.x===target.x && p.y===target.y?{...p,owned:true,built:false}:p));
     if(selected===buildingId)setSelected(buildings.find(b=>b.type==='HQ')?.id ?? null);
-    setNotice(target.name+' sold for 
+    setNotice(target.name+' sold for $'+resale.toLocaleString('en-US')+'. The land remains in your control.');
+  }
+  function upgradeProperty(buildingId) {
+    const target = buildings.find(b => b.id === buildingId);
     if (!target) return;
     const upgradeCost = (target.level || 1) * 2500;
     if (cash < upgradeCost) { setNotice('Not enough cash for this upgrade. Complete a job first.'); return; }
