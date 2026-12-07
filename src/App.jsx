@@ -446,7 +446,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <path d="M2160 0V3000M2180 0V3000" stroke="#a18d63" strokeWidth="12" opacity=".75"/>
           {Array.from({length:12},(_,i)=><path key={'wave'+i} d={'M2200 '+(70+i*120)+'q70 -22 140 0t140 0'} stroke="#8ba9a5" strokeWidth="3" opacity=".25" fill="none"/>)}
           <path d="M90 180L2050 180M90 540L2050 540M90 900L2050 900M90 1260L2050 1260M90 1620L2050 1620M90 1980L2050 1980M300 70V2920M780 70V2920M1260 70V2920M1740 70V2920" stroke="#171b19" strokeWidth="34" opacity=".75"/>
-          <path d="M90 180L2050 180M90 540L2050 540M90 900L2050 900M90 1260L2050 1260M300 70V1420M780 70V1420M1260 70V1420M1740 70V1420" stroke="#77766a" strokeWidth="2" strokeDasharray="16 24" opacity=".55"/>
+          <path d="M90 180L2050 180M90 540L2050 540M90 900L2050 900M90 1260L2050 1260M300 70V2920M780 70V2920M1260 70V2920M1740 70V2920" stroke="#77766a" strokeWidth="2" strokeDasharray="16 24" opacity=".55"/>
           <g opacity=".95">
             {[[390,320],[820,300],[1020,350],[1450,300],[1880,350],[360,610],[820,590],[1040,560],[1450,610],[1880,620],[380,850],[900,880],[1120,920],[1450,860],[1900,870],[420,1190],[850,1240],[1120,1240],[1480,1230],[1880,1200]].map(([x,y],i)=><g key={'b'+i} transform={'translate('+x+' '+y+')'}>
               <path d="M-65 12L0 -24 68 12 0 48Z" fill="#101410" opacity=".6"/>
@@ -464,6 +464,42 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <text x="115" y="105" fill="#9c9988" fontSize="20" letterSpacing="4">DISTRICT 01 / FAMILY TERRITORY</text>
           <text x="2190" y="65" fill="#a2c0c2" fontSize="24" letterSpacing="5">EAST RIVER</text>
           <text x="120" y="1450" fill="#a49b81" fontSize="20" letterSpacing="5">NEW YORK · 1928</text>
+          <g className="district-extension">
+            {Array.from({length:6},(_,row)=>Array.from({length:4},(_,col)=>{
+              const x=390+col*470+(row%2)*38,y=1570+row*205+(col%2)*25,w=92+(col%3)*12;
+              return <g key={'south-block-'+row+'-'+col} transform={'translate('+x+' '+y+')'}>
+                <path d={'M-'+w*.68+' 12L0 -'+(w*.34)+' '+w*.68+' 12 0 '+(w*.68)+'Z'} fill="#101410" opacity=".58"/>
+                <path d={'M-'+w*.58+' 0L0 -'+(w*.38)+' '+w*.58+' 0 0 '+(w*.38)+'Z'} fill={['#746448','#625b47','#52604f','#6b5b43'][(row+col)%4]} stroke="#aa9568" strokeWidth="2"/>
+                <path d={'M-'+w*.58+' 0V'+(w*.56)+'L0 '+(w*.94)+'V'+(w*.38)+'Z'} fill="#4a4031"/>
+                <path d={'M'+w*.58+' 0V'+(w*.56)+'L0 '+(w*.94)+'V'+(w*.38)+'Z'} fill="#292e27"/>
+                <path d="M-28 15v15m18 -7v15m25 -15v15" stroke="#e1c17d" strokeWidth="6" opacity=".75"/>
+                {col%2===0&&<path d="M-10 -25h20v-9h-20z" fill="#272b25" stroke="#9e8c65" strokeWidth="2"/>}
+              </g>;
+            }))}
+          </g>
+          <g className="street-glows">
+            {Array.from({length:18},(_,i)=>{
+              const x=240+(i%5)*430,y=1510+Math.floor(i/5)*365+(i%2)*70;
+              return <g key={'south-lamp-'+i} transform={'translate('+x+' '+y+')'}>
+                <circle className="street-glow" r="44" fill="#e7c77f" opacity=".08"/>
+                <path d="M0 0v-48l12 -7" stroke="#9b8a65" strokeWidth="4" fill="none"/>
+                <circle className="lamp-core" cx="12" cy="-55" r="6" fill="#ffe5a0"/>
+              </g>;
+            })}
+          </g>
+          <g className="city-traffic">
+            <g className="svg-car car-one"><path d="M-34 0l12 -13h38l18 13 -18 13h-38z" fill="#75513a" stroke="#c1a06b" strokeWidth="2"/><path d="M-15 -8h24l10 8h-42z" fill="#9baaa0"/><circle cx="27" cy="-6" r="4" fill="#ffe8ad"/><circle cx="27" cy="6" r="4" fill="#ffe8ad"/><circle cx="-29" cy="-6" r="3" fill="#bd5141"/><circle cx="-29" cy="6" r="3" fill="#bd5141"/></g>
+            <g className="svg-car car-two"><path d="M-34 0l12 -13h38l18 13 -18 13h-38z" fill="#3c5960" stroke="#b5a06e" strokeWidth="2"/><path d="M-15 -8h24l10 8h-42z" fill="#aab8ad"/><circle cx="27" cy="-6" r="4" fill="#ffe8ad"/><circle cx="27" cy="6" r="4" fill="#ffe8ad"/></g>
+          </g>
+          <g className="roof-steam">
+            {[0,1,2,3,4,5].map(i=><g key={'steam-'+i} transform={'translate('+(520+i*340)+' '+(1660+(i%3)*340)+')'}>
+              <path d="M-9 0v-25h18v25" fill="#242923" stroke="#8c8063" strokeWidth="3"/>
+              <circle className="steam-puff puff-a" cx="-2" cy="-31" r="8" fill="#c6c7bd"/>
+              <circle className="steam-puff puff-b" cx="5" cy="-47" r="10" fill="#c6c7bd"/>
+            </g>)}
+          </g>
+          <text x="115" y="2780" fill="#d4bd8d" fontSize="38" letterSpacing="8">LOWER MANHATTAN</text>
+          <text x="115" y="2820" fill="#9c9988" fontSize="20" letterSpacing="4">DISTRICT 02 / INDUSTRIAL QUARTER</text>
         </svg>}
       </div>
       <div className="map-buildings">
