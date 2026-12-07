@@ -579,3 +579,59 @@
 @keyframes lamp-flicker{0%,94%,100%{opacity:1}95%{opacity:.55}97%{opacity:.85}}
 @keyframes rain-drift{from{transform:translateY(-12px)}to{transform:translateY(12px)}}
 @media(prefers-reduced-motion:reduce){.mission-art *,.mission-art:before,.mission-art:after{animation:none!important}}
+
+
+/* GRAPHICS PASS 12 · explorable property interiors */
+.interior-art-wrap{position:relative;min-width:0;background:#111713;border:1px solid #6d5b3e;box-shadow:0 16px 35px #0007}
+.interior-art-wrap .interior-wall{height:clamp(72px,12vw,112px);position:relative;overflow:hidden;border-bottom:3px solid #9a7950}
+.interior-art{height:clamp(205px,38vw,340px);position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#302b24 0 57%,#514434 57% 100%);perspective:700px}
+.interior-art:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0002,transparent 42%),radial-gradient(ellipse at 50% 100%,#d9b36b25,transparent 55%);pointer-events:none;z-index:5}
+.interior-art:after{content:"";position:absolute;left:-5%;right:-5%;bottom:-32%;height:62%;transform:rotateX(58deg);transform-origin:top;background:repeating-linear-gradient(90deg,transparent 0 48px,#d8c49a0d 49px 50px),repeating-linear-gradient(0deg,#0000 0 38px,#d8c49a0a 39px 40px),linear-gradient(135deg,#514331,#29251e);border-top:3px solid #92754b;z-index:1}
+.interior-art-window{position:absolute;top:13%;left:10%;width:24%;height:39%;border:7px solid #42382a;background:linear-gradient(180deg,#15212a,#4c5960 65%,#c49b5c);box-shadow:0 0 0 2px #a88b5c,inset 0 0 22px #090d12;z-index:2}
+.interior-art-window:before,.interior-art-window:after{content:"";position:absolute;background:#302a22}
+.interior-art-window:before{width:5px;top:0;bottom:0;left:50%}.interior-art-window:after{height:5px;left:0;right:0;top:50%}
+.interior-art-window i{position:absolute;bottom:0;width:8%;height:38%;background:#17201d}.interior-art-window i:nth-child(1){left:10%}.interior-art-window i:nth-child(2){left:43%;height:58%}.interior-art-window i:nth-child(3){right:8%;height:48%}
+.interior-art-wall-clock{position:absolute;right:13%;top:12%;width:35px;height:35px;border:2px solid #b69a67;border-radius:50%;display:grid;place-items:center;color:#e3c88f;background:#24231e;font-size:21px;z-index:3;box-shadow:0 0 12px #e6c47b22}
+.interior-art-sign{position:absolute;right:12%;top:36%;display:grid;place-items:center;gap:4px;min-width:82px;padding:8px 12px;background:linear-gradient(145deg,#493c2a,#1b1d19);border:1px solid #a68a58;color:#e8cf98;font:24px Georgia,serif;box-shadow:0 5px 16px #0008;z-index:3}
+.interior-art-sign small{font:700 7px sans-serif;letter-spacing:1.2px;color:#c5b18a}
+.interior-art-object{position:absolute;z-index:4;left:18%;bottom:23%;width:25%;height:22%;background:linear-gradient(180deg,#8b704b,#3d3024);border:2px solid #a58a5b;box-shadow:0 12px 12px #0008;transform:skewY(-3deg)}
+.interior-art-object:before{content:"";position:absolute;left:-8%;right:-8%;top:-12px;height:13px;background:#b49a6a;border:1px solid #d0b77f}
+.interior-art-object i,.interior-art-object b,.interior-art-object span{position:absolute;top:25%;width:17%;height:40%;background:#d2b16b55;border:1px solid #c5a56d}
+.interior-art-object i{left:12%}.interior-art-object b{left:42%}.interior-art-object span{right:12%}
+.interior-art-furniture{position:absolute;z-index:4;right:18%;bottom:17%;width:27%;height:13%;background:#34271e;border:2px solid #9d8153;box-shadow:0 13px 10px #0009}
+.interior-art-furniture:before{content:"";position:absolute;left:-7%;right:-7%;top:-12px;height:12px;background:#b39461;border:1px solid #d5b87d}
+.interior-art-furniture i,.interior-art-furniture b,.interior-art-furniture span{position:absolute;top:100%;width:5px;height:36px;background:#211d18}.interior-art-furniture i{left:10%}.interior-art-furniture b{right:10%}
+.interior-art-floor-lines{position:absolute;z-index:2;bottom:0;left:0;right:0;height:25%;background:repeating-linear-gradient(90deg,transparent 0 55px,#e6c88b12 56px 57px);pointer-events:none}
+.interior-art-light{position:absolute;z-index:2;left:50%;top:-16px;width:2px;height:46px;background:#211d17}
+.interior-art-light:after{content:"";position:absolute;left:-17px;top:39px;width:36px;height:17px;border-radius:50% 50% 8px 8px;background:#d8b46f;box-shadow:0 0 25px 12px #d8b46f44}
+.interior-art-caption{position:absolute;z-index:6;left:12px;bottom:12px;display:grid;gap:3px;padding:8px 11px;background:#10130fe8;border-left:2px solid #d0ad70;box-shadow:0 4px 12px #0006}
+.interior-art-caption span{font-size:7px;letter-spacing:1.5px;color:#c5a76e}.interior-art-caption b{font:600 16px Georgia,serif;color:#f0dfbd}.interior-art-caption small{font-size:8px;color:#b1a58d}
+.interior-art-controls{display:flex;justify-content:space-between;padding:8px 12px;background:#141813;border-top:1px solid #6b5738;color:#bda77c;font-size:8px;letter-spacing:1.5px}
+.interior-art-controls b{color:#e0c58e}
+.interior-art.bank{background:linear-gradient(180deg,#353027 0 56%,#574735 56% 100%)}
+.interior-art.bank .interior-art-object{left:36%;width:28%;height:32%;bottom:18%;border-radius:4px 4px 0 0;background:linear-gradient(90deg,#6e5c40,#b99a61 50%,#665337)}
+.interior-art.bank .interior-art-object:after{content:"";position:absolute;inset:10% 18%;border:3px solid #c8ad76;background:radial-gradient(circle,#d4bd86 0 15%,#4a4435 17% 48%,#ba9b5c 50%);border-radius:50%}
+.interior-art.bank.room-vault .interior-art-object{width:36%;height:48%;left:32%;bottom:12%;border-radius:50%;background:radial-gradient(circle,#7d765d 0 34%,#343a34 36% 48%,#b49a68 50% 57%,#30342e 59%)}
+.interior-art.bank.room-vault .interior-art-object:after{content:"";position:absolute;inset:25%;border:4px solid #d2bd8c;border-radius:50%;background:repeating-conic-gradient(#4b4a3e 0 12deg,#a18a5c 13deg 18deg)}
+.interior-art.garage,.interior-art.motor{background:linear-gradient(180deg,#29343a 0 58%,#45443a 58% 100%)}
+.interior-art.garage .interior-art-object,.interior-art.motor .interior-art-object{left:27%;bottom:19%;width:48%;height:22%;border-radius:48% 48% 12px 12px;background:linear-gradient(180deg,#9c9b8c,#555c58 48%,#252b2a 50%);border:2px solid #b5a47d}
+.interior-art.garage .interior-art-object:after,.interior-art.motor .interior-art-object:after{content:"";position:absolute;left:14%;right:14%;bottom:-13px;height:18px;border-radius:8px;background:#111;border:4px solid #716c5b}
+.interior-art.garage .interior-art-window,.interior-art.motor .interior-art-window{background:repeating-linear-gradient(90deg,#1d282b 0 18px,#7d8a83 19px 21px)}
+.interior-art.jewelry .interior-art-object{background:linear-gradient(180deg,#bd9c5e,#42321e);box-shadow:0 0 20px #e7c77944}
+.interior-art.jewelry .interior-art-object i,.interior-art.jewelry .interior-art-object b,.interior-art.jewelry .interior-art-object span{background:#b9e3df;border-color:#e5d6a5;box-shadow:0 0 12px #d7d9a8}
+.interior-art.fashion .interior-art-object{background:repeating-linear-gradient(90deg,#65433a 0 14px,#9a7560 15px 25px)}
+.interior-art.fashion .interior-art-object:after{content:"";position:absolute;left:36%;top:-32px;width:27%;height:42px;background:#b8a58a;clip-path:polygon(35% 0,65% 0,100% 25%,78% 100%,22% 100%,0 25%)}
+.interior-art.club{background:linear-gradient(180deg,#202439 0 55%,#33283a 55% 100%)}
+.interior-art.club .interior-art-light:after{background:#b58ad0;box-shadow:0 0 30px 16px #b58ad055}
+.interior-art.club .interior-art-window{background:linear-gradient(180deg,#30274b,#a34e79)}
+.interior-art.warehouse{background:linear-gradient(180deg,#35352d 0 58%,#514536 58% 100%)}
+.interior-art.warehouse .interior-art-object,.interior-art.warehouse .interior-art-furniture{background:repeating-linear-gradient(90deg,#876342 0 22px,#60462e 23px 26px);border-color:#b08a55}
+.interior-art.safehouse{background:linear-gradient(180deg,#252c2b 0 58%,#383a31 58% 100%)}
+.interior-art.safehouse .interior-art-object{background:linear-gradient(145deg,#56615a,#202823);border:5px solid #9a8a62}
+.interior-art.hq .interior-art-furniture{right:28%;width:43%;height:15%;background:#59452e}
+.interior-art.hq .interior-art-object{left:10%;width:18%;height:34%;background:repeating-linear-gradient(180deg,#514b3d 0 9px,#292d29 10px 12px)}
+.interior-room em{position:absolute;right:10px;top:9px;color:#9e8960;font-style:normal;font-size:8px;letter-spacing:1px}
+.interior-room.selected{background:linear-gradient(120deg,#5b4a2d33,#ffffff05);border-color:#c5a66c}
+.interior-room:focus-visible{outline:2px solid #e0c17c;outline-offset:2px}
+@media(max-width:700px){.interior-art{height:215px}.interior-art-caption{left:8px;bottom:8px}.interior-art-caption b{font-size:14px}.interior-art-window{border-width:5px}.interior-art-sign{min-width:68px;padding:6px 9px}.interior-art-controls{font-size:7px}}
+@media(prefers-reduced-motion:reduce){.interior-room{transition:none}}
