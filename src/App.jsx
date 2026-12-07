@@ -428,6 +428,21 @@ export default function App() {
   useEffect(() => { if(session?.user?.id) refreshFamilyNetwork(); }, [session?.user?.id]);
 
   useEffect(() => {
+    if (!session?.user?.id) return;
+    const channel = supabase
+      .channel('mf-family-live-updates')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'family_battles' }, () => {
+        refreshFamilyNetwork();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'family_memberships' }, () => {
+        refreshFamilyNetwork();
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [session?.user?.id]);
+
+
+  useEffect(() => {
     if (!session?.user?.id || !saveReady) return;
     const timer = setTimeout(async () => {
       const save_data = { cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, activeFamilyBattle, selectedBattleMembers, battleHistory, tab, activeJob, familyMembers, incomeCollectedAt };
