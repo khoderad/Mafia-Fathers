@@ -681,3 +681,21 @@
 .interior-art.room-briefing .interior-art-furniture{right:10%;width:17%;height:24%;bottom:19%}
 @media(max-width:700px){.interior-art-npc{scale:.82;transform-origin:bottom center}.interior-art-npc.npc-two{scale:.7}}
 @media(prefers-reduced-motion:reduce){.interior-art-npc{animation:none}}
+
+
+/* GRAPHICS PASS 14 · club neon flicker and city-night lighting */
+.interior-art.club .interior-art-light:after{animation:club-neon-flicker 2.7s steps(1,end) infinite;will-change:opacity,filter}
+.interior-art.club .interior-art-window{animation:club-window-pulse 4.2s ease-in-out infinite}
+.interior-art.club .interior-art-sign{animation:club-sign-flicker 3.8s steps(1,end) infinite;box-shadow:0 0 12px #bd75d255,0 5px 16px #0008}
+.interior-art.club .interior-art-npc{animation:interior-idle 2.8s ease-in-out infinite,club-dance 1.15s ease-in-out infinite alternate}
+.interior-art.club .interior-art-npc.npc-two{animation-delay:-.8s,-.45s}
+@keyframes club-neon-flicker{
+  0%,8%,10%,12%,48%,50%,52%,100%{opacity:1;filter:brightness(1.12)}
+  9%,11%,49%,51%{opacity:.28;filter:brightness(.55)}
+  72%{opacity:.82;filter:brightness(.9)}
+  74%{opacity:.42;filter:brightness(.6)}
+}
+@keyframes club-window-pulse{0%,100%{filter:brightness(.82) saturate(1)}50%{filter:brightness(1.28) saturate(1.3)}}
+@keyframes club-sign-flicker{0%,4%,6%,100%{opacity:1}5%,55%{opacity:.62}56%{opacity:1}78%{opacity:.72}79%{opacity:1}}
+@keyframes club-dance{from{translate:0 0;rotate:-2deg}to{translate:0 -5px;rotate:2deg}}
+@media(prefers-reduced-motion:reduce){.interior-art.club .interior-art-light:after,.interior-art.club .interior-art-window,.interior-art.club .interior-art-sign,.interior-art.club .interior-art-npc{animation:none;will-change:auto}}
