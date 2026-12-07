@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import Phaser from 'phaser';
 
 const initialBuildings = [
   { id: 1, name: 'Family Estate', type: 'HQ', level: 1, x: 50, y: 48, icon: '♜' },
@@ -18,7 +17,9 @@ function CityMap({ buildings, selected, onSelect }) {
   const pinch = useRef(null);
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   function pointerDown(e) {
+    if (e.target.closest('button')) return;
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
     if (pointers.current.size === 2) {
       const pts = [...pointers.current.values()];
       pinch.current = { distance: Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y), zoom: view.zoom };
@@ -48,30 +49,83 @@ function CityMap({ buildings, selected, onSelect }) {
   function zoomBy(amount) { setView(v => ({ ...v, zoom: clamp(v.zoom+amount, 1, 2.4) })); }
 
   useEffect(() => {
-    if (!host.current || game.current) return;
-    class CityScene extends Phaser.Scene {
-      constructor() { super('city'); }
-      create() {
-        const g = this.add.graphics();
-        g.fillStyle(0x171b19, 1); g.fillRect(0, 0, 1000, 620);
-        // city blocks and streets
-        g.lineStyle(34, 0x292c28, 1);
-        g.beginPath(); g.moveTo(0, 170); g.lineTo(1000, 170); g.moveTo(0, 440); g.lineTo(1000, 440);
-        g.moveTo(210, 0); g.lineTo(210, 620); g.moveTo(500, 0); g.lineTo(500, 620); g.moveTo(790, 0); g.lineTo(790, 620); g.strokePath();
-        g.lineStyle(2, 0x56574c, .5);
-        for (let x = 0; x < 1000; x += 50) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 620); g.strokePath(); }
-        for (let y = 0; y < 620; y += 50) { g.beginPath(); g.moveTo(0, y); g.lineTo(1000, y); g.strokePath(); }
-        this.add.text(28, 24, 'DISTRICT 01  /  LITTLE ITALY', { fontFamily: 'Arial', fontSize: '17px', color: '#b5a27c', letterSpacing: 3 });
-        this.add.text(28, 580, 'YOUR TERRITORY', { fontFamily: 'Arial', fontSize: '12px', color: '#74766c', letterSpacing: 4 });
+    let cancelled = false;
+    let instance = null;
+    import('phaser').then(({ default: Phaser }) => {
+      if (cancelled || !host.current) return;
+      class CityScene extends Phaser.Scene {
+        constructor() { super('city'); }
+        create() {
+          const g = this.add.graphics();
+          g.fillStyle(0x171b19, 1); g.fillRect(0, 0, 1000, 620);
+          const diamond = (x, y, w, h, color, alpha = 1) => {
+            g.fillStyle(color, alpha); g.beginPath();
+            g.moveTo(x, y-h/2); g.lineTo(x+w/2, y); g.lineTo(x, y+h/2); g.lineTo(x-w/2, y); g.closePath(); g.fillPath();
+          };
+          const iso = (i, j) => ({ x: 500 + (i-j)*48, y: 58 + (i+j)*25 });
+          // Isometric city floor: every tile has its own curb and surface.
+          for (let j=0;j<11;j++) for (let i=0;i<13;i++) {
+            const p=iso(i,j), road=(i===5 || j===5), curb=(i===4 || i===6 || j===4 || j===6);
+            diamond(p.x,p.y+5,98,51,0x080a08,.35);
+            diamond(p.x,p.y,96,49,road?0x34362f:curb?0x45453a:((i+j)%2?0x343a30:0x30372e));
+            if (road) {
+              g.lineStyle(1,0x777565,.36);
+              g.beginPath();g.moveTo(p.x,p.y-22);g.lineTo(p.x+45,p.y);g.lineTo(p.x,p.y+22);g.lineTo(p.x-45,p.y);g.strokePath();
+              if (i===5 && j!==5) { g.lineStyle(2,0xb7a878,.55);g.beginPath();g.moveTo(p.x-2,p.y-16);g.lineTo(p.x+2,p.y+16);g.strokePath(); }
+            } else {
+              diamond(p.x,p.y,88,43,(i+j)%3===0?0x3c4436:0x394135,.7);
+            }
+          }
+          // Sidewalk markings and small street details.
+          for (let j=0;j<10;j++) {
+            const p=iso(5,j);
+            if (j!==4 && j!==5) {
+              g.fillStyle(0xc0ad7a,.5);g.fillCircle(p.x+18,p.y-3,2);
+              g.fillStyle(0x171b17,1);g.fillCircle(p.x+18,p.y-3,1);
+            }
+          }
+          const building=(x,y,w,h,top,front,side,lit=false)=>{
+            // cast shadow, front and right walls, roof, trim and windows
+            diamond(x+10,y+13,w+28,28,0x090b08,.55);
+            g.fillStyle(side,1);g.beginPath();g.moveTo(x+w/2,y-h/2);g.lineTo(x+w/2,y+h/2);g.lineTo(x+w/2,y+h/2+42);g.lineTo(x+w/2,y-h/2+42);g.closePath();g.fillPath();
+            g.fillStyle(front,1);g.beginPath();g.moveTo(x-w/2,y-h/2);g.lineTo(x+w/2,y-h/2);g.lineTo(x+w/2,y-h/2+42);g.lineTo(x-w/2,y-h/2+42);g.closePath();g.fillPath();
+            g.fillStyle(top,1);g.beginPath();g.moveTo(x,y-h/2-25);g.lineTo(x+w/2,y-h/2);g.lineTo(x,y+h/2-25);g.lineTo(x-w/2,y-h/2);g.closePath();g.fillPath();
+            g.lineStyle(2,0xc0a36d,.75);g.beginPath();g.moveTo(x,y-h/2-25);g.lineTo(x+w/2,y-h/2);g.lineTo(x,y+h/2-25);g.lineTo(x-w/2,y-h/2);g.closePath();g.strokePath();
+            for(let k=0;k<3;k++){
+              const wx=x-w/2+13+k*18;
+              g.fillStyle(lit?0xe0bd72:0x9b9b7a,.85);g.fillRect(wx,y-h/2+11,8,12);
+              g.lineStyle(1,0x282820,1);g.strokeRect(wx,y-h/2+11,8,12);
+            }
+            g.fillStyle(0x171914,1);g.fillRect(x-5,y+5,11,15);
+          };
+          // Five signature properties aligned with the selectable property markers.
+          building(250,177,76,48,0x806b4a,0x554633,0x393126,true);
+          building(730,170,82,52,0x5d5547,0x454039,0x302d28);
+          building(500,294,112,66,0x756747,0x574b34,0x383124,true);
+          building(280,421,74,47,0x555d50,0x3f493b,0x2d352b);
+          building(730,414,92,58,0x6a6048,0x4c4434,0x302b22);
+          // Trees, planters and street lamps.
+          const tree=(x,y)=>{g.fillStyle(0x211d16,1);g.fillRect(x-2,y,4,13);g.fillStyle(0x283e2c,1);g.fillCircle(x,y-5,10);g.fillStyle(0x496044,.8);g.fillCircle(x-4,y-9,5);};
+          [[130,270],[390,130],[850,280],[410,480],[850,500],[140,500],[610,115]].forEach(p=>tree(p[0],p[1]));
+          const lamp=(x,y)=>{g.lineStyle(2,0x9a8b68,1);g.beginPath();g.moveTo(x,y);g.lineTo(x,y-27);g.lineTo(x+8,y-31);g.strokePath();g.fillStyle(0xe4c783,.9);g.fillCircle(x+8,y-31,3);};
+          [[420,215],[615,390],[190,370],[820,330]].forEach(p=>lamp(p[0],p[1]));
+          // Parked cars on the avenue, rendered as tiny isometric silhouettes.
+          const car=(x,y,color)=>{diamond(x,y,34,17,0x11120f,.9);diamond(x,y-4,30,14,color);g.fillStyle(0x9ca39a,.8);g.fillRect(x-7,y-10,13,5);};
+          car(430,265,0x6c3028);car(570,345,0x77766b);car(455,420,0x293d48);car(610,218,0x8b744b);
+          this.add.text(24,18,'DISTRICT 01  /  LITTLE ITALY',{fontFamily:'Arial',fontSize:'16px',color:'#c0a777',letterSpacing:3});
+          this.add.text(24,590,'YOUR TERRITORY  •  NEW YORK',{fontFamily:'Arial',fontSize:'11px',color:'#858575',letterSpacing:3});
+          this.add.text(840,590,'MF  /  1928',{fontFamily:'Arial',fontSize:'10px',color:'#8b7959',letterSpacing:2});
+        }
       }
-    }
-    game.current = new Phaser.Game({
-      type: Phaser.CANVAS, width: 1000, height: 620, parent: host.current,
-      backgroundColor: '#171b19', scene: CityScene,
-      scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-      render: { antialias: true }
-    });
-    return () => { game.current?.destroy(true); game.current = null; };
+      instance = new Phaser.Game({
+        type: Phaser.CANVAS, width:1000, height:620, parent:host.current,
+        backgroundColor:'#171b19', scene:CityScene,
+        scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},
+        render:{antialias:true}
+      });
+      game.current = instance;
+    }).catch(err => console.error('Unable to load city renderer',err));
+    return () => { cancelled=true; instance?.destroy(true); game.current=null; };
   }, []);
 
   return <div className="map-shell" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
@@ -84,7 +138,7 @@ function CityMap({ buildings, selected, onSelect }) {
       </div>
     </div>
     <div className="map-compass">N ↑</div>
-    <div className="map-controls"><button type="button" onClick={() => zoomBy(.2)} aria-label="Zoom in">+</button><button type="button" onClick={() => zoomBy(-.2)} aria-label="Zoom out">−</button><button type="button" onClick={() => setView({x:0,y:0,zoom:1})} aria-label="Reset map">⌖</button></div>
+    <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(.2)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(-.2)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => setView({x:0,y:0,zoom:1})} aria-label="Reset map">⌖</button></div>
     <div className="map-hint">DRAG TO EXPLORE · PINCH TO ZOOM</div>
   </div>;
 }
