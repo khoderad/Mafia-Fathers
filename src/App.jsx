@@ -336,7 +336,7 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [recoveryMode, setRecoveryMode] = useState(() => window.location.hash.includes('type=recovery'));
   const [profile, setProfile] = useState(null);
-  const [networkFamily,setNetworkFamily]=useState(null), [networkMembers,setNetworkMembers]=useState([]), [familyDirectory,setFamilyDirectory]=useState([]), [familyQuery,setFamilyQuery]=useState(''), [familyNotice,setFamilyNotice]=useState('Create a family or find one to join.');
+  const [networkFamily,setNetworkFamily]=useState(null), [networkMembers,setNetworkMembers]=useState([]), [familyDirectory,setFamilyDirectory]=useState([]), [familyRankings,setFamilyRankings]=useState([]), [familyQuery,setFamilyQuery]=useState(''), [familyNotice,setFamilyNotice]=useState('Create a family or find one to join.');
   const [saveReady, setSaveReady] = useState(false);
   const [tab, setTab] = useState('city');
   const [selected, setSelected] = useState(1);
@@ -750,7 +750,16 @@ export default function App() {
       setNetworkMembers((members||[]).map(x=>({...x,username:profiles?.find(p=>p.id===x.user_id)?.username||'PLAYER'})));
     }
     const {data:directory,error:de}=await supabase.from('families').select('id,name,leader_id,created_at').order('created_at',{ascending:false}).limit(30);
-    if(!de)setFamilyDirectory(directory||[]);
+    if(!de){
+      setFamilyDirectory(directory||[]);
+      const familyIds=(directory||[]).map(x=>x.id);
+      if(familyIds.length){
+        const {data:allMemberships}=await supabase.from('family_memberships').select('family_id,user_id,role').in('family_id',familyIds);
+        const {data:leaders}=await supabase.from('profiles').select('id,username').in('id',(directory||[]).map(x=>x.leader_id));
+        const ranks=(directory||[]).map(x=>({id:x.id,name:x.name,leader:leaders?.find(p=>p.id===x.leader_id)?.username||'UNKNOWN',members:(allMemberships||[]).filter(m=>m.family_id===x.id).length})).sort((a,b)=>b.members-a.members||a.name.localeCompare(b.name));
+        setFamilyRankings(ranks);
+      } else setFamilyRankings([]);
+    }
   }
   async function createOnlineFamily(){
     if(!session?.user?.id)return;
@@ -906,7 +915,7 @@ export default function App() {
       <div className="territory-grid">{territories.map(t=>{const operation=territoryOperation?.territoryId===t.id;const progress=operation?Math.min(100,Math.max(0,((jobNow-territoryOperation.startedAt)/(territoryOperation.endsAt-territoryOperation.startedAt))*100)):0;const level=t.defenseLevel||1;const fortifyCost=level*3000;return <article className={'territory-card '+(t.controlled?'territory-owned':'')} key={t.id}><div className="territory-card-head"><span className="territory-emblem">{t.controlled?'⚑':'♜'}</span><span className="job-type">{t.controlled?'FAMILY CONTROL':operation?'OPERATION ACTIVE':'RIVAL CONTROL'}</span></div><h3>{t.name}</h3><p className="muted">Rival family: <b>{t.rival}</b></p><div className="territory-meter"><span>{t.controlled?'YOUR DISTRICT DEFENSE':'RIVAL DEFENSE'}</span><strong>{t.controlled?(t.localDefense||25)+' PWR':t.defense+' PWR'}</strong></div>{t.controlled?<><div className="detail-row"><span>Fortification level</span><b>LVL {level}</b></div><div className="territory-reward"><span>PERMANENT HOURLY INCOME</span><b>$ {t.income.toLocaleString('en-US')} / H</b></div><button className="gold-button" disabled={cash<fortifyCost||Boolean(territoryOperation)||Boolean(activeJob)||Boolean(activeFamilyBattle)||Boolean(pendingRaid)} onClick={()=>fortifyTerritory(t.id)}>REINFORCE · $ {fortifyCost.toLocaleString('en-US')} (+25 DEF)</button></>:<><div className="detail-row"><span>Required respect</span><b>{t.requiredRespect}</b></div><div className="detail-row"><span>Operation cost</span><b>$ {t.cost.toLocaleString('en-US')}</b></div><div className="territory-reward"><span>PERMANENT HOURLY INCOME</span><b>$ {t.income.toLocaleString('en-US')} / H</b></div>{operation&&<div className="territory-operation"><div className="job-progress-label"><span>{jobNow>=territoryOperation.endsAt?'CREW RETURNED':'TAKING THE DISTRICT'}</span><strong>{Math.max(0,Math.ceil((territoryOperation.endsAt-jobNow)/1000))}s</strong></div><div className="job-progress"><i style={{width:progress+'%'}} /></div></div>}<button className="gold-button" disabled={operation?jobNow<territoryOperation.endsAt:Boolean(territoryOperation||activeJob)||respect<t.requiredRespect||cash<t.cost||familyMembers.length<1||familyPower<t.defense} onClick={()=>operation?claimTerritory():challengeTerritory(t.id)}>{operation?(jobNow<territoryOperation.endsAt?'CREW IN THE FIELD…':'CLAIM DISTRICT ↗'):territoryOperation||activeJob?'CREW BUSY':respect<t.requiredRespect?'NEED MORE RESPECT':familyMembers.length<1?'NEED A FAMILY CREW':cash<t.cost?'NOT ENOUGH CASH':familyPower<t.defense?'OUTPOWERED BY RIVALS':'LAUNCH TERRITORY ATTACK ↗'}</button></>}</article>})}</div>
       <div className="notice">{notice}</div>
     </section>}
-    {tab === 'rankings' && <section className="simple-panel"><p className="eyebrow">WHO RULES THE CITY?</p><h2>Family Rankings</h2><div className="rank-row"><b>01</b><span>THE BLACK HAND</span><strong>9,840 PWR</strong></div><div className="rank-row"><b>02</b><span>RED CROWN</span><strong>8,210 PWR</strong></div><div className="rank-row you"><b>128</b><span>YOUR FAMILY · KHODERAD</span><strong>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')} PWR</strong></div></section>}
+    {tab === 'rankings' && <section className="simple-panel"><p className="eyebrow">WHO RULES THE CITY?</p><h2>Online Family Rankings</h2><p className="muted">Live standings for families registered in Mafia Fathers, ranked by verified member count.</p>{familyRankings.length ? familyRankings.map((family,index)=><div className={'rank-row '+(networkFamily?.id===family.id?'you':'')} key={family.id}><b>{String(index+1).padStart(2,'0')}</b><span>{family.name}<small className="rank-leader">LEADER · {family.leader}</small></span><strong>{family.members} MEMBERS</strong></div>) : <div className="empty-crew">No online families have registered yet. Create one in the FAMILY section to enter the rankings.</div>}</section>}
     {tab !== 'city' && <footer><span>MF © 2026 MAFIA FATHERS</span><span>BUILD YOUR LEGACY. RULE THE UNDERWORLD.</span><span>EARLY DEVELOPMENT BUILD</span></footer>}
   </main>;
 }
