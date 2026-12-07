@@ -956,3 +956,27 @@
   -webkit-backdrop-filter:none!important;
 }
 .interior-art-npc{animation:none!important}
+
+
+/* PERFORMANCE PASS 22 · avoid oversized composited map textures */
+.game-app .map-world,
+.game-app .map-world .ios-city-map,
+.game-app .map-world .map-buildings,
+.game-app .map-world .phaser-host{
+  will-change:auto!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+}
+.game-app .map-world{
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+}
+.game-app .ios-city-map .district-extension,
+.game-app .ios-city-map .street-glows,
+.game-app .ios-city-map .city-traffic{
+  filter:none!important;
+}
+.game-app .map-shell{
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+}
