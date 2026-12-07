@@ -104,7 +104,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const lastMoveAt = useRef(0);
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const worldWidth = 2600;
-  const worldHeight = 3000;
+  const worldHeight = 3200;
   const isIOS = typeof navigator !== 'undefined' && (
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
@@ -179,7 +179,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   useEffect(() => {
     // iOS Safari gets a lightweight SVG city map instead of the heavy Phaser scene.
     // This avoids allocating a large animated canvas/WebGL context on mobile Safari.
-    if (isIOS) return undefined;
+    if (true) return undefined;
     let cancelled = false;
     let instance = null;
     import('phaser').then(({ default: Phaser }) => {
@@ -433,7 +433,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   return <div ref={viewport} className="map-shell" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
     <div className="map-world" style={{ transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+')' }}>
       <div className="phaser-host" ref={host}>
-        {isIOS && <svg className="ios-city-map" viewBox="0 0 2600 3000" role="img" aria-label="Isometric city map of Little Italy">
+        {<svg className="ios-city-map" viewBox="0 0 2600 3200" role="img" aria-label="Isometric city map of Little Italy">
           <defs>
             <linearGradient id="ios-ground" x2="0" y2="1"><stop stopColor="#394238"/><stop offset="1" stopColor="#202720"/></linearGradient>
             <linearGradient id="ios-water" x2="1" y2="1"><stop stopColor="#203943"/><stop offset="1" stopColor="#10252d"/></linearGradient>
@@ -445,8 +445,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <path d="M2160 0H2600V3000H2160Z" fill="url(#ios-water)"/>
           <path d="M2160 0V3000M2180 0V3000" stroke="#a18d63" strokeWidth="12" opacity=".75"/>
           {Array.from({length:12},(_,i)=><path key={'wave'+i} d={'M2200 '+(70+i*120)+'q70 -22 140 0t140 0'} stroke="#8ba9a5" strokeWidth="3" opacity=".25" fill="none"/>)}
-          <path d="M90 180L2050 180M90 540L2050 540M90 900L2050 900M90 1260L2050 1260M90 1620L2050 1620M90 1980L2050 1980M300 70V2920M780 70V2920M1260 70V2920M1740 70V2920" stroke="#171b19" strokeWidth="34" opacity=".75"/>
-          <path d="M90 180L2050 180M90 540L2050 540M90 900L2050 900M90 1260L2050 1260M300 70V2920M780 70V2920M1260 70V2920M1740 70V2920" stroke="#77766a" strokeWidth="2" strokeDasharray="16 24" opacity=".55"/>
+          <path d="M90 180L2050 180M90 540L2050 540M90 900L2050 900M90 1260L2050 1260M90 1620L2050 1620M90 1980L2050 1980M90 2340L2050 2340M90 2700L2050 2700M300 70V3120M780 70V3120M1260 70V3120M1740 70V3120M2220 70V3120" stroke="#171b19" strokeWidth="38" opacity=".82"/>
+          <path d="M90 180L2050 180M90 540L2050 540M90 900L2050 900M90 1260L2050 1260M90 1620L2050 1620M90 1980L2050 1980M90 2340L2050 2340M90 2700L2050 2700M300 70V3120M780 70V3120M1260 70V3120M1740 70V3120M2220 70V3120" stroke="#77766a" strokeWidth="2" strokeDasharray="16 24" opacity=".55"/>
           <g opacity=".95">
             {[[390,320],[820,300],[1020,350],[1450,300],[1880,350],[360,610],[820,590],[1040,560],[1450,610],[1880,620],[380,850],[900,880],[1120,920],[1450,860],[1900,870],[420,1190],[850,1240],[1120,1240],[1480,1230],[1880,1200]].map(([x,y],i)=><g key={'b'+i} transform={'translate('+x+' '+y+')'}>
               <path d="M-65 12L0 -24 68 12 0 48Z" fill="#101410" opacity=".6"/>
@@ -465,8 +465,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <text x="2190" y="65" fill="#a2c0c2" fontSize="24" letterSpacing="5">EAST RIVER</text>
           <text x="120" y="1450" fill="#a49b81" fontSize="20" letterSpacing="5">NEW YORK · 1928</text>
           <g className="district-extension">
-            {Array.from({length:6},(_,row)=>Array.from({length:4},(_,col)=>{
-              const x=390+col*470+(row%2)*38,y=1570+row*205+(col%2)*25,w=92+(col%3)*12;
+            {Array.from({length:4},(_,row)=>Array.from({length:4},(_,col)=>{ const x=520+col*470,y=1710+row*360,w=92+(col%3)*12;
               return <g key={'south-block-'+row+'-'+col} transform={'translate('+x+' '+y+')'}>
                 <path d={'M-'+w*.68+' 12L0 -'+(w*.34)+' '+w*.68+' 12 0 '+(w*.68)+'Z'} fill="#101410" opacity=".58"/>
                 <path d={'M-'+w*.58+' 0L0 -'+(w*.38)+' '+w*.58+' 0 0 '+(w*.38)+'Z'} fill={['#746448','#625b47','#52604f','#6b5b43'][(row+col)%4]} stroke="#aa9568" strokeWidth="2"/>
@@ -479,7 +478,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           </g>
           <g className="street-glows">
             {Array.from({length:18},(_,i)=>{
-              const x=240+(i%5)*430,y=1510+Math.floor(i/5)*365+(i%2)*70;
+              const x=240+(i%5)*430,y=1680+Math.floor(i/5)*365+(i%2)*70;
               return <g key={'south-lamp-'+i} transform={'translate('+x+' '+y+')'}>
                 <circle className="street-glow" r="44" fill="#e7c77f" opacity=".08"/>
                 <path d="M0 0v-48l12 -7" stroke="#9b8a65" strokeWidth="4" fill="none"/>
@@ -498,19 +497,19 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               <circle className="steam-puff puff-b" cx="5" cy="-47" r="10" fill="#c6c7bd"/>
             </g>)}
           </g>
-          <text x="115" y="2780" fill="#d4bd8d" fontSize="38" letterSpacing="8">LOWER MANHATTAN</text>
-          <text x="115" y="2820" fill="#9c9988" fontSize="20" letterSpacing="4">DISTRICT 02 / INDUSTRIAL QUARTER</text>
-        </svg>}
+          <text x="115" y="3010" fill="#d4bd8d" fontSize="38" letterSpacing="8">LOWER MANHATTAN</text>
+          <text x="115" y="3050" fill="#9c9988" fontSize="20" letterSpacing="4">DISTRICT 02 / INDUSTRIAL QUARTER</text>
+        </svg>
       </div>
       <div className="map-buildings">
-        {plots.filter(p => !p.built).map(p => <button key={p.id} className={'land-plot '+(p.owned ? 'owned ' : '')+(selectedPlot === p.id ? 'chosen' : '')} style={{ left: (p.x * 2400 / worldWidth) + '%', top: (p.y * 1500 / worldHeight) + '%' }} onClick={() => onSelectPlot(p.id)}><span>{p.owned ? '⌂' : '+'}</span><small>{p.owned ? 'OWNED LAND' : 'FOR SALE'}</small></button>)}
+        {plots.filter(p => !p.built).map(p => <button key={p.id} className={'land-plot '+(p.owned ? 'owned ' : '')+(selectedPlot === p.id ? 'chosen' : '')} style={{ left: (p.x / 2600 * 100) + '%', top: (p.y / 3200 * 100) + '%' }} onClick={() => onSelectPlot(p.id)}><span>{p.owned ? '⌂' : '+'}</span><small>{p.owned ? 'OWNED LAND' : 'FOR SALE'}</small></button>)}
         {buildings.map(b => <button key={b.id} className={'building '+(selected === b.id ? 'chosen' : '')} style={{ left: b.x + '%', top: b.y + '%' }} onClick={() => onSelect(b.id)}>
           <span className="building-icon">{b.icon}</span><span className="building-label">{b.name}</span><small>LVL {b.level}</small>
         </button>)}
       </div>
     </div>
     <div className="map-compass">N ↑</div>
-    <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(.12)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(-.12)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => setView({x:0,y:0,zoom:.62})} aria-label="Reset map">⌖</button></div>
+    <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(.12)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(-.12)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => setView({x:0,y:0,zoom:.42})} aria-label="Reset map">⌖</button></div>
     <div className="map-hint">DRAG TO EXPLORE · PINCH TO ZOOM</div>
   </div>;
 });
