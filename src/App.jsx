@@ -177,6 +177,34 @@ function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectP
           movingCar(1510,560,0x344c55,-1,17000);
           movingCar(920,1010,0x6b302b,1,19000);
           movingCar(1740,850,0x77766b,-1,16000);
+
+          // Pedestrians bring the sidewalks to life; each walker follows an isometric block path.
+          const pedestrian=(x,y,coat,skin,pace=11000,dx=-90,dy=48)=>{
+            const person=this.add.container(x,y);
+            const figure=this.add.graphics();
+            figure.fillStyle(0x080907,.48);figure.fillEllipse(1,8,17,8);
+            figure.fillStyle(0x171714,1);figure.fillEllipse(-3,4,4,7);figure.fillEllipse(4,4,4,7);
+            figure.fillStyle(coat,1);figure.fillRoundedRect(-5,-10,10,14,3);
+            figure.fillStyle(0x25231e,1);figure.fillRect(-5,-3,10,3);
+            figure.fillStyle(skin,1);figure.fillCircle(0,-14,4);
+            figure.fillStyle(0x28251f,1);figure.fillEllipse(0,-17,9,5);
+            figure.fillStyle(0xd0b887,.65);figure.fillRect(-2,-8,2,5);
+            person.add(figure);person.setDepth(y+10);
+            this.tweens.add({targets:person,x:x+dx,y:y+dy,duration:pace,ease:'Sine.easeInOut',repeat:-1,yoyo:true,
+              onUpdate:()=>person.setDepth(person.y+10)});
+          };
+          const walkRoutes=[
+            [iso(6,9),0x6b3930,0xb98567,12500,-90,48],
+            [iso(8,17),0x465b61,0xc18d70,14800,-90,48],
+            [iso(14,9),0x77704e,0xd1a27d,13200,-90,48],
+            [iso(16,17),0x514b63,0xa9765d,15500,-90,48],
+            [iso(22,9),0x6b5840,0xc99575,14000,-90,48],
+            [iso(24,17),0x43594a,0xb98469,16000,-90,48],
+            [iso(10,7),0x5d4140,0xc38f70,13800,90,48],
+            [iso(19,15),0x5a625f,0xd0a17e,15200,90,48]
+          ];
+          walkRoutes.forEach(([p,coat,skin,pace,dx,dy])=>pedestrian(p.x,p.y,coat,skin,pace,dx,dy));
+
           // Warm street lamps gently breathe to create a late-night atmosphere.
           const lampGlow=this.add.graphics();
           lampGlow.fillStyle(0xe4c783,.09);
