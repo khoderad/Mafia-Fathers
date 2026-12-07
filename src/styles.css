@@ -551,3 +551,31 @@
 
 /* Lightweight vector city used on iPhone Safari instead of the animated Phaser canvas */
 .game-app .map-world .ios-city-map{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+
+
+/* GRAPHICS PASS 11 · distinct cinematic mission environments */
+.mission-art{isolation:isolate;background-size:cover;box-shadow:inset 0 0 55px #050706a8}
+.mission-art:after{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;opacity:.5;background:linear-gradient(110deg,transparent 35%,#d9b8790b 50%,transparent 65%),radial-gradient(ellipse at 50% 100%,#d4ad6320,transparent 58%)}
+.mission-skyline i{position:relative;box-shadow:inset 0 0 0 1px #8e795022}
+.mission-skyline i:after{content:"";position:absolute;inset:8px 4px;background:repeating-linear-gradient(180deg,#d8b36b88 0 3px,transparent 3px 13px);opacity:.28}
+.mission-ground{z-index:1;background:repeating-linear-gradient(90deg,transparent 0 88px,#ffffff0a 89px 91px),linear-gradient(180deg,#454239,#171a17);transform:perspective(130px) rotateX(8deg)}
+.mission-agent{z-index:4;filter:drop-shadow(0 4px 5px #000b)}
+.mission-lamp:before{animation:lamp-flicker 4s ease-in-out infinite}
+.mission-car .mission-art{background:linear-gradient(180deg,#111f27 0%,#293b3b 52%,#171a17 100%)}
+.mission-car .mission-ground{background:linear-gradient(180deg,#39413d,#171a18 78%);border-top:2px solid #82785e}
+.mission-car .mission-prop{width:94px;height:31px;left:58%;bottom:18%;font-size:0;border-radius:28px 32px 9px 9px;background:linear-gradient(180deg,#a4a39a,#4b514d 45%,#202522 48%,#151918);border:1px solid #c1b38c;box-shadow:0 12px 12px #0009,0 0 18px #d5bd8433}
+.mission-car .mission-prop:before,.mission-car .mission-prop:after{content:"";position:absolute;bottom:-8px;width:19px;height:19px;border:4px solid #171a19;border-radius:50%;background:#a69a7c}
+.mission-car .mission-prop:before{left:12px}.mission-car .mission-prop:after{right:12px}
+.mission-delivery .mission-art{background:linear-gradient(180deg,#101d2b 0%,#34434a 56%,#171a17 100%)}
+.mission-delivery .mission-art:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(105deg,transparent 0 24px,#b9d1d51c 25px 26px);animation:rain-drift 1.2s linear infinite}
+.mission-delivery .mission-ground{background:linear-gradient(180deg,#46504b,#111817);box-shadow:inset 0 12px 20px #a5c4d01c}
+.mission-delivery .mission-building{box-shadow:inset 0 0 25px #000b,0 0 0 1px #8b7854}
+.mission-surveillance .mission-art{background:linear-gradient(180deg,#0d1421 0%,#242d32 62%,#111613 100%)}
+.mission-surveillance .mission-art:after{background:radial-gradient(ellipse at 70% 40%,#c7d7e222,transparent 38%),linear-gradient(180deg,transparent 45%,#0009)}
+.mission-surveillance .mission-prop{left:69%;bottom:32%;width:48px;height:48px;display:grid;place-items:center;border:1px solid #d5bd8266;border-radius:50%;font-size:25px;background:#111b20aa;box-shadow:0 0 24px #a6bac133}
+.mission-protection .mission-art{background:linear-gradient(180deg,#25232b 0%,#554033 55%,#191815 100%)}
+.mission-protection .mission-lamp:before{box-shadow:0 0 22px 10px #e6a95788}
+.mission-street .mission-art{background:linear-gradient(180deg,#17232c 0%,#384039 56%,#171a17 100%)}
+@keyframes lamp-flicker{0%,94%,100%{opacity:1}95%{opacity:.55}97%{opacity:.85}}
+@keyframes rain-drift{from{transform:translateY(-12px)}to{transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){.mission-art *,.mission-art:before,.mission-art:after{animation:none!important}}
