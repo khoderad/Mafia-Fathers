@@ -393,3 +393,11 @@
 .territory-card .gold-button{width:100%;margin-top:14px}
 .territory-card .gold-button:disabled{opacity:.48;filter:grayscale(.45);cursor:not-allowed}
 @media(max-width:640px){.territory-overview{grid-template-columns:1fr}.territory-grid{grid-template-columns:1fr}}
+
+
+/* Territory operation timer */
+.territory-operation{margin:14px 0 2px;padding:12px;border:1px solid rgba(192,167,119,.3);border-radius:8px;background:rgba(8,12,10,.48)}
+.territory-operation .job-progress-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#c9b27b;font-size:9px;font-weight:700;letter-spacing:1px}
+.territory-operation .job-progress-label strong{font-size:13px;color:#f0d99d;font-variant-numeric:tabular-nums}
+.territory-operation .job-progress{height:7px;overflow:hidden;border-radius:20px;background:#ffffff16}
+.territory-operation .job-progress i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#98713d,#e3c47e);transition:width .2s linear}
