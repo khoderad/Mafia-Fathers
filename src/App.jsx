@@ -863,12 +863,28 @@ export default function App() {
       progress: Math.min(100, Math.round(respect / 50 * 100)),
       status: respect.toLocaleString('en-US') + ' / 50 RESPECT'
     };
-    return {
+    if (buildings.length < 5) return {
       chapter: 'CHAPTER 05 · THE RISING FAMILY',
-      title: 'Expand your territory and operations',
-      detail: 'The streets know your name. Claim more land, build more properties and grow your crew into an organisation.',
+      title: 'Expand to four family properties',
+      detail: 'The streets know your name. Secure more plots, expand your operations and build the infrastructure of a serious organisation.',
       progress: Math.min(100, Math.round((buildings.length - 1) / 4 * 100)),
       status: Math.max(0, buildings.length - 1) + ' / 4 PROPERTIES'
+    };
+    const empireAssets = ['jewelry','car-dealer','fashion','bank'];
+    const ownedEmpireAssets = empireAssets.filter(id => buildings.some(b => b.marketId === id)).length;
+    if (ownedEmpireAssets < empireAssets.length) return {
+      chapter: 'CHAPTER 06 · THE ECONOMIC EMPIRE',
+      title: 'Build your legitimate business empire',
+      detail: 'Move beyond the streets. Acquire a Jewelry Workshop, Motor Company, Tailor House and Private Bank. Each business needs an empty owned plot, enough cash and the required Respect.',
+      progress: Math.round(ownedEmpireAssets / empireAssets.length * 100),
+      status: ownedEmpireAssets + ' / 4 KEY BUSINESSES · JEWELRY · MOTOR · FASHION · BANK'
+    };
+    return {
+      chapter: 'CHAPTER 07 · THE DON OF NEW YORK',
+      title: 'Your empire is established',
+      detail: 'You own the four pillars of a legitimate empire. Keep expanding your portfolio, defending your districts and building your family’s influence across the city.',
+      progress: 100,
+      status: '4 / 4 KEY BUSINESSES · EMPIRE ESTABLISHED'
     };
   })();
 
