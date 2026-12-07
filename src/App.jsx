@@ -151,6 +151,38 @@ function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectP
           [[540,250],[960,490],[1510,470],[1930,780],[820,970],[1510,1160],[1130,270],[400,760],[1800,1300]].forEach(p=>lamp(p[0],p[1]));
           const car=(x,y,color)=>{diamond(x,y,42,22,0x11120f,.9);diamond(x,y-5,36,17,color);g.fillStyle(0x9ca39a,.8);g.fillRect(x-8,y-12,16,6);};
           car(780,480,0x6c3028);car(1020,770,0x77766b);car(1480,700,0x293d48);car(520,900,0x8b744b);car(1850,980,0x6c3028);car(1320,1120,0x566b74);
+
+          // Slow-moving street traffic adds life without obscuring the isometric city.
+          const movingCar=(x,y,color,direction=1,speed=9000)=>{
+            const vehicle=this.add.container(x,y);
+            const body=this.add.graphics();
+            body.fillStyle(0x080907,.55);body.fillEllipse(3,8,48,18);
+            body.fillStyle(color,1);body.fillPoints([
+              {x:-23,y:0},{x:-11,y:-10},{x:13,y:-10},{x:24,y:0},{x:13,y:10},{x:-12,y:10}
+            ],true);
+            body.fillStyle(0x9ca99e,.85);body.fillPoints([
+              {x:-10,y:-7},{x:9,y:-7},{x:15,y:0},{x:-15,y:0}
+            ],true);
+            body.fillStyle(0xe4c783,.9);body.fillCircle(20,-3,2);body.fillCircle(20,3,2);
+            body.fillStyle(0x8e3028,.9);body.fillCircle(-20,-3,2);body.fillCircle(-20,3,2);
+            vehicle.add(body);
+            vehicle.setDepth(y);
+            this.tweens.add({
+              targets:vehicle,x:x+direction*360,y:y+direction*190,
+              duration:speed,ease:'Linear',repeat:-1,yoyo:true,
+              onUpdate:()=>vehicle.setDepth(vehicle.y)
+            });
+          };
+          movingCar(620,560,0x76513a,1,14500);
+          movingCar(1510,560,0x344c55,-1,17000);
+          movingCar(920,1010,0x6b302b,1,19000);
+          movingCar(1740,850,0x77766b,-1,16000);
+          // Warm street lamps gently breathe to create a late-night atmosphere.
+          const lampGlow=this.add.graphics();
+          lampGlow.fillStyle(0xe4c783,.09);
+          [[550,207],[970,447],[1520,427],[1940,737],[830,927],[1520,1117],[1140,227],[410,717],[1810,1257]]
+            .forEach(([x,y])=>lampGlow.fillCircle(x,y,24));
+          this.tweens.add({targets:lampGlow,alpha:{from:.55,to:1},duration:2200,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
           // District labels and navigation landmarks.
           this.add.text(115,45,'LITTLE ITALY',{fontFamily:'Arial',fontSize:'25px',color:'#c0a777',letterSpacing:5});
           this.add.text(115,78,'DISTRICT 01  /  FAMILY TERRITORY',{fontFamily:'Arial',fontSize:'12px',color:'#858575',letterSpacing:3});
