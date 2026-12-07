@@ -1023,10 +1023,29 @@ export default function App() {
     </section>}
     {tab === 'city' && insideBuilding && <div className="interior-overlay">
       <div className="interior-topline"><div><p className="eyebrow">PRIVATE PROPERTY · LITTLE ITALY</p><h2>{insideBuilding.name}</h2><span>{interiorProfile.subtitle} · LEVEL {insideBuilding.level||1} · FAMILY CONTROLLED</span></div><button onClick={()=>setInsideBuilding(null)}>← BACK TO CITY</button></div>
-      <div className="interior-scene"><div className="interior-wall"><span className="wall-sign">{interiorProfile.sign}</span><span className="wall-lamp">✦</span><span className="wall-lamp second">✦</span><span className="interior-wall-label">{interiorProfile.subtitle}</span></div><div className="interior-floor">
-        <div className="interior-room-grid">{interiorProfile.rooms.map(room=><button key={room.id} className={'interior-room '+(interiorRoom===room.id?'selected':'')} onClick={()=>setInteriorRoom(room.id)}><span>{room.icon}</span><b>{room.label}</b><small>{room.desc}</small></button>)}</div>
-        <div className="interior-detail"><p className="eyebrow">CURRENT ROOM · {insideBuilding.type}</p><h3>{activeInteriorRoom.title}</h3><p>{activeInteriorRoom.detail}</p><div className="interior-building-stat"><span>PROPERTY LEVEL</span><b>LVL {insideBuilding.level||1}</b></div><div className="interior-building-stat"><span>HOURLY CONTRIBUTION</span><b>$ {incomeRateFor(insideBuilding).toLocaleString('en-US')} / H</b></div><strong>$ {cash.toLocaleString('en-US')} <small>FAMILY CASH</small></strong><button onClick={()=>{setInsideBuilding(null);setTab(activeInteriorRoom.tab);}}>{activeInteriorRoom.action} ↗</button></div>
-      </div></div>
+      <div className="interior-scene">
+        <div className="interior-art-wrap">
+          <div className="interior-wall">
+            <span className="wall-sign">{interiorProfile.sign}</span><span className="wall-lamp">✦</span><span className="wall-lamp second">✦</span>
+            <span className="interior-wall-label">{activeInteriorRoom.title.toUpperCase()}</span>
+          </div>
+          <div className={'interior-art '+(insideBuilding.marketId==='bank'?'bank':insideBuilding.marketId==='jewelry'?'jewelry':insideBuilding.marketId==='car-dealer'?'motor':insideBuilding.marketId==='fashion'?'fashion':insideBuilding.name==='Garage'?'garage':insideBuilding.name==='Nightclub'?'club':insideBuilding.name==='Warehouse'?'warehouse':insideBuilding.name==='Safehouse'?'safehouse':insideBuilding.type==='HQ'?'hq':'business')+' room-'+interiorRoom}>
+            <div className="interior-art-window"><i/><i/><i/></div>
+            <div className="interior-art-wall-clock">◷</div>
+            <div className="interior-art-sign">{interiorProfile.sign}<small>{insideBuilding.name.toUpperCase()}</small></div>
+            <div className="interior-art-object"><i/><b/><span/></div>
+            <div className="interior-art-furniture"><i/><b/><span/></div>
+            <div className="interior-art-floor-lines"/>
+            <div className="interior-art-light"/>
+            <div className="interior-art-caption"><span>ROOM {String(interiorProfile.rooms.findIndex(r=>r.id===interiorRoom)+1).padStart(2,'0')}</span><b>{activeInteriorRoom.title}</b><small>{activeInteriorRoom.desc}</small></div>
+          </div>
+          <div className="interior-art-controls"><span>EXPLORE PROPERTY</span><b>{interiorProfile.rooms.length} AREAS</b></div>
+        </div>
+        <div className="interior-floor">
+          <div className="interior-room-grid">{interiorProfile.rooms.map((room,index)=><button key={room.id} className={'interior-room '+(interiorRoom===room.id?'selected':'')} onClick={()=>setInteriorRoom(room.id)}><span>{room.icon}</span><b>{room.label}</b><small>{room.desc}</small><em>0{index+1}</em></button>)}</div>
+          <div className="interior-detail"><p className="eyebrow">CURRENT ROOM · {insideBuilding.type}</p><h3>{activeInteriorRoom.title}</h3><p>{activeInteriorRoom.detail}</p><div className="interior-building-stat"><span>PROPERTY LEVEL</span><b>LVL {insideBuilding.level||1}</b></div><div className="interior-building-stat"><span>HOURLY CONTRIBUTION</span><b>$ {incomeRateFor(insideBuilding).toLocaleString('en-US')} / H</b></div><strong>$ {cash.toLocaleString('en-US')} <small>FAMILY CASH</small></strong><button onClick={()=>{setInsideBuilding(null);setTab(activeInteriorRoom.tab);}}>{activeInteriorRoom.action} ↗</button></div>
+        </div>
+      </div>
     </div>}
     {tab === 'family' && <section className="simple-panel">
       <p className="eyebrow">THE INNER CIRCLE · ONLINE NETWORK</p><h2>Your Family</h2><p className="muted">Connect with real players across the city.</p>
