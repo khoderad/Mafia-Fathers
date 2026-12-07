@@ -261,6 +261,9 @@ export default function App() {
   const [territories, setTerritories] = useState([{id:'docks',name:'The Old Docks',rival:'Harbor Kings',defense:42,requiredRespect:20,cost:1500,reward:1800,respectReward:12,income:90,controlled:false},{id:'market',name:'Central Market',rival:'Red Crown',defense:85,requiredRespect:55,cost:5000,reward:6500,respectReward:25,income:260,controlled:false},{id:'uptown',name:'Uptown Heights',rival:'The Black Hand',defense:160,requiredRespect:110,cost:15000,reward:18000,respectReward:55,income:750,controlled:false}]);
   const [territoryOperation, setTerritoryOperation] = useState(null);
   const [pendingRaid, setPendingRaid] = useState(null);
+  const [activeFamilyBattle, setActiveFamilyBattle] = useState(null);
+  const [selectedBattleMembers, setSelectedBattleMembers] = useState([]);
+  const [battleHistory, setBattleHistory] = useState([]);
   const [notice, setNotice] = useState('Welcome home, Don. Your empire starts here.');
   const [activeJob, setActiveJob] = useState(null);
   const [familyMembers, setFamilyMembers] = useState([]);
@@ -320,6 +323,9 @@ export default function App() {
         if (Array.isArray(data.territories)) setTerritories(data.territories);
         if (data.territoryOperation && Number.isFinite(data.territoryOperation.endsAt)) setTerritoryOperation(data.territoryOperation);
         if (data.pendingRaid && Number.isFinite(data.pendingRaid.deadline)) setPendingRaid(data.pendingRaid);
+        if (data.activeFamilyBattle && Number.isFinite(data.activeFamilyBattle.endsAt)) setActiveFamilyBattle(data.activeFamilyBattle);
+        if (Array.isArray(data.selectedBattleMembers)) setSelectedBattleMembers(data.selectedBattleMembers);
+        if (Array.isArray(data.battleHistory)) setBattleHistory(data.battleHistory);
         if (typeof data.tab === 'string') setTab(data.tab);
         if (data.activeJob && Number.isFinite(data.activeJob.endsAt)) setActiveJob(data.activeJob);
         if (Array.isArray(data.familyMembers)) setFamilyMembers(data.familyMembers);
@@ -335,20 +341,20 @@ export default function App() {
   useEffect(() => {
     if (!session?.user?.id || !saveReady) return;
     const timer = setTimeout(async () => {
-      const save_data = { cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, tab, activeJob, familyMembers, incomeCollectedAt };
+      const save_data = { cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, activeFamilyBattle, selectedBattleMembers, battleHistory, tab, activeJob, familyMembers, incomeCollectedAt };
       const { error } = await supabase.from('game_saves').upsert({
         user_id: session.user.id, save_data, updated_at: new Date().toISOString()
       });
       if (error) console.error('Game save failed:', error.message);
     }, 700);
     return () => clearTimeout(timer);
-  }, [session?.user?.id, saveReady, cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, tab, activeJob, familyMembers, incomeCollectedAt]);
+  }, [session?.user?.id, saveReady, cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, activeFamilyBattle, selectedBattleMembers, battleHistory, tab, activeJob, familyMembers, incomeCollectedAt]);
 
   useEffect(() => {
-    if (!activeJob && !territoryOperation && !pendingRaid && !territories.some(t=>t.controlled)) return;
+    if (!activeJob && !territoryOperation && !pendingRaid && !activeFamilyBattle && !territories.some(t=>t.controlled)) return;
     const timer = setInterval(() => setJobNow(Date.now()), 250);
     return () => clearInterval(timer);
-  }, [activeJob, territoryOperation, pendingRaid, territories]);
+  }, [activeJob, territoryOperation, pendingRaid, activeFamilyBattle, territories]);
 
   const incomeRateFor = building => {
     const rates = { Business: 120, Operations: 80, Security: 45, Storage: 65, HQ: 0 };
@@ -458,7 +464,7 @@ export default function App() {
   }
   function challengeTerritory(territoryId) {
     const target=territories.find(t=>t.id===territoryId);
-    if(!target || target.controlled || territoryOperation || activeJob) return;
+    if(!target || target.controlled || territoryOperation || activeJob || pendingRaid || activeFamilyBattle) return;
     if(respect<target.requiredRespect){setNotice('You need '+target.requiredRespect+' Respect before challenging this district.');return;}
     if(cash<target.cost){setNotice('Not enough cash to fund this territory operation.');return;}
     if(familyMembers.length<1){setNotice('Recruit at least one family specialist before taking territory.');return;}
@@ -496,7 +502,37 @@ export default function App() {
     }
     setPendingRaid(null);
   }
-  function fortifyTerritory(territoryId) {
+  const battleOpponents = [
+    {id:'harbor',name:'Harbor Kings',district:'The Old Docks',power:55,requiredRespect:0,cost:500,reward:2200,respectReward:8},
+    {id:'redcrown',name:'Red Crown',district:'Central Market',power:105,requiredRespect:25,cost:1800,reward:6200,respectReward:22},
+    {id:'blackhand',name:'The Black Hand',district:'Uptown Heights',power:185,requiredRespect:70,cost:4500,reward:14500,respectReward:48}
+  ];
+  const combatPower = member => ({Enforcer:30,Driver:19,Accountant:13}[member.role]||10)*(member.level||1);
+  const selectedPower = familyMembers.filter(m=>selectedBattleMembers.includes(m.id)).reduce((n,m)=>n+combatPower(m),0)+Math.floor(respect*.15);
+  function toggleBattleMember(memberId) {
+    setSelectedBattleMembers(list=>list.includes(memberId)?list.filter(id=>id!==memberId):list.length>=3?list:[...list,memberId]);
+  }
+  function launchFamilyBattle(opponent) {
+    if(activeFamilyBattle||activeJob||territoryOperation||pendingRaid)return;
+    const squad=familyMembers.filter(m=>selectedBattleMembers.includes(m.id));
+    if(!squad.length){setNotice('Choose at least one family member for the strike team.');return;}
+    if(respect<opponent.requiredRespect){setNotice('Your family needs '+opponent.requiredRespect+' Respect to challenge '+opponent.name+'.');return;}
+    if(cash<opponent.cost){setNotice('Not enough cash to prepare this family operation.');return;}
+    const power=squad.reduce((n,m)=>n+combatPower(m),0)+Math.floor(respect*.15);
+    const startedAt=Date.now();
+    const won=power>=opponent.power;
+    setCash(v=>v-opponent.cost);
+    setActiveFamilyBattle({opponentId:opponent.id,opponentName:opponent.name,startedAt,endsAt:startedAt+16000,teamIds:squad.map(m=>m.id),teamNames:squad.map(m=>m.name),teamPower:power,enemyPower:opponent.power,won,reward:opponent.reward,respectReward:opponent.respectReward});
+    setJobNow(startedAt);
+    setNotice('Your strike team is moving against '+opponent.name+'. The outcome will be ready in 16 seconds.');
+  }
+  function claimFamilyBattle() {
+    if(!activeFamilyBattle||Date.now()<activeFamilyBattle.endsAt)return;
+    const battle=activeFamilyBattle;
+    if(battle.won){
+      setCash(v=>v+battle.reward);
+      setRespect(v=>v+battle.respectReward);
+      setNotice('Victory over '+battle.opponentName+'! The family earned 
     const target=territories.find(t=>t.id===territoryId);
     if(!target || !target.controlled) return;
     const level=target.defenseLevel||1;
@@ -667,7 +703,7 @@ export default function App() {
       </div></div>
     </div>}
     {tab === 'family' && <section className="simple-panel"><p className="eyebrow">THE INNER CIRCLE</p><h2>Your Family</h2><p className="muted">Recruit specialists to make every operation faster and more profitable.</p><div className="family-summary"><strong>{familyMembers.length} / 5</strong><span>CREW MEMBERS</span><strong>{familyMembers.filter(m=>m.role==='Driver').length}</strong><span>DRIVERS</span><strong>{familyMembers.filter(m=>m.role==='Enforcer').length}</strong><span>ENFORCERS</span><strong>{familyMembers.filter(m=>m.role==='Accountant').length}</strong><span>ACCOUNTANTS</span></div><h3 className="family-section-title">RECRUIT NEW MEMBERS</h3><div className="recruit-grid">{recruitmentOptions.map(option=><article className="recruit-card" key={option.role}><div className="recruit-icon">{option.icon}</div><span className="job-type">{option.role.toUpperCase()}</span><h3>{option.title}</h3><p className="muted">{option.description}</p><b className="recruit-perk">{option.perk}</b><button className="gold-button" disabled={familyMembers.length>=5 || cash<option.cost} onClick={()=>recruitMember(option)}>{familyMembers.length>=5?'CREW FULL':cash<option.cost?'NOT ENOUGH CASH':`RECRUIT · ${option.cost.toLocaleString('en-US')}`}</button></article>)}</div><h3 className="family-section-title">YOUR CREW</h3>{familyMembers.length===0 ? <div className="empty-crew">You are on your own for now. Earn money on the streets before recruiting your first specialist.</div> : <div className="crew-list">{familyMembers.map(member=><div className="crew-member" key={member.id}><span>{member.icon}</span><div className="crew-member-info"><b>{member.name}</b><small>{member.role} · LEVEL {member.level || 1}</small></div><button className="train-member-button" disabled={cash < 1500 * (member.level || 1)} onClick={()=>trainMember(member.id)}>TRAIN · $ {(1500 * (member.level || 1)).toLocaleString('en-US')}</button></div>)}</div>}<div className="notice">{notice}</div></section>}
-    {tab === 'jobs' && <section className="simple-panel"><p className="eyebrow">{storyObjective.chapter}</p><h2>{storyObjective.title}</h2><p className="muted">{storyObjective.detail}</p><div className="story-objective"><b>STORY PROGRESS · {storyObjective.progress}%</b><span>{storyObjective.status}</span><div className="story-progress"><i style={{width: storyObjective.progress + '%'}} /></div></div><h3 className="family-section-title">AVAILABLE JOBS</h3><p className="muted">Choose a job, send your crew, then collect the reward when they return.</p><div className="jobs-grid">{availableJobs.map(job => { const isActive = activeJob?.id === job.id; const busy = Boolean(activeJob || territoryOperation); const lockReason = jobLock(job); const locked = Boolean(lockReason); const progress = isActive ? Math.min(100, Math.max(0, ((jobNow - activeJob.startedAt) / (activeJob.endsAt - activeJob.startedAt)) * 100)) : 0; return <article className={'job-card '+(isActive ? 'active-job-card' : '')} key={job.id}><div className="job-card-copy"><span className="job-type">{job.difficulty} · {Math.round(job.duration/1000)} SEC</span><h3>{job.title}</h3><p className="muted">{job.description}</p><b>Reward: ${job.cashReward.toLocaleString('en-US')} + {job.respectReward} Respect</b>{locked && <small className="job-lock-reason">🔒 {lockReason}</small>}{isActive && <div className="job-progress-wrap"><div className="job-progress-label"><span>{jobNow >= activeJob.endsAt ? 'CREW RETURNED' : 'CREW IN THE FIELD'}</span><strong>{Math.max(0, Math.ceil((activeJob.endsAt - jobNow) / 1000))}s</strong></div><div className="job-progress"><i style={{width: progress + '%'}} /></div></div>}</div>{isActive ? <button className="gold-button" onClick={claimJob} disabled={jobNow < activeJob.endsAt}>{jobNow < activeJob.endsAt ? 'JOB IN PROGRESS…' : 'CLAIM REWARD ↗'}</button> : <button className="gold-button" onClick={() => startJob(job)} disabled={busy || locked}>{locked ? 'LOCKED' : busy ? 'CREW BUSY' : 'SEND CREW ↗'}</button>}</article>; })}</div>{activeJob && <p className="job-footnote">Your crew is busy. This mission is saved automatically if you leave the game.</p>}</section>}
+    {tab === 'jobs' && <section className="simple-panel"><p className="eyebrow">{storyObjective.chapter}</p><h2>{storyObjective.title}</h2><p className="muted">{storyObjective.detail}</p><div className="story-objective"><b>STORY PROGRESS · {storyObjective.progress}%</b><span>{storyObjective.status}</span><div className="story-progress"><i style={{width: storyObjective.progress + '%'}} /></div></div><h3 className="family-section-title">AVAILABLE JOBS</h3><p className="muted">Choose a job, send your crew, then collect the reward when they return.</p><div className="jobs-grid">{availableJobs.map(job => { const isActive = activeJob?.id === job.id; const busy = Boolean(activeJob || territoryOperation || activeFamilyBattle || pendingRaid); const lockReason = jobLock(job); const locked = Boolean(lockReason); const progress = isActive ? Math.min(100, Math.max(0, ((jobNow - activeJob.startedAt) / (activeJob.endsAt - activeJob.startedAt)) * 100)) : 0; return <article className={'job-card '+(isActive ? 'active-job-card' : '')} key={job.id}><div className="job-card-copy"><span className="job-type">{job.difficulty} · {Math.round(job.duration/1000)} SEC</span><h3>{job.title}</h3><p className="muted">{job.description}</p><b>Reward: ${job.cashReward.toLocaleString('en-US')} + {job.respectReward} Respect</b>{locked && <small className="job-lock-reason">🔒 {lockReason}</small>}{isActive && <div className="job-progress-wrap"><div className="job-progress-label"><span>{jobNow >= activeJob.endsAt ? 'CREW RETURNED' : 'CREW IN THE FIELD'}</span><strong>{Math.max(0, Math.ceil((activeJob.endsAt - jobNow) / 1000))}s</strong></div><div className="job-progress"><i style={{width: progress + '%'}} /></div></div>}</div>{isActive ? <button className="gold-button" onClick={claimJob} disabled={jobNow < activeJob.endsAt}>{jobNow < activeJob.endsAt ? 'JOB IN PROGRESS…' : 'CLAIM REWARD ↗'}</button> : <button className="gold-button" onClick={() => startJob(job)} disabled={busy || locked}>{locked ? 'LOCKED' : busy ? 'CREW BUSY' : 'SEND CREW ↗'}</button>}</article>; })}</div>{activeJob && <p className="job-footnote">Your crew is busy. This mission is saved automatically if you leave the game.</p>}</section>}
     {tab === 'empire' && <section className="simple-panel empire-panel">
       <p className="eyebrow">YOUR HOLDINGS · LITTLE ITALY</p><h2>The Family Portfolio</h2>
       <p className="muted">Every property is an asset. Upgrade your holdings to increase their hourly income and strengthen your control of the district.</p>
@@ -702,7 +738,237 @@ export default function App() {
       <p className="muted">Rival families control the districts. Build your reputation, recruit a specialist and take their territory to earn permanent influence and hourly income.</p>
       {pendingRaid&&(()=>{const target=territories.find(t=>t.id===pendingRaid.territoryId);if(!target)return null;const remaining=Math.max(0,Math.ceil((pendingRaid.deadline-jobNow)/1000));return <div className="raid-alert"><div><span className="eyebrow">INCOMING RIVAL ATTACK</span><h3>{target.rival} is attacking {target.name}</h3><p>Your defense: <b>{target.localDefense||target.defense} PWR</b> · Enemy force: <b>{pendingRaid.enemyPower} PWR</b></p><strong className="raid-countdown">{remaining}s TO DEFEND</strong></div><button className="gold-button" onClick={defendTerritory}>DEFEND DISTRICT ↗</button></div>;})()}
       <div className="territory-overview"><article><span>DISTRICTS CONTROLLED</span><strong>{territories.filter(t=>t.controlled).length} / {territories.length}</strong></article><article><span>TERRITORY INCOME</span><strong>$ {territoryIncomePerHour.toLocaleString('en-US')}<small> / hour</small></strong></article><article><span>YOUR FAMILY POWER</span><strong>{familyPower}</strong></article></div>
-      <div className="territory-grid">{territories.map(t=>{const operation=territoryOperation?.territoryId===t.id;const progress=operation?Math.min(100,Math.max(0,((jobNow-territoryOperation.startedAt)/(territoryOperation.endsAt-territoryOperation.startedAt))*100)):0;const level=t.defenseLevel||1;const fortifyCost=level*3000;return <article className={'territory-card '+(t.controlled?'territory-owned':'')} key={t.id}><div className="territory-card-head"><span className="territory-emblem">{t.controlled?'⚑':'♜'}</span><span className="job-type">{t.controlled?'FAMILY CONTROL':operation?'OPERATION ACTIVE':'RIVAL CONTROL'}</span></div><h3>{t.name}</h3><p className="muted">Rival family: <b>{t.rival}</b></p><div className="territory-meter"><span>{t.controlled?'YOUR DISTRICT DEFENSE':'RIVAL DEFENSE'}</span><strong>{t.controlled?(t.localDefense||25)+' PWR':t.defense+' PWR'}</strong></div>{t.controlled?<><div className="detail-row"><span>Fortification level</span><b>LVL {level}</b></div><div className="territory-reward"><span>PERMANENT HOURLY INCOME</span><b>$ {t.income.toLocaleString('en-US')} / H</b></div><button className="gold-button" disabled={cash<fortifyCost||Boolean(territoryOperation)||Boolean(activeJob)} onClick={()=>fortifyTerritory(t.id)}>REINFORCE · $ {fortifyCost.toLocaleString('en-US')} (+25 DEF)</button></>:<><div className="detail-row"><span>Required respect</span><b>{t.requiredRespect}</b></div><div className="detail-row"><span>Operation cost</span><b>$ {t.cost.toLocaleString('en-US')}</b></div><div className="territory-reward"><span>PERMANENT HOURLY INCOME</span><b>$ {t.income.toLocaleString('en-US')} / H</b></div>{operation&&<div className="territory-operation"><div className="job-progress-label"><span>{jobNow>=territoryOperation.endsAt?'CREW RETURNED':'TAKING THE DISTRICT'}</span><strong>{Math.max(0,Math.ceil((territoryOperation.endsAt-jobNow)/1000))}s</strong></div><div className="job-progress"><i style={{width:progress+'%'}} /></div></div>}<button className="gold-button" disabled={operation?jobNow<territoryOperation.endsAt:Boolean(territoryOperation||activeJob)||respect<t.requiredRespect||cash<t.cost||familyMembers.length<1||familyPower<t.defense} onClick={()=>operation?claimTerritory():challengeTerritory(t.id)}>{operation?(jobNow<territoryOperation.endsAt?'CREW IN THE FIELD…':'CLAIM DISTRICT ↗'):territoryOperation||activeJob?'CREW BUSY':respect<t.requiredRespect?'NEED MORE RESPECT':familyMembers.length<1?'NEED A FAMILY CREW':cash<t.cost?'NOT ENOUGH CASH':familyPower<t.defense?'OUTPOWERED BY RIVALS':'LAUNCH TERRITORY ATTACK ↗'}</button></>}</article>})}</div>
+      <div className="territory-grid">{territories.map(t=>{const operation=territoryOperation?.territoryId===t.id;const progress=operation?Math.min(100,Math.max(0,((jobNow-territoryOperation.startedAt)/(territoryOperation.endsAt-territoryOperation.startedAt))*100)):0;const level=t.defenseLevel||1;const fortifyCost=level*3000;return <article className={'territory-card '+(t.controlled?'territory-owned':'')} key={t.id}><div className="territory-card-head"><span className="territory-emblem">{t.controlled?'⚑':'♜'}</span><span className="job-type">{t.controlled?'FAMILY CONTROL':operation?'OPERATION ACTIVE':'RIVAL CONTROL'}</span></div><h3>{t.name}</h3><p className="muted">Rival family: <b>{t.rival}</b></p><div className="territory-meter"><span>{t.controlled?'YOUR DISTRICT DEFENSE':'RIVAL DEFENSE'}</span><strong>{t.controlled?(t.localDefense||25)+' PWR':t.defense+' PWR'}</strong></div>{t.controlled?<><div className="detail-row"><span>Fortification level</span><b>LVL {level}</b></div><div className="territory-reward"><span>PERMANENT HOURLY INCOME</span><b>$ {t.income.toLocaleString('en-US')} / H</b></div><button className="gold-button" disabled={cash<fortifyCost||Boolean(territoryOperation)||Boolean(activeJob)||Boolean(activeFamilyBattle)||Boolean(pendingRaid)} onClick={()=>fortifyTerritory(t.id)}>REINFORCE · $ {fortifyCost.toLocaleString('en-US')} (+25 DEF)</button></>:<><div className="detail-row"><span>Required respect</span><b>{t.requiredRespect}</b></div><div className="detail-row"><span>Operation cost</span><b>$ {t.cost.toLocaleString('en-US')}</b></div><div className="territory-reward"><span>PERMANENT HOURLY INCOME</span><b>$ {t.income.toLocaleString('en-US')} / H</b></div>{operation&&<div className="territory-operation"><div className="job-progress-label"><span>{jobNow>=territoryOperation.endsAt?'CREW RETURNED':'TAKING THE DISTRICT'}</span><strong>{Math.max(0,Math.ceil((territoryOperation.endsAt-jobNow)/1000))}s</strong></div><div className="job-progress"><i style={{width:progress+'%'}} /></div></div>}<button className="gold-button" disabled={operation?jobNow<territoryOperation.endsAt:Boolean(territoryOperation||activeJob)||respect<t.requiredRespect||cash<t.cost||familyMembers.length<1||familyPower<t.defense} onClick={()=>operation?claimTerritory():challengeTerritory(t.id)}>{operation?(jobNow<territoryOperation.endsAt?'CREW IN THE FIELD…':'CLAIM DISTRICT ↗'):territoryOperation||activeJob?'CREW BUSY':respect<t.requiredRespect?'NEED MORE RESPECT':familyMembers.length<1?'NEED A FAMILY CREW':cash<t.cost?'NOT ENOUGH CASH':familyPower<t.defense?'OUTPOWERED BY RIVALS':'LAUNCH TERRITORY ATTACK ↗'}</button></>}</article>})}</div>
+      <div className="notice">{notice}</div>
+    </section>}
+    {tab === 'rankings' && <section className="simple-panel"><p className="eyebrow">WHO RULES THE CITY?</p><h2>Family Rankings</h2><div className="rank-row"><b>01</b><span>THE BLACK HAND</span><strong>9,840 PWR</strong></div><div className="rank-row"><b>02</b><span>RED CROWN</span><strong>8,210 PWR</strong></div><div className="rank-row you"><b>128</b><span>YOUR FAMILY · KHODERAD</span><strong>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')} PWR</strong></div></section>}
+    {tab !== 'city' && <footer><span>MF © 2026 MAFIA FATHERS</span><span>BUILD YOUR LEGACY. RULE THE UNDERWORLD.</span><span>EARLY DEVELOPMENT BUILD</span></footer>}
+  </main>;
+}+battle.reward.toLocaleString('en-US')+' and '+battle.respectReward+' Respect.');
+    } else {
+      setRespect(v=>Math.max(0,v-2));
+      setNotice('The strike team was pushed back by '+battle.opponentName+'. Your crew escaped, but the family lost 2 Respect.');
+    }
+    setBattleHistory(list=>[{id:Date.now(),opponent:battle.opponentName,won:battle.won,power:battle.teamPower,enemyPower:battle.enemyPower,at:Date.now()},...list].slice(0,8));
+    setActiveFamilyBattle(null);
+  }
+  function fortifyTerritory(territoryId) {
+    const target=territories.find(t=>t.id===territoryId);
+    if(!target || !target.controlled) return;
+    const level=target.defenseLevel||1;
+    const cost=level*3000;
+    if(cash<cost){setNotice('Not enough cash to reinforce this district.');return;}
+    setCash(v=>v-cost);
+    setTerritories(list=>list.map(t=>t.id===territoryId?{...t,defenseLevel:level+1,localDefense:(t.localDefense||t.defense||25)+25}:t));
+    setNotice(target.name+' reinforced. District defense increased by 25 PWR.');
+  }
+  function upgradeProperty(buildingId) {
+    const target = buildings.find(b => b.id === buildingId);
+    if (!target) return;
+    const upgradeCost = (target.level || 1) * 2500;
+    if (cash < upgradeCost) { setNotice('Not enough cash for this upgrade. Complete a job first.'); return; }
+    setCash(v => v - upgradeCost);
+    setBuildings(list => list.map(b => b.id === buildingId ? { ...b, level: (b.level || 1) + 1 } : b));
+    setNotice(`${target.name} upgraded. The family grows stronger.`);
+    setRespect(v => v + 10);
+  }
+  function upgrade() { upgradeProperty(selected); }
+  const recruitmentOptions = [
+    { role: 'Driver', title: 'Getaway Driver', cost: 2500, icon: '▰', perk: 'Cuts job time by 10%', description: 'Knows every alley and escape route.' },
+    { role: 'Enforcer', title: 'Street Enforcer', cost: 4000, icon: '◆', perk: '+20% respect from jobs', description: 'Makes the family name carry weight.' },
+    { role: 'Accountant', title: 'Family Accountant', cost: 5000, icon: '＄', perk: '+15% cash from jobs', description: 'Keeps the books and finds extra profit.' }
+  ];
+  function recruitMember(option) {
+    if (familyMembers.length >= 5) { setNotice('Your crew is full. Five members maximum for now.'); return; }
+    if (cash < option.cost) { setNotice('Not enough cash to recruit this member.'); return; }
+    const names = { Driver: ['Louie Fastlane','Mickey Wheels','Joey Shortcut'], Enforcer: ['Big Sal','Rocco Iron','Vinnie Knuckles'], Accountant: ['Eddie Ledger','Frank Numbers','Nicky Books'] };
+    const used = familyMembers.filter(m => m.role === option.role).length;
+    const name = names[option.role][used % names[option.role].length];
+    setCash(v => v - option.cost);
+    setFamilyMembers(list => [...list, { id: Date.now(), name, role: option.role, icon: option.icon, level: 1 }]);
+    setNotice(`${name} joined the family.`);
+  }
+
+  function trainMember(memberId) {
+    const member = familyMembers.find(m => m.id === memberId);
+    if (!member) return;
+    const level = member.level || 1;
+    const trainingCost = 1500 * level;
+    if (cash < trainingCost) { setNotice('Not enough cash to train this specialist.'); return; }
+    setCash(v => v - trainingCost);
+    setFamilyMembers(list => list.map(m => m.id === memberId ? { ...m, level: level + 1 } : m));
+    setNotice(`${member.name} trained to level ${level + 1}. Their specialty is stronger now.`);
+  }
+
+  const availableJobs = [
+    { id: 'pickpocket', title: 'Pickpocket on Mulberry Street', description: 'Keep your head down and make your first money on the crowded streets.', duration: 10000, cashReward: 450, respectReward: 1, difficulty: 'STARTER', icon: '♧' },
+    { id: 'car-theft', title: 'Steal a Parked Car', description: 'Take a parked car across the district. Your first step into the city’s underworld.', duration: 18000, cashReward: 1200, respectReward: 3, difficulty: 'STARTER', icon: '▰' },
+    { id: 'protection-run', title: 'Collect Protection Money', description: "Collect the family's dues from a local business in Little Italy.", duration: 12000, cashReward: 1800, respectReward: 5, difficulty: 'LOW', icon: '◆' },
+    { id: 'night-delivery', title: 'Night Delivery', description: 'Move a discreet package across the district before sunrise.', duration: 25000, cashReward: 3500, respectReward: 10, difficulty: 'MEDIUM', icon: '▣' },
+    { id: 'rival-surveillance', title: 'Watch the Rivals', description: 'Keep an eye on a rival crew and bring back useful information.', duration: 40000, cashReward: 6000, respectReward: 18, difficulty: 'HIGH', icon: '◉' }
+  ];
+
+  function jobLock(job) {
+    if (job.id === 'protection-run' && respect < 3) return 'Requires 3 Respect · complete a street job first';
+    if (job.id === 'night-delivery' && (respect < 8 || !landPlots.some(p => p.owned || p.built))) return 'Requires 8 Respect and your first owned plot';
+    if (job.id === 'rival-surveillance' && (respect < 15 || familyMembers.length < 1)) return 'Requires 15 Respect and at least one crew member';
+    return '';
+  }
+
+  const storyObjective = (() => {
+    const ownsLand = landPlots.some(p => p.owned || p.built);
+    if (!ownsLand) return {
+      chapter: 'CHAPTER 01 · THE STREETS',
+      title: 'Earn $3,000 to buy your first plot',
+      detail: 'Make your name on the streets. Buy a piece of Little Italy and turn it into your first hideout.',
+      progress: Math.min(100, Math.round(cash / 3000 * 100)),
+      status: '$ ' + cash.toLocaleString('en-US') + ' / $ 3,000'
+    };
+    if (buildings.length < 2) return {
+      chapter: 'CHAPTER 02 · A PLACE TO CALL YOUR OWN',
+      title: 'Build your first street business',
+      detail: 'Your land is secured. Put it to work by constructing a business or operation.',
+      progress: 0,
+      status: '0 / 1 BUSINESS BUILT'
+    };
+    if (familyMembers.length === 0) return {
+      chapter: 'CHAPTER 03 · THE INNER CIRCLE',
+      title: 'Recruit your first specialist',
+      detail: 'A growing operation needs trusted people. Bring a driver, enforcer or accountant into the family.',
+      progress: 0,
+      status: '0 / 1 CREW RECRUITED'
+    };
+    if (respect < 50) return {
+      chapter: 'CHAPTER 04 · A NAME IN THE CITY',
+      title: 'Earn 50 Respect',
+      detail: 'Your first crew member is in. Complete jobs and make the other families take notice.',
+      progress: Math.min(100, Math.round(respect / 50 * 100)),
+      status: respect.toLocaleString('en-US') + ' / 50 RESPECT'
+    };
+    return {
+      chapter: 'CHAPTER 05 · THE RISING FAMILY',
+      title: 'Expand your territory and operations',
+      detail: 'The streets know your name. Claim more land, build more properties and grow your crew into an organisation.',
+      progress: Math.min(100, Math.round((buildings.length - 1) / 4 * 100)),
+      status: Math.max(0, buildings.length - 1) + ' / 4 PROPERTIES'
+    };
+  })();
+
+  function startJob(job) {
+    if (activeJob || territoryOperation) return;
+    const lockReason = jobLock(job);
+    if (lockReason) { setNotice(lockReason); return; }
+    const driverLevels = familyMembers.filter(m => m.role === 'Driver').reduce((n,m) => n + (m.level || 1), 0);
+    const enforcerLevels = familyMembers.filter(m => m.role === 'Enforcer').reduce((n,m) => n + (m.level || 1), 0);
+    const accountantLevels = familyMembers.filter(m => m.role === 'Accountant').reduce((n,m) => n + (m.level || 1), 0);
+    const duration = Math.max(6000, Math.round(job.duration * Math.max(.6, 1 - driverLevels * .05)));
+    const cashReward = Math.round(job.cashReward * (1 + accountantLevels * .08));
+    const respectReward = Math.round(job.respectReward * (1 + enforcerLevels * .1));
+    const startedAt = Date.now();
+    setActiveJob({ id: job.id, title: job.title, startedAt, endsAt: startedAt + duration, cashReward, respectReward });
+    setJobNow(startedAt);
+    setNotice('Your crew is on the move. Stay sharp, Don.');
+  }
+
+  function claimJob() {
+    if (!activeJob || Date.now() < activeJob.endsAt) return;
+    const cashReward = activeJob.cashReward ?? 1800;
+    const respectReward = activeJob.respectReward ?? 5;
+    setCash(v => v + cashReward);
+    setRespect(v => v + respectReward);
+    setActiveJob(null);
+    setNotice(`Job completed. +${cashReward.toLocaleString('en-US')} cash and +${respectReward} respect.`);
+  }
+
+  if (recoveryMode) return <ResetPassword onComplete={() => { window.history.replaceState({}, document.title, window.location.pathname + window.location.search); setRecoveryMode(false); }} />;
+  if (authLoading) return <div className="auth-screen"><div className="auth-card"><div className="brand-mark">MF</div><h1>MAFIA FATHERS</h1><p>CONNECTING TO THE FAMILY...</p></div></div>;
+  if (!session) return <AuthGate />;
+
+  return <main className={`app ${tab === 'city' ? 'game-app' : 'menu-app'}`}>
+    <header className="topbar">
+      <div className="brand"><div className="brand-mark">MF</div><div><strong>MAFIA FATHERS</strong><span>RULE THE UNDERWORLD</span></div></div>
+      <div className="player"><span className="online-dot" /> DON <b>{profile?.username?.toUpperCase() || 'PLAYER'}</b><div className="avatar">D</div></div>
+    </header>
+    {tab !== 'city' && <section className="hero">
+      <div><p className="eyebrow">THE CITY IS YOURS TO TAKE</p><h1>WELCOME BACK, <em>DON.</em></h1><p className="sub">Build your family. Control the streets. Become a legend.</p></div>
+      <div className="season"><span>SEASON 01</span><strong>THE RISE</strong><small>NEW YORK · 1928</small></div>
+    </section>}
+    <section className="stats hud-stats">
+      <div className="stat"><span>CASH</span><strong>$ {cash.toLocaleString('en-US')}</strong><small>↗ Family funds</small></div>
+      <div className="stat"><span>RESPECT</span><strong>{respect.toLocaleString('en-US')}</strong><small>◆ Street reputation</small></div>
+      <div className="stat"><span>FAMILY RANK</span><strong># 128</strong><small>↑ Top 15% this season</small></div>
+      <div className="stat"><span>POWER</span><strong>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')}</strong><small>♜ Territory strength</small></div>
+      <div className="stat income-stat"><span>HOURLY INCOME</span><strong>$ {incomePerHour.toLocaleString('en-US')}</strong><small>↗ Passive earnings</small></div>
+    </section>
+    <nav className="tabs game-nav">{[['city','⌂','CITY'],['empire','♜','EMPIRE'],['market','＄','MARKET'],['territory','⚑','TERRITORY'],['family','♟','FAMILY'],['wars','⚔','WARS'],['jobs','▤','JOBS'],['rankings','♛','RANKINGS']].map(([id,icon,label])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}><span>{icon}</span>{label}</button>)}</nav>
+    {tab === 'city' && <section className="content-grid city-screen">
+      <div className="city-panel map-full-panel">
+        <div className="panel-heading map-heading"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Little Italy District</h2></div><span className="district-tag">CONTROLLED</span></div>
+        <CityMap buildings={buildings} selected={selected} onSelect={id=>{setSelected(id);setSelectedPlot(null)}} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={id=>{setSelected(null);setSelectedPlot(id)}} />
+        <div className="map-legend"><span><i className="legend-gold"/> YOUR BUILDINGS</span><span><i className="legend-road"/> CITY STREETS</span></div>
+      </div>
+      <aside className="side-panel property-sheet"><div className="sheet-grip"/>{plot ? <><div className="property-title"><div><p className="eyebrow">DISTRICT EXPANSION</p><h2>Vacant Land</h2><p className="muted">Little Italy · Plot #{plot.id}</p></div><span className="district-tag">{plot.owned ? 'OWNED' : 'FOR SALE'}</span></div>{!plot.owned ? <><p className="land-description">Claim this city block and expand your family territory.</p><div className="detail-row"><span>Purchase price</span><b>$ {landCost.toLocaleString('en-US')}</b></div><button className="gold-button" onClick={buyLand}>BUY THIS LAND <span>↗</span></button></> : <><p className="land-description">Choose what your family will build here.</p><div className="build-options">{buildingOptions.map(option=><button key={option.name} className="build-option" onClick={()=>construct(option)}><span className="option-icon">{option.icon}</span><span><b>{option.name}</b><small>$ {option.cost.toLocaleString('en-US')}</small></span><i>＋</i></button>)}</div></>}<div className="notice">{notice}</div></> : active ? <><div className="property-title"><div><p className="eyebrow">PROPERTY MANAGEMENT</p><h2>{active.name}</h2><p className="muted">{active.type} · Little Italy</p></div><span className="district-tag">LVL {active.level}</span></div>
+        <div className="level-row"><span>BUILDING LEVEL</span><strong>LVL {active?.level}</strong></div><div className="level-track"><i style={{width:Math.min(100,active?.level*20)+'%'}}/></div>
+        <div className="detail-row"><span>Upgrade cost</span><b>$ {cost.toLocaleString('en-US')}</b></div><div className="detail-row"><span>Daily influence</span><b>+{active?.level*10}</b></div>
+        <button className="gold-button" onClick={upgrade}>UPGRADE PROPERTY <span>↗</span></button>
+        <button className="interior-entry-button" onClick={()=>{setInsideBuilding(active);setInteriorRoom("main");}}>ENTER PROPERTY <span>⌂</span></button>
+        <div className="notice">{notice}</div>
+      </> : <><div className="property-title"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Select a property</h2><p className="muted">Tap a building or vacant plot on the map.</p></div></div></>}</aside>
+    </section>}
+    {tab === 'city' && insideBuilding && <div className="interior-overlay">
+      <div className="interior-topline"><div><p className="eyebrow">PRIVATE PROPERTY · LITTLE ITALY</p><h2>{insideBuilding.name}</h2><span>LEVEL {insideBuilding.level} · FAMILY CONTROLLED</span></div><button onClick={()=>setInsideBuilding(null)}>← BACK TO CITY</button></div>
+      <div className="interior-scene"><div className="interior-wall"><span className="wall-sign">MF</span><span className="wall-lamp">✦</span><span className="wall-lamp second">✦</span></div><div className="interior-floor">
+        <div className="interior-room-grid">{[['main','⌂','Main Hall','The family gathers here'],['office','▤','Planning Office','Review jobs and city operations'],['vault','＄','Cash Room','Keep the family funds secure'],['crew','♟','Crew Quarters','Your specialists prepare for work']].map(([id,icon,label,desc])=><button key={id} className={'interior-room '+(interiorRoom===id?'selected':'')} onClick={()=>setInteriorRoom(id)}><span>{icon}</span><b>{label}</b><small>{desc}</small></button>)}</div>
+        <div className="interior-detail"><p className="eyebrow">CURRENT ROOM</p><h3>{{main:'The Family Hall',office:'Planning Office',vault:'Cash Room',crew:'Crew Quarters'}[interiorRoom]}</h3><p>{{main:'A quiet place behind the city noise. This is where your family story begins.',office:'Plan the next move, track available jobs and build influence across Little Italy.',vault:'Your current family balance is shown below. Every dollar earned moves the empire forward.',crew:'Your trusted specialists rest here between jobs. Recruit and train them to improve operations.'}[interiorRoom]}</p><strong>$ {cash.toLocaleString('en-US')} <small>FAMILY CASH</small></strong><button onClick={()=>{setInsideBuilding(null);setTab(interiorRoom==='crew'?'family':interiorRoom==='office'?'jobs':'city');}}>{interiorRoom==='crew'?'MANAGE THE FAMILY':interiorRoom==='office'?'VIEW AVAILABLE JOBS':'RETURN TO CITY MAP'} ↗</button></div>
+      </div></div>
+    </div>}
+    {tab === 'family' && <section className="simple-panel"><p className="eyebrow">THE INNER CIRCLE</p><h2>Your Family</h2><p className="muted">Recruit specialists to make every operation faster and more profitable.</p><div className="family-summary"><strong>{familyMembers.length} / 5</strong><span>CREW MEMBERS</span><strong>{familyMembers.filter(m=>m.role==='Driver').length}</strong><span>DRIVERS</span><strong>{familyMembers.filter(m=>m.role==='Enforcer').length}</strong><span>ENFORCERS</span><strong>{familyMembers.filter(m=>m.role==='Accountant').length}</strong><span>ACCOUNTANTS</span></div><h3 className="family-section-title">RECRUIT NEW MEMBERS</h3><div className="recruit-grid">{recruitmentOptions.map(option=><article className="recruit-card" key={option.role}><div className="recruit-icon">{option.icon}</div><span className="job-type">{option.role.toUpperCase()}</span><h3>{option.title}</h3><p className="muted">{option.description}</p><b className="recruit-perk">{option.perk}</b><button className="gold-button" disabled={familyMembers.length>=5 || cash<option.cost} onClick={()=>recruitMember(option)}>{familyMembers.length>=5?'CREW FULL':cash<option.cost?'NOT ENOUGH CASH':`RECRUIT · ${option.cost.toLocaleString('en-US')}`}</button></article>)}</div><h3 className="family-section-title">YOUR CREW</h3>{familyMembers.length===0 ? <div className="empty-crew">You are on your own for now. Earn money on the streets before recruiting your first specialist.</div> : <div className="crew-list">{familyMembers.map(member=><div className="crew-member" key={member.id}><span>{member.icon}</span><div className="crew-member-info"><b>{member.name}</b><small>{member.role} · LEVEL {member.level || 1}</small></div><button className="train-member-button" disabled={cash < 1500 * (member.level || 1)} onClick={()=>trainMember(member.id)}>TRAIN · $ {(1500 * (member.level || 1)).toLocaleString('en-US')}</button></div>)}</div>}<div className="notice">{notice}</div></section>}
+    {tab === 'wars' && <section className="simple-panel battle-panel">
+      <p className="eyebrow">FAMILY WAR ROOM</p><h2>Rival Families</h2>
+      <p className="muted">Pick up to three specialists for a strike team. Their roles and training levels determine your combat power.</p>
+      <div className="battle-team-head"><div><span>STRIKE TEAM</span><strong>{selectedBattleMembers.length} / 3 SELECTED</strong></div><b>{selectedPower} PWR</b></div>
+      {familyMembers.length===0?<div className="empty-crew">Recruit family specialists before entering a family battle.</div>:<div className="battle-roster">{familyMembers.map(m=><button key={m.id} className={'battle-member '+(selectedBattleMembers.includes(m.id)?'chosen':'')} onClick={()=>toggleBattleMember(m.id)} disabled={Boolean(activeFamilyBattle||activeJob||territoryOperation||pendingRaid)||(!selectedBattleMembers.includes(m.id)&&selectedBattleMembers.length>=3)}><span className="battle-member-icon">{m.icon}</span><span><b>{m.name}</b><small>{m.role} · LVL {m.level||1}</small></span><strong>{combatPower(m)} PWR</strong><i>{selectedBattleMembers.includes(m.id)?'✓':'+'}</i></button>)}</div>}
+      {activeFamilyBattle&&<div className="family-battle-active"><div className="job-progress-label"><span>FAMILY OPERATION · {activeFamilyBattle.opponentName}</span><strong>{Math.max(0,Math.ceil((activeFamilyBattle.endsAt-jobNow)/1000))}s</strong></div><div className="job-progress"><i style={{width:Math.min(100,Math.max(0,((jobNow-activeFamilyBattle.startedAt)/(activeFamilyBattle.endsAt-activeFamilyBattle.startedAt))*100))+'%'}}/></div><p>{activeFamilyBattle.teamNames.join(' · ')} vs {activeFamilyBattle.opponentName}</p><button className="gold-button" disabled={jobNow<activeFamilyBattle.endsAt} onClick={claimFamilyBattle}>{jobNow<activeFamilyBattle.endsAt?'OPERATION IN PROGRESS…':'REVEAL BATTLE RESULT ↗'}</button></div>}
+      <h3 className="family-section-title">CHALLENGE A RIVAL</h3><div className="battle-opponents">{battleOpponents.map(o=><article className="battle-opponent" key={o.id}><div className="battle-opponent-top"><span className="job-type">RIVAL FAMILY</span><b>{o.power} PWR</b></div><h3>{o.name}</h3><p className="muted">Territory: {o.district}</p><div className="detail-row"><span>Required Respect</span><b>{o.requiredRespect}</b></div><div className="detail-row"><span>Operation cost</span><b>$ {o.cost.toLocaleString('en-US')}</b></div><div className="battle-reward">VICTORY REWARD <strong>$ {o.reward.toLocaleString('en-US')} + {o.respectReward} RESPECT</strong></div><button className="gold-button" disabled={Boolean(activeFamilyBattle||activeJob||territoryOperation||pendingRaid)||!selectedBattleMembers.length||respect<o.requiredRespect||cash<o.cost} onClick={()=>launchFamilyBattle(o)}>{activeFamilyBattle||activeJob||territoryOperation||pendingRaid?'CREW BUSY':!selectedBattleMembers.length?'SELECT A STRIKE TEAM':respect<o.requiredRespect?'NEED MORE RESPECT':cash<o.cost?'NOT ENOUGH CASH':'START FAMILY BATTLE ↗'}</button></article>)}</div>
+      {battleHistory.length>0&&<><h3 className="family-section-title">RECENT BATTLES</h3><div className="battle-history">{battleHistory.map(b=><div key={b.id}><span>{b.won?'VICTORY':'DEFEAT'}</span><b>{b.opponent}</b><small>{b.power} vs {b.enemyPower} PWR</small></div>)}</div></>}
+      <div className="notice">{notice}</div>
+    </section>}
+    {tab === 'jobs' && <section className="simple-panel"><p className="eyebrow">{storyObjective.chapter}</p><h2>{storyObjective.title}</h2><p className="muted">{storyObjective.detail}</p><div className="story-objective"><b>STORY PROGRESS · {storyObjective.progress}%</b><span>{storyObjective.status}</span><div className="story-progress"><i style={{width: storyObjective.progress + '%'}} /></div></div><h3 className="family-section-title">AVAILABLE JOBS</h3><p className="muted">Choose a job, send your crew, then collect the reward when they return.</p><div className="jobs-grid">{availableJobs.map(job => { const isActive = activeJob?.id === job.id; const busy = Boolean(activeJob || territoryOperation || activeFamilyBattle || pendingRaid); const lockReason = jobLock(job); const locked = Boolean(lockReason); const progress = isActive ? Math.min(100, Math.max(0, ((jobNow - activeJob.startedAt) / (activeJob.endsAt - activeJob.startedAt)) * 100)) : 0; return <article className={'job-card '+(isActive ? 'active-job-card' : '')} key={job.id}><div className="job-card-copy"><span className="job-type">{job.difficulty} · {Math.round(job.duration/1000)} SEC</span><h3>{job.title}</h3><p className="muted">{job.description}</p><b>Reward: ${job.cashReward.toLocaleString('en-US')} + {job.respectReward} Respect</b>{locked && <small className="job-lock-reason">🔒 {lockReason}</small>}{isActive && <div className="job-progress-wrap"><div className="job-progress-label"><span>{jobNow >= activeJob.endsAt ? 'CREW RETURNED' : 'CREW IN THE FIELD'}</span><strong>{Math.max(0, Math.ceil((activeJob.endsAt - jobNow) / 1000))}s</strong></div><div className="job-progress"><i style={{width: progress + '%'}} /></div></div>}</div>{isActive ? <button className="gold-button" onClick={claimJob} disabled={jobNow < activeJob.endsAt}>{jobNow < activeJob.endsAt ? 'JOB IN PROGRESS…' : 'CLAIM REWARD ↗'}</button> : <button className="gold-button" onClick={() => startJob(job)} disabled={busy || locked}>{locked ? 'LOCKED' : busy ? 'CREW BUSY' : 'SEND CREW ↗'}</button>}</article>; })}</div>{activeJob && <p className="job-footnote">Your crew is busy. This mission is saved automatically if you leave the game.</p>}</section>}
+    {tab === 'empire' && <section className="simple-panel empire-panel">
+      <p className="eyebrow">YOUR HOLDINGS · LITTLE ITALY</p><h2>The Family Portfolio</h2>
+      <p className="muted">Every property is an asset. Upgrade your holdings to increase their hourly income and strengthen your control of the district.</p>
+      <div className="empire-overview">
+        <article><span>TOTAL HOURLY INCOME</span><strong>$ {incomePerHour.toLocaleString('en-US')}</strong><small>Collected automatically while you are away</small></article>
+        <article><span>PROPERTIES OWNED</span><strong>{buildings.length}</strong><small>{landPlots.filter(p=>p.owned||p.built).length} plots secured</small></article>
+        <article><span>PORTFOLIO POWER</span><strong>{buildings.reduce((sum,b)=>sum+(b.level||1)*100,0).toLocaleString('en-US')}</strong><small>Combined property strength</small></article>
+      </div>
+      <h3 className="family-section-title">YOUR PROPERTIES</h3>
+      <div className="portfolio-grid">{buildings.map(building => {
+        const rate = incomeRateFor(building);
+        const upgradeCost = (building.level || 1) * 2500;
+        return <article className="portfolio-card" key={building.id}>
+          <div className="portfolio-card-head"><span className="portfolio-icon">{building.icon}</span><span className="job-type">{building.type.toUpperCase()}</span></div>
+          <h3>{building.name}</h3><p className="muted">LEVEL {building.level || 1} · LITTLE ITALY</p>
+          <div className="portfolio-income"><span>HOURLY INCOME</span><b>$ {rate.toLocaleString('en-US')}<small> / hour</small></b></div>
+          <div className="detail-row"><span>Next upgrade</span><b>$ {upgradeCost.toLocaleString('en-US')}</b></div>
+          <button className="gold-button" disabled={cash < upgradeCost} onClick={()=>upgradeProperty(building.id)}>{cash < upgradeCost ? 'NOT ENOUGH CASH' : 'UPGRADE ASSET ↗'}</button>{building.type!=='HQ' && <button className="sell-asset-button" onClick={()=>sellProperty(building.id)}>SELL ASSET · $ {Math.max(500,Math.round((building.purchasePrice || ({Business:4500,Operations:4000,Security:3500,Storage:5000}[building.type] || 3000))*.55+Math.max(0,(building.level||1)-1)*1250)).toLocaleString('en-US')}</button>}
+        </article>;
+      })}</div>
+      <div className="notice">{notice}</div>
+    </section>}
+    {tab === 'market' && <section className="simple-panel market-panel">
+      <p className="eyebrow">THE CITY NEVER STOPS TRADING</p><h2>Property & Business Market</h2>
+      <p className="muted">Acquire legitimate businesses to grow your hourly income. Every purchase needs an empty plot already secured by your family.</p>
+      <div className="market-status"><span>AVAILABLE OWNED PLOT</span><strong>{freeOwnedPlot ? 'PLOT #'+freeOwnedPlot.id : 'NONE'}</strong><small>{freeOwnedPlot ? 'Ready for a new acquisition' : 'Secure an empty plot from the city map'}</small></div>
+      <div className="market-grid">{marketOptions.map(option=>{const locked=respect<option.requiredRespect;const canBuy=Boolean(freeOwnedPlot)&&cash>=option.cost&&!locked;return <article className="market-card" key={option.id}><div className="market-card-top"><span className="market-icon">{option.icon}</span><span className="job-type">{option.type.toUpperCase()}</span></div><h3>{option.name}</h3><p className="muted">{option.description}</p><div className="market-stats"><span>HOURLY INCOME</span><b>$ {option.rate.toLocaleString('en-US')} <small>/ hour</small></b></div><div className="detail-row"><span>Acquisition</span><b>$ {option.cost.toLocaleString('en-US')}</b></div><div className="detail-row"><span>Required respect</span><b>{option.requiredRespect}</b></div><button className="gold-button" disabled={!canBuy} onClick={()=>buyMarketBusiness(option)}>{locked?'LOCKED · NEED RESPECT':!freeOwnedPlot?'NEED EMPTY LAND':cash<option.cost?'NOT ENOUGH CASH':'ACQUIRE BUSINESS ↗'}</button></article>})}</div>
+      <div className="notice">{notice}</div>
+    </section>}
+    {tab === 'territory' && <section className="simple-panel territory-panel">
+      <p className="eyebrow">THE CITY IS DIVIDED</p><h2>Territory Wars</h2>
+      <p className="muted">Rival families control the districts. Build your reputation, recruit a specialist and take their territory to earn permanent influence and hourly income.</p>
+      {pendingRaid&&(()=>{const target=territories.find(t=>t.id===pendingRaid.territoryId);if(!target)return null;const remaining=Math.max(0,Math.ceil((pendingRaid.deadline-jobNow)/1000));return <div className="raid-alert"><div><span className="eyebrow">INCOMING RIVAL ATTACK</span><h3>{target.rival} is attacking {target.name}</h3><p>Your defense: <b>{target.localDefense||target.defense} PWR</b> · Enemy force: <b>{pendingRaid.enemyPower} PWR</b></p><strong className="raid-countdown">{remaining}s TO DEFEND</strong></div><button className="gold-button" onClick={defendTerritory}>DEFEND DISTRICT ↗</button></div>;})()}
+      <div className="territory-overview"><article><span>DISTRICTS CONTROLLED</span><strong>{territories.filter(t=>t.controlled).length} / {territories.length}</strong></article><article><span>TERRITORY INCOME</span><strong>$ {territoryIncomePerHour.toLocaleString('en-US')}<small> / hour</small></strong></article><article><span>YOUR FAMILY POWER</span><strong>{familyPower}</strong></article></div>
+      <div className="territory-grid">{territories.map(t=>{const operation=territoryOperation?.territoryId===t.id;const progress=operation?Math.min(100,Math.max(0,((jobNow-territoryOperation.startedAt)/(territoryOperation.endsAt-territoryOperation.startedAt))*100)):0;const level=t.defenseLevel||1;const fortifyCost=level*3000;return <article className={'territory-card '+(t.controlled?'territory-owned':'')} key={t.id}><div className="territory-card-head"><span className="territory-emblem">{t.controlled?'⚑':'♜'}</span><span className="job-type">{t.controlled?'FAMILY CONTROL':operation?'OPERATION ACTIVE':'RIVAL CONTROL'}</span></div><h3>{t.name}</h3><p className="muted">Rival family: <b>{t.rival}</b></p><div className="territory-meter"><span>{t.controlled?'YOUR DISTRICT DEFENSE':'RIVAL DEFENSE'}</span><strong>{t.controlled?(t.localDefense||25)+' PWR':t.defense+' PWR'}</strong></div>{t.controlled?<><div className="detail-row"><span>Fortification level</span><b>LVL {level}</b></div><div className="territory-reward"><span>PERMANENT HOURLY INCOME</span><b>$ {t.income.toLocaleString('en-US')} / H</b></div><button className="gold-button" disabled={cash<fortifyCost||Boolean(territoryOperation)||Boolean(activeJob)||Boolean(activeFamilyBattle)||Boolean(pendingRaid)} onClick={()=>fortifyTerritory(t.id)}>REINFORCE · $ {fortifyCost.toLocaleString('en-US')} (+25 DEF)</button></>:<><div className="detail-row"><span>Required respect</span><b>{t.requiredRespect}</b></div><div className="detail-row"><span>Operation cost</span><b>$ {t.cost.toLocaleString('en-US')}</b></div><div className="territory-reward"><span>PERMANENT HOURLY INCOME</span><b>$ {t.income.toLocaleString('en-US')} / H</b></div>{operation&&<div className="territory-operation"><div className="job-progress-label"><span>{jobNow>=territoryOperation.endsAt?'CREW RETURNED':'TAKING THE DISTRICT'}</span><strong>{Math.max(0,Math.ceil((territoryOperation.endsAt-jobNow)/1000))}s</strong></div><div className="job-progress"><i style={{width:progress+'%'}} /></div></div>}<button className="gold-button" disabled={operation?jobNow<territoryOperation.endsAt:Boolean(territoryOperation||activeJob)||respect<t.requiredRespect||cash<t.cost||familyMembers.length<1||familyPower<t.defense} onClick={()=>operation?claimTerritory():challengeTerritory(t.id)}>{operation?(jobNow<territoryOperation.endsAt?'CREW IN THE FIELD…':'CLAIM DISTRICT ↗'):territoryOperation||activeJob?'CREW BUSY':respect<t.requiredRespect?'NEED MORE RESPECT':familyMembers.length<1?'NEED A FAMILY CREW':cash<t.cost?'NOT ENOUGH CASH':familyPower<t.defense?'OUTPOWERED BY RIVALS':'LAUNCH TERRITORY ATTACK ↗'}</button></>}</article>})}</div>
       <div className="notice">{notice}</div>
     </section>}
     {tab === 'rankings' && <section className="simple-panel"><p className="eyebrow">WHO RULES THE CITY?</p><h2>Family Rankings</h2><div className="rank-row"><b>01</b><span>THE BLACK HAND</span><strong>9,840 PWR</strong></div><div className="rank-row"><b>02</b><span>RED CROWN</span><strong>8,210 PWR</strong></div><div className="rank-row you"><b>128</b><span>YOUR FAMILY · KHODERAD</span><strong>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')} PWR</strong></div></section>}
