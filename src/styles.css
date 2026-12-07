@@ -517,3 +517,8 @@
 @media(max-width:520px){.online-family-panel{padding:13px}.family-create-row{flex-direction:column}.family-create-row .gold-button{min-height:42px}.online-family-roster{grid-template-columns:1fr}.family-directory-row{padding:9px}}
 
 .rank-leader{display:block;margin-top:4px;color:#988d76;font-size:8px;letter-spacing:1px;font-weight:500}
+
+
+.online-family-actions{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.online-family-actions button{padding:5px 8px;border:1px solid #8e754e;border-radius:4px;background:#a68a5814;color:#d9c18e;font-size:8px;font-weight:800;letter-spacing:.7px}
+.online-family-actions button+button{border-color:#76504a;color:#d6a69a;background:#8b3c3014}
