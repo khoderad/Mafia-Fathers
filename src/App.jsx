@@ -260,6 +260,7 @@ export default function App() {
   const [selectedPlot, setSelectedPlot] = useState(null);
   const [territories, setTerritories] = useState([{id:'docks',name:'The Old Docks',rival:'Harbor Kings',defense:42,requiredRespect:20,cost:1500,reward:1800,respectReward:12,income:90,controlled:false},{id:'market',name:'Central Market',rival:'Red Crown',defense:85,requiredRespect:55,cost:5000,reward:6500,respectReward:25,income:260,controlled:false},{id:'uptown',name:'Uptown Heights',rival:'The Black Hand',defense:160,requiredRespect:110,cost:15000,reward:18000,respectReward:55,income:750,controlled:false}]);
   const [territoryOperation, setTerritoryOperation] = useState(null);
+  const [pendingRaid, setPendingRaid] = useState(null);
   const [notice, setNotice] = useState('Welcome home, Don. Your empire starts here.');
   const [activeJob, setActiveJob] = useState(null);
   const [familyMembers, setFamilyMembers] = useState([]);
@@ -318,6 +319,7 @@ export default function App() {
         if (Array.isArray(data.landPlots)) setLandPlots(data.landPlots);
         if (Array.isArray(data.territories)) setTerritories(data.territories);
         if (data.territoryOperation && Number.isFinite(data.territoryOperation.endsAt)) setTerritoryOperation(data.territoryOperation);
+        if (data.pendingRaid && Number.isFinite(data.pendingRaid.deadline)) setPendingRaid(data.pendingRaid);
         if (typeof data.tab === 'string') setTab(data.tab);
         if (data.activeJob && Number.isFinite(data.activeJob.endsAt)) setActiveJob(data.activeJob);
         if (Array.isArray(data.familyMembers)) setFamilyMembers(data.familyMembers);
@@ -333,20 +335,20 @@ export default function App() {
   useEffect(() => {
     if (!session?.user?.id || !saveReady) return;
     const timer = setTimeout(async () => {
-      const save_data = { cash, respect, buildings, landPlots, territories, territoryOperation, tab, activeJob, familyMembers, incomeCollectedAt };
+      const save_data = { cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, tab, activeJob, familyMembers, incomeCollectedAt };
       const { error } = await supabase.from('game_saves').upsert({
         user_id: session.user.id, save_data, updated_at: new Date().toISOString()
       });
       if (error) console.error('Game save failed:', error.message);
     }, 700);
     return () => clearTimeout(timer);
-  }, [session?.user?.id, saveReady, cash, respect, buildings, landPlots, territories, territoryOperation, tab, activeJob, familyMembers, incomeCollectedAt]);
+  }, [session?.user?.id, saveReady, cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, tab, activeJob, familyMembers, incomeCollectedAt]);
 
   useEffect(() => {
-    if (!activeJob && !territoryOperation) return;
+    if (!activeJob && !territoryOperation && !pendingRaid && !territories.some(t=>t.controlled)) return;
     const timer = setInterval(() => setJobNow(Date.now()), 250);
     return () => clearInterval(timer);
-  }, [activeJob, territoryOperation]);
+  }, [activeJob, territoryOperation, pendingRaid, territories]);
 
   const incomeRateFor = building => {
     const rates = { Business: 120, Operations: 80, Security: 45, Storage: 65, HQ: 0 };
@@ -355,6 +357,35 @@ export default function App() {
   const territoryIncomePerHour = territories.filter(t=>t.controlled).reduce((sum,t)=>sum+t.income,0);
   const familyPower = respect + buildings.reduce((sum,b)=>sum+(b.level||1)*12,0) + familyMembers.reduce((sum,m)=>sum+(m.level||1)*10,0);
   const incomePerHour = buildings.reduce((total, building) => total + incomeRateFor(building), 0) + territoryIncomePerHour;
+  useEffect(() => {
+    if (!saveReady) return;
+    const timer = setInterval(() => {
+      const now = Date.now();
+      if (pendingRaid) {
+        if (now >= pendingRaid.deadline) {
+          const lost = territories.find(t=>t.id===pendingRaid.territoryId);
+          setTerritories(list=>list.map(t=>t.id===pendingRaid.territoryId?{...t,controlled:false,nextRaidAt:null}:t));
+          setPendingRaid(null);
+          if (lost) setNotice('The '+lost.rival+' pushed your crew out of '+lost.name+'. You lost control and its hourly income.');
+        }
+        return;
+      }
+      const due = territories.find(t=>t.controlled && Number.isFinite(t.nextRaidAt) && t.nextRaidAt<=now);
+      if (due) {
+        const enemyPower = due.defense + 20 + Math.max(0,(due.defenseLevel||1)-1)*15;
+        setPendingRaid({territoryId:due.id,startedAt:now,deadline:now+90000,enemyPower});
+        setNotice('WARNING! '+due.rival+' is attacking '+due.name+'. Defend it within 90 seconds!');
+      }
+    },1000);
+    return () => clearInterval(timer);
+  }, [saveReady, pendingRaid, territories]);
+
+  useEffect(() => {
+    if (!saveReady) return;
+    const legacy = territories.some(t=>t.controlled && !Number.isFinite(t.nextRaidAt));
+    if (legacy) setTerritories(list=>list.map(t=>t.controlled && !Number.isFinite(t.nextRaidAt)?{...t,nextRaidAt:Date.now()+180000}:t));
+  }, [saveReady, territories]);
+
 
   useEffect(() => {
     if (!session?.user?.id || !saveReady || incomePerHour <= 0) return;
@@ -443,11 +474,27 @@ export default function App() {
     if(!territoryOperation || Date.now()<territoryOperation.endsAt) return;
     const target=territories.find(t=>t.id===territoryOperation.territoryId);
     if(!target || target.controlled){setTerritoryOperation(null);return;}
-    setTerritories(list=>list.map(t=>t.id===target.id?{...t,controlled:true,defenseLevel:t.defenseLevel||1}:t));
+    setTerritories(list=>list.map(t=>t.id===target.id?{...t,controlled:true,defenseLevel:t.defenseLevel||1,localDefense:t.localDefense||t.defense,nextRaidAt:Date.now()+180000}:t));
     setCash(v=>v+target.reward);
     setRespect(v=>v+target.respectReward);
     setTerritoryOperation(null);
     setNotice('District secured! '+target.name+' now belongs to your family. +$'+target.reward.toLocaleString('en-US')+' and +'+target.respectReward+' Respect.');
+  }
+  function defendTerritory() {
+    if(!pendingRaid) return;
+    const target=territories.find(t=>t.id===pendingRaid.territoryId);
+    if(!target || !target.controlled){setPendingRaid(null);return;}
+    const defense=target.localDefense||target.defense||0;
+    if(defense>=pendingRaid.enemyPower){
+      setTerritories(list=>list.map(t=>t.id===target.id?{...t,nextRaidAt:Date.now()+300000}:t));
+      setCash(v=>v+Math.round(target.income*0.5));
+      setRespect(v=>v+3);
+      setNotice('Defense successful! '+target.name+' held against '+target.rival+'. Your crew earned a defense bonus.');
+    } else {
+      setTerritories(list=>list.map(t=>t.id===target.id?{...t,controlled:false,nextRaidAt:null}:t));
+      setNotice('Defense failed. '+target.rival+' seized '+target.name+'. Reinforce your districts before the next attack.');
+    }
+    setPendingRaid(null);
   }
   function fortifyTerritory(territoryId) {
     const target=territories.find(t=>t.id===territoryId);
@@ -456,7 +503,7 @@ export default function App() {
     const cost=level*3000;
     if(cash<cost){setNotice('Not enough cash to reinforce this district.');return;}
     setCash(v=>v-cost);
-    setTerritories(list=>list.map(t=>t.id===territoryId?{...t,defenseLevel:level+1,localDefense:(t.localDefense||25)+25}:t));
+    setTerritories(list=>list.map(t=>t.id===territoryId?{...t,defenseLevel:level+1,localDefense:(t.localDefense||t.defense||25)+25}:t));
     setNotice(target.name+' reinforced. District defense increased by 25 PWR.');
   }
   function upgradeProperty(buildingId) {
@@ -653,6 +700,7 @@ export default function App() {
     {tab === 'territory' && <section className="simple-panel territory-panel">
       <p className="eyebrow">THE CITY IS DIVIDED</p><h2>Territory Wars</h2>
       <p className="muted">Rival families control the districts. Build your reputation, recruit a specialist and take their territory to earn permanent influence and hourly income.</p>
+      {pendingRaid&&(()=>{const target=territories.find(t=>t.id===pendingRaid.territoryId);if(!target)return null;const remaining=Math.max(0,Math.ceil((pendingRaid.deadline-jobNow)/1000));return <div className="raid-alert"><div><span className="eyebrow">INCOMING RIVAL ATTACK</span><h3>{target.rival} is attacking {target.name}</h3><p>Your defense: <b>{target.localDefense||target.defense} PWR</b> · Enemy force: <b>{pendingRaid.enemyPower} PWR</b></p><strong className="raid-countdown">{remaining}s TO DEFEND</strong></div><button className="gold-button" onClick={defendTerritory}>DEFEND DISTRICT ↗</button></div>;})()}
       <div className="territory-overview"><article><span>DISTRICTS CONTROLLED</span><strong>{territories.filter(t=>t.controlled).length} / {territories.length}</strong></article><article><span>TERRITORY INCOME</span><strong>$ {territoryIncomePerHour.toLocaleString('en-US')}<small> / hour</small></strong></article><article><span>YOUR FAMILY POWER</span><strong>{familyPower}</strong></article></div>
       <div className="territory-grid">{territories.map(t=>{const operation=territoryOperation?.territoryId===t.id;const progress=operation?Math.min(100,Math.max(0,((jobNow-territoryOperation.startedAt)/(territoryOperation.endsAt-territoryOperation.startedAt))*100)):0;const level=t.defenseLevel||1;const fortifyCost=level*3000;return <article className={'territory-card '+(t.controlled?'territory-owned':'')} key={t.id}><div className="territory-card-head"><span className="territory-emblem">{t.controlled?'⚑':'♜'}</span><span className="job-type">{t.controlled?'FAMILY CONTROL':operation?'OPERATION ACTIVE':'RIVAL CONTROL'}</span></div><h3>{t.name}</h3><p className="muted">Rival family: <b>{t.rival}</b></p><div className="territory-meter"><span>{t.controlled?'YOUR DISTRICT DEFENSE':'RIVAL DEFENSE'}</span><strong>{t.controlled?(t.localDefense||25)+' PWR':t.defense+' PWR'}</strong></div>{t.controlled?<><div className="detail-row"><span>Fortification level</span><b>LVL {level}</b></div><div className="territory-reward"><span>PERMANENT HOURLY INCOME</span><b>$ {t.income.toLocaleString('en-US')} / H</b></div><button className="gold-button" disabled={cash<fortifyCost||Boolean(territoryOperation)||Boolean(activeJob)} onClick={()=>fortifyTerritory(t.id)}>REINFORCE · $ {fortifyCost.toLocaleString('en-US')} (+25 DEF)</button></>:<><div className="detail-row"><span>Required respect</span><b>{t.requiredRespect}</b></div><div className="detail-row"><span>Operation cost</span><b>$ {t.cost.toLocaleString('en-US')}</b></div><div className="territory-reward"><span>PERMANENT HOURLY INCOME</span><b>$ {t.income.toLocaleString('en-US')} / H</b></div>{operation&&<div className="territory-operation"><div className="job-progress-label"><span>{jobNow>=territoryOperation.endsAt?'CREW RETURNED':'TAKING THE DISTRICT'}</span><strong>{Math.max(0,Math.ceil((territoryOperation.endsAt-jobNow)/1000))}s</strong></div><div className="job-progress"><i style={{width:progress+'%'}} /></div></div>}<button className="gold-button" disabled={operation?jobNow<territoryOperation.endsAt:Boolean(territoryOperation||activeJob)||respect<t.requiredRespect||cash<t.cost||familyMembers.length<1||familyPower<t.defense} onClick={()=>operation?claimTerritory():challengeTerritory(t.id)}>{operation?(jobNow<territoryOperation.endsAt?'CREW IN THE FIELD…':'CLAIM DISTRICT ↗'):territoryOperation||activeJob?'CREW BUSY':respect<t.requiredRespect?'NEED MORE RESPECT':familyMembers.length<1?'NEED A FAMILY CREW':cash<t.cost?'NOT ENOUGH CASH':familyPower<t.defense?'OUTPOWERED BY RIVALS':'LAUNCH TERRITORY ATTACK ↗'}</button></>}</article>})}</div>
       <div className="notice">{notice}</div>
