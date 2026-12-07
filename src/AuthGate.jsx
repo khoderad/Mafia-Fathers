@@ -114,3 +114,40 @@ export default function AuthGate() {
     </div>
   </main>;
 }
+
+
+export function ResetPassword({ onComplete }) {
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+
+  async function submit(event) {
+    event.preventDefault();
+    setBusy(true);
+    setMessage('');
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+      setMessage('Password updated. Welcome back, Don.');
+      onComplete?.();
+    } catch (error) {
+      setMessage(error.message || 'Could not update your password. Request a new reset link.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <main className="auth-screen"><div className="auth-card">
+    <div className="brand-mark">MF</div>
+    <p className="eyebrow">ACCOUNT SECURITY</p>
+    <h1>NEW PASSWORD</h1>
+    <p className="auth-subtitle">SET A NEW KEY TO YOUR EMPIRE.</p>
+    <form onSubmit={submit}>
+      <label>NEW PASSWORD</label>
+      <input type="password" value={password} onChange={e=>setPassword(e.target.value)} minLength={8} autoComplete="new-password" placeholder="At least 8 characters" required />
+      <button className="auth-submit" disabled={busy}>{busy ? 'UPDATING…' : 'UPDATE PASSWORD ↗'}</button>
+    </form>
+    {message && <p className="auth-message">{message}</p>}
+    <p className="auth-footnote">KEEP YOUR ACCOUNT SECURE</p>
+  </div></main>;
+}
