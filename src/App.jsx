@@ -104,7 +104,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const lastMoveAt = useRef(0);
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const worldWidth = 2600;
-  const worldHeight = 2200;
+  const worldHeight = 3000;
   const isIOS = typeof navigator !== 'undefined' && (
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
@@ -195,7 +195,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           };
           const iso = (i, j) => ({ x: 1200 + (i-j)*45, y: 95 + (i+j)*24 });
           // A much larger isometric city grid with avenues, sidewalks and block surfaces.
-          for (let j=0;j<39;j++) for (let i=0;i<33;i++) {
+          for (let j=0;j<55;j++) for (let i=0;i<33;i++) {
             const p=iso(i,j);
             const avenue = i===7 || i===15 || i===23 || j===6 || j===14 || j===22;
             const sidewalk = !avenue && (i===6 || i===8 || i===14 || i===16 || i===22 || i===24 || j===5 || j===7 || j===13 || j===15 || j===21 || j===23);
@@ -216,7 +216,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           g.fillStyle(0x182b31,1);g.fillRect(2160,0,240,1500);
           g.fillStyle(0x34505a,.9);g.fillRect(2160,0,10,1500);
           g.fillStyle(0x6d6956,1);g.fillRect(2170,0,18,1500);
-          for(let y=35;y<2200;y+=92){
+          for(let y=35;y<3000;y+=92){
             g.lineStyle(2,0x71909a,.28);g.beginPath();g.moveTo(2200,y);g.lineTo(2380,y+26);g.strokePath();
           }
           // Harbor district: layered piers, mooring posts, cargo vessel and animated water reflections.
@@ -433,19 +433,19 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   return <div ref={viewport} className="map-shell" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
     <div className="map-world" style={{ transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+')' }}>
       <div className="phaser-host" ref={host}>
-        {isIOS && <svg className="ios-city-map" viewBox="0 0 2600 2200" role="img" aria-label="Isometric city map of Little Italy">
+        {isIOS && <svg className="ios-city-map" viewBox="0 0 2600 3000" role="img" aria-label="Isometric city map of Little Italy">
           <defs>
             <linearGradient id="ios-ground" x2="0" y2="1"><stop stopColor="#394238"/><stop offset="1" stopColor="#202720"/></linearGradient>
             <linearGradient id="ios-water" x2="1" y2="1"><stop stopColor="#203943"/><stop offset="1" stopColor="#10252d"/></linearGradient>
             <pattern id="ios-road" width="180" height="180" patternUnits="userSpaceOnUse"><path d="M0 90H180M90 0V180" stroke="#777566" strokeWidth="3" opacity=".34"/><path d="M0 84H180M84 0V180" stroke="#171b19" strokeWidth="13" opacity=".65"/></pattern>
             <linearGradient id="ios-roof" x2="1" y2="1"><stop stopColor="#8a7652"/><stop offset="1" stopColor="#4a4939"/></linearGradient>
           </defs>
-          <rect width="2600" height="2200" fill="url(#ios-ground)"/>
-          <rect width="2160" height="2200" fill="url(#ios-road)"/>
-          <path d="M2160 0H2600V2200H2160Z" fill="url(#ios-water)"/>
-          <path d="M2160 0V2200M2180 0V2200" stroke="#a18d63" strokeWidth="12" opacity=".75"/>
+          <rect width="2600" height="3000" fill="url(#ios-ground)"/>
+          <rect width="2160" height="3000" fill="url(#ios-road)"/>
+          <path d="M2160 0H2600V3000H2160Z" fill="url(#ios-water)"/>
+          <path d="M2160 0V3000M2180 0V3000" stroke="#a18d63" strokeWidth="12" opacity=".75"/>
           {Array.from({length:12},(_,i)=><path key={'wave'+i} d={'M2200 '+(70+i*120)+'q70 -22 140 0t140 0'} stroke="#8ba9a5" strokeWidth="3" opacity=".25" fill="none"/>)}
-          <path d="M90 180L2050 180M90 540L2050 540M90 900L2050 900M90 1260L2050 1260M90 1620L2050 1620M90 1980L2050 1980M300 70V2120M780 70V2120M1260 70V2120M1740 70V2120" stroke="#171b19" strokeWidth="34" opacity=".75"/>
+          <path d="M90 180L2050 180M90 540L2050 540M90 900L2050 900M90 1260L2050 1260M90 1620L2050 1620M90 1980L2050 1980M300 70V2920M780 70V2920M1260 70V2920M1740 70V2920" stroke="#171b19" strokeWidth="34" opacity=".75"/>
           <path d="M90 180L2050 180M90 540L2050 540M90 900L2050 900M90 1260L2050 1260M300 70V1420M780 70V1420M1260 70V1420M1740 70V1420" stroke="#77766a" strokeWidth="2" strokeDasharray="16 24" opacity=".55"/>
           <g opacity=".95">
             {[[390,320],[820,300],[1020,350],[1450,300],[1880,350],[360,610],[820,590],[1040,560],[1450,610],[1880,620],[380,850],[900,880],[1120,920],[1450,860],[1900,870],[420,1190],[850,1240],[1120,1240],[1480,1230],[1880,1200]].map(([x,y],i)=><g key={'b'+i} transform={'translate('+x+' '+y+')'}>
