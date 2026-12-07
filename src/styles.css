@@ -142,3 +142,23 @@
 .auth-message{padding:10px;background:#24241e;color:#d9c69e;font-size:10px;line-height:1.6;margin:14px 0 0}
 .auth-footnote{font-size:8px;letter-spacing:1.4px;color:#777468;margin:20px 0 0}
 @media(max-width:480px){.auth-card{padding:28px 20px}.auth-card h1{font-size:34px}}
+
+
+/* Expanded world map: a persistent 2400x1500 city canvas viewed through the full-screen viewport */
+.game-app .map-full-panel>.map-shell{overflow:hidden;touch-action:none;cursor:grab}
+.game-app .map-world{
+  position:absolute;left:50%;top:50%;right:auto;bottom:auto;inset:auto;
+  width:2400px;height:1500px;transform-origin:center center;
+  will-change:transform;backface-visibility:hidden;
+}
+.game-app .map-world:active{cursor:grabbing}
+.game-app .map-world .phaser-host{position:absolute;inset:0;width:100%;height:100%}
+.game-app .map-world .phaser-host canvas{display:block;width:100%!important;height:100%!important;max-width:none;max-height:none}
+.game-app .map-world .map-buildings{position:absolute;inset:0;width:100%;height:100%}
+.game-app .map-compass{padding:7px 10px;background:#151812d9;border:1px solid #9d855344}
+.game-app .map-hint{background:#151812d9;border:1px solid #9d855344}
+@media(max-width:700px){
+  .game-app .map-world{width:2400px;height:1500px}
+  .game-app .map-controls{bottom:calc(66px + 172px)}
+  .game-app .map-hint{bottom:calc(66px + 172px)}
+}
