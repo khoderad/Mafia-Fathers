@@ -121,3 +121,24 @@
 .build-option i{font-style:normal;color:#d6b77a;font-size:16px}
 .build-option:active{background:#3a3020}
 @media(max-width:700px){.land-plot{min-width:53px;padding:4px 5px}.land-plot>span{font-size:16px}.land-plot small{font-size:6px}.game-app .property-sheet:has(.build-options){max-height:47dvh;overflow-y:auto}.game-app .build-options{gap:5px;margin:7px 0}.game-app .build-option{padding:7px 5px}.game-app .build-option b{font-size:8px}}
+
+
+/* Mafia Fathers account access */
+.auth-screen{min-height:100dvh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 35%,#30291d 0%,#11130f 55%,#090b09 100%)}
+.auth-card{width:min(100%,420px);padding:34px 30px;background:#191a16;border:1px solid #8e754d;box-shadow:0 24px 70px #0009;text-align:center}
+.auth-card>.brand-mark{margin:0 auto 18px;width:54px;height:54px;font-size:26px}
+.auth-card>.eyebrow{margin-bottom:5px}
+.auth-card h1{font:700 38px 'Barlow Condensed';letter-spacing:2px;margin:0;color:#eadfc9}
+.auth-subtitle{font-size:9px;letter-spacing:1.7px;color:#a89b81;margin:7px 0 22px}
+.auth-switch{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #4a4638;margin-bottom:18px}
+.auth-switch button{border:0;border-bottom:2px solid transparent;background:transparent;color:#858174;padding:11px 4px;font-size:9px;letter-spacing:1px;cursor:pointer}
+.auth-switch button.active{color:#d8b879;border-color:#c4a36a}
+.auth-card form{text-align:left;display:flex;flex-direction:column;gap:8px}
+.auth-card form label{font-size:8px;letter-spacing:1.5px;color:#b8a477;margin-top:6px}
+.auth-card form input{width:100%;border:1px solid #494536;background:#10120f;color:#eee4d0;padding:12px;font:12px 'DM Sans';outline:none;border-radius:0}
+.auth-card form input:focus{border-color:#b7965e}
+.auth-submit{margin-top:12px;border:0;background:#b7965e;color:#17140f;padding:14px;font-size:10px;font-weight:700;letter-spacing:1.4px;cursor:pointer}
+.auth-submit:disabled{opacity:.55;cursor:wait}
+.auth-message{padding:10px;background:#24241e;color:#d9c69e;font-size:10px;line-height:1.6;margin:14px 0 0}
+.auth-footnote{font-size:8px;letter-spacing:1.4px;color:#777468;margin:20px 0 0}
+@media(max-width:480px){.auth-card{padding:28px 20px}.auth-card h1{font-size:34px}}
