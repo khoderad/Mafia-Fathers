@@ -710,7 +710,7 @@
 
 
 /* GRAPHICS PASS 16 · compact property card and expanded city navigation */
-.game-app .map-world{width:2600px;height:3000px}
+.game-app .map-world{width:2600px;height:3200px}
 .game-app .property-sheet{
   left:auto;right:16px;bottom:76px;width:min(360px,calc(100vw - 32px));
   padding:12px 14px;background:#171914ed;border:1px solid #a68c5b88;
@@ -757,7 +757,7 @@
 .game-app .property-sheet-open .land-description{display:block}
 .game-app .property-sheet-open .build-options{display:grid}
 @media(max-width:700px){
-  .game-app .map-world{width:2600px;height:3000px}
+  .game-app .map-world{width:2600px;height:3200px}
   .game-app .property-sheet{left:10px;right:10px;bottom:67px;width:auto;padding:9px 11px}
   .game-app .property-sheet-compact{max-height:91px}
   .game-app .property-sheet-compact .property-title h2{font-size:18px}
@@ -837,4 +837,24 @@
   .game-app .hud-stats .stat span{font-size:4.5px!important;letter-spacing:.25px!important}
   .game-app .hud-stats .stat strong{font-size:12px!important}
   .game-app .map-heading h2{font-size:13px!important}
+}
+
+
+/* MAP FIX 19 · safe cross-browser renderer, complete district frame and road-only traffic */
+.game-app .map-world{width:2600px!important;height:3200px!important;overflow:hidden}
+.game-app .map-world .phaser-host{width:100%;height:100%;overflow:hidden;background:#202720}
+.game-app .map-world .ios-city-map{display:block;width:100%;height:100%;overflow:hidden}
+.game-app .ios-city-map .city-traffic{pointer-events:none}
+.game-app .ios-city-map .car-one{animation:streetTrafficEast 34s linear infinite}
+.game-app .ios-city-map .car-two{animation:streetTrafficWest 39s linear infinite}
+@keyframes streetTrafficEast{
+  0%{transform:translate(120px,1980px)}
+  100%{transform:translate(2010px,1980px)}
+}
+@keyframes streetTrafficWest{
+  0%{transform:translate(2010px,2340px)}
+  100%{transform:translate(120px,2340px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .game-app .ios-city-map .car-one,.game-app .ios-city-map .car-two{animation:none!important}
 }
