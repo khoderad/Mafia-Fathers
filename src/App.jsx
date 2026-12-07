@@ -323,8 +323,19 @@ export default function App() {
     const used = familyMembers.filter(m => m.role === option.role).length;
     const name = names[option.role][used % names[option.role].length];
     setCash(v => v - option.cost);
-    setFamilyMembers(list => [...list, { id: Date.now(), name, role: option.role, icon: option.icon }]);
+    setFamilyMembers(list => [...list, { id: Date.now(), name, role: option.role, icon: option.icon, level: 1 }]);
     setNotice(`${name} joined the family.`);
+  }
+
+  function trainMember(memberId) {
+    const member = familyMembers.find(m => m.id === memberId);
+    if (!member) return;
+    const level = member.level || 1;
+    const trainingCost = 1500 * level;
+    if (cash < trainingCost) { setNotice('Not enough cash to train this specialist.'); return; }
+    setCash(v => v - trainingCost);
+    setFamilyMembers(list => list.map(m => m.id === memberId ? { ...m, level: level + 1 } : m));
+    setNotice(`${member.name} trained to level ${level + 1}. Their specialty is stronger now.`);
   }
 
   const availableJobs = [
@@ -335,12 +346,12 @@ export default function App() {
 
   function startJob(job) {
     if (activeJob) return;
-    const drivers = familyMembers.filter(m => m.role === 'Driver').length;
-    const enforcers = familyMembers.filter(m => m.role === 'Enforcer').length;
-    const accountants = familyMembers.filter(m => m.role === 'Accountant').length;
-    const duration = Math.max(6000, Math.round(job.duration * Math.max(.6, 1 - drivers * .1)));
-    const cashReward = Math.round(job.cashReward * (1 + accountants * .15));
-    const respectReward = Math.round(job.respectReward * (1 + enforcers * .2));
+    const driverLevels = familyMembers.filter(m => m.role === 'Driver').reduce((n,m) => n + (m.level || 1), 0);
+    const enforcerLevels = familyMembers.filter(m => m.role === 'Enforcer').reduce((n,m) => n + (m.level || 1), 0);
+    const accountantLevels = familyMembers.filter(m => m.role === 'Accountant').reduce((n,m) => n + (m.level || 1), 0);
+    const duration = Math.max(6000, Math.round(job.duration * Math.max(.6, 1 - driverLevels * .05)));
+    const cashReward = Math.round(job.cashReward * (1 + accountantLevels * .08));
+    const respectReward = Math.round(job.respectReward * (1 + enforcerLevels * .1));
     const startedAt = Date.now();
     setActiveJob({ id: job.id, title: job.title, startedAt, endsAt: startedAt + duration, cashReward, respectReward });
     setJobNow(startedAt);
@@ -390,7 +401,7 @@ export default function App() {
         <div className="notice">{notice}</div>
       </> : <><div className="property-title"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Select a property</h2><p className="muted">Tap a building or vacant plot on the map.</p></div></div></>}</aside>
     </section>}
-    {tab === 'family' && <section className="simple-panel"><p className="eyebrow">THE INNER CIRCLE</p><h2>Your Family</h2><p className="muted">Recruit specialists to make every operation faster and more profitable.</p><div className="family-summary"><strong>{familyMembers.length} / 5</strong><span>CREW MEMBERS</span><strong>{familyMembers.filter(m=>m.role==='Driver').length}</strong><span>DRIVERS</span><strong>{familyMembers.filter(m=>m.role==='Enforcer').length}</strong><span>ENFORCERS</span><strong>{familyMembers.filter(m=>m.role==='Accountant').length}</strong><span>ACCOUNTANTS</span></div><h3 className="family-section-title">RECRUIT NEW MEMBERS</h3><div className="recruit-grid">{recruitmentOptions.map(option=><article className="recruit-card" key={option.role}><div className="recruit-icon">{option.icon}</div><span className="job-type">{option.role.toUpperCase()}</span><h3>{option.title}</h3><p className="muted">{option.description}</p><b className="recruit-perk">{option.perk}</b><button className="gold-button" disabled={familyMembers.length>=5 || cash<option.cost} onClick={()=>recruitMember(option)}>{familyMembers.length>=5?'CREW FULL':cash<option.cost?'NOT ENOUGH CASH':`RECRUIT · ${option.cost.toLocaleString('en-US')}`}</button></article>)}</div><h3 className="family-section-title">YOUR CREW</h3>{familyMembers.length===0 ? <div className="empty-crew">Your family has no specialists yet. Recruit your first member above.</div> : <div className="crew-list">{familyMembers.map(member=><div className="crew-member" key={member.id}><span>{member.icon}</span><div><b>{member.name}</b><small>{member.role}</small></div><label>LOYAL</label></div>)}</div>}<div className="notice">{notice}</div></section>}
+    {tab === 'family' && <section className="simple-panel"><p className="eyebrow">THE INNER CIRCLE</p><h2>Your Family</h2><p className="muted">Recruit specialists to make every operation faster and more profitable.</p><div className="family-summary"><strong>{familyMembers.length} / 5</strong><span>CREW MEMBERS</span><strong>{familyMembers.filter(m=>m.role==='Driver').length}</strong><span>DRIVERS</span><strong>{familyMembers.filter(m=>m.role==='Enforcer').length}</strong><span>ENFORCERS</span><strong>{familyMembers.filter(m=>m.role==='Accountant').length}</strong><span>ACCOUNTANTS</span></div><h3 className="family-section-title">RECRUIT NEW MEMBERS</h3><div className="recruit-grid">{recruitmentOptions.map(option=><article className="recruit-card" key={option.role}><div className="recruit-icon">{option.icon}</div><span className="job-type">{option.role.toUpperCase()}</span><h3>{option.title}</h3><p className="muted">{option.description}</p><b className="recruit-perk">{option.perk}</b><button className="gold-button" disabled={familyMembers.length>=5 || cash<option.cost} onClick={()=>recruitMember(option)}>{familyMembers.length>=5?'CREW FULL':cash<option.cost?'NOT ENOUGH CASH':`RECRUIT · ${option.cost.toLocaleString('en-US')}`}</button></article>)}</div><h3 className="family-section-title">YOUR CREW</h3>{familyMembers.length===0 ? <div className="empty-crew">Your family has no specialists yet. Recruit your first member above.</div> : <div className="crew-list">{familyMembers.map(member=><div className="crew-member" key={member.id}><span>{member.icon}</span><div className="crew-member-info"><b>{member.name}</b><small>{member.role} · LEVEL {member.level || 1}</small></div><button className="train-member-button" disabled={cash < 1500 * (member.level || 1)} onClick={()=>trainMember(member.id)}>TRAIN · $ {(1500 * (member.level || 1)).toLocaleString('en-US')}</button></div>)}</div>}<div className="notice">{notice}</div></section>}
     {tab === 'jobs' && <section className="simple-panel"><p className="eyebrow">MAKE YOUR MOVE</p><h2>Available Jobs</h2><p className="muted">Choose a job, send your crew, then collect the reward when they return.</p><div className="jobs-grid">{availableJobs.map(job => { const isActive = activeJob?.id === job.id; const busy = Boolean(activeJob); const progress = isActive ? Math.min(100, Math.max(0, ((jobNow - activeJob.startedAt) / (activeJob.endsAt - activeJob.startedAt)) * 100)) : 0; return <article className={'job-card '+(isActive ? 'active-job-card' : '')} key={job.id}><div className="job-card-copy"><span className="job-type">{job.difficulty} · {Math.round(job.duration/1000)} SEC</span><h3>{job.title}</h3><p className="muted">{job.description}</p><b>Reward: ${job.cashReward.toLocaleString('en-US')} + {job.respectReward} Respect</b>{isActive && <div className="job-progress-wrap"><div className="job-progress-label"><span>{jobNow >= activeJob.endsAt ? 'CREW RETURNED' : 'CREW IN THE FIELD'}</span><strong>{Math.max(0, Math.ceil((activeJob.endsAt - jobNow) / 1000))}s</strong></div><div className="job-progress"><i style={{width: progress + '%'}} /></div></div>}</div>{isActive ? <button className="gold-button" onClick={claimJob} disabled={jobNow < activeJob.endsAt}>{jobNow < activeJob.endsAt ? 'JOB IN PROGRESS…' : 'CLAIM REWARD ↗'}</button> : <button className="gold-button" onClick={() => startJob(job)} disabled={busy}>{busy ? 'CREW BUSY' : 'SEND CREW ↗'}</button>}</article>; })}</div>{activeJob && <p className="job-footnote">Your crew is busy. This mission is saved automatically if you leave the game.</p>}</section>}
     {tab === 'rankings' && <section className="simple-panel"><p className="eyebrow">WHO RULES THE CITY?</p><h2>Family Rankings</h2><div className="rank-row"><b>01</b><span>THE BLACK HAND</span><strong>9,840 PWR</strong></div><div className="rank-row"><b>02</b><span>RED CROWN</span><strong>8,210 PWR</strong></div><div className="rank-row you"><b>128</b><span>YOUR FAMILY · KHODERAD</span><strong>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')} PWR</strong></div></section>}
     {tab !== 'city' && <footer><span>MF © 2026 MAFIA FATHERS</span><span>BUILD YOUR LEGACY. RULE THE UNDERWORLD.</span><span>EARLY DEVELOPMENT BUILD</span></footer>}
