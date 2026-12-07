@@ -107,11 +107,11 @@ function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectP
             }
           }
           // Harbor canal and embankment along the eastern edge.
-          g.fillStyle(0x182b31,1);g.fillRect(2020,0,380,1500);
-          g.fillStyle(0x34505a,.9);g.fillRect(2040,0,10,1500);
-          g.fillStyle(0x6d6956,1);g.fillRect(2050,0,18,1500);
+          g.fillStyle(0x182b31,1);g.fillRect(2160,0,240,1500);
+          g.fillStyle(0x34505a,.9);g.fillRect(2160,0,10,1500);
+          g.fillStyle(0x6d6956,1);g.fillRect(2170,0,18,1500);
           for(let y=35;y<1500;y+=92){
-            g.lineStyle(2,0x71909a,.28);g.beginPath();g.moveTo(2100,y);g.lineTo(2370,y+26);g.strokePath();
+            g.lineStyle(2,0x71909a,.28);g.beginPath();g.moveTo(2200,y);g.lineTo(2380,y+26);g.strokePath();
           }
           // A green public square with paths, benches and trees.
           g.fillStyle(0x263c2b,1);g.fillRoundedRect(130,105,360,245,18);
@@ -159,7 +159,7 @@ function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectP
           this.add.text(115,45,'LITTLE ITALY',{fontFamily:'Arial',fontSize:'25px',color:'#c0a777',letterSpacing:5});
           this.add.text(115,78,'DISTRICT 01  /  FAMILY TERRITORY',{fontFamily:'Arial',fontSize:'12px',color:'#858575',letterSpacing:3});
           this.add.text(145,385,'WASHINGTON SQUARE',{fontFamily:'Arial',fontSize:'11px',color:'#a7a17f',letterSpacing:2});
-          this.add.text(2100,55,'EAST RIVER',{fontFamily:'Arial',fontSize:'16px',color:'#8da7a4',letterSpacing:4});
+          this.add.text(2200,55,'EAST RIVER',{fontFamily:'Arial',fontSize:'16px',color:'#8da7a4',letterSpacing:4});
           this.add.text(120,1435,'NEW YORK  •  1928',{fontFamily:'Arial',fontSize:'13px',color:'#858575',letterSpacing:4});
           this.add.text(2160,1435,'MF  /  01',{fontFamily:'Arial',fontSize:'12px',color:'#8b7959',letterSpacing:3});
         }
