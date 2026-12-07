@@ -347,3 +347,25 @@
   .empire-overview article { padding: 14px 16px; }
   .portfolio-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Business market and asset resale */
+.market-status{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:20px 0;padding:14px 16px;border:1px solid #806944;background:linear-gradient(110deg,#29251c,#1b1d17)}
+.market-status span{font-size:9px;letter-spacing:1.3px;color:#b9a77f;font-weight:700}
+.market-status strong{font:700 18px 'Barlow Condensed';color:#e2c486}
+.market-status small{font-size:10px;color:#999487}
+.market-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0}
+.market-card{display:flex;flex-direction:column;min-width:0;padding:18px;border:1px solid rgba(192,167,119,.22);border-radius:12px;background:linear-gradient(145deg,rgba(42,43,35,.9),rgba(24,27,24,.96))}
+.market-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.market-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;background:#c0a77718;color:#e0c17c;font-size:23px}
+.market-card h3{margin:0 0 7px;color:#eee5d2;font:600 21px 'Barlow Condensed'}
+.market-card>p{min-height:44px;font-size:11px;line-height:1.6}
+.market-stats{margin:14px 0;padding:12px 0;border-top:1px solid #ffffff12;border-bottom:1px solid #ffffff12}
+.market-stats span{display:block;color:#a99a78;font-size:9px;letter-spacing:1.2px;font-weight:700}
+.market-stats b{display:block;margin-top:5px;color:#d8bd7d;font-size:22px}
+.market-stats small{font-size:10px;color:#9c998d;font-weight:400}
+.market-card .gold-button{width:100%;margin-top:14px}
+.market-card .gold-button:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.4)}
+.sell-asset-button{width:100%;margin-top:8px;padding:11px;border:1px solid #87634c;background:#2b211b;color:#d8a887;font-size:9px;font-weight:700;letter-spacing:1px;cursor:pointer}
+.sell-asset-button:hover{background:#3a2920;border-color:#bd8a68}
+@media(max-width:640px){.market-grid{grid-template-columns:1fr}.market-card{padding:15px}.market-card>p{min-height:0}}
