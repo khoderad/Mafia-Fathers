@@ -1359,6 +1359,16 @@ export default function App() {
     return () => clearInterval(timer);
   }, [session?.user?.id, saveReady, incomePerHour, incomeCollectedAt]);
 
+  useEffect(()=>{
+    const option=careerOptions.find(x=>x.id===career?.id);
+    if(!saveReady||!option?.salary||Date.now()<jailUntil)return;
+    const timer=setInterval(()=>{
+      const now=Date.now();const earned=Math.floor(Math.max(0,now-careerPayAt)/3600000*option.salary);
+      if(earned>0){setCash(v=>v+earned);setCareerPayAt(now);setNotice(`PAYDAY · Your ${option.title} salary added ${earned.toLocaleString('en-US')}.`);}
+    },60000);
+    return ()=>clearInterval(timer);
+  },[saveReady,career?.id,careerPayAt,jailUntil]);
+
   const active = buildings.find(b => b.id === selected);
   const interiorProfile = insideBuilding ? getInteriorProfile(insideBuilding) : interiorProfiles.HQ;
   const activeInteriorRoom = interiorProfile.rooms.find(room=>room.id===interiorRoom) || interiorProfile.rooms[0];
