@@ -125,7 +125,7 @@ function MissionScene({job,activeJob,jobNow}) {
   </section>;
 }
 
-const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot, cityStructures, adminMode, onSelectCityLot, onVisitCityBuilding, session, profile }) {
+const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot, cityStructures, residentialBuildings, onSelectResidentialBuilding, adminMode, onSelectCityLot, onVisitCityBuilding, session, profile }) {
   const host = useRef(null);
   const viewport = useRef(null);
   const [view, setView] = useState({ x: 0, y: 0, zoom: 0.1 });
@@ -702,6 +702,27 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               </g>;
             })}
           </g>
+          <g className="residential-building-markers">
+            {residentialBuildings.map((b,index)=>{
+              const x=Number(b.map_x)*26,y=Number(b.map_y)*32;
+              const w=30,h=34,levels=Math.min(20,Number(b.floors)||20);
+              return <g key={b.id} transform={'translate('+x+' '+y+')'} className="residential-map-building"
+                onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();onSelectResidentialBuilding?.(b);}} role="button" tabIndex="0"
+                aria-label={'Open '+b.name+' residential units'}>
+                <path d={'M-'+w+' 0L0 -'+h+' '+w+' 0 0 '+h+'Z'} fill="#8a8068" stroke="#d8c49a" strokeWidth="2"/>
+                <path d={'M-'+w+' 0V'+(h+levels*2)+'L0 '+(h+levels*2+18)+'V'+h+'Z'} fill="#5c5b4b" stroke="#c3a979" strokeWidth="2"/>
+                <path d={'M'+w+' 0V'+(h+levels*2)+'L0 '+(h+levels*2+18)+'V'+h+'Z'} fill="#343b35" stroke="#a58d61" strokeWidth="2"/>
+                {Array.from({length:Math.min(10,levels)},(_,i)=><g key={i}>
+                  <path d={'M-23 '+(7+i*5)+'h7v3h-7z M-8 '+(7+i*5)+'h7v3h-7z M8 '+(7+i*5)+'h7v3h-7z'} fill="#ead39a"/>
+                  <path d={'M18 '+(7+i*5)+'h5v3h-5z'} fill="#ead39a" opacity=".8"/>
+                </g>)}
+                <path d="M-9 -7h18v7h-18z" fill="#c5a86d" stroke="#3b3428"/>
+                <text x="0" y={h+levels*2+35} textAnchor="middle" fill="#f5e4bd" fontSize="12" fontWeight="bold" stroke="#151914" strokeWidth="3" paintOrder="stroke">{b.name.toUpperCase()}</text>
+                <rect x="-37" y={h+levels*2+39} width="74" height="22" rx="4" fill="#171b17" stroke="#c7aa72" strokeWidth="1.5"/>
+                <text x="0" y={h+levels*2+54} textAnchor="middle" fill="#e8d4a7" fontSize="10">VIEW UNITS ↗</text>
+              </g>;
+            })}
+          </g>
           <g transform="translate(1200 850)"><path d="M-100 10L0 -48 100 10 0 68Z" fill="#171914"/><path d="M-88 0L0 -55 88 0 0 54Z" fill="#88734d" stroke="#d4b77f" strokeWidth="4"/><path d="M-88 0V70L0 125V54Z" fill="#554633"/><path d="M88 0V70L0 125V54Z" fill="#343126"/><text x="0" y="28" fill="#f1d99e" fontSize="22" textAnchor="middle">MF BANK</text></g>
           <g transform="translate(390 1300)"><path d="M-75 0L0 -45 75 0 0 45Z" fill="#92744d" stroke="#d2b579" strokeWidth="4"/><path d="M-75 0V70L0 115V45Z" fill="#554633"/><path d="M75 0V70L0 115V45Z" fill="#302b24"/><text x="0" y="28" fill="#f1d99e" fontSize="18" textAnchor="middle">FAMILY HQ</text></g>
           <g transform="translate(2010 350)"><path d="M-75 0L0 -45 75 0 0 45Z" fill="#665b47" stroke="#bda475" strokeWidth="4"/><path d="M-75 0V70L0 115V45Z" fill="#494236"/><path d="M75 0V70L0 115V45Z" fill="#2f2c26"/><text x="0" y="28" fill="#f1d99e" fontSize="16" textAnchor="middle">MOTOR WORKS</text></g>
@@ -861,6 +882,11 @@ export default function App() {
   const [landPlots, setLandPlots] = useState([{id:1,x:15,y:38,owned:false,built:false},{id:2,x:78,y:38,owned:false,built:false},{id:3,x:49,y:58,owned:false,built:false},{id:4,x:64,y:58,owned:false,built:false},{id:5,x:15,y:78,owned:false,built:false}]);
   const [selectedPlot, setSelectedPlot] = useState(null);
   const [propertyDetailsOpen, setPropertyDetailsOpen] = useState(false);
+  const [residentialBuildings, setResidentialBuildings] = useState([]);
+  const [selectedResidentialBuilding, setSelectedResidentialBuilding] = useState(null);
+  const [residentialUnits, setResidentialUnits] = useState([]);
+  const [showResidentialOwners, setShowResidentialOwners] = useState(false);
+  const [residentialBusy, setResidentialBusy] = useState(false);
   const [territories, setTerritories] = useState([{id:'docks',name:'The Old Docks',rival:'Harbor Kings',defense:42,requiredRespect:20,cost:1500,reward:1800,respectReward:12,income:90,controlled:false},{id:'market',name:'Central Market',rival:'Red Crown',defense:85,requiredRespect:55,cost:5000,reward:6500,respectReward:25,income:260,controlled:false},{id:'uptown',name:'Uptown Heights',rival:'The Black Hand',defense:160,requiredRespect:110,cost:15000,reward:18000,respectReward:55,income:750,controlled:false}]);
   const [territoryOperation, setTerritoryOperation] = useState(null);
   const [pendingRaid, setPendingRaid] = useState(null);
@@ -875,7 +901,7 @@ export default function App() {
   const [insideBuilding, setInsideBuilding] = useState(null);
   const [interiorRoom, setInteriorRoom] = useState('main');
   const handleMapSelect = useCallback(id => { setSelected(id); setSelectedPlot(null); }, []);
-  const handlePlotSelect = useCallback(id => { setSelected(null); setSelectedPlot(id); }, []);
+  const handlePlotSelect = useCallback(id => { setSelected(null); setSelectedPlot(id); setSelectedResidentialBuilding(null); }, []);
 
   useEffect(() => {
     let alive = true;
@@ -942,6 +968,60 @@ export default function App() {
     loadPlayer();
     return () => { cancelled = true; };
   }, [session?.user?.id]);
+
+  async function loadResidentialUnits(buildingId) {
+    setResidentialBusy(true);
+    const {data:units,error}=await supabase.from('residential_units').select('*').eq('building_id',buildingId).order('unit_number');
+    if(error){setNotice('Could not load apartment units: '+error.message);setResidentialBusy(false);return;}
+    const ownerIds=[...new Set((units||[]).map(u=>u.owner_id).filter(Boolean))];
+    let profilesById={};
+    if(ownerIds.length){
+      const {data:owners}=await supabase.from('profiles').select('id,username').in('id',ownerIds);
+      profilesById=Object.fromEntries((owners||[]).map(p=>[p.id,p.username]));
+    }
+    setResidentialUnits((units||[]).map(u=>({...u,owner_username:u.owner_id?(profilesById[u.owner_id]||'PLAYER'):null})));
+    setResidentialBusy(false);
+  }
+
+  async function openResidentialBuilding(building) {
+    setSelectedResidentialBuilding(building);
+    setSelected(null); setSelectedPlot(null);
+    setShowResidentialOwners(false);
+    await loadResidentialUnits(building.id);
+    setPropertyDetailsOpen(true);
+  }
+
+  async function purchaseResidentialUnit(unit) {
+    if(!session?.user?.id || unit.owner_id || residentialBusy) return;
+    if(cash < Number(unit.price)){setNotice('Not enough cash to buy this apartment.');return;}
+    setResidentialBusy(true);
+    const {data,error}=await supabase.rpc('purchase_residential_unit',{p_unit_id:unit.id});
+    if(error){
+      const message=error.message.includes('UNIT_ALREADY_SOLD')?'This unit has just been purchased by another player.':
+        error.message.includes('NOT_ENOUGH_CASH')?'Not enough cash to buy this apartment.':error.message;
+      setNotice(message); setResidentialBusy(false); await loadResidentialUnits(unit.building_id); return;
+    }
+    setCash(v=>Math.max(0,v-Number(data?.price??unit.price)));
+    setNotice('Unit #'+unit.unit_number+' is now registered in your name.');
+    await loadResidentialUnits(unit.building_id);
+  }
+
+  useEffect(() => {
+    if(!session?.user?.id){setResidentialBuildings([]);return;}
+    let alive=true;
+    const load=async()=>{
+      const {data,error}=await supabase.from('residential_buildings').select('*').order('base_unit_price');
+      if(!alive)return;
+      if(error){console.error('Residential buildings load failed:',error.message);return;}
+      setResidentialBuildings(data||[]);
+    };
+    load();
+    const channel=supabase.channel('mf-residential-unit-updates')
+      .on('postgres_changes',{event:'*',schema:'public',table:'residential_units'},payload=>{
+        if(selectedResidentialBuilding?.id) loadResidentialUnits(selectedResidentialBuilding.id);
+      }).subscribe();
+    return ()=>{alive=false;supabase.removeChannel(channel);};
+  },[session?.user?.id,selectedResidentialBuilding?.id]);
 
   useEffect(() => {
     if (!session?.user?.id) { setIsCityAdmin(false); setCityStructures([]); return; }
@@ -1465,7 +1545,7 @@ export default function App() {
       <div className="stat"><span>POWER</span><strong>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')}</strong><small>♜ Territory strength</small></div>
       <div className="stat income-stat"><span>HOURLY INCOME</span><strong>$ {incomePerHour.toLocaleString('en-US')}</strong><small>↗ Passive earnings</small></div>
     </section>
-    <nav className="tabs game-nav">{[['city','⌂','CITY'],['empire','♜','EMPIRE'],['market','＄','MARKET'],['territory','⚑','TERRITORY'],['family','♟','FAMILY'],['wars','⚔','WARS'],['jobs','▤','JOBS'],['rankings','♛','RANKINGS']].map(([id,icon,label])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}><span>{icon}</span>{label}</button>)}</nav>
+    <nav className="tabs game-nav">{[['city','⌂','CITY'],['empire','♜','EMPIRE'],['market','＄','HOUSING'],['territory','⚑','TERRITORY'],['family','♟','FAMILY'],['wars','⚔','WARS'],['jobs','▤','JOBS'],['rankings','♛','RANKINGS']].map(([id,icon,label])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}><span>{icon}</span>{label}</button>)}</nav>
     {tab === 'city' && <section className="content-grid city-screen">
       <div className="city-panel map-full-panel">
         <div className="player-island-hud">
@@ -1476,10 +1556,25 @@ export default function App() {
           <div className="player-island-assets"><span>CASH <b>$ {cash.toLocaleString('en-US')}</b></span><span>RESPECT <b>{respect.toLocaleString('en-US')}</b></span><span>POWER <b>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')}</b></span><span>INCOME <b>$ {incomePerHour.toLocaleString('en-US')}/H</b></span></div>
         </div>
         <div className="panel-heading map-heading"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Little Italy District</h2></div><span className="district-tag">{isCityAdmin&&adminEditing?'ADMIN EDIT MODE':'SHARED CITY'}</span></div>
-        <CityMap buildings={buildings} selected={selected} onSelect={handleMapSelect} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={handlePlotSelect} cityStructures={cityStructures} adminMode={isCityAdmin&&adminEditing} onSelectCityLot={openCityEditor} onVisitCityBuilding={visitCityBuilding} session={session} profile={profile} />
+        <CityMap buildings={buildings} selected={selected} onSelect={handleMapSelect} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={handlePlotSelect} cityStructures={cityStructures} residentialBuildings={residentialBuildings} onSelectResidentialBuilding={openResidentialBuilding} adminMode={isCityAdmin&&adminEditing} onSelectCityLot={openCityEditor} onVisitCityBuilding={visitCityBuilding} session={session} profile={profile} />
         <div className="map-legend"><span><i className="legend-gold"/> STRUCTURES</span><span><i className="legend-home"/> HOMES</span><span><i className="legend-civic"/> CIVIC</span><span><i className="legend-park"/> PARKS</span><span><i className="legend-tree"/> TREES</span><span><i className="legend-people"/> PEOPLE</span><span><i className="legend-road"/> STREETS</span><span><i className="legend-alley"/> ALLEYS</span><span><i className="legend-vehicle"/> VEHICLES</span></div>
       </div>
-      <aside className={"side-panel property-sheet "+(propertyDetailsOpen?"property-sheet-open":"property-sheet-compact")}><div className="sheet-grip"/>{plot ? <><div className="property-title"><div><p className="eyebrow">DISTRICT EXPANSION</p><h2>Vacant Land</h2><p className="muted">Little Italy · Plot #{plot.id}</p></div><span className="district-tag">{plot.owned ? 'OWNED' : 'FOR SALE'}</span></div><button className="property-manage-toggle" onClick={()=>setPropertyDetailsOpen(v=>!v)}>{propertyDetailsOpen?"CLOSE DETAILS":"MANAGE LAND"} <span>{propertyDetailsOpen?"×":"↗"}</span></button>{!plot.owned ? <><p className="land-description">Claim this city block and expand your family territory.</p><div className="detail-row"><span>Purchase price</span><b>$ {landCost.toLocaleString('en-US')}</b></div><button className="gold-button" onClick={buyLand}>BUY THIS LAND <span>↗</span></button></> : <><p className="land-description">Choose what your family will build here.</p><div className="build-options">{buildingOptions.map(option=><button key={option.name} className="build-option" onClick={()=>construct(option)}><span className="option-icon">{option.icon}</span><span><b>{option.name}</b><small>$ {option.cost.toLocaleString('en-US')}</small></span><i>＋</i></button>)}</div></>}<div className="notice">{notice}</div></> : active ? <><div className="property-title"><div><p className="eyebrow">PROPERTY MANAGEMENT</p><h2>{active.name}</h2><p className="muted">{active.type} · Little Italy</p></div><span className="district-tag">LVL {active.level}</span></div><button className="property-manage-toggle" onClick={()=>setPropertyDetailsOpen(v=>!v)}>{propertyDetailsOpen?"CLOSE DETAILS":"MANAGE PROPERTY"} <span>{propertyDetailsOpen?"×":"↗"}</span></button>
+      <aside className={"side-panel property-sheet "+(propertyDetailsOpen?"property-sheet-open":"property-sheet-compact")}><div className="sheet-grip"/>
+        {selectedResidentialBuilding ? <>
+          <div className="property-title"><div><p className="eyebrow">RESIDENTIAL PROPERTY MARKET</p><h2>{selectedResidentialBuilding.name}</h2><p className="muted">{selectedResidentialBuilding.neighborhood} · {selectedResidentialBuilding.floors} FLOORS</p></div><span className="district-tag">FOR SALE</span></div>
+          <div className="detail-row"><span>APARTMENTS</span><b>{residentialUnits.length}</b></div>
+          <div className="detail-row"><span>LOCATION PRICE INDEX</span><b>×{Number(selectedResidentialBuilding.location_multiplier).toFixed(2)}</b></div>
+          <button className="property-manage-toggle" onClick={()=>setShowResidentialOwners(v=>!v)}>{showResidentialOwners?"HIDE UNIT REGISTER":"SHOW UNIT OWNERS"} <span>{showResidentialOwners?"×":"↗"}</span></button>
+          {showResidentialOwners && <div className="residential-unit-list">
+            {residentialBusy && <p className="muted">UPDATING UNIT REGISTER...</p>}
+            {residentialUnits.map(unit=><article className={"residential-unit-row "+(unit.owner_id?"unit-owned":"unit-available")} key={unit.id}>
+              <div className="residential-unit-main"><b>UNIT {String(unit.unit_number).padStart(2,'0')}</b><small>FLOOR {unit.floor_number} · APT {unit.unit_in_floor}</small></div>
+              <div className="residential-unit-owner"><strong>$ {Number(unit.price).toLocaleString('en-US')}</strong><small>{unit.owner_id?(unit.owner_username||'PLAYER'):'AVAILABLE'}</small></div>
+              {!unit.owner_id && <button className="residential-buy-button" disabled={residentialBusy||cash<Number(unit.price)} onClick={()=>purchaseResidentialUnit(unit)}>{cash<Number(unit.price)?'LOCKED':'BUY'}</button>}
+            </article>)}
+          </div>}
+          <div className="notice">{notice}</div>
+        </> : plot ? <><div className="property-title"><div><p className="eyebrow">DISTRICT EXPANSION</p><h2>Vacant Land</h2><p className="muted">Little Italy · Plot #{plot.id}</p></div><span className="district-tag">{plot.owned ? 'OWNED' : 'FOR SALE'}</span></div><button className="property-manage-toggle" onClick={()=>setPropertyDetailsOpen(v=>!v)}>{propertyDetailsOpen?"CLOSE DETAILS":"MANAGE LAND"} <span>{propertyDetailsOpen?"×":"↗"}</span></button>{!plot.owned ? <><p className="land-description">Residential property sales are currently limited to apartments in designated residential buildings. This plot is not available for purchase yet.</p><span className="district-tag">RESIDENTIAL UNITS ONLY</span></> : <><p className="land-description">Only residential apartments are available for purchase at this stage. Other property types will unlock in later game stages.</p></>}<div className="notice">{notice}</div></> : active ? <><div className="property-title"><div><p className="eyebrow">PROPERTY MANAGEMENT</p><h2>{active.name}</h2><p className="muted">{active.type} · Little Italy</p></div><span className="district-tag">LVL {active.level}</span></div><button className="property-manage-toggle" onClick={()=>setPropertyDetailsOpen(v=>!v)}>{propertyDetailsOpen?"CLOSE DETAILS":"MANAGE PROPERTY"} <span>{propertyDetailsOpen?"×":"↗"}</span></button>
         <div className="level-row"><span>BUILDING LEVEL</span><strong>LVL {active?.level}</strong></div><div className="level-track"><i style={{width:Math.min(100,active?.level*20)+'%'}}/></div>
         <div className="detail-row"><span>Upgrade cost</span><b>$ {cost.toLocaleString('en-US')}</b></div><div className="detail-row"><span>Daily influence</span><b>+{active?.level*10}</b></div>
         <button className="gold-button" onClick={upgrade}>UPGRADE PROPERTY <span>↗</span></button>
@@ -1571,10 +1666,10 @@ export default function App() {
       <div className="notice">{notice}</div>
     </section>}
     {tab === 'market' && <section className="simple-panel market-panel">
-      <p className="eyebrow">THE CITY NEVER STOPS TRADING</p><h2>Property & Business Market</h2>
-      <p className="muted">Acquire legitimate businesses to grow your hourly income. Every purchase needs an empty plot already secured by your family.</p>
+      <p className="eyebrow">RESIDENTIAL REAL ESTATE</p><h2>Apartment Market</h2>
+      <p className="muted">Buy individual apartments in shared residential buildings. Each unit can have only one owner; location and floor determine its value. Commercial properties are not available yet.</p>
       <div className="market-status"><span>AVAILABLE OWNED PLOT</span><strong>{freeOwnedPlot ? 'PLOT #'+freeOwnedPlot.id : 'NONE'}</strong><small>{freeOwnedPlot ? 'Ready for a new acquisition' : 'Secure an empty plot from the city map'}</small></div>
-      <div className="market-grid">{marketOptions.map(option=>{const locked=respect<option.requiredRespect;const canBuy=Boolean(freeOwnedPlot)&&cash>=option.cost&&!locked;return <article className="market-card" key={option.id}><div className="market-card-top"><span className="market-icon">{option.icon}</span><span className="job-type">{option.type.toUpperCase()}</span></div><h3>{option.name}</h3><p className="muted">{option.description}</p><div className="market-stats"><span>HOURLY INCOME</span><b>$ {option.rate.toLocaleString('en-US')} <small>/ hour</small></b></div><div className="detail-row"><span>Acquisition</span><b>$ {option.cost.toLocaleString('en-US')}</b></div><div className="detail-row"><span>Required respect</span><b>{option.requiredRespect}</b></div><button className="gold-button" disabled={!canBuy} onClick={()=>buyMarketBusiness(option)}>{locked?'LOCKED · NEED RESPECT':!freeOwnedPlot?'NEED EMPTY LAND':cash<option.cost?'NOT ENOUGH CASH':'ACQUIRE BUSINESS ↗'}</button></article>})}</div>
+      <div className="market-grid residential-market-grid">{residentialBuildings.map(building=><article className="market-card residential-market-card" key={building.id}><div className="market-card-top"><span className="market-icon">⌂</span><span className="job-type">{building.neighborhood.toUpperCase()}</span></div><h3>{building.name}</h3><p className="muted">{building.floors} floors · {building.units_per_floor} apartments per floor</p><div className="market-stats"><span>LOCATION INDEX</span><b>×{Number(building.location_multiplier).toFixed(2)}</b></div><div className="detail-row"><span>Starting price</span><b>$ {Number(building.base_unit_price).toLocaleString('en-US')}</b></div><button className="gold-button" onClick={()=>openResidentialBuilding(building)}>VIEW UNITS & OWNERS ↗</button></article>)}</div>
       <div className="notice">{notice}</div>
     </section>}
     {tab === 'territory' && <section className="simple-panel territory-panel">
