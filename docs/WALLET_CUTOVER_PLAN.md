@@ -123,3 +123,15 @@ Applied Supabase migration `add_wallet_cutover_snapshot_and_safe_save_rpc`.
 - Supabase Security Advisor reports the expected authenticated SECURITY DEFINER lint for these RPCs; this is intentional only because both functions are narrowly scoped to the caller's own save and validate `auth.uid()`. The private control table and request table remain RLS-enabled with no public policies or grants.
 
 **Not wired into the live frontend yet.** The current game still uses browser-side cash mutation and legacy autosave. Switching autosave to a cash-preserving function before every earning/spending path is migrated would silently stop cash progress from persisting. Therefore no frontend save path was changed, no player state or balances were changed, and wallet mode remains disabled. Next: move all 19 client cash mutation paths into server-authoritative transactions, then switch hydration/autosave and run authenticated tests as one coordinated release.
+
+
+### Current App.jsx cash-path inventory — 2026-12-08
+A fresh read of the current default-branch `src/App.jsx` found 23 `setCash` call sites (including hydration and local UI mirrors). They group into these economic paths that must be migrated or deliberately disabled before wallet mode:
+
+- **Property:** apartment purchase/sale (existing legacy RPCs plus local balance mirrors), land purchase, construction, business purchase and resale.
+- **Recurring credits:** offline salary catch-up, periodic salary, passive business/territory income accrual.
+- **Territory/family:** territory operation cost/reward, successful defense bonus, family battle cost/reward, fortification cost, property upgrade cost, recruitment cost and member training cost.
+- **Jobs/crime:** ordinary job reward, crime fine/reward, police dispatch reward and specialty duty reward.
+- **State hydration/reconciliation:** loading legacy cash and refreshing the local value after a police task is completed elsewhere.
+
+This is a source inventory, not proof that each flow is already secured. The exact call-site count may change as the frontend evolves; audit the current branch again immediately before the cutover. The most important correctness constraint is that no browser-derived balance or reward amount becomes authoritative.
