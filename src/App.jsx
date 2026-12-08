@@ -1081,7 +1081,10 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
         {<svg className="ios-city-map" viewBox="0 0 7800 9600" role="img" aria-label="Irregular island city map of Little Italy">
           <defs>
             <linearGradient id="ios-ground" x2="0" y2="1"><stop stopColor="#394238"/><stop offset="1" stopColor="#202720"/></linearGradient>
-            <linearGradient id="ios-water" x2="1" y2="1"><stop stopColor="#203943"/><stop offset="1" stopColor="#10252d"/></linearGradient>
+            <linearGradient id="ios-water" x2="0.18" y2="1"><stop stopColor="#46717a"/><stop offset=".22" stopColor="#28515e"/><stop offset=".58" stopColor="#183a48"/><stop offset="1" stopColor="#0c202c"/></linearGradient>
+            <radialGradient id="ios-water-light" cx="32%" cy="28%" r="78%"><stop stopColor="#83aeb0" stopOpacity=".26"/><stop offset=".48" stopColor="#4c858c" stopOpacity=".08"/><stop offset="1" stopColor="#061923" stopOpacity=".22"/></radialGradient>
+            <pattern id="ios-water-grain" width="92" height="64" patternUnits="userSpaceOnUse"><path d="M4 18q18 -5 36 0t36 0M-18 48q18 -5 36 0t36 0" fill="none" stroke="#a8c7c1" strokeWidth="1.4" opacity=".13"/></pattern>
+            <linearGradient id="ios-shore-sand" x2="0" y2="1"><stop stopColor="#d6c69d"/><stop offset=".55" stopColor="#b9aa82"/><stop offset="1" stopColor="#8e9678"/></linearGradient>
             <pattern id="ios-road" width="180" height="180" patternUnits="userSpaceOnUse"><path d="M0 90H180M90 0V180" stroke="#777566" strokeWidth="3" opacity=".34"/><path d="M0 84H180M84 0V180" stroke="#171b19" strokeWidth="13" opacity=".65"/></pattern>
             <linearGradient id="ios-roof" x2="1" y2="1"><stop stopColor="#8a7652"/><stop offset="1" stopColor="#4a4939"/></linearGradient>
             <clipPath id="mf-island-clip"><path d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z"/></clipPath>
@@ -1089,7 +1092,14 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <g transform="scale(3)">
 
           <rect width="2600" height="3200" fill="url(#ios-water)"/>
-          {Array.from({length:22},(_,i)=><path key={'sea-wave-'+i} d={'M'+(80+(i%4)*620)+' '+(90+Math.floor(i/4)*570)+'q85 -20 170 0t170 0'} stroke="#8ba9a5" strokeWidth="3" opacity=".16" fill="none"/>)}
+          <rect width="2600" height="3200" fill="url(#ios-water-light)"/>
+          <rect width="2600" height="3200" fill="url(#ios-water-grain)" opacity=".72"/>
+          <g className="ocean-ripples" fill="none" strokeLinecap="round">
+            {Array.from({length:58},(_,i)=>{
+              const x=35+(i*173)%2520,y=38+(i*293)%3110,w=34+(i*19)%92;
+              return <path key={'ocean-ripple-'+i} className={'ocean-ripple ripple-'+(i%4)} d={'M'+x+' '+y+'q'+(w*.42)+' -8 '+w+' 0'} stroke={i%3?'#a7c9c4':'#d2dfd0'} strokeWidth={i%4===0?3:2} opacity={.12+(i%4)*.035}/>;
+            })}
+          </g>
           <g clipPath="url(#mf-island-clip)">
           <rect width="2600" height="3200" fill="url(#ios-ground)"/>
           <rect width="2600" height="3200" fill="#394238"/>
@@ -1242,7 +1252,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               <rect x={-p.w/2} y={-p.h/2} width={p.w} height={p.h} rx="28" fill="#263f2b" stroke="#9e966d" strokeWidth="8"/>
               <path d={'M-'+p.w*.4+' 0H'+p.w*.4+' M0 -'+p.h*.38+'V'+p.h*.38} stroke="#b5a77b" strokeWidth="12" opacity=".8"/>
               {Array.from({length:10},(_,n)=><g key={'tree-'+n} transform={'translate('+(-p.w*.38+(n%5)*p.w*.19)+' '+(-p.h*.28+Math.floor(n/5)*p.h*.56)+')'}>
-                <circle cy="8" r={18+(n%3)*5} fill="#17261b" opacity=".6"/><circle cy="0" r={17+(n%3)*5} fill={n%2?'#496344':'#5a7048'} stroke="#81906a" strokeWidth="2"/>
+                <circle cy="10" r={20+(n%3)*5} fill="#17261b" opacity=".62"/><path d="M-2 8v-18h4V8" fill="#665039"/><circle cx="-7" cy="-3" r={12+(n%3)*3} fill={n%2?"#3e5b3e":"#4e6845"} stroke="#81906a" strokeWidth="1.4"/><circle cx="7" cy="-5" r={13+(n%3)*3} fill={n%2?"#496746":"#60784d"} stroke="#81906a" strokeWidth="1.4"/><circle cy="-13" r={12+(n%3)*3} fill={n%2?"#58764d":"#6d8555"} stroke="#91a078" strokeWidth="1.2"/><circle cx="-4" cy="-16" r="3" fill="#a0ae77" opacity=".45"/>
               </g>)}
               <text x="0" y={p.h*.43} fill="#e0d1a2" fontSize="17" textAnchor="middle" letterSpacing="2">{p.name}</text>
             </g>)}
@@ -1277,15 +1287,82 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               <text x="0" y={b.h*.83} textAnchor="middle" fill="#f1e1bd" fontSize="14" letterSpacing="1">{b.name}</text>
             </g>)}
           </g>
+          <g className="signature-building-models">
+            {[
+              {x:760,y:420,w:48,d:30,h:118,floors:5,kind:'brick',name:'RESIDENCE'},
+              {x:1690,y:470,w:54,d:34,h:168,floors:7,kind:'glass',name:'OFFICES'},
+              {x:2030,y:1260,w:58,d:38,h:142,floors:6,kind:'stone',name:'HOTEL'},
+              {x:760,y:2160,w:52,d:34,h:126,floors:5,kind:'brick',name:'MARKET'},
+              {x:1710,y:2550,w:62,d:40,h:154,floors:6,kind:'industrial',name:'WAREHOUSE'},
+              {x:1130,y:2780,w:48,d:32,h:102,floors:4,kind:'stone',name:'APARTMENTS'},
+              {x:480,y:2060,w:40,d:26,h:78,floors:3,kind:'brick',name:'TOWNHOUSES'},
+              {x:2180,y:2040,w:45,d:29,h:116,floors:5,kind:'glass',name:'TOWER'}
+            ].map((b,i)=>{
+              const palettes={
+                brick:{left:'#805744',right:'#56392f',roof:'#a87858',trim:'#d4b28a',window:'#f0c77f'},
+                glass:{left:'#587b80',right:'#304e59',roof:'#91a9a1',trim:'#b7c8b8',window:'#d6e8dc'},
+                stone:{left:'#8b806b',right:'#5d594d',roof:'#b2a181',trim:'#d8c7a0',window:'#e7d49c'},
+                industrial:{left:'#6d6c62',right:'#454b48',roof:'#85877b',trim:'#c0b69a',window:'#e4c17d'}
+              };
+              const c=palettes[b.kind];
+              return <g key={'signature-building-'+i} transform={'translate('+b.x+' '+b.y+')'} className={'city-building-model '+b.kind}>
+                <ellipse cx="5" cy={b.h+16} rx={b.w*1.45} ry="15" fill="#080d0b" opacity=".42"/>
+                <path d={'M-'+b.w+' 0L0 -'+b.d+' '+b.w+' 0 0 '+b.d+'Z'} fill={c.roof} stroke={c.trim} strokeWidth="2"/>
+                <path d={'M-'+b.w+' 0V'+b.h+'L0 '+(b.h+b.d)+'V'+b.d+'Z'} fill={c.left} stroke={c.trim} strokeWidth="1.8"/>
+                <path d={'M'+b.w+' 0V'+b.h+'L0 '+(b.h+b.d)+'V'+b.d+'Z'} fill={c.right} stroke={c.trim} strokeWidth="1.8"/>
+                {Array.from({length:b.floors},(_,f)=><g key={'floor-'+f}>
+                  <path d={'M-'+b.w+' '+(12+f*(b.h/b.floors))+'L0 '+(b.d+12+f*(b.h/b.floors))+' M'+b.w+' '+(12+f*(b.h/b.floors))+'L0 '+(b.d+12+f*(b.h/b.floors))} stroke={c.trim} strokeWidth="1.3" opacity=".5"/>
+                  {[-.68,-.25].map((v,j)=><rect key={'lw-'+j} x={b.w*v-4} y={12+f*(b.h/b.floors)} width="8" height="11" rx="1" fill={c.window} stroke="#24302b" strokeWidth="1" opacity=".94"/>)}
+                  {[.25,.68].map((v,j)=><rect key={'rw-'+j} x={b.w*v-4} y={12+f*(b.h/b.floors)} width="8" height="11" rx="1" fill={c.window} stroke="#24302b" strokeWidth="1" opacity=".88"/>)}
+                </g>)}
+                <path d={'M-'+(b.w*.7)+' -4L0 -'+(b.d+12)+' '+(b.w*.7)+' -4'} fill="none" stroke={c.trim} strokeWidth="3"/>
+                <path d={'M-'+(b.w*.22)+' '+(b.h-1)+'h'+(b.w*.44)+'v'+(b.d+2)+'h-'+(b.w*.44)+'z'} fill="#242a25" stroke={c.trim} strokeWidth="1.2"/>
+                <path d={'M-'+(b.w*.18)+' '+(b.h*.45)+'h'+(b.w*.36)} stroke={c.trim} strokeWidth="2" opacity=".65"/>
+                {b.kind==='glass'&&<path d={'M-'+(b.w*.92)+' 12L-'+(b.w*.92)+' '+(b.h-8)+' M'+(b.w*.92)+' 12L'+(b.w*.92)+' '+(b.h-8)} stroke="#c7e0d8" strokeWidth="2" opacity=".5"/>}
+                {b.kind==='industrial'&&<><rect x={-b.w*.35} y={-b.d-14} width="12" height="24" fill="#343b37"/><path d={'M-'+(b.w*.29)+' -'+(b.d+14)+'q-13 -16 0 -28q13 12 0 28'} fill="#b9c0b7" opacity=".2"/></>}
+                <text x="0" y={b.h+b.d+24} textAnchor="middle" fill="#f0dfbd" fontSize="10" fontWeight="bold" stroke="#182019" strokeWidth="3" paintOrder="stroke">{b.name}</text>
+              </g>;
+            })}
+          </g>
+          <g className="street-furniture">
+            {Array.from({length:34},(_,i)=>{
+              const horizontal=i<20;
+              const x=horizontal?250+(i%10)*220:[650,710,1020,1080,1420,1480,1820,1880,2170,2230,2380,2440,650,710][i%14];
+              const y=horizontal?[580,660,1460,1540,2340,2420][Math.floor(i/10)%6]:180+(i%10)*285;
+              return <g key={'street-lamp-'+i} transform={'translate('+x+' '+y+')'} className="street-lamp-model">
+                <ellipse cy="5" rx="9" ry="3" fill="#0b100c" opacity=".5"/>
+                <path d="M0 2v-34q0 -5 5 -5h9" fill="none" stroke="#303832" strokeWidth="4"/>
+                <path d="M9 -39h8" stroke="#a99a72" strokeWidth="3"/>
+                <path d="M8 -42h10l-2 7h-6z" fill="#e7d29b" stroke="#6e644c" strokeWidth="1"/>
+                <circle cx="13" cy="-38" r="10" fill="#f4d99a" opacity=".09" className="lamp-halo"/>
+                <circle cx="13" cy="-38" r="2.5" fill="#ffe7ad"/>
+              </g>;
+            })}
+          </g>
+          <g className="pedestrian-crossing-signals">
+            {[[680,620],[1450,1500],[2200,2380],[1050,1050],[1850,1950],[680,1500],[2200,620],[1450,2380]].map(([x,y],i)=><g key={'ped-signal-'+i} transform={'translate('+x+' '+y+')'}>
+              <path d="M0 0v-28" stroke="#303832" strokeWidth="3"/>
+              <rect x="-6" y="-43" width="12" height="15" rx="2" fill="#171d1b" stroke="#b5a176" strokeWidth="1.2"/>
+              <circle cx="0" cy="-35.5" r="2.8" fill="#e1c17d" opacity=".9"/>
+              <path d="M-2 -32h4v5h-4z" fill="#d9dfca" opacity=".8"/>
+              <circle cx="0" cy="-35.5" r="7" fill="#f1d38b" opacity=".08" className="signal-halo"/>
+            </g>)}
+          </g>
           <g className="island-residents">
-            {Array.from({length:24},(_,i)=>{
-              const horizontal=i<12;
-              const x=horizontal?220+(i%6)*390:[665,695,1035,1065,1280,1320,1430,1470,1835,1865,2180,2220][i%12];
-              const y=horizontal?[590,650,1020,1080,1470,1530,1570,1630,1920,1980,2350,2410][i%12]:220+(i%6)*390;
-              const route=horizontal?(i%2?'M0 0 H180':'M180 0 H0'):(i%2?'M0 0 V180':'M0 180 V0');
-              return <g key={'resident-'+i} className="sidewalk-pedestrian" transform={'translate('+x+' '+y+')'}>
-                <circle cy="-3.5" r="2.5" fill="#c69a78"/><path d="M-2.5 0h5l2 6h-9z" fill={['#80564b','#4e6870','#6c704c','#6a536e'][i%4]}/>
-                <animateMotion path={route} dur={(isNight?42:25)+i%5*4+'s'} repeatCount="indefinite"/>
+            {Array.from({length:36},(_,i)=>{
+              const horizontal=i<18;
+              const x=horizontal?185+(i%9)*275:[650,710,1020,1080,1275,1325,1420,1480,1820,1880,2165,2235,650,710,1020,1080,1420,1480][i%18];
+              const y=horizontal?[586,654,1016,1084,1466,1534,1566,1634,1916,1984,2346,2414,580,660,2340,2420,1460,1540][i%18]:185+(i%9)*330;
+              const route=horizontal?(i%2?'M0 0 H160':'M160 0 H0'):(i%2?'M0 0 V160':'M0 160 V0');
+              const coat=['#80564b','#4e6870','#6c704c','#6a536e','#9a754f','#65716e'][i%6];
+              return <g key={'resident-'+i} className={'sidewalk-pedestrian pedestrian-'+(i%4)} transform={'translate('+x+' '+y+')'}>
+                <ellipse cy="9" rx="5" ry="2" fill="#0a0e0b" opacity=".5"/>
+                <circle cy="-8" r="3.1" fill={i%5===0?'#d7b18f':'#bd9074'} stroke="#4a3a30" strokeWidth=".8"/>
+                <path d="M-3 -4q3 -3 6 0l3 10h-12z" fill={coat} stroke="#202923" strokeWidth=".8"/>
+                <path d="M-2 5l-2 7m6 -7l3 7" stroke="#272a26" strokeWidth="2" strokeLinecap="round"/>
+                <path d="M-3 -2l-4 5m10 -5l4 5" stroke={coat} strokeWidth="2" strokeLinecap="round"/>
+                {i%7===0&&<path d="M4 -1l5 5" stroke="#b99b66" strokeWidth="1.5"/>}
+                <animateMotion path={route} dur={(isNight?38:22)+i%6*3+'s'} repeatCount="indefinite"/>
               </g>;
             })}
           </g>
@@ -1325,6 +1402,12 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           </g>
           <text x="115" y="3010" fill="#d4bd8d" fontSize="38" letterSpacing="8">LOWER MANHATTAN</text>
           <text x="115" y="3050" fill="#9c9988" fontSize="20" letterSpacing="4">DISTRICT 02 / INDUSTRIAL QUARTER</text>
+          </g>
+          <g className="coastal-surf" fill="none" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none">
+            <path d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z" stroke="#e7e1c8" strokeWidth="30" opacity=".23"/>
+            <path className="surf-foam surf-foam-wide" d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z" stroke="#e7f0df" strokeWidth="18" strokeDasharray="52 38" opacity=".68"/>
+            <path className="surf-foam surf-foam-fine" d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z" stroke="#ffffff" strokeWidth="7" strokeDasharray="13 27" opacity=".8"/>
+            <path className="shore-shimmer" d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z" stroke="#9fc6c1" strokeWidth="38" strokeDasharray="2 66" opacity=".4"/>
           </g>
           
 </svg>}
