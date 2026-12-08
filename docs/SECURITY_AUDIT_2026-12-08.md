@@ -101,3 +101,29 @@ Supabase Auth Security Advisor reports leaked-password protection is disabled. E
 - All other public tables inspected have RLS enabled; no RLS-enabled public table was found without a policy.
 - Security Advisor also reports the six anon-callable SECURITY DEFINER functions and disabled leaked-password protection.
 - The audit was read-only. All remediation remains pending; no changes were applied.
+
+
+## Remediation addendum — 2026-12-08
+
+### Completed and verified: wallet/ledger foundation
+- Added `public.player_wallets` and `public.wallet_transactions` with RLS enabled and owner-only SELECT access.
+- Migrated the two existing save balances into wallets and verified the wallet balances match the legacy `game_saves.save_data.cash` values at migration time.
+- Direct client writes to wallet and ledger tables are not granted.
+- This is a foundation only: the live game still reads/writes legacy cash in `game_saves.save_data`, so wallet is not yet the live source of truth and client-side cash tampering is not fully fixed.
+
+### Completed and verified: revoke anon EXECUTE from six RPCs
+- Revoked EXECUTE from `anon` for the six functions listed above.
+- Verified `anon_can_execute = false` and `authenticated_can_execute = true` for all six. Authenticated access was preserved for existing application flows.
+
+### Completed and verified: RPC-only residential rent claims
+- Confirmed `src/App.jsx` calls `supabase.rpc('claim_residential_rent')` and does not directly query `residential_rent_claims`.
+- Inspected `claim_residential_rent()`: it is SECURITY DEFINER, owned by `postgres`, has an empty fixed search_path, requires non-null `auth.uid()`, and locks/updates only the row keyed by that authenticated user. It also calculates and credits rent to that user's game save.
+- Enabled RLS on `public.residential_rent_claims` and revoked all table privileges from `PUBLIC`, `anon`, and `authenticated`.
+- Verified RLS is enabled; anon/authenticated direct SELECT and authenticated INSERT privileges are false; authenticated EXECUTE on `claim_residential_rent()` remains true.
+- A live authenticated end-to-end claim regression test was not run because no existing authenticated test session was available in this audit context.
+
+### Remaining risks
+- Legacy `game_saves.save_data.cash` remains client-writable. The economy is not yet fully server-authoritative.
+- Twelve SECURITY DEFINER functions remain executable by authenticated users and still require individual call-site and function-body review.
+- Leaked-password protection remains disabled and must be enabled in Supabase Auth settings.
+- Inflation controls and the central versioned economy index are specified in `docs/JOBS_AND_URBAN_ECONOMY_SPEC.md` section 8 and tracked in GitHub issue #3; they are not yet implemented.
