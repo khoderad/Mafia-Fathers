@@ -371,3 +371,17 @@ Applied database migrations:
 - Verified after rollback: economy mode remains `legacy`; wallet balances remain 1,000,000 and 1,880; wallet ledger remains at the two original opening rows; no test tasks, operations, property ownership, residential ownership, or price observations remain.
 - Security checks: no critical Supabase security findings. Authenticated access to wallet tables is read-only; private economy/state tables have no anon/authenticated table grants. `game_saves` retains owner-scoped SELECT/INSERT/UPDATE only; DELETE, TRUNCATE, REFERENCES and TRIGGER privileges are revoked.
 - Current cutover remains blocked only by one saved legacy Pickpocket operation. The read-only preview still reports legacy cash total 1,010,598, wallet total 1,001,880, one mismatch, and a live adjustment estimate of +8,718; the final amount must be refreshed after the pending operation is resolved.
+
+
+## Atomic wallet cutover completed — 2026-12-09
+
+- User explicitly approved the final reconciliation and wallet activation.
+- Canceled the remaining test-only legacy Pickpocket operation after recording its complete JSON snapshot, reason, timestamp, and approval reference in private audit table `private.legacy_operation_cancellations`. No $450 reward, 2 Respect, fine, or arrest was applied.
+- Fresh preflight passed: 2 saves / 2 wallets, no orphan accounts, no missing/invalid cash fields, no active regular jobs or crime operations, no saved active operations, no missing private state, no negative wallets, and no ledger mismatches.
+- Atomic cutover run `57de07b6-789d-45a0-b5ce-e5e1c71b7dea` completed successfully for 2 accounts.
+- Economy control is now `wallet`; `city_inflation_settings.wallet_ledger_authoritative=true`.
+- Final reconciliation: legacy cash total 1,011,328; wallet total before cutover 1,001,880; signed adjustment total +9,448. Account balances after cutover: 1,000,000 and 11,328.
+- Per-account reconciliation rows record previous balance, signed adjustment and final wallet balance. Ledger sums match wallet balances (1,000,000 and 11,328); no active regular/crime operations remain.
+- The cutover is database-verified. Web build validation for frontend commit `7ea5954e33dfb97582cc94d148059344ed4e6891` completed successfully. This does not establish that the latest frontend is deployed to Cloudflare or that browser-based authenticated E2E testing has passed.
+- Android APK workflow remains manual-only; no new APK was generated for this cutover.
+- Automatic inflation remains a separate next phase: `city_price_observations` has no trusted observations yet, so do not enable automatic price changes until the observation pipeline and admin controls are validated.
