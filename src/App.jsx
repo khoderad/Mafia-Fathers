@@ -2,6 +2,20 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './supabaseClient';
 import AuthGate, { ResetPassword } from './AuthGate';
 
+const faTranslations = {"CITY":"شهر","EMPIRE":"امپراتوری","HOUSING":"مسکن","TERRITORY":"قلمرو","FAMILY":"خانواده","WARS":"جنگ‌ها","JOBS":"شغل‌ها","RANKINGS":"رتبه‌بندی","BUILD YOUR CITY. SHAPE YOUR LEGACY.":"شهرت را بساز، میراثت را شکل بده.","THE CITY IS YOURS TO TAKE":"این شهر برای تصاحب توست","WELCOME BACK,":"خوش برگشتی،","DON.":"رئیس.","Build your family. Control the streets. Become a legend.":"خانواده‌ات را بساز، خیابان‌ها را کنترل کن و به یک افسانه تبدیل شو.","SEASON 01":"فصل ۰۱","THE RISE":"ظهور","NEW YORK · 1928":"نیویورک · ۱۹۲۸","PLAYER":"بازیکن","DON":"رئیس","NO FAMILY":"بدون خانواده","CASH":"پول نقد","RESPECT":"احترام","POWER":"قدرت","INCOME":"درآمد","YOUR EMPIRE":"قلمرو تو","Little Italy District":"منطقه ایتالیای کوچک","ADMIN EDIT MODE":"حالت ویرایش مدیر","SHARED CITY":"شهر مشترک","STRUCTURES":"ساختمان‌ها","HOMES":"خانه‌ها","CIVIC":"مراکز شهری","PARKS":"پارک‌ها","TREES":"درختان","PEOPLE":"مردم","STREETS":"خیابان‌ها","ALLEYS":"کوچه‌ها","VEHICLES":"وسایل نقلیه","BACK TO MAP":"بازگشت به نقشه","RESIDENTIAL PROPERTY MARKET":"بازار املاک مسکونی","FLOORS":"طبقه","FOR SALE":"برای فروش","APARTMENTS":"آپارتمان‌ها","LOCATION PRICE INDEX":"شاخص قیمت منطقه","HIDE UNIT REGISTER":"پنهان کردن فهرست واحدها","SHOW UNIT OWNERS":"نمایش مالکان واحدها","UPDATING UNIT REGISTER...":"در حال به‌روزرسانی فهرست واحدها...","UNIT":"واحد","FLOOR":"طبقه","YOUR PROPERTY":"ملک تو","AVAILABLE":"آزاد","SELL":"فروش","SOLD":"فروخته‌شده","LOCKED":"قفل‌شده","BUY":"خرید","SHARED CITY FACILITY":"مجموعه عمومی شهر","FACILITY TYPE":"نوع مجموعه","ENTER BUILDING":"ورود به ساختمان","DISTRICT EXPANSION":"گسترش منطقه","Vacant Land":"زمین خالی","OWNED":"متعلق به تو","CLOSE DETAILS":"بستن جزئیات","MANAGE LAND":"مدیریت زمین","RESIDENTIAL UNITS ONLY":"فقط واحدهای مسکونی","PROPERTY MANAGEMENT":"مدیریت ملک","MANAGE PROPERTY":"مدیریت ملک","BUILDING LEVEL":"سطح ساختمان","Upgrade cost":"هزینه ارتقا","Daily influence":"نفوذ روزانه","UPGRADE PROPERTY":"ارتقای ملک","ENTER PROPERTY":"ورود به ملک","BACK TO CITY":"بازگشت به شهر","PRIVATE PROPERTY · LITTLE ITALY":"ملک خصوصی · ایتالیای کوچک","FAMILY CONTROLLED":"تحت کنترل خانواده","ROOM":"اتاق","EXPLORE PROPERTY":"گشت‌وگذار در ملک","AREAS":"بخش","CURRENT ROOM":"اتاق فعلی","PROPERTY LEVEL":"سطح ملک","HOURLY CONTRIBUTION":"درآمد ساعتی","FAMILY CASH":"دارایی خانواده","THE INNER CIRCLE · ONLINE NETWORK":"حلقه نزدیکان · شبکه آنلاین","Your Family":"خانواده تو","Connect with real players across the city.":"با بازیکنان واقعی در سراسر شهر ارتباط برقرار کن.","YOUR ONLINE FAMILY":"خانواده آنلاین تو","MEMBERS":"عضو","MAKE LEADER":"تعیین به‌عنوان رهبر","REMOVE":"حذف","LEAVE FAMILY":"ترک خانواده","START YOUR ORGANISATION":"سازمانت را تشکیل بده","No online family yet":"هنوز خانواده آنلاینی نداری","Enter a unique family name":"یک نام منحصربه‌فرد برای خانواده وارد کن","CREATE FAMILY":"ایجاد خانواده","Or join an existing family. Each player can belong to one online family.":"یا به یک خانواده موجود بپیوند. هر بازیکن فقط می‌تواند عضو یک خانواده آنلاین باشد.","No families found yet. Create the first one.":"هنوز خانواده‌ای پیدا نشد. اولین خانواده را بساز.","LIVE PLAYER CONFLICT":"درگیری زنده بازیکنان","Family War Room":"اتاق جنگ خانواده","DECLARE WAR ON ANOTHER FAMILY":"به یک خانواده دیگر اعلام جنگ کن","Another family must register before you can challenge it.":"برای مبارزه باید خانواده دیگری ثبت‌نام کند.","Join or create an online family to participate in player wars.":"برای شرکت در جنگ بازیکنان، به یک خانواده آنلاین بپیوند یا آن را بساز.","COMPLETED":"پایان‌یافته","DECLINED":"ردشده","INCOMING CHALLENGE":"چالش دریافتی","AWAITING RESPONSE":"در انتظار پاسخ","PENDING":"در انتظار","ACCEPT WAR":"پذیرش جنگ","DECLINE":"رد کردن","No family wars yet. Challenge a rival to begin.":"هنوز جنگ خانوادگی‌ای وجود ندارد. برای شروع به یک رقیب حمله کن.","CREW MEMBERS":"اعضای گروه","DRIVERS":"راننده‌ها","ENFORCERS":"نیروهای اجرایی","ACCOUNTANTS":"حسابدارها","RECRUIT NEW MEMBERS":"استخدام اعضای جدید","CREW FULL":"ظرفیت گروه تکمیل است","CAREER OFFICE · EMPLOYMENT & UNDERWORLD":"اداره مشاغل · کار و دنیای زیرزمینی","RESIDENTIAL REAL ESTATE":"املاک مسکونی","Apartment Market":"بازار آپارتمان","Buy individual apartments in shared residential buildings. Each unit can have only one owner; location and floor determine its value. Commercial properties are not available yet.":"در ساختمان‌های مسکونی شهر آپارتمان بخر. هر واحد فقط یک مالک دارد و موقعیت و طبقه ارزش آن را تعیین می‌کند. املاک تجاری هنوز فعال نیستند.","AVAILABLE OWNED PLOT":"زمین تحت مالکیت قابل استفاده","NONE":"هیچ‌کدام","Ready for a new acquisition":"آماده خرید جدید","Secure an empty plot from the city map":"از نقشه شهر یک زمین خالی تصاحب کن","LOCATION INDEX":"شاخص موقعیت","Starting price":"قیمت پایه","VIEW UNITS & OWNERS":"مشاهده واحدها و مالکان","THE CITY IS DIVIDED":"شهر تقسیم شده است","Territory Wars":"جنگ قلمروها","Rival families control the districts. Build your reputation, recruit a specialist and take their territory to earn permanent influence and hourly income.":"خانواده‌های رقیب مناطق را کنترل می‌کنند. اعتبارت را افزایش بده، متخصص استخدام کن و قلمرو آن‌ها را تصاحب کن تا نفوذ دائمی و درآمد ساعتی به دست بیاوری.","INCOMING RIVAL ATTACK":"حمله گروه رقیب","Your defense:":"قدرت دفاعی تو:","Enemy force:":"قدرت دشمن:","TO DEFEND":"برای دفاع","DEFEND DISTRICT":"دفاع از منطقه","DISTRICTS CONTROLLED":"مناطق تحت کنترل","TERRITORY INCOME":"درآمد قلمرو","YOUR FAMILY POWER":"قدرت خانواده تو","FAMILY CONTROL":"کنترل خانواده","OPERATION ACTIVE":"عملیات فعال","RIVAL CONTROL":"کنترل رقیب","YOUR DISTRICT DEFENSE":"دفاع منطقه تو","RIVAL DEFENSE":"دفاع رقیب","Fortification level":"سطح استحکامات","PERMANENT HOURLY INCOME":"درآمد ساعتی دائمی","REINFORCE":"تقویت","Required respect":"احترام موردنیاز","Operation cost":"هزینه عملیات","CREW RETURNED":"گروه بازگشت","TAKING THE DISTRICT":"در حال تصاحب منطقه","CLAIM DISTRICT":"تصاحب منطقه","CREW IN THE FIELD…":"گروه در میدان است…","CREW BUSY":"گروه مشغول است","NEED MORE RESPECT":"احترام بیشتری لازم داری","NEED A FAMILY CREW":"به اعضای خانواده نیاز داری","NOT ENOUGH CASH":"پول کافی نیست","OUTPOWERED BY RIVALS":"قدرت رقیب بیشتر است","LAUNCH TERRITORY ATTACK":"آغاز حمله به قلمرو","WHO RULES THE CITY?":"چه کسی بر شهر حکومت می‌کند؟","Online Family Rankings":"رتبه‌بندی خانواده‌های آنلاین","Live standings for families registered in Nexora City, ranked by verified member count.":"جدول زنده خانواده‌های ثبت‌شده در نکساورا سیتی بر اساس تعداد اعضای تأییدشده.","LEADER":"رهبر","No online families have registered yet. Create one in the FAMILY section to enter the rankings.":"هنوز خانواده‌ای ثبت نشده است. برای ورود به رتبه‌بندی، از بخش خانواده یک خانواده بساز.","ROOT ADMINISTRATION":"مدیریت اصلی","CITY STRUCTURE CONTROL":"مدیریت ساختار شهر","Select a building on the island. Assign its official use here; the change is stored centrally and appears for every player.":"یک ساختمان روی نقشه انتخاب کن و کاربری رسمی آن را مشخص کن. تغییرات برای همه بازیکنان ذخیره و نمایش داده می‌شود.","SHARED PUBLIC FACILITIES":"مراکز عمومی مشترک","START SELECTING ON THE MAP":"انتخاب روی نقشه را شروع کن","BUILDING CATEGORY":"دسته‌بندی ساختمان","PUBLIC BUILDING NAME":"نام ساختمان عمومی","CONFIRM & PUBLISH TO ALL PLAYERS":"تأیید و انتشار برای همه بازیکنان","REMOVE CITY ASSIGNMENT":"حذف کاربری شهری","PLAYER PROFILE":"پروفایل بازیکن","ACCOUNT SETTINGS":"تنظیمات حساب","SOCIAL":"اجتماعی","FRIENDS":"دوستان","SEARCH":"جستجو","ADD FRIEND":"افزودن دوست","FRIEND":"دوست","REQUEST PENDING":"درخواست در انتظار","No friends yet. Search for a player above.":"هنوز دوستی نداری. نام یک بازیکن را جستجو کن.","FRIEND REQUESTS":"درخواست‌های دوستی","ACCEPT":"پذیرفتن","SENT REQUESTS":"درخواست‌های ارسال‌شده","WAITING FOR RESPONSE":"در انتظار پاسخ","No incoming friend requests.":"درخواست دوستی جدیدی نداری.","FAMILY MEMBERS":"اعضای خانواده","YOUR ROLE":"نقش تو","MY FAMILY REQUESTS":"درخواست‌های خانواده من","FAMILY JOIN REQUESTS":"درخواست‌های عضویت در خانواده","REQUEST TO JOIN":"درخواست عضویت","No families available yet.":"هنوز خانواده‌ای در دسترس نیست.","GAME LANGUAGE":"زبان بازی","APPLY LANGUAGE":"تأیید و اعمال زبان","Language preference saved successfully.":"زبان بازی با موفقیت ذخیره شد.","Your language preference is saved to your account.":"زبان انتخابی در حساب تو ذخیره می‌شود.","CONNECTED ACCOUNTS":"حساب‌های متصل","Login email":"ایمیل ورود","Password":"رمز عبور","Managed by secure sign-in":"توسط ورود امن مدیریت می‌شود","Email account":"حساب ایمیل","ACCOUNT DELETION":"حذف حساب","DELETE ACCOUNT · NOT AVAILABLE YET":"حذف حساب · هنوز فعال نیست","NEXORA CITY · LIVE":"نکساورا سیتی · زنده","CHAT":"گفت‌وگو","GLOBAL CHAT":"گفت‌وگوی عمومی","FAMILY CHAT":"گفت‌وگوی خانواده","Join a family to unlock Family Chat.":"برای فعال شدن گفت‌وگوی خانواده، عضو یک خانواده شو.","No messages yet. Start the conversation.":"هنوز پیامی وجود ندارد. گفتگو را شروع کن.","Write a message...":"پیامت را بنویس...","SEND":"ارسال","CLOSE":"بستن","OPEN CHAT":"باز کردن گفتگو","POLICE DISPATCH":"مرکز فرماندهی پلیس","RESPOND":"پاسخ","BALANCE":"موجودی","TOTAL NET WORTH*":"ارزش کل دارایی*","IN-GAME ADDRESS":"نشانی داخل بازی","JOINED THE CITY":"تاریخ ورود به شهر","CHANGE USERNAME":"تغییر نام کاربری","SAVE USERNAME":"ذخیره نام کاربری","SAVING...":"در حال ذخیره...","NEXORA CITY · ACCOUNT":"نکساورا سیتی · حساب کاربری","NEXORA CITY © 2026":"نکساورا سیتی © ۲۰۲۶","EARLY DEVELOPMENT BUILD":"نسخه در حال توسعه","NOT CONNECTED":"متصل نیست","CONNECTED":"متصل","Close":"بستن","SAVE":"ذخیره","CANCEL":"لغو","CONFIRM":"تأیید","BACK":"بازگشت","UPGRADE":"ارتقا","SELL ASSET":"فروش دارایی","HOURLY INCOME":"درآمد ساعتی","Next upgrade":"ارتقای بعدی","VIEW":"مشاهده"};
+
+function translateText(value) {
+  const trimmed=value.trim();
+  if(!trimmed)return value;
+  if(faTranslations[trimmed])return value.replace(trimmed,faTranslations[trimmed]);
+  let result=value;
+  for(const [source,target] of Object.entries(faTranslations)){
+    if(source.length<4||!result.includes(source))continue;
+    result=result.split(source).join(target);
+  }
+  return result;
+}
+
 const supportedLanguages = [
   { code: 'fa', label: '🇮🇷 فارسی' },
   { code: 'en', label: '🇬🇧 English' },
@@ -893,7 +907,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     </div>
   </div>;
 });
-function ProfilePanel({profile,session,cash,buildings,ownedPropertyValue,usernameDraft,setUsernameDraft,saveUsername,profileBusy,profileMessage,setProfileMessage,language,onChangeLanguage,languageBusy}) {
+function ProfilePanel({profile,session,cash,buildings,ownedPropertyValue,usernameDraft,setUsernameDraft,saveUsername,profileBusy,profileMessage,setProfileMessage,language,languageDraft,onChangeLanguage,languageBusy}) {
   const netWorth=Number(cash||0)+Number(ownedPropertyValue||0);
   const joined=profile?.created_at||session?.user?.created_at;
   return <div className="mf-profile-content">
@@ -906,7 +920,7 @@ function ProfilePanel({profile,session,cash,buildings,ownedPropertyValue,usernam
     <p className="mf-profile-note">*Estimated from cash and owned residential units. Other asset valuations are not included yet.</p>
     <div className="mf-profile-field"><label>CHANGE USERNAME</label><input value={usernameDraft} maxLength={24} onChange={e=>setUsernameDraft(e.target.value)} placeholder="3–24 letters, numbers or underscore"/><button disabled={profileBusy} onClick={saveUsername}>{profileBusy?'SAVING...':'SAVE USERNAME'}</button></div>
     <div className="mf-section-title">ACCOUNT SETTINGS</div>
-    <div className="mf-profile-field"><label htmlFor="nexora-language">GAME LANGUAGE</label><select id="nexora-language" value={language} onChange={e=>onChangeLanguage(e.target.value)} disabled={languageBusy}>{supportedLanguages.map(item=><option key={item.code} value={item.code}>{item.label}</option>)}</select><p className="mf-profile-note">Your language preference is saved to your account. Full interface translations will be rolled out language by language.</p></div>
+    <div className="mf-profile-field"><label htmlFor="nexora-language">GAME LANGUAGE</label><select id="nexora-language" value={languageDraft} onChange={e=>onChangeLanguage(e.target.value)} disabled={languageBusy}>{supportedLanguages.map(item=><option key={item.code} value={item.code}>{item.label}</option>)}</select><button className="language-apply-button" type="button" onClick={()=>onChangeLanguage('APPLY')} disabled={languageBusy||languageDraft===language}>{languageBusy?'SAVING...':'APPLY LANGUAGE'}</button><p className="mf-profile-note">انتخاب زبان پس از تأیید ذخیره می‌شود و رابط بازی به‌روزرسانی خواهد شد.</p></div>
     <div className="mf-list-row"><b>Login email</b><span>{session?.user?.email||'Not available'}</span></div>
     <div className="mf-list-row"><b>Password</b><span>Managed by secure sign-in</span></div>
     <div className="mf-section-title">CONNECTED ACCOUNTS</div>
@@ -923,8 +937,32 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [recoveryMode, setRecoveryMode] = useState(() => window.location.hash.includes('type=recovery'));
   const [profile, setProfile] = useState(null);
-  const [language,setLanguage]=useState('en'), [languageBusy,setLanguageBusy]=useState(false);
-  useEffect(()=>{document.documentElement.lang=language;document.documentElement.dir=['fa','ar'].includes(language)?'rtl':'ltr';},[language]);
+  const [language,setLanguage]=useState('en'), [languageDraft,setLanguageDraft]=useState('en'), [languageBusy,setLanguageBusy]=useState(false);
+  useEffect(()=>{
+    document.documentElement.lang=language;
+    document.documentElement.dir=['fa','ar'].includes(language)?'rtl':'ltr';
+    const applyTranslations=()=>{
+      if(language!=='fa')return;
+      const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+      let node;
+      while((node=walker.nextNode())){
+        if(node.parentElement?.closest('script,style,textarea,input,select,option,[data-no-translate]'))continue;
+        const translated=translateText(node.nodeValue||'');
+        if(translated!==node.nodeValue)node.nodeValue=translated;
+      }
+      document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>{
+        for(const attr of ['placeholder','aria-label','title']){
+          const value=el.getAttribute(attr);if(value){const translated=translateText(value);if(translated!==value)el.setAttribute(attr,translated);}
+        }
+      });
+    };
+    applyTranslations();
+    if(language==='fa'){
+      const observer=new MutationObserver(()=>applyTranslations());
+      observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']});
+      return ()=>observer.disconnect();
+    }
+  },[language]);
   const [profileOpen,setProfileOpen]=useState(false), [profileTab,setProfileTab]=useState('profile');
   const [ownedPropertyValue,setOwnedPropertyValue]=useState(0);
   const [usernameDraft,setUsernameDraft]=useState(''), [profileBusy,setProfileBusy]=useState(false), [profileMessage,setProfileMessage]=useState('');
@@ -1041,7 +1079,7 @@ export default function App() {
         if(!refreshed.error) saved=refreshed.data;
       }
       if (cancelled) return;
-      setLanguage(supportedLanguages.some(item=>item.code===user.user_metadata?.language)?user.user_metadata.language:'en');
+      const savedLanguage=supportedLanguages.some(item=>item.code===user.user_metadata?.language)?user.user_metadata.language:'en';setLanguage(savedLanguage);setLanguageDraft(savedLanguage);
       setProfile(playerProfile ?? { username: user.email?.split('@')[0] || 'PLAYER', family_name: 'New Family', created_at:user.created_at });
       setUsernameDraft(playerProfile?.username || user.email?.split('@')[0] || 'Player');
       if (saved?.save_data) {
@@ -1225,7 +1263,9 @@ export default function App() {
     setProfileMessage(error?(error.code==='23505'?'You already requested this family.':error.message):'Family join request sent.');
     if(!error)await loadSocialData();
   }
-  async function saveLanguage(nextLanguage) {
+  async function saveLanguage(action) {
+    if(action!=='APPLY'){setLanguageDraft(action);return;}
+    const nextLanguage=languageDraft;
     if(!supportedLanguages.some(item=>item.code===nextLanguage)||!session?.user)return;
     setLanguageBusy(true);setProfileMessage('');
     const {data,error}=await supabase.auth.updateUser({data:{language:nextLanguage}});
@@ -2065,7 +2105,7 @@ export default function App() {
       <section className="mf-profile-modal">
         <header className="mf-modal-head"><div><p className="eyebrow">NEXORA CITY · ACCOUNT</p><h2>PLAYER PROFILE</h2></div><button onClick={()=>setProfileOpen(false)} aria-label="Close profile">×</button></header>
         <div className="mf-modal-tabs mf-profile-tabs"><button className={profileTab==='profile'?'active':''} onClick={()=>setProfileTab('profile')}>ACCOUNT SETTINGS</button><button className={profileTab==='social'?'active':''} onClick={()=>setProfileTab('social')}>SOCIAL</button><button className={profileTab==='family'?'active':''} onClick={()=>setProfileTab('family')}>FAMILY</button></div>
-        {profileTab==='profile'?<ProfilePanel profile={profile} session={session} cash={cash} buildings={buildings} ownedPropertyValue={ownedPropertyValue} usernameDraft={usernameDraft} setUsernameDraft={setUsernameDraft} saveUsername={saveUsername} profileBusy={profileBusy} profileMessage={profileMessage} setProfileMessage={setProfileMessage} language={language} onChangeLanguage={saveLanguage} languageBusy={languageBusy} />:profileTab==='social'?<div className="mf-social-content">
+        {profileTab==='profile'?<ProfilePanel profile={profile} session={session} cash={cash} buildings={buildings} ownedPropertyValue={ownedPropertyValue} usernameDraft={usernameDraft} setUsernameDraft={setUsernameDraft} saveUsername={saveUsername} profileBusy={profileBusy} profileMessage={profileMessage} setProfileMessage={setProfileMessage} language={language} languageDraft={languageDraft} onChangeLanguage={saveLanguage} languageBusy={languageBusy} />:profileTab==='social'?<div className="mf-social-content">
           <div className="mf-section-title">FRIENDS · {friends.length}</div>
           <div className="mf-search-row"><input value={friendSearch} onChange={e=>setFriendSearch(e.target.value)} placeholder="Search username (min 3 chars)"/><button onClick={searchPlayers}>SEARCH</button></div>
           {friendResults.map(p=><div className="mf-list-row" key={p.id}><b>{p.username}</b><span>{p.relation?(p.relation.status==='accepted'?'FRIENDS':'REQUEST PENDING'):<button onClick={()=>sendFriendRequest(p.id)}>ADD FRIEND</button>}</span></div>)}
