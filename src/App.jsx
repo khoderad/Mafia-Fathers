@@ -1606,8 +1606,13 @@ export default function App() {
           const payOption=careerOptions.find(x=>x.id===data.career?.id);
           const payStart=Math.max(data.careerPayAt,Number(data.jailUntil)||0);
           const offlineHours=Math.min(24,Math.floor(Math.max(0,Date.now()-payStart)/3600000));
-          if(payOption?.salary&&offlineHours>0){setCash(v=>v+offlineHours*payOption.salary);setCareerPayAt(payStart+offlineHours*3600000);}
-          else setCareerPayAt(data.careerPayAt);
+          if(loadedEconomyMode==='wallet'){
+            // The server payroll RPC owns offline accrual in wallet mode; never credit locally.
+            setCareerPayAt(data.careerPayAt);
+          }else if(payOption?.salary&&offlineHours>0){
+            setCash(v=>v+offlineHours*payOption.salary);
+            setCareerPayAt(payStart+offlineHours*3600000);
+          }else setCareerPayAt(data.careerPayAt);
         }
         if (Array.isArray(data.familyMembers)) setFamilyMembers(data.familyMembers);
         if (Number.isFinite(data.incomeCollectedAt)) setIncomeCollectedAt(data.incomeCollectedAt);
@@ -1646,15 +1651,18 @@ export default function App() {
 
   async function purchaseResidentialUnit(unit) {
     if(!session?.user?.id || unit.owner_id || residentialBusy) return;
-    if(cash < Number(unit.price)){setNotice('Not enough cash to buy this apartment.');return;}
+    if(economyMode!=='wallet' && cash < Number(unit.price)){setNotice('Not enough cash to buy this apartment.');return;}
     setResidentialBusy(true);
-    const {data,error}=await supabase.rpc('purchase_residential_unit',{p_unit_id:unit.id});
+    const {data,error}=economyMode==='wallet'
+      ? await supabase.rpc('purchase_residential_unit_wallet_v1',{p_unit_id:unit.id,p_request_id:crypto.randomUUID()})
+      : await supabase.rpc('purchase_residential_unit',{p_unit_id:unit.id});
     if(error){
       const message=error.message.includes('UNIT_ALREADY_SOLD')?'This unit has just been purchased by another player.':
         error.message.includes('NOT_ENOUGH_CASH')?'Not enough cash to buy this apartment.':error.message;
       setNotice(message); setResidentialBusy(false); await loadResidentialUnits(unit.building_id); return;
     }
-    setCash(v=>Math.max(0,v-Number(data?.price??unit.price)));
+    if(economyMode==='wallet' && Number.isFinite(Number(data?.balance))) setCash(Number(data.balance));
+    else if(economyMode!=='wallet') setCash(v=>Math.max(0,v-Number(data?.price??unit.price)));
     setNotice('Unit #'+unit.unit_number+' is now registered in your name.');
     await loadResidentialUnits(unit.building_id);
   }
@@ -1662,13 +1670,16 @@ export default function App() {
   async function sellResidentialUnit(unit) {
     if(!session?.user?.id || unit.owner_id!==session.user.id || residentialBusy)return;
     setResidentialBusy(true);
-    const {data,error}=await supabase.rpc('sell_residential_unit',{p_unit_id:unit.id});
+    const {data,error}=economyMode==='wallet'
+      ? await supabase.rpc('sell_residential_unit_wallet_v1',{p_unit_id:unit.id,p_request_id:crypto.randomUUID()})
+      : await supabase.rpc('sell_residential_unit',{p_unit_id:unit.id});
     if(error){
       setNotice(error.message.includes('NOT_UNIT_OWNER')?'You no longer own this apartment.':error.message);
       setResidentialBusy(false);await loadResidentialUnits(unit.building_id);return;
     }
     const salePrice=Number(data?.sale_price||0);
-    setCash(v=>v+salePrice);
+    if(economyMode==='wallet' && Number.isFinite(Number(data?.balance))) setCash(Number(data.balance));
+    else if(economyMode!=='wallet') setCash(v=>v+salePrice);
     setNotice(`Apartment sold for ${salePrice.toLocaleString('en-US')}.${Number(data?.trader_bonus_percent)>0?' Property trader bonus: '+data.trader_bonus_percent+'%.':''}`);
     await loadResidentialUnits(unit.building_id);
   }
