@@ -1033,3 +1033,5 @@
 .city-night .road-vehicle:nth-child(even){opacity:.72}
 .city-day .vehicle-headlight{opacity:.08}
 .city-night .vehicle-headlight{opacity:1}
+
+.city-night .island-residents g:nth-child(odd){opacity:.12}
