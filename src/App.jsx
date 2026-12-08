@@ -92,12 +92,16 @@ function MissionScene({job,activeJob,jobNow}) {
   </section>;
 }
 
-const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot, cityStructures, adminMode, onSelectCityLot }) {
+const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot, cityStructures, adminMode, onSelectCityLot, session, profile }) {
   const host = useRef(null);
   const viewport = useRef(null);
   const [view, setView] = useState({ x: 0, y: 0, zoom: 0.1 });
   const [iranClock, setIranClock] = useState(() => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tehran' })));
   const isNight = iranClock.getHours() >= 19 || iranClock.getHours() < 6;
+  const [cameraMode, setCameraMode] = useState('free');
+  const [playerPosition, setPlayerPosition] = useState({x:1300,y:1600});
+  const [onlinePlayers, setOnlinePlayers] = useState([]);
+  const presenceChannel = useRef(null);
   const drag = useRef(null);
   const pointers = useRef(new Map());
   const pinch = useRef(null);
@@ -166,10 +170,29 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       }
     });
   }
+  function centerPlayerAt(position) {
+    setView(v => {
+      const x = -(position.x * 3 - worldWidth / 2) * v.zoom;
+      const y = -(position.y * 3 - worldHeight / 2) * v.zoom;
+      const max = limits(v.zoom);
+      return {...v,x:clamp(x,-max.x,max.x),y:clamp(y,-max.y,max.y)};
+    });
+  }
   function pointerUp(e) {
     pointers.current.delete(e.pointerId);
     if (pointers.current.size < 2) pinch.current = null;
-    if (drag.current?.id === e.pointerId) drag.current = null;
+    if (drag.current?.id === e.pointerId) {
+      const wasTap = !drag.current.moved;
+      drag.current = null;
+      if (wasTap && viewport.current) {
+        const rect=viewport.current.getBoundingClientRect();
+        const x=clamp(((e.clientX-rect.left-rect.width/2-view.x)/view.zoom+worldWidth/2)/3,120,2480);
+        const y=clamp(((e.clientY-rect.top-rect.height/2-view.y)/view.zoom+worldHeight/2)/3,120,3080);
+        const next={x,y};
+        setPlayerPosition(next);
+        if(cameraMode==='follow') centerPlayerAt(next);
+      }
+    }
   }
   function zoomBy(amount) {
     setView(v => {
@@ -183,6 +206,28 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     const timer = setInterval(() => setIranClock(new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tehran' }))), 60000);
     return () => clearInterval(timer);
   }, []);
+  useEffect(() => {
+    if(!session?.user?.id) { setOnlinePlayers([]); return; }
+    const channel=supabase.channel('mf-world-presence',{config:{presence:{key:session.user.id}}});
+    presenceChannel.current=channel;
+    channel.on('presence',{event:'sync'},()=>{
+      const roster=Object.values(channel.presenceState()).flat().filter(p=>p.user_id!==session.user.id);
+      setOnlinePlayers(roster);
+    }).subscribe(status=>{
+      if(status==='SUBSCRIBED') channel.track({
+        user_id:session.user.id,username:profile?.username||'PLAYER',
+        x:playerPosition.x,y:playerPosition.y,updated_at:Date.now()
+      });
+    });
+    return ()=>{presenceChannel.current=null;supabase.removeChannel(channel);};
+  },[session?.user?.id]);
+  useEffect(()=>{
+    if(!presenceChannel.current||!session?.user?.id)return;
+    presenceChannel.current.track({
+      user_id:session.user.id,username:profile?.username||'PLAYER',
+      x:playerPosition.x,y:playerPosition.y,updated_at:Date.now()
+    });
+  },[playerPosition.x,playerPosition.y,profile?.username,session?.user?.id]);
   useEffect(() => {
     // Fit the complete 7800×9600 island inside the available map viewport on first load and resize.
     const fitWholeIsland = () => {
@@ -493,6 +538,23 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             {[[680,620],[1450,620],[2200,620],[680,1500],[2200,1500],[680,2380],[1450,2380],[2200,2380],[1050,1050],[1850,1050],[1050,1950],[1850,1950]].map(([x,y],i)=><g key={'four-way-'+i} transform={'translate('+x+' '+y+')'} className="four-way-junction"><rect x="-18" y="-18" width="36" height="36" fill="#414640" stroke="#202522" strokeWidth="3"/><path d="M-13 0H13M0 -13V13" stroke="#c9bc9c" strokeWidth="1.5"/></g>)}
             {[[520,190],[2390,420],[2440,850],[2440,1360],[2445,1900],[2410,2430],[2150,2840],[1680,2980],[1200,3060],[670,3035],[225,2770],[155,1700],[185,600]].map(([x,y],i)=><g key={'coastal-tee-'+i} className="three-way-junction" transform={'translate('+x+' '+y+')'}><circle r="10" fill="#c9bc9c" stroke="#202522" strokeWidth="3"/></g>)}
           </g>
+          <g className="district-labels" pointerEvents="none">
+            <g transform="translate(1280 1260)"><rect x="-165" y="-35" width="330" height="58" rx="8" fill="#121713" opacity=".72"/><text textAnchor="middle" y="3" fill="#e1c58e" fontSize="27" letterSpacing="5">DOWNTOWN</text></g>
+            <g transform="translate(520 520)"><rect x="-150" y="-30" width="300" height="52" rx="8" fill="#121713" opacity=".68"/><text textAnchor="middle" y="4" fill="#c6c5a5" fontSize="23" letterSpacing="4">RESIDENTIAL</text></g>
+            <g transform="translate(1880 2480)"><rect x="-130" y="-30" width="260" height="52" rx="8" fill="#121713" opacity=".68"/><text textAnchor="middle" y="4" fill="#c7b18b" fontSize="23" letterSpacing="4">INDUSTRIAL</text></g>
+            <g transform="translate(2250 1450)"><rect x="-95" y="-30" width="190" height="52" rx="8" fill="#121713" opacity=".68"/><text textAnchor="middle" y="4" fill="#a9c5c6" fontSize="23" letterSpacing="4">HARBOR</text></g>
+            <g transform="translate(1940 520)"><rect x="-105" y="-30" width="210" height="52" rx="8" fill="#121713" opacity=".68"/><text textAnchor="middle" y="4" fill="#e2d4b0" fontSize="23" letterSpacing="4">LUXURY</text></g>
+            <g transform="translate(520 2450)"><rect x="-130" y="-30" width="260" height="52" rx="8" fill="#121713" opacity=".68"/><text textAnchor="middle" y="4" fill="#c9a38d" fontSize="23" letterSpacing="4">UNDERWORLD</text></g>
+          </g>
+          <g className="road-markings" fill="none" stroke="#e4d8b8" strokeWidth="7" opacity=".62">
+            {[620,1500,2380].map(y=><g key={'cross-h-'+y}>{[680,1450,2200].map(x=><g key={x}>{Array.from({length:7},(_,i)=><path key={i} d={'M'+(x-58+i*18)+' '+(y-28)+'v56'}/>)}</g>)}</g>)}
+            {[680,1450,2200].map(x=><g key={'cross-v-'+x}>{[620,1500,2380].map(y=><g key={y}>{Array.from({length:7},(_,i)=><path key={i} d={'M'+(x-28)+' '+(y-58+i*18)+'h56'}/>)}</g>)}</g>)}
+          </g>
+          <g className="traffic-signals">
+            {[[680,590],[1450,1470],[2200,2350],[1050,1020],[1850,1920]].map(([x,y],i)=><g key={'signal-'+i} transform={'translate('+x+' '+y+')'}>
+              <path d="M0 0v-42" stroke="#242722" strokeWidth="7"/><rect x="-9" y="-78" width="18" height="38" rx="4" fill="#171a17" stroke="#a18b60" strokeWidth="2"/><circle cx="0" cy="-69" r="4" fill="#b84f3d"/><circle cx="0" cy="-58" r="4" fill="#c6a45f"/><circle cx="0" cy="-47" r="4" fill="#6d9a69"/>
+            </g>)}
+          </g>
           <g className="residential-houses">
             {Array.from({length:24},(_,iy)=>Array.from({length:24},(_,ix)=>{
               const x=225+ix*92, y=225+iy*118;
@@ -652,9 +714,13 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
         </button>)}
       </div>
     </div>
+    <div className="player-presence-layer">
+      <div className="player-map-marker" style={{left:(playerPosition.x/2600*100)+'%',top:(playerPosition.y/3200*100)+'%'}}><span>{(profile?.username||'P').slice(0,1).toUpperCase()}</span><small>{profile?.username||'YOU'}</small></div>
+      {onlinePlayers.map((p,i)=><div key={p.user_id||i} className="player-map-marker other-player" style={{left:(Number(p.x)/2600*100)+'%',top:(Number(p.y)/3200*100)+'%'}}><span>{String(p.username||'P').slice(0,1).toUpperCase()}</span><small>{p.username||'PLAYER'}</small></div>)}
+    </div>
     <div className="map-compass">N ↑</div>
-    <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(.12)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(-.12)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => setView({x:0,y:0,zoom:.96})} aria-label="Reset map">⌖</button></div>
-    <div className="map-hint">DRAG TO EXPLORE · PINCH TO ZOOM</div>
+    <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(.12)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(-.12)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => setView({x:0,y:0,zoom:.12})} aria-label="Fit island">⌖</button><button type="button" className={cameraMode==='follow'?'camera-active':''} onPointerDown={e=>e.stopPropagation()} onClick={()=>{const next=cameraMode==='follow'?'free':'follow';setCameraMode(next);if(next==='follow')centerPlayerAt(playerPosition);}} aria-label="Toggle follow camera">{cameraMode==='follow'?'◎':'◉'}</button></div>
+    <div className="map-hint">{cameraMode==='follow'?'FOLLOW CAMERA · TAP A ROAD TO MOVE':'FREE CAMERA · TAP A ROAD TO MOVE'}</div>
   </div>;
 });
 export default function App() {
@@ -1289,7 +1355,7 @@ export default function App() {
           <div className="player-island-assets"><span>CASH <b>$ {cash.toLocaleString('en-US')}</b></span><span>RESPECT <b>{respect.toLocaleString('en-US')}</b></span><span>POWER <b>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')}</b></span><span>INCOME <b>$ {incomePerHour.toLocaleString('en-US')}/H</b></span></div>
         </div>
         <div className="panel-heading map-heading"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Little Italy District</h2></div>{isCityAdmin?<button className="admin-city-toggle" onClick={()=>setCityEditor({mode:"instructions"})}>ADMIN CITY CONTROL</button>:<span className="district-tag">SHARED CITY</span>}</div>
-        <CityMap buildings={buildings} selected={selected} onSelect={handleMapSelect} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={handlePlotSelect} cityStructures={cityStructures} adminMode={isCityAdmin} onSelectCityLot={openCityEditor} />
+        <CityMap buildings={buildings} selected={selected} onSelect={handleMapSelect} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={handlePlotSelect} cityStructures={cityStructures} adminMode={isCityAdmin} onSelectCityLot={openCityEditor} session={session} profile={profile} />
         <div className="map-legend"><span><i className="legend-gold"/> STRUCTURES</span><span><i className="legend-home"/> HOMES</span><span><i className="legend-civic"/> CIVIC</span><span><i className="legend-park"/> PARKS</span><span><i className="legend-tree"/> TREES</span><span><i className="legend-people"/> PEOPLE</span><span><i className="legend-road"/> STREETS</span><span><i className="legend-alley"/> ALLEYS</span><span><i className="legend-vehicle"/> VEHICLES</span></div>
       </div>
       <aside className={"side-panel property-sheet "+(propertyDetailsOpen?"property-sheet-open":"property-sheet-compact")}><div className="sheet-grip"/>{plot ? <><div className="property-title"><div><p className="eyebrow">DISTRICT EXPANSION</p><h2>Vacant Land</h2><p className="muted">Little Italy · Plot #{plot.id}</p></div><span className="district-tag">{plot.owned ? 'OWNED' : 'FOR SALE'}</span></div><button className="property-manage-toggle" onClick={()=>setPropertyDetailsOpen(v=>!v)}>{propertyDetailsOpen?"CLOSE DETAILS":"MANAGE LAND"} <span>{propertyDetailsOpen?"×":"↗"}</span></button>{!plot.owned ? <><p className="land-description">Claim this city block and expand your family territory.</p><div className="detail-row"><span>Purchase price</span><b>$ {landCost.toLocaleString('en-US')}</b></div><button className="gold-button" onClick={buyLand}>BUY THIS LAND <span>↗</span></button></> : <><p className="land-description">Choose what your family will build here.</p><div className="build-options">{buildingOptions.map(option=><button key={option.name} className="build-option" onClick={()=>construct(option)}><span className="option-icon">{option.icon}</span><span><b>{option.name}</b><small>$ {option.cost.toLocaleString('en-US')}</small></span><i>＋</i></button>)}</div></>}<div className="notice">{notice}</div></> : active ? <><div className="property-title"><div><p className="eyebrow">PROPERTY MANAGEMENT</p><h2>{active.name}</h2><p className="muted">{active.type} · Little Italy</p></div><span className="district-tag">LVL {active.level}</span></div><button className="property-manage-toggle" onClick={()=>setPropertyDetailsOpen(v=>!v)}>{propertyDetailsOpen?"CLOSE DETAILS":"MANAGE PROPERTY"} <span>{propertyDetailsOpen?"×":"↗"}</span></button>
@@ -1414,21 +1480,7 @@ export default function App() {
         </>}
       </section>
     </div>}
-    {cityEditor && isCityAdmin && <div className="city-admin-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setCityEditor(null);}}>
-      <section className="city-admin-panel">
-        <div className="city-admin-head"><div><p className="eyebrow">ROOT ADMINISTRATION</p><h2>CITY STRUCTURE CONTROL</h2></div><button onClick={()=>setCityEditor(null)} aria-label="Close">×</button></div>
-        {cityEditor.mode==="instructions" ? <><p className="muted">Select a building on the island. Assign its official use here; the change is stored centrally and appears for every player.</p><div className="admin-city-summary"><b>{cityStructures.length}</b><span>SHARED BUILDINGS CONFIGURED</span></div><button className="gold-button" onClick={()=>setCityEditor(null)}>START SELECTING ON THE MAP ↗</button></> : <>
-          <p className="muted">MAP LOT · X {Math.round(cityEditor.x)} / Y {Math.round(cityEditor.y)}</p>
-          <label>BUILDING CATEGORY</label>
-          <select value={cityEditorType} onChange={e=>setCityEditorType(e.target.value)}>{cityBuildingTypes.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select>
-          <label>PUBLIC BUILDING NAME</label>
-          <input value={cityEditorName} maxLength={48} onChange={e=>setCityEditorName(e.target.value)} placeholder="e.g. Central District Bank"/>
-          <p className="admin-city-note">Only your administrator account can make this change. All signed-in players receive the same building type and name.</p>
-          <button className="gold-button" disabled={cityEditorBusy} onClick={saveCityBuilding}>{cityEditorBusy?'PUBLISHING...':'CONFIRM & PUBLISH TO ALL PLAYERS'}</button>
-          {cityEditor.record&&<button className="admin-remove-building" disabled={cityEditorBusy} onClick={removeCityBuilding}>REMOVE CITY ASSIGNMENT</button>}
-        </>}
-      </section>
-    </div>}
+
     {tab !== 'city' && <footer><span>MF © 2026 MAFIA FATHERS</span><span>BUILD YOUR LEGACY. RULE THE UNDERWORLD.</span><span>EARLY DEVELOPMENT BUILD</span></footer>}
   </main>;
 }
