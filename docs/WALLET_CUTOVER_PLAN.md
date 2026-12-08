@@ -244,3 +244,15 @@ Database:
 Frontend commit: `8b2c0d5e82da830036eb025f41bfc2e2417b225e`. Wallet-mode login hydrates Respect from the server snapshot; market business purchase and property-upgrade UI now use the server response.
 
 Verification: 2 progression rows; total Respect 298 (backfilled as-is); 2 wallets; 2 ledger rows; 0 replay rows. Economy mode remains `legacy`; no balances, assets or Respect values were modified by this implementation. New RPCs are SECURITY DEFINER with empty search_path, authenticated EXECUTE true and anon EXECUTE false. No authenticated gameplay/concurrency test has been run because wallet mode remains legacy. Market/Respect reward sources from jobs, crime, territory and family battles are still client-driven and must be migrated before wallet cutover; do not enable wallet mode yet.
+
+
+## Job task completion wallet slice — 2026-12-08
+
+- Applied migrations `add_wallet_backed_job_task_completion_v1` and `allow_job_task_wallet_ledger_types`.
+- Added authenticated-only, wallet-mode-gated `complete_job_task_wallet_v1(task_id, request_id)`. It validates the assigned task and the player's authoritative career, locks involved wallets in stable user-id order, credits the task reward, adds +3 server-owned Respect for police theft-response tasks, and records the completed task plus an idempotent response.
+- For theft alerts with a target player, the same database transaction updates the target's arrest count/criminal-record/jail state, applies the existing randomized jail decision, and debits a bounded police fine from the target wallet when no jail is imposed. Wallet ledger entries use signed `job_task_reward` and `police_fine` types.
+- Added the two ledger types to the wallet transaction type/sign constraints.
+- Frontend now uses the new RPC for specialty task completion only when economy mode is `wallet`; legacy mode keeps the existing RPC and local updates. Corrected the legacy police response branch to call its RPC only once.
+- Verified the new RPC is SECURITY DEFINER with empty search_path, authenticated EXECUTE true and anon EXECUTE false; verified both ledger constraints include the new transaction types.
+- Economy mode remains `legacy`. No player wallet, cash, Respect, task, or arrest records were changed by this implementation. Authenticated E2E and concurrent replay tests remain pending because wallet mode is not active. The GitHub Android build workflow for the latest frontend commit is still running; no successful APK build or Cloudflare deployment is claimed.
+- Remaining wallet work includes crime settlement, territory/family operations and all remaining Respect sources before any cutover.
