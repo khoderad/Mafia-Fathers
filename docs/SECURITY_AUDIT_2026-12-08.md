@@ -159,3 +159,31 @@ Inflation is not yet applied to any game prices or payouts, and the admin/bank U
 - Changed the automatic traded-price index to compare the same item keys across adjacent months and quantity-weight their percentage changes, reducing product-mix bias.
 - Corrected the admin mode RPC so Disabled / Fixed always remains selectable even when configured Manual/Automatic minimum rate is above zero.
 - UI selected-state styling now persists through hover and keyboard focus.
+
+
+## Follow-up implementation inventory — 2026-12-08
+
+### Confirmed remaining client-authoritative cash paths
+A fresh source scan of `src/App.jsx` found 25 `setCash(...)` call sites, including hydration/reconciliation and 19 gameplay mutation paths. The gameplay paths cover:
+- offline salary accrual and recurring salary;
+- residential purchase and sale UI reconciliation;
+- passive business income;
+- land purchase, construction, business acquisition and resale;
+- territory operation cost/reward and defense rewards;
+- family battle cost/reward;
+- territory reinforcement, building upgrades, crew recruitment and training;
+- crime fines/rewards and mission rewards;
+- specialty-task reward display.
+
+The autosave effect still writes the complete `save_data` JSON from browser state, including `cash`. Existing server RPCs for residential purchase/sale, rent claims and job-task completion also still mutate `game_saves.save_data.cash` rather than the wallet ledger. Therefore, the wallet ledger remains a foundation only and must not be marked authoritative.
+
+### Migration guardrails
+- Do not set `wallet_ledger_authoritative=true` until every listed mutation is server-authoritative and browser autosave cannot overwrite protected economic state.
+- Migrate complete gameplay flows vertically: validate prerequisites and ownership on the server, lock affected rows, apply balance changes and ledger rows atomically, and enforce idempotency/replay protection.
+- Keep the existing UI compatible during migration, but never maintain two competing cash sources after a flow is migrated.
+- Run authenticated integration tests for both successful and rejected transactions before enabling each flow.
+
+### Current implementation update
+- The Bank inflation chart now reads only `city_inflation_periods` rows with `status='applied'`, ordered by `period_start`. It no longer presents admin setting-change events as monthly economic observations.
+- Empty history remains an explicit empty state until actual applied monthly snapshots exist.
+- This is a source-code commit only; no APK build was requested or initiated for this change.
