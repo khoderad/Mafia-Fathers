@@ -467,7 +467,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               "M1190 120 C1370 420 1110 760 1300 1050 S1510 1450 1330 1740 S1480 2300 1390 3060",
               "M1900 150 C1700 460 1990 760 1800 1050 S1640 1460 1880 1740 S1830 2330 2050 3010"
             ].map((d,i)=><g key={'road-'+i}>
-              <path d={d} stroke="#b3a98a" strokeWidth="132" opacity=".72"/>
+              <path className="sidewalks" d={d} stroke="#b3a98a" strokeWidth="132" opacity=".72"/>
               <path d={d} stroke="#252a27" strokeWidth="94"/>
               <path d={d} stroke="#41433d" strokeWidth="86"/>
               <path d={d} stroke="#d0bd83" strokeWidth="3" strokeDasharray="24 26" opacity=".82"/>
@@ -483,7 +483,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             </g>)}
           </g>
           <g transform="translate(1200 720)"><path d="M-100 10L0 -48 100 10 0 68Z" fill="#171914"/><path d="M-88 0L0 -55 88 0 0 54Z" fill="#88734d" stroke="#d4b77f" strokeWidth="4"/><path d="M-88 0V70L0 125V54Z" fill="#554633"/><path d="M88 0V70L0 125V54Z" fill="#343126"/><text x="0" y="28" fill="#f1d99e" fontSize="22" textAnchor="middle">MF BANK</text></g>
-          <g transform="translate(600 450)"><path d="M-75 0L0 -45 75 0 0 45Z" fill="#92744d" stroke="#d2b579" strokeWidth="4"/><path d="M-75 0V70L0 115V45Z" fill="#554633"/><path d="M75 0V70L0 115V45Z" fill="#302b24"/><text x="0" y="28" fill="#f1d99e" fontSize="18" textAnchor="middle">FAMILY HQ</text></g>
+          <g transform="translate(600 700)"><path d="M-75 0L0 -45 75 0 0 45Z" fill="#92744d" stroke="#d2b579" strokeWidth="4"/><path d="M-75 0V70L0 115V45Z" fill="#554633"/><path d="M75 0V70L0 115V45Z" fill="#302b24"/><text x="0" y="28" fill="#f1d99e" fontSize="18" textAnchor="middle">FAMILY HQ</text></g>
           <g transform="translate(1752 435)"><path d="M-75 0L0 -45 75 0 0 45Z" fill="#665b47" stroke="#bda475" strokeWidth="4"/><path d="M-75 0V70L0 115V45Z" fill="#494236"/><path d="M75 0V70L0 115V45Z" fill="#2f2c26"/><text x="0" y="28" fill="#f1d99e" fontSize="16" textAnchor="middle">MOTOR WORKS</text></g>
           <g fill="#e1c17d" opacity=".75"><circle cx="550" cy="207" r="12"/><circle cx="970" cy="447" r="12"/><circle cx="1520" cy="427" r="12"/><circle cx="1940" cy="737" r="12"/><circle cx="830" cy="927" r="12"/><circle cx="1520" cy="1117" r="12"/></g>
           <text x="115" y="65" fill="#d4bd8d" fontSize="38" letterSpacing="8">LITTLE ITALY</text>
@@ -585,10 +585,6 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                 <circle className="lamp-core" cx="12" cy="-55" r="6" fill="#ffe5a0"/>
               </g>;
             })}
-          </g>
-          <g className="city-traffic">
-            <g className="svg-car car-one"><path d="M-34 0l12 -13h38l18 13 -18 13h-38z" fill="#75513a" stroke="#c1a06b" strokeWidth="2"/><path d="M-15 -8h24l10 8h-42z" fill="#9baaa0"/><circle cx="27" cy="-6" r="4" fill="#ffe8ad"/><circle cx="27" cy="6" r="4" fill="#ffe8ad"/><circle cx="-29" cy="-6" r="3" fill="#bd5141"/><circle cx="-29" cy="6" r="3" fill="#bd5141"/></g>
-            <g className="svg-car car-two"><path d="M-34 0l12 -13h38l18 13 -18 13h-38z" fill="#3c5960" stroke="#b5a06e" strokeWidth="2"/><path d="M-15 -8h24l10 8h-42z" fill="#aab8ad"/><circle cx="27" cy="-6" r="4" fill="#ffe8ad"/><circle cx="27" cy="6" r="4" fill="#ffe8ad"/></g>
           </g>
           <g className="roof-steam">
             {[0,1,2,3,4,5].map(i=><g key={'steam-'+i} transform={'translate('+(520+i*340)+' '+(1660+(i%3)*340)+')'}>
