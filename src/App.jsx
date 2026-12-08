@@ -1042,7 +1042,13 @@ export default function App() {
         if (Number.isFinite(data.crimeArrests)) setCrimeArrests(data.crimeArrests);
         if (Number.isFinite(data.jailUntil)) setJailUntil(data.jailUntil);
         setCriminalRecord(Boolean(data.criminalRecord || data.career?.id==='criminal'));
-        if (Number.isFinite(data.careerPayAt)) setCareerPayAt(data.careerPayAt);
+        if (Number.isFinite(data.careerPayAt)) {
+          const payOption=careerOptions.find(x=>x.id===data.career?.id);
+          const payStart=Math.max(data.careerPayAt,Number(data.jailUntil)||0);
+          const offlineHours=Math.min(24,Math.floor(Math.max(0,Date.now()-payStart)/3600000));
+          if(payOption?.salary&&offlineHours>0){setCash(v=>v+offlineHours*payOption.salary);setCareerPayAt(payStart+offlineHours*3600000);}
+          else setCareerPayAt(data.careerPayAt);
+        }
         if (Array.isArray(data.familyMembers)) setFamilyMembers(data.familyMembers);
         if (Number.isFinite(data.incomeCollectedAt)) setIncomeCollectedAt(data.incomeCollectedAt);
       }
