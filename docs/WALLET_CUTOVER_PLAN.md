@@ -325,3 +325,15 @@ Applied database migrations:
 - Removed local offline salary credit during wallet-mode login hydration. Wallet mode now relies only on `claim_career_salary_wallet_v1`; this prevents client-side duplicate salary accrual.
 - Frontend commit: `38357ccc7ac228002f9b19e8267e0f0ee79404f6`.
 - Economy mode remains `legacy`; these branches are prepared but not live. Do not treat this as cutover completion.
+
+
+## Regular jobs and family crew wallet slice — 2026-12-09
+- Added private `player_regular_job_operations` with server-owned start/end times, server-defined job catalog rewards, crew bonuses, and one-active-job-per-player constraint.
+- Added authenticated-only wallet-gated RPCs: `start_regular_job_wallet_v1`, `resolve_regular_job_wallet_v1`, and `get_active_regular_job_wallet_v1`. Payouts atomically update wallet, signed ledger, server-owned Respect and replay response.
+- Added `mutate_family_crew_wallet_v1` for recruitment/training. Costs and role catalog are server-defined; it locks the save and wallet, updates the crew JSON, and records the negative ledger entry atomically.
+- Extended wallet-mode safe-save and direct-save protection to preserve/block client edits to `familyMembers` and `activeJob`.
+- Frontend commit: `13a2257a2bdfd9ec7cba1205b818cd2c6da51075`; regular jobs hydrate from the server and route start/claim through the wallet RPCs. Recruitment/training route through the server in wallet mode.
+- During verification, a missing operation allowlist entry in `wallet_economy_requests` was found and corrected; the wallet ledger type/sign constraints were also aligned with the actual salary/passive-income RPC transaction types.
+- SQL transaction-based simulated authenticated E2E testing was blocked by the safety layer; no production wallet mode was enabled and no balances/ledger rows were changed. Authenticated runtime tests remain required before cutover.
+- Current mode remains `legacy`; territory operations, family battles, defense/fortification and remaining client-side cash/Respect paths still need migration.
+- GitHub Actions Android build for commit `13a2257a2bdfd9ec7cba1205b818cd2c6da51075` completed successfully (run 137). This was CI output only; no APK release/deployment is being declared.
