@@ -654,7 +654,9 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               ];
               const civicOrPark=reserved.some(([cx,cy,r])=>Math.hypot(x-cx,y-cy)<r);
               const edge=x<190||x>2440||y<170||y>3070;
-              if(roadX||roadY||civicOrPark||edge)return null;
+              // Residential towers occupy designated empty residential lots only; hide the decorative house beneath them.
+              const hasForSaleBuilding=residentialBuildings.some(b=>Math.round(Number(b.map_x)*26)===x&&Math.round(Number(b.map_y)*32)===y);
+              if(roadX||roadY||civicOrPark||edge||hasForSaleBuilding)return null;
               const seed=(ix*13+iy*7)%11;
               return {x,y,seed,ix,iy,type:seed<5?"villa":seed<9?"apartment":"tower"};
             })).flat().filter(Boolean).map(h=>{
@@ -1562,6 +1564,7 @@ export default function App() {
       </div>
       <aside className={"side-panel property-sheet "+(propertyDetailsOpen?"property-sheet-open":"property-sheet-compact")}><div className="sheet-grip"/>
         {selectedResidentialBuilding ? <>
+          <button className="residential-back-button" onClick={()=>{setPropertyDetailsOpen(false);setSelectedResidentialBuilding(null);setResidentialUnits([]);setShowResidentialOwners(false);}}>← BACK TO MAP</button>
           <div className="property-title"><div><p className="eyebrow">RESIDENTIAL PROPERTY MARKET</p><h2>{selectedResidentialBuilding.name}</h2><p className="muted">{selectedResidentialBuilding.neighborhood} · {selectedResidentialBuilding.floors} FLOORS</p></div><span className="district-tag">FOR SALE</span></div>
           <div className="detail-row"><span>APARTMENTS</span><b>{residentialUnits.length}</b></div>
           <div className="detail-row"><span>LOCATION PRICE INDEX</span><b>×{Number(selectedResidentialBuilding.location_multiplier).toFixed(2)}</b></div>
