@@ -1,0 +1,34 @@
+# Nexora City — City Graphics Roadmap
+
+## Implemented: Isometric graphics pass 1
+
+The current browser map is rendered as SVG on the iPhone/Safari path. This pass upgrades the existing 2.5D/isometric vector scene without introducing a heavyweight WebGL dependency on mobile.
+
+### Included in the current source
+- Layered ocean colors, subtle surface texture, moving ripple strokes, animated shoreline foam and coastal shimmer.
+- Eight additional signature building models with distinct brick, glass, stone and industrial palettes, different heights/floor counts, facade windows, shadows and rooftop details.
+- More varied residential house colors, doors, windows, balconies and rooftop equipment.
+- Layered tree canopies, trunks, highlights and stronger canopy shadows.
+- More detailed pedestrian silhouettes with clothing variation and walking paths.
+- More detailed car, truck and motorcycle silhouettes with glass, wheels, headlights and tail lights.
+- Additional street lamps, crossing signals, parking bay marks, benches and bus shelters.
+- Roadside curb lines and improved map lighting effects.
+- Reduced-motion CSS support for the new water and lighting effects.
+
+## Validation and deployment status
+- Source changes are committed to the repository default branch.
+- GitHub Actions web build is the validation gate; latest run must be checked before declaring the full pass green.
+- No browser screenshot or device-level visual QA has been completed yet.
+- No Cloudflare deployment has been performed as part of this graphics pass.
+- No APK was generated; Android workflow remains manual-only.
+
+## Next visual milestone: high-detail city asset pass
+1. Replace remaining generic procedural blocks with a larger catalog of distinct building silhouettes and architectural themes.
+2. Add richer facade elements: balconies, roof gardens, HVAC, signage, awnings, shopfronts and lit interiors.
+3. Improve road realism with lane arrows, turning lanes, sidewalks, crosswalk islands, traffic behavior and vehicle variety.
+4. Add tree species, park furniture, waterfront promenades, piers, rocks, sand transitions and layered wave foam.
+5. Add ambient city life: pedestrians with varied silhouettes, crossing behavior, parked cars and moving traffic density.
+6. Run screenshot-based visual review on iPhone and desktop at overview and close zoom levels; tune performance and detail density before shipping.
+
+## Art direction
+Aim for a polished SimCity BuildIt-inspired isometric city-builder presentation while preserving Nexora City's 1920s New York / Little Italy identity. Use original game assets and procedural vector artwork; do not copy SimCity proprietary models or textures.
