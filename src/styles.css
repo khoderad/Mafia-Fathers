@@ -1594,3 +1594,41 @@
  .game-app .map-full-panel .map-controls{bottom:60px!important;right:10px!important}
  .game-app .map-full-panel .player-walk-pad{bottom:59px!important;left:10px!important;transform:scale(.82);transform-origin:bottom left}
 }
+
+
+/* Career selection and criminal progression */
+.jobs-career-panel{display:flex;flex-direction:column;gap:14px}
+.career-current{display:flex;flex-direction:column;gap:5px;padding:14px 16px;border:1px solid rgba(205,166,91,.3);background:rgba(205,166,91,.07);border-radius:12px}
+.career-current span,.career-current small{font-size:10px;letter-spacing:.13em;color:var(--muted,#a9a39a)}
+.career-current strong{font-family:Georgia,serif;font-size:20px;color:var(--gold,#d7b16b)}
+.career-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.career-option{display:flex;align-items:center;gap:10px;text-align:left;min-width:0;padding:13px;border:1px solid rgba(255,255,255,.1);border-radius:11px;background:rgba(255,255,255,.025);color:inherit;cursor:pointer}
+.career-option.selected{border-color:var(--gold,#d7b16b);background:rgba(205,166,91,.1)}
+.career-option-icon{font-size:24px;flex-shrink:0}
+.career-option>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+.career-option b{font-size:12px;line-height:1.3}
+.career-option small{font-size:9px;color:var(--muted,#a9a39a);line-height:1.4}
+.career-option i{font-style:normal;color:var(--gold,#d7b16b)}
+.career-preview{padding:16px;border:1px solid rgba(205,166,91,.3);border-radius:12px;background:rgba(10,12,15,.55)}
+.career-preview h3{margin:4px 0 8px;font-family:Georgia,serif;font-size:21px}
+.career-preview>p:not(.eyebrow){font-size:13px;line-height:1.65;color:var(--muted,#b6b0a7)}
+.career-terms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0}
+.career-terms span{display:flex;flex-direction:column;gap:5px;padding:9px;background:rgba(255,255,255,.035);border-radius:8px;font-size:9px;color:var(--muted,#aaa)}
+.career-terms b{font-size:10px;color:#e5d4b5}
+.secondary-career-toggle{width:100%;margin:2px 0 12px;padding:11px;border:1px solid rgba(205,166,91,.4);border-radius:8px;background:transparent;color:var(--gold,#d7b16b);font-size:10px;font-weight:800;letter-spacing:.06em}
+.secondary-career-toggle.active{background:rgba(64,130,86,.15);border-color:rgba(93,177,119,.55);color:#9ed4aa}
+.career-confirm{width:100%;margin-top:5px}
+.crime-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.crime-card{display:flex;flex-direction:column;gap:9px;min-width:0;padding:14px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.025)}
+.crime-card h3{font-family:Georgia,serif;font-size:18px;margin:0}
+.crime-card>p{font-size:12px;line-height:1.55;color:var(--muted,#aaa);min-height:60px}
+.crime-card-head{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.crime-card-head>span{font-size:22px}
+.crime-card-head>b{font-size:9px;color:#e29b82;letter-spacing:.06em}
+.crime-card .detail-row{font-size:11px}
+.crime-card .gold-button{width:100%;margin-top:auto}
+.career-warning,.jail-alert{padding:12px 14px;border-radius:9px;font-size:11px;line-height:1.5}
+.career-warning{border:1px solid rgba(207,104,75,.35);background:rgba(150,55,42,.12);color:#e7ad9c}
+.jail-alert{display:flex;flex-direction:column;gap:4px;border:1px solid rgba(207,104,75,.5);background:rgba(150,55,42,.18);color:#f0b5a3}
+.jail-alert b{letter-spacing:.12em}
+@media(max-width:680px){.career-options{grid-template-columns:1fr}.crime-grid{grid-template-columns:1fr}.crime-card>p{min-height:0}.career-terms{grid-template-columns:repeat(3,minmax(0,1fr))}}
