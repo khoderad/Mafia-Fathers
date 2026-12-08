@@ -1134,3 +1134,39 @@
   29%,100%{opacity:.16}
 }
 @media(prefers-reduced-motion:reduce){.traffic-signals circle{animation:none!important}}
+
+
+/* PLAYER PROFILE SIDEBAR · administrator controls stay off the map center */
+.player-island-hud{pointer-events:none}
+.player-island-profile{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:145px;pointer-events:auto}
+.player-island-identity{pointer-events:none}
+.admin-profile-control{
+  display:flex;align-items:center;gap:7px;min-height:30px;padding:6px 9px;
+  border:1px solid #a68b57;background:#1a1b15;color:#dfc58e;
+  font:800 8px 'Barlow Condensed',sans-serif;letter-spacing:1px;
+  cursor:pointer;pointer-events:auto;box-shadow:0 3px 9px #0007;
+}
+.admin-profile-control span{font-size:13px}
+.admin-profile-control.is-active{background:#80643b;color:#fff0c8;border-color:#e4c17e}
+.game-app .map-heading .district-tag{pointer-events:none}
+.player-map-marker{transition:left .08s linear,top .08s linear}
+.player-map-marker.is-walking span{animation:playerWalk .22s ease-in-out infinite alternate}
+.player-map-marker.is-walking:after{
+  content:'';width:22px;height:5px;border-radius:50%;background:#0008;
+  position:absolute;bottom:-3px;filter:blur(2px)
+}
+.player-map-marker span{position:relative}
+.player-map-marker span:after{
+  content:'';position:absolute;left:50%;top:-9px;transform:translateX(-50%);
+  width:9px;height:9px;border-radius:50%;background:#e8c98e;border:1px solid #30291c;
+  box-shadow:0 0 0 2px #151914
+}
+@keyframes playerWalk{from{transform:translateY(-1px) scaleX(.94)}to{transform:translateY(2px) scaleX(1.04)}}
+@media(max-width:700px){
+ .player-island-hud{top:8px;left:8px;gap:8px;padding:7px}
+ .player-island-profile{min-width:0;gap:5px}
+ .player-island-identity{min-width:0;gap:6px}
+ .player-island-avatar{width:34px;height:34px;font-size:17px}
+ .admin-profile-control{min-height:27px;padding:5px 7px;font-size:7px;letter-spacing:.6px}
+ .player-island-assets{gap:4px 8px;padding-left:8px}
+}
