@@ -464,33 +464,40 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           </defs>
           <g transform="scale(3)">
 
-          <rect width="2600" height="3200" fill="#18323a"/>
+          <rect width="2600" height="3200" fill="url(#ios-water)"/>
+          {Array.from({length:22},(_,i)=><path key={'sea-wave-'+i} d={'M'+(80+(i%4)*620)+' '+(90+Math.floor(i/4)*570)+'q85 -20 170 0t170 0'} stroke="#8ba9a5" strokeWidth="3" opacity=".16" fill="none"/>)}
           <g clipPath="url(#mf-island-clip)">
           <rect width="2600" height="3200" fill="url(#ios-ground)"/>
-          <rect width="2160" height="3200" fill="#394238"/>
-          <path d="M2160 0H2600V3200H2160Z" fill="url(#ios-water)"/>
-          <path d="M2160 0V3200M2180 0V3200" stroke="#a18d63" strokeWidth="12" opacity=".75"/>
-          {Array.from({length:12},(_,i)=><path key={'wave'+i} d={'M2200 '+(70+i*120)+'q70 -22 140 0t140 0'} stroke="#8ba9a5" strokeWidth="3" opacity=".25" fill="none"/>)}
-          <g className="street-network" fill="none" strokeLinecap="butt" strokeLinejoin="miter">
+          <rect width="2600" height="3200" fill="#394238"/>
+          <g className="beach-zone" fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z" stroke="#bcae89" strokeWidth="34"/>
+            <path d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z" stroke="#e0d1a8" strokeWidth="20" strokeDasharray="2 5"/>
+          </g>
+          <g className="beach-walkers">
+            {Array.from({length:16},(_,i)=><g key={'beach-walker-'+i} transform={'translate('+(430+(i%6)*330)+' '+(110+(i%3)*18)+')'}>
+              <circle cy="-4" r="3" fill="#c69a78"/><path d="M-3 0h6l2 9h-10z" fill={['#80564b','#4e6870','#6c704c'][i%3]}/>
+              <animateMotion path="M0 0 C450 -70 900 10 1350 0" dur={(65+i%5*7)+'s'} repeatCount="indefinite"/>
+            </g>)}
+          </g>
+          <g className="street-network" fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <path className="coastal-ring-road" d="M520 190 C720 125 900 190 1060 160 C1240 130 1330 190 1470 160 C1660 125 1800 190 1940 175 C2140 150 2310 270 2390 420 C2450 560 2390 700 2440 850 C2490 1040 2400 1190 2440 1360 C2480 1550 2400 1710 2445 1900 C2480 2100 2370 2260 2410 2430 C2435 2590 2290 2760 2150 2840 C1980 2940 1840 2880 1680 2980 C1510 3070 1360 2990 1200 3060 C1010 3125 850 3000 670 3035 C480 3060 310 2920 225 2770 C140 2600 220 2440 165 2260 C110 2070 205 1890 155 1700 C110 1510 205 1320 155 1130 C105 940 230 780 185 600 C140 420 310 260 520 190 Z" stroke="#202522" strokeWidth="42"/>
+            <path d="M520 190 C720 125 900 190 1060 160 C1240 130 1330 190 1470 160 C1660 125 1800 190 1940 175 C2140 150 2310 270 2390 420 C2450 560 2390 700 2440 850 C2490 1040 2400 1190 2440 1360 C2480 1550 2400 1710 2445 1900 C2480 2100 2370 2260 2410 2430 C2435 2590 2290 2760 2150 2840 C1980 2940 1840 2880 1680 2980 C1510 3070 1360 2990 1200 3060 C1010 3125 850 3000 670 3035 C480 3060 310 2920 225 2770 C140 2600 220 2440 165 2260 C110 2070 205 1890 155 1700 C110 1510 205 1320 155 1130 C105 940 230 780 185 600 C140 420 310 260 520 190 Z" stroke="#414640" strokeWidth="34"/>
+            <path className="town-hall-ring" d="M1050 1370 C1050 1280 1130 1210 1220 1210 H1380 C1470 1210 1550 1280 1550 1370 V1830 C1550 1920 1470 1990 1380 1990 H1220 C1130 1990 1050 1920 1050 1830 Z" stroke="#202522" strokeWidth="46"/>
+            <path d="M1050 1370 C1050 1280 1130 1210 1220 1210 H1380 C1470 1210 1550 1280 1550 1370 V1830 C1550 1920 1470 1990 1380 1990 H1220 C1130 1990 1050 1920 1050 1830 Z" stroke="#414640" strokeWidth="36"/>
             {[
-              {d:"M90 620 H2510",kind:"street"},{d:"M90 1500 H2510",kind:"street"},{d:"M90 2380 H2510",kind:"street"},
-              {d:"M680 80 V3120",kind:"street"},{d:"M1450 80 V3120",kind:"street"},{d:"M2200 80 V3120",kind:"street"},
-              {d:"M90 1050 H2510",kind:"alley"},{d:"M90 1950 H2510",kind:"alley"},
-              {d:"M1050 80 V3120",kind:"alley"},{d:"M1850 80 V3120",kind:"alley"}
-            ].map((road,i)=><g key={'road-'+i}>
-              <path className="sidewalks" d={road.d} stroke="#938e78" strokeWidth={road.kind==='street'?18:12}/>
-              <path d={road.d} stroke="#202522" strokeWidth={road.kind==='street'?14:9}/>
-              <path d={road.d} stroke={road.kind==='street'?'#414640':'#373d37'} strokeWidth={road.kind==='street'?12:7}/>
-              {road.kind==='street'&&<path d={road.d} stroke="#b8b09a" strokeWidth="1" strokeDasharray="14 18" opacity=".62"/>}
-              {road.kind==='alley'&&<path d={road.d} stroke="#aaa18a" strokeWidth=".8" strokeDasharray="4 12" opacity=".38"/>}
-            </g>)}
-            <path className="coastal-ring-road" d="M470 175 C700 105 920 145 1080 125 C1320 95 1580 115 1780 130 C2110 145 2370 300 2420 520 C2470 760 2440 980 2440 1200 L2440 1850 C2440 2250 2320 2580 2110 2780 C1880 2990 1620 3000 1390 3060 C1100 3130 800 3010 570 2980 C310 2940 160 2730 145 2490 L135 1940 L135 1180 C135 780 250 380 470 175 Z" fill="none" stroke="#202522" strokeWidth="18" strokeLinejoin="round"/>
-            <path className="coastal-ring-center" d="M470 175 C700 105 920 145 1080 125 C1320 95 1580 115 1780 130 C2110 145 2370 300 2420 520 C2470 760 2440 980 2440 1200 L2440 1850 C2440 2250 2320 2580 2110 2780 C1880 2990 1620 3000 1390 3060 C1100 3130 800 3010 570 2980 C310 2940 160 2730 145 2490 L135 1940 L135 1180 C135 780 250 380 470 175 Z" fill="none" stroke="#454b43" strokeWidth="12" strokeLinejoin="round"/>
-            {[[680,620],[1450,620],[2200,620],[680,1500],[1450,1500],[2200,1500],[680,2380],[1450,2380],[2200,2380]].map(([x,y],i)=><g key={'junction-'+i} className="four-way-junction" transform={'translate('+x+' '+y+')'}>
-              <path d="M-25 -25H25M-25 25H25" stroke="#d0c6a9" strokeWidth="2" opacity=".72"/>
-              {[-1,1].map(side=><g key={side}><path d={'M'+(side*18)+' -34v18 M'+(side*18)+' 16v18'} stroke="#d0c6a9" strokeWidth="2" opacity=".72"/></g>)}
-            </g>)}
-          </g>          <g className="residential-houses">
+              "M1300 1210 C1290 980 1100 760 820 620","M1300 1210 C1450 930 1710 700 2050 560",
+              "M1550 1450 C1780 1320 2040 1150 2390 850","M1550 1750 C1810 1880 2070 2130 2410 2430",
+              "M1300 1990 C1250 2220 1110 2500 670 3035","M1050 1750 C830 1900 560 2160 225 2770",
+              "M1050 1450 C800 1320 520 1120 185 600","M1300 1210 C1280 950 1270 650 1250 190"
+            ].map((d,i)=><g key={'arterial-'+i}><path d={d} stroke="#202522" strokeWidth="30"/><path d={d} stroke="#414640" strokeWidth="24"/><path d={d} stroke="#b8b09a" strokeWidth="1.5" strokeDasharray="12 18" opacity=".6"/></g>)}
+            {[
+              "M820 620 C950 760 1030 930 1050 1100","M2050 560 C1880 760 1700 970 1550 1210",
+              "M2390 850 C2170 950 1930 1120 1750 1260","M2410 2430 C2180 2280 1900 2100 1550 1900",
+              "M670 3035 C850 2750 1010 2400 1050 1990","M225 2770 C500 2480 790 2200 1050 1830","M185 600 C460 850 760 1120 1050 1370"
+            ].map((d,i)=><g key={'collector-'+i}><path d={d} stroke="#202522" strokeWidth="22"/><path d={d} stroke="#373d37" strokeWidth="16"/></g>)}
+            {[[820,620],[2050,560],[2390,850],[2410,2430],[670,3035],[225,2770],[185,600]].map(([x,y],i)=><g key={'coastal-tee-'+i} className="three-way-junction" transform={'translate('+x+' '+y+')'}><circle r="13" fill="#b8b09a" opacity=".75"/><circle r="5" fill="#242923"/></g>)}
+          </g>
+          <g className="residential-houses">
             {[
               [220,280,4,2],[820,280,4,2],[1580,280,4,2],
               [220,790,4,2],[820,790,4,2],[1580,790,4,2],
@@ -546,7 +553,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           </g>
           <g className="civic-buildings">
             {[
-              {x:1300,y:330,w:160,h:100,name:'CITY HALL',kind:'civic'},
+              {x:1300,y:1600,w:210,h:145,name:'CITY HALL',kind:'civic'},
               {x:390,y:1700,w:125,h:84,name:'POLICE WEST',kind:'police'},
               {x:2020,y:1700,w:125,h:84,name:'POLICE EAST',kind:'police'},
               {x:850,y:2550,w:118,h:82,name:'ST. MARY HOSPITAL',kind:'hospital'},
