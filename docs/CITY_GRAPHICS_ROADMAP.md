@@ -22,6 +22,16 @@ The current browser map is rendered as SVG on the iPhone/Safari path. This pass 
 - No Cloudflare deployment has been performed as part of this graphics pass.
 - No APK was generated; Android workflow remains manual-only.
 
+
+## Implemented: Isometric graphics pass 2
+
+- Added six distinct storefront models with shop signs, awnings, glass shopfronts, doors and warm exterior lighting.
+- Added waterfront pier details and shoreline rocks to break up the flat island edge.
+- Added further road-side details: curb lines, parking bay marks, benches and bus shelters.
+- Expanded residential facades with varied wall palettes, more windows, doors, balconies and rooftop equipment.
+- Final source commit for this pass: `1714700f82f6b975ab69099a744d6c6092a08624`.
+- GitHub Actions web build passed on run #11 for source commit `1e0584806a84e02f8b99e6d1227419e70d22037f`.
+
 ## Next visual milestone: high-detail city asset pass
 1. Replace remaining generic procedural blocks with a larger catalog of distinct building silhouettes and architectural themes.
 2. Add richer facade elements: balconies, roof gardens, HVAC, signage, awnings, shopfronts and lit interiors.
