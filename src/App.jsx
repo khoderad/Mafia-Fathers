@@ -2230,7 +2230,7 @@ export default function App() {
   async function launchFamilyBattle(opponent) {
     if(activeFamilyBattle||activeJob||territoryOperation||pendingRaid)return;
     if(economyMode==='wallet'){
-      const {data,error}=await supabase.rpc('mutate_family_battle_wallet_v1',{p_action:'start',p_opponent_id:opponent.id,p_request_id:crypto.randomUUID()});
+      const {data,error}=await supabase.rpc('mutate_family_battle_wallet_v1',{p_action:'start',p_opponent_id:opponent.id,p_selected_member_ids:selectedBattleMembers,p_request_id:crypto.randomUUID()});
       if(error){setNotice(error.message);return;}
       if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
       setActiveFamilyBattle(data.activeFamilyBattle);
@@ -2253,7 +2253,7 @@ export default function App() {
     const battle=activeFamilyBattle;
     if(economyMode==='wallet'){
       const {data,error}=await supabase.rpc('mutate_family_battle_wallet_v1',{
-        p_action:'claim',p_opponent_id:null,p_request_id:crypto.randomUUID()
+        p_action:'claim',p_opponent_id:null,p_selected_member_ids:null,p_request_id:crypto.randomUUID()
       });
       if(error){setNotice(error.message);return;}
       if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
