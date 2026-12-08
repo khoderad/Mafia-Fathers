@@ -1978,7 +1978,7 @@ export default function App() {
         {(career.id==='bank'||career.id==='municipal')&&<>{specialtyTask?<article className="specialty-task-card"><span className="eyebrow">ASSIGNED WORK ORDER</span><h3>{specialtyTask.title}</h3><p>{specialtyTask.description}</p><b>COMPLETION BONUS · ${Number(specialtyTask.reward).toLocaleString('en-US')}</b>{claimedSpecialtyTask?<button className="gold-button" disabled={specialtyBusy} onClick={finishSpecialtyTask}>COMPLETE TASK</button>:<button className="gold-button" disabled={specialtyBusy} onClick={()=>acceptSpecialtyTask(specialtyTask)}>ACCEPT TASK</button>}</article>:<button className="gold-button" disabled={specialtyBusy} onClick={loadSpecialtyTasks}>FIND AVAILABLE TASK</button>}</>}
         {career.id==='criminal'&&<><div className="career-warning">UNDERWORLD CONTRACTS · Complete each stage to unlock the next level of criminal operations.</div><button className="gold-button" onClick={()=>setJobSubTab('career')}>VIEW CRIMINAL OPERATIONS</button></>}
       </div>}
-    </section>
+    </section>}
     {tab === 'empire' && <section className="simple-panel empire-panel">
       <p className="eyebrow">YOUR HOLDINGS · LITTLE ITALY</p><h2>The Family Portfolio</h2>
       <p className="muted">Every property is an asset. Upgrade your holdings to increase their hourly income and strengthen your control of the district.</p>
