@@ -261,3 +261,9 @@ These flows currently have useful server-side validation and row locking, but th
 - New RPCs require the migration state to be `wallet`; current state was verified as `legacy`, so these endpoints are intentionally not active for gameplay.
 - Verified SECURITY DEFINER, empty search_path, authenticated EXECUTE granted and anon EXECUTE denied for all three new RPCs.
 - No balances, ledger rows, property ownership, rent claims, inflation settings, or frontend paths were changed. Authenticated E2E tests and concurrent idempotency rechecks remain pending.
+
+
+### Wallet property RPC concurrency hardening — 2026-12-08
+- Applied migration `harden_wallet_property_rpc_replay_locks` with post-lock idempotency rechecks for property purchase/sale (after unit lock) and rent claims (after per-player claim lock).
+- Re-verified the three functions include post-lock rechecks; authenticated EXECUTE remains granted and anon EXECUTE remains denied.
+- Authenticated E2E/concurrency tests are still pending; migration control remains `legacy` and the wallet RPCs are not live gameplay paths.
