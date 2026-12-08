@@ -1391,6 +1391,11 @@ export default function App() {
   const [cityEditorType, setCityEditorType] = useState('police');
   const [cityEditorName, setCityEditorName] = useState('');
   const [cityEditorBusy, setCityEditorBusy] = useState(false);
+  const [inflationSettings,setInflationSettings]=useState(null);
+  const [inflationHistory,setInflationHistory]=useState([]);
+  const [inflationRateDraft,setInflationRateDraft]=useState('');
+  const [inflationBusy,setInflationBusy]=useState(false);
+  const [inflationMessage,setInflationMessage]=useState('');
   // Admin assigns public/civic functions only. Player-owned homes and businesses stay personal assets.
   const cityBuildingTypes = [
     ['bank','Public Bank'],['police','Police Station'],['hospital','Hospital'],['city_hall','City Hall'],
@@ -1609,15 +1614,21 @@ export default function App() {
     if (!session?.user?.id) { setIsCityAdmin(false); setCityStructures([]); return; }
     let alive = true;
     const loadCityControl = async () => {
-      const [{data:adminFlag,error:adminError},{data:rows,error:rowsError}] = await Promise.all([
+      const [{data:adminFlag,error:adminError},{data:rows,error:rowsError},{data:inflation,error:inflationError},{data:history,error:historyError}] = await Promise.all([
         supabase.rpc('is_city_admin'),
-        supabase.from('city_buildings').select('*').order('y').order('x')
+        supabase.from('city_buildings').select('*').order('y').order('x'),
+        supabase.from('city_inflation_settings').select('mode,monthly_rate,automatic_engine_enabled,next_calculation_at,updated_at').eq('singleton',true).maybeSingle(),
+        supabase.from('city_inflation_history').select('id,mode,monthly_rate,recorded_at,note').order('recorded_at',{ascending:false}).limit(12)
       ]);
       if (!alive) return;
       if (adminError) console.error('City admin check failed:',adminError.message);
       if (rowsError) console.error('Shared city structures failed:',rowsError.message);
       setIsCityAdmin(Boolean(adminFlag));
       setCityStructures((rows||[]).filter(b=>publicCityBuildingTypes.includes(b.building_type)));
+      if(inflationError) console.error('Inflation settings failed:',inflationError.message);
+      if(historyError) console.error('Inflation history failed:',historyError.message);
+      if(inflation) setInflationSettings(inflation);
+      if(history) setInflationHistory([...history].reverse());
     };
     loadCityControl();
     const channel=supabase.channel('mf-shared-city-buildings')
@@ -2139,6 +2150,35 @@ export default function App() {
     };
   })();
 
+  async function saveInflationMode(mode) {
+    if(!isCityAdmin || inflationBusy) return;
+    const parsedRate=Number(inflationRateDraft);
+    if(mode==='manual' && (inflationRateDraft.trim()==='' || !Number.isFinite(parsedRate) || parsedRate<0)){
+      setInflationMessage('Enter a valid non-negative monthly percentage first.');
+      return;
+    }
+    setInflationBusy(true);
+    setInflationMessage('');
+    const {data,error}=await supabase.rpc('admin_set_city_inflation',{
+      p_mode:mode,
+      p_monthly_rate:mode==='manual'?parsedRate:null,
+      p_note:mode==='manual'?'Manual monthly inflation rate set from root admin panel':'Mode changed from root admin panel'
+    });
+    if(error){
+      setInflationMessage(error.message||'The server rejected the change. The previous mode remains active.');
+      setInflationBusy(false);
+      return;
+    }
+    const [{data:settings},{data:history}]=await Promise.all([
+      supabase.from('city_inflation_settings').select('mode,monthly_rate,automatic_engine_enabled,next_calculation_at,updated_at').eq('singleton',true).maybeSingle(),
+      supabase.from('city_inflation_history').select('id,mode,monthly_rate,recorded_at,note').order('recorded_at',{ascending:false}).limit(12)
+    ]);
+    if(settings) setInflationSettings(settings);
+    if(history) setInflationHistory([...history].reverse());
+    setInflationMessage(data?.success?'Inflation settings saved and confirmed by server.':'Settings saved.');
+    setInflationBusy(false);
+  }
+
   async function refreshFamilyNetwork() {
     if (!session?.user?.id) return;
     const uid=session.user.id;
@@ -2409,7 +2449,7 @@ export default function App() {
         </div>
         <div className="interior-floor">
           <div className="interior-room-grid">{interiorProfile.rooms.map((room,index)=><button key={room.id} className={'interior-room '+(interiorRoom===room.id?'selected':'')} onClick={()=>setInteriorRoom(room.id)}><span>{room.icon}</span><b>{room.label}</b><small>{room.desc}</small><em>0{index+1}</em></button>)}</div>
-          <div className="interior-detail"><p className="eyebrow">CURRENT ROOM · {insideBuilding.type}</p><h3>{activeInteriorRoom.title}</h3><p>{activeInteriorRoom.detail}</p><div className="interior-building-stat"><span>PROPERTY LEVEL</span><b>LVL {insideBuilding.level||1}</b></div><div className="interior-building-stat"><span>HOURLY CONTRIBUTION</span><b>$ {incomeRateFor(insideBuilding).toLocaleString('en-US')} / H</b></div><strong>$ {cash.toLocaleString('en-US')} <small>FAMILY CASH</small></strong><button onClick={()=>{setInsideBuilding(null);setTab(activeInteriorRoom.tab);}}>{activeInteriorRoom.action} ↗</button></div>
+          <div className="interior-detail"><p className="eyebrow">CURRENT ROOM · {insideBuilding.type}</p><h3>{activeInteriorRoom.title}</h3><p>{activeInteriorRoom.detail}</p>{(insideBuilding.marketId==='bank'||insideBuilding.cityType==='bank'||insideBuilding.building_type==='bank')&&<section className="bank-inflation-panel"><p className="eyebrow">CITY ECONOMY REPORT</p><h3>MONTHLY INFLATION</h3><strong className="bank-inflation-rate">{Number(inflationSettings?.mode==='disabled'?0:inflationSettings?.monthly_rate||0).toFixed(2)}%</strong><span className="bank-inflation-source">{inflationSettings?.mode==='manual'?'MANUAL RATE':inflationSettings?.mode==='automatic'?'AUTOMATIC RATE':'INFLATION DISABLED · FIXED ECONOMY'}</span><div className="bank-inflation-chart">{inflationHistory.length?inflationHistory.map(item=><div className="bank-inflation-column" key={item.id}><div className="bank-inflation-bar-wrap"><i style={{height:Math.max(5,Math.min(100,(Number(item.monthly_rate)/Math.max(1,...inflationHistory.map(x=>Number(x.monthly_rate))))*100))+'%'}}/></div><b>{Number(item.monthly_rate).toFixed(1)}%</b><small>{new Date(item.recorded_at).toLocaleDateString('en-US',{month:'short',year:'2-digit'})}</small></div>):<p className="bank-inflation-empty">No inflation history recorded yet.</p>}</div></section>}<div className="interior-building-stat"><span>PROPERTY LEVEL</span><b>LVL {insideBuilding.level||1}</b></div><div className="interior-building-stat"><span>HOURLY CONTRIBUTION</span><b>$ {incomeRateFor(insideBuilding).toLocaleString('en-US')} / H</b></div><strong>$ {cash.toLocaleString('en-US')} <small>FAMILY CASH</small></strong><button onClick={()=>{setInsideBuilding(null);setTab(activeInteriorRoom.tab);}}>{activeInteriorRoom.action} ↗</button></div>
         </div>
       </div>
     </div>}
@@ -2502,7 +2542,23 @@ export default function App() {
     {cityEditor && isCityAdmin && <div className="city-admin-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setCityEditor(null);}}>
       <section className="city-admin-panel">
         <div className="city-admin-head"><div><p className="eyebrow">ROOT ADMINISTRATION</p><h2>CITY STRUCTURE CONTROL</h2></div><button onClick={()=>setCityEditor(null)} aria-label="Close">×</button></div>
-        {cityEditor.mode==="instructions" ? <><p className="muted">Select a building on the island. Assign its official use here; the change is stored centrally and appears for every player.</p><div className="admin-city-summary"><b>{cityStructures.filter(b=>publicCityBuildingTypes.includes(b.building_type)).length}</b><span>SHARED PUBLIC FACILITIES</span></div><button className="gold-button" onClick={()=>{setAdminEditing(true);setCityEditor(null);}}>START SELECTING ON THE MAP ↗</button></> : <>
+        {cityEditor.mode==="instructions" ? <>
+          <section className="inflation-admin-card">
+            <div className="inflation-admin-heading"><div><p className="eyebrow">CITY ECONOMY</p><h3>ECONOMY & INFLATION</h3></div><span className={'inflation-status '+(inflationSettings?.mode||'disabled')}>{(inflationSettings?.mode||'disabled').toUpperCase()}</span></div>
+            <p className="muted">Manage the monthly city-wide inflation rate. Changes are validated and saved by the server.</p>
+            <div className="inflation-mode-grid">
+              <button type="button" className={'inflation-mode '+(inflationSettings?.mode==='manual'?'active':'')} disabled={inflationBusy} onClick={()=>setInflationMessage('Enter a monthly rate below, review it, then confirm Manual mode.')}><b>MANUAL</b><small>Admin-set monthly rate</small></button>
+              <button type="button" className="inflation-mode unavailable" disabled title="Automatic engine is not deployed yet"><b>AUTOMATIC</b><small>Server-calculated · not yet available</small></button>
+              <button type="button" className={'inflation-mode '+(inflationSettings?.mode==='disabled'?'active':'')} disabled={inflationBusy||inflationSettings?.mode==='disabled'} onClick={()=>saveInflationMode('disabled')}><b>DISABLED / FIXED</b><small>Pause inflation; gameplay continues</small></button>
+            </div>
+            <div className="inflation-current-rate"><span>CONFIRMED MONTHLY RATE</span><strong>{Number(inflationSettings?.monthly_rate||0).toFixed(2)}%</strong></div>
+            <label className="inflation-rate-label" htmlFor="inflation-monthly-rate">MANUAL MONTHLY INFLATION (%)</label>
+            <div className="inflation-rate-entry"><input id="inflation-monthly-rate" type="number" min="0" step="0.01" value={inflationRateDraft} onChange={e=>setInflationRateDraft(e.target.value)} placeholder="e.g. 2.5" disabled={inflationBusy}/><button className="gold-button" disabled={inflationBusy||inflationRateDraft.trim()===''} onClick={()=>saveInflationMode('manual')}>{inflationBusy?'SAVING…':'PREVIEW & CONFIRM'}</button></div>
+            <p className="inflation-preview">Preview: {inflationRateDraft.trim()!==''&&Number.isFinite(Number(inflationRateDraft))?Number(inflationRateDraft).toFixed(2)+'% monthly':'Enter a rate to preview it.'} Existing player balances are never adjusted directly.</p>
+            {inflationMessage&&<p className="inflation-feedback" role="status">{inflationMessage}</p>}
+            {inflationSettings?.mode==='automatic'&&<p className="inflation-feedback">Automatic engine status: {inflationSettings.automatic_engine_enabled?'Enabled':'Not deployed'}.</p>}
+          </section>
+          <p className="muted">Select a building on the island. Assign its official use here; the change is stored centrally and appears for every player.</p><div className="admin-city-summary"><b>{cityStructures.filter(b=>publicCityBuildingTypes.includes(b.building_type)).length}</b><span>SHARED PUBLIC FACILITIES</span></div><button className="gold-button" onClick={()=>{setAdminEditing(true);setCityEditor(null);}}>START SELECTING ON THE MAP ↗</button></> : <>
           <p className="muted">MAP LOT · X {Math.round(cityEditor.x)} / Y {Math.round(cityEditor.y)}</p>
           <label>BUILDING CATEGORY</label>
           <select value={cityEditorType} onChange={e=>setCityEditorType(e.target.value)}>{cityBuildingTypes.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select>
