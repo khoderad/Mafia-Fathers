@@ -1235,3 +1235,65 @@
   }
   .residential-back-button { min-height:42px; font-size:10px; }
 }
+
+
+/* City property panel: keep the unit register contained and scrollable to the final floor. */
+.game-app .property-sheet.property-sheet-open {
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  max-height:min(78dvh,780px);
+  overflow:hidden;
+}
+.game-app .property-sheet .residential-back-button {
+  flex:0 0 auto;
+  position:relative;
+  top:auto;
+  min-height:34px;
+  height:34px;
+  margin:0 0 9px;
+  padding:6px 10px;
+  font-size:9px;
+  letter-spacing:1.35px;
+}
+.game-app .property-sheet .residential-unit-list {
+  flex:1 1 auto;
+  min-height:0;
+  max-height:min(54dvh,560px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:3px 4px 10px 2px;
+  scrollbar-width:thin;
+  scrollbar-color:#8f7549 #1a1c17;
+}
+.game-app .property-sheet .residential-unit-row {
+  min-height:52px;
+  grid-template-columns:minmax(68px,.85fr) minmax(100px,1.15fr) auto;
+  gap:7px;
+  padding:7px 8px;
+}
+.game-app .property-sheet .residential-buy-button {
+  min-width:48px;
+  padding:7px 8px;
+}
+.game-app .property-sheet .notice { flex:0 0 auto; }
+.game-app .map-controls {
+  left:14px;
+  right:auto;
+  bottom:14px;
+}
+.game-app .player-walk-pad { display:none !important; }
+.game-app .map-hint { left:auto; right:14px; bottom:17px; }
+@media(max-width:700px) {
+  .game-app .property-sheet.property-sheet-open {
+    left:8px;
+    right:8px;
+    bottom:66px;
+    width:auto;
+    max-height:72dvh;
+    padding:10px 12px;
+  }
+  .game-app .property-sheet .residential-unit-list { max-height:48dvh; }
+  .game-app .map-controls { left:9px; right:auto; bottom:8px; }
+  .game-app .map-hint { left:auto; right:9px; bottom:10px; }
+}
