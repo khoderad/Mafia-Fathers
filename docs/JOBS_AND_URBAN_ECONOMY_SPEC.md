@@ -1,0 +1,214 @@
+# Nexora City — Jobs & Urban Economy Specification
+
+Status: Approved design specification; implementation not yet completed.
+Project repository: `khoderad/Mafia-Fathers`
+Game name: Nexora City
+
+## 1. Final global rules
+
+- Judge appointment: a player must first reach Lawyer Level 3, then submit an appointment request. The player may act as a judge only after the request is approved.
+- Commercial offices: each player may own/manage only one active commercial office at a time.
+- Taxi-company revenue: combined model — a daily base payment for each active taxi plus additional revenue from completed rides.
+- Each profession must have its own dedicated management window (profession-specific dashboard).
+- A residential property may be converted to a commercial office/shop through the property details panel by paying a municipal conversion fee. The fee is credited to the city/municipal treasury.
+- Conversion fees, taxi base rates, ride fares, and other economy balance values remain configurable and must not be hard-coded until balancing values are approved.
+
+## 2. Property use, conversion, and sales
+
+### Property conversion
+- In the property details panel, show a **Convert** action to the owner.
+- Allow eligible residential units to be converted to commercial use (office, shop, and other supported business premises).
+- Charge the owner a conversion fee set by the municipality/game economy.
+- Credit the fee to the municipal treasury.
+- Enforce the global limit of one active commercial office per player. A player must not bypass this limit by opening multiple professions from multiple units.
+- The exact supported property classes and any restrictions by building type are configurable.
+
+### Unowned properties
+- Properties that have never been purchased and are available in the city remain directly purchasable by clicking the building and using the normal purchase flow.
+- These properties are not listed through real-estate agents.
+
+### Owner resale
+For a property already owned by a player, provide two distinct options:
+1. **Immediate release/liquidation:** the owner may release the property and receive 50% of its total financial/property value immediately.
+2. **Agency sale:** the owner chooses an active real-estate agent and grants that agent an exclusive sale mandate. The property is then listed by that agent.
+
+Agency sale flow:
+- On clicking Sell, show the list of active real-estate agents.
+- The owner selects one agent and grants the sale mandate.
+- The property appears in that agent's managed listings.
+- When another player purchases the listing, transfer ownership to the buyer and automatically distribute the sale proceeds: 90% to the owner and 10% commission to the agent.
+- The 10% commission is calculated from the final sale price.
+- A listing must have at most one active mandate at a time.
+- The owner should be able to revoke the mandate while the property remains unsold.
+- Prevent the owner from purchasing their own listing or completing duplicate sales.
+
+## 3. Professions
+
+### 3.1 Real-estate agent (مشاور املاک)
+Requirements:
+- One eligible property converted to a commercial office.
+- Registration/activation as a real-estate business.
+- The player must be within the one-active-commercial-office limit.
+
+Gameplay:
+- Manage properties consigned by their owners.
+- Display listing details, owner, asking price, listing status, and time listed.
+- Complete sales to other players.
+- Automatically pay 90% of the sale price to the owner and 10% to the agent.
+- Unowned city properties remain outside the agency system and use direct purchase.
+
+Dedicated management window:
+- Active listings
+- Sold properties
+- Cancelled/revoked mandates
+- Listing details and status
+- Commission per sale
+- Total commissions and transaction history
+
+### 3.2 Taxi company (شرکت تاکسی‌رانی)
+Requirements:
+- At least five vehicles in the active fleet.
+- One commercial office (a residential unit may be converted).
+- Vehicles may be company-owned or rented from other players, subject to active fleet rules.
+
+Gameplay and revenue:
+- The company receives a configurable daily base payment for each active taxi.
+- The company also earns revenue from completed rides.
+- Vehicle owners may voluntarily rent their cars to a taxi company of their choice.
+- A vehicle rental contract defines the daily rent paid to its owner and the contract duration.
+- Rental payments are credited to the vehicle owner according to the contract.
+- Only active, eligible vehicles count toward the minimum fleet size and daily base payment.
+- Inactive, broken, or otherwise unavailable vehicles must not generate taxi income.
+- Track company income and rental/operating expenses separately.
+
+Dedicated management window:
+- Active taxi fleet
+- Vehicle model and details
+- Vehicle owner (company or player)
+- Active/inactive/maintenance status
+- Completed rides and ride revenue
+- Daily base revenue per active taxi
+- Rental agreements, daily rent, and expiry
+- Drivers/employees
+- Total income, expenses, and net result
+
+### 3.3 Lawyer (وکیل)
+Requirements:
+- One commercial office.
+- Clean-record eligibility: the player has never been imprisoned, or at least one month has elapsed since the most recent arrest/detention, according to the game's justice records.
+
+Gameplay:
+- Players who file complaints may hire a lawyer to help progress their cases faster.
+- The lawyer may review and accept eligible cases.
+- On successful acceptance/outcome of a complaint, 30% of the amount received by the complainant is paid to the lawyer, according to the agreed contract.
+- The precise definition of a successful complaint and the payment trigger must be enforced by the authoritative case system to prevent duplicate payouts.
+- Every 10 completed cases increase the lawyer's level by one.
+- Rejected, cancelled, duplicate, or unfinished cases do not count toward level progression.
+
+Dedicated management window:
+- Available cases
+- Accepted/active cases
+- Completed cases
+- Rejected/cancelled cases
+- Client contracts
+- Case status and history
+- Lawyer level and completed-case progress
+- Fees/commissions and income history
+
+### 3.4 Judge (قاضی)
+Requirements and appointment:
+- The player must first reach Lawyer Level 3.
+- The eligible player submits a judge appointment request.
+- Appointment is not automatic: the request must be reviewed and approved before judge permissions are granted.
+- The approval authority and review criteria are configurable and require a separate game-administration decision.
+- Once appointed, the player works in the judicial section of the police department.
+- A player acting as a judge must not simultaneously act as a lawyer. Disable or suspend lawyer practice while judge appointment is active.
+
+Gameplay:
+- Review complaints and case evidence.
+- Accept or reject complaints according to game rules.
+- Issue rulings and case outcomes.
+- Handle eligible appeals/reviews if that feature is enabled.
+- Prevent a judge from handling their own cases or cases involving their own businesses, close family/crew, or direct conflicts of interest.
+
+Dedicated management window:
+- Pending complaints
+- Cases under review
+- Evidence and case timeline
+- Decisions/rulings
+- Completed cases
+- Eligible appeals
+- Judge activity and decision history
+
+### 3.5 Gun shop (اسلحه‌فروشی)
+Requirements:
+- One eligible commercial shop/property.
+- Up to 10 employees.
+
+Gameplay:
+- Sell the in-game weapon catalogue to eligible players, including players in criminal roles.
+- Manage product prices and inventory.
+- In-game weapons/equipment may reduce the time required for selected robbery missions, according to balance rules.
+- Equipment must not remove detection/arrest risk or bypass mission requirements.
+- Product availability, purchase eligibility, and mission effects are controlled by game rules.
+- Employee permissions should be limited by the shop owner's role settings.
+
+Dedicated management window:
+- Product catalogue and prices
+- Inventory/stock
+- Sales and transaction history
+- Employees (maximum 10)
+- Revenue, expenses, and profit
+- Product availability and eligibility
+
+## 4. Profession-specific management interface
+
+Every profession must have its own **Profession Special** / dedicated management panel. Do not use one generic panel with only a title change.
+
+The panel should show only the actions, records, metrics, and permissions relevant to that profession. At minimum:
+- Overview and current business status
+- Profession-specific operations
+- Assets/listings/cases/fleet/products
+- Employees or contracts where relevant
+- Income, expenses, commissions, and transaction history
+- Status indicators and actionable empty states
+
+The existing shop interface should show its product list and prices. The lawyer interface should separate available, active, and completed cases. The taxi-company interface should show active taxis, vehicle models, and income.
+
+## 5. Shared implementation and data-integrity requirements
+
+- All money transfers, property transfers, commissions, fees, rent payments, and case rewards must be validated and applied atomically by a trusted server/database function; never trust client-calculated balances.
+- Use unique transaction identifiers and idempotent processing to prevent duplicate charges or payouts.
+- Store ownership, property-use type, listing mandate, business ownership, employment, vehicle ownership, rental contracts, case status, appointments, and financial transactions as separate auditable records.
+- Enforce one active commercial office per player at the data layer, not only by hiding UI controls.
+- Enforce one active sale mandate per property.
+- Check eligibility and permissions on every relevant operation.
+- Keep an auditable history for property sales, business conversions, taxi rentals, case decisions, and all financial transactions.
+- Use configurable economy settings for fees and rewards. Do not invent or hard-code values that have not been approved.
+- Add clear loading, success, error, empty, and permission-denied states to all profession panels.
+
+## 6. Decisions still requiring balancing/product approval
+
+The following values or policies have not yet been specified and must remain configurable/TBD:
+- Municipal conversion fee amounts and whether fees vary by property type.
+- Taxi daily base payment per active vehicle.
+- Ride pricing, trip generation, and how ride revenue is split between company and driver.
+- Taxi rental contract minimum/maximum duration and default rent guidance.
+- Whether the 30% lawyer fee is calculated from the complainant's gross award or net amount after other deductions.
+- Who reviews judge appointment requests and the detailed appointment criteria.
+- The weapon catalogue, shop stock replenishment, pricing limits, and exact mission-time reductions.
+- Whether the one-commercial-office rule permits a player to own a separate residence while operating one office (recommended: yes; the limit applies to active commercial offices/business premises, not ordinary residential ownership).
+
+## 7. Suggested implementation order
+
+1. Data model and server-authoritative economy/transaction foundation.
+2. Property conversion and one-commercial-office enforcement.
+3. Real-estate mandates, listings, direct purchases, and sale settlement.
+4. Profession registration and dedicated management-panel framework.
+5. Taxi fleet, player vehicle rentals, daily base revenue, and ride revenue.
+6. Lawyer cases, contracts, fee settlement, and level progression.
+7. Judge appointment workflow and judicial permissions.
+8. Gun-shop inventory, employees, and purchase eligibility.
+9. Audit logs, abuse prevention, localization, and end-to-end tests.
+
+This document is the approved product/design specification. It does not claim that these professions or backend systems are already implemented.
