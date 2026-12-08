@@ -846,6 +846,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
         </div>
       </div>
     </div>
+    <div className="map-clock" aria-label="Iran local time"><span>IRAN</span><b>{iranClock.toLocaleTimeString("en-GB",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit"})}</b></div>
     <div className="map-compass">N ↑</div>
     <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(.12)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(-.12)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => {const rect=viewport.current?.getBoundingClientRect();if(rect){const zoom=clamp(Math.min(rect.width/worldWidth,rect.height/worldHeight)*.96,.02,.5);setView({x:0,y:0,zoom});}}} aria-label="Fit island">⌖</button><button type="button" className={cameraMode==='follow'?'camera-active':''} onPointerDown={e=>e.stopPropagation()} onClick={()=>{const next=cameraMode==='follow'?'free':'follow';setCameraMode(next);if(next==='follow')centerPlayerAt(playerPosition);}} aria-label="Toggle follow camera">{cameraMode==='follow'?'◎':'◉'}</button></div>
     <div className="map-hint">{cameraMode==='follow'?'FOLLOW CAMERA · TAP A ROAD TO MOVE':'FREE CAMERA · TAP A ROAD TO MOVE'} <span className="desktop-move-hint">· WASD / ARROWS · SHIFT SPRINT</span></div>
@@ -1837,9 +1838,8 @@ export default function App() {
     {profileOpen&&<div className="mf-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setProfileOpen(false);}}>
       <section className="mf-profile-modal">
         <header className="mf-modal-head"><div><p className="eyebrow">MAFIA FATHERS · ACCOUNT</p><h2>PLAYER PROFILE</h2></div><button onClick={()=>setProfileOpen(false)} aria-label="Close profile">×</button></header>
-        <div className="mf-modal-tabs"><button className={profileTab==='profile'?'active':''} onClick={()=>setProfileTab('profile')}>PROFILE</button><button className={profileTab==='social'?'active':''} onClick={()=>setProfileTab('social')}>SOCIAL</button></div>
-        {profileTab==='profile'?<ProfilePanel profile={profile} session={session} cash={cash} buildings={buildings} ownedPropertyValue={ownedPropertyValue} usernameDraft={usernameDraft} setUsernameDraft={setUsernameDraft} saveUsername={saveUsername} profileBusy={profileBusy} profileMessage={profileMessage} setProfileMessage={setProfileMessage} />:
-        <div className="mf-social-content">
+        <div className="mf-modal-tabs mf-profile-tabs"><button className={profileTab==='profile'?'active':''} onClick={()=>setProfileTab('profile')}>ACCOUNT SETTINGS</button><button className={profileTab==='social'?'active':''} onClick={()=>setProfileTab('social')}>SOCIAL</button><button className={profileTab==='family'?'active':''} onClick={()=>setProfileTab('family')}>FAMILY</button></div>
+        {profileTab==='profile'?<ProfilePanel profile={profile} session={session} cash={cash} buildings={buildings} ownedPropertyValue={ownedPropertyValue} usernameDraft={usernameDraft} setUsernameDraft={setUsernameDraft} saveUsername={saveUsername} profileBusy={profileBusy} profileMessage={profileMessage} setProfileMessage={setProfileMessage} />:profileTab==='social'?<div className="mf-social-content">
           <div className="mf-section-title">FRIENDS · {friends.length}</div>
           <div className="mf-search-row"><input value={friendSearch} onChange={e=>setFriendSearch(e.target.value)} placeholder="Search username (min 3 chars)"/><button onClick={searchPlayers}>SEARCH</button></div>
           {friendResults.map(p=><div className="mf-list-row" key={p.id}><b>{p.username}</b><span>{p.relation?(p.relation.status==='accepted'?'FRIENDS':'REQUEST PENDING'):<button onClick={()=>sendFriendRequest(p.id)}>ADD FRIEND</button>}</span></div>)}
@@ -1850,13 +1850,16 @@ export default function App() {
           {!friendRequests.length&&<p className="mf-empty">No incoming friend requests.</p>}
           <div className="mf-section-title">SENT REQUESTS · {sentFriendRequests.length}</div>
           {sentFriendRequests.map(r=><div className="mf-list-row" key={r.id}><b>{r.username}</b><span>WAITING FOR RESPONSE</span></div>)}
+          {profileMessage&&<p className="mf-message">{profileMessage}</p>}
+        </div>:<div className="mf-social-content">
           <div className="mf-section-title">FAMILY · {networkFamily?.name||'NO FAMILY'}</div>
-          {networkFamily?<p className="mf-empty">ROLE: {networkFamily.myRole?.toUpperCase()} · {networkMembers.length} MEMBERS</p>:<>{familyDirectory.filter(f=>!familyJoinRequests.some(r=>r.family_id===f.id&&r.requester_id===session.user.id)).slice(0,12).map(f=><div className="mf-list-row" key={f.id}><b>{f.name}</b><button onClick={()=>requestFamilyJoin(f.id)}>REQUEST TO JOIN</button></div>)}<p className="mf-empty">Choose a family to send a membership request.</p></>}
+          {networkFamily?<><div className="mf-list-row"><b>YOUR ROLE</b><span>{networkFamily.myRole?.toUpperCase()}</span></div><div className="mf-section-title">FAMILY MEMBERS · {networkMembers.length}</div>{networkMembers.map((member,index)=><div className="mf-list-row" key={member.user_id||member.id||index}><b>{member.username||member.profiles?.username||member.profile?.username||'PLAYER'}</b><span>{(member.role||'MEMBER').toUpperCase()}</span></div>)}</>:<>{familyDirectory.slice(0,20).map(f=><div className="mf-list-row" key={f.id}><b>{f.name}</b><button onClick={()=>requestFamilyJoin(f.id)}>REQUEST TO JOIN</button></div>)}{!familyDirectory.length&&<p className="mf-empty">No families available yet.</p>}</>}
           <div className="mf-section-title">MY FAMILY REQUESTS · {familyJoinRequests.filter(r=>r.requester_id===session.user.id).length}</div>
           {familyJoinRequests.filter(r=>r.requester_id===session.user.id).map(r=><div className="mf-list-row" key={r.id}><b>{r.familyName}</b><span>WAITING FOR RESPONSE</span></div>)}
-          <div className="mf-section-title">FAMILY REQUESTS · {familyJoinRequests.filter(r=>networkFamily?.id===r.family_id&&networkFamily?.myRole==='leader').length}</div>
+          <div className="mf-section-title">FAMILY JOIN REQUESTS · {familyJoinRequests.filter(r=>networkFamily?.id===r.family_id&&networkFamily?.myRole==='leader').length}</div>
           {familyJoinRequests.filter(r=>networkFamily?.id===r.family_id&&networkFamily?.myRole==='leader').map(r=><div className="mf-list-row" key={r.id}><b>{r.requesterName}</b><span><button onClick={()=>answerFamilyRequest(r.id,true)}>ACCEPT</button><button className="muted-action" onClick={()=>answerFamilyRequest(r.id,false)}>DECLINE</button></span></div>)}
           {profileMessage&&<p className="mf-message">{profileMessage}</p>}
+        </div>}
         </div>}
       </section>
     </div>}
