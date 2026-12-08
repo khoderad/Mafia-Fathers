@@ -1541,7 +1541,6 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           </g>
           <text x="115" y="3010" fill="#d4bd8d" fontSize="38" letterSpacing="8">LOWER MANHATTAN</text>
           <text x="115" y="3050" fill="#9c9988" fontSize="20" letterSpacing="4">DISTRICT 02 / INDUSTRIAL QUARTER</text>
-          </g>
           <g className="coastal-surf" fill="none" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none">
             <path d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z" stroke="#e7e1c8" strokeWidth="30" opacity=".23"/>
             <path className="surf-foam surf-foam-wide" d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z" stroke="#e7f0df" strokeWidth="18" strokeDasharray="52 38" opacity=".68"/>
@@ -1554,7 +1553,9 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               <path d="M-5 -4l82 -31" stroke="#dfca9e" strokeWidth="3"/>
               <circle cx="7" cy="-2" r="4" fill="#272d29" stroke="#c1ab7f" strokeWidth="1.5"/>
               <circle cx="62" cy="-24" r="4" fill="#272d29" stroke="#c1ab7f" strokeWidth="1.5"/>
-            </g>)}
+            </g>
+          </g>
+)}
           </g>
           <g className="shore-rocks" pointerEvents="none">
             {[[265,360],[2350,460],[2470,820],[2480,1130],[2470,1760],[2440,2220],[2260,2820],[1960,2990],[1550,3080],[920,3085],[420,3020],[180,2710],[115,2260],[130,1780],[125,1250],[175,820]].map(([x,y],i)=><g key={'shore-rock-'+i} transform={'translate('+x+' '+y+')'}>
