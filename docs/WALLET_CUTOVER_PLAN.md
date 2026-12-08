@@ -79,3 +79,28 @@ The current property RPCs already lock the unit and player save, which is a usef
 ## Explicit non-actions in this planning step
 
 This document does not reconcile balances, change wallet authority, change any player balance, alter inflation settings, or deploy an APK. Those actions remain blocked until the complete cutover path and frontend compatibility are ready.
+
+
+## Phase 0 implementation — wallet-backed residential RPCs prepared (2026-12-08)
+
+Applied Supabase migration `prepare_wallet_backed_residential_economy_v1`.
+
+### Added database foundation
+- Added private singleton `economy_migration_control`, initialized to `legacy`. Only trusted server/service-role access is granted to the control table; anon/authenticated have no table grants or policies.
+- Added private `wallet_economy_requests` for per-user request replay records, including zero-value rent claims.
+- Added unique per-user wallet ledger idempotency index for non-null idempotency keys.
+- Added wallet-backed v1 RPCs for residential purchase, sale and rent. They validate authenticated identity, require migration mode `wallet`, lock relevant rows, update wallet + ledger + property/claim state in one transaction, and persist the response for retries.
+- RPC execute is granted to authenticated only; anon/public execute is revoked. All three are SECURITY DEFINER with an empty search_path.
+
+### Verification
+- Migration applied successfully.
+- The migration control row is still `legacy`; the new wallet RPCs therefore reject execution with `WALLET_MODE_NOT_ACTIVE` after authentication checks. They are not active gameplay paths.
+- Verified all three functions are SECURITY DEFINER, authenticated EXECUTE is true, anon EXECUTE is false.
+- No player balances, wallet ledger rows, property ownership, or rent claims were changed by this migration.
+
+### Important limitations / next work
+- Frontend is not yet calling these v1 RPCs; existing legacy property RPCs and browser autosave remain unchanged.
+- Authenticated end-to-end tests (owner/non-owner, replay, concurrency, insufficient funds) remain pending; do not activate wallet mode before those tests and full-flow frontend migration.
+- Add post-lock idempotency rechecks for concurrent identical request IDs before production activation.
+- Add a trusted admin/service-only cutover procedure to move the control state after a reviewed, atomic per-account reconciliation.
+- Do not set `city_inflation_settings.wallet_ledger_authoritative=true`.
