@@ -235,6 +235,10 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       return { zoom, x: clamp(v.x, -max.x, max.x), y: clamp(v.y, -max.y, max.y) };
     });
   }
+  function stepPlayer(dx,dy) {
+    const next={x:clamp((playerTarget||playerPosition).x+dx,120,2480),y:clamp((playerTarget||playerPosition).y+dy,120,3080)};
+    setPlayerTarget(next);
+  }
 
   useEffect(() => {
     if(!playerTarget)return;
@@ -814,6 +818,11 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     <div className="map-compass">N ↑</div>
     <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(.12)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(-.12)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => {const rect=viewport.current?.getBoundingClientRect();if(rect){const zoom=clamp(Math.min(rect.width/worldWidth,rect.height/worldHeight)*.96,.02,.5);setView({x:0,y:0,zoom});}}} aria-label="Fit island">⌖</button><button type="button" className={cameraMode==='follow'?'camera-active':''} onPointerDown={e=>e.stopPropagation()} onClick={()=>{const next=cameraMode==='follow'?'free':'follow';setCameraMode(next);if(next==='follow')centerPlayerAt(playerPosition);}} aria-label="Toggle follow camera">{cameraMode==='follow'?'◎':'◉'}</button></div>
     <div className="map-hint">{cameraMode==='follow'?'FOLLOW CAMERA · TAP A ROAD TO MOVE':'FREE CAMERA · TAP A ROAD TO MOVE'}</div>
+    <div className="player-walk-pad" aria-label="Character movement controls">
+      <button type="button" onPointerDown={e=>e.stopPropagation()} onClick={()=>stepPlayer(0,-95)} aria-label="Walk north">▲</button>
+      <div><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={()=>stepPlayer(-85,0)} aria-label="Walk west">◀</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={()=>stepPlayer(85,0)} aria-label="Walk east">▶</button></div>
+      <button type="button" onPointerDown={e=>e.stopPropagation()} onClick={()=>stepPlayer(0,95)} aria-label="Walk south">▼</button>
+    </div>
   </div>;
 });
 export default function App() {
