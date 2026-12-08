@@ -550,7 +550,7 @@
 
 
 /* Lightweight vector city used on iPhone Safari instead of the animated Phaser canvas */
-.game-app .map-world .ios-city-map{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.game-app .map-world .ios-city-map{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:auto}
 
 
 /* GRAPHICS PASS 11 · distinct cinematic mission environments */
@@ -1202,3 +1202,10 @@
   .residential-unit-main small,.residential-unit-owner small { font-size:8px; }
   .residential-buy-button { padding:7px 6px; }
 }
+
+
+/* Residential map markers must receive taps; SVG was previously pointer-events:none. */
+.game-app .map-world .ios-city-map .residential-building-markers { pointer-events:all; }
+.game-app .map-world .ios-city-map .residential-map-building { pointer-events:all; cursor:pointer; }
+.residential-buy-button.is-owned { color:#b9c3b0; border-color:#64705f; background:#252c25; opacity:.72; cursor:not-allowed; }
+.game-app .property-sheet-open .residential-unit-list { display:flex; }
