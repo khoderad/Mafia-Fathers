@@ -942,9 +942,16 @@ export default function App() {
         if (createError) console.error('Profile creation failed:', createError.message);
         playerProfile = created;
       }
-      const { data: saved, error: saveError } = await supabase
+      let { data: saved, error: saveError } = await supabase
         .from('game_saves').select('save_data').eq('user_id', user.id).maybeSingle();
       if (saveError) console.error('Save load failed:', saveError.message);
+      // Daily apartment rent is calculated and credited by the database, never by the client.
+      const {data: rentResult,error:rentError}=await supabase.rpc('claim_residential_rent');
+      if(rentError) console.warn('Residential rent claim:',rentError.message);
+      if(Number(rentResult?.rent)>0){
+        const refreshed=await supabase.from('game_saves').select('save_data').eq('user_id',user.id).maybeSingle();
+        if(!refreshed.error) saved=refreshed.data;
+      }
       if (cancelled) return;
       setProfile(playerProfile ?? { username: user.email?.split('@')[0] || 'PLAYER', family_name: 'New Family' });
       if (saved?.save_data) {
