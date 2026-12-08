@@ -1122,3 +1122,15 @@
 .interior-art.citytype-jewelry{background:linear-gradient(145deg,#665239,#393023 60%,#211c16)}
 .interior-art.citytype-fashion_brand{background:linear-gradient(145deg,#61483f,#352b2b 60%,#211b1b)}
 .interior-art.citytype-office{background:linear-gradient(145deg,#4c5749,#2d372e 60%,#1a211b)}
+
+.admin-city-toggle.is-active{background:#80643b;color:#fff0c8;border-color:#e4c17e;box-shadow:0 0 14px #d8b36c55}
+.shared-city-building{cursor:pointer}
+.traffic-signals circle{animation:signalCycle 7s linear infinite}
+.traffic-signals circle:nth-of-type(1){animation-delay:0s}
+.traffic-signals circle:nth-of-type(2){animation-delay:-2.3s}
+.traffic-signals circle:nth-of-type(3){animation-delay:-4.6s}
+@keyframes signalCycle{
+  0%,28%{opacity:1}
+  29%,100%{opacity:.16}
+}
+@media(prefers-reduced-motion:reduce){.traffic-signals circle{animation:none!important}}
