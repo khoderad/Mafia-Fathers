@@ -95,7 +95,7 @@ function MissionScene({job,activeJob,jobNow}) {
 const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot }) {
   const host = useRef(null);
   const viewport = useRef(null);
-  const [view, setView] = useState({ x: 0, y: 0, zoom: 0.10 });
+  const [view, setView] = useState({ x: 0, y: 0, zoom: 0.96 });
   const [iranClock, setIranClock] = useState(() => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tehran' })));
   const isNight = iranClock.getHours() >= 19 || iranClock.getHours() < 6;
   const drag = useRef(null);
@@ -114,9 +114,11 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
 
   function limits(zoom) {
     const rect = viewport.current?.getBoundingClientRect();
+    const width = rect?.width || 390;
+    const height = rect?.height || 700;
     return {
-      x: Math.max(0, (worldWidth * zoom - (rect?.width || 390)) / 2),
-      y: Math.max(0, (worldHeight * zoom - (rect?.height || 700)) / 2)
+      x: Math.max(0, width * (zoom - 1) / 2),
+      y: Math.max(0, height * (zoom - 1) / 2)
     };
   }
   function pointerDown(e) {
@@ -149,7 +151,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
         const pts = [...pointers.current.values()];
         const distance = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
         setView(v => {
-          const zoom = clamp(pinch.current.zoom * distance / pinch.current.distance, 0.06, 0.50);
+          const zoom = clamp(pinch.current.zoom * distance / pinch.current.distance, 0.72, 2.4);
           const max = limits(zoom);
           return { zoom, x: clamp(v.x, -max.x, max.x), y: clamp(v.y, -max.y, max.y) };
         });
@@ -170,7 +172,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   }
   function zoomBy(amount) {
     setView(v => {
-      const zoom = clamp(v.zoom + amount, 0.06, 0.50);
+      const zoom = clamp(v.zoom + amount, 0.72, 2.4);
       const max = limits(zoom);
       return { zoom, x: clamp(v.x, -max.x, max.x), y: clamp(v.y, -max.y, max.y) };
     });
@@ -471,12 +473,12 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             </g>)}
           </g>          <g className="residential-houses">
             {[
-              [230,300,6,4],[820,300,10,4],[1580,300,10,4],
-              [230,790,7,5],[820,790,10,5],[1580,790,10,5],
-              [230,1600,7,5],[820,1600,10,5],[1580,1600,10,5],
-              [230,2470,7,4],[820,2470,10,4],[1580,2470,10,4]
+              [220,280,4,2],[820,280,4,2],[1580,280,4,2],
+              [220,790,4,2],[820,790,4,2],[1580,790,4,2],
+              [220,1600,4,2],[820,1600,4,2],[1580,1600,4,2],
+              [220,2470,4,2],[820,2470,4,2],[1580,2470,4,2]
             ].flatMap(([sx,sy,cols,rows],block)=>Array.from({length:cols*rows},(_,n)=>({x:sx+(n%cols)*54,y:sy+Math.floor(n/cols)*47,block,n}))).filter(h=>{
-              const reserved=[[1300,285,150],[1850,435,115],[1200,720,135],[600,700,115],[430,760,185],[1840,760,175],[950,1910,200],[1880,2530,180],[600,1290,100],[1990,1460,100],[950,2070,100],[1740,1870,100],[780,2670,100]];
+              const reserved=[[1300,330,125],[1850,350,120],[1200,850,145],[390,1300,125],[430,900,190],[1840,900,180],[1150,2100,205],[2050,2700,185],[390,1700,110],[2150,1700,110],[850,2550,110],[1650,2150,110],[1050,2900,110]];
               return !reserved.some(([x,y,r])=>Math.hypot(h.x-x,h.y-y)<r);
             }).map(h=><g key={'home-'+h.block+'-'+h.n} transform={'translate('+h.x+' '+h.y+')'}>
               <path d="M-23 5L0 -12 23 5 0 18Z" fill="#101410" opacity=".45"/>
@@ -486,9 +488,9 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               <path d="M-12 8v7m9 -2v7m14 -12v7" stroke="#e1c17d" strokeWidth="2.4" opacity=".72"/>
             </g>)}
           </g>
-          <g transform="translate(1200 720)"><path d="M-100 10L0 -48 100 10 0 68Z" fill="#171914"/><path d="M-88 0L0 -55 88 0 0 54Z" fill="#88734d" stroke="#d4b77f" strokeWidth="4"/><path d="M-88 0V70L0 125V54Z" fill="#554633"/><path d="M88 0V70L0 125V54Z" fill="#343126"/><text x="0" y="28" fill="#f1d99e" fontSize="22" textAnchor="middle">MF BANK</text></g>
-          <g transform="translate(600 700)"><path d="M-75 0L0 -45 75 0 0 45Z" fill="#92744d" stroke="#d2b579" strokeWidth="4"/><path d="M-75 0V70L0 115V45Z" fill="#554633"/><path d="M75 0V70L0 115V45Z" fill="#302b24"/><text x="0" y="28" fill="#f1d99e" fontSize="18" textAnchor="middle">FAMILY HQ</text></g>
-          <g transform="translate(1752 435)"><path d="M-75 0L0 -45 75 0 0 45Z" fill="#665b47" stroke="#bda475" strokeWidth="4"/><path d="M-75 0V70L0 115V45Z" fill="#494236"/><path d="M75 0V70L0 115V45Z" fill="#2f2c26"/><text x="0" y="28" fill="#f1d99e" fontSize="16" textAnchor="middle">MOTOR WORKS</text></g>
+          <g transform="translate(1200 850)"><path d="M-100 10L0 -48 100 10 0 68Z" fill="#171914"/><path d="M-88 0L0 -55 88 0 0 54Z" fill="#88734d" stroke="#d4b77f" strokeWidth="4"/><path d="M-88 0V70L0 125V54Z" fill="#554633"/><path d="M88 0V70L0 125V54Z" fill="#343126"/><text x="0" y="28" fill="#f1d99e" fontSize="22" textAnchor="middle">MF BANK</text></g>
+          <g transform="translate(390 1300)"><path d="M-75 0L0 -45 75 0 0 45Z" fill="#92744d" stroke="#d2b579" strokeWidth="4"/><path d="M-75 0V70L0 115V45Z" fill="#554633"/><path d="M75 0V70L0 115V45Z" fill="#302b24"/><text x="0" y="28" fill="#f1d99e" fontSize="18" textAnchor="middle">FAMILY HQ</text></g>
+          <g transform="translate(1850 350)"><path d="M-75 0L0 -45 75 0 0 45Z" fill="#665b47" stroke="#bda475" strokeWidth="4"/><path d="M-75 0V70L0 115V45Z" fill="#494236"/><path d="M75 0V70L0 115V45Z" fill="#2f2c26"/><text x="0" y="28" fill="#f1d99e" fontSize="16" textAnchor="middle">MOTOR WORKS</text></g>
           <g fill="#e1c17d" opacity=".75"><circle cx="550" cy="207" r="12"/><circle cx="970" cy="447" r="12"/><circle cx="1520" cy="427" r="12"/><circle cx="1940" cy="737" r="12"/><circle cx="830" cy="927" r="12"/><circle cx="1520" cy="1117" r="12"/></g>
           <text x="115" y="65" fill="#d4bd8d" fontSize="38" letterSpacing="8">LITTLE ITALY</text>
           <text x="115" y="105" fill="#9c9988" fontSize="20" letterSpacing="4">DISTRICT 01 / FAMILY TERRITORY</text>
@@ -496,10 +498,10 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <text x="120" y="1450" fill="#a49b81" fontSize="20" letterSpacing="5">NEW YORK · 1928</text>
           <g className="public-parks">
             {[
-              {x:430,y:760,w:300,h:190,name:'WASHINGTON PARK'},
-              {x:1840,y:760,w:280,h:180,name:'RIVERSIDE GARDENS'},
-              {x:950,y:1910,w:340,h:205,name:'LIBERTY COMMON'},
-              {x:1880,y:2530,w:310,h:195,name:'MAPLEWOOD PARK'}
+              {x:430,y:900,w:300,h:190,name:'WASHINGTON PARK'},
+              {x:1840,y:900,w:280,h:180,name:'RIVERSIDE GARDENS'},
+              {x:1150,y:2100,w:340,h:205,name:'LIBERTY COMMON'},
+              {x:2050,y:2700,w:310,h:195,name:'MAPLEWOOD PARK'}
             ].map((p,i)=><g key={'park-'+i} transform={'translate('+p.x+' '+p.y+')'}>
               <rect x={-p.w/2} y={-p.h/2} width={p.w} height={p.h} rx="28" fill="#263f2b" stroke="#9e966d" strokeWidth="8"/>
               <path d={'M-'+p.w*.4+' 0H'+p.w*.4+' M0 -'+p.h*.38+'V'+p.h*.38} stroke="#b5a77b" strokeWidth="12" opacity=".8"/>
@@ -522,12 +524,12 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           </g>
           <g className="civic-buildings">
             {[
-              {x:1300,y:285,w:190,h:120,name:'CITY HALL',kind:'civic'},
-              {x:600,y:1290,w:145,h:96,name:'POLICE WEST',kind:'police'},
-              {x:1990,y:1460,w:145,h:96,name:'POLICE EAST',kind:'police'},
-              {x:950,y:2070,w:130,h:92,name:'ST. MARY HOSPITAL',kind:'hospital'},
-              {x:1740,y:1870,w:130,h:92,name:'RIVERSIDE HOSPITAL',kind:'hospital'},
-              {x:780,y:2670,w:130,h:92,name:'MERCY HOSPITAL',kind:'hospital'}
+              {x:1300,y:330,w:160,h:100,name:'CITY HALL',kind:'civic'},
+              {x:390,y:1700,w:125,h:84,name:'POLICE WEST',kind:'police'},
+              {x:2150,y:1700,w:125,h:84,name:'POLICE EAST',kind:'police'},
+              {x:850,y:2550,w:118,h:82,name:'ST. MARY HOSPITAL',kind:'hospital'},
+              {x:1650,y:2150,w:118,h:82,name:'RIVERSIDE HOSPITAL',kind:'hospital'},
+              {x:1050,y:2900,w:118,h:82,name:'MERCY HOSPITAL',kind:'hospital'}
             ].map((b,i)=><g key={'civic-'+i} transform={'translate('+b.x+' '+b.y+')'}>
               <path d={'M-'+b.w/2+' 0L0 -'+b.h*.48+' '+b.w/2+' 0V'+b.h*.65+'H-'+b.w/2+'Z'} fill={b.kind==='hospital'?'#777f78':b.kind==='police'?'#596b76':'#817253'} stroke="#d2bd8c" strokeWidth="5"/>
               <path d={'M-'+b.w*.42+' 0L0 -'+b.h*.42+' '+b.w*.42+' 0'} fill="none" stroke="#e1cf9f" strokeWidth="9"/>
@@ -562,18 +564,6 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               </g>;
             })}
           </g>
-          <g className="district-extension">
-            {Array.from({length:4},(_,row)=>Array.from({length:4},(_,col)=>{ const x=520+col*470,y=[1900,2100,2500,2700][row],w=92+(col%3)*12;
-              return <g key={'south-block-'+row+'-'+col} transform={'translate('+x+' '+y+')'}>
-                <path d={'M-'+w*.68+' 12L0 -'+(w*.34)+' '+w*.68+' 12 0 '+(w*.68)+'Z'} fill="#101410" opacity=".58"/>
-                <path d={'M-'+w*.58+' 0L0 -'+(w*.38)+' '+w*.58+' 0 0 '+(w*.38)+'Z'} fill={['#746448','#625b47','#52604f','#6b5b43'][(row+col)%4]} stroke="#aa9568" strokeWidth="2"/>
-                <path d={'M-'+w*.58+' 0V'+(w*.56)+'L0 '+(w*.94)+'V'+(w*.38)+'Z'} fill="#4a4031"/>
-                <path d={'M'+w*.58+' 0V'+(w*.56)+'L0 '+(w*.94)+'V'+(w*.38)+'Z'} fill="#292e27"/>
-                <path d="M-28 15v15m18 -7v15m25 -15v15" stroke="#e1c17d" strokeWidth="6" opacity=".75"/>
-                {col%2===0&&<path d="M-10 -25h20v-9h-20z" fill="#272b25" stroke="#9e8c65" strokeWidth="2"/>}
-              </g>;
-            }))}
-          </g>
           <g className="street-glows">
             {Array.from({length:18},(_,i)=>{
               const x=240+(i%5)*430,y=1620+Math.floor(i/5)*360;
@@ -606,7 +596,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       </div>
     </div>
     <div className="map-compass">N ↑</div>
-    <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(.12)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(-.12)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => setView({x:0,y:0,zoom:.10})} aria-label="Reset map">⌖</button></div>
+    <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(.12)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(-.12)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => setView({x:0,y:0,zoom:.96})} aria-label="Reset map">⌖</button></div>
     <div className="map-hint">DRAG TO EXPLORE · PINCH TO ZOOM</div>
   </div>;
 });
