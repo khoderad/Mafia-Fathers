@@ -1568,7 +1568,8 @@ export default function App() {
         const data = saved.save_data;
         if (loadedEconomyMode==='wallet') setCash(Number.isFinite(economyBalance)?economyBalance:0);
         else if (Number.isFinite(data.cash)) setCash(data.cash);
-        if (Number.isFinite(data.respect)) setRespect(data.respect);
+        if (loadedEconomyMode==='wallet') setRespect(Number(economySnapshot?.respect)||0);
+        else if (Number.isFinite(data.respect)) setRespect(data.respect);
         if (Array.isArray(data.buildings)) setBuildings(data.buildings);
         if (Array.isArray(data.landPlots)) setLandPlots(data.landPlots);
         if (Array.isArray(data.territories)) setTerritories(data.territories);
@@ -2056,7 +2057,16 @@ export default function App() {
   }
   async function buyMarketBusiness(option) {
     if(economyMode==='wallet'){
-      setNotice('Market business purchases will be enabled after server-side Respect progression is migrated.');
+      const targetPlot=freeOwnedPlot;
+      if(!targetPlot){setNotice('Buy and secure an empty plot on the city map first.');return;}
+      const result=await walletPropertyMutation('buy_market_business',targetPlot.id,null,option.id);
+      if(result){
+        const created=result.buildings?.[result.buildings.length-1];
+        if(created)setSelected(created.id);
+        if(Number.isFinite(Number(result.respect)))setRespect(Number(result.respect));
+        setTab('empire');
+        setNotice(option.name+' acquired. Your new asset is now part of the family portfolio.');
+      }
       return;
     }
     const targetPlot = freeOwnedPlot;
@@ -2179,7 +2189,7 @@ export default function App() {
     if (!target) return;
     if(economyMode==='wallet'){
       const result=await walletPropertyMutation('upgrade_property',null,buildingId);
-      if(result){setRespect(v=>v+10);setNotice(`${target.name} upgraded. The family grows stronger.`);}
+      if(result){setRespect(Number(result.respect)||0);setNotice(`${target.name} upgraded. The family grows stronger.`);}
       return;
     }
     const upgradeCost = (target.level || 1) * 2500;
