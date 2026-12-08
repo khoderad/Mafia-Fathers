@@ -2,6 +2,11 @@ name: Build Android APK
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'android-assets/**'
+      - '.github/workflows/android-apk.yml'
+      - 'capacitor.config.ts'
 
 permissions:
   contents: read
@@ -74,14 +79,35 @@ jobs:
           """)
           PY
 
+      - name: Apply Nexora City launcher identity
+        run: |
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26
+          cp android-assets/ic_launcher_background.xml android/app/src/main/res/drawable/ic_launcher_background.xml
+          cp android-assets/ic_launcher_foreground.xml android/app/src/main/res/drawable/ic_launcher_foreground.xml
+          cp android-assets/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          p=Path("android/app/src/main/AndroidManifest.xml")
+          tree=ET.parse(p); root=tree.getroot()
+          ns="{http://schemas.android.com/apk/res/android}"
+          app=root.find("application")
+          app.set(ns+"label","Nexora City")
+          app.set(ns+"icon","@mipmap/ic_launcher")
+          p.write_text('<?xml version="1.0" encoding="utf-8"?>\\n'+ET.tostring(root,encoding="unicode"))
+          PY
+
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
 
+      - name: Name beta APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Nexora-City-Beta.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: nexora-city-android-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Nexora-City-Beta-APK
+          path: Nexora-City-Beta.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
