@@ -4,7 +4,7 @@ Audit date: 2026-12-08
 Supabase project: `duxksyvxzbfuzpnbawai`
 Repository: `khoderad/Mafia-Fathers`
 
-Status: Read-only audit completed. **No database schema, policy, grant, function, or game code was changed during this audit.**
+Status: Initial hardening applied. A wallet/ledger foundation was added and verified, and anon EXECUTE was revoked from six authenticated-only RPCs. **The legacy game economy is not yet fully secured** because the browser still writes cash inside `game_saves.save_data`; this remains an open implementation task.
 
 ## Executive summary
 
