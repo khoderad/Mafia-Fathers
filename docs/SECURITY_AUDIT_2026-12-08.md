@@ -152,3 +152,10 @@ Inflation is not yet applied to any game prices or payouts, and the admin/bank U
 - Added `wallet_ledger_authoritative=false` as a hard server-side gate. Automatic mode cannot be activated or calculate rates until all gameplay cash flows are migrated away from client-writable legacy cash. Current ledger has only two opening-balance rows and zero real transaction rows; traded-price observation table is empty.
 - Added Root Admin configuration UI. Verified pg_cron job, table RLS/grants, server-only scheduler access and safe-mode run. No player balances were changed.
 - Remaining: migrate every cash flow to server-authoritative wallets; emit ledger and price observations from each relevant transaction; complete authenticated admin/non-admin integration tests; then enable the ledger gate and allow automatic mode.
+
+
+### Follow-up integrity controls (2026-12-08)
+- Added a database check constraint enforcing positive inflow amounts and negative expense/sink amounts in `wallet_transactions`; opening balances remain positive and are excluded from the issuance sum.
+- Changed the automatic traded-price index to compare the same item keys across adjacent months and quantity-weight their percentage changes, reducing product-mix bias.
+- Corrected the admin mode RPC so Disabled / Fixed always remains selectable even when configured Manual/Automatic minimum rate is above zero.
+- UI selected-state styling now persists through hover and keyboard focus.
