@@ -479,40 +479,57 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               <animateMotion path="M0 0 C450 -70 900 10 1350 0" dur={(65+i%5*7)+'s'} repeatCount="indefinite"/>
             </g>)}
           </g>
-          <g className="street-network" fill="none" strokeLinecap="round" strokeLinejoin="round">
-            <path className="coastal-ring-road" d="M520 190 C720 125 900 190 1060 160 C1240 130 1330 190 1470 160 C1660 125 1800 190 1940 175 C2140 150 2310 270 2390 420 C2450 560 2390 700 2440 850 C2490 1040 2400 1190 2440 1360 C2480 1550 2400 1710 2445 1900 C2480 2100 2370 2260 2410 2430 C2435 2590 2290 2760 2150 2840 C1980 2940 1840 2880 1680 2980 C1510 3070 1360 2990 1200 3060 C1010 3125 850 3000 670 3035 C480 3060 310 2920 225 2770 C140 2600 220 2440 165 2260 C110 2070 205 1890 155 1700 C110 1510 205 1320 155 1130 C105 940 230 780 185 600 C140 420 310 260 520 190 Z" stroke="#202522" strokeWidth="42"/>
-            <path d="M520 190 C720 125 900 190 1060 160 C1240 130 1330 190 1470 160 C1660 125 1800 190 1940 175 C2140 150 2310 270 2390 420 C2450 560 2390 700 2440 850 C2490 1040 2400 1190 2440 1360 C2480 1550 2400 1710 2445 1900 C2480 2100 2370 2260 2410 2430 C2435 2590 2290 2760 2150 2840 C1980 2940 1840 2880 1680 2980 C1510 3070 1360 2990 1200 3060 C1010 3125 850 3000 670 3035 C480 3060 310 2920 225 2770 C140 2600 220 2440 165 2260 C110 2070 205 1890 155 1700 C110 1510 205 1320 155 1130 C105 940 230 780 185 600 C140 420 310 260 520 190 Z" stroke="#414640" strokeWidth="34"/>
-            <path className="town-hall-ring" d="M1050 1370 C1050 1280 1130 1210 1220 1210 H1380 C1470 1210 1550 1280 1550 1370 V1830 C1550 1920 1470 1990 1380 1990 H1220 C1130 1990 1050 1920 1050 1830 Z" stroke="#202522" strokeWidth="46"/>
-            <path d="M1050 1370 C1050 1280 1130 1210 1220 1210 H1380 C1470 1210 1550 1280 1550 1370 V1830 C1550 1920 1470 1990 1380 1990 H1220 C1130 1990 1050 1920 1050 1830 Z" stroke="#414640" strokeWidth="36"/>
+          <g className="street-network" fill="none" strokeLinecap="butt" strokeLinejoin="miter">
+            <path className="coastal-ring-road" d="M520 190 C720 125 900 190 1060 160 C1240 130 1330 190 1470 160 C1660 125 1800 190 1940 175 C2140 150 2310 270 2390 420 C2450 560 2390 700 2440 850 C2490 1040 2400 1190 2440 1360 C2480 1550 2400 1710 2445 1900 C2480 2100 2370 2260 2410 2430 C2435 2590 2290 2760 2150 2840 C1980 2940 1840 2880 1680 2980 C1510 3070 1360 2990 1200 3060 C1010 3125 850 3000 670 3035 C480 3060 310 2920 225 2770 C140 2600 220 2440 165 2260 C110 2070 205 1890 155 1700 C110 1510 205 1320 155 1130 C105 940 230 780 185 600 C140 420 310 260 520 190 Z" stroke="#202522" strokeWidth="38"/>
+            <path d="M520 190 C720 125 900 190 1060 160 C1240 130 1330 190 1470 160 C1660 125 1800 190 1940 175 C2140 150 2310 270 2390 420 C2450 560 2390 700 2440 850 C2490 1040 2400 1190 2440 1360 C2480 1550 2400 1710 2445 1900 C2480 2100 2370 2260 2410 2430 C2435 2590 2290 2760 2150 2840 C1980 2940 1840 2880 1680 2980 C1510 3070 1360 2990 1200 3060 C1010 3125 850 3000 670 3035 C480 3060 310 2920 225 2770 C140 2600 220 2440 165 2260 C110 2070 205 1890 155 1700 C110 1510 205 1320 155 1130 C105 940 230 780 185 600 C140 420 310 260 520 190 Z" stroke="#414640" strokeWidth="30"/>
+            <path className="town-hall-ring" d="M1080 1370H1520V1830H1080Z" stroke="#202522" strokeWidth="42"/>
+            <path d="M1080 1370H1520V1830H1080Z" stroke="#414640" strokeWidth="30"/>
             {[
-              "M1300 1210 C1290 980 1100 760 820 620","M1300 1210 C1450 930 1710 700 2050 560",
-              "M1550 1450 C1780 1320 2040 1150 2390 850","M1550 1750 C1810 1880 2070 2130 2410 2430",
-              "M1300 1990 C1250 2220 1110 2500 670 3035","M1050 1750 C830 1900 560 2160 225 2770",
-              "M1050 1450 C800 1320 520 1120 185 600","M1300 1210 C1280 950 1270 650 1250 190"
-            ].map((d,i)=><g key={'arterial-'+i}><path d={d} stroke="#202522" strokeWidth="30"/><path d={d} stroke="#414640" strokeWidth="24"/><path d={d} stroke="#b8b09a" strokeWidth="1.5" strokeDasharray="12 18" opacity=".6"/></g>)}
-            {[
-              "M820 620 C950 760 1030 930 1050 1100","M2050 560 C1880 760 1700 970 1550 1210",
-              "M2390 850 C2170 950 1930 1120 1750 1260","M2410 2430 C2180 2280 1900 2100 1550 1900",
-              "M670 3035 C850 2750 1010 2400 1050 1990","M225 2770 C500 2480 790 2200 1050 1830","M185 600 C460 850 760 1120 1050 1370"
-            ].map((d,i)=><g key={'collector-'+i}><path d={d} stroke="#202522" strokeWidth="22"/><path d={d} stroke="#373d37" strokeWidth="16"/></g>)}
-            {[[820,620],[2050,560],[2390,850],[2410,2430],[670,3035],[225,2770],[185,600]].map(([x,y],i)=><g key={'coastal-tee-'+i} className="three-way-junction" transform={'translate('+x+' '+y+')'}><circle r="13" fill="#b8b09a" opacity=".75"/><circle r="5" fill="#242923"/></g>)}
+              {d:"M120 620H2480",k:"street"},{d:"M120 1500H2480",k:"street"},{d:"M120 2380H2450",k:"street"},
+              {d:"M680 120V3070",k:"street"},{d:"M1450 120V3070",k:"street"},{d:"M2200 120V2950",k:"street"},
+              {d:"M120 1050H2470",k:"alley"},{d:"M120 1950H2440",k:"alley"},
+              {d:"M1050 120V3070",k:"alley"},{d:"M1850 120V2950",k:"alley"},
+              {d:"M1300 120V1370",k:"street"},{d:"M1300 1830V3070",k:"street"},
+              {d:"M1080 1600H120",k:"street"},{d:"M1520 1600H2480",k:"street"}
+            ].map((r,i)=><g key={'orthogonal-road-'+i}>
+              <path d={r.d} stroke="#202522" strokeWidth={r.k==="street"?38:24}/>
+              <path d={r.d} stroke={r.k==="street"?"#414640":"#373d37"} strokeWidth={r.k==="street"?30:18}/>
+              <path d={r.d} stroke="#c4b998" strokeWidth={r.k==="street"?1.4:1} strokeDasharray={r.k==="street"?"15 18":"5 14"} opacity=".62"/>
+            </g>)}
+            {[[680,620],[1450,620],[2200,620],[680,1500],[2200,1500],[680,2380],[1450,2380],[2200,2380],[1050,1050],[1850,1050],[1050,1950],[1850,1950]].map(([x,y],i)=><g key={'four-way-'+i} transform={'translate('+x+' '+y+')'} className="four-way-junction"><rect x="-18" y="-18" width="36" height="36" fill="#414640" stroke="#202522" strokeWidth="3"/><path d="M-13 0H13M0 -13V13" stroke="#c9bc9c" strokeWidth="1.5"/></g>)}
+            {[[520,190],[2390,420],[2440,850],[2440,1360],[2445,1900],[2410,2430],[2150,2840],[1680,2980],[1200,3060],[670,3035],[225,2770],[155,1700],[185,600]].map(([x,y],i)=><g key={'coastal-tee-'+i} className="three-way-junction" transform={'translate('+x+' '+y+')'}><circle r="10" fill="#c9bc9c" stroke="#202522" strokeWidth="3"/></g>)}
           </g>
           <g className="residential-houses">
-            {[
-              [220,280,4,2],[820,280,4,2],[1580,280,4,2],
-              [220,790,4,2],[820,790,4,2],[1580,790,4,2],
-              [220,1600,4,2],[820,1600,4,2],[1580,1600,4,2],
-              [220,2470,4,2],[820,2470,4,2],[1580,2470,4,2]
-            ].flatMap(([sx,sy,cols,rows],block)=>Array.from({length:cols*rows},(_,n)=>({x:sx+(n%cols)*47,y:sy+Math.floor(n/cols)*48,block,n}))).filter(h=>{
-              const reserved=[[1300,330,125],[2010,350,120],[1200,850,145],[390,1300,125],[430,900,190],[2025,900,170],[1250,2100,205],[2025,2700,160],[390,1700,110],[2020,1700,110],[850,2550,110],[1650,2150,110],[900,2900,110]];
-              return !reserved.some(([x,y,r])=>Math.hypot(h.x-x,h.y-y)<r);
-            }).map(h=><g key={'home-'+h.block+'-'+h.n} transform={'translate('+h.x+' '+h.y+')'}>
-              <path d="M-23 5L0 -12 23 5 0 18Z" fill="#101410" opacity=".45"/>
-              <path d="M-21 0L0 -14 21 0 0 13Z" fill={['#746448','#625b47','#52604f','#6b5b43'][(h.block+h.n)%4]} stroke="#aa9568" strokeWidth="1.2"/>
-              <path d="M-21 0V20L0 33V13Z" fill="#4a4031"/>
-              <path d="M21 0V20L0 33V13Z" fill="#292e27"/>
-              <path d="M-12 8v7m9 -2v7m14 -12v7" stroke="#e1c17d" strokeWidth="2.4" opacity=".72"/>
-            </g>)}
+            {Array.from({length:24},(_,iy)=>Array.from({length:24},(_,ix)=>{
+              const x=225+ix*92, y=225+iy*118;
+              const roadX=[680,1050,1300,1450,1850,2200].some(v=>Math.abs(x-v)<47);
+              const roadY=[620,1050,1500,1600,1950,2380].some(v=>Math.abs(y-v)<48);
+              const reserved=[
+                [1300,1600,300],[1300,850,175],[430,900,205],[2025,900,185],[1250,2100,230],[2025,2700,190],
+                [390,1300,135],[390,1700,135],[2020,1700,135],[850,2550,140],[1650,2150,145],[900,2900,145],
+                [1300,330,145],[2010,350,140]
+              ];
+              const civicOrPark=reserved.some(([cx,cy,r])=>Math.hypot(x-cx,y-cy)<r);
+              const edge=x<190||x>2440||y<170||y>3070;
+              if(roadX||roadY||civicOrPark||edge)return null;
+              const seed=(ix*13+iy*7)%11;
+              return {x,y,seed,ix,iy,type:seed<5?"villa":seed<9?"apartment":"tower"};
+            })).flat().filter(Boolean).map(h=>{
+              const w=h.type==="villa"?24:h.type==="apartment"?29:32;
+              const height=h.type==="villa"?22:h.type==="apartment"?35:49;
+              const roof=["#746448","#625b47","#52604f","#6b5b43"][h.seed%4];
+              return <g key={'dense-home-'+h.ix+'-'+h.iy} transform={'translate('+h.x+' '+h.y+')'}>
+                <path d={'M-'+w+' 4L0 -'+(height*.48)+' '+w+' 4 0 '+(height*.48)+'Z'} fill="#101410" opacity=".38"/>
+                <path d={'M-'+w+' 0L0 -'+(height*.48)+' '+w+' 0 0 '+(height*.48)+'Z'} fill={roof} stroke="#aa9568" strokeWidth="1"/>
+                <path d={'M-'+w+' 0V'+height+'L0 '+(height+height*.48)+'V'+(height*.48)+'Z'} fill="#4a4031" stroke="#8c7956" strokeWidth=".8"/>
+                <path d={'M'+w+' 0V'+height+'L0 '+(height+height*.48)+'V'+(height*.48)+'Z'} fill="#292e27" stroke="#8c7956" strokeWidth=".8"/>
+                {h.type!=="villa"&&Array.from({length:h.type==="tower"?3:2},(_,n)=><g key={n}>
+                  <path d={'M-'+(w*.62)+' '+(8+n*11)+'h5v6h-5z M'+(w*.22)+' '+(8+n*11)+'h5v6h-5z'} fill="#e1c17d" opacity=".82"/>
+                  <path d={'M'+(w*.42)+' '+(8+n*11)+'h5v6h-5z'} fill="#e1c17d" opacity=".65"/>
+                </g>)}
+                {h.type==="villa"&&<path d={'M-10 9v8m8 -5v8m9 -13v8'} stroke="#e1c17d" strokeWidth="2" opacity=".72"/>}
+              </g>;
+            })}
           </g>
           <g transform="translate(1200 850)"><path d="M-100 10L0 -48 100 10 0 68Z" fill="#171914"/><path d="M-88 0L0 -55 88 0 0 54Z" fill="#88734d" stroke="#d4b77f" strokeWidth="4"/><path d="M-88 0V70L0 125V54Z" fill="#554633"/><path d="M88 0V70L0 125V54Z" fill="#343126"/><text x="0" y="28" fill="#f1d99e" fontSize="22" textAnchor="middle">MF BANK</text></g>
           <g transform="translate(390 1300)"><path d="M-75 0L0 -45 75 0 0 45Z" fill="#92744d" stroke="#d2b579" strokeWidth="4"/><path d="M-75 0V70L0 115V45Z" fill="#554633"/><path d="M75 0V70L0 115V45Z" fill="#302b24"/><text x="0" y="28" fill="#f1d99e" fontSize="18" textAnchor="middle">FAMILY HQ</text></g>
@@ -567,13 +584,13 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             </g>)}
           </g>
           <g className="island-residents">
-            {Array.from({length:20},(_,i)=>{
-              const horizontal=i<12, lane=Math.floor(i/(horizontal?1:1));
-              const x=horizontal?220+(i%6)*360: [665,695,1040,1060,1435,1465,1840,1860][i%8];
-              const y=horizontal?[590,650,1470,1530,2350,2410][i%6]:220+(i%5)*620;
+            {Array.from({length:24},(_,i)=>{
+              const horizontal=i<12;
+              const x=horizontal?220+(i%6)*390:[665,695,1035,1065,1280,1320,1430,1470,1835,1865,2180,2220][i%12];
+              const y=horizontal?[590,650,1020,1080,1470,1530,1570,1630,1920,1980,2350,2410][i%12];
               const route=horizontal?(i%2?'M0 0 H180':'M180 0 H0'):(i%2?'M0 0 V180':'M0 180 V0');
               return <g key={'resident-'+i} className="sidewalk-pedestrian" transform={'translate('+x+' '+y+')'}>
-                <circle cy="-3.5" r="2.8" fill="#c69a78"/><path d="M-2.8 0h5.6l2 7h-9.6z" fill={['#80564b','#4e6870','#6c704c','#6a536e'][i%4]}/>
+                <circle cy="-3.5" r="2.5" fill="#c69a78"/><path d="M-2.5 0h5l2 6h-9z" fill={['#80564b','#4e6870','#6c704c','#6a536e'][i%4]}/>
                 <animateMotion path={route} dur={(isNight?42:25)+i%5*4+'s'} repeatCount="indefinite"/>
               </g>;
             })}
