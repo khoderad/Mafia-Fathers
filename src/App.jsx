@@ -856,14 +856,39 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     </div>
   </div>;
 });
+function ProfilePanel({profile,session,cash,buildings,ownedPropertyValue,usernameDraft,setUsernameDraft,saveUsername,profileBusy,profileMessage,setProfileMessage}) {
+  const netWorth=Number(cash||0)+Number(ownedPropertyValue||0);
+  const joined=profile?.created_at||session?.user?.created_at;
+  return <div className="mf-profile-content">
+    <div className="mf-profile-stats">
+      <div className="mf-profile-stat"><span>BALANCE</span><strong>$ {Number(cash||0).toLocaleString('en-US')}</strong></div>
+      <div className="mf-profile-stat"><span>TOTAL NET WORTH*</span><strong>$ {netWorth.toLocaleString('en-US')}</strong></div>
+      <div className="mf-profile-stat"><span>IN-GAME ADDRESS</span><strong>LITTLE ITALY DISTRICT</strong></div>
+      <div className="mf-profile-stat"><span>JOINED THE CITY</span><strong>{joined?new Date(joined).toLocaleDateString():'—'}</strong></div>
+    </div>
+    <p className="mf-profile-note">*Estimated from cash and owned residential units. Other asset valuations are not included yet.</p>
+    <div className="mf-profile-field"><label>CHANGE USERNAME</label><input value={usernameDraft} maxLength={24} onChange={e=>setUsernameDraft(e.target.value)} placeholder="3–24 letters, numbers or underscore"/><button disabled={profileBusy} onClick={saveUsername}>{profileBusy?'SAVING...':'SAVE USERNAME'}</button></div>
+    <div className="mf-section-title">ACCOUNT SETTINGS</div>
+    <div className="mf-list-row"><b>Login email</b><span>{session?.user?.email||'Not available'}</span></div>
+    <div className="mf-list-row"><b>Password</b><span>Managed by secure sign-in</span></div>
+    <div className="mf-section-title">CONNECTED ACCOUNTS</div>
+    <div className="mf-list-row"><b>Email account</b><span>{session?.user?.email?'CONNECTED':'NOT CONNECTED'}</span></div>
+    <p className="mf-profile-note">No external social account is connected to this game profile.</p>
+    <div className="mf-section-title">ACCOUNT DELETION</div>
+    <p className="mf-danger-note">Account deletion is temporarily unavailable in-game. It requires a secure server-side deletion flow so your login and saved data are removed together. No account data will be deleted from this screen.</p>
+    {profileMessage&&<p className="mf-message">{profileMessage}</p>}
+  </div>;
+}
+
 export default function App() {
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [recoveryMode, setRecoveryMode] = useState(() => window.location.hash.includes('type=recovery'));
   const [profile, setProfile] = useState(null);
   const [profileOpen,setProfileOpen]=useState(false), [profileTab,setProfileTab]=useState('profile');
+  const [ownedPropertyValue,setOwnedPropertyValue]=useState(0);
   const [usernameDraft,setUsernameDraft]=useState(''), [profileBusy,setProfileBusy]=useState(false), [profileMessage,setProfileMessage]=useState('');
-  const [friends,setFriends]=useState([]), [friendRequests,setFriendRequests]=useState([]), [friendSearch,setFriendSearch]=useState(''), [friendResults,setFriendResults]=useState([]);
+  const [friends,setFriends]=useState([]), [friendRequests,setFriendRequests]=useState([]), [sentFriendRequests,setSentFriendRequests]=useState([]), [friendSearch,setFriendSearch]=useState(''), [friendResults,setFriendResults]=useState([]);
   const [familyJoinRequests,setFamilyJoinRequests]=useState([]);
   const [chatOpen,setChatOpen]=useState(false), [chatTab,setChatTab]=useState('global'), [chatMessages,setChatMessages]=useState([]), [chatDraft,setChatDraft]=useState(''), [chatBusy,setChatBusy]=useState(false);
   const [isCityAdmin, setIsCityAdmin] = useState(false);
@@ -1072,6 +1097,7 @@ export default function App() {
     const nameById=Object.fromEntries((people||[]).map(x=>[x.id,x.username]));
     setFriends(rows.filter(x=>x.status==='accepted').map(x=>({id:x.id,userId:x.requester_id===uid?x.addressee_id:x.requester_id,username:nameById[x.requester_id===uid?x.addressee_id:x.requester_id]||'PLAYER'})));
     setFriendRequests(rows.filter(x=>x.status==='pending'&&x.addressee_id===uid).map(x=>({...x,username:nameById[x.requester_id]||'PLAYER'})));
+    setSentFriendRequests(rows.filter(x=>x.status==='pending'&&x.requester_id===uid).map(x=>({...x,username:nameById[x.addressee_id]||'PLAYER'})));
     const {data:familyReqs}=await supabase.from('family_join_requests').select('id,family_id,requester_id,status,created_at').eq('status','pending').order('created_at',{ascending:false});
     const familyIds=[...new Set((familyReqs||[]).map(x=>x.family_id))];
     const requesterIds=[...new Set((familyReqs||[]).map(x=>x.requester_id))];
@@ -1148,6 +1174,7 @@ export default function App() {
     await loadChatMessages();
   }
 
+  useEffect(()=>{if(session?.user?.id){supabase.from('residential_units').select('price').eq('owner_id',session.user.id).then(({data,error})=>{if(!error)setOwnedPropertyValue((data||[]).reduce((sum,u)=>sum+Number(u.price||0),0));});}},[session?.user?.id]);
   useEffect(()=>{if(profileOpen)loadSocialData();},[profileOpen,session?.user?.id]);
   useEffect(()=>{
     if(!chatOpen||!session?.user?.id)return;
@@ -1817,7 +1844,7 @@ export default function App() {
       <section className="mf-profile-modal">
         <header className="mf-modal-head"><div><p className="eyebrow">MAFIA FATHERS · ACCOUNT</p><h2>PLAYER PROFILE</h2></div><button onClick={()=>setProfileOpen(false)} aria-label="Close profile">×</button></header>
         <div className="mf-modal-tabs"><button className={profileTab==='profile'?'active':''} onClick={()=>setProfileTab('profile')}>PROFILE</button><button className={profileTab==='social'?'active':''} onClick={()=>setProfileTab('social')}>SOCIAL</button></div>
-        {profileTab==='profile'?<ProfilePanel profile={profile} session={session} cash={cash} buildings={buildings} usernameDraft={usernameDraft} setUsernameDraft={setUsernameDraft} saveUsername={saveUsername} profileBusy={profileBusy} profileMessage={profileMessage} setProfileMessage={setProfileMessage} />:
+        {profileTab==='profile'?<ProfilePanel profile={profile} session={session} cash={cash} buildings={buildings} ownedPropertyValue={ownedPropertyValue} usernameDraft={usernameDraft} setUsernameDraft={setUsernameDraft} saveUsername={saveUsername} profileBusy={profileBusy} profileMessage={profileMessage} setProfileMessage={setProfileMessage} />:
         <div className="mf-social-content">
           <div className="mf-section-title">FRIENDS · {friends.length}</div>
           <div className="mf-search-row"><input value={friendSearch} onChange={e=>setFriendSearch(e.target.value)} placeholder="Search username (min 3 chars)"/><button onClick={searchPlayers}>SEARCH</button></div>
@@ -1827,6 +1854,8 @@ export default function App() {
           <div className="mf-section-title">FRIEND REQUESTS · {friendRequests.length}</div>
           {friendRequests.map(r=><div className="mf-list-row" key={r.id}><b>{r.username}</b><span><button onClick={()=>answerFriendRequest(r.id,'accepted')}>ACCEPT</button><button className="muted-action" onClick={()=>answerFriendRequest(r.id,'rejected')}>DECLINE</button></span></div>)}
           {!friendRequests.length&&<p className="mf-empty">No incoming friend requests.</p>}
+          <div className="mf-section-title">SENT REQUESTS · {sentFriendRequests.length}</div>
+          {sentFriendRequests.map(r=><div className="mf-list-row" key={r.id}><b>{r.username}</b><span>WAITING FOR RESPONSE</span></div>)}
           <div className="mf-section-title">FAMILY · {networkFamily?.name||'NO FAMILY'}</div>
           {networkFamily?<p className="mf-empty">ROLE: {networkFamily.myRole?.toUpperCase()} · {networkMembers.length} MEMBERS</p>:<>{familyDirectory.filter(f=>!familyJoinRequests.some(r=>r.family_id===f.id&&r.requester_id===session.user.id)).slice(0,12).map(f=><div className="mf-list-row" key={f.id}><b>{f.name}</b><button onClick={()=>requestFamilyJoin(f.id)}>REQUEST TO JOIN</button></div>)}<p className="mf-empty">Choose a family to send a membership request.</p></>}
           <div className="mf-section-title">FAMILY REQUESTS · {familyJoinRequests.filter(r=>networkFamily?.id===r.family_id).length}</div>
