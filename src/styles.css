@@ -1739,3 +1739,53 @@
 .crime-level-panel b{color:#d8b879;font-size:12px;letter-spacing:.7px}
 .crime-level-panel span{color:#a99d87;font-size:11px;text-align:right}
 @media(max-width:600px){.criminal-family-control .family-create-row{display:grid;grid-template-columns:1fr}.crime-level-panel{align-items:flex-start;flex-direction:column}.crime-level-panel span{text-align:left}}
+
+
+/* GRAPHICS PASS 19 · SimCity-inspired isometric city, coastline and street life */
+.game-app .ios-city-map .ocean-ripples{pointer-events:none}
+.game-app .ios-city-map .ocean-ripple{
+  stroke-linecap:round;
+  stroke-dasharray:28 18;
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:oceanDrift 13s linear infinite;
+}
+.game-app .ios-city-map .ocean-ripple.ripple-1{animation-duration:17s;animation-direction:reverse}
+.game-app .ios-city-map .ocean-ripple.ripple-2{animation-duration:21s;stroke-width:3}
+.game-app .ios-city-map .ocean-ripple.ripple-3{animation-duration:15s;stroke-dasharray:12 24}
+.game-app .ios-city-map .coastal-surf{pointer-events:none;filter:drop-shadow(0 2px 5px #d4e7dd35)}
+.game-app .ios-city-map .surf-foam{transform-box:fill-box;animation:surfPulse 8s ease-in-out infinite}
+.game-app .ios-city-map .surf-foam-fine{animation-duration:5.5s;animation-direction:alternate}
+.game-app .ios-city-map .shore-shimmer{animation:shoreShimmer 12s linear infinite}
+.game-app .ios-city-map .signature-building-model{filter:drop-shadow(0 8px 5px #090e0b88)}
+.game-app .ios-city-map .signature-building-model path{vector-effect:non-scaling-stroke}
+.game-app .ios-city-map .signature-building-model rect{filter:drop-shadow(0 0 2px #ffe1a044)}
+.game-app .ios-city-map .signature-building-model.brick{filter:drop-shadow(0 8px 5px #090e0b99)}
+.game-app .ios-city-map .signature-building-model.glass{filter:drop-shadow(0 8px 7px #07151a99)}
+.game-app .ios-city-map .signature-building-model.glass rect{filter:drop-shadow(0 0 3px #d7f0e555)}
+.game-app .ios-city-map .street-lamp-model{pointer-events:none;filter:drop-shadow(0 2px 2px #080c09)}
+.game-app .ios-city-map .lamp-halo{animation:streetGlow 3.2s ease-in-out infinite alternate}
+.game-app .ios-city-map .street-lamp-model:nth-child(3n) .lamp-halo{animation-delay:-1.4s}
+.game-app .ios-city-map .street-lamp-model circle:last-child{filter:drop-shadow(0 0 5px #ffe2a2)}
+.game-app .ios-city-map .pedestrian-crossing-signals{pointer-events:none;filter:drop-shadow(0 2px 2px #090d0b)}
+.game-app .ios-city-map .signal-halo{animation:signalGlow 2.4s ease-in-out infinite alternate}
+.game-app .ios-city-map .street-trees>g{filter:drop-shadow(0 3px 2px #09100a88)}
+.game-app .ios-city-map .street-trees circle{vector-effect:non-scaling-stroke}
+.game-app .ios-city-map .sidewalk-pedestrian{filter:drop-shadow(0 2px 1px #090d0b99)}
+.game-app .ios-city-map .sidewalk-pedestrian circle{filter:drop-shadow(0 0 1px #f5d4b2)}
+.game-app .ios-city-map .road-vehicle{filter:drop-shadow(0 3px 2px #070b0a99)}
+.game-app .ios-city-map .road-vehicle.truck{filter:drop-shadow(0 4px 3px #070b0aaa)}
+.game-app .ios-city-map .road-vehicle.car path{stroke-width:1.2}
+.game-app .ios-city-map .traffic-signals{filter:drop-shadow(0 3px 3px #080c0b)}
+.game-app .ios-city-map .beach-zone path:first-child{stroke:url(#ios-shore-sand)}
+@keyframes oceanDrift{0%{stroke-dashoffset:0;transform:translateX(-8px)}100%{stroke-dashoffset:-150;transform:translateX(8px)}}
+@keyframes surfPulse{0%,100%{stroke-dashoffset:0;opacity:.42}50%{stroke-dashoffset:-90;opacity:.82}}
+@keyframes shoreShimmer{0%{stroke-dashoffset:0;opacity:.18}50%{opacity:.48}100%{stroke-dashoffset:-240;opacity:.18}}
+@keyframes signalGlow{from{opacity:.2}to{opacity:.95}}
+@media(prefers-reduced-motion:reduce){
+  .game-app .ios-city-map .ocean-ripple,
+  .game-app .ios-city-map .surf-foam,
+  .game-app .ios-city-map .shore-shimmer,
+  .game-app .ios-city-map .lamp-halo,
+  .game-app .ios-city-map .signal-halo{animation:none!important}
+}
