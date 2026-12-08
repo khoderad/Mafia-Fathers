@@ -289,3 +289,10 @@ Applied migrations `prepare_server_authoritative_career_payroll_v1` and `harden_
 - Updated `src/App.jsx` in commit `77a776ff9db5dc9e62c6b6a86be9a89f48ee88e1` to use wallet snapshot hydration, safe autosave, server career confirmation, and server salary claims only when economy mode is `wallet`. The current mode is still `legacy`, so this branch is not active in live gameplay.
 - Verified mode `legacy`, two career-state rows, two wallets, two ledger rows, zero replay rows, and wallet total 1,001,880. Verified authenticated EXECUTE true and anon EXECUTE false for payroll/safe-save RPCs; functions use empty search_path.
 - No player balance, wallet ledger row, legacy cash, inflation setting, or wallet-authority gate was changed. Authenticated E2E and concurrency tests remain pending. No successful build/deployment is claimed while CI checks remain in progress.
+
+
+### Wallet-mode direct-save guard — 2026-12-08
+- Applied migration `guard_game_save_wallet_fields_in_wallet_mode`.
+- Added a trigger that blocks direct authenticated/anonymous changes to legacy cash and protected career/payroll/jail mirror fields once economy mode is `wallet`; the trusted SECURITY DEFINER RPCs remain the intended write path.
+- Verified the trigger exists. Migration mode remains `legacy`, so current legacy gameplay writes are unaffected.
+- No balances or ledger rows changed. This guard is a cutover safety barrier, not evidence that all remaining cash flows are migrated.
