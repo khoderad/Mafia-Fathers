@@ -1837,3 +1837,16 @@
 .game-app .ios-city-map .shore-rocks{filter:drop-shadow(0 2px 2px #071014)}
 .game-app .ios-city-map .shore-rocks ellipse:last-of-type{opacity:.9}
 .game-app .ios-city-map .commercial-frontages text{paint-order:stroke;stroke:#171b17;stroke-width:1.5px}
+
+
+/* GRAPHICS PASS 23 · recognizable landmark silhouettes */
+.game-app .ios-city-map .city-landmarks{pointer-events:none}
+.game-app .ios-city-map .city-landmarks>g{filter:drop-shadow(0 7px 5px #080d0b99)}
+.game-app .ios-city-map .landmark-skyscraper{filter:drop-shadow(0 9px 7px #061013aa)}
+.game-app .ios-city-map .landmark-skyscraper path,
+.game-app .ios-city-map .landmark-church path,
+.game-app .ios-city-map .landmark-theatre path,
+.game-app .ios-city-map .landmark-factory path{stroke-linejoin:round}
+.game-app .ios-city-map .landmark-theatre circle{filter:drop-shadow(0 0 4px #ffe0a1)}
+.game-app .ios-city-map .landmark-factory .factory-smoke{animation:roofSteam 7s ease-out infinite}
+.game-app .ios-city-map .landmark-theatre text{paint-order:stroke;stroke:#211b18;stroke-width:1.5px}
