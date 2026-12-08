@@ -1632,3 +1632,24 @@
 .jail-alert{display:flex;flex-direction:column;gap:4px;border:1px solid rgba(207,104,75,.5);background:rgba(150,55,42,.18);color:#f0b5a3}
 .jail-alert b{letter-spacing:.12em}
 @media(max-width:680px){.career-options{grid-template-columns:1fr}.crime-grid{grid-template-columns:1fr}.crime-card>p{min-height:0}.career-terms{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+/* Shared city map polish: district names are bare 20% text; no district plaques or outlines. */
+.game-app .district-labels .district-name-label text{
+  fill:#ffffff!important;
+  fill-opacity:.2!important;
+  opacity:.2!important;
+  stroke:none!important;
+  paint-order:normal!important;
+  filter:none!important;
+}
+.game-app .map-shell{
+  touch-action:none!important;
+  -webkit-user-select:none!important;
+  user-select:none!important;
+  overscroll-behavior:contain!important;
+}
+.game-app .map-world,
+.game-app .map-world .ios-city-map{
+  touch-action:none!important;
+}
