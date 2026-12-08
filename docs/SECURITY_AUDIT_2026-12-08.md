@@ -208,3 +208,18 @@ The autosave effect still writes the complete `save_data` JSON from browser stat
 - Security Advisor still reports 14 authenticated-callable SECURITY DEFINER RPCs. These are existing application RPCs; each requires function-body authorization review and must not be blindly revoked because the frontend calls several of them.
 - Existing informational RLS-without-policy findings include private/internal tables and the deliberately RPC-only rent claims table. Do not add broad policies to silence these findings.
 - Leaked-password protection remains disabled and is an outstanding Auth configuration recommendation.
+
+
+## Wallet reconciliation snapshot — 2026-12-08 (read-only)
+
+A fresh aggregate comparison was run after the access-control migration:
+- Game saves: 2; wallets: 2.
+- Saves without wallets: 0; wallets without saves: 0.
+- Accounts with a balance mismatch: 1.
+- The mismatched account currently has legacy saved cash 9,386 and wallet balance 1,880 (legacy minus wallet: +7,506). This differs from the earlier snapshot, where legacy cash was 9,353 (+7,473); the legacy save is still being updated by the live client.
+- Wallet ledger contains exactly two rows total, both `opening_balance`; no gameplay income/expense ledger entries exist yet.
+- Current frontend source still loads cash from `game_saves.save_data.cash` and autosaves the full `save_data` JSON, including cash, via authenticated client upsert. Gameplay cash changes remain client-side in multiple systems.
+- The database initialization trigger only runs AFTER INSERT on `game_saves`; it does not synchronize wallet balances on the existing-row UPSERT/UPDATE path.
+
+### Reconciliation decision
+No balance mutation or wallet migration was performed. The live legacy cash is still the application's active balance source and changes over time, while the wallet ledger has no transaction history to explain the difference. A safe cutover requires a maintenance/locking window or an atomic server-side migration that snapshots the latest legacy balance, writes a clearly identified reconciliation ledger entry, and switches the application to wallet-backed reads/writes together. Do not copy a one-off preview value into the wallet while the client continues saving legacy cash.
