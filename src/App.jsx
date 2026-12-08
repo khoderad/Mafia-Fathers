@@ -95,7 +95,7 @@ function MissionScene({job,activeJob,jobNow}) {
 const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot }) {
   const host = useRef(null);
   const viewport = useRef(null);
-  const [view, setView] = useState({ x: 0, y: 0, zoom: 0.30 });
+  const [view, setView] = useState({ x: 0, y: 0, zoom: 0.10 });
   const [iranClock, setIranClock] = useState(() => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tehran' })));
   const isNight = iranClock.getHours() >= 19 || iranClock.getHours() < 6;
   const drag = useRef(null);
@@ -105,8 +105,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const pendingMove = useRef(null);
   const lastMoveAt = useRef(0);
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
-  const worldWidth = 2600;
-  const worldHeight = 3200;
+  const worldWidth = 7800;
+  const worldHeight = 9600;
   const isIOS = typeof navigator !== 'undefined' && (
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
@@ -149,7 +149,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
         const pts = [...pointers.current.values()];
         const distance = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
         setView(v => {
-          const zoom = clamp(pinch.current.zoom * distance / pinch.current.distance, 0.24, 1.35);
+          const zoom = clamp(pinch.current.zoom * distance / pinch.current.distance, 0.06, 0.50);
           const max = limits(zoom);
           return { zoom, x: clamp(v.x, -max.x, max.x), y: clamp(v.y, -max.y, max.y) };
         });
@@ -170,7 +170,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   }
   function zoomBy(amount) {
     setView(v => {
-      const zoom = clamp(v.zoom + amount, 0.24, 1.35);
+      const zoom = clamp(v.zoom + amount, 0.06, 0.50);
       const max = limits(zoom);
       return { zoom, x: clamp(v.x, -max.x, max.x), y: clamp(v.y, -max.y, max.y) };
     });
@@ -439,7 +439,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
     <div className="map-world" style={{ transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+')' }}>
       <div className="phaser-host" ref={host}>
-        {<svg className="ios-city-map" viewBox="0 0 2600 3200" role="img" aria-label="Irregular island city map of Little Italy">
+        {<svg className="ios-city-map" viewBox="0 0 7800 9600" role="img" aria-label="Irregular island city map of Little Italy">
           <defs>
             <linearGradient id="ios-ground" x2="0" y2="1"><stop stopColor="#394238"/><stop offset="1" stopColor="#202720"/></linearGradient>
             <linearGradient id="ios-water" x2="1" y2="1"><stop stopColor="#203943"/><stop offset="1" stopColor="#10252d"/></linearGradient>
@@ -447,6 +447,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             <linearGradient id="ios-roof" x2="1" y2="1"><stop stopColor="#8a7652"/><stop offset="1" stopColor="#4a4939"/></linearGradient>
             <clipPath id="mf-island-clip"><path d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z"/></clipPath>
           </defs>
+          <g transform="scale(3)">
+
           <rect width="2600" height="3200" fill="#18323a"/>
           <g clipPath="url(#mf-island-clip)">
           <rect width="2600" height="3200" fill="url(#ios-ground)"/>
@@ -576,7 +578,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <text x="115" y="3050" fill="#9c9988" fontSize="20" letterSpacing="4">DISTRICT 02 / INDUSTRIAL QUARTER</text>
           </g>
           <path className="island-coastline" d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z" fill="none" stroke="#b5a27a" strokeWidth="22" opacity=".9"/>
-        </svg>}
+                  </g>
+</svg>}
       </div>
       <div className="map-buildings">
         {plots.filter(p => !p.built).map(p => <button key={p.id} className={'land-plot '+(p.owned ? 'owned ' : '')+(selectedPlot === p.id ? 'chosen' : '')} style={{ left: (p.x / 2600 * 100) + '%', top: (p.y / 3200 * 100) + '%' }} onClick={() => onSelectPlot(p.id)}><span>{p.owned ? '⌂' : '+'}</span><small>{p.owned ? 'OWNED LAND' : 'FOR SALE'}</small></button>)}
@@ -586,7 +589,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       </div>
     </div>
     <div className="map-compass">N ↑</div>
-    <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(.12)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(-.12)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => setView({x:0,y:0,zoom:.30})} aria-label="Reset map">⌖</button></div>
+    <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(.12)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(-.12)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => setView({x:0,y:0,zoom:.10})} aria-label="Reset map">⌖</button></div>
     <div className="map-hint">DRAG TO EXPLORE · PINCH TO ZOOM</div>
   </div>;
 });
