@@ -17,7 +17,7 @@ The current browser map is rendered as SVG on the iPhone/Safari path. This pass 
 
 ## Validation and deployment status
 - Source changes are committed to the repository default branch.
-- GitHub Actions web build is the validation gate; latest run must be checked before declaring the full pass green.
+- GitHub Actions web build passed on run #10 for the latest source commit in this pass (`e29fbfd81ccbeac77932504fc65247775fb7d350`).
 - No browser screenshot or device-level visual QA has been completed yet.
 - No Cloudflare deployment has been performed as part of this graphics pass.
 - No APK was generated; Android workflow remains manual-only.
