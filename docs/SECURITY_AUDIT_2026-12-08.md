@@ -296,3 +296,16 @@ Applied migrations `prepare_server_authoritative_career_payroll_v1` and `harden_
 - Added a trigger that blocks direct authenticated/anonymous changes to legacy cash and protected career/payroll/jail mirror fields once economy mode is `wallet`; the trusted SECURITY DEFINER RPCs remain the intended write path.
 - Verified the trigger exists. Migration mode remains `legacy`, so current legacy gameplay writes are unaffected.
 - No balances or ledger rows changed. This guard is a cutover safety barrier, not evidence that all remaining cash flows are migrated.
+
+
+## Passive business and territory income slice — 2026-12-08
+
+Applied migrations `prepare_wallet_backed_passive_income_v1` and `fix_passive_income_fractional_accrual`.
+- Added private server-owned `player_passive_income_state`, backfilled for two existing saves from the prior income timestamp.
+- Added authenticated-only, wallet-mode-gated `claim_passive_income_wallet_v1(uuid)`. It locks the player's save, accrual clock and wallet; calculates passive hourly income from stored buildings and controlled territories in SQL; atomically credits wallet and a positive ledger row; and stores an idempotent replay response.
+- Preserves fractional time until a full unit is payable and caps each offline claim at 8 hours. The clock advances only after a positive payout.
+- Safe save RPC now preserves buildings, territories and income timestamp in wallet mode; direct-save trigger blocks client changes to those fields in wallet mode.
+- Frontend commits `3960a6aac7314c90a579842ce5bae3f29a154374` and `918b9567b789de985849adf141ea9f92437ecc8b` route passive income through the server only in wallet mode; legacy behavior remains unchanged.
+- Verified mode `legacy`; 2 passive clocks, 2 wallets, 2 ledger rows, 0 replay rows; wallet total remains 1,001,880. Function has empty search_path, authenticated EXECUTE true, anon EXECUTE false, and row locks.
+- No balance, ledger row, asset ownership, legacy cash or inflation setting changed. No authenticated payout test was run because wallet mode remains legacy. Do not enable wallet mode until all building/land/territory acquisition, sale, upgrade and control changes are server-authoritative.
+- Android build workflow was queued for the latest commit; no successful build or deployment is claimed.
