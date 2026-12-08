@@ -223,3 +223,16 @@ A fresh aggregate comparison was run after the access-control migration:
 
 ### Reconciliation decision
 No balance mutation or wallet migration was performed. The live legacy cash is still the application's active balance source and changes over time, while the wallet ledger has no transaction history to explain the difference. A safe cutover requires a maintenance/locking window or an atomic server-side migration that snapshots the latest legacy balance, writes a clearly identified reconciliation ledger entry, and switches the application to wallet-backed reads/writes together. Do not copy a one-off preview value into the wallet while the client continues saving legacy cash.
+
+
+## Financial RPC review — 2026-12-08
+
+Reviewed the active SECURITY DEFINER financial RPC bodies:
+- `purchase_residential_unit(uuid)` locks the unit and the player's `game_saves` row, checks ownership/availability and legacy cash, then deducts the price and transfers ownership atomically. It does not update `player_wallets` or `wallet_transactions`.
+- `sell_residential_unit(uuid)` locks the unit and save, verifies ownership, computes the resale bonus, credits legacy cash and releases the unit atomically. It does not update the wallet ledger.
+- `claim_residential_rent()` locks the player's rent-claim row and credits legacy cash. It does not update the wallet ledger.
+- `complete_job_task(uuid)` locks the task and updates the target player's legacy save for fines/arrest outcomes. It returns the task reward for the client to credit locally; the reward itself is not recorded in the wallet ledger.
+- `claim_job_task(uuid)` validates/claims the task but does not settle money.
+
+### Migration order decision
+These flows currently have useful server-side validation and row locking, but they all use legacy save cash. Do not partially switch just one RPC to debit/credit the wallet while the UI and other flows continue using legacy cash. First reconcile the starting balances under a controlled cutover, then migrate each complete earn/spend flow and its UI refresh together. Keep the inflation automatic-engine gate disabled until all economic flows are ledger-backed.
