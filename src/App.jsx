@@ -1377,8 +1377,32 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             ].map((v,i)=>{
               const color=['#8c493d','#526d77','#9a855b','#687a62','#77716a','#6e5948'][i%6];
               return <g key={'traffic-'+i} className={'road-vehicle '+v.t}>
-                {v.t==='truck'?<><rect x="-10" y="-4" width="15" height="8" rx="1" fill={color} stroke="#d0bd91" strokeWidth=".8"/><rect x="5" y="-3.5" width="7" height="7" rx="1" fill="#7b8580" stroke="#d0bd91" strokeWidth=".6"/></>:v.t==='motorcycle'?<><circle cx="-5" cy="0" r="2" fill="#171a18" stroke="#c6b58c" strokeWidth=".7"/><circle cx="5" cy="0" r="2" fill="#171a18" stroke="#c6b58c" strokeWidth=".7"/><path d="M-5 0l3 -4 7 4 -5 0z" fill={color} stroke="#d0bd91" strokeWidth=".7"/></>:<><path d="M-10 0l4 -4h11l5 4 -5 4H-6z" fill={color} stroke="#d0bd91" strokeWidth=".8"/><path d="M-4 -2.7h7l3 2.7h-12z" fill="#b4c1b6"/></>}
-                <circle className="vehicle-headlight" cx="9" cy="-1.7" r="1.1" fill="#fff0bd"/><circle className="vehicle-headlight" cx="9" cy="1.7" r="1.1" fill="#fff0bd"/>
+                {v.t==='truck'?<g className="vehicle-truck">
+                  <ellipse cx="1" cy="5" rx="17" ry="7" fill="#080c0b" opacity=".5"/>
+                  <rect x="-15" y="-5.5" width="20" height="11" rx="1.5" fill={color} stroke="#d8c49b" strokeWidth="1"/>
+                  <path d="M-13 -4h15v8h-15z" fill="#8e8c7d" opacity=".32"/>
+                  <rect x="5" y="-5" width="10" height="10" rx="2" fill="#566b70" stroke="#cdbb92" strokeWidth="1"/>
+                  <path d="M7 -3.5h6v7H7z" fill="#c2d3cd" opacity=".78"/>
+                  <path d="M-13 -3h13M-13 0h13M-13 3h13" stroke="#e0cda7" strokeWidth=".55" opacity=".55"/>
+                  <circle cx="-10" cy="-6" r="2" fill="#171a18"/><circle cx="-10" cy="6" r="2" fill="#171a18"/><circle cx="10" cy="-6" r="2" fill="#171a18"/><circle cx="10" cy="6" r="2" fill="#171a18"/>
+                </g>:v.t==='motorcycle'?<g className="vehicle-motorcycle">
+                  <ellipse cy="4" rx="10" ry="4" fill="#080c0b" opacity=".5"/>
+                  <circle cx="-6" cy="0" r="3" fill="#171a18" stroke="#c6b58c" strokeWidth=".9"/>
+                  <circle cx="7" cy="0" r="3" fill="#171a18" stroke="#c6b58c" strokeWidth=".9"/>
+                  <path d="M-6 0l4 -3h6l3 3 -5 2h-5z" fill={color} stroke="#d0bd91" strokeWidth=".9"/>
+                  <path d="M-1 -2.5h4l2 2.5h-7z" fill="#b4c8c2"/>
+                  <circle cx="0" cy="-3.5" r="2" fill="#b78d6d"/>
+                </g>:<g className="vehicle-car">
+                  <ellipse cy="5" rx="17" ry="8" fill="#080c0b" opacity=".52"/>
+                  <rect x="-14" y="-6.5" width="27" height="13" rx="4" fill="#171b19" stroke="#c9b78d" strokeWidth=".8"/>
+                  <path d="M-13 0l3 -5h15l7 5 -5 5h-16z" fill={color} stroke="#d0bd91" strokeWidth="1"/>
+                  <path d="M-6 -3.8h9l5 3.8H-10z" fill="#b9cbc5" stroke="#394c4a" strokeWidth=".7"/>
+                  <path d="M-7 3.7h11l4 -3.7H-11z" fill="#6e7b78" opacity=".62"/>
+                  <path d="M-11 -4h4v8h-4zM8 -3h2v6H8z" fill="#e1c17d" opacity=".65"/>
+                  <circle cx="-8" cy="-6" r="2.1" fill="#111514"/><circle cx="-8" cy="6" r="2.1" fill="#111514"/><circle cx="8" cy="-6" r="2.1" fill="#111514"/><circle cx="8" cy="6" r="2.1" fill="#111514"/>
+                </g>}
+                <circle className="vehicle-headlight" cx="12" cy="-2.2" r="1.5" fill="#fff0bd"/><circle className="vehicle-headlight" cx="12" cy="2.2" r="1.5" fill="#fff0bd"/>
+                <circle className="vehicle-taillight" cx="-12" cy="-2.2" r="1.2" fill="#e36b55"/><circle className="vehicle-taillight" cx="-12" cy="2.2" r="1.2" fill="#e36b55"/>
                 <animateMotion path={v.p} rotate="auto" dur={(isNight?58+i%3*9:30+i%3*5)+'s'} repeatCount="indefinite"/>
               </g>;
             })}
