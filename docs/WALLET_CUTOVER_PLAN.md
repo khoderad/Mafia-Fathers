@@ -111,3 +111,15 @@ Applied Supabase migration `prepare_wallet_backed_residential_economy_v1`.
 - Added post-lock idempotency rechecks to purchase and sale after locking the property row, and to rent after locking the per-player rent-claim row. This ensures concurrent retries with the same request UUID return the committed first response instead of attempting a second settlement.
 - Re-verified all three functions contain the post-lock recheck, authenticated EXECUTE is granted, and anon EXECUTE is denied.
 - Authenticated concurrency tests are still pending. Migration mode remains `legacy`; the new RPCs are not active gameplay paths.
+
+
+### Phase 0 — safe save/snapshot RPCs prepared (2026-12-08)
+Applied Supabase migration `add_wallet_cutover_snapshot_and_safe_save_rpc`.
+
+- Added `get_player_economy_snapshot()`: authenticated, owner-scoped read of migration mode, that player's wallet balance, and their legacy cash snapshot.
+- Added `save_player_non_economic_state(jsonb)`: locks the caller's own save row, rejects any payload containing a `cash` key, enforces an object payload and 64 KiB size ceiling, and preserves the database's existing cash value while replacing the non-economic JSON state.
+- Both functions are SECURITY DEFINER with empty search_path, require `auth.uid()`, revoke EXECUTE from PUBLIC/anon, and grant EXECUTE only to authenticated.
+- Verified both function definitions, auth checks, grants, and current migration mode (`legacy`).
+- Supabase Security Advisor reports the expected authenticated SECURITY DEFINER lint for these RPCs; this is intentional only because both functions are narrowly scoped to the caller's own save and validate `auth.uid()`. The private control table and request table remain RLS-enabled with no public policies or grants.
+
+**Not wired into the live frontend yet.** The current game still uses browser-side cash mutation and legacy autosave. Switching autosave to a cash-preserving function before every earning/spending path is migrated would silently stop cash progress from persisting. Therefore no frontend save path was changed, no player state or balances were changed, and wallet mode remains disabled. Next: move all 19 client cash mutation paths into server-authoritative transactions, then switch hydration/autosave and run authenticated tests as one coordinated release.
