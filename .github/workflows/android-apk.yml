@@ -2,15 +2,6 @@ name: Build Android APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'package.json'
-      - 'capacitor.config.ts'
-      - 'www/**'
-      - 'src/App.jsx'
-      - 'src/styles.css'
-      - '.github/workflows/android-apk.yml'
 
 permissions:
   contents: read
@@ -30,6 +21,9 @@ jobs:
 
       - name: Install dependencies
         run: npm install
+
+      - name: Build web app
+        run: npm run build
 
       - name: Set up Java
         uses: actions/setup-java@v4
