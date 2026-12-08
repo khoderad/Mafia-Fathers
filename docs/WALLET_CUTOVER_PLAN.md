@@ -309,3 +309,12 @@ Applied database migrations:
 - Existing robberies still have their prior legacy behavior. The new 1–20 criminal XP progression is awarded by the server settlement trigger, so it will progress when the wallet-backed crime settlement path is active.
 - Current verified database state after migration: economy mode remains `legacy`; two crime-state rows; zero crime operations; zero Godfather appointments; zero specialized families; zero gangster crews. No balances, cash, family memberships, or player saves were changed by these migrations.
 - The GitHub Android build workflow for the latest frontend commit was queued; build completion and Cloudflare deployment are not yet verified.
+
+
+## Criminal family eligibility — 2026-12-09
+
+- `families.created_by` records the original creator and is required for new family records; existing rows were backfilled from `leader_id` where creator history was unavailable.
+- The criminal-family panel is visible only to members when either the original creator or the current family leader has the authoritative `player_career_state.career_id = 'criminal'`.
+- Specialty selection and gangster-crew formation enforce the same rule server-side. Weapons/drugs trade start also requires the family to pass this eligibility check and have the matching specialty.
+- A legal-career player may still join any family; membership alone does not grant criminal-family status or change their career.
+- The helper that evaluates eligibility is not executable by anon/authenticated clients. User-facing RPCs remain authenticated-only and enforce the eligibility rule server-side.
