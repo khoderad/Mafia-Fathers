@@ -1886,6 +1886,7 @@ export default function App() {
   },[session?.user?.id,career?.id]);
 
   useEffect(() => { if(session?.user?.id) refreshFamilyNetwork(); }, [session?.user?.id]);
+  useEffect(() => { if(tab==='family'&&session?.user?.id) refreshFamilyNetwork(); }, [tab]);
 
   useEffect(() => {
     if (!session?.user?.id) return;
