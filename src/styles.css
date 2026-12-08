@@ -1826,3 +1826,14 @@
 .game-app .ios-city-map .city-bus-stops rect{filter:drop-shadow(0 0 2px #f2dca8)}
 .game-app .ios-city-map .signature-building-model text,
 .game-app .ios-city-map .home-model text{paint-order:stroke;stroke:#141a15;stroke-width:2px;stroke-linejoin:round}
+
+
+/* GRAPHICS PASS 22 · neighborhood storefronts and waterfront edge */
+.game-app .ios-city-map .commercial-frontages{pointer-events:none}
+.game-app .ios-city-map .shopfront-model{filter:drop-shadow(0 4px 3px #080d0b99)}
+.game-app .ios-city-map .shopfront-model rect{filter:drop-shadow(0 0 3px #f2d8a255)}
+.game-app .ios-city-map .shopfront-model circle{filter:drop-shadow(0 0 5px #ffe0a0)}
+.game-app .ios-city-map .waterfront-details{filter:drop-shadow(0 3px 3px #071014)}
+.game-app .ios-city-map .shore-rocks{filter:drop-shadow(0 2px 2px #071014)}
+.game-app .ios-city-map .shore-rocks ellipse:last-of-type{opacity:.9}
+.game-app .ios-city-map .commercial-frontages text{paint-order:stroke;stroke:#171b17;stroke-width:1.5px}
