@@ -239,3 +239,32 @@ The root admin panel will include a dedicated **Economy & Inflation** card with 
 - Price resolution and financial settlement must read the same active economy version on the server to avoid client-side tampering and mixed-version transactions.
 - Add tests for repeated calls, concurrent updates, mode switching, upper/lower bounds, rounding, disabled mode, and unchanged existing balances.
 - This section defines the approved product direction; the admin UI, automatic model, and full economy-wide application are not yet implemented.
+
+
+### 8.1 Bank-facing inflation information and admin UI presentation (approved)
+
+**Public Bank information panel**
+- Show the current **monthly inflation rate** as a clear percentage in the bank's public information/details panel.
+- Show a historical inflation chart in the same panel, using only persisted server-side monthly snapshots/history records. The chart must show month labels and the actual recorded monthly rate; never fabricate or interpolate missing history as if it were observed data.
+- If no history exists yet, show a clear empty state (e.g. "No inflation history recorded yet") rather than sample values.
+- Explain whether the displayed rate is the active manual rate, the latest automatically calculated rate, or 0% because inflation is disabled.
+- The bank panel is read-only for ordinary players. It must not expose admin controls or private economic calculation inputs.
+
+**Root admin panel**
+- Display all three mutually exclusive controls together in the Economy & Inflation card: **Manual**, **Automatic**, and **Disabled / Fixed Economy**.
+- Manual mode shows the monthly percentage input, a preview, and an explicit confirm action.
+- Automatic mode clearly indicates that the server calculates and applies the monthly rate; show the current rate and next scheduled calculation when available.
+- Disabled mode clearly communicates that inflation adjustments are paused and the economy remains fixed; it must not disable ordinary gameplay transactions.
+- Always visually identify the currently active mode, distinct from hover/focus states.
+
+**Color and responsive behavior**
+- Selected/active mode must receive a persistent active background and contrasting text/border; inactive modes retain the normal surface background; hover and keyboard-focus styles must not overwrite the selected state.
+- Apply the same semantic state colors consistently across all three controls and their status indicators. Ensure adequate contrast in both light and dark themes, and verify mobile layout, RTL Persian and LTR English layouts.
+- When the mode changes, update the active background immediately after the server confirms the change; on error, retain the previous confirmed mode and show an error state. Do not optimistically display an unpersisted mode as active.
+- Use semantic design tokens/classes rather than inline color hacks so theme changes propagate correctly.
+
+**Acceptance checks**
+- Bank panel displays the persisted current monthly rate and real monthly history; empty history has a proper empty state.
+- Admin panel shows all three modes simultaneously and the confirmed mode is visually obvious.
+- Manual input is expressed as a monthly rate; all labels and previews explicitly say monthly.
+- Selected backgrounds remain correct after refresh, mode changes, theme changes, and on mobile/RTL.
