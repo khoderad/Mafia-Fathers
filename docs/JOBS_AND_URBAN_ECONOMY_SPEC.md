@@ -212,3 +212,30 @@ The following values or policies have not yet been specified and must remain con
 9. Audit logs, abuse prevention, localization, and end-to-end tests.
 
 This document is the approved product/design specification. It does not claim that these professions or backend systems are already implemented.
+
+
+## 8. City-wide inflation and economy control (approved direction)
+
+### Admin controls
+The root admin panel will include a dedicated **Economy & Inflation** card with three mutually exclusive modes:
+1. **Manual inflation:** the administrator enters a percentage adjustment, reviews the preview, and confirms. Validate configured minimum/maximum and record the actor, timestamp, previous value, new value, and reason.
+2. **Automatic inflation:** the server calculates a recommended adjustment from a configurable economic model using money supply, currency creation/sinks, transaction activity, and a representative price index. The admin explicitly enables automatic mode; the system recalculates on a defined server-side interval and applies bounded changes. Never calculate or apply inflation in the browser.
+3. **Inflation disabled / fixed economy:** stop all inflation adjustments. Existing base prices and scheduled income/reward amounts remain fixed, while normal gameplay transactions continue.
+
+### Economic behavior
+- Inflation changes must not directly reduce or increase existing player wallet balances.
+- Apply inflation through a centralized, versioned economy-price/rate layer to eligible future prices, fees, wages, rents, rewards, and operating costs; do not rewrite historical transactions or past purchases.
+- Use compounding per period, not repeated reapplication on every login or page load.
+- Support category-specific multipliers and explicit exclusions (e.g. player cash balances, historical ledger entries, already signed contracts unless their terms explicitly permit indexation).
+- Provide an admin preview of representative item/property/service prices before manual confirmation or automatic-mode activation.
+- Add configurable floor, ceiling, maximum change per period, calculation interval, and cooldown. No arbitrary numeric defaults should be hard-coded before balancing approval.
+- Maintain an immutable inflation history/audit trail with mode, rate, calculation inputs/summary, actor, timestamp, and resulting economy version.
+- Automatic calculation must consider net currency issuance versus sinks, money supply/velocity proxies, and transaction price index. Income/expense totals alone are insufficient to estimate price inflation.
+- The automatic model must be deterministic, explainable, bounded, and testable; admins can switch back to manual or fixed mode at any time.
+
+### Implementation/security
+- Store the active mode, rate, model parameters, and version centrally in the database.
+- Only verified city administrators may change settings or activate modes. Validate admin authorization inside server-side functions, not in UI state.
+- Price resolution and financial settlement must read the same active economy version on the server to avoid client-side tampering and mixed-version transactions.
+- Add tests for repeated calls, concurrent updates, mode switching, upper/lower bounds, rounding, disabled mode, and unchanged existing balances.
+- This section defines the approved product direction; the admin UI, automatic model, and full economy-wide application are not yet implemented.
