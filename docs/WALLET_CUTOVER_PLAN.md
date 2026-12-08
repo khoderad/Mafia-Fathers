@@ -337,3 +337,14 @@ Applied database migrations:
 - SQL transaction-based simulated authenticated E2E testing was blocked by the safety layer; no production wallet mode was enabled and no balances/ledger rows were changed. Authenticated runtime tests remain required before cutover.
 - Current mode remains `legacy`; territory operations, family battles, defense/fortification and remaining client-side cash/Respect paths still need migration.
 - GitHub Actions Android build for commit `13a2257a2bdfd9ec7cba1205b818cd2c6da51075` completed successfully (run 137). This was CI output only; no APK release/deployment is being declared.
+
+
+## Territory and family-battle wallet slice — 2026-12-09
+- Added authenticated-only wallet-gated RPCs `mutate_territory_wallet_v1`, `refresh_territory_state_wallet_v1`, and `mutate_family_battle_wallet_v1`.
+- Territory launch costs, eligibility, crew/building power, completion timing, territory rewards, defense bonuses, fortification costs, and raid expiry are now validated/settled by the database. Wallet and signed ledger changes are atomic with state updates.
+- Family-battle opponent catalog, selection validation (selected IDs must exist in the server-owned crew; maximum three), combat power, entry costs, outcome, rewards and Respect changes are calculated/settled by the server.
+- Wallet-mode safe-save and direct-save guard now protect `territoryOperation`, `pendingRaid`, `activeFamilyBattle`, and `battleHistory`. Client refreshes raid state from the server instead of deciding raid expiry/territory loss locally.
+- Added database triggers to prevent a regular job or crime operation from starting while a territory raid/operation or family battle is active, and vice versa.
+- Frontend commits: `f6f03b0bfda2ddf9b09eccaa2c2ff6d1e4ffe91e`, `2ca6a0f9683f59e64dfd5aacc3c2cf90c99d6705`, `dfd577eb8c651241ab4f6c749d005c1e6a557495`, `20acdbf7140c38a266fae68563ba822cb7245f40`.
+- Verified the three new RPCs require `auth.uid()`, are wallet-mode gated, grant EXECUTE to authenticated only, and deny anon. Verified operation/ledger constraints include the new operation and transaction types, and both parallel-operation triggers exist.
+- Economy mode remains `legacy`; no balances or ledger rows were changed. Authenticated E2E/concurrency tests are still outstanding, and wallet mode must remain disabled until these pass.
