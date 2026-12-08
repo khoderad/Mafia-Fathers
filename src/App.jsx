@@ -1147,6 +1147,36 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             {[620,1500,2380].map(y=><g key={'cross-h-'+y}>{[680,1450,2200].map(x=><g key={x}>{Array.from({length:7},(_,i)=><path key={i} d={'M'+(x-58+i*18)+' '+(y-28)+'v56'}/>)}</g>)}</g>)}
             {[680,1450,2200].map(x=><g key={'cross-v-'+x}>{[620,1500,2380].map(y=><g key={y}>{Array.from({length:7},(_,i)=><path key={i} d={'M'+(x-28)+' '+(y-58+i*18)+'h56'}/>)}</g>)}</g>)}
           </g>
+          <g className="roadside-details" fill="none" pointerEvents="none">
+            {[620,1500,2380].map(y=><g key={'curb-h-'+y}>
+              <path d={'M150 '+(y-21)+'H2450 M150 '+(y+21)+'H2450'} stroke="#b4ad91" strokeWidth="2.4" opacity=".46"/>
+              <path d={'M150 '+(y-25)+'H2450 M150 '+(y+25)+'H2450'} stroke="#111713" strokeWidth="2" opacity=".42"/>
+            </g>)}
+            {[680,1450,2200].map(x=><g key={'curb-v-'+x}>
+              <path d={'M'+(x-21)+' 130V3040 M'+(x+21)+' 130V3040'} stroke="#b4ad91" strokeWidth="2.4" opacity=".42"/>
+              <path d={'M'+(x-25)+' 130V3040 M'+(x+25)+' 130V3040'} stroke="#111713" strokeWidth="2" opacity=".38"/>
+            </g>)}
+            {[390,1120,1880].map((x,i)=><g key={'parking-bay-'+i} transform={'translate('+x+' '+([620,1500,2380][i])+')'} stroke="#c7c1a6" strokeWidth="2" opacity=".48">
+              {[-44,-18,8,34].map((dx,j)=><path key={j} d={'M'+dx+' -24v-15'}/>)}
+            </g>)}
+          </g>
+          <g className="street-benches" pointerEvents="none">
+            {[[470,600],[920,1540],[1770,2420],[2100,1050],[520,2380],[2040,620]].map(([x,y],i)=><g key={'bench-'+i} transform={'translate('+x+' '+y+')'}>
+              <path d="M-12 0h24v4h-24z" fill="#76573b" stroke="#c3a77b" strokeWidth="1.3"/>
+              <path d="M-10 4v7m20 -7v7M-12 -4h24" stroke="#5c4936" strokeWidth="1.5"/>
+              <path d="M-8 -2v-5m8 5v-5m8 5v-5" stroke="#d0b98c" strokeWidth="1"/>
+            </g>)}
+          </g>
+          <g className="city-bus-stops" pointerEvents="none">
+            {[[980,1490],[1940,2370],[460,1050]].map(([x,y],i)=><g key={'bus-stop-'+i} transform={'translate('+x+' '+y+')'}>
+              <ellipse cy="12" rx="28" ry="6" fill="#0a0e0b" opacity=".42"/>
+              <path d="M-27 0v-30q0 -5 5 -5h44q5 0 5 5V0" fill="#526d70" fillOpacity=".34" stroke="#a9b8aa" strokeWidth="2"/>
+              <path d="M-27 -30h54" stroke="#d4c59f" strokeWidth="3"/>
+              <path d="M-21 -26v24m42 -24v24" stroke="#9fb7b0" strokeWidth="1.4"/>
+              <rect x="-8" y="-22" width="16" height="12" fill="#d5c69e" opacity=".8"/>
+              <path d="M-12 0h24" stroke="#bca77b" strokeWidth="3"/>
+            </g>)}
+          </g>
           <g className="traffic-signals">
             {[[680,590],[1450,1470],[2200,2350],[1050,1020],[1850,1920]].map(([x,y],i)=><g key={'signal-'+i} transform={'translate('+x+' '+y+')'}>
               <path d="M0 0v-42" stroke="#242722" strokeWidth="7"/><rect x="-9" y="-78" width="18" height="38" rx="4" fill="#171a17" stroke="#a18b60" strokeWidth="2"/><circle cx="0" cy="-69" r="4" fill="#b84f3d"/><circle cx="0" cy="-58" r="4" fill="#c6a45f"/><circle cx="0" cy="-47" r="4" fill="#6d9a69"/>
