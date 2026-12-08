@@ -1112,3 +1112,13 @@
  .player-map-marker small{font-size:7px;padding:2px 4px}
  .map-controls button{width:32px;height:32px}
 }
+
+.interior-art.citytype-police{background:linear-gradient(145deg,#34454a,#1c292b 60%,#121a1c)}
+.interior-art.citytype-hospital{background:linear-gradient(145deg,#56645b,#303e38 60%,#1d2925)}
+.interior-art.citytype-city_hall{background:linear-gradient(145deg,#67563a,#393629 60%,#201f19)}
+.interior-art.citytype-park{background:linear-gradient(145deg,#38553b,#203b2a 60%,#17271e)}
+.interior-art.citytype-factory,.interior-art.citytype-car_factory{background:linear-gradient(145deg,#4a4b43,#292d2a 60%,#181d1b)}
+.interior-art.citytype-nightclub{background:linear-gradient(145deg,#503650,#28243a 60%,#171923)}
+.interior-art.citytype-jewelry{background:linear-gradient(145deg,#665239,#393023 60%,#211c16)}
+.interior-art.citytype-fashion_brand{background:linear-gradient(145deg,#61483f,#352b2b 60%,#211b1b)}
+.interior-art.citytype-office{background:linear-gradient(145deg,#4c5749,#2d372e 60%,#1a211b)}
