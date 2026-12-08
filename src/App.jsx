@@ -240,6 +240,26 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     setPlayerTarget(next);
   }
 
+  // Desktop keyboard support: WASD / arrow keys walk; Shift increases stride.
+  useEffect(() => {
+    const onKeyDown = event => {
+      if (event.target instanceof HTMLElement && /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
+      const key = event.key.toLowerCase();
+      const directions = {
+        w:[0,-1], arrowup:[0,-1], s:[0,1], arrowdown:[0,1],
+        a:[-1,0], arrowleft:[-1,0], d:[1,0], arrowright:[1,0]
+      };
+      const direction = directions[key];
+      if (!direction) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      const stride = event.shiftKey ? 190 : 95;
+      stepPlayer(direction[0]*stride,direction[1]*stride);
+    };
+    window.addEventListener('keydown',onKeyDown,{passive:false});
+    return () => window.removeEventListener('keydown',onKeyDown);
+  }, [playerTarget,playerPosition]);
+
   useEffect(() => {
     if(!playerTarget)return;
     const start={...playerPosition},distance=Math.hypot(playerTarget.x-start.x,playerTarget.y-start.y);
@@ -817,7 +837,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     </div>
     <div className="map-compass">N ↑</div>
     <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(.12)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(-.12)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => {const rect=viewport.current?.getBoundingClientRect();if(rect){const zoom=clamp(Math.min(rect.width/worldWidth,rect.height/worldHeight)*.96,.02,.5);setView({x:0,y:0,zoom});}}} aria-label="Fit island">⌖</button><button type="button" className={cameraMode==='follow'?'camera-active':''} onPointerDown={e=>e.stopPropagation()} onClick={()=>{const next=cameraMode==='follow'?'free':'follow';setCameraMode(next);if(next==='follow')centerPlayerAt(playerPosition);}} aria-label="Toggle follow camera">{cameraMode==='follow'?'◎':'◉'}</button></div>
-    <div className="map-hint">{cameraMode==='follow'?'FOLLOW CAMERA · TAP A ROAD TO MOVE':'FREE CAMERA · TAP A ROAD TO MOVE'}</div>
+    <div className="map-hint">{cameraMode==='follow'?'FOLLOW CAMERA · TAP A ROAD TO MOVE':'FREE CAMERA · TAP A ROAD TO MOVE'} <span className="desktop-move-hint">· WASD / ARROWS · SHIFT SPRINT</span></div>
     <div className="player-walk-pad" aria-label="Character movement controls">
       <button type="button" onPointerDown={e=>e.stopPropagation()} onClick={()=>stepPlayer(0,-95)} aria-label="Walk north">▲</button>
       <div><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={()=>stepPlayer(-85,0)} aria-label="Walk west">◀</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={()=>stepPlayer(85,0)} aria-label="Walk east">▶</button></div>
