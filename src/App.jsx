@@ -1550,11 +1550,14 @@ export default function App() {
       if(economySnapshotError) console.warn('Economy snapshot:',economySnapshotError.message);
       const loadedEconomyMode=economySnapshot?.mode==='wallet'?'wallet':'legacy';
       let economyBalance=Number(economySnapshot?.wallet_balance);
-      let loadedCrimeState=null;
+      let loadedCrimeState=null, loadedRegularJob=null;
       if(loadedEconomyMode==='wallet'){
-        const {data:crimeState,error:crimeStateError}=await supabase.rpc('get_player_crime_state_wallet_v1');
-        if(crimeStateError)console.warn('Crime state:',crimeStateError.message);
-        else loadedCrimeState=crimeState;
+        const [{data:crimeState,error:crimeStateError},{data:regularJob,error:regularJobError}]=await Promise.all([
+          supabase.rpc('get_player_crime_state_wallet_v1'),
+          supabase.rpc('get_active_regular_job_wallet_v1')
+        ]);
+        if(crimeStateError)console.warn('Crime state:',crimeStateError.message); else loadedCrimeState=crimeState;
+        if(regularJobError)console.warn('Regular job state:',regularJobError.message); else loadedRegularJob=regularJob;
       }
       setEconomyMode(loadedEconomyMode);
       // Rent is claimed through the active economy ledger; never use the legacy cash RPC in wallet mode.
@@ -1596,6 +1599,8 @@ export default function App() {
           setCrimeArrests(Number(loadedCrimeState.arrests)||0);
           const op=loadedCrimeState.active_operation;
           if(op)setActiveJob({id:'crime-'+op.crime_type,title:op.title,crimeType:op.crime_type,alertId:op.alert_id,scene:op.scene,startedAt:Date.parse(op.started_at),endsAt:Date.parse(op.ends_at)});
+          else if(loadedRegularJob)setActiveJob({id:'job-'+loadedRegularJob.id,regularJobId:loadedRegularJob.id,title:loadedRegularJob.title,scene:loadedRegularJob.scene,startedAt:Date.parse(loadedRegularJob.started_at),endsAt:Date.parse(loadedRegularJob.ends_at),cashReward:Number(loadedRegularJob.cash_reward)||0,respectReward:Number(loadedRegularJob.respect_reward)||0});
+          else setActiveJob(null);
         }else{
           if (data.crimeCooldowns) setCrimeCooldowns(data.crimeCooldowns);
           if (Number.isFinite(data.crimeArrests)) setCrimeArrests(data.crimeArrests);
@@ -2233,8 +2238,15 @@ export default function App() {
     { role: 'Enforcer', title: 'Street Enforcer', cost: 4000, icon: '◆', perk: '+20% respect from jobs', description: 'Makes the family name carry weight.' },
     { role: 'Accountant', title: 'Family Accountant', cost: 5000, icon: '＄', perk: '+15% cash from jobs', description: 'Keeps the books and finds extra profit.' }
   ];
-  function recruitMember(option) {
+  async function recruitMember(option) {
     if (familyMembers.length >= 5) { setNotice('Your crew is full. Five members maximum for now.'); return; }
+    if(economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('mutate_family_crew_wallet_v1',{p_action:'recruit',p_role:option.role,p_member_id:null,p_request_id:crypto.randomUUID()});
+      if(error){setNotice(error.message==='NOT_ENOUGH_CASH'?'Not enough cash to recruit this member.':error.message);return;}
+      if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+      if(Array.isArray(data?.familyMembers))setFamilyMembers(data.familyMembers);
+      setNotice((data?.member?.name||'A specialist')+' joined the family.');return;
+    }
     if (cash < option.cost) { setNotice('Not enough cash to recruit this member.'); return; }
     const names = { Driver: ['Louie Fastlane','Mickey Wheels','Joey Shortcut'], Enforcer: ['Big Sal','Rocco Iron','Vinnie Knuckles'], Accountant: ['Eddie Ledger','Frank Numbers','Nicky Books'] };
     const used = familyMembers.filter(m => m.role === option.role).length;
@@ -2244,9 +2256,16 @@ export default function App() {
     setNotice(`${name} joined the family.`);
   }
 
-  function trainMember(memberId) {
+  async function trainMember(memberId) {
     const member = familyMembers.find(m => m.id === memberId);
     if (!member) return;
+    if(economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('mutate_family_crew_wallet_v1',{p_action:'train',p_role:null,p_member_id:Number(memberId),p_request_id:crypto.randomUUID()});
+      if(error){setNotice(error.message==='NOT_ENOUGH_CASH'?'Not enough cash to train this specialist.':error.message);return;}
+      if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+      if(Array.isArray(data?.familyMembers))setFamilyMembers(data.familyMembers);
+      setNotice(member.name+' training completed.');return;
+    }
     const level = member.level || 1;
     const trainingCost = 1500 * level;
     if (cash < trainingCost) { setNotice('Not enough cash to train this specialist.'); return; }
@@ -2467,10 +2486,16 @@ export default function App() {
     const {error}=await supabase.from('family_memberships').delete().eq('user_id',session.user.id).eq('family_id',networkFamily.id);
     if(error){setFamilyNotice(error.message);return;}setFamilyNotice('You left the family.');await refreshFamilyNetwork();
   }
-  function startJob(job) {
+  async function startJob(job) {
     if (!career || Date.now()<jailUntil || activeJob || territoryOperation || activeFamilyBattle || pendingRaid) return;
     const lockReason = jobLock(job);
     if (lockReason) { setNotice(lockReason); return; }
+    if(economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('start_regular_job_wallet_v1',{p_job_id:job.id,p_request_id:crypto.randomUUID()});
+      if(error){setNotice('Could not start job: '+error.message);return;}
+      setActiveJob({id:'job-'+data.id,regularJobId:data.id,title:data.title,scene:data.scene,startedAt:Date.parse(data.started_at),endsAt:Date.parse(data.ends_at),cashReward:Number(data.cash_reward)||0,respectReward:Number(data.respect_reward)||0});
+      setJobNow(Date.now());setNotice('Your crew is on the move. Stay sharp, Don.');return;
+    }
     const driverLevels = familyMembers.filter(m => m.role === 'Driver').reduce((n,m) => n + (m.level || 1), 0);
     const enforcerLevels = familyMembers.filter(m => m.role === 'Enforcer').reduce((n,m) => n + (m.level || 1), 0);
     const accountantLevels = familyMembers.filter(m => m.role === 'Accountant').reduce((n,m) => n + (m.level || 1), 0);
@@ -2485,6 +2510,17 @@ export default function App() {
 
   async function claimJob() {
     if (!activeJob || Date.now() < activeJob.endsAt) return;
+    if(activeJob.regularJobId && economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('resolve_regular_job_wallet_v1',{
+        p_operation_id:activeJob.regularJobId,p_request_id:crypto.randomUUID()
+      });
+      if(error){setNotice(error.message||'Could not settle this job.');return;}
+      if(Number.isFinite(Number(data.balance)))setCash(Number(data.balance));
+      if(Number.isFinite(Number(data.respect)))setRespect(Number(data.respect));
+      setActiveJob(null);
+      setNotice('Job completed. +'+Number(data.amount||0).toLocaleString('en-US')+' cash and +'+Number(data.respect||0).toLocaleString('en-US')+' respect.');
+      return;
+    }
     if(activeJob.crimeType && economyMode==='wallet'){
       const {data,error}=await supabase.rpc('resolve_crime_operation_wallet_v1',{
         p_operation_id:activeJob.id.replace('crime-',''),p_request_id:crypto.randomUUID()
