@@ -171,3 +171,10 @@ Commit: `77a776ff9db5dc9e62c6b6a86be9a89f48ee88e1` (`src/App.jsx`).
 - Migrate ordinary/specialty job rewards and police fines.
 - Migrate land, construction, business, territory, family, crime, recruitment, training, and upgrade flows.
 - Complete authenticated E2E and concurrency tests, then perform the reviewed atomic balance reconciliation and only then switch mode.
+
+
+### Wallet-mode direct-save guard — 2026-12-08
+- Applied migration `guard_game_save_wallet_fields_in_wallet_mode`.
+- Added a trigger that blocks direct authenticated/anonymous changes to legacy cash and protected career/payroll/jail mirror fields once economy mode is `wallet`; the trusted SECURITY DEFINER RPCs remain the intended write path.
+- Verified the trigger exists. Migration mode remains `legacy`, so current legacy gameplay writes are unaffected.
+- No balances or ledger rows changed. This guard is a cutover safety barrier, not evidence that all remaining cash flows are migrated.
