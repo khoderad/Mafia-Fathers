@@ -520,7 +520,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           </g>
           <g className="civic-buildings">
             {[
-              {x:1300,y:365,w:190,h:120,name:'CITY HALL',kind:'civic'},
+              {x:1300,y:285,w:190,h:120,name:'CITY HALL',kind:'civic'},
               {x:600,y:1290,w:145,h:96,name:'POLICE WEST',kind:'police'},
               {x:1990,y:1460,w:145,h:96,name:'POLICE EAST',kind:'police'},
               {x:950,y:2070,w:130,h:92,name:'ST. MARY HOSPITAL',kind:'hospital'},
@@ -533,8 +533,6 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               {b.kind==='hospital'?<><path d="M-12 -20h24M0 -32v24" stroke="#f4eee0" strokeWidth="12"/><path d="M-12 -20h24M0 -32v24" stroke="#a64d45" strokeWidth="5"/></>:b.kind==='police'?<text x="0" y="-20" textAnchor="middle" fill="#e5d6b3" fontSize="20">★</text>:<text x="0" y="-22" textAnchor="middle" fill="#f1dfb6" fontSize="20">✦</text>}
               <text x="0" y={b.h*.83} textAnchor="middle" fill="#f1e1bd" fontSize="14" letterSpacing="1">{b.name}</text>
             </g>)}
-          </g>
-)}
           </g>
           <g className="island-residents">
             {Array.from({length:16},(_,i)=>{
