@@ -477,8 +477,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               [220,790,4,2],[820,790,4,2],[1580,790,4,2],
               [220,1600,4,2],[820,1600,4,2],[1580,1600,4,2],
               [220,2470,4,2],[820,2470,4,2],[1580,2470,4,2]
-            ].flatMap(([sx,sy,cols,rows],block)=>Array.from({length:cols*rows},(_,n)=>({x:sx+(n%cols)*54,y:sy+Math.floor(n/cols)*47,block,n}))).filter(h=>{
-              const reserved=[[1300,330,125],[1850,350,120],[1200,850,145],[390,1300,125],[430,900,190],[1840,900,180],[1150,2100,205],[2050,2700,185],[390,1700,110],[2150,1700,110],[850,2550,110],[1650,2150,110],[1050,2900,110]];
+            ].flatMap(([sx,sy,cols,rows],block)=>Array.from({length:cols*rows},(_,n)=>({x:sx+(n%cols)*47,y:sy+Math.floor(n/cols)*48,block,n}))).filter(h=>{
+              const reserved=[[1300,330,125],[2010,350,120],[1200,850,145],[390,1300,125],[430,900,190],[2000,900,180],[1250,2100,205],[2000,2700,170],[390,1700,110],[2020,1700,110],[850,2550,110],[1650,2150,110],[900,2900,110]];
               return !reserved.some(([x,y,r])=>Math.hypot(h.x-x,h.y-y)<r);
             }).map(h=><g key={'home-'+h.block+'-'+h.n} transform={'translate('+h.x+' '+h.y+')'}>
               <path d="M-23 5L0 -12 23 5 0 18Z" fill="#101410" opacity=".45"/>
@@ -490,7 +490,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           </g>
           <g transform="translate(1200 850)"><path d="M-100 10L0 -48 100 10 0 68Z" fill="#171914"/><path d="M-88 0L0 -55 88 0 0 54Z" fill="#88734d" stroke="#d4b77f" strokeWidth="4"/><path d="M-88 0V70L0 125V54Z" fill="#554633"/><path d="M88 0V70L0 125V54Z" fill="#343126"/><text x="0" y="28" fill="#f1d99e" fontSize="22" textAnchor="middle">MF BANK</text></g>
           <g transform="translate(390 1300)"><path d="M-75 0L0 -45 75 0 0 45Z" fill="#92744d" stroke="#d2b579" strokeWidth="4"/><path d="M-75 0V70L0 115V45Z" fill="#554633"/><path d="M75 0V70L0 115V45Z" fill="#302b24"/><text x="0" y="28" fill="#f1d99e" fontSize="18" textAnchor="middle">FAMILY HQ</text></g>
-          <g transform="translate(1850 350)"><path d="M-75 0L0 -45 75 0 0 45Z" fill="#665b47" stroke="#bda475" strokeWidth="4"/><path d="M-75 0V70L0 115V45Z" fill="#494236"/><path d="M75 0V70L0 115V45Z" fill="#2f2c26"/><text x="0" y="28" fill="#f1d99e" fontSize="16" textAnchor="middle">MOTOR WORKS</text></g>
+          <g transform="translate(2010 350)"><path d="M-75 0L0 -45 75 0 0 45Z" fill="#665b47" stroke="#bda475" strokeWidth="4"/><path d="M-75 0V70L0 115V45Z" fill="#494236"/><path d="M75 0V70L0 115V45Z" fill="#2f2c26"/><text x="0" y="28" fill="#f1d99e" fontSize="16" textAnchor="middle">MOTOR WORKS</text></g>
           <g fill="#e1c17d" opacity=".75"><circle cx="550" cy="207" r="12"/><circle cx="970" cy="447" r="12"/><circle cx="1520" cy="427" r="12"/><circle cx="1940" cy="737" r="12"/><circle cx="830" cy="927" r="12"/><circle cx="1520" cy="1117" r="12"/></g>
           <text x="115" y="65" fill="#d4bd8d" fontSize="38" letterSpacing="8">LITTLE ITALY</text>
           <text x="115" y="105" fill="#9c9988" fontSize="20" letterSpacing="4">DISTRICT 01 / FAMILY TERRITORY</text>
@@ -499,9 +499,9 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <g className="public-parks">
             {[
               {x:430,y:900,w:300,h:190,name:'WASHINGTON PARK'},
-              {x:1840,y:900,w:280,h:180,name:'RIVERSIDE GARDENS'},
-              {x:1150,y:2100,w:340,h:205,name:'LIBERTY COMMON'},
-              {x:2050,y:2700,w:310,h:195,name:'MAPLEWOOD PARK'}
+              {x:2000,y:900,w:280,h:180,name:'RIVERSIDE GARDENS'},
+              {x:1250,y:2100,w:340,h:205,name:'LIBERTY COMMON'},
+              {x:2000,y:2700,w:280,h:180,name:'MAPLEWOOD PARK'}
             ].map((p,i)=><g key={'park-'+i} transform={'translate('+p.x+' '+p.y+')'}>
               <rect x={-p.w/2} y={-p.h/2} width={p.w} height={p.h} rx="28" fill="#263f2b" stroke="#9e966d" strokeWidth="8"/>
               <path d={'M-'+p.w*.4+' 0H'+p.w*.4+' M0 -'+p.h*.38+'V'+p.h*.38} stroke="#b5a77b" strokeWidth="12" opacity=".8"/>
@@ -526,10 +526,10 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             {[
               {x:1300,y:330,w:160,h:100,name:'CITY HALL',kind:'civic'},
               {x:390,y:1700,w:125,h:84,name:'POLICE WEST',kind:'police'},
-              {x:2150,y:1700,w:125,h:84,name:'POLICE EAST',kind:'police'},
+              {x:2020,y:1700,w:125,h:84,name:'POLICE EAST',kind:'police'},
               {x:850,y:2550,w:118,h:82,name:'ST. MARY HOSPITAL',kind:'hospital'},
               {x:1650,y:2150,w:118,h:82,name:'RIVERSIDE HOSPITAL',kind:'hospital'},
-              {x:1050,y:2900,w:118,h:82,name:'MERCY HOSPITAL',kind:'hospital'}
+              {x:900,y:2900,w:118,h:82,name:'MERCY HOSPITAL',kind:'hospital'}
             ].map((b,i)=><g key={'civic-'+i} transform={'translate('+b.x+' '+b.y+')'}>
               <path d={'M-'+b.w/2+' 0L0 -'+b.h*.48+' '+b.w/2+' 0V'+b.h*.65+'H-'+b.w/2+'Z'} fill={b.kind==='hospital'?'#777f78':b.kind==='police'?'#596b76':'#817253'} stroke="#d2bd8c" strokeWidth="5"/>
               <path d={'M-'+b.w*.42+' 0L0 -'+b.h*.42+' '+b.w*.42+' 0'} fill="none" stroke="#e1cf9f" strokeWidth="9"/>
