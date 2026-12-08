@@ -1810,3 +1810,19 @@
   .game-app .ios-city-map .vehicle-headlight,
   .game-app .ios-city-map .vehicle-taillight{filter:none}
 }
+
+
+/* GRAPHICS PASS 21 · residential variation, sidewalks and urban props */
+.game-app .ios-city-map .home-model{filter:drop-shadow(0 2px 2px #080d0a88)}
+.game-app .ios-city-map .home-model.tower{filter:drop-shadow(0 4px 3px #080d0a99)}
+.game-app .ios-city-map .home-balconies{filter:drop-shadow(0 1px 1px #0a0e0b)}
+.game-app .ios-city-map .roof-equipment{filter:drop-shadow(0 1px 1px #080d0a)}
+.game-app .ios-city-map .roadside-details,
+.game-app .ios-city-map .street-benches,
+.game-app .ios-city-map .city-bus-stops{pointer-events:none}
+.game-app .ios-city-map .roadside-details path{stroke-linecap:round}
+.game-app .ios-city-map .street-benches{filter:drop-shadow(0 2px 2px #090d0b)}
+.game-app .ios-city-map .city-bus-stops{filter:drop-shadow(0 4px 3px #080d0b)}
+.game-app .ios-city-map .city-bus-stops rect{filter:drop-shadow(0 0 2px #f2dca8)}
+.game-app .ios-city-map .signature-building-model text,
+.game-app .ios-city-map .home-model text{paint-order:stroke;stroke:#141a15;stroke-width:2px;stroke-linejoin:round}
