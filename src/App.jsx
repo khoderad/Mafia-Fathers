@@ -488,6 +488,17 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               <text x="0" y={p.h*.43} fill="#e0d1a2" fontSize="17" textAnchor="middle" letterSpacing="2">{p.name}</text>
             </g>)}
           </g>
+          <g className="street-trees">
+            {Array.from({length:48},(_,i)=>{
+              const x=190+(i%6)*420, y=245+Math.floor(i/6)*360, size=12+(i%4)*3;
+              return <g key={'sidewalk-tree-'+i} transform={'translate('+x+' '+y+')'}>
+                <ellipse cy="9" rx={size+5} ry={size*.55} fill="#101610" opacity=".45"/>
+                <path d={'M-3 5v-'+(size+12)+'h6V5'} fill="#594b35"/>
+                <circle cy={-size*.7} r={size} fill={i%2?'#3e5a3d':'#4c6744'} stroke="#718363" strokeWidth="2"/>
+                <circle cx={-size*.35} cy={-size*.9} r={size*.48} fill="#6b8055" opacity=".65"/>
+              </g>;
+            })}
+          </g>
           <g className="civic-buildings">
             {[
               {x:1300,y:365,w:190,h:120,name:'CITY HALL',kind:'civic'},
