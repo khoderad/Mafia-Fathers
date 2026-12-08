@@ -1396,6 +1396,15 @@ export default function App() {
   const [inflationRateDraft,setInflationRateDraft]=useState('');
   const [inflationBusy,setInflationBusy]=useState(false);
   const [inflationMessage,setInflationMessage]=useState('');
+  const [inflationConfigDraft,setInflationConfigDraft]=useState({});
+  const inflationConfigFields=[
+    ['base_monthly_rate','Base monthly rate (%)'],['issuance_weight','Net issuance weight'],
+    ['velocity_weight','Money velocity weight'],['price_weight','Traded price index weight'],
+    ['target_velocity','Target monthly velocity proxy'],['min_monthly_rate','Minimum monthly rate (%)'],
+    ['max_monthly_rate','Maximum monthly rate (%)'],['max_change_per_period','Maximum rate change per month (%)'],
+    ['min_transaction_count','Minimum ledger transactions'],['min_active_wallet_count','Minimum active wallets'],
+    ['min_price_observations','Minimum traded-price records']
+  ];
   // Admin assigns public/civic functions only. Player-owned homes and businesses stay personal assets.
   const cityBuildingTypes = [
     ['bank','Public Bank'],['police','Police Station'],['hospital','Hospital'],['city_hall','City Hall'],
@@ -1617,7 +1626,7 @@ export default function App() {
       const [{data:adminFlag,error:adminError},{data:rows,error:rowsError},{data:inflation,error:inflationError},{data:history,error:historyError}] = await Promise.all([
         supabase.rpc('is_city_admin'),
         supabase.from('city_buildings').select('*').order('y').order('x'),
-        supabase.from('city_inflation_settings').select('mode,monthly_rate,automatic_engine_enabled,next_calculation_at,updated_at').eq('singleton',true).maybeSingle(),
+        supabase.from('city_inflation_settings').select('mode,monthly_rate,automatic_engine_enabled,next_calculation_at,updated_at,automatic_config').eq('singleton',true).maybeSingle(),
         supabase.from('city_inflation_history').select('id,mode,monthly_rate,recorded_at,note').order('recorded_at',{ascending:false}).limit(12)
       ]);
       if (!alive) return;
@@ -1627,7 +1636,10 @@ export default function App() {
       setCityStructures((rows||[]).filter(b=>publicCityBuildingTypes.includes(b.building_type)));
       if(inflationError) console.error('Inflation settings failed:',inflationError.message);
       if(historyError) console.error('Inflation history failed:',historyError.message);
-      if(inflation) setInflationSettings(inflation);
+      if(inflation) {
+        setInflationSettings(inflation);
+        if(inflation.automatic_config) setInflationConfigDraft(Object.fromEntries(Object.entries(inflation.automatic_config).map(([key,value])=>[key,String(value)])));
+      }
       if(history) setInflationHistory([...history].reverse());
     };
     loadCityControl();
@@ -2150,6 +2162,25 @@ export default function App() {
     };
   })();
 
+  async function saveInflationConfig() {
+    if(!isCityAdmin || inflationBusy) return;
+    const config={};
+    for(const [key,label] of inflationConfigFields){
+      const raw=inflationConfigDraft[key];
+      if(raw===undefined || String(raw).trim()==='' || !Number.isFinite(Number(raw))){
+        setInflationMessage('Complete every automatic setting with a valid number: '+label);return;
+      }
+      config[key]=Number(raw);
+    }
+    setInflationBusy(true);setInflationMessage('');
+    const {error}=await supabase.rpc('admin_configure_city_inflation_engine',{p_config:config});
+    if(error){setInflationMessage(error.message||'The server rejected the automatic configuration.');setInflationBusy(false);return;}
+    const {data:settings}=await supabase.from('city_inflation_settings').select('mode,monthly_rate,automatic_engine_enabled,next_calculation_at,updated_at,automatic_config').eq('singleton',true).maybeSingle();
+    if(settings)setInflationSettings(settings);
+    setInflationMessage('Automatic calculation rules saved. You can now select Automatic mode; the engine will wait for sufficient real economic data.');
+    setInflationBusy(false);
+  }
+
   async function saveInflationMode(mode) {
     if(!isCityAdmin || inflationBusy) return;
     const parsedRate=Number(inflationRateDraft);
@@ -2170,7 +2201,7 @@ export default function App() {
       return;
     }
     const [{data:settings},{data:history}]=await Promise.all([
-      supabase.from('city_inflation_settings').select('mode,monthly_rate,automatic_engine_enabled,next_calculation_at,updated_at').eq('singleton',true).maybeSingle(),
+      supabase.from('city_inflation_settings').select('mode,monthly_rate,automatic_engine_enabled,next_calculation_at,updated_at,automatic_config').eq('singleton',true).maybeSingle(),
       supabase.from('city_inflation_history').select('id,mode,monthly_rate,recorded_at,note').order('recorded_at',{ascending:false}).limit(12)
     ]);
     if(settings) setInflationSettings(settings);
@@ -2548,7 +2579,7 @@ export default function App() {
             <p className="muted">Manage the monthly city-wide inflation rate. Changes are validated and saved by the server.</p>
             <div className="inflation-mode-grid">
               <button type="button" className={'inflation-mode '+(inflationSettings?.mode==='manual'?'active':'')} disabled={inflationBusy} onClick={()=>setInflationMessage('Enter a monthly rate below, review it, then confirm Manual mode.')}><b>MANUAL</b><small>Admin-set monthly rate</small></button>
-              <button type="button" className="inflation-mode unavailable" disabled title="Automatic engine is not deployed yet"><b>AUTOMATIC</b><small>Server-calculated · not yet available</small></button>
+              <button type="button" className={'inflation-mode '+(inflationSettings?.mode==='automatic'?'active':'')} disabled={inflationBusy||!inflationSettings?.automatic_config||Object.keys(inflationSettings?.automatic_config||{}).length!==11} onClick={()=>saveInflationMode('automatic')} title="Requires all automatic calculation settings"><b>AUTOMATIC</b><small>Server-calculated · monthly</small></button>
               <button type="button" className={'inflation-mode '+(inflationSettings?.mode==='disabled'?'active':'')} disabled={inflationBusy||inflationSettings?.mode==='disabled'} onClick={()=>saveInflationMode('disabled')}><b>DISABLED / FIXED</b><small>Pause inflation; gameplay continues</small></button>
             </div>
             <div className="inflation-current-rate"><span>CONFIRMED MONTHLY RATE</span><strong>{Number(inflationSettings?.monthly_rate||0).toFixed(2)}%</strong></div>
@@ -2556,7 +2587,13 @@ export default function App() {
             <div className="inflation-rate-entry"><input id="inflation-monthly-rate" type="number" min="0" step="0.01" value={inflationRateDraft} onChange={e=>setInflationRateDraft(e.target.value)} placeholder="e.g. 2.5" disabled={inflationBusy}/><button className="gold-button" disabled={inflationBusy||inflationRateDraft.trim()===''} onClick={()=>saveInflationMode('manual')}>{inflationBusy?'SAVING…':'PREVIEW & CONFIRM'}</button></div>
             <p className="inflation-preview">Preview: {inflationRateDraft.trim()!==''&&Number.isFinite(Number(inflationRateDraft))?Number(inflationRateDraft).toFixed(2)+'% monthly':'Enter a rate to preview it.'} Existing player balances are never adjusted directly.</p>
             {inflationMessage&&<p className="inflation-feedback" role="status">{inflationMessage}</p>}
-            {inflationSettings?.mode==='automatic'&&<p className="inflation-feedback">Automatic engine status: {inflationSettings.automatic_engine_enabled?'Enabled':'Not deployed'}.</p>}
+            <div className="inflation-auto-config">
+              <h4>AUTOMATIC ENGINE RULES</h4>
+              <p className="inflation-preview">Set formula weights, rate limits and minimum data coverage. No assumed defaults are pre-filled. The engine requires real wallet transactions and traded-price records before applying a rate.</p>
+              <div className="inflation-config-grid">{inflationConfigFields.map(([key,label])=><label key={key}>{label}<input type="number" step="any" value={inflationConfigDraft[key]??''} onChange={e=>setInflationConfigDraft(v=>({...v,[key]:e.target.value}))} disabled={inflationBusy} placeholder="Required"/></label>)}</div>
+              <button type="button" className="gold-button" disabled={inflationBusy||inflationConfigFields.some(([key])=>inflationConfigDraft[key]===undefined||String(inflationConfigDraft[key]).trim()==='')} onClick={saveInflationConfig}>{inflationBusy?'SAVING…':'SAVE AUTOMATIC RULES'}</button>
+              {inflationSettings?.mode==='automatic'&&<p className="inflation-feedback">Automatic engine is enabled. Next scheduled run: {inflationSettings.next_calculation_at?new Date(inflationSettings.next_calculation_at).toLocaleString():'monthly schedule active'}. If data coverage is insufficient, the previous rate is retained.</p>}
+            </div>
           </section>
           <p className="muted">Select a building on the island. Assign its official use here; the change is stored centrally and appears for every player.</p><div className="admin-city-summary"><b>{cityStructures.filter(b=>publicCityBuildingTypes.includes(b.building_type)).length}</b><span>SHARED PUBLIC FACILITIES</span></div><button className="gold-button" onClick={()=>{setAdminEditing(true);setCityEditor(null);}}>START SELECTING ON THE MAP ↗</button></> : <>
           <p className="muted">MAP LOT · X {Math.round(cityEditor.x)} / Y {Math.round(cityEditor.y)}</p>
