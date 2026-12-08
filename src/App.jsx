@@ -626,7 +626,15 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             {[[520,190],[2390,420],[2440,850],[2440,1360],[2445,1900],[2410,2430],[2150,2840],[1680,2980],[1200,3060],[670,3035],[225,2770],[155,1700],[185,600]].map(([x,y],i)=><g key={'coastal-tee-'+i} className="three-way-junction" transform={'translate('+x+' '+y+')'}><circle r="10" fill="#c9bc9c" stroke="#202522" strokeWidth="3"/></g>)}
           </g>
           <g className="district-labels" pointerEvents="none">
-            <g transform="translate(1280 1260)"><rect x="-165" y="-35" width="330" height="58" rx="8" fill="#121713" opacity=".72"/><text textAnchor="middle" y="3" fill="#e1c58e" fontSize="27" letterSpacing="5">DOWNTOWN</text></g>
+            {[
+              [340,330,'OLD TOWN'],[1065,330,'LUXURY RESIDENTIAL'],[1825,330,'UPPER EAST SIDE'],
+              [340,1060,'LITTLE ITALY'],[1065,1060,'DOWNTOWN'],[1825,1060,'FINANCIAL DISTRICT'],
+              [340,1940,'MARKET QUARTER'],[1065,1940,'CENTRAL DISTRICT'],[1825,1940,'HARBOR VIEW'],
+              [340,2780,'UNDERWORLD'],[1065,2780,'WAREHOUSE DISTRICT'],[1825,2780,'INDUSTRIAL ZONE']
+            ].map(([x,y,name])=><g key={name} transform={'translate('+x+' '+y+')' } className="district-name-label">
+              <text textAnchor="middle" dominantBaseline="middle">{name}</text>
+            </g>)}
+          </g>
             <g transform="translate(520 520)"><rect x="-150" y="-30" width="300" height="52" rx="8" fill="#121713" opacity=".68"/><text textAnchor="middle" y="4" fill="#c6c5a5" fontSize="23" letterSpacing="4">RESIDENTIAL</text></g>
             <g transform="translate(1880 2480)"><rect x="-130" y="-30" width="260" height="52" rx="8" fill="#121713" opacity=".68"/><text textAnchor="middle" y="4" fill="#c7b18b" fontSize="23" letterSpacing="4">INDUSTRIAL</text></g>
             <g transform="translate(2250 1450)"><rect x="-95" y="-30" width="190" height="52" rx="8" fill="#121713" opacity=".68"/><text textAnchor="middle" y="4" fill="#a9c5c6" fontSize="23" letterSpacing="4">HARBOR</text></g>
