@@ -808,16 +808,27 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     });
   },[playerPosition.x,playerPosition.y,profile?.username,session?.user?.id]);
   useEffect(() => {
-    // Fit the complete 7800×9600 island inside the available map viewport on first load and resize.
+    // Landscape-first camera: fill the playable width instead of shrinking the tall island
+    // to fit its full height. Players can pan vertically and pinch-zoom into districts.
     const fitWholeIsland = () => {
       const rect = viewport.current?.getBoundingClientRect();
       if (!rect?.width || !rect?.height) return;
-      const fitZoom = Math.min(rect.width / worldWidth, rect.height / worldHeight) * 0.96;
-      setView(v => ({ ...v, x: 0, y: 0, zoom: clamp(fitZoom, 0.02, 0.5) }));
+      const fitZoom = Math.max(rect.width / worldWidth, rect.height / worldHeight) * 0.94;
+      const zoom = clamp(fitZoom, 0.02, 0.5);
+      const max = limits(zoom);
+      setView(v => ({ ...v, x: 0, y: clamp(0, -max.y, max.y), zoom }));
     };
     fitWholeIsland();
+    const observer = typeof ResizeObserver !== 'undefined' && viewport.current
+      ? new ResizeObserver(fitWholeIsland) : null;
+    if (observer && viewport.current) observer.observe(viewport.current);
     window.addEventListener('resize', fitWholeIsland);
-    return () => window.removeEventListener('resize', fitWholeIsland);
+    window.addEventListener('orientationchange', fitWholeIsland);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', fitWholeIsland);
+      window.removeEventListener('orientationchange', fitWholeIsland);
+    };
   }, []);
   useEffect(() => () => { if (moveFrame.current) cancelAnimationFrame(moveFrame.current); }, []);
 
