@@ -1028,3 +1028,8 @@
  .game-app .city-screen:before{visibility:visible}
 }
 @media (prefers-reduced-motion:reduce){.road-vehicle animateMotion{display:none}}
+
+.city-night .road-vehicle:nth-child(odd){opacity:.18}
+.city-night .road-vehicle:nth-child(even){opacity:.72}
+.city-day .vehicle-headlight{opacity:.08}
+.city-night .vehicle-headlight{opacity:1}
