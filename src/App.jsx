@@ -1948,6 +1948,22 @@ export default function App() {
 
   useEffect(() => {
     if (!session?.user?.id || !saveReady || incomePerHour <= 0) return;
+    if (economyMode === 'wallet') {
+      let cancelled = false;
+      const collectServerIncome = async () => {
+        const {data,error}=await supabase.rpc('claim_passive_income_wallet_v1',{p_request_id:crypto.randomUUID()});
+        if(cancelled)return;
+        if(error){console.warn('Server passive income claim:',error.message);return;}
+        if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+        if(data?.next_claim_at)setIncomeCollectedAt(Date.parse(data.next_claim_at));
+        if(Number(data?.amount)>0){
+          setNotice("Your businesses and territories generated $"+Number(data.amount).toLocaleString("en-US")+" while you were away.");
+        }
+      };
+      collectServerIncome();
+      const timer=setInterval(collectServerIncome,60*60*1000);
+      return ()=>{cancelled=true;clearInterval(timer);};
+    }
     const collectIncome = () => {
       const now = Date.now();
       const elapsed = Math.min(Math.max(0, now - incomeCollectedAt), 8 * 60 * 60 * 1000);
@@ -1961,7 +1977,7 @@ export default function App() {
     collectIncome();
     const timer = setInterval(collectIncome, 10000);
     return () => clearInterval(timer);
-  }, [session?.user?.id, saveReady, incomePerHour, incomeCollectedAt]);
+  }, [session?.user?.id, saveReady, economyMode, incomePerHour, incomeCollectedAt]);
 
   useEffect(()=>{
     const option=careerOptions.find(x=>x.id===career?.id);
