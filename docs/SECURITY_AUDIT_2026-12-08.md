@@ -127,3 +127,16 @@ Supabase Auth Security Advisor reports leaked-password protection is disabled. E
 - Twelve SECURITY DEFINER functions remain executable by authenticated users and still require individual call-site and function-body review.
 - Leaked-password protection remains disabled and must be enabled in Supabase Auth settings.
 - Inflation controls and the central versioned economy index are specified in `docs/JOBS_AND_URBAN_ECONOMY_SPEC.md` section 8 and tracked in GitHub issue #3; they are not yet implemented.
+
+
+### Inflation foundation — completed and verified (2026-12-08)
+
+Deployed the first secure database layer for the approved Nexora City inflation system:
+- Created `public.city_inflation_settings` (single active row) and `public.city_inflation_history`.
+- Both tables have RLS enabled. Authenticated players can read settings/history; direct client writes are denied. Anonymous access is denied.
+- Created `public.admin_set_city_inflation(text,numeric,text)`. The RPC requires `auth.uid()`, checks `public.is_city_admin()` server-side, validates mode/rate, updates the singleton settings row under a row lock, and appends an audit/history row.
+- Initial state is `disabled`, 0% monthly. Manual mode is supported by the database RPC. Automatic mode is deliberately rejected until its server-side calculation engine exists.
+- Verified RLS, table grants, initial state, and function EXECUTE grants: anon cannot execute; authenticated can invoke the RPC, but the function enforces city-admin membership internally.
+- The Security Advisor flags this SECURITY DEFINER RPC because authenticated users can call it. This is intentional and guarded by an internal administrator check; a live authenticated admin/non-admin integration test remains outstanding.
+
+Inflation is not yet applied to any game prices or payouts, and the admin/bank UI has not yet been implemented.
