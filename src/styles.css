@@ -1341,3 +1341,35 @@
 .player-island-identity .player-island-name small{font-size:7px;line-height:1.15;letter-spacing:1px}
 .player-island-identity .player-island-name .player-family-name{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c0ae86}
 .player-island-identity.profile-island-trigger:focus-visible{outline:1px solid #d5b579;outline-offset:4px}
+
+/* Profile tabs and map clock refinements */
+.mf-profile-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mf-profile-tabs button{font-size:8px;letter-spacing:1px;padding:12px 3px}
+.player-island-hud,.player-island-profile,.player-island-identity,.player-island-name{
+  background:transparent!important;
+  background-color:transparent!important;
+  box-shadow:none;
+}
+.player-island-identity.profile-island-trigger{
+  background:transparent!important;
+  color:#f0e5cf!important;
+}
+.player-island-identity .player-island-name b,
+.player-island-identity .player-island-name small{
+  background:transparent!important;
+  background-color:transparent!important;
+  padding:0!important;
+}
+.player-island-identity .player-island-name small{color:#b7a982}
+.player-island-identity .player-island-name .player-family-name{color:#b7a982}
+.map-clock{
+  position:absolute;z-index:18;left:13px;bottom:13px;
+  display:flex;align-items:center;gap:6px;
+  padding:3px 6px;border:0;border-radius:2px;
+  background:rgba(9,17,17,.24);color:rgba(207,207,190,.48);
+  font:500 8px/1 'Barlow Condensed',sans-serif;letter-spacing:1px;
+  pointer-events:none;opacity:.72;
+}
+.map-clock span{font-size:6px;letter-spacing:1.4px;color:rgba(207,207,190,.35)}
+.map-clock b{font-size:9px;font-weight:500;color:rgba(220,218,198,.52);letter-spacing:.8px}
+@media(max-width:700px){.map-clock{left:8px;bottom:8px;padding:2px 4px}.map-clock b{font-size:8px}}
