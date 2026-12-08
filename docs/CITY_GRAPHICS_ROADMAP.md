@@ -50,3 +50,11 @@ The current browser map is rendered as SVG on the iPhone/Safari path. This pass 
 
 ## Art direction
 Aim for a polished SimCity BuildIt-inspired isometric city-builder presentation while preserving Nexora City's 1920s New York / Little Italy identity. Use original game assets and procedural vector artwork; do not copy SimCity proprietary models or textures.
+
+
+## Implemented: Limited beta graphics pass 4
+- Rebuilt the four public park spaces with layered lawns, paved walking paths, ornamental ponds/fountains, flower beds, benches, lamps and multi-layer tree canopies.
+- Increased the visual footprint and drop-shadow depth of residential houses and towers for improved readability at normal zoom.
+- Added premium depth/shadow treatment for park assets and building silhouettes.
+- The city remains a custom SVG/2.5D scene. This is **not yet a full 3D/isometric camera conversion**; that requires coordinated projection and input/player-coordinate changes and must be separately implemented and visually tested.
+- Device-level screenshot QA remains a required beta gate.
