@@ -102,6 +102,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const [playerPosition, setPlayerPosition] = useState({x:1300,y:1600});
   const [onlinePlayers, setOnlinePlayers] = useState([]);
   const presenceChannel = useRef(null);
+  const presenceReady = useRef(false);
   const drag = useRef(null);
   const pointers = useRef(new Map());
   const pinch = useRef(null);
@@ -210,19 +211,20 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     if(!session?.user?.id) { setOnlinePlayers([]); return; }
     const channel=supabase.channel('mf-world-presence',{config:{presence:{key:session.user.id}}});
     presenceChannel.current=channel;
+    presenceReady.current=false;
     channel.on('presence',{event:'sync'},()=>{
       const roster=Object.values(channel.presenceState()).flat().filter(p=>p.user_id!==session.user.id);
       setOnlinePlayers(roster);
     }).subscribe(status=>{
-      if(status==='SUBSCRIBED') channel.track({
+      if(status==='SUBSCRIBED') { presenceReady.current=true; channel.track({
         user_id:session.user.id,username:profile?.username||'PLAYER',
         x:playerPosition.x,y:playerPosition.y,updated_at:Date.now()
-      });
+      }); }
     });
-    return ()=>{presenceChannel.current=null;supabase.removeChannel(channel);};
-  },[session?.user?.id]);
+    return ()=>{presenceReady.current=false;presenceChannel.current=null;supabase.removeChannel(channel);};
+  },[session?.user?.id,profile?.username]);
   useEffect(()=>{
-    if(!presenceChannel.current||!session?.user?.id)return;
+    if(!presenceChannel.current||!presenceReady.current||!session?.user?.id)return;
     presenceChannel.current.track({
       user_id:session.user.id,username:profile?.username||'PLAYER',
       x:playerPosition.x,y:playerPosition.y,updated_at:Date.now()
