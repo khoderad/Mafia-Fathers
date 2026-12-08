@@ -4,6 +4,18 @@ import AuthGate, { ResetPassword } from './AuthGate';
 
 const publicCityBuildingTypes = ['bank','police','hospital','city_hall','office','park','factory','garage','warehouse'];
 
+const careerOptions = [
+  {id:'municipal',title:'Municipal Employee',icon:'🏛',salary:220,sideJobs:[],description:'Work for City Hall, keep public services running and receive a fixed hourly salary. This is a government career; criminal activity can cost you the job.'},
+  {id:'bank',title:'Bank Employee',icon:'🏦',salary:320,sideJobs:['property'],description:'Work at the city bank and earn a reliable hourly salary. You may also trade residential property as a secondary occupation, but a criminal arrest will get you fired.'},
+  {id:'police',title:'Police Officer',icon:'🚔',salary:380,sideJobs:[],description:'Serve the city police department, earn a fixed salary and uphold the law. Police is an exclusive government career with no secondary occupation.'},
+  {id:'criminal',title:'Street Criminal',icon:'🕶',salary:0,sideJobs:[],description:'Build a criminal reputation from pickpocketing to home robbery and bank heists. This is an underworld-only path: government jobs are permanently unavailable once you enter it.'}
+];
+const crimeOptions = [
+  {id:'pickpocket',title:'Pickpocket',rank:1,icon:'♧',duration:45000,cooldown:5*60*1000,chance:20,reward:450,respect:2,description:'Target distracted pedestrians in crowded streets. A small first step into the underworld.',fine:900},
+  {id:'home-robbery',title:'Rob a House',rank:2,icon:'⌂',duration:90000,cooldown:20*60*1000,chance:40,reward:1800,respect:7,description:'Break into a residence and take valuables. Requires a successful pickpocketing record and carries a greater police risk.',fine:3600},
+  {id:'bank-heist',title:'Rob a Bank',rank:3,icon:'＄',duration:180000,cooldown:60*60*1000,chance:70,reward:6500,respect:20,description:'The highest-risk operation. A successful heist can change your fortune, but the police response is severe.',fine:13000}
+];
+
 const initialBuildings = [
   { id: 1, name: 'Street Hideout', type: 'HQ', level: 1, x: 50, y: 55, icon: '⌂' },
 ];
@@ -936,6 +948,14 @@ export default function App() {
   const [battleHistory, setBattleHistory] = useState([]);
   const [notice, setNotice] = useState('Welcome home, Don. Your empire starts here.');
   const [activeJob, setActiveJob] = useState(null);
+  const [career, setCareer] = useState(null);
+  const [careerPreview, setCareerPreview] = useState(null);
+  const [secondaryCareer, setSecondaryCareer] = useState(null);
+  const [careerPayAt, setCareerPayAt] = useState(Date.now());
+  const [crimeCooldowns, setCrimeCooldowns] = useState({});
+  const [crimeArrests, setCrimeArrests] = useState(0);
+  const [jailUntil, setJailUntil] = useState(0);
+  const [criminalRecord, setCriminalRecord] = useState(false);
   const [familyMembers, setFamilyMembers] = useState([]);
   const [jobNow, setJobNow] = useState(Date.now());
   const [incomeCollectedAt, setIncomeCollectedAt] = useState(Date.now());
@@ -1012,6 +1032,13 @@ export default function App() {
         if (Array.isArray(data.battleHistory)) setBattleHistory(data.battleHistory);
         if (typeof data.tab === 'string') setTab(data.tab);
         if (data.activeJob && Number.isFinite(data.activeJob.endsAt)) setActiveJob(data.activeJob);
+        if (data.career) { setCareer(data.career); setCareerPreview(data.career.id); }
+        if (data.secondaryCareer) setSecondaryCareer(data.secondaryCareer);
+        if (data.crimeCooldowns) setCrimeCooldowns(data.crimeCooldowns);
+        if (Number.isFinite(data.crimeArrests)) setCrimeArrests(data.crimeArrests);
+        if (Number.isFinite(data.jailUntil)) setJailUntil(data.jailUntil);
+        setCriminalRecord(Boolean(data.criminalRecord || data.career?.id==='criminal'));
+        if (Number.isFinite(data.careerPayAt)) setCareerPayAt(data.careerPayAt);
         if (Array.isArray(data.familyMembers)) setFamilyMembers(data.familyMembers);
         if (Number.isFinite(data.incomeCollectedAt)) setIncomeCollectedAt(data.incomeCollectedAt);
       }
@@ -1263,14 +1290,14 @@ export default function App() {
   useEffect(() => {
     if (!session?.user?.id || !saveReady) return;
     const timer = setTimeout(async () => {
-      const save_data = { cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, activeFamilyBattle, selectedBattleMembers, battleHistory, tab, activeJob, familyMembers, incomeCollectedAt };
+      const save_data = { cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, activeFamilyBattle, selectedBattleMembers, battleHistory, tab, activeJob, familyMembers, incomeCollectedAt, career, secondaryCareer, careerPayAt, crimeCooldowns, crimeArrests, jailUntil, criminalRecord };
       const { error } = await supabase.from('game_saves').upsert({
         user_id: session.user.id, save_data, updated_at: new Date().toISOString()
       });
       if (error) console.error('Game save failed:', error.message);
     }, 700);
     return () => clearTimeout(timer);
-  }, [session?.user?.id, saveReady, cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, activeFamilyBattle, selectedBattleMembers, battleHistory, tab, activeJob, familyMembers, incomeCollectedAt]);
+  }, [session?.user?.id, saveReady, cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, activeFamilyBattle, selectedBattleMembers, battleHistory, tab, activeJob, familyMembers, incomeCollectedAt, career, secondaryCareer, careerPayAt, crimeCooldowns, crimeArrests, jailUntil, criminalRecord]);
 
   useEffect(() => {
     if (!activeJob && !territoryOperation && !pendingRaid && !activeFamilyBattle && !territories.some(t=>t.controlled)) return;
@@ -1655,7 +1682,7 @@ export default function App() {
     if(error){setFamilyNotice(error.message);return;}setFamilyNotice('You left the family.');await refreshFamilyNetwork();
   }
   function startJob(job) {
-    if (activeJob || territoryOperation || activeFamilyBattle || pendingRaid) return;
+    if (!career || Date.now()<jailUntil || activeJob || territoryOperation || activeFamilyBattle || pendingRaid) return;
     const lockReason = jobLock(job);
     if (lockReason) { setNotice(lockReason); return; }
     const driverLevels = familyMembers.filter(m => m.role === 'Driver').reduce((n,m) => n + (m.level || 1), 0);
@@ -1672,12 +1699,50 @@ export default function App() {
 
   function claimJob() {
     if (!activeJob || Date.now() < activeJob.endsAt) return;
+    if (activeJob.crimeType) {
+      const crime=crimeOptions.find(x=>x.id===activeJob.crimeType);
+      if(!crime){setActiveJob(null);return;}
+      const caught=Math.random()*100<crime.chance;
+      setCrimeCooldowns(v=>({...v,[crime.id]:Date.now()+crime.cooldown}));
+      setActiveJob(null);
+      if(caught){
+        const arrests=crimeArrests+1;
+        const fine=Math.round(crime.fine*Math.min(5,1+(arrests-1)*0.65));
+        const jailHours=Math.min(72,Math.round(1+Math.random()*5)*Math.pow(1.55,Math.max(0,arrests-1)));
+        setCrimeArrests(arrests);setJailUntil(Date.now()+jailHours*60*60*1000);setCash(v=>Math.max(0,v-fine));
+        if(['municipal','bank','police'].includes(career?.id)){setCareer(null);setSecondaryCareer(null);}
+        setNotice(`BUSTED BY THE POLICE · Fine ${fine.toLocaleString('en-US')} · Jail ${Math.round(jailHours)}h. Repeat arrests increase the sentence and fine.`);
+      } else {
+        setCash(v=>v+crime.reward);setRespect(v=>v+crime.respect);
+        if(career?.id==='criminal')setCareer(v=>({...v,rank:Math.min(3,(v?.rank||1)+(crime.rank===(v?.rank||1)?1:0))}));
+        setNotice(`${crime.title.toUpperCase()} SUCCESSFUL · +${crime.reward.toLocaleString('en-US')} · +${crime.respect} RESPECT.`);
+      }
+      return;
+    }
     const cashReward = activeJob.cashReward ?? 1800;
     const respectReward = activeJob.respectReward ?? 5;
     setCash(v => v + cashReward);
     setRespect(v => v + respectReward);
     setActiveJob(null);
     setNotice(`Job completed. +${cashReward.toLocaleString('en-US')} cash and +${respectReward} respect.`);
+  }
+
+  function confirmCareer(){
+    const option=careerOptions.find(x=>x.id===careerPreview);
+    if(!option||activeJob||Date.now()<jailUntil)return;
+    if(criminalRecord&&option.id!=='criminal'){setNotice('A criminal record permanently blocks government employment.');return;}
+    setCareer({id:option.id,rank:option.id==='criminal'?1:0});
+    setSecondaryCareer(option.id==='bank'&&secondaryCareer==='property'?'property':null);
+    setCareerPayAt(Date.now());if(option.id==='criminal')setCriminalRecord(true);
+    setNotice(`${option.title.toUpperCase()} CONFIRMED. Your career is now active.`);
+  }
+  function startCrime(crime){
+    if(!career||activeJob||territoryOperation||activeFamilyBattle||pendingRaid||Date.now()<jailUntil)return;
+    if(career.id==='police'){setNotice('Police officers cannot take part in criminal operations.');return;}
+    if(crime.rank>1&&(career.id!=='criminal'||(career.rank||1)<crime.rank)){setNotice('Advance through the previous criminal stage first.');return;}
+    if(career.id!=='criminal'&&crime.rank>1){setNotice('Only the criminal career can progress to home and bank robberies.');return;}
+    if((crimeCooldowns[crime.id]||0)>Date.now()){setNotice('This operation is cooling down.');return;}
+    const startedAt=Date.now();setActiveJob({id:'crime-'+crime.id,title:crime.title,crimeType:crime.id,scene:crime.id==='bank-heist'?'surveillance':crime.id==='home-robbery'?'car':'street',startedAt,endsAt:startedAt+crime.duration,cashReward:crime.reward,respectReward:crime.respect});setJobNow(startedAt);setNotice(`${crime.title.toUpperCase()} STARTED. Wait for the operation to finish.`);
   }
 
   if (recoveryMode) return <ResetPassword onComplete={() => { window.history.replaceState({}, document.title, window.location.pathname + window.location.search); setRecoveryMode(false); }} />;
@@ -1799,7 +1864,16 @@ export default function App() {
       {battleHistory.length>0&&<><h3 className="family-section-title">RECENT BATTLES</h3><div className="battle-history">{battleHistory.map(b=><div key={b.id}><span>{b.won?'VICTORY':'DEFEAT'}</span><b>{b.opponent}</b><small>{b.power} vs {b.enemyPower} PWR</small></div>)}</div></>}
       <div className="notice">{notice}</div>
     </section>}
-    {tab === 'jobs' && <section className="simple-panel"><p className="eyebrow">{storyObjective.chapter}</p><h2>{storyObjective.title}</h2><p className="muted">{storyObjective.detail}</p><div className="story-objective"><b>STORY PROGRESS · {storyObjective.progress}%</b><span>{storyObjective.status}</span><div className="story-progress"><i style={{width: storyObjective.progress + '%'}} /></div></div><h3 className="family-section-title">AVAILABLE JOBS</h3><p className="muted">Choose a job, send your crew, then collect the reward when they return.</p>{activeJob&&<MissionScene job={availableJobs.find(j=>j.id===activeJob.id)} activeJob={activeJob} jobNow={jobNow}/>}<div className="jobs-grid">{availableJobs.map(job => { const isActive = activeJob?.id === job.id; const busy = Boolean(activeJob || territoryOperation || activeFamilyBattle || pendingRaid); const lockReason = jobLock(job); const locked = Boolean(lockReason); const progress = isActive ? Math.min(100, Math.max(0, ((jobNow - activeJob.startedAt) / (activeJob.endsAt - activeJob.startedAt)) * 100)) : 0; return <article className={'job-card '+(isActive ? 'active-job-card' : '')} key={job.id}><div className="job-card-copy"><span className="job-type">{job.difficulty} · {Math.round(job.duration/1000)} SEC</span><h3>{job.title}</h3><p className="muted">{job.description}</p><b>Reward: ${job.cashReward.toLocaleString('en-US')} + {job.respectReward} Respect</b>{locked && <small className="job-lock-reason">🔒 {lockReason}</small>}{isActive && <div className="job-progress-wrap"><div className="job-progress-label"><span>{jobNow >= activeJob.endsAt ? 'CREW RETURNED' : 'CREW IN THE FIELD'}</span><strong>{Math.max(0, Math.ceil((activeJob.endsAt - jobNow) / 1000))}s</strong></div><div className="job-progress"><i style={{width: progress + '%'}} /></div></div>}</div>{isActive ? <button className="gold-button" onClick={claimJob} disabled={jobNow < activeJob.endsAt}>{jobNow < activeJob.endsAt ? 'JOB IN PROGRESS…' : 'CLAIM REWARD ↗'}</button> : <button className="gold-button" onClick={() => startJob(job)} disabled={busy || locked}>{locked ? 'LOCKED' : busy ? 'CREW BUSY' : 'SEND CREW ↗'}</button>}</article>; })}</div>{activeJob && <p className="job-footnote">Your crew is busy. This mission is saved automatically if you leave the game.</p>}</section>}
+    {tab === 'jobs' && <section className="simple-panel jobs-career-panel"><p className="eyebrow">CAREER OFFICE · EMPLOYMENT & UNDERWORLD</p><h2>Choose Your Career</h2><p className="muted">Your career defines your legal status, salary, secondary work and access to criminal operations. Select a career to read its terms before confirming.</p>
+      <div className="career-current"><span>CURRENT CAREER</span><strong>{career?careerOptions.find(x=>x.id===career.id)?.title||'UNASSIGNED':'NOT SELECTED'}</strong><small>{secondaryCareer==='property'?'SECONDARY · RESIDENTIAL PROPERTY TRADER':career?.id==='criminal'?'UNDERWORLD PATH · RANK '+(career.rank||1):career?.id==='police'?'GOVERNMENT SERVICE':'CAREER STATUS'}</small></div>
+      <div className="career-options">{careerOptions.map(option=><button type="button" key={option.id} className={'career-option '+(careerPreview===option.id?'selected':'')} onClick={()=>setCareerPreview(option.id)}><span className="career-option-icon">{option.icon}</span><span><b>{option.title}</b><small>{option.salary?`FIXED PAY · ${option.salary.toLocaleString('en-US')} / HOUR`:'NO FIXED SALARY · CRIME PROFITS'}</small></span><i>{careerPreview===option.id?'✓':'›'}</i></button>)}</div>
+      {careerPreview&&(()=>{const option=careerOptions.find(x=>x.id===careerPreview);return <div className="career-preview"><p className="eyebrow">CAREER DETAILS</p><h3>{option.title}</h3><p>{option.description}</p><div className="career-terms"><span>PAY <b>{option.salary?`${option.salary}/HOUR`:'VARIABLE'}</b></span><span>SECOND JOB <b>{option.sideJobs.length?'AVAILABLE':'NOT AVAILABLE'}</b></span><span>STATUS <b>{option.id==='criminal'?'UNDERWORLD':'LEGAL'}</b></span></div>{option.id==='bank'&&<button className={'secondary-career-toggle '+(secondaryCareer==='property'?'active':'')} onClick={()=>setSecondaryCareer(v=>v==='property'?null:'property')}>{secondaryCareer==='property'?'✓ PROPERTY TRADING ENABLED':'+ ADD PROPERTY TRADING AS SECOND JOB'}</button>}{criminalRecord&&option.id!=='criminal'&&<p className="job-lock-reason">A criminal record blocks government employment.</p>}<button className="gold-button career-confirm" disabled={Boolean(activeJob)||Date.now()<jailUntil||(criminalRecord&&option.id!=='criminal')} onClick={confirmCareer}>{career?.id===option.id?'CONFIRM CAREER SETTINGS':'CONFIRM '+option.title.toUpperCase()}</button></div>;})()}
+      {jailUntil>Date.now()&&<div className="jail-alert"><b>IN CUSTODY</b><span>Release in {Math.ceil((jailUntil-Date.now())/3600000)} hours. Career actions are suspended.</span></div>}
+      {career&&<><h3 className="family-section-title">CRIMINAL OPERATIONS</h3><p className="muted">Police detection risk is fixed for each operation. Each completed attempt starts its own cooldown. Arrests increase future fines and prison time.</p><div className="crime-grid">{crimeOptions.map(crime=>{const eligible=career.id==='criminal'?(career.rank||1)>=crime.rank:crime.rank===1&&career.id!=='police';const remaining=Math.max(0,(crimeCooldowns[crime.id]||0)-Date.now());const activeCrime=activeJob?.crimeType===crime.id;return <article className="crime-card" key={crime.id}><div className="crime-card-head"><span>{crime.icon}</span><b>{crime.chance}% POLICE RISK</b></div><h3>{crime.title}</h3><p>{crime.description}</p><div className="detail-row"><span>Operation time</span><b>{Math.round(crime.duration/1000)} sec</b></div><div className="detail-row"><span>Cooldown</span><b>{Math.round(crime.cooldown/60000)} min</b></div><div className="detail-row"><span>Possible reward</span><b>$ {crime.reward.toLocaleString('en-US')}</b></div>{!eligible&&<small className="job-lock-reason">UNLOCK THE PREVIOUS STAGE</small>}{remaining>0&&<small className="job-lock-reason">AVAILABLE IN {Math.ceil(remaining/60000)} MIN</small>}<button className="gold-button" disabled={!eligible||remaining>0||Boolean(activeJob)||Boolean(territoryOperation)||Boolean(activeFamilyBattle)||Boolean(pendingRaid)||Date.now()<jailUntil} onClick={()=>startCrime(crime)}>{activeCrime?'OPERATION ACTIVE':!eligible?'LOCKED':remaining>0?'COOLDOWN':'START OPERATION ↗'}</button></article>})}</div></>}
+      {career?.id==='criminal'&&<div className="career-warning">CRIMINAL PATH: municipal, bank and police employment are unavailable after entering the underworld.</div>}
+      {career&&career.id==='criminal'&&<><p className="eyebrow">{storyObjective.chapter}</p><h2>{storyObjective.title}</h2><p className="muted">{storyObjective.detail}</p><div className="story-objective"><b>STORY PROGRESS · {storyObjective.progress}%</b><span>{storyObjective.status}</span><div className="story-progress"><i style={{width: storyObjective.progress + '%'}} /></div></div><h3 className="family-section-title">AVAILABLE JOBS</h3><p className="muted">Choose a job, send your crew, then collect the reward when they return.</p>{activeJob&&<MissionScene job={availableJobs.find(j=>j.id===activeJob.id)} activeJob={activeJob} jobNow={jobNow}/>}<div className="jobs-grid">{availableJobs.map(job => { const isActive = activeJob?.id === job.id; const busy = Boolean(activeJob || territoryOperation || activeFamilyBattle || pendingRaid); const lockReason = jobLock(job); const locked = Boolean(lockReason); const progress = isActive ? Math.min(100, Math.max(0, ((jobNow - activeJob.startedAt) / (activeJob.endsAt - activeJob.startedAt)) * 100)) : 0; return <article className={'job-card '+(isActive ? 'active-job-card' : '')} key={job.id}><div className="job-card-copy"><span className="job-type">{job.difficulty} · {Math.round(job.duration/1000)} SEC</span><h3>{job.title}</h3><p className="muted">{job.description}</p><b>Reward: ${job.cashReward.toLocaleString('en-US')} + {job.respectReward} Respect</b>{locked && <small className="job-lock-reason">🔒 {lockReason}</small>}{isActive && <div className="job-progress-wrap"><div className="job-progress-label"><span>{jobNow >= activeJob.endsAt ? 'CREW RETURNED' : 'CREW IN THE FIELD'}</span><strong>{Math.max(0, Math.ceil((activeJob.endsAt - jobNow) / 1000))}s</strong></div><div className="job-progress"><i style={{width: progress + '%'}} /></div></div>}</div>{isActive ? <button className="gold-button" onClick={claimJob} disabled={jobNow < activeJob.endsAt}>{jobNow < activeJob.endsAt ? 'JOB IN PROGRESS…' : 'CLAIM REWARD ↗'}</button> : <button className="gold-button" onClick={() => startJob(job)} disabled={busy || locked}>{locked ? 'LOCKED' : busy ? 'CREW BUSY' : 'SEND CREW ↗'}</button>}</article>; })}</div>{activeJob && <p className="job-footnote">Your crew is busy. This mission is saved automatically if you leave the game.</p>}</>}
+      {!career&&<div className="empty-crew">Choose and confirm a career above to unlock work and criminal operations.</div>}
+    </section>}
     {tab === 'empire' && <section className="simple-panel empire-panel">
       <p className="eyebrow">YOUR HOLDINGS · LITTLE ITALY</p><h2>The Family Portfolio</h2>
       <p className="muted">Every property is an asset. Upgrade your holdings to increase their hourly income and strengthen your control of the district.</p>
