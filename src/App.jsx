@@ -986,7 +986,8 @@ export default function App() {
   async function openResidentialBuilding(building) {
     setSelectedResidentialBuilding(building);
     setSelected(null); setSelectedPlot(null);
-    setShowResidentialOwners(false);
+    setShowResidentialOwners(true);
+    setPropertyDetailsOpen(true);
     await loadResidentialUnits(building.id);
     setPropertyDetailsOpen(true);
   }
@@ -1570,7 +1571,7 @@ export default function App() {
             {residentialUnits.map(unit=><article className={"residential-unit-row "+(unit.owner_id?"unit-owned":"unit-available")} key={unit.id}>
               <div className="residential-unit-main"><b>UNIT {String(unit.unit_number).padStart(2,'0')}</b><small>FLOOR {unit.floor_number} · APT {unit.unit_in_floor}</small></div>
               <div className="residential-unit-owner"><strong>$ {Number(unit.price).toLocaleString('en-US')}</strong><small>{unit.owner_id?(unit.owner_username||'PLAYER'):'AVAILABLE'}</small></div>
-              {!unit.owner_id && <button className="residential-buy-button" disabled={residentialBusy||cash<Number(unit.price)} onClick={()=>purchaseResidentialUnit(unit)}>{cash<Number(unit.price)?'LOCKED':'BUY'}</button>}
+              <button className={'residential-buy-button '+(unit.owner_id?'is-owned':'')} disabled={Boolean(unit.owner_id)||residentialBusy||cash<Number(unit.price)} onClick={()=>purchaseResidentialUnit(unit)}>{unit.owner_id?'SOLD':cash<Number(unit.price)?'LOCKED':'BUY'}</button>
             </article>)}
           </div>}
           <div className="notice">{notice}</div>
