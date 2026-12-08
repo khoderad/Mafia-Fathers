@@ -2523,12 +2523,13 @@ export default function App() {
     const accepted=await acceptSpecialtyTask(task);if(!accepted)return;
     setSpecialtyBusy(true);
     try{
-      const data=economyMode==='wallet'
-        ? await completeSpecialtyTaskWallet(task)
-        : (await supabase.rpc('complete_job_task',{p_task_id:task.id})).data;
-      if(economyMode!=='wallet'){
-        const {error}=await supabase.rpc('complete_job_task',{p_task_id:task.id});
-        if(error)throw error;
+      let data;
+      if(economyMode==='wallet'){
+        data=await completeSpecialtyTaskWallet(task);
+      }else{
+        const result=await supabase.rpc('complete_job_task',{p_task_id:task.id});
+        if(result.error)throw result.error;
+        data=result.data;
         setCash(v=>v+Number(data?.reward||0));setRespect(v=>v+3);
       }
       setClaimedSpecialtyTask(null);
