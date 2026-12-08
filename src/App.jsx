@@ -2,6 +2,8 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './supabaseClient';
 import AuthGate, { ResetPassword } from './AuthGate';
 
+const publicCityBuildingTypes = ['bank','police','hospital','city_hall','office','park','factory','garage','warehouse'];
+
 const initialBuildings = [
   { id: 1, name: 'Street Hideout', type: 'HQ', level: 1, x: 50, y: 55, icon: '⌂' },
 ];
@@ -806,7 +808,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
 </svg>}
       </div>
       <div className="map-buildings">
-        {cityStructures.map(b => <button key={b.id} className={'shared-city-building type-'+b.building_type} style={{left:b.x+'%',top:b.y+'%'}} title={b.display_name} onClick={()=>adminMode?onSelectCityLot({x:b.x*26,y:b.y*32,record:b}):onVisitCityBuilding(b)}><span>{({bank:'＄',police:'★',hospital:'✚',city_hall:'✦',office:'▤',park:'♣',factory:'⚙',garage:'⚒',nightclub:'♫',warehouse:'▦',jewelry:'◇',car_factory:'▰',fashion_brand:'✂',safehouse:'◆',tower:'▥',apartment:'▤',residential:'⌂'})[b.building_type]||'⌂'}</span><small>{b.display_name}</small></button>)}
+        {cityStructures.filter(b=>publicCityBuildingTypes.includes(b.building_type)).map(b => <button key={b.id} className={'shared-city-building type-'+b.building_type} style={{left:b.x+'%',top:b.y+'%'}} title={b.display_name} onClick={()=>adminMode?onSelectCityLot({x:b.x*26,y:b.y*32,record:b}):onVisitCityBuilding(b)}><span>{({bank:'＄',police:'★',hospital:'✚',city_hall:'✦',office:'▤',park:'♣',factory:'⚙',garage:'⚒',nightclub:'♫',warehouse:'▦',jewelry:'◇',car_factory:'▰',fashion_brand:'✂',safehouse:'◆',tower:'▥',apartment:'▤',residential:'⌂'})[b.building_type]||'⌂'}</span><small>{b.display_name}</small></button>)}
         {adminMode && [
           {x:1300,y:1600},{x:390,y:1700},{x:2020,y:1700},{x:850,y:2550},{x:1650,y:2150},{x:900,y:2900},
           {x:1200,y:850},{x:390,y:1300},{x:2010,y:350},{x:430,y:900},{x:2025,y:900},{x:1250,y:2100},{x:2025,y:2700}
@@ -953,7 +955,7 @@ export default function App() {
       if (adminError) console.error('City admin check failed:',adminError.message);
       if (rowsError) console.error('Shared city structures failed:',rowsError.message);
       setIsCityAdmin(Boolean(adminFlag));
-      setCityStructures(rows||[]);
+      setCityStructures((rows||[]).filter(b=>publicCityBuildingTypes.includes(b.building_type)));
     };
     loadCityControl();
     const channel=supabase.channel('mf-shared-city-buildings')
@@ -992,7 +994,7 @@ export default function App() {
     if(result.error){setNotice('Could not publish building: '+result.error.message);return;}
     setCityEditor(null);
     const {data,error}=await supabase.from('city_buildings').select('*').order('y').order('x');
-    if(!error)setCityStructures(data||[]);
+    if(!error)setCityStructures((data||[]).filter(b=>publicCityBuildingTypes.includes(b.building_type)));
     setNotice('City building published to every player.');
   }
   async function removeCityBuilding() {
@@ -1003,7 +1005,7 @@ export default function App() {
     if(error){setNotice('Could not remove building: '+error.message);return;}
     setCityEditor(null);
     const {data}=await supabase.from('city_buildings').select('*').order('y').order('x');
-    setCityStructures(data||[]);
+    setCityStructures((data||[]).filter(b=>publicCityBuildingTypes.includes(b.building_type)));
   }
 
   useEffect(() => { if(session?.user?.id) refreshFamilyNetwork(); }, [session?.user?.id]);
@@ -1587,7 +1589,7 @@ export default function App() {
     {cityEditor && isCityAdmin && <div className="city-admin-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setCityEditor(null);}}>
       <section className="city-admin-panel">
         <div className="city-admin-head"><div><p className="eyebrow">ROOT ADMINISTRATION</p><h2>CITY STRUCTURE CONTROL</h2></div><button onClick={()=>setCityEditor(null)} aria-label="Close">×</button></div>
-        {cityEditor.mode==="instructions" ? <><p className="muted">Select a building on the island. Assign its official use here; the change is stored centrally and appears for every player.</p><div className="admin-city-summary"><b>{cityStructures.length}</b><span>SHARED BUILDINGS CONFIGURED</span></div><button className="gold-button" onClick={()=>{setAdminEditing(true);setCityEditor(null);}}>START SELECTING ON THE MAP ↗</button></> : <>
+        {cityEditor.mode==="instructions" ? <><p className="muted">Select a building on the island. Assign its official use here; the change is stored centrally and appears for every player.</p><div className="admin-city-summary"><b>{cityStructures.filter(b=>publicCityBuildingTypes.includes(b.building_type)).length}</b><span>SHARED PUBLIC FACILITIES</span></div><button className="gold-button" onClick={()=>{setAdminEditing(true);setCityEditor(null);}}>START SELECTING ON THE MAP ↗</button></> : <>
           <p className="muted">MAP LOT · X {Math.round(cityEditor.x)} / Y {Math.round(cityEditor.y)}</p>
           <label>BUILDING CATEGORY</label>
           <select value={cityEditorType} onChange={e=>setCityEditorType(e.target.value)}>{cityBuildingTypes.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select>
