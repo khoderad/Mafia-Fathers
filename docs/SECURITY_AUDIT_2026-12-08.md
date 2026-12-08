@@ -276,3 +276,16 @@ These flows currently have useful server-side validation and row locking, but th
 - Verified both functions are SECURITY DEFINER, auth-checked, anon EXECUTE=false and authenticated EXECUTE=true. Current economy migration mode remains `legacy`.
 - Security Advisor now includes these intentionally callable authenticated SECURITY DEFINER RPCs in its lint findings; their scope is limited to the caller's own save/snapshot. No blanket revocation was made.
 - Not connected to the frontend: replacing current autosave before migrating all 19 cash mutation paths would stop cash changes from persisting. No player save, balance, ledger row, or gameplay behavior changed.
+
+
+## Career payroll hardening — 2026-12-08
+
+Applied migrations `prepare_server_authoritative_career_payroll_v1` and `harden_career_confirmation_null_input`.
+
+- Added private `player_career_state`, backfilled for the two existing game saves; no client table grants or policies were added.
+- Added wallet-mode-gated, idempotent career confirmation and salary-claim RPCs. The database derives salary from the stored career (municipal 220/hour, bank 320/hour, police 380/hour), limits each claim to 24 accrued hours, locks the career and wallet rows, and commits the wallet credit, ledger event, payroll clock, and replay record atomically.
+- The career confirmation RPC enforces the stored criminal-record restriction and jail state; null/invalid career IDs are rejected.
+- Updated the safe save RPC to preserve cash and protected career/payroll/jail mirror fields from the database in wallet mode.
+- Updated `src/App.jsx` in commit `77a776ff9db5dc9e62c6b6a86be9a89f48ee88e1` to use wallet snapshot hydration, safe autosave, server career confirmation, and server salary claims only when economy mode is `wallet`. The current mode is still `legacy`, so this branch is not active in live gameplay.
+- Verified mode `legacy`, two career-state rows, two wallets, two ledger rows, zero replay rows, and wallet total 1,001,880. Verified authenticated EXECUTE true and anon EXECUTE false for payroll/safe-save RPCs; functions use empty search_path.
+- No player balance, wallet ledger row, legacy cash, inflation setting, or wallet-authority gate was changed. Authenticated E2E and concurrency tests remain pending. No successful build/deployment is claimed while CI checks remain in progress.
