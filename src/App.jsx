@@ -924,6 +924,7 @@ export default function App() {
   const [recoveryMode, setRecoveryMode] = useState(() => window.location.hash.includes('type=recovery'));
   const [profile, setProfile] = useState(null);
   const [language,setLanguage]=useState('en'), [languageBusy,setLanguageBusy]=useState(false);
+  useEffect(()=>{document.documentElement.lang=language;document.documentElement.dir=['fa','ar'].includes(language)?'rtl':'ltr';},[language]);
   const [profileOpen,setProfileOpen]=useState(false), [profileTab,setProfileTab]=useState('profile');
   const [ownedPropertyValue,setOwnedPropertyValue]=useState(0);
   const [usernameDraft,setUsernameDraft]=useState(''), [profileBusy,setProfileBusy]=useState(false), [profileMessage,setProfileMessage]=useState('');
