@@ -1092,6 +1092,20 @@ export default function App() {
     await loadResidentialUnits(unit.building_id);
   }
 
+  async function sellResidentialUnit(unit) {
+    if(!session?.user?.id || unit.owner_id!==session.user.id || residentialBusy)return;
+    setResidentialBusy(true);
+    const {data,error}=await supabase.rpc('sell_residential_unit',{p_unit_id:unit.id});
+    if(error){
+      setNotice(error.message.includes('NOT_UNIT_OWNER')?'You no longer own this apartment.':error.message);
+      setResidentialBusy(false);await loadResidentialUnits(unit.building_id);return;
+    }
+    const salePrice=Number(data?.sale_price||0);
+    setCash(v=>v+salePrice);
+    setNotice(`Apartment sold for ${salePrice.toLocaleString('en-US')}.${Number(data?.trader_bonus_percent)>0?' Property trader bonus: '+data.trader_bonus_percent+'%.':''}`);
+    await loadResidentialUnits(unit.building_id);
+  }
+
   useEffect(() => {
     if(!session?.user?.id){setResidentialBuildings([]);return;}
     let alive=true;
@@ -1800,8 +1814,8 @@ export default function App() {
             {residentialBusy && <p className="muted">UPDATING UNIT REGISTER...</p>}
             {residentialUnits.map(unit=><article className={"residential-unit-row "+(unit.owner_id?"unit-owned":"unit-available")} key={unit.id}>
               <div className="residential-unit-main"><b>UNIT {String(unit.unit_number).padStart(2,'0')}</b><small>FLOOR {unit.floor_number} · APT {unit.unit_in_floor}</small></div>
-              <div className="residential-unit-owner"><strong>$ {Number(unit.price).toLocaleString('en-US')}</strong><small>{unit.owner_id?(unit.owner_username||'PLAYER'):'AVAILABLE'}</small></div>
-              <button className={'residential-buy-button '+(unit.owner_id?'is-owned':'')} disabled={Boolean(unit.owner_id)||residentialBusy||cash<Number(unit.price)} onClick={()=>purchaseResidentialUnit(unit)}>{unit.owner_id?'SOLD':cash<Number(unit.price)?'LOCKED':'BUY'}</button>
+              <div className="residential-unit-owner"><strong>$ {Number(unit.price).toLocaleString('en-US')}</strong><small>{unit.owner_id===session.user.id?'YOUR PROPERTY':unit.owner_id?(unit.owner_username||'PLAYER'):'AVAILABLE'}</small></div>
+              {unit.owner_id===session.user.id?<button className="residential-buy-button" disabled={residentialBusy} onClick={()=>sellResidentialUnit(unit)}>SELL</button>:<button className={'residential-buy-button '+(unit.owner_id?'is-owned':'')} disabled={Boolean(unit.owner_id)||residentialBusy||cash<Number(unit.price)} onClick={()=>purchaseResidentialUnit(unit)}>{unit.owner_id?'SOLD':cash<Number(unit.price)?'LOCKED':'BUY'}</button>}
             </article>)}
           </div>}
           <div className="notice">{notice}</div>
