@@ -140,3 +140,15 @@ Deployed the first secure database layer for the approved Nexora City inflation 
 - The Security Advisor flags this SECURITY DEFINER RPC because authenticated users can call it. This is intentional and guarded by an internal administrator check; a live authenticated admin/non-admin integration test remains outstanding.
 
 Inflation is not yet applied to any game prices or payouts, and the admin/bank UI has not yet been implemented.
+
+
+### Automatic inflation engine and scheduler — deployed (2026-12-08)
+
+- Created monthly result table `public.city_inflation_periods` and private traded-price feed table `public.city_price_observations`. Both have RLS enabled and no client table privileges.
+- Created server-only `record_city_price_observation(text,numeric,numeric,uuid)`; direct EXECUTE is revoked from PUBLIC, anon and authenticated.
+- Created admin-only `admin_configure_city_inflation_engine(jsonb)`, validating all required numeric configuration fields and enforcing min/max ordering and positive minimum data thresholds. No numeric defaults are silently assumed.
+- Created server-only `run_city_inflation_period()` and scheduled it with pg_cron for 00:00 UTC on the first of each month. It evaluates the previous completed month, records one period outcome, and uses a primary key on period_start plus last-period guard to prevent duplicate processing.
+- Formula inputs: signed net wallet issuance/sinks, gross wallet transaction volume divided by current money supply, and quantity-weighted traded-price index change compared with the prior month. Output is bounded by admin-configured floor/ceiling and max monthly movement.
+- Added `wallet_ledger_authoritative=false` as a hard server-side gate. Automatic mode cannot be activated or calculate rates until all gameplay cash flows are migrated away from client-writable legacy cash. Current ledger has only two opening-balance rows and zero real transaction rows; traded-price observation table is empty.
+- Added Root Admin configuration UI. Verified pg_cron job, table RLS/grants, server-only scheduler access and safe-mode run. No player balances were changed.
+- Remaining: migrate every cash flow to server-authoritative wallets; emit ledger and price observations from each relevant transaction; complete authenticated admin/non-admin integration tests; then enable the ledger gate and allow automatic mode.
