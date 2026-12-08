@@ -3,7 +3,7 @@ import { supabase } from './supabaseClient';
 import AuthGate, { ResetPassword } from './AuthGate';
 
 const initialBuildings = [
-  { id: 1, name: 'Street Hideout', type: 'HQ', level: 1, x: 50, y: 48, icon: '⌂' },
+  { id: 1, name: 'Street Hideout', type: 'HQ', level: 1, x: 50, y: 55, icon: '⌂' },
 ];
 
 const interiorProfiles = {
@@ -612,7 +612,7 @@ export default function App() {
   const [cash, setCash] = useState(500);
   const [respect, setRespect] = useState(0);
   const [buildings, setBuildings] = useState(initialBuildings);
-  const [landPlots, setLandPlots] = useState([{id:1,x:15,y:43,owned:false,built:false},{id:2,x:85,y:43,owned:false,built:false},{id:3,x:42,y:78,owned:false,built:false},{id:4,x:58,y:78,owned:false,built:false},{id:5,x:15,y:78,owned:false,built:false}]);
+  const [landPlots, setLandPlots] = useState([{id:1,x:15,y:38,owned:false,built:false},{id:2,x:78,y:38,owned:false,built:false},{id:3,x:49,y:58,owned:false,built:false},{id:4,x:64,y:58,owned:false,built:false},{id:5,x:15,y:78,owned:false,built:false}]);
   const [selectedPlot, setSelectedPlot] = useState(null);
   const [propertyDetailsOpen, setPropertyDetailsOpen] = useState(false);
   const [territories, setTerritories] = useState([{id:'docks',name:'The Old Docks',rival:'Harbor Kings',defense:42,requiredRespect:20,cost:1500,reward:1800,respectReward:12,income:90,controlled:false},{id:'market',name:'Central Market',rival:'Red Crown',defense:85,requiredRespect:55,cost:5000,reward:6500,respectReward:25,income:260,controlled:false},{id:'uptown',name:'Uptown Heights',rival:'The Black Hand',defense:160,requiredRespect:110,cost:15000,reward:18000,respectReward:55,income:750,controlled:false}]);
