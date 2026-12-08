@@ -61,7 +61,7 @@ export default function AuthGate() {
         if (!data.session) {
           setMessage('Account created. Check your email to confirm it, then sign in.');
         } else {
-          setMessage('Welcome to the family. Loading your city...');
+          setMessage('Welcome to Nexora City. Loading your city...');
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
@@ -76,10 +76,10 @@ export default function AuthGate() {
 
   return <main className="auth-screen">
     <div className="auth-card">
-      <div className="brand-mark">MF</div>
-      <p className="eyebrow">RULE THE UNDERWORLD</p>
-      <h1>MAFIA FATHERS</h1>
-      <p className="auth-subtitle">{mode === 'signup' ? 'CREATE YOUR FAMILY. CLAIM THE CITY.' : mode === 'forgot' ? 'RECOVER YOUR ACCOUNT.' : 'WELCOME BACK, DON.'}</p>
+      <div className="brand-mark">NC</div>
+      <p className="eyebrow">BUILD YOUR CITY. SHAPE YOUR LEGACY.</p>
+      <h1>NEXORA CITY</h1>
+      <p className="auth-subtitle">{mode === 'signup' ? 'BUILD YOUR COMMUNITY. CLAIM YOUR DISTRICT.' : mode === 'forgot' ? 'RECOVER YOUR ACCOUNT.' : 'WELCOME BACK TO THE CITY.'}</p>
       <div className="auth-switch">
         <button className={mode === 'signup' ? 'active' : ''} onClick={() => {setMode('signup');setMessage('');}}>CREATE ACCOUNT</button>
         <button className={mode === 'login' ? 'active' : ''} onClick={() => {setMode('login');setMessage('');}}>SIGN IN</button>
@@ -95,7 +95,7 @@ export default function AuthGate() {
         <input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" placeholder="don@example.com" required />
         {mode !== 'forgot' && <><label>PASSWORD</label>
         <input type="password" value={password} onChange={e=>setPassword(e.target.value)} minLength={8} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} placeholder="At least 8 characters" required /></>}
-        <button className="auth-submit" disabled={busy}>{busy ? 'PLEASE WAIT...' : mode === 'signup' ? 'BUILD MY FAMILY ↗' : mode === 'forgot' ? 'SEND RESET LINK ↗' : 'ENTER THE CITY ↗'}</button>
+        <button className="auth-submit" disabled={busy}>{busy ? 'PLEASE WAIT...' : mode === 'signup' ? 'BUILD MY CITY ↗' : mode === 'forgot' ? 'SEND RESET LINK ↗' : 'ENTER THE CITY ↗'}</button>
       </form>
       {mode === 'login' && <button type="button" className="auth-text-link" onClick={() => {setMode('forgot');setMessage('');}}>FORGOT PASSWORD?</button>}
       {mode === 'forgot' && <button type="button" className="auth-text-link" onClick={() => {setMode('login');setMessage('');}}>← BACK TO SIGN IN</button>}
@@ -128,7 +128,7 @@ export function ResetPassword({ onComplete }) {
     try {
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
-      setMessage('Password updated. Welcome back, Don.');
+      setMessage('Password updated. Welcome back to Nexora City.');
       onComplete?.();
     } catch (error) {
       setMessage(error.message || 'Could not update your password. Request a new reset link.');
@@ -138,7 +138,7 @@ export function ResetPassword({ onComplete }) {
   }
 
   return <main className="auth-screen"><div className="auth-card">
-    <div className="brand-mark">MF</div>
+    <div className="brand-mark">NC</div>
     <p className="eyebrow">ACCOUNT SECURITY</p>
     <h1>NEW PASSWORD</h1>
     <p className="auth-subtitle">SET A NEW KEY TO YOUR EMPIRE.</p>
