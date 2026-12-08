@@ -1300,10 +1300,10 @@ export default function App() {
   }, [session?.user?.id, saveReady, cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, activeFamilyBattle, selectedBattleMembers, battleHistory, tab, activeJob, familyMembers, incomeCollectedAt, career, secondaryCareer, careerPayAt, crimeCooldowns, crimeArrests, jailUntil, criminalRecord]);
 
   useEffect(() => {
-    if (!activeJob && !territoryOperation && !pendingRaid && !activeFamilyBattle && !territories.some(t=>t.controlled)) return;
+    if (!activeJob && !territoryOperation && !pendingRaid && !activeFamilyBattle && !territories.some(t=>t.controlled) && jailUntil<=Date.now()) return;
     const timer = setInterval(() => setJobNow(Date.now()), 1000);
     return () => clearInterval(timer);
-  }, [activeJob, territoryOperation, pendingRaid, activeFamilyBattle, territories]);
+  }, [activeJob, territoryOperation, pendingRaid, activeFamilyBattle, territories, jailUntil]);
 
   const incomeRateFor = building => {
     const rates = { Business: 120, Operations: 80, Security: 45, Storage: 65, HQ: 0 };
