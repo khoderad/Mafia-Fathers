@@ -875,7 +875,7 @@ function ProfilePanel({profile,session,cash,buildings,ownedPropertyValue,usernam
     <div className="mf-list-row"><b>Email account</b><span>{session?.user?.email?'CONNECTED':'NOT CONNECTED'}</span></div>
     <p className="mf-profile-note">No external social account is connected to this game profile.</p>
     <div className="mf-section-title">ACCOUNT DELETION</div>
-    <p className="mf-danger-note">Account deletion is temporarily unavailable in-game. It requires a secure server-side deletion flow so your login and saved data are removed together. No account data will be deleted from this screen.</p>
+    <p className="mf-danger-note">Account deletion requires a secure server-side process so your login and saved data are removed together.</p><button className="mf-delete-disabled" disabled>DELETE ACCOUNT · NOT AVAILABLE YET</button>
     {profileMessage&&<p className="mf-message">{profileMessage}</p>}
   </div>;
 }
@@ -1858,7 +1858,9 @@ export default function App() {
           {sentFriendRequests.map(r=><div className="mf-list-row" key={r.id}><b>{r.username}</b><span>WAITING FOR RESPONSE</span></div>)}
           <div className="mf-section-title">FAMILY · {networkFamily?.name||'NO FAMILY'}</div>
           {networkFamily?<p className="mf-empty">ROLE: {networkFamily.myRole?.toUpperCase()} · {networkMembers.length} MEMBERS</p>:<>{familyDirectory.filter(f=>!familyJoinRequests.some(r=>r.family_id===f.id&&r.requester_id===session.user.id)).slice(0,12).map(f=><div className="mf-list-row" key={f.id}><b>{f.name}</b><button onClick={()=>requestFamilyJoin(f.id)}>REQUEST TO JOIN</button></div>)}<p className="mf-empty">Choose a family to send a membership request.</p></>}
-          <div className="mf-section-title">FAMILY REQUESTS · {familyJoinRequests.filter(r=>networkFamily?.id===r.family_id).length}</div>
+          <div className="mf-section-title">MY FAMILY REQUESTS · {familyJoinRequests.filter(r=>r.requester_id===session.user.id).length}</div>
+          {familyJoinRequests.filter(r=>r.requester_id===session.user.id).map(r=><div className="mf-list-row" key={r.id}><b>{r.familyName}</b><span>WAITING FOR RESPONSE</span></div>)}
+          <div className="mf-section-title">FAMILY REQUESTS · {familyJoinRequests.filter(r=>networkFamily?.id===r.family_id&&networkFamily?.myRole==='leader').length}</div>
           {familyJoinRequests.filter(r=>networkFamily?.id===r.family_id&&networkFamily?.myRole==='leader').map(r=><div className="mf-list-row" key={r.id}><b>{r.requesterName}</b><span><button onClick={()=>answerFamilyRequest(r.id,true)}>ACCEPT</button><button className="muted-action" onClick={()=>answerFamilyRequest(r.id,false)}>DECLINE</button></span></div>)}
           {profileMessage&&<p className="mf-message">{profileMessage}</p>}
         </div>}
