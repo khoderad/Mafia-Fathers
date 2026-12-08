@@ -1282,7 +1282,7 @@
   right:auto;
   bottom:14px;
 }
-.game-app .player-walk-pad { display:none !important; }
+.game-app .player-walk-pad { display:flex !important; }
 .game-app .map-hint { left:auto; right:14px; bottom:17px; }
 @media(max-width:700px) {
   .game-app .property-sheet.property-sheet-open {
@@ -1530,4 +1530,67 @@
  .game-app .district-labels .district-name-label text{
   font-size:15px!important;letter-spacing:2.4px!important;
  }
+}
+
+
+/* MAIN GAME NAVIGATION · keep map controls above the bottom navigation bar */
+.game-app .game-nav{
+  display:flex!important;
+  z-index:40!important;
+}
+.game-app .map-full-panel .map-controls{
+  z-index:36!important;
+  left:14px!important;
+  right:14px!important;
+  bottom:calc(66px + 12px)!important;
+  justify-content:flex-end!important;
+}
+.game-app .map-full-panel .player-walk-pad{
+  display:flex!important;
+  position:absolute!important;
+  z-index:36!important;
+  left:14px!important;
+  bottom:calc(66px + 10px)!important;
+  width:112px!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  gap:3px!important;
+  padding:6px!important;
+  border:1px solid rgba(183,153,99,.55)!important;
+  border-radius:5px!important;
+  background:rgba(17,20,15,.78)!important;
+  pointer-events:auto!important;
+}
+.game-app .player-walk-pad>div{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:24px!important;
+}
+.game-app .player-walk-pad button{
+  display:grid!important;
+  place-items:center!important;
+  width:31px!important;
+  height:27px!important;
+  padding:0!important;
+  border:1px solid #8e754d!important;
+  border-radius:3px!important;
+  background:#211f19ed!important;
+  color:#e5c98e!important;
+  font-size:14px!important;
+  cursor:pointer!important;
+  touch-action:manipulation!important;
+}
+.game-app .player-walk-pad button:active,
+.game-app .map-controls button:active{background:#80643b!important}
+@media(max-width:700px){
+ .game-app .game-nav{height:58px!important;display:flex!important}
+ .game-app .map-full-panel .map-controls{bottom:calc(58px + 9px)!important;right:9px!important;left:auto!important}
+ .game-app .map-full-panel .player-walk-pad{bottom:calc(58px + 7px)!important;left:9px!important;transform:scale(.88);transform-origin:bottom left}
+}
+@media(orientation:landscape) and (max-height:600px){
+ .game-app .topbar,.game-app .hud-stats,.game-app .map-heading{display:none!important}
+ .game-app .game-nav{display:flex!important;height:52px!important;bottom:0!important}
+ .game-app .map-full-panel .map-controls{bottom:60px!important;right:10px!important}
+ .game-app .map-full-panel .player-walk-pad{bottom:59px!important;left:10px!important;transform:scale(.82);transform-origin:bottom left}
 }
