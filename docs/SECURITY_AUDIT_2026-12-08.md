@@ -253,3 +253,11 @@ These flows currently have useful server-side validation and row locking, but th
 - The first vertical slice is residential purchase/sale/rent, because those database functions already validate ownership and lock related rows but still settle against legacy cash.
 - The plan requires frontend autosave to stop accepting browser-supplied cash before cutover, a controlled maintenance lock, row-locked final legacy snapshots, explicit reconciliation ledger entries, and all-or-nothing wallet activation.
 - This is documentation only. No database migration, balance mutation, wallet-authority change, inflation-gate change, APK build, or deployment was performed.
+
+
+## Wallet-backed residential RPC foundation — 2026-12-08
+- Applied migration `prepare_wallet_backed_residential_economy_v1`.
+- Added private migration-control singleton defaulting to `legacy`, private request replay records, a per-user wallet idempotency index, and new wallet-backed residential purchase/sale/rent RPCs.
+- New RPCs require the migration state to be `wallet`; current state was verified as `legacy`, so these endpoints are intentionally not active for gameplay.
+- Verified SECURITY DEFINER, empty search_path, authenticated EXECUTE granted and anon EXECUTE denied for all three new RPCs.
+- No balances, ledger rows, property ownership, rent claims, inflation settings, or frontend paths were changed. Authenticated E2E tests and concurrent idempotency rechecks remain pending.
