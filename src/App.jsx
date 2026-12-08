@@ -131,6 +131,9 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const isNight = iranClock.getHours() >= 19 || iranClock.getHours() < 6;
   const [cameraMode, setCameraMode] = useState('free');
   const [playerPosition, setPlayerPosition] = useState({x:1300,y:1600});
+  const [playerTarget, setPlayerTarget] = useState(null);
+  const [isWalking, setIsWalking] = useState(false);
+  const lastPresenceAt = useRef(0);
   const [onlinePlayers, setOnlinePlayers] = useState([]);
   const presenceChannel = useRef(null);
   const presenceReady = useRef(false);
@@ -221,8 +224,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
         const x=clamp(((e.clientX-rect.left-rect.width/2-view.x)/view.zoom+worldWidth/2)/3,120,2480);
         const y=clamp(((e.clientY-rect.top-rect.height/2-view.y)/view.zoom+worldHeight/2)/3,120,3080);
         const next={x,y};
-        setPlayerPosition(next);
-        if(cameraMode==='follow') centerPlayerAt(next);
+        setPlayerTarget(next);
       }
     }
   }
@@ -234,6 +236,29 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     });
   }
 
+  useEffect(() => {
+    if(!playerTarget)return;
+    const start={...playerPosition},distance=Math.hypot(playerTarget.x-start.x,playerTarget.y-start.y);
+    if(distance<2){setPlayerTarget(null);setIsWalking(false);return;}
+    const duration=Math.max(650,Math.min(4200,distance*15));
+    let frame=0,lastPaint=0;
+    setIsWalking(true);
+    const animate=now=>{
+      const raw=Math.min(1,(now-began)/duration);
+      const eased=raw<.5?2*raw*raw:1-Math.pow(-2*raw+2,2)/2;
+      const next={x:start.x+(playerTarget.x-start.x)*eased,y:start.y+(playerTarget.y-start.y)*eased};
+      if(now-lastPaint>32||raw===1){
+        lastPaint=now;
+        setPlayerPosition(next);
+        if(cameraMode==='follow')centerPlayerAt(next);
+      }
+      if(raw<1)frame=requestAnimationFrame(animate);
+      else{setPlayerPosition(playerTarget);setPlayerTarget(null);setIsWalking(false);}
+    };
+    const began=performance.now();
+    frame=requestAnimationFrame(animate);
+    return()=>cancelAnimationFrame(frame);
+  },[playerTarget]);
   useEffect(() => {
     const timer = setInterval(() => setIranClock(new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tehran' }))), 60000);
     return () => clearInterval(timer);
@@ -256,9 +281,12 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   },[session?.user?.id,profile?.username]);
   useEffect(()=>{
     if(!presenceChannel.current||!presenceReady.current||!session?.user?.id)return;
+    const now=Date.now();
+    if(now-lastPresenceAt.current<450)return;
+    lastPresenceAt.current=now;
     presenceChannel.current.track({
       user_id:session.user.id,username:profile?.username||'PLAYER',
-      x:playerPosition.x,y:playerPosition.y,updated_at:Date.now()
+      x:Math.round(playerPosition.x),y:Math.round(playerPosition.y),updated_at:now
     });
   },[playerPosition.x,playerPosition.y,profile?.username,session?.user?.id]);
   useEffect(() => {
@@ -778,7 +806,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <span className="building-icon">{b.icon}</span><span className="building-label">{b.name}</span><small>LVL {b.level}</small>
         </button>)}
         <div className="player-presence-layer">
-          <div className="player-map-marker" style={{left:(playerPosition.x/2600*100)+'%',top:(playerPosition.y/3200*100)+'%'}}><span>{(profile?.username||'P').slice(0,1).toUpperCase()}</span><small>{profile?.username||'YOU'}</small></div>
+          <div className={'player-map-marker '+(isWalking?'is-walking':'')} style={{left:(playerPosition.x/2600*100)+'%',top:(playerPosition.y/3200*100)+'%'}}><span>{(profile?.username||'P').slice(0,1).toUpperCase()}</span><small>{profile?.username||'YOU'}</small></div>
           {onlinePlayers.map((p,i)=><div key={p.user_id||i} className="player-map-marker other-player" style={{left:(Number(p.x)/2600*100)+'%',top:(Number(p.y)/3200*100)+'%'}}><span>{String(p.username||'P').slice(0,1).toUpperCase()}</span><small>{p.username||'PLAYER'}</small></div>)}
         </div>
       </div>
@@ -1424,10 +1452,13 @@ export default function App() {
     {tab === 'city' && <section className="content-grid city-screen">
       <div className="city-panel map-full-panel">
         <div className="player-island-hud">
-          <div className="player-island-identity"><div className="player-island-avatar">{(profile?.username||'D').slice(0,1).toUpperCase()}</div><div><b>{profile?.username||'PLAYER'}</b><small>MAFIA FAMILY · ONLINE</small></div></div>
+          <div className="player-island-profile">
+            <div className="player-island-identity"><div className="player-island-avatar">{(profile?.username||'D').slice(0,1).toUpperCase()}</div><div><b>{profile?.username||'PLAYER'}</b><small>MAFIA FAMILY · ONLINE</small></div></div>
+            {isCityAdmin&&<button className={'admin-profile-control '+(adminEditing?'is-active':'')} onClick={()=>adminEditing?setAdminEditing(false):setCityEditor({mode:'instructions'})}><span>⚙</span>{adminEditing?'EXIT ADMIN MODE':'CITY ADMIN CONTROL'}</button>}
+          </div>
           <div className="player-island-assets"><span>CASH <b>$ {cash.toLocaleString('en-US')}</b></span><span>RESPECT <b>{respect.toLocaleString('en-US')}</b></span><span>POWER <b>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')}</b></span><span>INCOME <b>$ {incomePerHour.toLocaleString('en-US')}/H</b></span></div>
         </div>
-        <div className="panel-heading map-heading"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Little Italy District</h2></div>{isCityAdmin?<button className={'admin-city-toggle '+(adminEditing?'is-active':'')} onClick={()=>adminEditing?setAdminEditing(false):setCityEditor({mode:"instructions"})}>{adminEditing?'ADMIN MODE · ON':'ADMIN CITY CONTROL'}</button>:<span className="district-tag">SHARED CITY</span>}</div>
+        <div className="panel-heading map-heading"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Little Italy District</h2></div><span className="district-tag">{isCityAdmin&&adminEditing?'ADMIN EDIT MODE':'SHARED CITY'}</span></div>
         <CityMap buildings={buildings} selected={selected} onSelect={handleMapSelect} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={handlePlotSelect} cityStructures={cityStructures} adminMode={isCityAdmin&&adminEditing} onSelectCityLot={openCityEditor} onVisitCityBuilding={visitCityBuilding} session={session} profile={profile} />
         <div className="map-legend"><span><i className="legend-gold"/> STRUCTURES</span><span><i className="legend-home"/> HOMES</span><span><i className="legend-civic"/> CIVIC</span><span><i className="legend-park"/> PARKS</span><span><i className="legend-tree"/> TREES</span><span><i className="legend-people"/> PEOPLE</span><span><i className="legend-road"/> STREETS</span><span><i className="legend-alley"/> ALLEYS</span><span><i className="legend-vehicle"/> VEHICLES</span></div>
       </div>
