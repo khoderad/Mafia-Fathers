@@ -178,3 +178,32 @@ Commit: `77a776ff9db5dc9e62c6b6a86be9a89f48ee88e1` (`src/App.jsx`).
 - Added a trigger that blocks direct authenticated/anonymous changes to legacy cash and protected career/payroll/jail mirror fields once economy mode is `wallet`; the trusted SECURITY DEFINER RPCs remain the intended write path.
 - Verified the trigger exists. Migration mode remains `legacy`, so current legacy gameplay writes are unaffected.
 - No balances or ledger rows changed. This guard is a cutover safety barrier, not evidence that all remaining cash flows are migrated.
+
+
+## Passive business and territory income slice — 2026-12-08
+
+Applied Supabase migrations:
+- `prepare_wallet_backed_passive_income_v1`
+- `fix_passive_income_fractional_accrual`
+
+### Database
+- Added private `player_passive_income_state` with a server-owned per-player accrual clock, backfilled for the two existing saves from the prior `incomeCollectedAt` timestamp.
+- Added `claim_passive_income_wallet_v1(uuid)`, wallet-mode gated and authenticated-only. It locks the player's save, passive-income clock, and wallet; calculates the rate in SQL from stored buildings and controlled territories; credits wallet + positive ledger row atomically; and stores an idempotent replay response.
+- Preserves fractional elapsed time until at least one whole currency unit is payable; caps each offline accrual claim at 8 hours, matching the existing gameplay cap. The clock advances only after a positive payout, so sub-hour accrual is not lost.
+- Updated `save_player_non_economic_state(jsonb)` to preserve `buildings`, `territories`, and `incomeCollectedAt` from the database in wallet mode. Extended the direct-save trigger to block client edits to those fields once wallet mode is active.
+
+### Frontend
+- Commit `3960a6aac7314c90a579842ce5bae3f29a154374` routes wallet-mode passive income to the new server RPC; legacy mode keeps the previous client behavior.
+- Follow-up commit `918b9567b789de985849adf141ea9f92437ecc8b` avoids a redundant claim immediately after the server refresh.
+- Wallet mode remains disabled. Because asset purchase/sale/upgrade flows are not yet fully server-authoritative, this passive-income wallet path is prepared but must not be activated until those asset mutations are migrated too.
+
+### Verification and safety
+- Verified mode remains `legacy`; 2 passive-income clock rows, 2 wallets, 2 ledger rows, 0 replay rows, and wallet total remains 1,001,880.
+- Verified RPC is SECURITY DEFINER with empty search_path, authenticated EXECUTE true, anon EXECUTE false; SQL function includes row locks and advances its clock only after positive payout.
+- No player balances, wallet ledger rows, legacy cash, asset ownership, or inflation settings were changed. No authenticated end-to-end payout test has been run because current mode is legacy.
+- GitHub Actions Android build workflow was queued for commit `918b9567b789de985849adf141ea9f92437ecc8b`; no successful build or deployment is claimed.
+
+### Remaining prerequisites
+- Migrate building/land acquisition, sale, and upgrade to server-authoritative wallet RPCs that update asset state atomically with debits/credits.
+- Migrate territory capture, defense upgrades, raid resolution and territory ownership changes to server-side functions.
+- Only after these asset writes are authoritative and tested may the passive-income RPC be activated with wallet mode.
