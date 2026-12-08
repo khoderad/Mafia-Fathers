@@ -1510,3 +1510,24 @@
   .game-app .map-heading h2{font-size:16px!important}
   .game-app .map-heading .district-tag{font-size:6px!important;padding:5px!important}
 }
+
+/* Subtle district names printed directly on the map surface */
+.game-app .district-labels .district-name-label text{
+  fill:rgba(255,255,255,.50)!important;
+  opacity:1!important;
+  font-family:'Barlow Condensed',sans-serif!important;
+  font-size:17px!important;
+  font-weight:500!important;
+  letter-spacing:3.2px!important;
+  paint-order:normal!important;
+  stroke:none!important;
+  filter:none!important;
+}
+.game-app .district-labels .district-name-label{
+  pointer-events:none!important;
+}
+@media(max-width:700px){
+ .game-app .district-labels .district-name-label text{
+  font-size:15px!important;letter-spacing:2.4px!important;
+ }
+}
