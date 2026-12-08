@@ -478,7 +478,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               [220,1600,4,2],[820,1600,4,2],[1580,1600,4,2],
               [220,2470,4,2],[820,2470,4,2],[1580,2470,4,2]
             ].flatMap(([sx,sy,cols,rows],block)=>Array.from({length:cols*rows},(_,n)=>({x:sx+(n%cols)*47,y:sy+Math.floor(n/cols)*48,block,n}))).filter(h=>{
-              const reserved=[[1300,330,125],[2010,350,120],[1200,850,145],[390,1300,125],[430,900,190],[2000,900,180],[1250,2100,205],[2000,2700,170],[390,1700,110],[2020,1700,110],[850,2550,110],[1650,2150,110],[900,2900,110]];
+              const reserved=[[1300,330,125],[2010,350,120],[1200,850,145],[390,1300,125],[430,900,190],[2025,900,170],[1250,2100,205],[2025,2700,160],[390,1700,110],[2020,1700,110],[850,2550,110],[1650,2150,110],[900,2900,110]];
               return !reserved.some(([x,y,r])=>Math.hypot(h.x-x,h.y-y)<r);
             }).map(h=><g key={'home-'+h.block+'-'+h.n} transform={'translate('+h.x+' '+h.y+')'}>
               <path d="M-23 5L0 -12 23 5 0 18Z" fill="#101410" opacity=".45"/>
@@ -499,9 +499,9 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <g className="public-parks">
             {[
               {x:430,y:900,w:300,h:190,name:'WASHINGTON PARK'},
-              {x:2000,y:900,w:280,h:180,name:'RIVERSIDE GARDENS'},
+              {x:2025,y:900,w:260,h:180,name:'RIVERSIDE GARDENS'},
               {x:1250,y:2100,w:340,h:205,name:'LIBERTY COMMON'},
-              {x:2000,y:2700,w:280,h:180,name:'MAPLEWOOD PARK'}
+              {x:2025,y:2700,w:260,h:180,name:'MAPLEWOOD PARK'}
             ].map((p,i)=><g key={'park-'+i} transform={'translate('+p.x+' '+p.y+')'}>
               <rect x={-p.w/2} y={-p.h/2} width={p.w} height={p.h} rx="28" fill="#263f2b" stroke="#9e966d" strokeWidth="8"/>
               <path d={'M-'+p.w*.4+' 0H'+p.w*.4+' M0 -'+p.h*.38+'V'+p.h*.38} stroke="#b5a77b" strokeWidth="12" opacity=".8"/>
