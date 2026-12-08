@@ -289,3 +289,12 @@ Verification:
 - No authenticated admin/non-admin session was available for a live RPC behavior test. That remains a required integration test.
 
 This is a database foundation only. It does not yet apply inflation to gameplay prices, wages, rents, rewards, balances, or transactions.
+
+
+### 8.3 Initial UI implementation committed (2026-12-08)
+
+- Added a read-only monthly inflation rate/source panel and persisted-history bar chart to the bank interior details view. The chart renders an explicit empty state when no history exists.
+- Added the Economy & Inflation card to the existing Root Administration panel. Manual and Disabled / Fixed controls call the server RPC; Automatic is visible but disabled with an explicit not-yet-available label until the calculation engine exists.
+- The active mode styling is based on the server-confirmed settings row, not optimistic client state. RPC errors preserve the previously loaded active mode and display an error message.
+- Added responsive styling for the three mode cards, monthly rate entry, and bank history chart.
+- Code is committed to the repository. The Android build workflow triggered by the App.jsx commit is still running; UI build verification and live authenticated RPC tests are pending.
