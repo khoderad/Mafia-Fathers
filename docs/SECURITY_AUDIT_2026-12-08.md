@@ -187,3 +187,24 @@ The autosave effect still writes the complete `save_data` JSON from browser stat
 - The Bank inflation chart now reads only `city_inflation_periods` rows with `status='applied'`, ordered by `period_start`. It no longer presents admin setting-change events as monthly economic observations.
 - Empty history remains an explicit empty state until actual applied monthly snapshots exist.
 - This is a source-code commit only; no APK build was requested or initiated for this change.
+
+
+## Database hardening follow-up — 2026-12-08
+
+### Anonymous access removed from game saves
+- The `anon` role previously had table-level privileges on `public.game_saves` (including SELECT/INSERT/UPDATE/DELETE), even though no anonymous RLS policy granted row access.
+- Applied database migration `revoke_anon_access_to_game_saves` to revoke all table privileges from `anon`.
+- Verified `information_schema.role_table_grants` returns zero `anon` grants for `public.game_saves`.
+- RLS remains enabled. Authenticated players retain the existing owner-scoped policies and privileges.
+
+### Wallet migration preflight — do not switch source of truth yet
+- Compared every existing wallet balance against the corresponding legacy `game_saves.save_data.cash`.
+- At least one existing account is inconsistent: wallet ledger balance 1,880 versus legacy saved cash 9,353 (difference 7,473). Another checked account matched at 1,000,000.
+- This confirms that enabling wallet authority or migrating payouts before reconciliation would risk changing player balances. No balances or ledger rows were modified.
+- Keep `city_inflation_settings.wallet_ledger_authoritative=false`.
+- Required next step: a controlled reconciliation plan using the currently authoritative legacy save snapshot, explicit adjustment ledger entries, and a reviewed per-account difference report. Only after reconciliation should individual server-authoritative gameplay flows be switched to wallet-backed settlement.
+
+### Advisor review
+- Security Advisor still reports 14 authenticated-callable SECURITY DEFINER RPCs. These are existing application RPCs; each requires function-body authorization review and must not be blindly revoked because the frontend calls several of them.
+- Existing informational RLS-without-policy findings include private/internal tables and the deliberately RPC-only rent claims table. Do not add broad policies to silence these findings.
+- Leaked-password protection remains disabled and is an outstanding Auth configuration recommendation.
