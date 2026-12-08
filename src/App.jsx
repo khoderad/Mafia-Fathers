@@ -513,7 +513,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               const x=260+(i%4)*570,y=460+Math.floor(i/4)*690;
               return <g key={'resident-'+i} transform={'translate('+x+' '+y+')'}>
                 <circle cy="-12" r="8" fill="#c69a78"/><path d="M-8 -3h16l6 27h-28z" fill={['#80564b','#4e6870','#6c704c','#6a536e'][i%4]}/>
-                <animateMotion path={i%2?'M0 0 l-70 0 l-65 0':'M0 0 l70 0 l65 0'} dur={(18+i%5*4)+'s'} repeatCount="indefinite"/>
+                <animateMotion path={i%2?'M0 0 l-70 0 l-65 0':'M0 0 l70 0 l65 0'} dur={(isNight ? 34+i%5*6 : 18+i%5*4)+'s'} repeatCount="indefinite"/>
               </g>;
             })}
           </g>
@@ -524,7 +524,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               return <g key={'traffic-'+i} className={'road-vehicle '+(i%4===0?'truck':i%4===1?'motorcycle':'car')} transform={vertical?'translate('+lane+' 0)':'translate(0 '+lane+')'}>
                 {i%4===0?<><path d="M-28 -13h38v26h-38z" fill={colors[i%5]} stroke="#d0bd91" strokeWidth="3"/><path d="M10 -10h18v23H10z" fill="#7b8580" stroke="#d0bd91" strokeWidth="2"/></>:i%4===1?<><circle cx="-10" cy="0" r="7" fill="#1b1b19" stroke="#c6b58c" strokeWidth="2"/><circle cx="13" cy="0" r="7" fill="#1b1b19" stroke="#c6b58c" strokeWidth="2"/><path d="M-10 0l8 -12 15 12 -13 0z" fill={colors[i%5]} stroke="#d0bd91" strokeWidth="2"/></>:<><path d="M-24 0l10 -12h27l12 12 -12 12h-27z" fill={colors[i%5]} stroke="#d0bd91" strokeWidth="2"/><path d="M-9 -8h18l7 8h-32z" fill="#b4c1b6"/></>}
                 <circle className="vehicle-headlight" cx="25" cy="-5" r="3" fill="#fff0bd"/><circle className="vehicle-headlight" cx="25" cy="5" r="3" fill="#fff0bd"/>
-                <animateMotion path={vertical?(i%4===1?'M0 3100V80':'M0 80V3100'):(i%4===1?'M2500 0H80':'M80 0H2500')} dur={(i%3===0?32:i%3===1?46:58)+'s'} repeatCount="indefinite"/>
+                <animateMotion path={vertical?(i%4===1?'M0 3100V80':'M0 80V3100'):(i%4===1?'M2500 0H80':'M80 0H2500')} dur={(isNight ? (i%3===0?58:i%3===1?76:94) : (i%3===0?32:i%3===1?46:58))+'s'} repeatCount="indefinite"/>
               </g>;
             })}
           </g>
