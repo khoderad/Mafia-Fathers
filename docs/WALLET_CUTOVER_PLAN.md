@@ -226,3 +226,21 @@ Applied Supabase migration `prepare_wallet_backed_property_asset_mutations_v1`.
 - Economy mode remains `legacy`; 2 wallets, 2 ledger rows, 0 replay rows; wallet total remains 1,001,880. No player balances, assets, legacy cash or inflation settings were changed.
 - Authenticated gameplay/concurrency tests have not been run because wallet mode remains legacy. GitHub Actions build and Cloudflare Pages checks were in progress at last inspection; no successful build or deployment is claimed.
 - Territory control/defense operations and market business catalog purchase remain to be migrated before wallet cutover.
+
+
+## Server-owned Respect and market business purchases — 2026-12-08
+
+Applied migrations:
+- `add_server_owned_respect_and_market_business_purchase_v1`
+- `expose_server_owned_respect_in_player_economy_snapshot`
+
+Database:
+- Added private `player_progression_state` with a non-negative server-owned Respect balance; backfilled both existing player saves without changing their balances.
+- Updated `mutate_property_wallet_v1` to read Respect from this private table, award the existing +10 Respect for a property upgrade atomically, and support market business purchases using server-defined catalog values and Respect requirements.
+- Market catalog values match the current game: Laundromat 6,500 / 190 per hour / 10 Respect; Jewelry Workshop 14,000 / 420 / 30; Motor Company 18,000 / 520 / 45; Tailor House 26,000 / 760 / 65; Private Bank 65,000 / 1,800 / 100.
+- The server checks an owned empty plot, required Respect, and wallet funds; then writes the business asset, plot state, wallet balance, ledger row and idempotent response in one transaction.
+- Updated safe-save and direct-save protection so Respect is preserved from the private progression state and browser writes to the Respect mirror are blocked in wallet mode. Economy snapshot now returns server-owned Respect when wallet mode is active.
+
+Frontend commit: `8b2c0d5e82da830036eb025f41bfc2e2417b225e`. Wallet-mode login hydrates Respect from the server snapshot; market business purchase and property-upgrade UI now use the server response.
+
+Verification: 2 progression rows; total Respect 298 (backfilled as-is); 2 wallets; 2 ledger rows; 0 replay rows. Economy mode remains `legacy`; no balances, assets or Respect values were modified by this implementation. New RPCs are SECURITY DEFINER with empty search_path, authenticated EXECUTE true and anon EXECUTE false. No authenticated gameplay/concurrency test has been run because wallet mode remains legacy. Market/Respect reward sources from jobs, crime, territory and family battles are still client-driven and must be migrated before wallet cutover; do not enable wallet mode yet.
