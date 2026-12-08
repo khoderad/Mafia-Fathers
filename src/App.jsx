@@ -632,6 +632,10 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       </div>
       <div className="map-buildings">
         {cityStructures.map(b => <button key={b.id} className={'shared-city-building type-'+b.building_type} style={{left:b.x+'%',top:b.y+'%'}} title={b.display_name} onClick={()=>adminMode&&onSelectCityLot({x:b.x*26,y:b.y*32,record:b})}><span>{({bank:'＄',police:'★',hospital:'✚',city_hall:'✦',office:'▤',park:'♣',factory:'⚙',garage:'⚒',nightclub:'♫',warehouse:'▦',jewelry:'◇',car_factory:'▰',fashion_brand:'✂',safehouse:'◆',tower:'▥',apartment:'▤',residential:'⌂'})[b.building_type]||'⌂'}</span><small>{b.display_name}</small></button>)}
+        {adminMode && [
+          {x:1300,y:1600},{x:390,y:1700},{x:2020,y:1700},{x:850,y:2550},{x:1650,y:2150},{x:900,y:2900},
+          {x:1200,y:850},{x:390,y:1300},{x:2010,y:350},{x:430,y:900},{x:2025,y:900},{x:1250,y:2100},{x:2025,y:2700}
+        ].filter(p=>!cityStructures.some(b=>Math.abs(Number(b.x)-Number((p.x/2600*100).toFixed(3)))<.01&&Math.abs(Number(b.y)-Number((p.y/3200*100).toFixed(3)))<.01)).map((p,i)=><button key={'admin-special-'+i} className="admin-building-hit admin-special-hit" style={{left:(p.x/2600*100)+'%',top:(p.y/3200*100)+'%'}} onClick={()=>onSelectCityLot({x:p.x,y:p.y,record:null})} aria-label="Assign civic or landmark building type"><span>＋</span></button>)}
         {adminMode && Array.from({length:24},(_,iy)=>Array.from({length:24},(_,ix)=>{
           const x=225+ix*92,y=225+iy*118;
           const roadX=[680,1050,1300,1450,1850,2200].some(v=>Math.abs(x-v)<47);
