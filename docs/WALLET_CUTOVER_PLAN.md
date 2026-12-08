@@ -135,3 +135,39 @@ A fresh read of the current default-branch `src/App.jsx` found 23 `setCash` call
 - **State hydration/reconciliation:** loading legacy cash and refreshing the local value after a police task is completed elsewhere.
 
 This is a source inventory, not proof that each flow is already secured. The exact call-site count may change as the frontend evolves; audit the current branch again immediately before the cutover. The most important correctness constraint is that no browser-derived balance or reward amount becomes authoritative.
+
+
+## Phase 2 implementation — server-authoritative career payroll prepared (2026-12-08)
+
+Applied Supabase migrations:
+- `prepare_server_authoritative_career_payroll_v1`
+- `harden_career_confirmation_null_input`
+
+### Database changes
+- Added private `player_career_state` with career, rank, secondary career, criminal-record flag, jail end time, and next salary time. Existing two player saves were backfilled into two rows.
+- Added `confirm_player_career_wallet_v1(text,text,uuid)`: career choice is checked server-side, criminal-record restrictions are enforced from the private career state, and the career state plus save mirror are updated atomically. The operation is gated on economy mode `wallet` and idempotent by request UUID.
+- Added `claim_career_salary_wallet_v1(uuid)`: salary rates are selected by the database from the authoritative career state (municipal 220/hour, bank 320/hour, police 380/hour); elapsed full hours are capped at 24 per claim; wallet balance, ledger row, payroll clock, and replay response are committed in one transaction.
+- Hardened null career input validation.
+- Updated `save_player_non_economic_state(jsonb)`: in wallet mode it preserves cash and protected career/payroll/jail fields from the database instead of accepting browser replacements.
+- All new/updated SECURITY DEFINER functions use an empty search_path, require `auth.uid()`, allow authenticated EXECUTE only, and deny anon/PUBLIC EXECUTE.
+
+### Frontend wiring committed
+Commit: `77a776ff9db5dc9e62c6b6a86be9a89f48ee88e1` (`src/App.jsx`).
+- Reads the economy snapshot at login and hydrates cash from wallet balance only when mode is `wallet`.
+- Uses wallet-backed rent claim and safe non-economic autosave in wallet mode.
+- Career confirmation and hourly salary claims call the new server RPCs in wallet mode.
+- Legacy mode retains its existing behavior; the new wallet path is conditional and is not active while the database mode is `legacy`.
+
+### Verification and safety
+- Migration mode remains `legacy`.
+- Verified two career-state rows, two wallets, two ledger rows, zero wallet request/replay rows, and wallet total `1,001,880`.
+- Verified both payroll RPCs are SECURITY DEFINER with empty search_path, authenticated EXECUTE true, anon EXECUTE false.
+- No wallet balance, ledger row, or player save cash was changed by these migrations. No inflation authority setting was changed.
+- Authenticated end-to-end testing (including career eligibility, jail edge cases, concurrent/replayed payroll claims, and wallet-mode frontend behavior) is still pending. Do not enable wallet mode yet.
+- GitHub Actions `build-apk` and Cloudflare Pages checks were still in progress when last inspected; no successful build or deployment is claimed here.
+
+### Remaining economy work before cutover
+- Migrate passive business and territory income to server-side accrual.
+- Migrate ordinary/specialty job rewards and police fines.
+- Migrate land, construction, business, territory, family, crime, recruitment, training, and upgrade flows.
+- Complete authenticated E2E and concurrency tests, then perform the reviewed atomic balance reconciliation and only then switch mode.
