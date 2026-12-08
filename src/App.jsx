@@ -1991,7 +1991,7 @@ export default function App() {
       }
     },1000);
     return () => clearInterval(timer);
-  }, [saveReady, pendingRaid, territories]);
+  }, [saveReady, economyMode, pendingRaid, territories]);
 
   useEffect(() => {
     if (!saveReady || economyMode==='wallet') return;
