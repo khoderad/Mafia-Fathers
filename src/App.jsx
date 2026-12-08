@@ -177,6 +177,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   }
   function pointerDown(e) {
     if (e.target.closest('button')) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
     if (pointers.current.size === 2) {
@@ -197,8 +198,6 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       const next = pendingMove.current;
       pendingMove.current = null;
       if (!next || !pointers.current.has(next.id)) return;
-      // Cap touch-driven React updates to roughly 30fps on mobile Safari.
-      if (timestamp - lastMoveAt.current < 30) return;
       lastMoveAt.current = timestamp;
       pointers.current.set(next.id, { x: next.x, y: next.y });
       if (pointers.current.size === 2 && pinch.current) {
@@ -241,6 +240,11 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
         setPlayerTarget(next);
       }
     }
+  }
+  function handleMapWheel(e) {
+    e.preventDefault();
+    if (e.ctrlKey || e.metaKey) { zoomBy(e.deltaY < 0 ? 0.06 : -0.06); return; }
+    setView(v => { const max=limits(v.zoom); const scale=e.deltaMode===1?18:e.deltaMode===2?(viewport.current?.clientHeight||600):1; return {...v,x:clamp(v.x-e.deltaX*scale,-max.x,max.x),y:clamp(v.y-e.deltaY*scale,-max.y,max.y)}; });
   }
   function zoomBy(amount) {
     setView(v => {
@@ -595,7 +599,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     return () => { cancelled=true; instance?.destroy(true); };
   }, []);
 
-  return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
+  return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onWheel={handleMapWheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
     <div className="map-world" style={{ transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+')' }}>
       <div className="phaser-host" ref={host}>
         {<svg className="ios-city-map" viewBox="0 0 7800 9600" role="img" aria-label="Irregular island city map of Little Italy">
@@ -647,10 +651,10 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               <text textAnchor="middle" dominantBaseline="middle">{name}</text>
             </g>)}
           </g>
-            <g transform="translate(520 520)"><rect x="-150" y="-30" width="300" height="52" rx="8" fill="#121713" opacity=".68"/><text textAnchor="middle" y="4" fill="#c6c5a5" fontSize="23" letterSpacing="4">RESIDENTIAL</text></g>
-            <g transform="translate(1880 2480)"><rect x="-130" y="-30" width="260" height="52" rx="8" fill="#121713" opacity=".68"/><text textAnchor="middle" y="4" fill="#c7b18b" fontSize="23" letterSpacing="4">INDUSTRIAL</text></g>
-            <g transform="translate(2250 1450)"><rect x="-95" y="-30" width="190" height="52" rx="8" fill="#121713" opacity=".68"/><text textAnchor="middle" y="4" fill="#a9c5c6" fontSize="23" letterSpacing="4">HARBOR</text></g>
-            <g transform="translate(1940 520)"><rect x="-105" y="-30" width="210" height="52" rx="8" fill="#121713" opacity=".68"/><text textAnchor="middle" y="4" fill="#e2d4b0" fontSize="23" letterSpacing="4">LUXURY</text></g>
+            <g transform="translate(520 520)"><text textAnchor="middle" y="4" fill="#ffffff" opacity=".2" fontSize="23" letterSpacing="4">RESIDENTIAL</text></g>
+            <g transform="translate(1880 2480)"><text textAnchor="middle" y="4" fill="#ffffff" opacity=".2" fontSize="23" letterSpacing="4">INDUSTRIAL</text></g>
+            <g transform="translate(2250 1450)"><text textAnchor="middle" y="4" fill="#ffffff" opacity=".2" fontSize="23" letterSpacing="4">HARBOR</text></g>
+            <g transform="translate(1940 520)"><text textAnchor="middle" y="4" fill="#ffffff" opacity=".2" fontSize="23" letterSpacing="4">LUXURY</text></g>
             <g transform="translate(520 2450)"><rect x="-130" y="-30" width="260" height="52" rx="8" fill="#121713" opacity=".68"/><text textAnchor="middle" y="4" fill="#c9a38d" fontSize="23" letterSpacing="4">UNDERWORLD</text></g>
           </g>
           <g className="road-markings" fill="none" stroke="#e4d8b8" strokeWidth="7" opacity=".62">
@@ -846,7 +850,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <text x="115" y="3010" fill="#d4bd8d" fontSize="38" letterSpacing="8">LOWER MANHATTAN</text>
           <text x="115" y="3050" fill="#9c9988" fontSize="20" letterSpacing="4">DISTRICT 02 / INDUSTRIAL QUARTER</text>
           </g>
-          <path className="island-coastline" d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z" fill="none" stroke="#a8c6c2" strokeWidth="9" opacity=".95"/>
+          
 </svg>}
       </div>
       <div className="map-buildings">
@@ -857,7 +861,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
         ].filter(p=>!cityStructures.some(b=>Math.abs(Number(b.x)-Number((p.x/2600*100).toFixed(3)))<.01&&Math.abs(Number(b.y)-Number((p.y/3200*100).toFixed(3)))<.01)).map((p,i)=><button key={'admin-special-'+i} className="admin-building-hit admin-special-hit" style={{left:(p.x/2600*100)+'%',top:(p.y/3200*100)+'%'}} onClick={()=>onSelectCityLot({x:p.x,y:p.y,record:null})} aria-label="Assign civic or landmark building type"><span>＋</span></button>)}
         {plots.filter(p => !p.built).map(p => <button key={p.id} className={'land-plot '+(p.owned ? 'owned ' : '')+(selectedPlot === p.id ? 'chosen' : '')} style={{ left: (p.x / 2600 * 100) + '%', top: (p.y / 3200 * 100) + '%' }} onClick={() => onSelectPlot(p.id)}><span>{p.owned ? '⌂' : '+'}</span><small>{p.owned ? 'OWNED LAND' : 'FOR SALE'}</small></button>)}
         {buildings.map(b => <button key={b.id} className={'building '+(selected === b.id ? 'chosen' : '')} style={{ left: b.x + '%', top: b.y + '%' }} onClick={() => onSelect(b.id)}>
-          <span className="building-icon">{b.icon}</span><span className="building-label">{b.name}</span><small>LVL {b.level}</small>
+          <span className="building-icon">{b.icon}</span><span className="building-label">{b.name}</span>
         </button>)}
         <div className="player-presence-layer">
           <div className={'player-map-marker '+(isWalking?'is-walking':'')} style={{left:(playerPosition.x/2600*100)+'%',top:(playerPosition.y/3200*100)+'%'}}><span>{(profile?.username||'P').slice(0,1).toUpperCase()}</span><small>{profile?.username||'YOU'}</small></div>
