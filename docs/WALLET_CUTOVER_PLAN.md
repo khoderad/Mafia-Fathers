@@ -318,3 +318,10 @@ Applied database migrations:
 - Specialty selection and gangster-crew formation enforce the same rule server-side. Weapons/drugs trade start also requires the family to pass this eligibility check and have the matching specialty.
 - A legal-career player may still join any family; membership alone does not grant criminal-family status or change their career.
 - The helper that evaluates eligibility is not executable by anon/authenticated clients. User-facing RPCs remain authenticated-only and enforce the eligibility rule server-side.
+
+
+## Residential wallet wiring audit — 2026-12-09
+- Frontend purchase/sale of residential units now calls `purchase_residential_unit_wallet_v1` / `sell_residential_unit_wallet_v1` in wallet mode, passes a fresh request UUID, and hydrates cash from the returned wallet balance. Legacy RPCs remain used only in legacy mode.
+- Removed local offline salary credit during wallet-mode login hydration. Wallet mode now relies only on `claim_career_salary_wallet_v1`; this prevents client-side duplicate salary accrual.
+- Frontend commit: `38357ccc7ac228002f9b19e8267e0f0ee79404f6`.
+- Economy mode remains `legacy`; these branches are prepared but not live. Do not treat this as cutover completion.
