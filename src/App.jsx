@@ -470,7 +470,9 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               <path className="sidewalks" d={d} stroke="#b3a98a" strokeWidth="132" opacity=".72"/>
               <path d={d} stroke="#252a27" strokeWidth="94"/>
               <path d={d} stroke="#41433d" strokeWidth="86"/>
-              <path d={d} stroke="#d0bd83" strokeWidth="3" strokeDasharray="24 26" opacity=".82"/>
+              <path d={d} stroke="#e3dfce" strokeWidth="2" strokeDasharray="12 28" opacity=".62" transform="translate(0 -17)"/>
+              <path d={d} stroke="#e3dfce" strokeWidth="2" strokeDasharray="12 28" opacity=".62" transform="translate(0 17)"/>
+              <path d={d} stroke="#d0bd83" strokeWidth="3" strokeDasharray="24 26" opacity=".9"/>
             </g>)}
           </g>
           <g opacity=".95">
