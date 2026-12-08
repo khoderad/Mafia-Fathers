@@ -1369,6 +1369,29 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               </g>;
             })}
           </g>
+          <g className="commercial-frontages">
+            {[
+              {x:330,y:790,w:35,h:45,wall:'#704b39',roof:'#a47b55',sign:'CAFE',awning:'#a45d49'},
+              {x:940,y:820,w:39,h:52,wall:'#586a5b',roof:'#8e9a7c',sign:'MARKET',awning:'#c0a36c'},
+              {x:1780,y:850,w:44,h:58,wall:'#5d6060',roof:'#8c9993',sign:'HOTEL',awning:'#6c8790'},
+              {x:590,y:1850,w:40,h:50,wall:'#75533f',roof:'#a47b55',sign:'BAKERY',awning:'#b96d50'},
+              {x:1640,y:2050,w:44,h:54,wall:'#5c5d53',roof:'#9b8a68',sign:'TAILOR',awning:'#637b70'},
+              {x:2180,y:2800,w:48,h:60,wall:'#5a574c',roof:'#82785e',sign:'DOCKS',awning:'#6c8290'}
+            ].map((b,i)=><g key={'shopfront-'+i} transform={'translate('+b.x+' '+b.y+')'} className="shopfront-model">
+              <ellipse cy={b.h+12} rx={b.w*1.3} ry="8" fill="#080d0b" opacity=".48"/>
+              <path d={'M-'+b.w+' 0L0 -'+(b.w*.55)+' '+b.w+' 0 0 '+(b.w*.55)+'Z'} fill={b.roof} stroke="#d1bd91" strokeWidth="1.5"/>
+              <path d={'M-'+b.w+' 0V'+b.h+'L0 '+(b.h+b.w*.55)+'V'+(b.w*.55)+'Z'} fill={b.wall} stroke="#b8a17a" strokeWidth="1.4"/>
+              <path d={'M'+b.w+' 0V'+b.h+'L0 '+(b.h+b.w*.55)+'V'+(b.w*.55)+'Z'} fill="#353c35" stroke="#927f5e" strokeWidth="1.4"/>
+              <path d={'M-'+(b.w*.78)+' '+(b.h*.28)+'h'+(b.w*.72)+'v'+(b.h*.45)+'h-'+(b.w*.72)+'z'} fill="#263a3b" stroke="#c6b28b" strokeWidth="1.5"/>
+              <path d={'M-'+(b.w*.72)+' '+(b.h*.3)+'h'+(b.w*.6)} stroke="#c5ded4" strokeWidth="2" opacity=".7"/>
+              <path d={'M-'+(b.w*.82)+' '+(b.h*.25)+'h'+(b.w*.82)+'l-4 12h-'+(b.w*.78)+'z'} fill={b.awning} stroke="#e1cda5" strokeWidth="1"/>
+              {Array.from({length:5},(_,n)=><path key={n} d={'M'+(-b.w*.8+n*b.w*.38)+' '+(b.h*.25)+'l-3 12'} stroke="#f0dfbd" strokeWidth="1.2" opacity=".8"/>)}
+              <rect x={-b.w*.65} y={-b.w*.55-13} width={b.w*1.3} height="12" rx="2" fill="#171b17" stroke="#d1b985" strokeWidth="1"/>
+              <text x="0" y={-b.w*.55-4} textAnchor="middle" fill="#f1dfbb" fontSize="8" fontWeight="bold" letterSpacing=".8">{b.sign}</text>
+              <path d={'M-'+(b.w*.12)+' '+(b.h*.78)+'h'+(b.w*.24)+'v'+(b.h*.22)+'h-'+(b.w*.24)+'z'} fill="#302b24" stroke="#c2a87b" strokeWidth="1"/>
+              <circle cx={b.w*.72} cy={b.h*.32} r="2.3" fill="#f6d89c"/>
+            </g>)}
+          </g>
           <g className="street-furniture">
             {Array.from({length:34},(_,i)=>{
               const horizontal=i<20;
@@ -1477,6 +1500,22 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             <path className="surf-foam surf-foam-wide" d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z" stroke="#e7f0df" strokeWidth="18" strokeDasharray="52 38" opacity=".68"/>
             <path className="surf-foam surf-foam-fine" d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z" stroke="#ffffff" strokeWidth="7" strokeDasharray="13 27" opacity=".8"/>
             <path className="shore-shimmer" d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z" stroke="#9fc6c1" strokeWidth="38" strokeDasharray="2 66" opacity=".4"/>
+          <g className="waterfront-details" pointerEvents="none">
+            {[[2390,1040],[2430,1500],[2390,2080]].map(([x,y],i)=><g key={'pier-detail-'+i} transform={'translate('+x+' '+y+')'}>
+              <path d="M0 0l72 -28 0 22 -72 28z" fill="#4d4a3d" stroke="#c0a77a" strokeWidth="2"/>
+              {Array.from({length:6},(_,n)=><path key={n} d={'M'+(n*11)+' '+(-n*4)+'l0 17'} stroke="#b69a6d" strokeWidth="2" opacity=".8"/>)}
+              <path d="M-5 -4l82 -31" stroke="#dfca9e" strokeWidth="3"/>
+              <circle cx="7" cy="-2" r="4" fill="#272d29" stroke="#c1ab7f" strokeWidth="1.5"/>
+              <circle cx="62" cy="-24" r="4" fill="#272d29" stroke="#c1ab7f" strokeWidth="1.5"/>
+            </g>)}
+          </g>
+          <g className="shore-rocks" pointerEvents="none">
+            {[[265,360],[2350,460],[2470,820],[2480,1130],[2470,1760],[2440,2220],[2260,2820],[1960,2990],[1550,3080],[920,3085],[420,3020],[180,2710],[115,2260],[130,1780],[125,1250],[175,820]].map(([x,y],i)=><g key={'shore-rock-'+i} transform={'translate('+x+' '+y+')'}>
+              <ellipse cy="5" rx={8+i%4*3} ry={4+i%3*2} fill="#07151a" opacity=".45"/>
+              <ellipse cy="0" rx={7+i%4*3} ry={4+i%3*2} fill={i%2?'#777c70':'#8d8b79'} stroke="#b4ad91" strokeWidth="1.2"/>
+              <path d={'M-'+(4+i%3*2)+' -1q3 -5 '+(8+i%3*2)+' -1'} stroke="#d2c9aa" strokeWidth="1.2" opacity=".6" fill="none"/>
+            </g>)}
+          </g>
           </g>
           
 </svg>}
