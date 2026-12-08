@@ -1716,3 +1716,12 @@
 .bank-inflation-column small{font-size:7px;color:#999484}
 .bank-inflation-empty{font-size:10px;color:#aaa696;align-self:center;text-align:center;width:100%}
 @media(max-width:600px){.inflation-mode-grid{grid-template-columns:1fr}.inflation-mode{display:flex;align-items:center;justify-content:space-between;gap:8px}.inflation-mode small{text-align:right}.inflation-rate-entry{flex-direction:column}.inflation-rate-entry .gold-button{width:100%}}
+
+
+.inflation-auto-config{margin-top:16px;padding-top:13px;border-top:1px solid #49483c}
+.inflation-auto-config h4{margin:0 0 7px;font:600 13px 'Barlow Condensed';letter-spacing:1px;color:#e1c18b}
+.inflation-config-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.inflation-config-grid label{display:flex;flex-direction:column;gap:5px;font-size:9px;line-height:1.35;color:#c5b99f}
+.inflation-config-grid input{width:100%;min-width:0;background:#11140f;border:1px solid #555344;color:#f0e7d5;padding:9px;font-size:12px}
+.inflation-auto-config>.gold-button{width:100%;margin-top:4px}
+@media(max-width:600px){.inflation-config-grid{grid-template-columns:1fr}}
