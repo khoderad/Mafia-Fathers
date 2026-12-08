@@ -117,8 +117,9 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     const width = rect?.width || 390;
     const height = rect?.height || 700;
     return {
-      x: Math.max(0, width * (zoom - 1) / 2),
-      y: Math.max(0, height * (zoom - 1) / 2)
+      // Pan range is based on the rendered world size, not zoom relative to 1.
+      x: Math.max(0, (worldWidth * zoom - width) / 2),
+      y: Math.max(0, (worldHeight * zoom - height) / 2)
     };
   }
   function pointerDown(e) {
@@ -477,11 +478,17 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               {d:"M90 1050 H2510",kind:"alley"},{d:"M90 1950 H2510",kind:"alley"},
               {d:"M1050 80 V3120",kind:"alley"},{d:"M1850 80 V3120",kind:"alley"}
             ].map((road,i)=><g key={'road-'+i}>
-              <path className="sidewalks" d={road.d} stroke="#a69d83" strokeWidth={road.kind==='street'?56:36}/>
-              <path d={road.d} stroke="#202522" strokeWidth={road.kind==='street'?38:22}/>
-              <path d={road.d} stroke={road.kind==='street'?'#414640':'#373d37'} strokeWidth={road.kind==='street'?34:18}/>
-              {road.kind==='street'&&<path d={road.d} stroke="#d8c99e" strokeWidth="1.6" strokeDasharray="18 22" opacity=".8"/>}
-              {road.kind==='alley'&&<path d={road.d} stroke="#b3a17b" strokeWidth="1.2" strokeDasharray="5 15" opacity=".45"/>}
+              <path className="sidewalks" d={road.d} stroke="#938e78" strokeWidth={road.kind==='street'?18:12}/>
+              <path d={road.d} stroke="#202522" strokeWidth={road.kind==='street'?14:9}/>
+              <path d={road.d} stroke={road.kind==='street'?'#414640':'#373d37'} strokeWidth={road.kind==='street'?12:7}/>
+              {road.kind==='street'&&<path d={road.d} stroke="#b8b09a" strokeWidth="1" strokeDasharray="14 18" opacity=".62"/>}
+              {road.kind==='alley'&&<path d={road.d} stroke="#aaa18a" strokeWidth=".8" strokeDasharray="4 12" opacity=".38"/>}
+            </g>)}
+            <path className="coastal-ring-road" d="M470 175 C700 105 920 145 1080 125 C1320 95 1580 115 1780 130 C2110 145 2370 300 2420 520 C2470 760 2440 980 2440 1200 L2440 1850 C2440 2250 2320 2580 2110 2780 C1880 2990 1620 3000 1390 3060 C1100 3130 800 3010 570 2980 C310 2940 160 2730 145 2490 L135 1940 L135 1180 C135 780 250 380 470 175 Z" fill="none" stroke="#202522" strokeWidth="18" strokeLinejoin="round"/>
+            <path className="coastal-ring-center" d="M470 175 C700 105 920 145 1080 125 C1320 95 1580 115 1780 130 C2110 145 2370 300 2420 520 C2470 760 2440 980 2440 1200 L2440 1850 C2440 2250 2320 2580 2110 2780 C1880 2990 1620 3000 1390 3060 C1100 3130 800 3010 570 2980 C310 2940 160 2730 145 2490 L135 1940 L135 1180 C135 780 250 380 470 175 Z" fill="none" stroke="#454b43" strokeWidth="12" strokeLinejoin="round"/>
+            {[[680,620],[1450,620],[2200,620],[680,1500],[1450,1500],[2200,1500],[680,2380],[1450,2380],[2200,2380]].map(([x,y],i)=><g key={'junction-'+i} className="four-way-junction" transform={'translate('+x+' '+y+')'}>
+              <path d="M-25 -25H25M-25 25H25" stroke="#d0c6a9" strokeWidth="2" opacity=".72"/>
+              {[-1,1].map(side=><g key={side}><path d={'M'+(side*18)+' -34v18 M'+(side*18)+' 16v18'} stroke="#d0c6a9" strokeWidth="2" opacity=".72"/></g>)}
             </g>)}
           </g>          <g className="residential-houses">
             {[
@@ -524,13 +531,16 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             </g>)}
           </g>
           <g className="street-trees">
-            {Array.from({length:48},(_,i)=>{
-              const x=190+(i%6)*420, y=245+Math.floor(i/6)*360, size=12+(i%4)*3;
+            {Array.from({length:30},(_,i)=>{
+              const horizontal=i<18;
+              const road=[620,1500,2380][Math.floor(i/6)%3];
+              const x=horizontal?210+(i%6)*385:[655,705,1025,1075,1425,1475,1825,1875,2175,2225,2385,2435][i%12];
+              const y=horizontal?road+(i%2?34:-34):190+(i%6)*540;
+              const size=8+(i*7%7);
               return <g key={'sidewalk-tree-'+i} transform={'translate('+x+' '+y+')'}>
-                <ellipse cy="9" rx={size+5} ry={size*.55} fill="#101610" opacity=".45"/>
-                <path d={'M-3 5v-'+(size+12)+'h6V5'} fill="#594b35"/>
-                <circle cy={-size*.7} r={size} fill={i%2?'#3e5a3d':'#4c6744'} stroke="#718363" strokeWidth="2"/>
-                <circle cx={-size*.35} cy={-size*.9} r={size*.48} fill="#6b8055" opacity=".65"/>
+                <ellipse cy="5" rx={size+3} ry={size*.45} fill="#101610" opacity=".4"/>
+                <path d={'M-1.5 3v-'+(size+7)+'h3V3'} fill="#594b35"/>
+                <circle cy={-size*.45} r={size} fill={i%2?'#3e5a3d':'#4c6744'} stroke="#718363" strokeWidth="1.2"/>
               </g>;
             })}
           </g>
@@ -551,11 +561,14 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             </g>)}
           </g>
           <g className="island-residents">
-            {Array.from({length:16},(_,i)=>{
-              const x=260+(i%4)*570,y=460+Math.floor(i/4)*690;
-              return <g key={'resident-'+i} transform={'translate('+x+' '+y+')'}>
-                <circle cy="-12" r="8" fill="#c69a78"/><path d="M-8 -3h16l6 27h-28z" fill={['#80564b','#4e6870','#6c704c','#6a536e'][i%4]}/>
-                <animateMotion path={i%2?'M0 0 l-70 0 l-65 0':'M0 0 l70 0 l65 0'} dur={(isNight ? 34+i%5*6 : 18+i%5*4)+'s'} repeatCount="indefinite"/>
+            {Array.from({length:20},(_,i)=>{
+              const horizontal=i<12, lane=Math.floor(i/(horizontal?1:1));
+              const x=horizontal?220+(i%6)*360: [665,695,1040,1060,1435,1465,1840,1860][i%8];
+              const y=horizontal?[590,650,1470,1530,2350,2410][i%6]:220+(i%5)*620;
+              const route=horizontal?(i%2?'M0 0 H180':'M180 0 H0'):(i%2?'M0 0 V180':'M0 180 V0');
+              return <g key={'resident-'+i} className="sidewalk-pedestrian" transform={'translate('+x+' '+y+')'}>
+                <circle cy="-3.5" r="2.8" fill="#c69a78"/><path d="M-2.8 0h5.6l2 7h-9.6z" fill={['#80564b','#4e6870','#6c704c','#6a536e'][i%4]}/>
+                <animateMotion path={route} dur={(isNight?42:25)+i%5*4+'s'} repeatCount="indefinite"/>
               </g>;
             })}
           </g>
@@ -596,7 +609,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <text x="115" y="3010" fill="#d4bd8d" fontSize="38" letterSpacing="8">LOWER MANHATTAN</text>
           <text x="115" y="3050" fill="#9c9988" fontSize="20" letterSpacing="4">DISTRICT 02 / INDUSTRIAL QUARTER</text>
           </g>
-          <path className="island-coastline" d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z" fill="none" stroke="#b5a27a" strokeWidth="22" opacity=".9"/>
+          <path className="island-coastline" d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z" fill="none" stroke="#a8c6c2" strokeWidth="9" opacity=".95"/>
                   </g>
 </svg>}
       </div>
