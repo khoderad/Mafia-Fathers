@@ -1300,6 +1300,14 @@ export default function App() {
     setCityStructures((data||[]).filter(b=>publicCityBuildingTypes.includes(b.building_type)));
   }
 
+  useEffect(() => {
+    if(!session?.user?.id||career?.id!=='police')return;
+    const channel=supabase.channel('mf-police-dispatch')
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'job_tasks',filter:'task_type=eq.theft'},payload=>{const task=payload.new;if(task.status==='open')setPoliceAlerts(v=>[task,...v.filter(x=>x.id!==task.id)].slice(0,12));})
+      .on('postgres_changes',{event:'UPDATE',schema:'public',table:'job_tasks'},payload=>{const task=payload.new;if(task.status!=='open')setPoliceAlerts(v=>v.filter(x=>x.id!==task.id));}).subscribe();
+    return ()=>{supabase.removeChannel(channel);};
+  },[session?.user?.id,career?.id]);
+
   useEffect(() => { if(session?.user?.id) refreshFamilyNetwork(); }, [session?.user?.id]);
 
   useEffect(() => {
@@ -1937,7 +1945,7 @@ export default function App() {
       {!career&&<div className="empty-crew">Choose and confirm a career above to unlock work and criminal operations.</div>}
       </>}
       {jobSubTab==='specialty'&&career&&<div className="job-specialty-view"><p className="eyebrow">{careerOptions.find(x=>x.id===career.id)?.title||'CAREER'} · SPECIAL DUTIES</p><h2>{career.id==='police'?'Police Dispatch':career.id==='bank'?'Bank Operations':career.id==='municipal'?'Municipal Services':'Underworld Contracts'}</h2><p className="muted">Complete career-specific assignments for additional rewards on top of your regular career income.</p>
-        {career.id==='police'&&<><div className="specialty-status">LIVE DISPATCH · {policeAlerts.length} OPEN ALERT{policeAlerts.length===1?'':'S'}</div>{policeAlerts.length===0?<div className="empty-crew">No active theft reports. New calls appear here as soon as a robbery begins.</div>:<div className="specialty-task-list">{policeAlerts.map(task=><article className="specialty-task-card police-task" key={task.id}><div><span className="eyebrow">URGENT POLICE CALL</span><h3>{task.title}</h3><p>{task.description}</p><b>RESPONSE BONUS · ${Number(task.reward).toLocaleString('en-US')}</b></div><button className="gold-button" disabled={specialtyBusy||Boolean(claimedSpecialtyTask)} onClick={()=>acceptSpecialtyTask(task)}>ACCEPT CALL</button></article>)}</div>}</>}
+        {career.id==='police'&&<><div className="specialty-status">LIVE DISPATCH · {policeAlerts.length} OPEN ALERT{policeAlerts.length===1?'':'S'}</div>{claimedSpecialtyTask?.task_type==='theft'&&<article className="specialty-task-card police-task"><span className="eyebrow">CALL ACCEPTED</span><h3>{claimedSpecialtyTask.title}</h3><p>{claimedSpecialtyTask.description}</p><button className="gold-button" disabled={specialtyBusy} onClick={finishSpecialtyTask}>COMPLETE ARREST · CLAIM BONUS</button></article>}{policeAlerts.length===0?<div className="empty-crew">No active theft reports. New calls appear here as soon as a robbery begins.</div>:<div className="specialty-task-list">{policeAlerts.map(task=><article className="specialty-task-card police-task" key={task.id}><div><span className="eyebrow">URGENT POLICE CALL</span><h3>{task.title}</h3><p>{task.description}</p><b>RESPONSE BONUS · ${Number(task.reward).toLocaleString('en-US')}</b></div><button className="gold-button" disabled={specialtyBusy||Boolean(claimedSpecialtyTask)} onClick={()=>acceptSpecialtyTask(task)}>ACCEPT CALL</button></article>)}</div>}</>}
         {(career.id==='bank'||career.id==='municipal')&&<>{specialtyTask?<article className="specialty-task-card"><span className="eyebrow">ASSIGNED WORK ORDER</span><h3>{specialtyTask.title}</h3><p>{specialtyTask.description}</p><b>COMPLETION BONUS · ${Number(specialtyTask.reward).toLocaleString('en-US')}</b>{claimedSpecialtyTask?<button className="gold-button" disabled={specialtyBusy} onClick={finishSpecialtyTask}>COMPLETE TASK</button>:<button className="gold-button" disabled={specialtyBusy} onClick={()=>acceptSpecialtyTask(specialtyTask)}>ACCEPT TASK</button>}</article>:<button className="gold-button" disabled={specialtyBusy} onClick={loadSpecialtyTasks}>FIND AVAILABLE TASK</button>}</>}
         {career.id==='criminal'&&<><div className="career-warning">UNDERWORLD CONTRACTS · Complete each stage to unlock the next level of criminal operations.</div><button className="gold-button" onClick={()=>setJobSubTab('career')}>VIEW CRIMINAL OPERATIONS</button></>}
       </div>}
@@ -2024,6 +2032,7 @@ export default function App() {
         </div>}
       </section>
     </div>}
+    {career?.id==='police'&&policeAlerts.length>0&&<div className="mf-police-alerts" aria-live="polite">{policeAlerts.slice(0,2).map(task=><article className="mf-police-alert" key={task.id}><span>🚨 POLICE DISPATCH</span><b>{task.title}</b><button onClick={()=>{setTab('jobs');setJobSubTab('specialty');acceptSpecialtyTask(task);}}>RESPOND · ${Number(task.reward).toLocaleString('en-US')}</button></article>)}</div>}
     <button className="mf-chat-launcher" onClick={()=>setChatOpen(v=>!v)} aria-label={chatOpen?'Close chat':'Open chat'}><span>✉</span><small>{chatOpen?'CLOSE':'CHAT'}</small></button>
     <aside className={'mf-chat-drawer '+(chatOpen?'is-open':'')} aria-hidden={!chatOpen}>
       <header className="mf-modal-head"><div><p className="eyebrow">MAFIA FATHERS · LIVE</p><h2>CHAT</h2></div><button onClick={()=>setChatOpen(false)} aria-label="Close chat">×</button></header>
