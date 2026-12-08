@@ -467,14 +467,14 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               "M1190 120 C1370 420 1110 760 1300 1050 S1510 1450 1330 1740 S1480 2300 1390 3060",
               "M1900 150 C1700 460 1990 760 1800 1050 S1640 1460 1880 1740 S1830 2330 2050 3010"
             ].map((d,i)=><g key={'road-'+i}>
-              <path d={d} stroke="#b3a98a" strokeWidth="116" opacity=".72"/>
+              <path d={d} stroke="#b3a98a" strokeWidth="132" opacity=".72"/>
               <path d={d} stroke="#252a27" strokeWidth="94"/>
               <path d={d} stroke="#41433d" strokeWidth="86"/>
               <path d={d} stroke="#d0bd83" strokeWidth="3" strokeDasharray="24 26" opacity=".82"/>
             </g>)}
           </g>
           <g opacity=".95">
-            {[[390,320],[820,300],[1020,350],[1450,300],[1880,350],[360,610],[820,590],[1040,560],[1450,610],[1880,620],[380,850],[900,880],[1120,920],[1450,860],[1900,870],[420,1190],[850,1240],[1120,1240],[1480,1230],[1880,1200]].map(([x,y],i)=><g key={'b'+i} transform={'translate('+x+' '+y+')'}>
+            {[[390,320],[820,300],[1020,350],[1450,300],[1880,350],[360,730],[820,740],[1040,720],[1450,740],[1880,760],[380,850],[900,870],[1120,900],[1450,850],[1900,880],[420,1370],[850,1380],[1120,1360],[1480,1390],[1880,1370]].map(([x,y],i)=><g key={'b'+i} transform={'translate('+x+' '+y+')'}>
               <path d="M-65 12L0 -24 68 12 0 48Z" fill="#101410" opacity=".6"/>
               <path d="M-58 0L0 -38 58 0 0 36Z" fill="url(#ios-roof)" stroke="#b19a6c" strokeWidth="3"/>
               <path d="M-58 0V54L0 90V36Z" fill="#4a4031"/>
@@ -494,7 +494,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             {[
               {x:430,y:760,w:300,h:190,name:'WASHINGTON PARK'},
               {x:1840,y:760,w:280,h:180,name:'RIVERSIDE GARDENS'},
-              {x:950,y:1740,w:340,h:205,name:'LIBERTY COMMON'},
+              {x:950,y:1910,w:340,h:205,name:'LIBERTY COMMON'},
               {x:1880,y:2530,w:310,h:195,name:'MAPLEWOOD PARK'}
             ].map((p,i)=><g key={'park-'+i} transform={'translate('+p.x+' '+p.y+')'}>
               <rect x={-p.w/2} y={-p.h/2} width={p.w} height={p.h} rx="28" fill="#263f2b" stroke="#9e966d" strokeWidth="8"/>
@@ -532,20 +532,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               <text x="0" y={b.h*.83} textAnchor="middle" fill="#f1e1bd" fontSize="14" letterSpacing="1">{b.name}</text>
             </g>)}
           </g>
-          <g className="sidewalks" fill="none" strokeLinecap="round" strokeLinejoin="round">
-            {[
-              "M150 470 C390 390 570 600 820 560 S1250 390 1510 520 S1960 700 2350 560",
-              "M130 1030 C420 900 620 1130 900 1080 S1370 900 1640 1040 S2040 1200 2380 1060",
-              "M120 1660 C390 1510 620 1740 880 1650 S1320 1460 1580 1600 S2030 1800 2390 1640",
-              "M120 2290 C420 2130 620 2380 900 2280 S1350 2100 1630 2250 S2040 2450 2400 2280",
-              "M160 2850 C430 2680 650 2910 930 2810 S1380 2630 1660 2790 S2050 2970 2350 2820",
-              "M470 150 C650 430 430 760 620 1030 S850 1430 700 1720 S820 2310 760 3000",
-              "M1190 120 C1370 420 1110 760 1300 1050 S1510 1450 1330 1740 S1480 2300 1390 3060",
-              "M1900 150 C1700 460 1990 760 1800 1050 S1640 1460 1880 1740 S1830 2330 2050 3010"
-            ].map((d,i)=><g key={'walkway-'+i}>
-              <path d={d} stroke="#a29a7d" strokeWidth="122" opacity=".48"/>
-              <path d={d} stroke="#b8b09a" strokeWidth="8" opacity=".72"/>
-            </g>)}
+)}
           </g>
           <g className="island-residents">
             {Array.from({length:16},(_,i)=>{
@@ -566,8 +553,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               "M2370 1680 C2030 1820 1580 1620 1580 1620 S1320 1500 880 1680 S390 1540 140 1690",
               "M140 2272 C420 2112 620 2362 900 2262 S1350 2082 1630 2232 S2040 2432 2380 2262",
               "M2380 2320 C2040 2470 1630 2290 1630 2270 S1350 2140 900 2300 S420 2160 140 2320",
-              "M490 170 C670 450 450 780 640 1050 S870 1450 720 1740 S840 2330 780 2980",
-              "M740 2980 C800 2330 680 1740 740 1740 S890 1450 660 1050 S470 780 510 170"
+               
             ].map((path,i)=>{
               const color=['#8c493d','#526d77','#9a855b','#687a62','#77716a'][i%5];
               const type=i%5===0?'truck':i%5===1?'motorcycle':'car';
@@ -579,7 +565,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             })}
           </g>
           <g className="district-extension">
-            {Array.from({length:4},(_,row)=>Array.from({length:4},(_,col)=>{ const x=520+col*470,y=1800+row*360,w=92+(col%3)*12;
+            {Array.from({length:4},(_,row)=>Array.from({length:4},(_,col)=>{ const x=520+col*470,y=[1900,2100,2500,2700][row],w=92+(col%3)*12;
               return <g key={'south-block-'+row+'-'+col} transform={'translate('+x+' '+y+')'}>
                 <path d={'M-'+w*.68+' 12L0 -'+(w*.34)+' '+w*.68+' 12 0 '+(w*.68)+'Z'} fill="#101410" opacity=".58"/>
                 <path d={'M-'+w*.58+' 0L0 -'+(w*.38)+' '+w*.58+' 0 0 '+(w*.38)+'Z'} fill={['#746448','#625b47','#52604f','#6b5b43'][(row+col)%4]} stroke="#aa9568" strokeWidth="2"/>
