@@ -348,3 +348,16 @@ Applied database migrations:
 - Frontend commits: `f6f03b0bfda2ddf9b09eccaa2c2ff6d1e4ffe91e`, `2ca6a0f9683f59e64dfd5aacc3c2cf90c99d6705`, `dfd577eb8c651241ab4f6c749d005c1e6a557495`, `20acdbf7140c38a266fae68563ba822cb7245f40`.
 - Verified the three new RPCs require `auth.uid()`, are wallet-mode gated, grant EXECUTE to authenticated only, and deny anon. Verified operation/ledger constraints include the new operation and transaction types, and both parallel-operation triggers exist.
 - Economy mode remains `legacy`; no balances or ledger rows were changed. Authenticated E2E/concurrency tests are still outstanding, and wallet mode must remain disabled until these pass.
+
+
+## Cutover safeguards and preview — 2026-12-09
+- Added a service-role-only `preview_wallet_cutover_v1()` preflight and an explicit-approval-only `apply_wallet_cutover_v1(text)` atomic cutover function.
+- Cutover records a per-player reconciliation snapshot in `wallet_cutover_reconciliation` and an audit row in `wallet_cutover_runs`; any nonzero wallet-vs-legacy difference is recorded as a signed `adjustment` ledger transaction. The function locks the economy-control row, inflation settings, all save rows and all wallet rows, then re-runs preflight after locking before making any change.
+- The apply function is NOT called. It is restricted to service_role and requires an approval reference. Production remains in `legacy`.
+- After cutover, a database trigger blocks legacy cash changes even when they originate from SECURITY DEFINER legacy RPCs. Safe-save preserves all wallet-owned fields; direct delete of `game_saves` is revoked.
+- New wallet-mode player-save inserts are sanitized to server-defined starting assets/cash and initialize wallet, career, crime, progression and passive-income state. Re-inserting an existing wallet account's save is blocked.
+- Wallet-mode save protection was extended to private crime arrests, cooldowns, criminal XP and level.
+- Current read-only preview: 2 game-save accounts, 2 wallets, no orphan accounts, no invalid/missing cash, no missing opening-ledger entries, no wallet-ledger balance mismatches, no negative wallets, and all 4 required player-state tables are populated. Economy mode is still `legacy`; `wallet_ledger_authoritative=false`.
+- Current live reconciliation estimate: legacy cash total **1,010,598**, existing wallet total **1,001,880**, one account mismatch, absolute/signed net adjustment **+8,718**. This is a live snapshot and may change until cutover.
+- One save still contains a legacy pending Pickpocket operation. Preflight correctly blocks cutover until that operation is claimed or otherwise resolved in the live game; it was not automatically paid or deleted.
+- Web-build validation now runs on source pushes and passed for commit `7ea5954e33dfb97582cc94d148059344ed4e6891`. Android APK workflow is manual-only and now runs `npm run build` before producing an APK, respecting the decision not to build an APK for every small change.
