@@ -1040,3 +1040,33 @@
 .map-legend{gap:8px 14px;align-items:center}
 .map-legend span{white-space:nowrap;font-size:8px;letter-spacing:.7px}
 .legend-home{background:#88734e}.legend-civic{background:#71818a}.legend-park{background:#496344}.legend-tree{background:#65834e}.legend-people{background:#c69a78}.legend-alley{background:#9c9278}.legend-vehicle{background:#9a5d4b}
+
+
+/* MF STREET GEOMETRY PASS · natural island circulation and touch navigation */
+.game-app .map-shell{
+  touch-action:none!important;
+  user-select:none;
+  -webkit-user-select:none;
+  cursor:grab;
+  overscroll-behavior:none;
+}
+.game-app .map-shell:active{cursor:grabbing}
+.game-app .map-world{touch-action:none!important}
+.game-app .ios-city-map .sidewalk-pedestrian{
+  pointer-events:none;
+  transform-box:fill-box;
+  transform-origin:center;
+}
+.game-app .ios-city-map .sidewalk-pedestrian circle{r:2.6px}
+.game-app .ios-city-map .sidewalk-pedestrian path{transform:scale(.62);transform-origin:center}
+.game-app .ios-city-map .street-trees{pointer-events:none}
+.game-app .ios-city-map .coastal-ring-road,
+.game-app .ios-city-map .coastal-ring-center{pointer-events:none}
+.game-app .ios-city-map .coastal-ring-road{stroke-width:18}
+.game-app .ios-city-map .coastal-ring-center{stroke-width:12}
+.game-app .ios-city-map .island-coastline{
+  stroke:#a8c6c2!important;
+  stroke-width:9!important;
+  filter:drop-shadow(0 3px 4px #071519)!important;
+}
+.game-app .ios-city-map .four-way-junction{pointer-events:none}
