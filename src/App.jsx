@@ -1211,12 +1211,12 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               const seed=(ix*13+iy*7)%11;
               return {x,y,seed,ix,iy,type:seed<5?"villa":seed<9?"apartment":"tower"};
             })).flat().filter(Boolean).map(h=>{
-              const w=h.type==="villa"?24:h.type==="apartment"?29:32;
-              const height=h.type==="villa"?22:h.type==="apartment"?35:49;
+              const w=(h.type==="villa"?24:h.type==="apartment"?29:32)*1.22;
+              const height=(h.type==="villa"?22:h.type==="apartment"?35:49)*1.18;
               const roof=["#746448","#625b47","#52604f","#6b5b43","#75644e","#5c6652"][h.seed%6];
               const wall=["#584638","#66503e","#4f5142","#625a4a","#735943"][h.seed%5];
               const side=["#302e27","#3b3930","#30372f","#39352c","#40352d"][h.seed%5];
-              return <g key={'dense-home-'+h.ix+'-'+h.iy} transform={'translate('+h.x+' '+h.y+')'} className={'home-model '+h.type}>
+              return <g key={'dense-home-'+h.ix+'-'+h.iy} transform={'translate('+h.x+' '+h.y+') scale(1.12)'} className={'home-model '+h.type}>
                 <path d={'M-'+w+' 4L0 -'+(height*.48)+' '+w+' 4 0 '+(height*.48)+'Z'} fill="#101410" opacity=".42"/>
                 <path d={'M-'+w+' 0L0 -'+(height*.48)+' '+w+' 0 0 '+(height*.48)+'Z'} fill={roof} stroke="#aa9568" strokeWidth="1.2"/>
                 <path d={'M-'+w+' 0V'+height+'L0 '+(height+height*.48)+'V'+(height*.48)+'Z'} fill={wall} stroke="#8c7956" strokeWidth=".9"/>
@@ -1300,17 +1300,48 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <text x="120" y="1450" fill="#a49b81" fontSize="20" letterSpacing="5">NEW YORK · 1928</text>
           <g className="public-parks">
             {[
-              {x:430,y:900,w:300,h:190,name:'WASHINGTON PARK'},
-              {x:2025,y:900,w:260,h:180,name:'RIVERSIDE GARDENS'},
-              {x:1250,y:2100,w:340,h:205,name:'LIBERTY COMMON'},
-              {x:2025,y:2700,w:260,h:180,name:'MAPLEWOOD PARK'}
-            ].map((p,i)=><g key={'park-'+i} transform={'translate('+p.x+' '+p.y+')'}>
-              <rect x={-p.w/2} y={-p.h/2} width={p.w} height={p.h} rx="28" fill="#263f2b" stroke="#9e966d" strokeWidth="8"/>
-              <path d={'M-'+p.w*.4+' 0H'+p.w*.4+' M0 -'+p.h*.38+'V'+p.h*.38} stroke="#b5a77b" strokeWidth="12" opacity=".8"/>
-              {Array.from({length:10},(_,n)=><g key={'tree-'+n} transform={'translate('+(-p.w*.38+(n%5)*p.w*.19)+' '+(-p.h*.28+Math.floor(n/5)*p.h*.56)+')'}>
-                <circle cy="10" r={20+(n%3)*5} fill="#17261b" opacity=".62"/><path d="M-2 8v-18h4V8" fill="#665039"/><circle cx="-7" cy="-3" r={12+(n%3)*3} fill={n%2?"#3e5b3e":"#4e6845"} stroke="#81906a" strokeWidth="1.4"/><circle cx="7" cy="-5" r={13+(n%3)*3} fill={n%2?"#496746":"#60784d"} stroke="#81906a" strokeWidth="1.4"/><circle cy="-13" r={12+(n%3)*3} fill={n%2?"#58764d":"#6d8555"} stroke="#91a078" strokeWidth="1.2"/><circle cx="-4" cy="-16" r="3" fill="#a0ae77" opacity=".45"/>
+              {x:430,y:900,w:330,h:220,name:'WASHINGTON PARK'},
+              {x:2025,y:900,w:300,h:210,name:'RIVERSIDE GARDENS'},
+              {x:1250,y:2100,w:380,h:235,name:'LIBERTY COMMON'},
+              {x:2025,y:2700,w:300,h:210,name:'MAPLEWOOD PARK'}
+            ].map((p,i)=><g key={'park-'+i} transform={'translate('+p.x+' '+p.y+')'} className="premium-park">
+              <rect x={-p.w/2-9} y={-p.h/2-9} width={p.w+18} height={p.h+18} rx="25" fill="#151d17" opacity=".65"/>
+              <rect x={-p.w/2} y={-p.h/2} width={p.w} height={p.h} rx="22" fill="#345b37" stroke="#c1ae7b" strokeWidth="8"/>
+              <rect x={-p.w/2+8} y={-p.h/2+8} width={p.w-16} height={p.h-16} rx="17" fill="#527b45" stroke="#8da36b" strokeWidth="2"/>
+              <path d={'M-'+p.w*.43+' 0 C-'+p.w*.18+' -12 '+p.w*.18+' 12 '+p.w*.43+' 0 M0 -'+p.h*.4+' C-13 -'+p.h*.14+' 13 '+p.h*.14+' 0 '+p.h*.4} fill="none" stroke="#d4c59a" strokeWidth="15" strokeLinecap="round"/>
+              <path d={'M-'+p.w*.43+' 0 C-'+p.w*.18+' -12 '+p.w*.18+' 12 '+p.w*.43+' 0 M0 -'+p.h*.4+' C-13 -'+p.h*.14+' 13 '+p.h*.14+' 0 '+p.h*.4} fill="none" stroke="#e9dfc1" strokeWidth="2.2" strokeDasharray="3 7" opacity=".7"/>
+              <ellipse cx={p.w*.2} cy={-p.h*.19} rx="31" ry="19" fill="#275b62" stroke="#a7c8ad" strokeWidth="4"/>
+              <ellipse cx={p.w*.2} cy={-p.h*.19} rx="21" ry="11" fill="#43818a" opacity=".9"/>
+              <circle cx={p.w*.2} cy={-p.h*.19} r="7" fill="#c3d8ba" opacity=".85"/>
+              <path d={'M'+(p.w*.2)+' '+(-p.h*.19-4)+'v-17m-7 9h14'} stroke="#e4e0c5" strokeWidth="3" strokeLinecap="round"/>
+              {Array.from({length:12},(_,n)=>{
+                const tx=-p.w*.39+(n%6)*p.w*.156;
+                const ty=-p.h*.32+Math.floor(n/6)*p.h*.64;
+                const r=13+(n%3)*3;
+                return <g key={'tree-'+n} transform={'translate('+tx+' '+ty+')'} className="park-tree">
+                  <ellipse cy="13" rx={r+8} ry={r*.48} fill="#102015" opacity=".55"/>
+                  <path d={'M-4 11v-'+(r+13)+'h8V11'} fill="#654a32" stroke="#b08b59" strokeWidth="1.5"/>
+                  <ellipse cy={-r*.58} rx={r*1.25} ry={r*.9} fill="#203c29" opacity=".75"/>
+                  <circle cx="-7" cy="-'+(r*.8)+'" r={r*.76} fill={n%2?"#426d40":"#5a7f48"} stroke="#9caf78" strokeWidth="2"/>
+                  <circle cx="8" cy="-'+(r*.9)+'" r={r*.8} fill={n%2?"#5b8048":"#719456"} stroke="#b0bd83" strokeWidth="1.8"/>
+                  <circle cy={-r*1.42} r={r*.72} fill="#7f9d5b" stroke="#c1c995" strokeWidth="1.4"/>
+                  <circle cx="-5" cy={-r*1.55} r="4" fill="#d1d9a0" opacity=".55"/>
+                </g>;
+              })}
+              {Array.from({length:4},(_,n)=><g key={'flower-bed-'+n} transform={'translate('+(-p.w*.31+n*p.w*.2)+' '+(p.h*.27)+')'}>
+                <ellipse rx="24" ry="10" fill="#2a482f" stroke="#a8a06f" strokeWidth="2"/>
+                {Array.from({length:5},(_,j)=><circle key={j} cx={-15+j*7} cy={(j%2)*3-2} r="3.5" fill={j%2?'#d7b76d':'#d98e78'}/>)}
               </g>)}
-              <text x="0" y={p.h*.43} fill="#e0d1a2" fontSize="17" textAnchor="middle" letterSpacing="2">{p.name}</text>
+              <g transform={'translate('+(-p.w*.29)+' '+(-p.h*.23)+')'} className="park-bench">
+                <rect x="-18" y="-4" width="36" height="8" rx="2" fill="#8a603d" stroke="#e0c08a" strokeWidth="2"/>
+                <path d="M-14 4v10m28 -10v10M-17 -8h34" stroke="#dfc18a" strokeWidth="3"/>
+              </g>
+              <g transform={'translate('+ (p.w*.34)+' '+(p.h*.28)+')'} className="park-lamp">
+                <path d="M0 8v-31" stroke="#292c25" strokeWidth="4"/>
+                <path d="M-8 -24h16l-3 -8h-10z" fill="#d7c18c" stroke="#4a4030" strokeWidth="2"/>
+                <circle cy="-27" r="5" fill="#ffe6a4" opacity=".85"/>
+              </g>
+              <text x="0" y={p.h*.45} fill="#f0e2b7" fontSize="16" fontWeight="bold" textAnchor="middle" letterSpacing="2" stroke="#1b2a1d" strokeWidth="4" paintOrder="stroke">{p.name}</text>
             </g>)}
           </g>
           <g className="street-trees">
