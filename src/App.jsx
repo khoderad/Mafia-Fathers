@@ -92,7 +92,7 @@ function MissionScene({job,activeJob,jobNow}) {
   </section>;
 }
 
-const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot }) {
+const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot, cityStructures, adminMode, onSelectCityLot }) {
   const host = useRef(null);
   const viewport = useRef(null);
   const [view, setView] = useState({ x: 0, y: 0, zoom: 0.1 });
@@ -631,6 +631,17 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
 </svg>}
       </div>
       <div className="map-buildings">
+        {cityStructures.map(b => <button key={b.id} className={'shared-city-building type-'+b.building_type} style={{left:b.x+'%',top:b.y+'%'}} title={b.display_name} onClick={()=>adminMode&&onSelectCityLot({x:b.x*26,y:b.y*32,record:b})}><span>{({bank:'＄',police:'★',hospital:'✚',city_hall:'✦',office:'▤',park:'♣',factory:'⚙',garage:'⚒',nightclub:'♫',warehouse:'▦',jewelry:'◇',car_factory:'▰',fashion_brand:'✂',safehouse:'◆',tower:'▥',apartment:'▤',residential:'⌂'})[b.building_type]||'⌂'}</span><small>{b.display_name}</small></button>)}
+        {adminMode && Array.from({length:24},(_,iy)=>Array.from({length:24},(_,ix)=>{
+          const x=225+ix*92,y=225+iy*118;
+          const roadX=[680,1050,1300,1450,1850,2200].some(v=>Math.abs(x-v)<47);
+          const roadY=[620,1050,1500,1600,1950,2380].some(v=>Math.abs(y-v)<48);
+          const reserved=[[1300,1600,300],[1300,850,175],[430,900,205],[2025,900,185],[1250,2100,230],[2025,2700,190],[390,1300,135],[390,1700,135],[2020,1700,135],[850,2550,140],[1650,2150,145],[900,2900,145],[1300,330,145],[2010,350,140]];
+          if(roadX||roadY||reserved.some(([cx,cy,r])=>Math.hypot(x-cx,y-cy)<r)||x<190||x>2440||y<170||y>3070)return null;
+          const px=Number((x/2600*100).toFixed(3)),py=Number((y/3200*100).toFixed(3));
+          if(cityStructures.some(b=>Math.abs(Number(b.x)-px)<.01&&Math.abs(Number(b.y)-py)<.01))return null;
+          return <button key={'admin-lot-'+ix+'-'+iy} className="admin-building-hit" style={{left:px+'%',top:py+'%'}} onClick={()=>onSelectCityLot({x,y,record:null})} aria-label="Assign building type"><span>＋</span></button>;
+        })).flat()}
         {plots.filter(p => !p.built).map(p => <button key={p.id} className={'land-plot '+(p.owned ? 'owned ' : '')+(selectedPlot === p.id ? 'chosen' : '')} style={{ left: (p.x / 2600 * 100) + '%', top: (p.y / 3200 * 100) + '%' }} onClick={() => onSelectPlot(p.id)}><span>{p.owned ? '⌂' : '+'}</span><small>{p.owned ? 'OWNED LAND' : 'FOR SALE'}</small></button>)}
         {buildings.map(b => <button key={b.id} className={'building '+(selected === b.id ? 'chosen' : '')} style={{ left: b.x + '%', top: b.y + '%' }} onClick={() => onSelect(b.id)}>
           <span className="building-icon">{b.icon}</span><span className="building-label">{b.name}</span><small>LVL {b.level}</small>
@@ -647,6 +658,19 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [recoveryMode, setRecoveryMode] = useState(() => window.location.hash.includes('type=recovery'));
   const [profile, setProfile] = useState(null);
+  const [isCityAdmin, setIsCityAdmin] = useState(false);
+  const [cityStructures, setCityStructures] = useState([]);
+  const [cityEditor, setCityEditor] = useState(null);
+  const [cityEditorType, setCityEditorType] = useState('residential');
+  const [cityEditorName, setCityEditorName] = useState('');
+  const [cityEditorBusy, setCityEditorBusy] = useState(false);
+  const cityBuildingTypes = [
+    ['residential','Residential House'],['apartment','Apartment Building'],['tower','Residential Tower'],
+    ['bank','Bank'],['police','Police Station'],['hospital','Hospital'],['city_hall','City Hall'],
+    ['office','Office / Administration'],['park','Public Park'],['factory','Factory'],['garage','Garage'],
+    ['nightclub','Nightclub'],['warehouse','Warehouse'],['jewelry','Jewelry Factory'],
+    ['car_factory','Automotive Factory'],['fashion_brand','Fashion Brand'],['safehouse','Safehouse']
+  ];
   const [networkFamily,setNetworkFamily]=useState(null), [networkMembers,setNetworkMembers]=useState([]), [familyDirectory,setFamilyDirectory]=useState([]), [familyRankings,setFamilyRankings]=useState([]), [familyBattles,setFamilyBattles]=useState([]), [familyQuery,setFamilyQuery]=useState(''), [familyNotice,setFamilyNotice]=useState('Create a family or find one to join.');
   const [saveReady, setSaveReady] = useState(false);
   const [tab, setTab] = useState('city');
@@ -738,6 +762,63 @@ export default function App() {
     loadPlayer();
     return () => { cancelled = true; };
   }, [session?.user?.id]);
+
+  useEffect(() => {
+    if (!session?.user?.id) { setIsCityAdmin(false); setCityStructures([]); return; }
+    let alive = true;
+    const loadCityControl = async () => {
+      const [{data:adminFlag,error:adminError},{data:rows,error:rowsError}] = await Promise.all([
+        supabase.rpc('is_city_admin'),
+        supabase.from('city_buildings').select('*').order('y').order('x')
+      ]);
+      if (!alive) return;
+      if (adminError) console.error('City admin check failed:',adminError.message);
+      if (rowsError) console.error('Shared city structures failed:',rowsError.message);
+      setIsCityAdmin(Boolean(adminFlag));
+      setCityStructures(rows||[]);
+    };
+    loadCityControl();
+    const channel=supabase.channel('mf-shared-city-buildings')
+      .on('postgres_changes',{event:'*',schema:'public',table:'city_buildings'},loadCityControl)
+      .subscribe();
+    return ()=>{alive=false;supabase.removeChannel(channel);};
+  },[session?.user?.id]);
+
+  function openCityEditor(lot) {
+    if (!isCityAdmin) return;
+    const record=lot.record || cityStructures.find(b=>Math.abs(Number(b.x)-Number((lot.x/2600*100).toFixed(3)))<.01&&Math.abs(Number(b.y)-Number((lot.y/3200*100).toFixed(3)))<.01);
+    setCityEditor({x:lot.x,y:lot.y,record:record||null});
+    setCityEditorType(record?.building_type||'residential');
+    setCityEditorName(record?.display_name||'Residential Property');
+  }
+  async function saveCityBuilding() {
+    if (!isCityAdmin || !cityEditor || !session?.user?.id) return;
+    const px=Number((cityEditor.x/2600*100).toFixed(3));
+    const py=Number((cityEditor.y/3200*100).toFixed(3));
+    const display_name=cityEditorName.trim();
+    if(display_name.length<2){setNotice('Building name must contain at least 2 characters.');return;}
+    setCityEditorBusy(true);
+    const payload={x:px,y:py,building_type:cityEditorType,display_name,updated_by:session.user.id,updated_at:new Date().toISOString()};
+    const result=cityEditor.record
+      ? await supabase.from('city_buildings').update(payload).eq('id',cityEditor.record.id)
+      : await supabase.from('city_buildings').insert(payload);
+    setCityEditorBusy(false);
+    if(result.error){setNotice('Could not publish building: '+result.error.message);return;}
+    setCityEditor(null);
+    const {data,error}=await supabase.from('city_buildings').select('*').order('y').order('x');
+    if(!error)setCityStructures(data||[]);
+    setNotice('City building published to every player.');
+  }
+  async function removeCityBuilding() {
+    if(!isCityAdmin||!cityEditor?.record)return;
+    setCityEditorBusy(true);
+    const {error}=await supabase.from('city_buildings').delete().eq('id',cityEditor.record.id);
+    setCityEditorBusy(false);
+    if(error){setNotice('Could not remove building: '+error.message);return;}
+    setCityEditor(null);
+    const {data}=await supabase.from('city_buildings').select('*').order('y').order('x');
+    setCityStructures(data||[]);
+  }
 
   useEffect(() => { if(session?.user?.id) refreshFamilyNetwork(); }, [session?.user?.id]);
 
@@ -1203,8 +1284,8 @@ export default function App() {
           <div className="player-island-identity"><div className="player-island-avatar">{(profile?.username||'D').slice(0,1).toUpperCase()}</div><div><b>{profile?.username||'PLAYER'}</b><small>MAFIA FAMILY · ONLINE</small></div></div>
           <div className="player-island-assets"><span>CASH <b>$ {cash.toLocaleString('en-US')}</b></span><span>RESPECT <b>{respect.toLocaleString('en-US')}</b></span><span>POWER <b>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')}</b></span><span>INCOME <b>$ {incomePerHour.toLocaleString('en-US')}/H</b></span></div>
         </div>
-        <div className="panel-heading map-heading"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Little Italy District</h2></div><span className="district-tag">CONTROLLED</span></div>
-        <CityMap buildings={buildings} selected={selected} onSelect={handleMapSelect} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={handlePlotSelect} />
+        <div className="panel-heading map-heading"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Little Italy District</h2></div>{isCityAdmin?<button className="admin-city-toggle" onClick={()=>setCityEditor({mode:"instructions"})}>ADMIN CITY CONTROL</button>:<span className="district-tag">SHARED CITY</span>}</div>
+        <CityMap buildings={buildings} selected={selected} onSelect={handleMapSelect} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={handlePlotSelect} cityStructures={cityStructures} adminMode={isCityAdmin} onSelectCityLot={openCityEditor} />
         <div className="map-legend"><span><i className="legend-gold"/> STRUCTURES</span><span><i className="legend-home"/> HOMES</span><span><i className="legend-civic"/> CIVIC</span><span><i className="legend-park"/> PARKS</span><span><i className="legend-tree"/> TREES</span><span><i className="legend-people"/> PEOPLE</span><span><i className="legend-road"/> STREETS</span><span><i className="legend-alley"/> ALLEYS</span><span><i className="legend-vehicle"/> VEHICLES</span></div>
       </div>
       <aside className={"side-panel property-sheet "+(propertyDetailsOpen?"property-sheet-open":"property-sheet-compact")}><div className="sheet-grip"/>{plot ? <><div className="property-title"><div><p className="eyebrow">DISTRICT EXPANSION</p><h2>Vacant Land</h2><p className="muted">Little Italy · Plot #{plot.id}</p></div><span className="district-tag">{plot.owned ? 'OWNED' : 'FOR SALE'}</span></div><button className="property-manage-toggle" onClick={()=>setPropertyDetailsOpen(v=>!v)}>{propertyDetailsOpen?"CLOSE DETAILS":"MANAGE LAND"} <span>{propertyDetailsOpen?"×":"↗"}</span></button>{!plot.owned ? <><p className="land-description">Claim this city block and expand your family territory.</p><div className="detail-row"><span>Purchase price</span><b>$ {landCost.toLocaleString('en-US')}</b></div><button className="gold-button" onClick={buyLand}>BUY THIS LAND <span>↗</span></button></> : <><p className="land-description">Choose what your family will build here.</p><div className="build-options">{buildingOptions.map(option=><button key={option.name} className="build-option" onClick={()=>construct(option)}><span className="option-icon">{option.icon}</span><span><b>{option.name}</b><small>$ {option.cost.toLocaleString('en-US')}</small></span><i>＋</i></button>)}</div></>}<div className="notice">{notice}</div></> : active ? <><div className="property-title"><div><p className="eyebrow">PROPERTY MANAGEMENT</p><h2>{active.name}</h2><p className="muted">{active.type} · Little Italy</p></div><span className="district-tag">LVL {active.level}</span></div><button className="property-manage-toggle" onClick={()=>setPropertyDetailsOpen(v=>!v)}>{propertyDetailsOpen?"CLOSE DETAILS":"MANAGE PROPERTY"} <span>{propertyDetailsOpen?"×":"↗"}</span></button>
@@ -1314,6 +1395,21 @@ export default function App() {
       <div className="notice">{notice}</div>
     </section>}
     {tab === 'rankings' && <section className="simple-panel"><p className="eyebrow">WHO RULES THE CITY?</p><h2>Online Family Rankings</h2><p className="muted">Live standings for families registered in Mafia Fathers, ranked by verified member count.</p>{familyRankings.length ? familyRankings.map((family,index)=><div className={'rank-row '+(networkFamily?.id===family.id?'you':'')} key={family.id}><b>{String(index+1).padStart(2,'0')}</b><span>{family.name}<small className="rank-leader">LEADER · {family.leader}</small></span><strong>{family.members} MEMBERS</strong></div>) : <div className="empty-crew">No online families have registered yet. Create one in the FAMILY section to enter the rankings.</div>}</section>}
+    {cityEditor && isCityAdmin && <div className="city-admin-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setCityEditor(null);}}>
+      <section className="city-admin-panel">
+        <div className="city-admin-head"><div><p className="eyebrow">ROOT ADMINISTRATION</p><h2>CITY STRUCTURE CONTROL</h2></div><button onClick={()=>setCityEditor(null)} aria-label="Close">×</button></div>
+        {cityEditor.mode==="instructions" ? <><p className="muted">Select a building on the island. Assign its official use here; the change is stored centrally and appears for every player.</p><div className="admin-city-summary"><b>{cityStructures.length}</b><span>SHARED BUILDINGS CONFIGURED</span></div><button className="gold-button" onClick={()=>setCityEditor(null)}>START SELECTING ON THE MAP ↗</button></> : <>
+          <p className="muted">MAP LOT · X {Math.round(cityEditor.x)} / Y {Math.round(cityEditor.y)}</p>
+          <label>BUILDING CATEGORY</label>
+          <select value={cityEditorType} onChange={e=>setCityEditorType(e.target.value)}>{cityBuildingTypes.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select>
+          <label>PUBLIC BUILDING NAME</label>
+          <input value={cityEditorName} maxLength={48} onChange={e=>setCityEditorName(e.target.value)} placeholder="e.g. Central District Bank"/>
+          <p className="admin-city-note">Only your administrator account can make this change. All signed-in players receive the same building type and name.</p>
+          <button className="gold-button" disabled={cityEditorBusy} onClick={saveCityBuilding}>{cityEditorBusy?'PUBLISHING...':'CONFIRM & PUBLISH TO ALL PLAYERS'}</button>
+          {cityEditor.record&&<button className="admin-remove-building" disabled={cityEditorBusy} onClick={removeCityBuilding}>REMOVE CITY ASSIGNMENT</button>}
+        </>}
+      </section>
+    </div>}
     {cityEditor && isCityAdmin && <div className="city-admin-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setCityEditor(null);}}>
       <section className="city-admin-panel">
         <div className="city-admin-head"><div><p className="eyebrow">ROOT ADMINISTRATION</p><h2>CITY STRUCTURE CONTROL</h2></div><button onClick={()=>setCityEditor(null)} aria-label="Close">×</button></div>
