@@ -2016,14 +2016,37 @@ export default function App() {
     {id:'bank',name:'Private Bank',type:'Business',icon:'＄',cost:65000,rate:1800,requiredRespect:100,description:'The first pillar of a true financial empire.'}
   ];
   const freeOwnedPlot = landPlots.find(p=>p.owned && !p.built);
-  function buyLand() {
-    if (!plot || cash < landCost) { setNotice('Not enough cash to buy this land.'); return; }
+  async function walletPropertyMutation(action,plotId=null,buildingId=null,assetCode=null) {
+    const {data,error}=await supabase.rpc('mutate_property_wallet_v1',{
+      p_action:action,p_plot_id:plotId,p_building_id:buildingId,p_asset_code:assetCode,p_request_id:crypto.randomUUID()
+    });
+    if(error){setNotice('Property transaction failed: '+error.message);return null;}
+    if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+    if(Array.isArray(data?.buildings))setBuildings(data.buildings);
+    if(Array.isArray(data?.landPlots))setLandPlots(data.landPlots);
+    return data;
+  }
+  async function buyLand() {
+    if (!plot) { setNotice('Select a land plot first.'); return; }
+    if(economyMode==='wallet'){
+      const result=await walletPropertyMutation('buy_land',plot.id);
+      if(result)setNotice('Land acquired. Choose a property to build.');
+      return;
+    }
+    if (cash < landCost) { setNotice('Not enough cash to buy this land.'); return; }
     setCash(v => v - landCost);
     setLandPlots(list => list.map(p => p.id === plot.id ? {...p, owned:true} : p));
     setNotice('Land acquired. Choose a property to build.');
   }
-  function construct(option) {
-    if (!plot?.owned || cash < option.cost) { setNotice('Not enough cash to construct this property.'); return; }
+  async function construct(option) {
+    if (!plot?.owned) { setNotice('Buy this land before constructing.'); return; }
+    if(economyMode==='wallet'){
+      const code=({Nightclub:'nightclub',Garage:'garage',Safehouse:'safehouse',Warehouse:'warehouse'})[option.name];
+      const result=await walletPropertyMutation('construct',plot.id,null,code);
+      if(result){const created=result.buildings?.[result.buildings.length-1];if(created)setSelected(created.id);setSelectedPlot(null);setNotice(`${option.name} is now under your control.`);}
+      return;
+    }
+    if (cash < option.cost) { setNotice('Not enough cash to construct this property.'); return; }
     const id = Math.max(0,...buildings.map(b=>b.id))+1;
     setCash(v => v - option.cost);
     setBuildings(list => [...list,{id,name:option.name,type:option.type,level:1,x:plot.x,y:plot.y,icon:option.icon,purchasePrice:option.cost}]);
@@ -2031,8 +2054,11 @@ export default function App() {
     setSelected(id); setSelectedPlot(null);
     setNotice(`${option.name} is now under your control.`);
   }
-
-  function buyMarketBusiness(option) {
+  async function buyMarketBusiness(option) {
+    if(economyMode==='wallet'){
+      setNotice('Market business purchases will be enabled after server-side Respect progression is migrated.');
+      return;
+    }
     const targetPlot = freeOwnedPlot;
     if (respect < option.requiredRespect) { setNotice('Requires '+option.requiredRespect+' Respect to acquire '+option.name+'.'); return; }
     if (!targetPlot) { setNotice('Buy and secure an empty plot on the city map first.'); return; }
@@ -2044,9 +2070,14 @@ export default function App() {
     setSelected(id); setTab('empire');
     setNotice(option.name+' acquired. Your new asset is now part of the family portfolio.');
   }
-  function sellProperty(buildingId) {
+  async function sellProperty(buildingId) {
     const target=buildings.find(b=>b.id===buildingId);
     if (!target || target.type==='HQ') return;
+    if(economyMode==='wallet'){
+      const result=await walletPropertyMutation('sell_property',null,buildingId);
+      if(result){if(selected===buildingId)setSelected(buildings.find(b=>b.type==='HQ')?.id ?? null);setNotice(target.name+' sold. The land remains in your control.');}
+      return;
+    }
     const base=target.purchasePrice || ({Business:4500,Operations:4000,Security:3500,Storage:5000}[target.type] || 3000);
     const resale=Math.max(500,Math.round(base*.55+Math.max(0,(target.level||1)-1)*1250));
     setCash(v=>v+resale);
@@ -2143,9 +2174,14 @@ export default function App() {
     setTerritories(list=>list.map(t=>t.id===territoryId?{...t,defenseLevel:level+1,localDefense:(t.localDefense||t.defense||25)+25}:t));
     setNotice(target.name+' reinforced. District defense increased by 25 PWR.');
   }
-  function upgradeProperty(buildingId) {
+  async function upgradeProperty(buildingId) {
     const target = buildings.find(b => b.id === buildingId);
     if (!target) return;
+    if(economyMode==='wallet'){
+      const result=await walletPropertyMutation('upgrade_property',null,buildingId);
+      if(result){setRespect(v=>v+10);setNotice(`${target.name} upgraded. The family grows stronger.`);}
+      return;
+    }
     const upgradeCost = (target.level || 1) * 2500;
     if (cash < upgradeCost) { setNotice('Not enough cash for this upgrade. Complete a job first.'); return; }
     setCash(v => v - upgradeCost);
