@@ -1327,3 +1327,17 @@
 .mf-chat-message{max-width:90%;align-self:flex-start;padding:9px 11px;background:#24251f;border:1px solid #474232;overflow-wrap:anywhere}.mf-chat-message.mine{align-self:flex-end;background:#30291e;border-color:#75603d}.mf-chat-message b{font-size:9px;color:#d9bd82}.mf-chat-message p{font-size:11px;line-height:1.5;margin:4px 0}.mf-chat-message small{display:block;text-align:right;font-size:8px;color:#8f8b7e}
 .mf-chat-compose{display:flex;gap:7px;padding-top:10px;border-top:1px solid #494536}.mf-chat-compose button{min-width:58px}
 @media(max-width:700px){.mf-chat-drawer{width:100vw;min-width:0;padding:14px}.mf-chat-launcher{right:8px;top:auto;bottom:82px;width:46px;height:50px}.mf-profile-modal{max-height:88dvh;padding:14px}.mf-list-row{align-items:flex-start;flex-wrap:wrap}.mf-list-row>span{white-space:normal}.mf-profile-stats{grid-template-columns:1fr 1fr}}
+
+/* Single profile entry point: identity in the left city HUD */
+.topbar .profile-open-trigger{display:none!important}
+.player-island-identity.profile-island-trigger{
+  appearance:none;border:0;background:transparent;color:inherit;font:inherit;
+  text-align:left;padding:0;cursor:pointer;pointer-events:auto;
+}
+.player-island-identity.profile-island-trigger:hover .player-island-avatar{
+  box-shadow:0 0 0 3px #c5a36b33,0 0 15px #c5a36b55;
+}
+.player-island-identity .player-island-name{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.player-island-identity .player-island-name small{font-size:7px;line-height:1.15;letter-spacing:1px}
+.player-island-identity .player-island-name .player-family-name{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c0ae86}
+.player-island-identity.profile-island-trigger:focus-visible{outline:1px solid #d5b579;outline-offset:4px}
