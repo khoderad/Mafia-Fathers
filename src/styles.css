@@ -1727,3 +1727,15 @@
 @media(max-width:600px){.inflation-config-grid{grid-template-columns:1fr}}
 
 .inflation-mode.active:hover,.inflation-mode.active:focus-visible{background:#554329;border-color:#d3ae70;color:#fff0d0;box-shadow:inset 0 0 0 1px #d3ae7044}
+
+
+/* Criminal family progression */
+.criminal-family-control{margin:18px 0;padding:16px;border:1px solid #6f5b37;background:linear-gradient(145deg,#211f19,#151713);display:flex;flex-direction:column;gap:12px}
+.criminal-family-control .online-war-heading{margin:0}
+.criminal-family-control .family-create-row select{min-width:0;flex:1;background:#11140f;color:#e8dfce;border:1px solid #66563a;padding:11px}
+.criminal-family-control .family-create-row button{white-space:nowrap}
+.criminal-family-control .detail-row{margin:0;padding:8px 0;border-bottom:1px solid #ffffff12}
+.crime-level-panel{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;margin:12px 0;background:#201e18;border:1px solid #6f5b37}
+.crime-level-panel b{color:#d8b879;font-size:12px;letter-spacing:.7px}
+.crime-level-panel span{color:#a99d87;font-size:11px;text-align:right}
+@media(max-width:600px){.criminal-family-control .family-create-row{display:grid;grid-template-columns:1fr}.crime-level-panel{align-items:flex-start;flex-direction:column}.crime-level-panel span{text-align:left}}
