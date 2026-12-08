@@ -256,3 +256,30 @@ Verification: 2 progression rows; total Respect 298 (backfilled as-is); 2 wallet
 - Verified the new RPC is SECURITY DEFINER with empty search_path, authenticated EXECUTE true and anon EXECUTE false; verified both ledger constraints include the new transaction types.
 - Economy mode remains `legacy`. No player wallet, cash, Respect, task, or arrest records were changed by this implementation. Authenticated E2E and concurrent replay tests remain pending because wallet mode is not active. The GitHub Android build workflow for the latest frontend commit is still running; no successful APK build or Cloudflare deployment is claimed.
 - Remaining wallet work includes crime settlement, territory/family operations and all remaining Respect sources before any cutover.
+
+
+## Server-authoritative crime operations — 2026-12-08
+
+Applied Supabase migrations:
+- `add_wallet_backed_crime_operations_v1`
+- `sync_police_intercepts_with_private_crime_state`
+
+Database:
+- Added private `player_crime_state` (arrest count + cooldowns) and `player_crime_operations` (server-owned active/completed operations); both have RLS enabled and no client table grants.
+- Added authenticated-only RPCs `get_player_crime_state_wallet_v1()`, `start_crime_operation_wallet_v1(crime_type, request_id)`, and `resolve_crime_operation_wallet_v1(operation_id, request_id)`.
+- The server now owns operation start/end timestamps, career/rank eligibility, cooldowns, risk rolls, rewards, Respect, fines, jail duration, criminal record and loss of government careers after arrest. A unique active-operation index prevents parallel crime attempts; replay requests are idempotent.
+- Start RPC creates the police response task server-side. Resolve RPC checks whether police completed that task before the player's settlement, so an interception is handled without applying a second arrest/fine.
+- Crime reward/fine wallet entries use the existing signed `crime_reward` and `fine` ledger types.
+- Updated the wallet police-task completion RPC to keep the target's private arrest counter in sync with its server-owned crime state.
+
+Frontend commit: `659489fb4512047187eabbc130ead3ca07141438`.
+- Wallet-mode login hydrates active operation, arrest count and cooldowns from the private crime-state RPC.
+- Wallet-mode crime start and completion now call server RPCs; no browser-side random roll or direct cash/Respect mutation is used for these operations.
+- Legacy mode retains its prior behavior until the coordinated wallet cutover.
+
+Verification:
+- All three crime RPCs are SECURITY DEFINER with empty search_path; authenticated EXECUTE is true and anon EXECUTE is false.
+- Database currently has 2 backfilled crime-state rows, 0 operation rows and 2 opening wallet-ledger rows. Economy mode remains `legacy`.
+- No player balances, arrest counts, Respect, career, cooldown or active-operation data was changed by this implementation.
+- Authenticated gameplay, police-interception, cooldown, jail and concurrency/replay tests remain pending because wallet mode is not active. No APK success or Cloudflare deployment is claimed.
+- Wallet cutover remains blocked until remaining territory/family operations and all other cash/Respect paths are migrated and tested.
