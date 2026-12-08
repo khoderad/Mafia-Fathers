@@ -95,7 +95,7 @@ function MissionScene({job,activeJob,jobNow}) {
 const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot }) {
   const host = useRef(null);
   const viewport = useRef(null);
-  const [view, setView] = useState({ x: 0, y: 0, zoom: 0.96 });
+  const [view, setView] = useState({ x: 0, y: 0, zoom: 0.1 });
   const [iranClock, setIranClock] = useState(() => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tehran' })));
   const isNight = iranClock.getHours() >= 19 || iranClock.getHours() < 6;
   const drag = useRef(null);
@@ -151,7 +151,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
         const pts = [...pointers.current.values()];
         const distance = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
         setView(v => {
-          const zoom = clamp(pinch.current.zoom * distance / pinch.current.distance, 0.72, 2.4);
+          const zoom = clamp(pinch.current.zoom * distance / pinch.current.distance, 0.02, 1.4);
           const max = limits(zoom);
           return { zoom, x: clamp(v.x, -max.x, max.x), y: clamp(v.y, -max.y, max.y) };
         });
@@ -172,7 +172,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   }
   function zoomBy(amount) {
     setView(v => {
-      const zoom = clamp(v.zoom + amount, 0.72, 2.4);
+      const zoom = clamp(v.zoom + amount, 0.02, 1.4);
       const max = limits(zoom);
       return { zoom, x: clamp(v.x, -max.x, max.x), y: clamp(v.y, -max.y, max.y) };
     });
@@ -181,6 +181,18 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   useEffect(() => {
     const timer = setInterval(() => setIranClock(new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tehran' }))), 60000);
     return () => clearInterval(timer);
+  }, []);
+  useEffect(() => {
+    // Fit the complete 7800×9600 island inside the available map viewport on first load and resize.
+    const fitWholeIsland = () => {
+      const rect = viewport.current?.getBoundingClientRect();
+      if (!rect?.width || !rect?.height) return;
+      const fitZoom = Math.min(rect.width / worldWidth, rect.height / worldHeight) * 0.96;
+      setView(v => ({ ...v, x: 0, y: 0, zoom: clamp(fitZoom, 0.02, 0.5) }));
+    };
+    fitWholeIsland();
+    window.addEventListener('resize', fitWholeIsland);
+    return () => window.removeEventListener('resize', fitWholeIsland);
   }, []);
   useEffect(() => () => { if (moveFrame.current) cancelAnimationFrame(moveFrame.current); }, []);
 
