@@ -32,6 +32,14 @@ The current browser map is rendered as SVG on the iPhone/Safari path. This pass 
 - Final source commit for this pass: `1714700f82f6b975ab69099a744d6c6092a08624`.
 - GitHub Actions web build passed on run #11 for source commit `1e0584806a84e02f8b99e6d1227419e70d22037f`.
 
+
+## Implemented: Isometric graphics pass 3
+
+- Added recognizable landmark silhouettes: a glass high-rise, church, marquee theatre and industrial factory.
+- Corrected the shoreline layer so the animated surf follows the full scaled island outline.
+- Final source commit: `3f6d7c268925f42a1bb9aeb52cf5810bd1926c86`.
+- GitHub Actions web build passed on run #16.
+
 ## Next visual milestone: high-detail city asset pass
 1. Replace remaining generic procedural blocks with a larger catalog of distinct building silhouettes and architectural themes.
 2. Add richer facade elements: balconies, roof gardens, HVAC, signage, awnings, shopfronts and lit interiors.
