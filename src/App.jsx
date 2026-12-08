@@ -2,6 +2,19 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './supabaseClient';
 import AuthGate, { ResetPassword } from './AuthGate';
 
+const supportedLanguages = [
+  { code: 'fa', label: '🇮🇷 فارسی' },
+  { code: 'en', label: '🇬🇧 English' },
+  { code: 'ar', label: '🇸🇦 العربية' },
+  { code: 'es', label: '🇪🇸 Español' },
+  { code: 'fr', label: '🇫🇷 Français' },
+  { code: 'de', label: '🇩🇪 Deutsch' },
+  { code: 'ru', label: '🇷🇺 Русский' },
+  { code: 'tr', label: '🇹🇷 Türkçe' },
+  { code: 'zh-CN', label: '🇨🇳 简体中文' },
+  { code: 'pt-BR', label: '🇧🇷 Português (Brasil)' }
+];
+
 const publicCityBuildingTypes = ['bank','police','hospital','city_hall','office','park','factory','garage','warehouse'];
 
 const careerOptions = [
@@ -880,7 +893,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     </div>
   </div>;
 });
-function ProfilePanel({profile,session,cash,buildings,ownedPropertyValue,usernameDraft,setUsernameDraft,saveUsername,profileBusy,profileMessage,setProfileMessage}) {
+function ProfilePanel({profile,session,cash,buildings,ownedPropertyValue,usernameDraft,setUsernameDraft,saveUsername,profileBusy,profileMessage,setProfileMessage,language,onChangeLanguage,languageBusy}) {
   const netWorth=Number(cash||0)+Number(ownedPropertyValue||0);
   const joined=profile?.created_at||session?.user?.created_at;
   return <div className="mf-profile-content">
@@ -893,6 +906,7 @@ function ProfilePanel({profile,session,cash,buildings,ownedPropertyValue,usernam
     <p className="mf-profile-note">*Estimated from cash and owned residential units. Other asset valuations are not included yet.</p>
     <div className="mf-profile-field"><label>CHANGE USERNAME</label><input value={usernameDraft} maxLength={24} onChange={e=>setUsernameDraft(e.target.value)} placeholder="3–24 letters, numbers or underscore"/><button disabled={profileBusy} onClick={saveUsername}>{profileBusy?'SAVING...':'SAVE USERNAME'}</button></div>
     <div className="mf-section-title">ACCOUNT SETTINGS</div>
+    <div className="mf-profile-field"><label htmlFor="nexora-language">GAME LANGUAGE</label><select id="nexora-language" value={language} onChange={e=>onChangeLanguage(e.target.value)} disabled={languageBusy}>{supportedLanguages.map(item=><option key={item.code} value={item.code}>{item.label}</option>)}</select><p className="mf-profile-note">Your language preference is saved to your account. Full interface translations will be rolled out language by language.</p></div>
     <div className="mf-list-row"><b>Login email</b><span>{session?.user?.email||'Not available'}</span></div>
     <div className="mf-list-row"><b>Password</b><span>Managed by secure sign-in</span></div>
     <div className="mf-section-title">CONNECTED ACCOUNTS</div>
@@ -909,6 +923,7 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [recoveryMode, setRecoveryMode] = useState(() => window.location.hash.includes('type=recovery'));
   const [profile, setProfile] = useState(null);
+  const [language,setLanguage]=useState('en'), [languageBusy,setLanguageBusy]=useState(false);
   const [profileOpen,setProfileOpen]=useState(false), [profileTab,setProfileTab]=useState('profile');
   const [ownedPropertyValue,setOwnedPropertyValue]=useState(0);
   const [usernameDraft,setUsernameDraft]=useState(''), [profileBusy,setProfileBusy]=useState(false), [profileMessage,setProfileMessage]=useState('');
@@ -1025,6 +1040,7 @@ export default function App() {
         if(!refreshed.error) saved=refreshed.data;
       }
       if (cancelled) return;
+      setLanguage(supportedLanguages.some(item=>item.code===user.user_metadata?.language)?user.user_metadata.language:'en');
       setProfile(playerProfile ?? { username: user.email?.split('@')[0] || 'PLAYER', family_name: 'New Family', created_at:user.created_at });
       setUsernameDraft(playerProfile?.username || user.email?.split('@')[0] || 'Player');
       if (saved?.save_data) {
@@ -1207,6 +1223,16 @@ export default function App() {
     const {error}=await supabase.from('family_join_requests').insert({family_id:familyId,requester_id:session.user.id});
     setProfileMessage(error?(error.code==='23505'?'You already requested this family.':error.message):'Family join request sent.');
     if(!error)await loadSocialData();
+  }
+  async function saveLanguage(nextLanguage) {
+    if(!supportedLanguages.some(item=>item.code===nextLanguage)||!session?.user)return;
+    setLanguageBusy(true);setProfileMessage('');
+    const {data,error}=await supabase.auth.updateUser({data:{language:nextLanguage}});
+    setLanguageBusy(false);
+    if(error){setProfileMessage(error.message);return;}
+    setLanguage(nextLanguage);
+    if(data?.user)setSession(current=>current?{...current,user:data.user}:current);
+    setProfileMessage('Language preference saved successfully.');
   }
   async function saveUsername() {
     const username=usernameDraft.trim();
@@ -2038,7 +2064,7 @@ export default function App() {
       <section className="mf-profile-modal">
         <header className="mf-modal-head"><div><p className="eyebrow">NEXORA CITY · ACCOUNT</p><h2>PLAYER PROFILE</h2></div><button onClick={()=>setProfileOpen(false)} aria-label="Close profile">×</button></header>
         <div className="mf-modal-tabs mf-profile-tabs"><button className={profileTab==='profile'?'active':''} onClick={()=>setProfileTab('profile')}>ACCOUNT SETTINGS</button><button className={profileTab==='social'?'active':''} onClick={()=>setProfileTab('social')}>SOCIAL</button><button className={profileTab==='family'?'active':''} onClick={()=>setProfileTab('family')}>FAMILY</button></div>
-        {profileTab==='profile'?<ProfilePanel profile={profile} session={session} cash={cash} buildings={buildings} ownedPropertyValue={ownedPropertyValue} usernameDraft={usernameDraft} setUsernameDraft={setUsernameDraft} saveUsername={saveUsername} profileBusy={profileBusy} profileMessage={profileMessage} setProfileMessage={setProfileMessage} />:profileTab==='social'?<div className="mf-social-content">
+        {profileTab==='profile'?<ProfilePanel profile={profile} session={session} cash={cash} buildings={buildings} ownedPropertyValue={ownedPropertyValue} usernameDraft={usernameDraft} setUsernameDraft={setUsernameDraft} saveUsername={saveUsername} profileBusy={profileBusy} profileMessage={profileMessage} setProfileMessage={setProfileMessage} language={language} onChangeLanguage={saveLanguage} languageBusy={languageBusy} />:profileTab==='social'?<div className="mf-social-content">
           <div className="mf-section-title">FRIENDS · {friends.length}</div>
           <div className="mf-search-row"><input value={friendSearch} onChange={e=>setFriendSearch(e.target.value)} placeholder="Search username (min 3 chars)"/><button onClick={searchPlayers}>SEARCH</button></div>
           {friendResults.map(p=><div className="mf-list-row" key={p.id}><b>{p.username}</b><span>{p.relation?(p.relation.status==='accepted'?'FRIENDS':'REQUEST PENDING'):<button onClick={()=>sendFriendRequest(p.id)}>ADD FRIEND</button>}</span></div>)}
