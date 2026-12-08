@@ -236,3 +236,13 @@ Reviewed the active SECURITY DEFINER financial RPC bodies:
 
 ### Migration order decision
 These flows currently have useful server-side validation and row locking, but they all use legacy save cash. Do not partially switch just one RPC to debit/credit the wallet while the UI and other flows continue using legacy cash. First reconcile the starting balances under a controlled cutover, then migrate each complete earn/spend flow and its UI refresh together. Keep the inflation automatic-engine gate disabled until all economic flows are ledger-backed.
+
+
+### Reconciliation recheck — latest live snapshot (2026-12-08)
+- Re-ran a per-account FULL OUTER JOIN between `player_wallets` and `game_saves`; both tables still contain two corresponding accounts with no orphan rows.
+- The matching account remains 1,000,000 vs 1,000,000.
+- The mismatched account now reads legacy cash 9,443 vs wallet 1,880 (legacy minus wallet: +7,563). This is a further increase from the prior recorded 9,386 snapshot (+7,506), confirming the legacy save can change between read-only checks.
+- Inspected that account's ledger: it has exactly one `opening_balance` row for 1,880 and no income/expense/reconciliation entries.
+- Rechecked the frontend source; it still loads and autosaves the legacy save object, so this is not a stable cutover snapshot.
+- No balance, ledger row, migration, or frontend code was changed in this recheck. Do not write the observed +7,563 as an adjustment: it is only a transient difference while the legacy source remains live.
+- Next safe action is to implement a server-side maintenance/cutover transaction that locks the affected save and wallet rows, snapshots the final legacy balance, records a clearly typed reconciliation ledger entry, and moves the client to wallet reads/writes as one coordinated release. Until then keep the authoritative-wallet inflation gate false.
