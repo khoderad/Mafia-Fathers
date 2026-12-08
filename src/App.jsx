@@ -6,7 +6,7 @@ const publicCityBuildingTypes = ['bank','police','hospital','city_hall','office'
 
 const careerOptions = [
   {id:'municipal',title:'Municipal Employee',icon:'🏛',salary:220,sideJobs:[],description:'Work for City Hall, keep public services running and receive a fixed hourly salary. This is a government career; criminal activity can cost you the job.'},
-  {id:'bank',title:'Bank Employee',icon:'🏦',salary:320,sideJobs:['property'],description:'Work at the city bank and earn a reliable hourly salary. You may also trade residential property as a secondary occupation, but a criminal arrest will get you fired.'},
+  {id:'bank',title:'Bank Employee',icon:'🏦',salary:320,sideJobs:['property'],description:'Work at the city bank and earn a reliable hourly salary. You may also trade residential property as a secondary occupation: held apartments gain 1% value per full day, up to 25%. A criminal arrest gets you fired.'},
   {id:'police',title:'Police Officer',icon:'🚔',salary:380,sideJobs:[],description:'Serve the city police department, earn a fixed salary and uphold the law. Police is an exclusive government career with no secondary occupation.'},
   {id:'criminal',title:'Street Criminal',icon:'🕶',salary:0,sideJobs:[],description:'Build a criminal reputation from pickpocketing to home robbery and bank heists. This is an underworld-only path: government jobs are permanently unavailable once you enter it.'}
 ];
