@@ -1805,27 +1805,43 @@ export default function App() {
     }
   }
   async function acceptSpecialtyTask(task){
-    setSpecialtyBusy(true);const {data,error}=await supabase.rpc('claim_job_task',{p_task_id:task.id});setSpecialtyBusy(false);
-    if(error){setNotice(error.message);loadSpecialtyTasks();return;}
-    setClaimedSpecialtyTask(data);setSpecialtyTask(data);setNotice('Task assigned. Complete the duty to receive your bonus.');
+    setSpecialtyBusy(true);
+    const {data,error}=await supabase.rpc('claim_job_task',{p_task_id:task.id});
+    setSpecialtyBusy(false);
+    if(error){setNotice(error.message);loadSpecialtyTasks();return false;}
+    setClaimedSpecialtyTask(data);setSpecialtyTask(data);setNotice('Task assigned. Complete the duty to receive your bonus.');return true;
   }
   async function respondToPoliceAlert(task){
-    await acceptSpecialtyTask(task);
+    const accepted=await acceptSpecialtyTask(task);if(!accepted)return;
+    setSpecialtyBusy(true);
     const {data,error}=await supabase.rpc('complete_job_task',{p_task_id:task.id});
+    setSpecialtyBusy(false);
     if(error){setNotice(error.message);return;}
     setCash(v=>v+Number(data.reward||0));setRespect(v=>v+3);setClaimedSpecialtyTask(null);
-    setNotice('ARREST CONFIRMED · POLICE BONUS +
+    setNotice('ARREST CONFIRMED · POLICE BONUS +$'+Number(data.reward||0).toLocaleString('en-US'));
+  }
+  async function finishSpecialtyTask(){
     if(!claimedSpecialtyTask)return;setSpecialtyBusy(true);
     const {data,error}=await supabase.rpc('complete_job_task',{p_task_id:claimedSpecialtyTask.id});setSpecialtyBusy(false);
     if(error){setNotice(error.message);setClaimedSpecialtyTask(null);loadSpecialtyTasks();return;}
     setCash(v=>v+Number(data.reward||0));if(data.task_type==='theft')setRespect(v=>v+3);
-    setNotice('DUTY COMPLETE · BONUS +
+    setNotice('DUTY COMPLETE · BONUS +$'+Number(data.reward||0).toLocaleString('en-US'));
+    setClaimedSpecialtyTask(null);setSpecialtyTask(null);loadSpecialtyTasks();
+  }
+  function startCrime(crime){
+    if(!career||activeJob||territoryOperation||activeFamilyBattle||pendingRaid||Date.now()<jailUntil)return;
     if(career.id==='police'){setNotice('Police officers cannot take part in criminal operations.');return;}
     if(crime.rank>1&&(career.id!=='criminal'||(career.rank||1)<crime.rank)){setNotice('Advance through the previous criminal stage first.');return;}
     if(career.id!=='criminal'&&crime.rank>1){setNotice('Only the criminal career can progress to home and bank robberies.');return;}
     if((crimeCooldowns[crime.id]||0)>Date.now()){setNotice('This operation is cooling down.');return;}
     const startedAt=Date.now();
-    const begin=async()=>{const {data,error}=await supabase.rpc('create_theft_alert',{p_title:`${crime.title} in progress`,p_description:`Police response requested: reported ${crime.title.toLowerCase()}.`,p_reward:crime.rank===3?1200:crime.rank===2?700:350,p_duration_seconds:Math.round(crime.duration/1000)});const alertId=error?null:data;if(error)console.warn('Police alert was not created:',error.message);setActiveJob({id:'crime-'+crime.id,title:crime.title,crimeType:crime.id,alertId,scene:crime.id==='bank-heist'?'surveillance':crime.id==='home-robbery'?'car':'street',startedAt,endsAt:startedAt+crime.duration,cashReward:crime.reward,respectReward:crime.respect});setJobNow(startedAt);setNotice(`${crime.title.toUpperCase()} STARTED. Police units have been alerted.`);};begin();
+    const begin=async()=>{
+      const {data,error}=await supabase.rpc('create_theft_alert',{p_title:crime.title+' in progress',p_description:'Police response requested: reported '+crime.title.toLowerCase()+'.',p_reward:crime.rank===3?1200:crime.rank===2?700:350,p_duration_seconds:Math.round(crime.duration/1000)});
+      const alertId=error?null:data;if(error)console.warn('Police alert was not created:',error.message);
+      setActiveJob({id:'crime-'+crime.id,title:crime.title,crimeType:crime.id,alertId,scene:crime.id==='bank-heist'?'surveillance':crime.id==='home-robbery'?'car':'street',startedAt,endsAt:startedAt+crime.duration,cashReward:crime.reward,respectReward:crime.respect});
+      setJobNow(startedAt);setNotice(crime.title.toUpperCase()+' STARTED. Police units have been alerted.');
+    };
+    begin();
   }
 
   if (recoveryMode) return <ResetPassword onComplete={() => { window.history.replaceState({}, document.title, window.location.pathname + window.location.search); setRecoveryMode(false); }} />;
