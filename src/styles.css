@@ -1850,3 +1850,47 @@
 .game-app .ios-city-map .landmark-theatre circle{filter:drop-shadow(0 0 4px #ffe0a1)}
 .game-app .ios-city-map .landmark-factory .factory-smoke{animation:roofSteam 7s ease-out infinite}
 .game-app .ios-city-map .landmark-theatre text{paint-order:stroke;stroke:#211b18;stroke-width:1.5px}
+
+
+/* GRAPHICS PASS 24 · landscape-first island camera and mobile HUD */
+@media (orientation:landscape) and (max-height:700px){
+  .game-app .game-nav{
+    height:58px;
+    justify-content:flex-start;
+    overflow-x:auto;
+    overflow-y:hidden;
+    flex-wrap:nowrap;
+    gap:2px;
+    padding:0 8px;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  .game-app .game-nav::-webkit-scrollbar{display:none}
+  .game-app .game-nav button{
+    flex:0 0 auto;
+    min-width:88px;
+    padding:0 10px 2px;
+    gap:6px;
+    white-space:nowrap;
+  }
+  .game-app .game-nav button span{font-size:17px}
+  .player-island-hud{
+    max-width:min(470px,calc(100vw - 22px));
+    gap:8px;
+    padding:7px 9px;
+    transform:scale(.84);
+    transform-origin:top left;
+  }
+  .player-island-profile{min-width:112px}
+  .player-island-assets{gap:4px 9px;padding-left:9px}
+  .player-island-assets span{font-size:7px}
+  .player-island-assets b{font-size:9px}
+  .game-app .map-heading{display:none!important}
+}
+@media (orientation:landscape) and (max-height:460px){
+  .game-app .game-nav{height:48px}
+  .game-app .game-nav button{min-width:78px;font-size:9px}
+  .player-island-hud{transform:scale(.72)}
+  .game-app .map-controls{bottom:56px}
+  .game-app .map-hint{bottom:60px}
+}
