@@ -1177,3 +1177,28 @@
 @media (max-width: 700px) {
   .desktop-move-hint { display: none; }
 }
+
+
+/* Shared residential ownership marketplace */
+.residential-building-markers { cursor: pointer; }
+.residential-map-building { cursor: pointer; transition: filter .16s ease; }
+.residential-map-building:hover { filter: brightness(1.3) drop-shadow(0 0 7px rgba(222,190,126,.55)); }
+.residential-unit-list { display:flex; flex-direction:column; gap:7px; max-height:min(48vh,520px); overflow:auto; padding:4px 2px 12px; }
+.residential-unit-row { display:grid; grid-template-columns:minmax(62px,.8fr) minmax(100px,1.2fr) auto; align-items:center; gap:8px; padding:9px 10px; border:1px solid rgba(198,169,112,.25); background:rgba(15,19,16,.72); }
+.residential-unit-row.unit-owned { border-left:3px solid #8e9b86; }
+.residential-unit-row.unit-available { border-left:3px solid #c9a96d; }
+.residential-unit-main,.residential-unit-owner { display:flex; flex-direction:column; min-width:0; gap:3px; }
+.residential-unit-main b { color:#ead8ae; font-size:11px; letter-spacing:1px; }
+.residential-unit-main small,.residential-unit-owner small { color:#a99b7d; font-size:9px; overflow-wrap:anywhere; }
+.residential-unit-owner strong { color:#e4c78d; font-size:11px; white-space:nowrap; }
+.residential-buy-button { border:1px solid #b89a65; background:#332c20; color:#f1d7a2; padding:7px 9px; font-size:10px; font-weight:800; letter-spacing:1px; }
+.residential-buy-button:disabled { opacity:.4; cursor:not-allowed; }
+.residential-market-grid { grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); }
+.residential-market-card { min-width:0; }
+@media(max-width:600px) {
+  .residential-unit-list { max-height:42vh; }
+  .residential-unit-row { grid-template-columns:58px minmax(90px,1fr) auto; gap:5px; padding:8px 6px; }
+  .residential-unit-main b,.residential-unit-owner strong { font-size:10px; }
+  .residential-unit-main small,.residential-unit-owner small { font-size:8px; }
+  .residential-buy-button { padding:7px 6px; }
+}
