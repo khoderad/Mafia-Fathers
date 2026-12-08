@@ -238,7 +238,7 @@ The root admin panel will include a dedicated **Economy & Inflation** card with 
 - Only verified city administrators may change settings or activate modes. Validate admin authorization inside server-side functions, not in UI state.
 - Price resolution and financial settlement must read the same active economy version on the server to avoid client-side tampering and mixed-version transactions.
 - Add tests for repeated calls, concurrent updates, mode switching, upper/lower bounds, rounding, disabled mode, and unchanged existing balances.
-- This section defines the approved product direction; the admin UI, automatic model, and full economy-wide application are not yet implemented.
+- This section defines the approved product direction. A secure database foundation is now deployed (see implementation addendum below); admin UI, automatic model, and full economy-wide application remain pending.
 
 
 ### 8.1 Bank-facing inflation information and admin UI presentation (approved)
@@ -268,3 +268,24 @@ The root admin panel will include a dedicated **Economy & Inflation** card with 
 - Admin panel shows all three modes simultaneously and the confirmed mode is visually obvious.
 - Manual input is expressed as a monthly rate; all labels and previews explicitly say monthly.
 - Selected backgrounds remain correct after refresh, mode changes, theme changes, and on mobile/RTL.
+
+
+### 8.2 Implementation addendum — secure database foundation deployed (2026-12-08)
+
+Deployed to Supabase project `duxksyvxzbfuzpnbawai`:
+- Created `public.city_inflation_settings` as a single-row central settings store. Initial mode is `disabled`, monthly rate `0.0000`, and the automatic engine is explicitly marked unavailable.
+- Created `public.city_inflation_history` for persisted mode/rate snapshots with actor, timestamp, and optional note.
+- Enabled RLS on both tables. Signed-in players have SELECT only; direct INSERT/UPDATE/DELETE are not granted. Anonymous users have no access.
+- Added `public.admin_set_city_inflation(text,numeric,text)` as the server-side mutation RPC. It requires a signed-in user and checks `public.is_city_admin()` inside the database function. EXECUTE is granted only to authenticated users; the function rejects non-admins.
+- Manual mode validates a non-negative monthly rate and honors configurable floor/ceiling values when set. Disabled mode writes a 0% rate. Each accepted change creates a history record.
+- Automatic mode is intentionally rejected until the server-side calculation engine and schedule are deployed. The UI must label this mode as not yet available rather than implying it is active.
+
+Verification:
+- Confirmed the singleton settings row is present with `disabled / 0.0000`.
+- Confirmed RLS is enabled on both tables.
+- Confirmed authenticated SELECT is allowed while authenticated INSERT and anonymous SELECT are denied.
+- Confirmed anonymous EXECUTE on the admin RPC is false and authenticated EXECUTE is true; the RPC itself enforces city-admin authorization.
+- Supabase Security Advisor reports the new admin RPC under the SECURITY DEFINER authenticated-function lint. This is intentional for the protected RPC because it performs a server-side city-admin check before mutation; this finding is not equivalent to unrestricted access.
+- No authenticated admin/non-admin session was available for a live RPC behavior test. That remains a required integration test.
+
+This is a database foundation only. It does not yet apply inflation to gameplay prices, wages, rents, rewards, balances, or transactions.
