@@ -1568,7 +1568,6 @@ export default function App() {
   }
 
   const availableJobs = [
-    { id: 'pickpocket', title: 'Pickpocket on Mulberry Street', description: 'Keep your head down and make your first money on the crowded streets.', duration: 10000, cashReward: 450, respectReward: 1, difficulty: 'STARTER', icon: '♧', scene:'street' },
     { id: 'car-theft', title: 'Steal a Parked Car', description: 'Take a parked car across the district. Your first step into the city’s underworld.', duration: 18000, cashReward: 1200, respectReward: 3, difficulty: 'STARTER', icon: '▰', scene:'car' },
     { id: 'protection-run', title: 'Collect Protection Money', description: "Collect the family's dues from a local business in Little Italy.", duration: 12000, cashReward: 1800, respectReward: 5, difficulty: 'LOW', icon: '◆', scene:'protection' },
     { id: 'night-delivery', title: 'Night Delivery', description: 'Move a discreet package across the district before sunrise.', duration: 25000, cashReward: 3500, respectReward: 10, difficulty: 'MEDIUM', icon: '▣', scene:'delivery' },
