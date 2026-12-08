@@ -581,7 +581,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             {Array.from({length:24},(_,i)=>{
               const horizontal=i<12;
               const x=horizontal?220+(i%6)*390:[665,695,1035,1065,1280,1320,1430,1470,1835,1865,2180,2220][i%12];
-              const y=horizontal?[590,650,1020,1080,1470,1530,1570,1630,1920,1980,2350,2410][i%12];
+              const y=horizontal?[590,650,1020,1080,1470,1530,1570,1630,1920,1980,2350,2410][i%12]:220+(i%6)*390;
               const route=horizontal?(i%2?'M0 0 H180':'M180 0 H0'):(i%2?'M0 0 V180':'M0 180 V0');
               return <g key={'resident-'+i} className="sidewalk-pedestrian" transform={'translate('+x+' '+y+')'}>
                 <circle cy="-3.5" r="2.5" fill="#c69a78"/><path d="M-2.5 0h5l2 6h-9z" fill={['#80564b','#4e6870','#6c704c','#6a536e'][i%4]}/>
