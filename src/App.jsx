@@ -95,7 +95,9 @@ function MissionScene({job,activeJob,jobNow}) {
 const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot }) {
   const host = useRef(null);
   const viewport = useRef(null);
-  const [view, setView] = useState({ x: 0, y: 0, zoom: 0.27 });
+  const [view, setView] = useState({ x: 0, y: 0, zoom: 0.30 });
+  const [iranClock, setIranClock] = useState(() => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tehran' })));
+  const isNight = iranClock.getHours() >= 19 || iranClock.getHours() < 6;
   const drag = useRef(null);
   const pointers = useRef(new Map());
   const pinch = useRef(null);
@@ -174,6 +176,10 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     });
   }
 
+  useEffect(() => {
+    const timer = setInterval(() => setIranClock(new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tehran' }))), 60000);
+    return () => clearInterval(timer);
+  }, []);
   useEffect(() => () => { if (moveFrame.current) cancelAnimationFrame(moveFrame.current); }, []);
 
   useEffect(() => {
@@ -430,16 +436,19 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     return () => { cancelled=true; instance?.destroy(true); };
   }, []);
 
-  return <div ref={viewport} className="map-shell" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
+  return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
     <div className="map-world" style={{ transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+')' }}>
       <div className="phaser-host" ref={host}>
-        {<svg className="ios-city-map" viewBox="0 0 2600 3200" role="img" aria-label="Isometric city map of Little Italy">
+        {<svg className="ios-city-map" viewBox="0 0 2600 3200" role="img" aria-label="Irregular island city map of Little Italy">
           <defs>
             <linearGradient id="ios-ground" x2="0" y2="1"><stop stopColor="#394238"/><stop offset="1" stopColor="#202720"/></linearGradient>
             <linearGradient id="ios-water" x2="1" y2="1"><stop stopColor="#203943"/><stop offset="1" stopColor="#10252d"/></linearGradient>
             <pattern id="ios-road" width="180" height="180" patternUnits="userSpaceOnUse"><path d="M0 90H180M90 0V180" stroke="#777566" strokeWidth="3" opacity=".34"/><path d="M0 84H180M84 0V180" stroke="#171b19" strokeWidth="13" opacity=".65"/></pattern>
             <linearGradient id="ios-roof" x2="1" y2="1"><stop stopColor="#8a7652"/><stop offset="1" stopColor="#4a4939"/></linearGradient>
+            <clipPath id="mf-island-clip"><path d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z"/></clipPath>
           </defs>
+          <rect width="2600" height="3200" fill="#18323a"/>
+          <g clipPath="url(#mf-island-clip)">
           <rect width="2600" height="3200" fill="url(#ios-ground)"/>
           <rect width="2160" height="3200" fill="url(#ios-road)"/>
           <path d="M2160 0H2600V3200H2160Z" fill="url(#ios-water)"/>
@@ -464,6 +473,61 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <text x="115" y="105" fill="#9c9988" fontSize="20" letterSpacing="4">DISTRICT 01 / FAMILY TERRITORY</text>
           <text x="2190" y="65" fill="#a2c0c2" fontSize="24" letterSpacing="5">EAST RIVER</text>
           <text x="120" y="1450" fill="#a49b81" fontSize="20" letterSpacing="5">NEW YORK · 1928</text>
+          <g className="public-parks">
+            {[
+              {x:430,y:760,w:300,h:190,name:'WASHINGTON PARK'},
+              {x:1840,y:760,w:280,h:180,name:'RIVERSIDE GARDENS'},
+              {x:950,y:1740,w:340,h:205,name:'LIBERTY COMMON'},
+              {x:1880,y:2530,w:310,h:195,name:'MAPLEWOOD PARK'}
+            ].map((p,i)=><g key={'park-'+i} transform={'translate('+p.x+' '+p.y+')'}>
+              <rect x={-p.w/2} y={-p.h/2} width={p.w} height={p.h} rx="28" fill="#263f2b" stroke="#9e966d" strokeWidth="8"/>
+              <path d={'M-'+p.w*.4+' 0H'+p.w*.4+' M0 -'+p.h*.38+'V'+p.h*.38} stroke="#b5a77b" strokeWidth="12" opacity=".8"/>
+              {Array.from({length:10},(_,n)=><g key={'tree-'+n} transform={'translate('+(-p.w*.38+(n%5)*p.w*.19)+' '+(-p.h*.28+Math.floor(n/5)*p.h*.56)+')'}>
+                <circle cy="8" r={18+(n%3)*5} fill="#17261b" opacity=".6"/><circle cy="0" r={17+(n%3)*5} fill={n%2?'#496344':'#5a7048'} stroke="#81906a" strokeWidth="2"/>
+              </g>)}
+              <text x="0" y={p.h*.43} fill="#e0d1a2" fontSize="17" textAnchor="middle" letterSpacing="2">{p.name}</text>
+            </g>)}
+          </g>
+          <g className="civic-buildings">
+            {[
+              {x:1300,y:365,w:190,h:120,name:'CITY HALL',kind:'civic'},
+              {x:600,y:1290,w:145,h:96,name:'POLICE WEST',kind:'police'},
+              {x:1990,y:1460,w:145,h:96,name:'POLICE EAST',kind:'police'},
+              {x:950,y:2070,w:130,h:92,name:'ST. MARY HOSPITAL',kind:'hospital'},
+              {x:1740,y:1870,w:130,h:92,name:'RIVERSIDE HOSPITAL',kind:'hospital'},
+              {x:780,y:2670,w:130,h:92,name:'MERCY HOSPITAL',kind:'hospital'}
+            ].map((b,i)=><g key={'civic-'+i} transform={'translate('+b.x+' '+b.y+')'}>
+              <path d={'M-'+b.w/2+' 0L0 -'+b.h*.48+' '+b.w/2+' 0V'+b.h*.65+'H-'+b.w/2+'Z'} fill={b.kind==='hospital'?'#777f78':b.kind==='police'?'#596b76':'#817253'} stroke="#d2bd8c" strokeWidth="5"/>
+              <path d={'M-'+b.w*.42+' 0L0 -'+b.h*.42+' '+b.w*.42+' 0'} fill="none" stroke="#e1cf9f" strokeWidth="9"/>
+              {Array.from({length:5},(_,n)=><rect key={n} x={-b.w*.36+n*b.w*.17} y="14" width="15" height="28" fill="#d9c58f" opacity=".85"/>)}
+              {b.kind==='hospital'?<><path d="M-12 -20h24M0 -32v24" stroke="#f4eee0" strokeWidth="12"/><path d="M-12 -20h24M0 -32v24" stroke="#a64d45" strokeWidth="5"/></>:b.kind==='police'?<text x="0" y="-20" textAnchor="middle" fill="#e5d6b3" fontSize="20">★</text>:<text x="0" y="-22" textAnchor="middle" fill="#f1dfb6" fontSize="20">✦</text>}
+              <text x="0" y={b.h*.83} textAnchor="middle" fill="#f1e1bd" fontSize="14" letterSpacing="1">{b.name}</text>
+            </g>)}
+          </g>
+          <g className="sidewalks" fill="none" stroke="#a29a7d" strokeWidth="15" opacity=".62">
+            <path d="M90 208H2050M90 568H2050M90 928H2050M90 1288H2050M90 1648H2050M90 2008H2050M90 2368H2050M90 2728H2050"/>
+            <path d="M328 70V3120M808 70V3120M1288 70V3120M1768 70V3120M2248 70V3120"/>
+          </g>
+          <g className="island-residents">
+            {Array.from({length:16},(_,i)=>{
+              const x=260+(i%4)*570,y=460+Math.floor(i/4)*690;
+              return <g key={'resident-'+i} transform={'translate('+x+' '+y+')'}>
+                <circle cy="-12" r="8" fill="#c69a78"/><path d="M-8 -3h16l6 27h-28z" fill={['#80564b','#4e6870','#6c704c','#6a536e'][i%4]}/>
+                <animateMotion path={i%2?'M0 0 l-70 0 l-65 0':'M0 0 l70 0 l65 0'} dur={(18+i%5*4)+'s'} repeatCount="indefinite"/>
+              </g>;
+            })}
+          </g>
+          <g className="island-traffic">
+            {Array.from({length:10},(_,i)=>{
+              const vertical=i%2===1, lane=vertical?([300,780,1260,1740,2220][Math.floor(i/2)]||300):([540,900,1260,1620,1980][Math.floor(i/2)]||540);
+              const colors=['#8c493d','#526d77','#9a855b','#687a62','#77716a'];
+              return <g key={'traffic-'+i} className={'road-vehicle '+(i%4===0?'truck':i%4===1?'motorcycle':'car')} transform={vertical?'translate('+lane+' 0)':'translate(0 '+lane+')'}>
+                {i%4===0?<><path d="M-28 -13h38v26h-38z" fill={colors[i%5]} stroke="#d0bd91" strokeWidth="3"/><path d="M10 -10h18v23H10z" fill="#7b8580" stroke="#d0bd91" strokeWidth="2"/></>:i%4===1?<><circle cx="-10" cy="0" r="7" fill="#1b1b19" stroke="#c6b58c" strokeWidth="2"/><circle cx="13" cy="0" r="7" fill="#1b1b19" stroke="#c6b58c" strokeWidth="2"/><path d="M-10 0l8 -12 15 12 -13 0z" fill={colors[i%5]} stroke="#d0bd91" strokeWidth="2"/></>:<><path d="M-24 0l10 -12h27l12 12 -12 12h-27z" fill={colors[i%5]} stroke="#d0bd91" strokeWidth="2"/><path d="M-9 -8h18l7 8h-32z" fill="#b4c1b6"/></>}
+                <circle className="vehicle-headlight" cx="25" cy="-5" r="3" fill="#fff0bd"/><circle className="vehicle-headlight" cx="25" cy="5" r="3" fill="#fff0bd"/>
+                <animateMotion path={vertical?(i%4===1?'M0 3100V80':'M0 80V3100'):(i%4===1?'M2500 0H80':'M80 0H2500')} dur={(i%3===0?32:i%3===1?46:58)+'s'} repeatCount="indefinite"/>
+              </g>;
+            })}
+          </g>
           <g className="district-extension">
             {Array.from({length:4},(_,row)=>Array.from({length:4},(_,col)=>{ const x=520+col*470,y=1800+row*360,w=92+(col%3)*12;
               return <g key={'south-block-'+row+'-'+col} transform={'translate('+x+' '+y+')'}>
@@ -499,6 +563,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           </g>
           <text x="115" y="3010" fill="#d4bd8d" fontSize="38" letterSpacing="8">LOWER MANHATTAN</text>
           <text x="115" y="3050" fill="#9c9988" fontSize="20" letterSpacing="4">DISTRICT 02 / INDUSTRIAL QUARTER</text>
+          </g>
+          <path className="island-coastline" d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z" fill="none" stroke="#b5a27a" strokeWidth="22" opacity=".9"/>
         </svg>}
       </div>
       <div className="map-buildings">
@@ -509,7 +575,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       </div>
     </div>
     <div className="map-compass">N ↑</div>
-    <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(.12)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(-.12)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => setView({x:0,y:0,zoom:.27})} aria-label="Reset map">⌖</button></div>
+    <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(.12)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(-.12)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => setView({x:0,y:0,zoom:.30})} aria-label="Reset map">⌖</button></div>
     <div className="map-hint">DRAG TO EXPLORE · PINCH TO ZOOM</div>
   </div>;
 });
@@ -1070,6 +1136,10 @@ export default function App() {
     <nav className="tabs game-nav">{[['city','⌂','CITY'],['empire','♜','EMPIRE'],['market','＄','MARKET'],['territory','⚑','TERRITORY'],['family','♟','FAMILY'],['wars','⚔','WARS'],['jobs','▤','JOBS'],['rankings','♛','RANKINGS']].map(([id,icon,label])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}><span>{icon}</span>{label}</button>)}</nav>
     {tab === 'city' && <section className="content-grid city-screen">
       <div className="city-panel map-full-panel">
+        <div className="player-island-hud">
+          <div className="player-island-identity"><div className="player-island-avatar">{(profile?.username||'D').slice(0,1).toUpperCase()}</div><div><b>{profile?.username||'PLAYER'}</b><small>MAFIA FAMILY · ONLINE</small></div></div>
+          <div className="player-island-assets"><span>CASH <b>$ {cash.toLocaleString('en-US')}</b></span><span>RESPECT <b>{respect.toLocaleString('en-US')}</b></span><span>POWER <b>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')}</b></span><span>INCOME <b>$ {incomePerHour.toLocaleString('en-US')}/H</b></span></div>
+        </div>
         <div className="panel-heading map-heading"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Little Italy District</h2></div><span className="district-tag">CONTROLLED</span></div>
         <CityMap buildings={buildings} selected={selected} onSelect={handleMapSelect} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={handlePlotSelect} />
         <div className="map-legend"><span><i className="legend-gold"/> YOUR BUILDINGS</span><span><i className="legend-road"/> CITY STREETS</span></div>
