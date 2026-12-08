@@ -938,6 +938,7 @@ export default function App() {
   const [recoveryMode, setRecoveryMode] = useState(() => window.location.hash.includes('type=recovery'));
   const [profile, setProfile] = useState(null);
   const [language,setLanguage]=useState('en'), [languageDraft,setLanguageDraft]=useState('en'), [languageBusy,setLanguageBusy]=useState(false);
+  const translationOriginals=useRef({text:new WeakMap(),attrs:new WeakMap()});
   useEffect(()=>{
     document.documentElement.lang=language;
     document.documentElement.dir=['fa','ar'].includes(language)?'rtl':'ltr';
@@ -947,12 +948,21 @@ export default function App() {
       let node;
       while((node=walker.nextNode())){
         if(node.parentElement?.closest('script,style,textarea,input,select,option,[data-no-translate]'))continue;
-        const translated=translateText(node.nodeValue||'');
+        const originals=translationOriginals.current.text;
+        if(!originals.has(node))originals.set(node,node.nodeValue||'');
+        const source=originals.get(node);
+        const translated=language==='fa'?translateText(source):source;
         if(translated!==node.nodeValue)node.nodeValue=translated;
       }
       document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>{
         for(const attr of ['placeholder','aria-label','title']){
-          const value=el.getAttribute(attr);if(value){const translated=translateText(value);if(translated!==value)el.setAttribute(attr,translated);}
+          const key=attr;
+          let saved=translationOriginals.current.attrs.get(el);
+          if(!saved){saved={};translationOriginals.current.attrs.set(el,saved);}
+          const current=el.getAttribute(attr);
+          if(current&&!Object.prototype.hasOwnProperty.call(saved,key))saved[key]=current;
+          const source=saved[key];
+          if(source){const translated=language==='fa'?translateText(source):source;if(translated!==current)el.setAttribute(attr,translated);}
         }
       });
     };
