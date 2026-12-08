@@ -1626,7 +1626,7 @@ export default function App() {
       const [{data:adminFlag,error:adminError},{data:rows,error:rowsError},{data:inflation,error:inflationError},{data:history,error:historyError}] = await Promise.all([
         supabase.rpc('is_city_admin'),
         supabase.from('city_buildings').select('*').order('y').order('x'),
-        supabase.from('city_inflation_settings').select('mode,monthly_rate,automatic_engine_enabled,next_calculation_at,updated_at,automatic_config').eq('singleton',true).maybeSingle(),
+        supabase.from('city_inflation_settings').select('mode,monthly_rate,automatic_engine_enabled,next_calculation_at,updated_at,automatic_config,wallet_ledger_authoritative').eq('singleton',true).maybeSingle(),
         supabase.from('city_inflation_history').select('id,mode,monthly_rate,recorded_at,note').order('recorded_at',{ascending:false}).limit(12)
       ]);
       if (!alive) return;
@@ -2175,7 +2175,7 @@ export default function App() {
     setInflationBusy(true);setInflationMessage('');
     const {error}=await supabase.rpc('admin_configure_city_inflation_engine',{p_config:config});
     if(error){setInflationMessage(error.message||'The server rejected the automatic configuration.');setInflationBusy(false);return;}
-    const {data:settings}=await supabase.from('city_inflation_settings').select('mode,monthly_rate,automatic_engine_enabled,next_calculation_at,updated_at,automatic_config').eq('singleton',true).maybeSingle();
+    const {data:settings}=await supabase.from('city_inflation_settings').select('mode,monthly_rate,automatic_engine_enabled,next_calculation_at,updated_at,automatic_config,wallet_ledger_authoritative').eq('singleton',true).maybeSingle();
     if(settings)setInflationSettings(settings);
     setInflationMessage('Automatic calculation rules saved. You can now select Automatic mode; the engine will wait for sufficient real economic data.');
     setInflationBusy(false);
@@ -2201,7 +2201,7 @@ export default function App() {
       return;
     }
     const [{data:settings},{data:history}]=await Promise.all([
-      supabase.from('city_inflation_settings').select('mode,monthly_rate,automatic_engine_enabled,next_calculation_at,updated_at,automatic_config').eq('singleton',true).maybeSingle(),
+      supabase.from('city_inflation_settings').select('mode,monthly_rate,automatic_engine_enabled,next_calculation_at,updated_at,automatic_config,wallet_ledger_authoritative').eq('singleton',true).maybeSingle(),
       supabase.from('city_inflation_history').select('id,mode,monthly_rate,recorded_at,note').order('recorded_at',{ascending:false}).limit(12)
     ]);
     if(settings) setInflationSettings(settings);
@@ -2579,7 +2579,7 @@ export default function App() {
             <p className="muted">Manage the monthly city-wide inflation rate. Changes are validated and saved by the server.</p>
             <div className="inflation-mode-grid">
               <button type="button" className={'inflation-mode '+(inflationSettings?.mode==='manual'?'active':'')} disabled={inflationBusy} onClick={()=>setInflationMessage('Enter a monthly rate below, review it, then confirm Manual mode.')}><b>MANUAL</b><small>Admin-set monthly rate</small></button>
-              <button type="button" className={'inflation-mode '+(inflationSettings?.mode==='automatic'?'active':'')} disabled={inflationBusy||!inflationSettings?.automatic_config||Object.keys(inflationSettings?.automatic_config||{}).length!==11} onClick={()=>saveInflationMode('automatic')} title="Requires all automatic calculation settings"><b>AUTOMATIC</b><small>Server-calculated · monthly</small></button>
+              <button type="button" className={'inflation-mode '+(inflationSettings?.mode==='automatic'?'active':'')} disabled={inflationBusy||!inflationSettings?.wallet_ledger_authoritative||!inflationSettings?.automatic_config||Object.keys(inflationSettings?.automatic_config||{}).length!==11} onClick={()=>saveInflationMode('automatic')} title="Requires all automatic calculation settings"><b>AUTOMATIC</b><small>Server-calculated · monthly</small></button>
               <button type="button" className={'inflation-mode '+(inflationSettings?.mode==='disabled'?'active':'')} disabled={inflationBusy||inflationSettings?.mode==='disabled'} onClick={()=>saveInflationMode('disabled')}><b>DISABLED / FIXED</b><small>Pause inflation; gameplay continues</small></button>
             </div>
             <div className="inflation-current-rate"><span>CONFIRMED MONTHLY RATE</span><strong>{Number(inflationSettings?.monthly_rate||0).toFixed(2)}%</strong></div>
@@ -2589,6 +2589,7 @@ export default function App() {
             {inflationMessage&&<p className="inflation-feedback" role="status">{inflationMessage}</p>}
             <div className="inflation-auto-config">
               <h4>AUTOMATIC ENGINE RULES</h4>
+              {!inflationSettings?.wallet_ledger_authoritative&&<p className="inflation-feedback">LOCKED: the game still has client-side cash flows. Automatic mode will unlock only after every income and expense is moved to the secure server wallet ledger.</p>}
               <p className="inflation-preview">Set formula weights, rate limits and minimum data coverage. No assumed defaults are pre-filled. The engine requires real wallet transactions and traded-price records before applying a rate.</p>
               <div className="inflation-config-grid">{inflationConfigFields.map(([key,label])=><label key={key}>{label}<input type="number" step="any" value={inflationConfigDraft[key]??''} onChange={e=>setInflationConfigDraft(v=>({...v,[key]:e.target.value}))} disabled={inflationBusy} placeholder="Required"/></label>)}</div>
               <button type="button" className="gold-button" disabled={inflationBusy||inflationConfigFields.some(([key])=>inflationConfigDraft[key]===undefined||String(inflationConfigDraft[key]).trim()==='')} onClick={saveInflationConfig}>{inflationBusy?'SAVING…':'SAVE AUTOMATIC RULES'}</button>
