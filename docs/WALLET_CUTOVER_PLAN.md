@@ -207,3 +207,22 @@ Applied Supabase migrations:
 - Migrate building/land acquisition, sale, and upgrade to server-authoritative wallet RPCs that update asset state atomically with debits/credits.
 - Migrate territory capture, defense upgrades, raid resolution and territory ownership changes to server-side functions.
 - Only after these asset writes are authoritative and tested may the passive-income RPC be activated with wallet mode.
+
+
+## Server-authoritative land and property mutations — 2026-12-08
+
+Applied Supabase migration `prepare_wallet_backed_property_asset_mutations_v1`.
+
+- Added `mutate_property_wallet_v1(text,integer,integer,text,uuid)`, gated on economy mode `wallet`, authenticated-only, SECURITY DEFINER with empty search_path, and idempotent through `wallet_economy_requests`.
+- Server-side actions now cover land purchase (3,000), construction of the four standard building types using server-defined prices (Nightclub 4,500; Garage 4,000; Safehouse 3,500; Warehouse 5,000), property sale using the existing 55% + level resale formula (minimum 500), and building upgrades (level × 2,500).
+- The RPC locks the player's save and wallet, checks ownership/availability and sufficient funds, and atomically updates the wallet, signed ledger entry, building array and land-plot array.
+- Updated `save_player_non_economic_state` and the direct-save trigger so wallet mode preserves/blocks browser writes to both `buildings` and `landPlots`.
+- Frontend commit: `f0827060be0ca46d302de841d2704701b3cdddbc`. Land purchase, standard construction, property sale and upgrades route through the RPC only in wallet mode; legacy mode retains the old path.
+- Market-catalog business acquisition is intentionally not enabled in wallet mode yet: its Respect requirement still depends on client-managed Respect progression. It will be migrated after Respect rewards and progression become server-authoritative.
+
+### Verification and safety
+- Verified RPC is SECURITY DEFINER, empty search_path, authenticated EXECUTE true, anon EXECUTE false.
+- Verified safe-save function and direct-save trigger both protect `landPlots`.
+- Economy mode remains `legacy`; 2 wallets, 2 ledger rows, 0 replay rows; wallet total remains 1,001,880. No player balances, assets, legacy cash or inflation settings were changed.
+- Authenticated gameplay/concurrency tests have not been run because wallet mode remains legacy. GitHub Actions build and Cloudflare Pages checks were in progress at last inspection; no successful build or deployment is claimed.
+- Territory control/defense operations and market business catalog purchase remain to be migrated before wallet cutover.
