@@ -1035,3 +1035,8 @@
 .city-night .vehicle-headlight{opacity:1}
 
 .city-night .island-residents g:nth-child(odd){opacity:.12}
+
+/* Map category key */
+.map-legend{gap:8px 14px;align-items:center}
+.map-legend span{white-space:nowrap;font-size:8px;letter-spacing:.7px}
+.legend-home{background:#88734e}.legend-civic{background:#71818a}.legend-park{background:#496344}.legend-tree{background:#65834e}.legend-people{background:#c69a78}.legend-alley{background:#9c9278}.legend-vehicle{background:#9a5d4b}
