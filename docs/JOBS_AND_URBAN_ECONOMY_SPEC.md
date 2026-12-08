@@ -298,3 +298,19 @@ This is a database foundation only. It does not yet apply inflation to gameplay 
 - The active mode styling is based on the server-confirmed settings row, not optimistic client state. RPC errors preserve the previously loaded active mode and display an error message.
 - Added responsive styling for the three mode cards, monthly rate entry, and bank history chart.
 - Code is committed to the repository. The Android build workflow triggered by the App.jsx commit is still running; UI build verification and live authenticated RPC tests are pending.
+
+
+### 8.4 Automatic inflation engine and monthly scheduler — deployed (2026-12-08)
+
+- Added `public.city_inflation_periods` for idempotent monthly calculation outcomes and metric snapshots.
+- Added private-by-default `public.city_price_observations` for actual traded unit-price records. Direct client access is denied. A server-only helper, `record_city_price_observation`, is available for future trusted transaction RPCs to record actual completed trades.
+- Added admin-only RPC `admin_configure_city_inflation_engine(jsonb)`. Formula weights, baseline, target velocity, rate bounds, maximum monthly movement, and minimum data thresholds must be explicitly provided by an authenticated city admin. No unapproved economic defaults are pre-filled.
+- Added server-only `run_city_inflation_period()`. It calculates a monthly rate from signed net wallet issuance/sinks, gross transaction volume divided by money supply (velocity proxy), and month-over-month quantity-weighted traded-price index change. It clamps the result to configured limits and the configured maximum change from the previous automatic rate.
+- Added a `pg_cron` monthly job named `nexora-city-monthly-inflation` scheduled for 00:00 UTC on the first day of each month. The function processes the previous completed calendar month and uses a unique period key to prevent duplicate application.
+- Added automatic configuration controls to Root Administration. Automatic mode remains locked unless all required settings are saved and the authoritative wallet ledger is enabled.
+- Added a server-side `wallet_ledger_authoritative=false` safety gate. It currently remains false because legacy client-side cash flows still exist; automatic inflation cannot be enabled until all gameplay income and expense paths are moved to the secure wallet ledger.
+- Current live data check: wallet ledger contains only two opening-balance rows and zero non-opening transactions. No traded-price observations have been recorded. Therefore automatic inflation is intentionally not active and no synthetic rate has been generated.
+- Verified pg_cron extension/job, RLS/grants on four inflation tables, server-only scheduler/function grants, and safe-mode invocation. No player balances were changed.
+- Security Advisor flags the two admin SECURITY DEFINER RPCs as callable by authenticated users; each performs an internal `is_city_admin()` check. A live authenticated admin/non-admin integration test remains outstanding.
+
+This completes the automatic calculation engine and scheduler foundation, but does not yet complete authoritative wallet migration or apply inflation multipliers to gameplay prices, salaries, rents, rewards, and costs.
