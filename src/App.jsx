@@ -1052,6 +1052,7 @@ export default function App() {
         if (Array.isArray(data.familyMembers)) setFamilyMembers(data.familyMembers);
         if (Number.isFinite(data.incomeCollectedAt)) setIncomeCollectedAt(data.incomeCollectedAt);
       }
+      if(!saved?.save_data?.career)setTab('jobs');
       setSaveReady(true);
       setAuthLoading(false);
     }
