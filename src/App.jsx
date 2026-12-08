@@ -2588,6 +2588,7 @@ export default function App() {
 
   async function claimJob() {
     if (!activeJob || Date.now() < activeJob.endsAt) return;
+
     if(activeJob.regularJobId && economyMode==='wallet'){
       const {data,error}=await supabase.rpc('resolve_regular_job_wallet_v1',{
         p_operation_id:activeJob.regularJobId,p_request_id:crypto.randomUUID()
@@ -2599,6 +2600,7 @@ export default function App() {
       setNotice('Job completed. +'+Number(data.amount||0).toLocaleString('en-US')+' cash and +'+Number(data.respect||0).toLocaleString('en-US')+' respect.');
       return;
     }
+
     if(activeJob.crimeType && economyMode==='wallet'){
       const {data,error}=await supabase.rpc('resolve_crime_operation_wallet_v1',{
         p_operation_id:activeJob.id.replace('crime-',''),p_request_id:crypto.randomUUID()
@@ -2614,14 +2616,37 @@ export default function App() {
       if(!data.career_id)setSecondaryCareer(null);
       setActiveJob(null);
       if(data.caught){
-        const jailText=data.jailed?(' Prison sentence: '+Math.max(1,Math.round((Date.parse(data.jail_until)-Date.now())/3600000))+' hours.'):(data.police_intercepted?' Police units intercepted the operation.':' Fine: 
+        const jailText=data.jailed
+          ? ' Prison sentence: '+Math.max(1,Math.round((Date.parse(data.jail_until)-Date.now())/3600000))+' hours.'
+          : data.police_intercepted
+            ? ' Police units intercepted the operation.'
+            : ' Fine: $'+Number(data.fine||0).toLocaleString('en-US')+'.';
+        setNotice('BUSTED BY THE POLICE · '+jailText);
+      }else{
+        setNotice('OPERATION SUCCESSFUL · +$'+Number(data.reward||0).toLocaleString('en-US')+' · +'+Number(data.respect||0)+' RESPECT.');
+      }
+      return;
+    }
+
+    if(activeJob.alertId){
       const {data:alert}=await supabase.from('job_tasks').select('status').eq('id',activeJob.alertId).maybeSingle();
       if(alert?.status==='completed'){
         const {data:saved}=await supabase.from('game_saves').select('save_data').eq('user_id',session.user.id).maybeSingle();
-        const d=saved?.save_data||{};setCash(Number(d.cash??cash));setCrimeArrests(Number(d.crimeArrests??crimeArrests));setCrimeCooldowns(d.crimeCooldowns||{});setJailUntil(Number(d.jailUntil??0));setCriminalRecord(Boolean(d.criminalRecord));setCareer(d.career??career);setSecondaryCareer(d.secondaryCareer??null);setActiveJob(null);setNotice('BUSTED · Police intercepted your operation. Your arrest and sentence have been recorded.');return;
+        const d=saved?.save_data||{};
+        setCash(Number(d.cash??cash));
+        setCrimeArrests(Number(d.crimeArrests??crimeArrests));
+        setCrimeCooldowns(d.crimeCooldowns||{});
+        setJailUntil(Number(d.jailUntil??0));
+        setCriminalRecord(Boolean(d.criminalRecord));
+        setCareer(d.career??career);
+        setSecondaryCareer(d.secondaryCareer??null);
+        setActiveJob(null);
+        setNotice('BUSTED · Police intercepted your operation. Your arrest and sentence have been recorded.');
+        return;
       }
     }
-    if (activeJob.crimeType) {
+
+    if(activeJob.crimeType){
       const crime=crimeOptions.find(x=>x.id===activeJob.crimeType);
       if(!crime){setActiveJob(null);return;}
       const caught=Math.random()*100<crime.chance;
@@ -2633,22 +2658,28 @@ export default function App() {
         const jailed=Math.random()<0.5;
         const jailHours=Math.min(72,Math.round((1+Math.random()*5)*Math.pow(1.55,Math.max(0,arrests-1))));
         setCrimeArrests(arrests);
-        if(jailed){setJailUntil(Date.now()+jailHours*60*60*1000);setNotice(`BUSTED BY THE POLICE · Prison sentence: ${jailHours} hours. Repeat arrests increase the sentence.`);}
-        else {setCash(v=>Math.max(0,v-fine));setNotice(`BUSTED BY THE POLICE · Fine $ ${fine.toLocaleString('en-US')}. Repeat arrests increase the penalty.`);}
+        if(jailed){
+          setJailUntil(Date.now()+jailHours*60*60*1000);
+          setNotice('BUSTED BY THE POLICE · Prison sentence: '+jailHours+' hours. Repeat arrests increase the sentence.');
+        }else{
+          setCash(v=>Math.max(0,v-fine));
+          setNotice('BUSTED BY THE POLICE · Fine $ '+fine.toLocaleString('en-US')+'. Repeat arrests increase the penalty.');
+        }
         if(['municipal','bank','police'].includes(career?.id)){setCareer(null);setSecondaryCareer(null);}
-      } else {
+      }else{
         setCash(v=>v+crime.reward);setRespect(v=>v+crime.respect);
         if(career?.id==='criminal')setCareer(v=>({...v,rank:Math.min(3,(v?.rank||1)+(crime.rank===(v?.rank||1)?1:0))}));
-        setNotice(`${crime.title.toUpperCase()} SUCCESSFUL · +${crime.reward.toLocaleString('en-US')} · +${crime.respect} RESPECT.`);
+        setNotice(crime.title.toUpperCase()+' SUCCESSFUL · +'+crime.reward.toLocaleString('en-US')+' · +'+crime.respect+' RESPECT.');
       }
       return;
     }
-    const cashReward = activeJob.cashReward ?? 1800;
-    const respectReward = activeJob.respectReward ?? 5;
-    setCash(v => v + cashReward);
-    setRespect(v => v + respectReward);
+
+    const cashReward=activeJob.cashReward??1800;
+    const respectReward=activeJob.respectReward??5;
+    setCash(v=>v+cashReward);
+    setRespect(v=>v+respectReward);
     setActiveJob(null);
-    setNotice(`Job completed. +${cashReward.toLocaleString('en-US')} cash and +${respectReward} respect.`);
+    setNotice('Job completed. +'+cashReward.toLocaleString('en-US')+' cash and +'+respectReward+' respect.');
   }
 
   async function confirmCareer(){
