@@ -1955,7 +1955,6 @@ export default function App() {
         if(cancelled)return;
         if(error){console.warn('Server passive income claim:',error.message);return;}
         if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
-        if(data?.next_claim_at)setIncomeCollectedAt(Date.parse(data.next_claim_at));
         if(Number(data?.amount)>0){
           setNotice("Your businesses and territories generated $"+Number(data.amount).toLocaleString("en-US")+" while you were away.");
         }
