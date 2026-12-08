@@ -917,6 +917,7 @@ export default function App() {
   const [propertyDetailsOpen, setPropertyDetailsOpen] = useState(false);
   const [residentialBuildings, setResidentialBuildings] = useState([]);
   const [selectedResidentialBuilding, setSelectedResidentialBuilding] = useState(null);
+  const [selectedCityStructure, setSelectedCityStructure] = useState(null);
   const [residentialUnits, setResidentialUnits] = useState([]);
   const [showResidentialOwners, setShowResidentialOwners] = useState(false);
   const [residentialBusy, setResidentialBusy] = useState(false);
@@ -933,8 +934,12 @@ export default function App() {
   const [incomeCollectedAt, setIncomeCollectedAt] = useState(Date.now());
   const [insideBuilding, setInsideBuilding] = useState(null);
   const [interiorRoom, setInteriorRoom] = useState('main');
-  const handleMapSelect = useCallback(id => { setSelected(id); setSelectedPlot(null); setSelectedResidentialBuilding(null); }, []);
-  const handlePlotSelect = useCallback(id => { setSelected(null); setSelectedPlot(id); setSelectedResidentialBuilding(null); }, []);
+  const handleMapSelect = useCallback(id => { setSelected(id); setSelectedPlot(null); setSelectedResidentialBuilding(null); setSelectedCityStructure(null); setPropertyDetailsOpen(true); }, []);
+  const handlePlotSelect = useCallback(id => { setSelected(null); setSelectedPlot(id); setSelectedResidentialBuilding(null); setSelectedCityStructure(null); setPropertyDetailsOpen(true); }, []);
+  const openSharedCityStructure = useCallback(building => {
+    setSelected(null); setSelectedPlot(null); setSelectedResidentialBuilding(null);
+    setSelectedCityStructure(building); setPropertyDetailsOpen(true); setInsideBuilding(null);
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -1025,6 +1030,7 @@ export default function App() {
   }
 
   async function openResidentialBuilding(building) {
+    setSelectedCityStructure(null); setSelected(null); setSelectedPlot(null);
     setSelectedResidentialBuilding(building);
     setSelected(null); setSelectedPlot(null);
     setShowResidentialOwners(true);
@@ -1692,7 +1698,7 @@ export default function App() {
           <div className="player-island-assets"><span>CASH <b>$ {cash.toLocaleString('en-US')}</b></span><span>RESPECT <b>{respect.toLocaleString('en-US')}</b></span><span>POWER <b>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')}</b></span><span>INCOME <b>$ {incomePerHour.toLocaleString('en-US')}/H</b></span></div>
         </div>
         <div className="panel-heading map-heading"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Little Italy District</h2></div><span className="district-tag">{isCityAdmin&&adminEditing?'ADMIN EDIT MODE':'SHARED CITY'}</span></div>
-        <CityMap buildings={buildings} selected={selected} onSelect={handleMapSelect} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={handlePlotSelect} cityStructures={cityStructures} residentialBuildings={residentialBuildings} onSelectResidentialBuilding={openResidentialBuilding} adminMode={isCityAdmin&&adminEditing} onSelectCityLot={openCityEditor} onVisitCityBuilding={visitCityBuilding} session={session} profile={profile} />
+        <CityMap buildings={buildings} selected={selected} onSelect={handleMapSelect} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={handlePlotSelect} cityStructures={cityStructures} residentialBuildings={residentialBuildings} onSelectResidentialBuilding={openResidentialBuilding} adminMode={isCityAdmin&&adminEditing} onSelectCityLot={openCityEditor} onVisitCityBuilding={openSharedCityStructure} session={session} profile={profile} />
         <div className="map-legend"><span><i className="legend-gold"/> STRUCTURES</span><span><i className="legend-home"/> HOMES</span><span><i className="legend-civic"/> CIVIC</span><span><i className="legend-park"/> PARKS</span><span><i className="legend-tree"/> TREES</span><span><i className="legend-people"/> PEOPLE</span><span><i className="legend-road"/> STREETS</span><span><i className="legend-alley"/> ALLEYS</span><span><i className="legend-vehicle"/> VEHICLES</span></div>
       </div>
       <aside className={"side-panel property-sheet "+(propertyDetailsOpen?"property-sheet-open":"property-sheet-compact")}><div className="sheet-grip"/>
@@ -1711,6 +1717,13 @@ export default function App() {
             </article>)}
           </div>}
           <div className="notice">{notice}</div>
+        </> : selectedCityStructure ? <>
+          <button className="residential-back-button" onClick={()=>{setSelectedCityStructure(null);setPropertyDetailsOpen(false);}}>← BACK TO MAP</button>
+          <div className="property-title"><div><p className="eyebrow">SHARED CITY FACILITY</p><h2>{selectedCityStructure.display_name}</h2><p className="muted">{selectedCityStructure.building_type.replaceAll('_',' ').toUpperCase()} · LITTLE ITALY</p></div><span className="district-tag">CITY</span></div>
+          <div className="detail-row"><span>FACILITY TYPE</span><b>{selectedCityStructure.building_type.replaceAll('_',' ').toUpperCase()}</b></div>
+          <p className="land-description">{({city_hall:'The municipal administration center. Public city services and civic administration.',police:'Police station responsible for public safety and law enforcement.',hospital:'Emergency care and medical services for city residents.',park:'Public recreation and green space.',bank:'Financial services and secure deposits.',office:'Commercial and administrative offices.',factory:'Industrial production and city employment.',garage:'Vehicle storage and maintenance facility.',warehouse:'Logistics and storage facility.',nightclub:'Nightlife and entertainment venue.',jewelry:'Luxury jewelry and valuables district.',car_factory:'Automotive industry and vehicle services.',fashion_brand:'Fashion and retail headquarters.',safehouse:'A secure location for private operations.',tower:'A major city landmark.',apartment:'Residential apartment building.',residential:'Residential housing.'})[selectedCityStructure.building_type]||'A shared public facility in Little Italy.'}</p>
+          {['bank','jewelry','car_factory','fashion_brand','nightclub','garage','warehouse','factory','office'].includes(selectedCityStructure.building_type)&&<button className="gold-button" onClick={()=>visitCityBuilding(selectedCityStructure)}>ENTER BUILDING ↗</button>}
+          <div className="notice">This facility is part of the shared city and is visible to every player.</div>
         </> : plot ? <><div className="property-title"><div><p className="eyebrow">DISTRICT EXPANSION</p><h2>Vacant Land</h2><p className="muted">Little Italy · Plot #{plot.id}</p></div><span className="district-tag">{plot.owned ? 'OWNED' : 'FOR SALE'}</span></div><button className="property-manage-toggle" onClick={()=>setPropertyDetailsOpen(v=>!v)}>{propertyDetailsOpen?"CLOSE DETAILS":"MANAGE LAND"} <span>{propertyDetailsOpen?"×":"↗"}</span></button>{!plot.owned ? <><p className="land-description">Residential property sales are currently limited to apartments in designated residential buildings. This plot is not available for purchase yet.</p><span className="district-tag">RESIDENTIAL UNITS ONLY</span></> : <><p className="land-description">Only residential apartments are available for purchase at this stage. Other property types will unlock in later game stages.</p></>}<div className="notice">{notice}</div></> : active ? <><div className="property-title"><div><p className="eyebrow">PROPERTY MANAGEMENT</p><h2>{active.name}</h2><p className="muted">{active.type} · Little Italy</p></div><span className="district-tag">LVL {active.level}</span></div><button className="property-manage-toggle" onClick={()=>setPropertyDetailsOpen(v=>!v)}>{propertyDetailsOpen?"CLOSE DETAILS":"MANAGE PROPERTY"} <span>{propertyDetailsOpen?"×":"↗"}</span></button>
         <div className="level-row"><span>BUILDING LEVEL</span><strong>LVL {active?.level}</strong></div><div className="level-track"><i style={{width:Math.min(100,active?.level*20)+'%'}}/></div>
         <div className="detail-row"><span>Upgrade cost</span><b>$ {cost.toLocaleString('en-US')}</b></div><div className="detail-row"><span>Daily influence</span><b>+{active?.level*10}</b></div>
