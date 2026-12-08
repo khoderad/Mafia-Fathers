@@ -1,14 +1,14 @@
-# MF — Mafia Fathers
+# Nexora City
 
-**RULE THE UNDERWORLD**
+**BUILD YOUR CITY. SHAPE YOUR LEGACY.**
 
-Mafia Fathers is an online strategy and empire-management game prototype.
+Nexora City is an online strategy and city-building game prototype.
 
 ## Current foundation
 
 - React 19 + Vite frontend
 - Phaser 3.90 game scene
-- Responsive MF command dashboard
+- Responsive Nexora City command dashboard
 - District map with selectable properties
 - Local prototype economy and building upgrades
 - Quick-job reward interaction
