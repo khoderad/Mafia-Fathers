@@ -1363,8 +1363,8 @@ export default function App() {
     const option=careerOptions.find(x=>x.id===career?.id);
     if(!saveReady||!option?.salary||Date.now()<jailUntil)return;
     const timer=setInterval(()=>{
-      const now=Date.now();const earned=Math.floor(Math.max(0,now-careerPayAt)/3600000*option.salary);
-      if(earned>0){setCash(v=>v+earned);setCareerPayAt(now);setNotice(`PAYDAY · Your ${option.title} salary added ${earned.toLocaleString('en-US')}.`);}
+      const now=Date.now();const hours=Math.floor(Math.max(0,now-careerPayAt)/3600000);
+      if(hours>0){const earned=hours*option.salary;setCash(v=>v+earned);setCareerPayAt(v=>v+hours*3600000);setNotice(`PAYDAY · Your ${option.title} salary added ${earned.toLocaleString('en-US')}.`);}
     },60000);
     return ()=>clearInterval(timer);
   },[saveReady,career?.id,careerPayAt,jailUntil]);
@@ -1718,10 +1718,12 @@ export default function App() {
       if(caught){
         const arrests=crimeArrests+1;
         const fine=Math.round(crime.fine*Math.min(5,1+(arrests-1)*0.65));
-        const jailHours=Math.min(72,Math.round(1+Math.random()*5)*Math.pow(1.55,Math.max(0,arrests-1)));
-        setCrimeArrests(arrests);setJailUntil(Date.now()+jailHours*60*60*1000);setCash(v=>Math.max(0,v-fine));
+        const jailed=Math.random()<0.5;
+        const jailHours=Math.min(72,Math.round((1+Math.random()*5)*Math.pow(1.55,Math.max(0,arrests-1))));
+        setCrimeArrests(arrests);
+        if(jailed){setJailUntil(Date.now()+jailHours*60*60*1000);setNotice(`BUSTED BY THE POLICE · Prison sentence: ${jailHours} hours. Repeat arrests increase the sentence.`);}
+        else {setCash(v=>Math.max(0,v-fine));setNotice(`BUSTED BY THE POLICE · Fine $ ${fine.toLocaleString('en-US')}. Repeat arrests increase the penalty.`);}
         if(['municipal','bank','police'].includes(career?.id)){setCareer(null);setSecondaryCareer(null);}
-        setNotice(`BUSTED BY THE POLICE · Fine ${fine.toLocaleString('en-US')} · Jail ${Math.round(jailHours)}h. Repeat arrests increase the sentence and fine.`);
       } else {
         setCash(v=>v+crime.reward);setRespect(v=>v+crime.respect);
         if(career?.id==='criminal')setCareer(v=>({...v,rank:Math.min(3,(v?.rank||1)+(crime.rank===(v?.rank||1)?1:0))}));
