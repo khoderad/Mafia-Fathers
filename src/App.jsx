@@ -1958,10 +1958,10 @@ export default function App() {
         const {data,error}=await supabase.rpc('refresh_territory_state_wallet_v1');
         if(cancelled)return;
         if(error){console.warn('Territory state sync:',error.message);return;}
-        if(Array.isArray(data?.territories))setTerritories(data.territories);
+        if(Array.isArray(data?.territories))setTerritories(current=>JSON.stringify(current)===JSON.stringify(data.territories)?current:data.territories);
         if(data && 'pendingRaid' in data){
           const nextRaid=data.pendingRaid&&data.pendingRaid!=='null'?data.pendingRaid:null;
-          setPendingRaid(nextRaid);
+          setPendingRaid(current=>JSON.stringify(current)===JSON.stringify(nextRaid)?current:nextRaid);
         }
       };
       syncTerritories();
