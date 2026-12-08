@@ -104,3 +104,10 @@ Applied Supabase migration `prepare_wallet_backed_residential_economy_v1`.
 - Add post-lock idempotency rechecks for concurrent identical request IDs before production activation.
 - Add a trusted admin/service-only cutover procedure to move the control state after a reviewed, atomic per-account reconciliation.
 - Do not set `city_inflation_settings.wallet_ledger_authoritative=true`.
+
+
+### Concurrency hardening follow-up — 2026-12-08
+- Applied migration `harden_wallet_property_rpc_replay_locks`.
+- Added post-lock idempotency rechecks to purchase and sale after locking the property row, and to rent after locking the per-player rent-claim row. This ensures concurrent retries with the same request UUID return the committed first response instead of attempting a second settlement.
+- Re-verified all three functions contain the post-lock recheck, authenticated EXECUTE is granted, and anon EXECUTE is denied.
+- Authenticated concurrency tests are still pending. Migration mode remains `legacy`; the new RPCs are not active gameplay paths.
