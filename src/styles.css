@@ -1170,3 +1170,10 @@
  .admin-profile-control{min-height:27px;padding:5px 7px;font-size:7px;letter-spacing:.6px}
  .player-island-assets{gap:4px 8px;padding-left:8px}
 }
+
+
+/* Desktop movement hint complements the mobile directional pad. */
+.desktop-move-hint { color: #c9b58b; }
+@media (max-width: 700px) {
+  .desktop-move-hint { display: none; }
+}
