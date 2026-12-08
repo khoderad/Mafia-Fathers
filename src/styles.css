@@ -1093,3 +1093,22 @@
 .admin-city-note{font-size:10px;line-height:1.6;color:#aaa28f;margin:14px 0}
 .admin-remove-building{width:100%;margin-top:10px;padding:11px;border:1px solid #86564d;background:#2c1d19;color:#e5b4a8;font-size:9px;font-weight:700;letter-spacing:1px}
 @media(max-width:700px){.city-admin-panel{padding:18px}.shared-city-building small{font-size:6px}.shared-city-building{padding:3px 4px}.admin-building-hit{width:24px;height:24px}}
+
+
+/* Hybrid camera and live shared-world player markers */
+.player-presence-layer{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+.player-map-marker{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:3px;z-index:5;transition:left .7s ease,top .7s ease;filter:drop-shadow(0 3px 5px #000b)}
+.player-map-marker span{width:38px;height:38px;border:2px solid #f0d18c;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#66502d,#211c14);color:#fff1cf;font-size:15px;font-weight:900;box-shadow:0 0 0 4px #d4ae6840}
+.player-map-marker small{padding:3px 6px;background:#121510eF;border:1px solid #9a7a48;color:#f0d7a5;font-size:8px;letter-spacing:1px;white-space:nowrap}
+.player-map-marker.other-player span{border-color:#9fc4c1;background:linear-gradient(145deg,#36565a,#182b30);box-shadow:0 0 0 4px #80b7b344}
+.player-map-marker.other-player small{border-color:#6f9693;color:#c5e0dc}
+.map-controls button.camera-active{background:#80643b;color:#fff0c8;border-color:#e4c17e;box-shadow:0 0 12px #d8b36c66}
+.district-labels,.road-markings,.traffic-signals{pointer-events:none}
+.district-labels text{font-family:Arial,sans-serif;font-weight:800;paint-order:stroke;stroke:#111713;stroke-width:2px;stroke-linejoin:round}
+.road-markings{opacity:.42}
+.traffic-signals rect{filter:drop-shadow(0 2px 3px #000)}
+@media(max-width:700px){
+ .player-map-marker span{width:30px;height:30px;font-size:12px}
+ .player-map-marker small{font-size:7px;padding:2px 4px}
+ .map-controls button{width:32px;height:32px}
+}
