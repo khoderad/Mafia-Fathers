@@ -520,7 +520,6 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <g fill="#e1c17d" opacity=".75"><circle cx="550" cy="207" r="12"/><circle cx="970" cy="447" r="12"/><circle cx="1520" cy="427" r="12"/><circle cx="1940" cy="737" r="12"/><circle cx="830" cy="927" r="12"/><circle cx="1520" cy="1117" r="12"/></g>
           <text x="115" y="65" fill="#d4bd8d" fontSize="38" letterSpacing="8">LITTLE ITALY</text>
           <text x="115" y="105" fill="#9c9988" fontSize="20" letterSpacing="4">DISTRICT 01 / FAMILY TERRITORY</text>
-          <text x="2190" y="65" fill="#a2c0c2" fontSize="24" letterSpacing="5">EAST RIVER</text>
           <text x="120" y="1450" fill="#a49b81" fontSize="20" letterSpacing="5">NEW YORK · 1928</text>
           <g className="public-parks">
             {[
