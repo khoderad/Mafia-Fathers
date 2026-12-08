@@ -861,6 +861,11 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [recoveryMode, setRecoveryMode] = useState(() => window.location.hash.includes('type=recovery'));
   const [profile, setProfile] = useState(null);
+  const [profileOpen,setProfileOpen]=useState(false), [profileTab,setProfileTab]=useState('profile');
+  const [usernameDraft,setUsernameDraft]=useState(''), [profileBusy,setProfileBusy]=useState(false), [profileMessage,setProfileMessage]=useState('');
+  const [friends,setFriends]=useState([]), [friendRequests,setFriendRequests]=useState([]), [friendSearch,setFriendSearch]=useState(''), [friendResults,setFriendResults]=useState([]);
+  const [familyJoinRequests,setFamilyJoinRequests]=useState([]);
+  const [chatOpen,setChatOpen]=useState(false), [chatTab,setChatTab]=useState('global'), [chatMessages,setChatMessages]=useState([]), [chatDraft,setChatDraft]=useState(''), [chatBusy,setChatBusy]=useState(false);
   const [isCityAdmin, setIsCityAdmin] = useState(false);
   const [adminEditing, setAdminEditing] = useState(false);
   const [cityStructures, setCityStructures] = useState([]);
@@ -953,7 +958,8 @@ export default function App() {
         if(!refreshed.error) saved=refreshed.data;
       }
       if (cancelled) return;
-      setProfile(playerProfile ?? { username: user.email?.split('@')[0] || 'PLAYER', family_name: 'New Family' });
+      setProfile(playerProfile ?? { username: user.email?.split('@')[0] || 'PLAYER', family_name: 'New Family', created_at:user.created_at });
+      setUsernameDraft(playerProfile?.username || user.email?.split('@')[0] || 'Player');
       if (saved?.save_data) {
         const data = saved.save_data;
         if (Number.isFinite(data.cash)) setCash(data.cash);
@@ -1053,6 +1059,104 @@ export default function App() {
       .subscribe();
     return ()=>{alive=false;supabase.removeChannel(channel);};
   },[session?.user?.id]);
+
+
+  async function loadSocialData() {
+    const uid=session?.user?.id;
+    if(!uid)return;
+    const {data:links,error}=await supabase.from('player_friendships').select('*').or(`requester_id.eq.${uid},addressee_id.eq.${uid}`).order('created_at',{ascending:false});
+    if(error){setProfileMessage(error.message);return;}
+    const rows=links||[];
+    const ids=[...new Set(rows.flatMap(x=>[x.requester_id,x.addressee_id]).filter(x=>x!==uid))];
+    const {data:people}=ids.length?await supabase.from('profiles').select('id,username').in('id',ids):{data:[]};
+    const nameById=Object.fromEntries((people||[]).map(x=>[x.id,x.username]));
+    setFriends(rows.filter(x=>x.status==='accepted').map(x=>({id:x.id,userId:x.requester_id===uid?x.addressee_id:x.requester_id,username:nameById[x.requester_id===uid?x.addressee_id:x.requester_id]||'PLAYER'})));
+    setFriendRequests(rows.filter(x=>x.status==='pending'&&x.addressee_id===uid).map(x=>({...x,username:nameById[x.requester_id]||'PLAYER'})));
+    const {data:familyReqs}=await supabase.from('family_join_requests').select('id,family_id,requester_id,status,created_at').eq('status','pending').order('created_at',{ascending:false});
+    const familyIds=[...new Set((familyReqs||[]).map(x=>x.family_id))];
+    const requesterIds=[...new Set((familyReqs||[]).map(x=>x.requester_id))];
+    const [{data:families},{data:requesters}]=await Promise.all([
+      familyIds.length?supabase.from('families').select('id,name').in('id',familyIds):Promise.resolve({data:[]}),
+      requesterIds.length?supabase.from('profiles').select('id,username').in('id',requesterIds):Promise.resolve({data:[]})
+    ]);
+    setFamilyJoinRequests((familyReqs||[]).map(x=>({...x,familyName:families?.find(f=>f.id===x.family_id)?.name||'FAMILY',requesterName:requesters?.find(p=>p.id===x.requester_id)?.username||'PLAYER'})));
+  }
+
+  async function searchPlayers() {
+    const q=friendSearch.trim();
+    if(q.length<3){setFriendResults([]);return;}
+    const {data,error}=await supabase.from('profiles').select('id,username').ilike('username',`%${q}%`).neq('id',session.user.id).limit(10);
+    if(error){setProfileMessage(error.message);return;}
+    const {data:existing}=await supabase.from('player_friendships').select('requester_id,addressee_id,status').or(`requester_id.eq.${session.user.id},addressee_id.eq.${session.user.id}`);
+    setFriendResults((data||[]).map(p=>({...p,relation:(existing||[]).find(x=>x.requester_id===p.id||x.addressee_id===p.id)})));
+  }
+
+  async function sendFriendRequest(playerId) {
+    const {error}=await supabase.from('player_friendships').insert({requester_id:session.user.id,addressee_id:playerId});
+    setProfileMessage(error?(error.code==='23505'?'A request already exists.':error.message):'Friend request sent.');
+    if(!error){setFriendResults([]);setFriendSearch('');await loadSocialData();}
+  }
+  async function answerFriendRequest(id,status) {
+    const {error}=await supabase.from('player_friendships').update({status,updated_at:new Date().toISOString()}).eq('id',id);
+    setProfileMessage(error?.message|| (status==='accepted'?'Friend request accepted.':'Request declined.'));
+    if(!error)await loadSocialData();
+  }
+  async function answerFamilyRequest(id,accept) {
+    const result=accept?await supabase.rpc('accept_family_join_request',{p_request_id:id}):await supabase.from('family_join_requests').update({status:'rejected',updated_at:new Date().toISOString()}).eq('id',id);
+    setProfileMessage(result.error?.message||(accept?'Player joined your family.':'Family request declined.'));
+    if(!result.error){await refreshFamilyNetwork();await loadSocialData();}
+  }
+  async function requestFamilyJoin(familyId) {
+    const {error}=await supabase.from('family_join_requests').insert({family_id:familyId,requester_id:session.user.id});
+    setProfileMessage(error?(error.code==='23505'?'You already requested this family.':error.message):'Family join request sent.');
+    if(!error)await loadSocialData();
+  }
+  async function saveUsername() {
+    const username=usernameDraft.trim();
+    if(!/^[A-Za-z0-9_]{3,24}$/.test(username)){setProfileMessage('Username must be 3–24 characters: letters, numbers or underscore.');return;}
+    setProfileBusy(true);
+    const {data,error}=await supabase.from('profiles').update({username,updated_at:new Date().toISOString()}).eq('id',session.user.id).select().single();
+    setProfileBusy(false);
+    if(error){setProfileMessage(error.code==='23505'?'That username is already taken.':error.message);return;}
+    setProfile(data);setProfileMessage('Username updated successfully.');
+  }
+  async function loadChatMessages() {
+    if(!session?.user?.id)return;
+    let query=supabase.from('player_chat_messages').select('id,sender_id,channel,family_id,body,created_at').eq('channel',chatTab).order('created_at',{ascending:false}).limit(80);
+    if(chatTab==='global')query=query.is('family_id',null);
+    else if(networkFamily?.id)query=query.eq('family_id',networkFamily.id);
+    else {setChatMessages([]);return;}
+    const {data,error}=await query;
+    if(error){setNotice('Chat unavailable: '+error.message);return;}
+    const rows=data||[];
+    const ids=[...new Set(rows.map(x=>x.sender_id))];
+    const {data:senders}=ids.length?await supabase.from('profiles').select('id,username').in('id',ids):{data:[]};
+    const names=Object.fromEntries((senders||[]).map(x=>[x.id,x.username]));
+    setChatMessages(rows.reverse().map(x=>({...x,username:names[x.sender_id]||'PLAYER'})));
+  }
+  async function sendChatMessage(e) {
+    e.preventDefault();
+    const body=chatDraft.trim();
+    if(!body||chatBusy||!session?.user?.id)return;
+    if(chatTab==='family'&&!networkFamily?.id){setNotice('Join a family to use Family Chat.');return;}
+    setChatBusy(true);
+    const payload={sender_id:session.user.id,channel:chatTab,family_id:chatTab==='family'?networkFamily.id:null,body};
+    const {error}=await supabase.from('player_chat_messages').insert(payload);
+    setChatBusy(false);
+    if(error){setNotice('Message not sent: '+error.message);return;}
+    setChatDraft('');
+    await loadChatMessages();
+  }
+
+  useEffect(()=>{if(profileOpen)loadSocialData();},[profileOpen,session?.user?.id]);
+  useEffect(()=>{
+    if(!chatOpen||!session?.user?.id)return;
+    loadChatMessages();
+    const channel=supabase.channel('mf-chat-'+chatTab+'-'+(chatTab==='family'?(networkFamily?.id||'none'):'global'))
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'player_chat_messages'},()=>loadChatMessages())
+      .subscribe();
+    return()=>{supabase.removeChannel(channel);};
+  },[chatOpen,chatTab,networkFamily?.id,session?.user?.id]);
 
   function visitCityBuilding(building) {
     const marketId={bank:'bank',jewelry:'jewelry',car_factory:'car-dealer',fashion_brand:'fashion'}[building.building_type];
@@ -1542,7 +1646,7 @@ export default function App() {
   return <main className={`app ${tab === 'city' ? 'game-app' : 'menu-app'}`}>
     <header className="topbar">
       <div className="brand"><div className="brand-mark">MF</div><div><strong>MAFIA FATHERS</strong><span>RULE THE UNDERWORLD</span></div></div>
-      <div className="player"><span className="online-dot" /> DON <b>{profile?.username?.toUpperCase() || 'PLAYER'}</b><div className="avatar">D</div></div>
+      <button type="button" className="player profile-open-trigger" onClick={()=>{setProfileTab("profile");setProfileMessage("");setProfileOpen(true);}} aria-label="Open profile"><span className="online-dot" /> DON <b>{profile?.username?.toUpperCase() || 'PLAYER'}</b><div className="avatar">{(profile?.username||"D").slice(0,1).toUpperCase()}</div></button>
     </header>
     {tab !== 'city' && <section className="hero">
       <div><p className="eyebrow">THE CITY IS YOURS TO TAKE</p><h1>WELCOME BACK, <em>DON.</em></h1><p className="sub">Build your family. Control the streets. Become a legend.</p></div>
@@ -1707,6 +1811,37 @@ export default function App() {
         </>}
       </section>
     </div>}
+
+
+    {profileOpen&&<div className="mf-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setProfileOpen(false);}}>
+      <section className="mf-profile-modal">
+        <header className="mf-modal-head"><div><p className="eyebrow">MAFIA FATHERS · ACCOUNT</p><h2>PLAYER PROFILE</h2></div><button onClick={()=>setProfileOpen(false)} aria-label="Close profile">×</button></header>
+        <div className="mf-modal-tabs"><button className={profileTab==='profile'?'active':''} onClick={()=>setProfileTab('profile')}>PROFILE</button><button className={profileTab==='social'?'active':''} onClick={()=>setProfileTab('social')}>SOCIAL</button></div>
+        {profileTab==='profile'?<ProfilePanel profile={profile} session={session} cash={cash} buildings={buildings} usernameDraft={usernameDraft} setUsernameDraft={setUsernameDraft} saveUsername={saveUsername} profileBusy={profileBusy} profileMessage={profileMessage} setProfileMessage={setProfileMessage} />:
+        <div className="mf-social-content">
+          <div className="mf-section-title">FRIENDS · {friends.length}</div>
+          <div className="mf-search-row"><input value={friendSearch} onChange={e=>setFriendSearch(e.target.value)} placeholder="Search username (min 3 chars)"/><button onClick={searchPlayers}>SEARCH</button></div>
+          {friendResults.map(p=><div className="mf-list-row" key={p.id}><b>{p.username}</b><span>{p.relation?(p.relation.status==='accepted'?'FRIENDS':'REQUEST PENDING'):<button onClick={()=>sendFriendRequest(p.id)}>ADD FRIEND</button>}</span></div>)}
+          {friends.map(p=><div className="mf-list-row" key={p.id}><b>{p.username}</b><span>FRIEND</span></div>)}
+          {!friends.length&&!friendResults.length&&<p className="mf-empty">No friends yet. Search for a player above.</p>}
+          <div className="mf-section-title">FRIEND REQUESTS · {friendRequests.length}</div>
+          {friendRequests.map(r=><div className="mf-list-row" key={r.id}><b>{r.username}</b><span><button onClick={()=>answerFriendRequest(r.id,'accepted')}>ACCEPT</button><button className="muted-action" onClick={()=>answerFriendRequest(r.id,'rejected')}>DECLINE</button></span></div>)}
+          {!friendRequests.length&&<p className="mf-empty">No incoming friend requests.</p>}
+          <div className="mf-section-title">FAMILY · {networkFamily?.name||'NO FAMILY'}</div>
+          {networkFamily?<p className="mf-empty">ROLE: {networkFamily.myRole?.toUpperCase()} · {networkMembers.length} MEMBERS</p>:<>{familyDirectory.filter(f=>!familyJoinRequests.some(r=>r.family_id===f.id&&r.requester_id===session.user.id)).slice(0,12).map(f=><div className="mf-list-row" key={f.id}><b>{f.name}</b><button onClick={()=>requestFamilyJoin(f.id)}>REQUEST TO JOIN</button></div>)}<p className="mf-empty">Choose a family to send a membership request.</p></>}
+          <div className="mf-section-title">FAMILY REQUESTS · {familyJoinRequests.filter(r=>networkFamily?.id===r.family_id).length}</div>
+          {familyJoinRequests.filter(r=>networkFamily?.id===r.family_id&&networkFamily?.myRole==='leader').map(r=><div className="mf-list-row" key={r.id}><b>{r.requesterName}</b><span><button onClick={()=>answerFamilyRequest(r.id,true)}>ACCEPT</button><button className="muted-action" onClick={()=>answerFamilyRequest(r.id,false)}>DECLINE</button></span></div>)}
+          {profileMessage&&<p className="mf-message">{profileMessage}</p>}
+        </div>}
+      </section>
+    </div>}
+    <button className="mf-chat-launcher" onClick={()=>setChatOpen(v=>!v)} aria-label={chatOpen?'Close chat':'Open chat'}><span>✉</span><small>{chatOpen?'CLOSE':'CHAT'}</small></button>
+    <aside className={'mf-chat-drawer '+(chatOpen?'is-open':'')} aria-hidden={!chatOpen}>
+      <header className="mf-modal-head"><div><p className="eyebrow">MAFIA FATHERS · LIVE</p><h2>CHAT</h2></div><button onClick={()=>setChatOpen(false)} aria-label="Close chat">×</button></header>
+      <div className="mf-modal-tabs"><button className={chatTab==='global'?'active':''} onClick={()=>setChatTab('global')}>GLOBAL CHAT</button><button className={chatTab==='family'?'active':''} onClick={()=>setChatTab('family')}>FAMILY CHAT</button></div>
+      {chatTab==='family'&&!networkFamily?<p className="mf-empty">Join a family to unlock Family Chat.</p>:<div className="mf-chat-messages">{chatMessages.map(m=><article className={'mf-chat-message '+(m.sender_id===session.user.id?'mine':'')} key={m.id}><b>{m.username}</b><p>{m.body}</p><small>{new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</small></article>)}{!chatMessages.length&&<p className="mf-empty">No messages yet. Start the conversation.</p>}</div>}
+      <form className="mf-chat-compose" onSubmit={sendChatMessage}><input value={chatDraft} onChange={e=>setChatDraft(e.target.value)} maxLength={1000} placeholder="Write a message..." disabled={chatTab==='family'&&!networkFamily}/><button disabled={chatBusy||!chatDraft.trim()|| (chatTab==='family'&&!networkFamily)}>{chatBusy?'…':'SEND'}</button></form>
+    </aside>
 
     {tab !== 'city' && <footer><span>MF © 2026 MAFIA FATHERS</span><span>BUILD YOUR LEGACY. RULE THE UNDERWORLD.</span><span>EARLY DEVELOPMENT BUILD</span></footer>}
   </main>;
