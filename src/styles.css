@@ -1373,3 +1373,140 @@
 .map-clock span{font-size:6px;letter-spacing:1.4px;color:rgba(207,207,190,.35)}
 .map-clock b{font-size:9px;font-weight:500;color:rgba(220,218,198,.52);letter-spacing:.8px}
 @media(max-width:700px){.map-clock{left:8px;bottom:8px;padding:2px 4px}.map-clock b{font-size:8px}}
+
+
+/* Rebuild the top-left city HUD stack: player card first, district card beneath. */
+.game-app .player-island-hud{
+  position:absolute!important;
+  top:72px!important;
+  left:22px!important;
+  right:auto!important;
+  width:max-content!important;
+  max-width:calc(100vw - 44px)!important;
+  min-height:0!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  gap:18px!important;
+  padding:12px 16px!important;
+  background:rgba(17,24,22,.94)!important;
+  background-color:rgba(17,24,22,.94)!important;
+  border:1px solid rgba(183,153,99,.72)!important;
+  border-radius:3px!important;
+  box-shadow:0 7px 22px rgba(0,0,0,.42)!important;
+  pointer-events:none!important;
+  box-sizing:border-box!important;
+}
+.game-app .player-island-profile{
+  display:flex!important;
+  flex:0 0 auto!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  gap:8px!important;
+  min-width:155px!important;
+  padding:0!important;
+  background:transparent!important;
+}
+.game-app .player-island-identity{
+  display:flex!important;
+  align-items:center!important;
+  gap:10px!important;
+  min-width:0!important;
+  padding:0!important;
+  background:transparent!important;
+  color:#f0e5cf!important;
+  pointer-events:auto!important;
+}
+.game-app .player-island-identity .player-island-name{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  gap:2px!important;
+  background:transparent!important;
+  color:#f0e5cf!important;
+}
+.game-app .player-island-identity .player-island-name b{
+  color:#f0e5cf!important;
+  background:transparent!important;
+  font-size:15px!important;
+}
+.game-app .player-island-identity .player-island-name small{
+  margin:0!important;
+  padding:0!important;
+  color:#c2ad80!important;
+  background:transparent!important;
+  font-size:8px!important;
+  line-height:1.2!important;
+}
+.game-app .player-island-assets{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(max-content,1fr))!important;
+  align-content:center!important;
+  gap:9px 16px!important;
+  padding:3px 0 3px 17px!important;
+  border-left:1px solid rgba(183,153,99,.48)!important;
+  background:transparent!important;
+}
+.game-app .player-island-assets span{
+  color:#b9b09b!important;
+  font-size:8px!important;
+  line-height:1.35!important;
+}
+.game-app .player-island-assets b{
+  color:#ead5a9!important;
+  font-size:11px!important;
+}
+.game-app .admin-profile-control{
+  min-height:27px!important;
+  padding:5px 9px!important;
+  background:#20251e!important;
+  border:1px solid #a68b57!important;
+  color:#dfc58e!important;
+  box-shadow:none!important;
+}
+.game-app .map-heading{
+  position:absolute!important;
+  top:calc(72px + 112px + 16px)!important;
+  left:22px!important;
+  right:auto!important;
+  margin:0!important;
+  padding:11px 15px!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:18px!important;
+  width:max-content!important;
+  max-width:calc(100vw - 44px)!important;
+  background:rgba(17,24,22,.92)!important;
+  border:1px solid rgba(183,153,99,.5)!important;
+  border-radius:3px!important;
+  box-shadow:0 5px 16px rgba(0,0,0,.28)!important;
+}
+.game-app .map-heading h2{color:#f0e5cf!important}
+.game-app .map-heading .eyebrow{color:#c3ad7d!important}
+@media(max-width:700px){
+  .game-app .player-island-hud{
+    top:62px!important;left:10px!important;right:10px!important;
+    width:auto!important;max-width:none!important;
+    gap:10px!important;padding:9px 10px!important;
+  }
+  .game-app .player-island-profile{min-width:116px!important;gap:6px!important}
+  .game-app .player-island-avatar{width:34px!important;height:34px!important;font-size:17px!important}
+  .game-app .player-island-identity{gap:7px!important}
+  .game-app .player-island-identity .player-island-name b{font-size:12px!important}
+  .game-app .player-island-identity .player-island-name small{font-size:7px!important}
+  .game-app .player-island-assets{
+    flex:1 1 auto!important;min-width:0!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:6px 7px!important;padding-left:9px!important;
+  }
+  .game-app .player-island-assets span{font-size:6px!important;letter-spacing:.5px!important}
+  .game-app .player-island-assets b{font-size:8px!important}
+  .game-app .admin-profile-control{font-size:6px!important;min-height:23px!important}
+  .game-app .map-heading{
+    top:calc(62px + 108px + 12px)!important;left:10px!important;
+    max-width:calc(100vw - 20px)!important;padding:8px 10px!important;
+    gap:8px!important;
+  }
+  .game-app .map-heading h2{font-size:16px!important}
+  .game-app .map-heading .district-tag{font-size:6px!important;padding:5px!important}
+}
