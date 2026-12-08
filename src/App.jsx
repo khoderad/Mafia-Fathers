@@ -1961,10 +1961,6 @@ export default function App() {
         if(Array.isArray(data?.territories))setTerritories(data.territories);
         if(data && 'pendingRaid' in data){
           const nextRaid=data.pendingRaid&&data.pendingRaid!=='null'?data.pendingRaid:null;
-          if(nextRaid&&!pendingRaid){
-            const lost=territories.find(t=>t.id===nextRaid.territoryId);
-            setNotice('WARNING! '+(lost?.rival||'A rival crew')+' is attacking '+(lost?.name||'your territory')+'. Defend it within 90 seconds!');
-          }
           setPendingRaid(nextRaid);
         }
       };
@@ -1991,7 +1987,7 @@ export default function App() {
       }
     },1000);
     return () => clearInterval(timer);
-  }, [saveReady, economyMode, pendingRaid, territories]);
+  }, [saveReady, economyMode, session?.user?.id]);
 
   useEffect(() => {
     if (!saveReady || economyMode==='wallet') return;
