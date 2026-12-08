@@ -877,7 +877,7 @@ export default function App() {
   const [networkFamily,setNetworkFamily]=useState(null), [networkMembers,setNetworkMembers]=useState([]), [familyDirectory,setFamilyDirectory]=useState([]), [familyRankings,setFamilyRankings]=useState([]), [familyBattles,setFamilyBattles]=useState([]), [familyQuery,setFamilyQuery]=useState(''), [familyNotice,setFamilyNotice]=useState('Create a family or find one to join.');
   const [saveReady, setSaveReady] = useState(false);
   const [tab, setTab] = useState('city');
-  const [selected, setSelected] = useState(1);
+  const [selected, setSelected] = useState(null);
   const [cash, setCash] = useState(500);
   const [respect, setRespect] = useState(0);
   const [buildings, setBuildings] = useState(initialBuildings);
@@ -902,7 +902,7 @@ export default function App() {
   const [incomeCollectedAt, setIncomeCollectedAt] = useState(Date.now());
   const [insideBuilding, setInsideBuilding] = useState(null);
   const [interiorRoom, setInteriorRoom] = useState('main');
-  const handleMapSelect = useCallback(id => { setSelected(id); setSelectedPlot(null); }, []);
+  const handleMapSelect = useCallback(id => { setSelected(id); setSelectedPlot(null); setSelectedResidentialBuilding(null); }, []);
   const handlePlotSelect = useCallback(id => { setSelected(null); setSelectedPlot(id); setSelectedResidentialBuilding(null); }, []);
 
   useEffect(() => {
@@ -1591,7 +1591,7 @@ export default function App() {
         <button className="gold-button" onClick={upgrade}>UPGRADE PROPERTY <span>↗</span></button>
         <button className="interior-entry-button" onClick={()=>{setInsideBuilding(active);setInteriorRoom("main");}}>ENTER PROPERTY <span>⌂</span></button>
         <div className="notice">{notice}</div>
-      </> : <><div className="property-title"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Select a property</h2><p className="muted">Tap a building or vacant plot on the map.</p></div></div></>}</aside>
+      </> : <></>}</aside>
     </section>}
     {tab === 'city' && insideBuilding && <div className="interior-overlay">
       <div className="interior-topline"><div><p className="eyebrow">PRIVATE PROPERTY · LITTLE ITALY</p><h2>{insideBuilding.name}</h2><span>{interiorProfile.subtitle} · LEVEL {insideBuilding.level||1} · FAMILY CONTROLLED</span></div><button onClick={()=>setInsideBuilding(null)}>← BACK TO CITY</button></div>
