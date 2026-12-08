@@ -1,0 +1,103 @@
+# Nexora City — Database Security Audit
+
+Audit date: 2026-12-08
+Supabase project: `duxksyvxzbfuzpnbawai`
+Repository: `khoderad/Mafia-Fathers`
+
+Status: Read-only audit completed. **No database schema, policy, grant, function, or game code was changed during this audit.**
+
+## Executive summary
+
+The current project has a working Supabase foundation, including player profiles/saves, families, chat, job tasks, and residential property ownership. However, the current economy is not yet safe to extend with real player-to-player business transactions. The most important issue is that the browser client can write the complete player save JSON, including cash and career fields.
+
+## Findings
+
+### Critical — public table with RLS disabled
+
+- Table: `public.residential_rent_claims`
+- RLS: disabled
+- Supabase Security Advisor reports this as `rls_disabled_in_public` / ERROR.
+- The table stores per-user rent claim timestamps. Direct API access is currently not row-protected by RLS.
+- Do not simply enable RLS without deciding the intended access policy: doing so with no applicable policies will block direct client access. The rent-claim RPC is SECURITY DEFINER and currently performs the claim itself; the client code calls the RPC rather than querying this table directly.
+
+Recommended direction:
+- Enable RLS.
+- Prefer no direct client table access if the application does not need it; revoke direct table privileges from `anon` and `authenticated` as appropriate.
+- Keep the rent-claim operation behind the authenticated RPC, with explicit `auth.uid()` checks.
+- If direct owner reads are later required, add a narrowly scoped owner-only SELECT policy. Do not permit clients to update claim timestamps directly.
+
+### Critical — client can overwrite authoritative game save fields
+
+- Table: `public.game_saves`
+- RLS policies restrict a player to their own row, but the policy allows that player to UPDATE the entire `save_data` JSON.
+- In `src/App.jsx`, an effect builds `save_data` from browser state and calls `supabase.from('game_saves').upsert(...)`.
+- The JSON contains economically and competitively sensitive fields such as `cash`, `career`, `secondaryCareer`, `crimeArrests`, and progression/state fields.
+- This means row-level ownership alone does not stop a player from modifying their own cash or other protected values through a direct API request. It can also race with database RPCs that update cash, potentially overwriting a newer balance.
+
+Recommended direction:
+- Move authoritative values out of the client-writable save blob into dedicated database columns/tables (wallet/ledger, career/employment, property ownership, vehicle ownership, progression as appropriate).
+- Make all money changes through server-side database functions that validate the actor, reason, amount, and related asset/case.
+- Remove direct client UPDATE/UPSERT permission for authoritative fields. Preserve client writes only for explicitly non-authoritative preferences or UI state.
+- Migrate existing saves carefully and test load/save compatibility before changing the frontend.
+
+### High — SECURITY DEFINER RPCs callable by anon
+
+Supabase Security Advisor reports six public-schema SECURITY DEFINER functions executable by `anon`:
+
+- `claim_job_task(uuid)`
+- `claim_residential_rent()`
+- `complete_job_task(uuid)`
+- `create_theft_alert(text,text,integer,integer)`
+- `get_or_create_staff_task(text)`
+- `is_city_admin()`
+
+Several functions check `auth.uid()` and reject unauthenticated calls, but they should not be exposed to `anon` unnecessarily. Keep authenticated access where required by the client, revoke anon EXECUTE after confirming call sites and regression tests, and keep strict authorization checks inside each function. `is_city_admin()` is used by RLS policies and may need a separate internal-only design rather than a public RPC.
+
+### High — SECURITY DEFINER functions need an allowlist review
+
+There are 12 SECURITY DEFINER functions in the public schema. Several are intentionally called by signed-in clients (for example property purchase/sale and family management), but all must be reviewed for:
+- `auth.uid()` checks before privileged work;
+- fixed/safe `search_path`;
+- ownership/role checks on every target record;
+- row locking and concurrency safety;
+- input bounds and idempotency for any future financial operation;
+- least-privilege EXECUTE grants.
+
+Do not indiscriminately revoke authenticated EXECUTE from functions used by the current game. Revoke only after checking client call sites and testing.
+
+### Medium — leaked-password protection disabled
+
+Supabase Auth Security Advisor reports leaked-password protection is disabled. Enable it in Auth password security settings after reviewing the project's sign-in requirements.
+
+### Informational — private admin table has RLS but no policies
+
+- Table: `private.city_admins`
+- RLS is enabled and there are no direct policies.
+- This can be intentional if access is only through a narrowly scoped SECURITY DEFINER helper such as `is_city_admin()`. Do not add broad public policies.
+
+## Existing property/economy foundation
+
+- `residential_buildings`: 25 records.
+- `residential_units`: 500 records.
+- `residential_units` currently stores `price`, `owner_id`, and `purchased_at`.
+- `purchase_residential_unit(uuid)` checks ownership availability and cash, then debits cash in `game_saves` and assigns ownership.
+- `sell_residential_unit(uuid)` currently returns the unit to the unowned pool and credits the seller using its stored price plus an existing trader bonus. This is not the newly approved 50% immediate liquidation rule or agency sale/commission flow.
+- Daily rent is credited by `claim_residential_rent()` based on owned residential units.
+
+## Approved remediation / implementation order
+
+1. Design the authoritative wallet and transaction ledger; stop trusting client-submitted cash.
+2. Define safe access for `residential_rent_claims`, then enable RLS and restrict direct table grants.
+3. Review RPC grants; remove `anon` EXECUTE from functions not intended for unauthenticated callers, preserving required authenticated calls.
+4. Harden and test property purchase, immediate liquidation, and rent claims against concurrent requests and replay.
+5. Add commercial property conversion and enforce one active commercial office per player at the database layer.
+6. Implement real-estate mandates and atomic 90/10 sale settlement.
+7. Add taxi fleet/rent contracts, lawyer cases/fees, judge appointment, and gun-shop operations.
+
+## Verification notes
+
+- The project is active and database tools are reachable.
+- The public schema currently has one table with RLS disabled: `residential_rent_claims`.
+- All other public tables inspected have RLS enabled; no RLS-enabled public table was found without a policy.
+- Security Advisor also reports the six anon-callable SECURITY DEFINER functions and disabled leaked-password protection.
+- The audit was read-only. All remediation remains pending; no changes were applied.
