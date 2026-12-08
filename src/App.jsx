@@ -1767,7 +1767,7 @@ export default function App() {
     const option=careerOptions.find(x=>x.id===careerPreview);
     if(!option||activeJob||Date.now()<jailUntil)return;
     if(criminalRecord&&option.id!=='criminal'){setNotice('A criminal record permanently blocks government employment.');return;}
-    setCareer({id:option.id,rank:option.id==='criminal'?1:0});
+    setCareer({id:option.id,rank:career?.id===option.id?(career.rank||0):(option.id==='criminal'?1:0)});
     setSecondaryCareer(option.id==='bank'&&secondaryCareer==='property'?'property':null);
     setCareerPayAt(Date.now());if(option.id==='criminal')setCriminalRecord(true);
     setNotice(`${option.title.toUpperCase()} CONFIRMED. Your career is now active.`);
