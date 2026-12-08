@@ -45,8 +45,39 @@ const interiorProfiles = {
     {id:'dispatch',icon:'⇄',label:'Dispatch Room',desc:'Coordinate the crew',title:'Dispatch Room',detail:'Your specialists are ready for new assignments when they are not already in the field.',action:'SEND THE CREW',tab:'jobs'}
   ]}
 };
+const cityFacilityProfiles = {
+  police:{sign:'★',subtitle:'CITY POLICE DEPARTMENT',rooms:[
+    {id:'main',icon:'★',label:'Front Desk',desc:'Public safety reception',title:'Police Reception',detail:'Residents report incidents and request assistance at the district front desk.',action:'RETURN TO CITY',tab:'city'},
+    {id:'office',icon:'▤',label:'Detective Office',desc:'Case files and investigations',title:'Detective Office',detail:'Investigators review reports and keep track of activity across the city.',action:'VIEW CITY',tab:'city'},
+    {id:'security',icon:'◈',label:'Dispatch',desc:'Emergency response',title:'Dispatch Room',detail:'Dispatch coordinates patrols and emergency calls throughout the shared city.',action:'VIEW CITY',tab:'city'}
+  ]},
+  hospital:{sign:'✚',subtitle:'CITY MEDICAL CENTER',rooms:[
+    {id:'main',icon:'✚',label:'Reception',desc:'Patient registration',title:'Hospital Reception',detail:'Patients arrive here for care and medical assistance.',action:'RETURN TO CITY',tab:'city'},
+    {id:'security',icon:'＋',label:'Treatment Ward',desc:'Medical treatment',title:'Treatment Ward',detail:'The medical team treats injured residents and keeps the district healthy.',action:'VIEW CITY',tab:'city'},
+    {id:'office',icon:'▤',label:'Administration',desc:'Hospital management',title:'Hospital Administration',detail:'Manage hospital services and public health capacity.',action:'VIEW CITY',tab:'city'}
+  ]},
+  city_hall:{sign:'✦',subtitle:'CITY GOVERNMENT',rooms:[
+    {id:'main',icon:'✦',label:'Public Lobby',desc:'City services',title:'City Hall Lobby',detail:'The central municipal building coordinates public services and city administration.',action:'RETURN TO CITY',tab:'city'},
+    {id:'office',icon:'▤',label:'Mayor Office',desc:'Municipal decisions',title:'Mayor Office',detail:'City leadership reviews development, districts and public infrastructure.',action:'VIEW CITY',tab:'city'},
+    {id:'briefing',icon:'▦',label:'Council Chamber',desc:'District planning',title:'Council Chamber',detail:'Representatives discuss public works and the future of the island.',action:'VIEW CITY',tab:'city'}
+  ]},
+  park:{sign:'♣',subtitle:'PUBLIC CITY PARK',rooms:[
+    {id:'main',icon:'♣',label:'Garden Walk',desc:'Public green space',title:'Park Garden',detail:'A quiet public green space with walking paths and benches.',action:'RETURN TO CITY',tab:'city'},
+    {id:'crew',icon:'♟',label:'Community Square',desc:'Meet other residents',title:'Community Square',detail:'Players can gather here as social and community features expand.',action:'VIEW CITY',tab:'city'}
+  ]},
+  factory:{sign:'⚙',subtitle:'INDUSTRIAL WORKS',rooms:interiorProfiles.Operations.rooms},
+  car_factory:{sign:'▰',subtitle:'AUTOMOTIVE MANUFACTURING',rooms:interiorProfiles.Operations.rooms},
+  jewelry:{sign:'◇',subtitle:'JEWELRY MANUFACTURING',rooms:interiorProfiles.Business.rooms},
+  fashion_brand:{sign:'✂',subtitle:'FASHION HOUSE',rooms:interiorProfiles.Business.rooms},
+  office:{sign:'▤',subtitle:'CITY ADMINISTRATION',rooms:interiorProfiles.Business.rooms},
+  garage:{sign:'⚒',subtitle:'MOTOR WORKS',rooms:interiorProfiles.Garage.rooms},
+  warehouse:{sign:'▦',subtitle:'LOGISTICS WAREHOUSE',rooms:interiorProfiles.Warehouse.rooms},
+  nightclub:{sign:'♫',subtitle:'NIGHTLIFE & ENTERTAINMENT',rooms:interiorProfiles.Nightclub.rooms},
+  safehouse:{sign:'◆',subtitle:'SECURE FAMILY RESIDENCE',rooms:interiorProfiles.Safehouse.rooms}
+};
 function getInteriorProfile(building) {
   if(!building) return interiorProfiles.HQ;
+  if(building.cityType && cityFacilityProfiles[building.cityType]) return cityFacilityProfiles[building.cityType];
   if(building.marketId==='laundromat') return {...interiorProfiles.Business,sign:'◉',subtitle:'LAUNDROMAT & SERVICE'};
   if(building.marketId==='jewelry') return {...interiorProfiles.Business,sign:'◇',subtitle:'JEWELRY WORKSHOP'};
   if(building.marketId==='car-dealer') return {...interiorProfiles.Operations,sign:'▰',subtitle:'MOTOR COMPANY'};
@@ -92,7 +123,7 @@ function MissionScene({job,activeJob,jobNow}) {
   </section>;
 }
 
-const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot, cityStructures, adminMode, onSelectCityLot, session, profile }) {
+const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot, cityStructures, adminMode, onSelectCityLot, onVisitCityBuilding, session, profile }) {
   const host = useRef(null);
   const viewport = useRef(null);
   const [view, setView] = useState({ x: 0, y: 0, zoom: 0.1 });
@@ -727,7 +758,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
 </svg>}
       </div>
       <div className="map-buildings">
-        {cityStructures.map(b => <button key={b.id} className={'shared-city-building type-'+b.building_type} style={{left:b.x+'%',top:b.y+'%'}} title={b.display_name} onClick={()=>adminMode&&onSelectCityLot({x:b.x*26,y:b.y*32,record:b})}><span>{({bank:'＄',police:'★',hospital:'✚',city_hall:'✦',office:'▤',park:'♣',factory:'⚙',garage:'⚒',nightclub:'♫',warehouse:'▦',jewelry:'◇',car_factory:'▰',fashion_brand:'✂',safehouse:'◆',tower:'▥',apartment:'▤',residential:'⌂'})[b.building_type]||'⌂'}</span><small>{b.display_name}</small></button>)}
+        {cityStructures.map(b => <button key={b.id} className={'shared-city-building type-'+b.building_type} style={{left:b.x+'%',top:b.y+'%'}} title={b.display_name} onClick={()=>adminMode?onSelectCityLot({x:b.x*26,y:b.y*32,record:b}):onVisitCityBuilding(b)}><span>{({bank:'＄',police:'★',hospital:'✚',city_hall:'✦',office:'▤',park:'♣',factory:'⚙',garage:'⚒',nightclub:'♫',warehouse:'▦',jewelry:'◇',car_factory:'▰',fashion_brand:'✂',safehouse:'◆',tower:'▥',apartment:'▤',residential:'⌂'})[b.building_type]||'⌂'}</span><small>{b.display_name}</small></button>)}
         {adminMode && [
           {x:1300,y:1600},{x:390,y:1700},{x:2020,y:1700},{x:850,y:2550},{x:1650,y:2150},{x:900,y:2900},
           {x:1200,y:850},{x:390,y:1300},{x:2010,y:350},{x:430,y:900},{x:2025,y:900},{x:1250,y:2100},{x:2025,y:2700}
@@ -888,6 +919,13 @@ export default function App() {
     return ()=>{alive=false;supabase.removeChannel(channel);};
   },[session?.user?.id]);
 
+  function visitCityBuilding(building) {
+    const marketId={bank:'bank',jewelry:'jewelry',car_factory:'car-dealer',fashion_brand:'fashion'}[building.building_type];
+    setInsideBuilding({
+      id:building.id,name:building.display_name,type:'Business',cityType:building.building_type,
+      marketId,level:1,shared:true
+    });
+  }
   function openCityEditor(lot) {
     if (!isCityAdmin) return;
     const record=lot.record || cityStructures.find(b=>Math.abs(Number(b.x)-Number((lot.x/2600*100).toFixed(3)))<.01&&Math.abs(Number(b.y)-Number((lot.y/3200*100).toFixed(3)))<.01);
@@ -1389,7 +1427,7 @@ export default function App() {
           <div className="player-island-assets"><span>CASH <b>$ {cash.toLocaleString('en-US')}</b></span><span>RESPECT <b>{respect.toLocaleString('en-US')}</b></span><span>POWER <b>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')}</b></span><span>INCOME <b>$ {incomePerHour.toLocaleString('en-US')}/H</b></span></div>
         </div>
         <div className="panel-heading map-heading"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Little Italy District</h2></div>{isCityAdmin?<button className="admin-city-toggle" onClick={()=>setCityEditor({mode:"instructions"})}>ADMIN CITY CONTROL</button>:<span className="district-tag">SHARED CITY</span>}</div>
-        <CityMap buildings={buildings} selected={selected} onSelect={handleMapSelect} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={handlePlotSelect} cityStructures={cityStructures} adminMode={isCityAdmin} onSelectCityLot={openCityEditor} session={session} profile={profile} />
+        <CityMap buildings={buildings} selected={selected} onSelect={handleMapSelect} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={handlePlotSelect} cityStructures={cityStructures} adminMode={isCityAdmin} onSelectCityLot={openCityEditor} onVisitCityBuilding={visitCityBuilding} session={session} profile={profile} />
         <div className="map-legend"><span><i className="legend-gold"/> STRUCTURES</span><span><i className="legend-home"/> HOMES</span><span><i className="legend-civic"/> CIVIC</span><span><i className="legend-park"/> PARKS</span><span><i className="legend-tree"/> TREES</span><span><i className="legend-people"/> PEOPLE</span><span><i className="legend-road"/> STREETS</span><span><i className="legend-alley"/> ALLEYS</span><span><i className="legend-vehicle"/> VEHICLES</span></div>
       </div>
       <aside className={"side-panel property-sheet "+(propertyDetailsOpen?"property-sheet-open":"property-sheet-compact")}><div className="sheet-grip"/>{plot ? <><div className="property-title"><div><p className="eyebrow">DISTRICT EXPANSION</p><h2>Vacant Land</h2><p className="muted">Little Italy · Plot #{plot.id}</p></div><span className="district-tag">{plot.owned ? 'OWNED' : 'FOR SALE'}</span></div><button className="property-manage-toggle" onClick={()=>setPropertyDetailsOpen(v=>!v)}>{propertyDetailsOpen?"CLOSE DETAILS":"MANAGE LAND"} <span>{propertyDetailsOpen?"×":"↗"}</span></button>{!plot.owned ? <><p className="land-description">Claim this city block and expand your family territory.</p><div className="detail-row"><span>Purchase price</span><b>$ {landCost.toLocaleString('en-US')}</b></div><button className="gold-button" onClick={buyLand}>BUY THIS LAND <span>↗</span></button></> : <><p className="land-description">Choose what your family will build here.</p><div className="build-options">{buildingOptions.map(option=><button key={option.name} className="build-option" onClick={()=>construct(option)}><span className="option-icon">{option.icon}</span><span><b>{option.name}</b><small>$ {option.cost.toLocaleString('en-US')}</small></span><i>＋</i></button>)}</div></>}<div className="notice">{notice}</div></> : active ? <><div className="property-title"><div><p className="eyebrow">PROPERTY MANAGEMENT</p><h2>{active.name}</h2><p className="muted">{active.type} · Little Italy</p></div><span className="district-tag">LVL {active.level}</span></div><button className="property-manage-toggle" onClick={()=>setPropertyDetailsOpen(v=>!v)}>{propertyDetailsOpen?"CLOSE DETAILS":"MANAGE PROPERTY"} <span>{propertyDetailsOpen?"×":"↗"}</span></button>
