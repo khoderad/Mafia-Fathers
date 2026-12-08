@@ -283,3 +283,29 @@ Verification:
 - No player balances, arrest counts, Respect, career, cooldown or active-operation data was changed by this implementation.
 - Authenticated gameplay, police-interception, cooldown, jail and concurrency/replay tests remain pending because wallet mode is not active. No APK success or Cloudflare deployment is claimed.
 - Wallet cutover remains blocked until remaining territory/family operations and all other cash/Respect paths are migrated and tested.
+
+
+## Criminal family, gangster crew and Godfather foundation — 2026-12-09
+
+Applied database migrations:
+- `add_criminal_families_gangster_crews_and_godfather_progression`
+- `fix_gangster_crew_specialty_lookup`
+- `add_family_gated_criminal_trade_operations`
+- `harden_gangster_crew_and_godfather_eligibility`
+- `fix_criminal_trade_career_and_godfather_balance_source`
+
+### Implemented
+- Families now have one primary criminal specialty: theft, weapons, or drugs.
+- Only the online family leader can set the specialty.
+- A family leader can form a gangster crew only after the family has at least five online members and a specialty.
+- Added a one-per-family Godfather appointment record. Claim requires criminal level 20, personal balance of at least $1,000,000, at least 20 family members, and a declared family specialty. A family cannot overwrite another active Godfather.
+- Added private criminal XP/level fields (levels 1–20). Successful server-settled crime operations award XP; arrests do not. Level formula is one level per 100 XP, capped at 20.
+- Added server-side wallet crime types for weapons trade and drug dealing. They require the criminal career and membership in a family whose specialty matches the trade. Both have higher rewards and high arrest/fine risk.
+- Added authenticated UI controls for family specialty, gangster crew formation, criminal level, and Godfather eligibility.
+
+### Safety and current limitations
+- All new management RPCs require `auth.uid()`; authenticated EXECUTE is granted, anon/PUBLIC EXECUTE is revoked. Family leadership, membership count, criminal level, and cash balance are checked on the server.
+- The wallet-backed weapons/drug operations are deliberately disabled in the current frontend while the economy remains in `legacy`; they become playable only after the complete wallet cutover and authenticated gameplay tests. This prevents a client-side fake reward path.
+- Existing robberies still have their prior legacy behavior. The new 1–20 criminal XP progression is awarded by the server settlement trigger, so it will progress when the wallet-backed crime settlement path is active.
+- Current verified database state after migration: economy mode remains `legacy`; two crime-state rows; zero crime operations; zero Godfather appointments; zero specialized families; zero gangster crews. No balances, cash, family memberships, or player saves were changed by these migrations.
+- The GitHub Android build workflow for the latest frontend commit was queued; build completion and Cloudflare deployment are not yet verified.
