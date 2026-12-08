@@ -2172,13 +2172,17 @@ export default function App() {
     if(!territoryOperation || Date.now()<territoryOperation.endsAt) return;
     const target=territories.find(t=>t.id===territoryOperation.territoryId);
     if(economyMode==='wallet'){
-      const {data,error}=await supabase.rpc('mutate_territory_wallet_v1',{p_action:'claim',p_territory_id:null,p_request_id:crypto.randomUUID()});
+      const {data,error}=await supabase.rpc('mutate_territory_wallet_v1',{
+        p_action:'claim',p_territory_id:null,p_request_id:crypto.randomUUID()
+      });
       if(error){setNotice(error.message);return;}
       if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
       if(Number.isFinite(Number(data?.respect)))setRespect(Number(data.respect));
       if(Array.isArray(data?.territories))setTerritories(data.territories);
       setTerritoryOperation(null);
-      setNotice('District secured! '+(target?.name||'Territory')+' now belongs to your family. +
+      setNotice('District secured! '+(target?.name||'Territory')+' now belongs to your family. +$'+Number(data?.reward||0).toLocaleString('en-US')+' and +'+Number(data?.respect_reward||0)+' Respect.');
+      return;
+    }
     if(!target || target.controlled){setTerritoryOperation(null);return;}
     setTerritories(list=>list.map(t=>t.id===target.id?{...t,controlled:true,defenseLevel:t.defenseLevel||1,localDefense:t.localDefense||t.defense,nextRaidAt:Date.now()+180000}:t));
     setCash(v=>v+target.reward);
@@ -2248,13 +2252,21 @@ export default function App() {
     if(!activeFamilyBattle || Date.now()<activeFamilyBattle.endsAt) return;
     const battle=activeFamilyBattle;
     if(economyMode==='wallet'){
-      const {data,error}=await supabase.rpc('mutate_family_battle_wallet_v1',{p_action:'claim',p_opponent_id:null,p_request_id:crypto.randomUUID()});
+      const {data,error}=await supabase.rpc('mutate_family_battle_wallet_v1',{
+        p_action:'claim',p_opponent_id:null,p_request_id:crypto.randomUUID()
+      });
       if(error){setNotice(error.message);return;}
       if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
       if(Number.isFinite(Number(data?.respect)))setRespect(Number(data.respect));
       if(Array.isArray(data?.battleHistory))setBattleHistory(data.battleHistory);
       setActiveFamilyBattle(null);
-      setNotice(data.won?'Victory over '+battle.opponentName+'! The family earned 
+      if(data?.won){
+        setNotice('Victory over '+battle.opponentName+'! The family earned $'+Number(data.reward||0).toLocaleString('en-US')+' and '+Number(data.respect_reward||0)+' Respect.');
+      }else{
+        setNotice('The strike team was pushed back by '+battle.opponentName+'. Your crew lost 2 Respect.');
+      }
+      return;
+    }
     if(battle.won){
       setCash(v=>v+battle.reward);
       setRespect(v=>v+battle.respectReward);
