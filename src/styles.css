@@ -1314,6 +1314,7 @@
 .mf-profile-stat{padding:12px;background:#22231d;border:1px solid #3e3a2f;min-width:0}
 .mf-profile-stat span,.mf-profile-stat strong{display:block}.mf-profile-stat span{font-size:8px;color:#a89b7d;letter-spacing:1px}.mf-profile-stat strong{font-size:16px;color:#e4c78d;margin-top:5px;overflow-wrap:anywhere}
 .mf-profile-field{display:grid;gap:6px;margin-top:5px}.mf-profile-field label,.mf-section-title{font-size:9px;color:#c5a873;font-weight:800;letter-spacing:1.4px}
+.mf-profile-field select{min-width:0;width:100%;padding:11px;background:#0f120e;border:1px solid #4b4637;color:#eee4d0;outline:none;color-scheme:dark}
 .mf-profile-field input,.mf-search-row input,.mf-chat-compose input{min-width:0;width:100%;padding:11px;background:#0f120e;border:1px solid #4b4637;color:#eee4d0;outline:none}
 .mf-profile-field button,.mf-search-row button,.mf-list-row button,.mf-chat-compose button{border:1px solid #a68b58;background:#30291e;color:#e6cc98;padding:9px 11px;font-size:9px;font-weight:800;letter-spacing:.7px;cursor:pointer}
 .mf-profile-field button:disabled,.mf-chat-compose button:disabled{opacity:.5;cursor:not-allowed}
