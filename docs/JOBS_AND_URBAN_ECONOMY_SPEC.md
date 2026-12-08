@@ -314,3 +314,11 @@ This is a database foundation only. It does not yet apply inflation to gameplay 
 - Security Advisor flags the two admin SECURITY DEFINER RPCs as callable by authenticated users; each performs an internal `is_city_admin()` check. A live authenticated admin/non-admin integration test remains outstanding.
 
 This completes the automatic calculation engine and scheduler foundation, but does not yet complete authoritative wallet migration or apply inflation multipliers to gameplay prices, salaries, rents, rewards, and costs.
+
+
+### 8.5 Formula integrity and UI polish (2026-12-08)
+- Enforced signed transaction amounts at the database layer: inflows are positive and expense/sink types are negative; opening balances remain positive and are excluded from monthly issuance calculations.
+- Improved the traded-price index to compare like-for-like item keys across the two months and quantity-weight the per-item price changes, avoiding distortion from changing product mix.
+- Fixed mode validation so Disabled / Fixed can always return to 0%, even when an admin has configured a positive minimum inflation floor for Manual/Automatic rates.
+- Active mode background is explicitly preserved during hover and keyboard focus.
+- Automatic mode remains locked by the authoritative-wallet safety gate; current legacy client cash writes have not yet been migrated.
