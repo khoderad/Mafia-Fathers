@@ -1458,6 +1458,7 @@ export default function App() {
   const [tab, setTab] = useState('city');
   const [selected, setSelected] = useState(null);
   const [cash, setCash] = useState(500);
+  const [economyMode, setEconomyMode] = useState('legacy');
   const [respect, setRespect] = useState(0);
   const [buildings, setBuildings] = useState(initialBuildings);
   const [landPlots, setLandPlots] = useState([{id:1,x:15,y:38,owned:false,built:false},{id:2,x:78,y:38,owned:false,built:false},{id:3,x:49,y:58,owned:false,built:false},{id:4,x:64,y:58,owned:false,built:false},{id:5,x:15,y:78,owned:false,built:false}]);
@@ -1542,10 +1543,20 @@ export default function App() {
       let { data: saved, error: saveError } = await supabase
         .from('game_saves').select('save_data').eq('user_id', user.id).maybeSingle();
       if (saveError) console.error('Save load failed:', saveError.message);
-      // Daily apartment rent is calculated and credited by the database, never by the client.
-      const {data: rentResult,error:rentError}=await supabase.rpc('claim_residential_rent');
+      const {data:economySnapshot,error:economySnapshotError}=await supabase.rpc('get_player_economy_snapshot');
+      if(economySnapshotError) console.warn('Economy snapshot:',economySnapshotError.message);
+      const loadedEconomyMode=economySnapshot?.mode==='wallet'?'wallet':'legacy';
+      let economyBalance=Number(economySnapshot?.wallet_balance);
+      setEconomyMode(loadedEconomyMode);
+      // Rent is claimed through the active economy ledger; never use the legacy cash RPC in wallet mode.
+      const rentCall=loadedEconomyMode==='wallet'
+        ? await supabase.rpc('claim_residential_rent_wallet_v1',{p_request_id:crypto.randomUUID()})
+        : await supabase.rpc('claim_residential_rent');
+      const rentResult=rentCall.data;
+      const rentError=rentCall.error;
       if(rentError) console.warn('Residential rent claim:',rentError.message);
       if(Number(rentResult?.rent)>0){
+        if(loadedEconomyMode==='wallet' && Number.isFinite(Number(rentResult.balance))) economyBalance=Number(rentResult.balance);
         const refreshed=await supabase.from('game_saves').select('save_data').eq('user_id',user.id).maybeSingle();
         if(!refreshed.error) saved=refreshed.data;
       }
@@ -1555,7 +1566,8 @@ export default function App() {
       setUsernameDraft(playerProfile?.username || user.email?.split('@')[0] || 'Player');
       if (saved?.save_data) {
         const data = saved.save_data;
-        if (Number.isFinite(data.cash)) setCash(data.cash);
+        if (loadedEconomyMode==='wallet') setCash(Number.isFinite(economyBalance)?economyBalance:0);
+        else if (Number.isFinite(data.cash)) setCash(data.cash);
         if (Number.isFinite(data.respect)) setRespect(data.respect);
         if (Array.isArray(data.buildings)) setBuildings(data.buildings);
         if (Array.isArray(data.landPlots)) setLandPlots(data.landPlots);
@@ -1877,13 +1889,19 @@ export default function App() {
     if (!session?.user?.id || !saveReady) return;
     const timer = setTimeout(async () => {
       const save_data = { cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, activeFamilyBattle, selectedBattleMembers, battleHistory, tab, activeJob, familyMembers, incomeCollectedAt, career, secondaryCareer, careerPayAt, crimeCooldowns, crimeArrests, jailUntil, criminalRecord };
-      const { error } = await supabase.from('game_saves').upsert({
-        user_id: session.user.id, save_data, updated_at: new Date().toISOString()
-      });
-      if (error) console.error('Game save failed:', error.message);
+      if (economyMode==='wallet') {
+        const { cash: ignoredCash, ...nonEconomicSaveData } = save_data;
+        const { error } = await supabase.rpc('save_player_non_economic_state',{p_save_data:nonEconomicSaveData});
+        if (error) console.error('Safe game save failed:', error.message);
+      } else {
+        const { error } = await supabase.from('game_saves').upsert({
+          user_id: session.user.id, save_data, updated_at: new Date().toISOString()
+        });
+        if (error) console.error('Game save failed:', error.message);
+      }
     }, 700);
     return () => clearTimeout(timer);
-  }, [session?.user?.id, saveReady, cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, activeFamilyBattle, selectedBattleMembers, battleHistory, tab, activeJob, familyMembers, incomeCollectedAt, career, secondaryCareer, careerPayAt, crimeCooldowns, crimeArrests, jailUntil, criminalRecord]);
+  }, [session?.user?.id, saveReady, economyMode, cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, activeFamilyBattle, selectedBattleMembers, battleHistory, tab, activeJob, familyMembers, incomeCollectedAt, career, secondaryCareer, careerPayAt, crimeCooldowns, crimeArrests, jailUntil, criminalRecord]);
 
   useEffect(() => {
     if (!activeJob && !territoryOperation && !pendingRaid && !activeFamilyBattle && !territories.some(t=>t.controlled) && jailUntil<=Date.now()) return;
@@ -1947,13 +1965,26 @@ export default function App() {
 
   useEffect(()=>{
     const option=careerOptions.find(x=>x.id===career?.id);
-    if(!saveReady||!option?.salary||Date.now()<jailUntil)return;
+    if(!saveReady||!option?.salary)return;
+    if(economyMode==='wallet'){
+      const claimSalary=async()=>{
+        const {data,error}=await supabase.rpc('claim_career_salary_wallet_v1',{p_request_id:crypto.randomUUID()});
+        if(error){console.warn('Server payroll claim:',error.message);return;}
+        if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+        if(data?.next_pay_at)setCareerPayAt(Date.parse(data.next_pay_at));
+        if(Number(data?.amount)>0)setNotice(`PAYDAY · Your ${option.title} salary added ${Number(data.amount).toLocaleString('en-US')}.`);
+      };
+      claimSalary();
+      const timer=setInterval(claimSalary,60000);
+      return ()=>clearInterval(timer);
+    }
+    if(Date.now()<jailUntil)return;
     const timer=setInterval(()=>{
       const now=Date.now();const hours=Math.floor(Math.max(0,now-careerPayAt)/3600000);
       if(hours>0){const earned=hours*option.salary;setCash(v=>v+earned);setCareerPayAt(v=>v+hours*3600000);setNotice(`PAYDAY · Your ${option.title} salary added ${earned.toLocaleString('en-US')}.`);}
     },60000);
     return ()=>clearInterval(timer);
-  },[saveReady,career?.id,careerPayAt,jailUntil]);
+  },[saveReady,economyMode,session?.user?.id,career?.id,careerPayAt,jailUntil]);
 
   const active = buildings.find(b => b.id === selected);
   const interiorProfile = insideBuilding ? getInteriorProfile(insideBuilding) : interiorProfiles.HQ;
@@ -2379,13 +2410,25 @@ export default function App() {
     setNotice(`Job completed. +${cashReward.toLocaleString('en-US')} cash and +${respectReward} respect.`);
   }
 
-  function confirmCareer(){
+  async function confirmCareer(){
     const option=careerOptions.find(x=>x.id===careerPreview);
     if(!option||activeJob||Date.now()<jailUntil)return;
-    if(criminalRecord&&option.id!=='criminal'){setNotice('A criminal record permanently blocks government employment.');return;}
-    setCareer({id:option.id,rank:career?.id===option.id?(career.rank||0):(option.id==='criminal'?1:0)});
-    setSecondaryCareer(option.id==='bank'&&secondaryCareer==='property'?'property':null);
-    setCareerPayAt(Date.now());if(option.id==='criminal')setCriminalRecord(true);
+    const requestedSecondary=option.id==='bank'&&secondaryCareer==='property'?'property':null;
+    if(economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('confirm_player_career_wallet_v1',{
+        p_career_id:option.id,p_secondary_career:requestedSecondary,p_request_id:crypto.randomUUID()
+      });
+      if(error){setNotice('Career confirmation failed: '+error.message);return;}
+      setCareer({id:data.career_id,rank:data.career_rank});
+      setSecondaryCareer(data.secondary_career||null);
+      setCareerPayAt(data.next_pay_at?Date.parse(data.next_pay_at):Date.now());
+      if(data.criminal_record)setCriminalRecord(true);
+    }else{
+      if(criminalRecord&&option.id!=='criminal'){setNotice('A criminal record permanently blocks government employment.');return;}
+      setCareer({id:option.id,rank:career?.id===option.id?(career.rank||0):(option.id==='criminal'?1:0)});
+      setSecondaryCareer(requestedSecondary);
+      setCareerPayAt(Date.now());if(option.id==='criminal')setCriminalRecord(true);
+    }
     setJobSubTab('specialty');
     setNotice(`${option.title.toUpperCase()} CONFIRMED. Your career is now active.`);
   }
