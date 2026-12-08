@@ -1322,8 +1322,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                   <ellipse cy="13" rx={r+8} ry={r*.48} fill="#102015" opacity=".55"/>
                   <path d={'M-4 11v-'+(r+13)+'h8V11'} fill="#654a32" stroke="#b08b59" strokeWidth="1.5"/>
                   <ellipse cy={-r*.58} rx={r*1.25} ry={r*.9} fill="#203c29" opacity=".75"/>
-                  <circle cx="-7" cy="-'+(r*.8)+'" r={r*.76} fill={n%2?"#426d40":"#5a7f48"} stroke="#9caf78" strokeWidth="2"/>
-                  <circle cx="8" cy="-'+(r*.9)+'" r={r*.8} fill={n%2?"#5b8048":"#719456"} stroke="#b0bd83" strokeWidth="1.8"/>
+                  <circle cx="-7" cy={-r*.8} r={r*.76} fill={n%2?"#426d40":"#5a7f48"} stroke="#9caf78" strokeWidth="2"/>
+                  <circle cx="8" cy={-r*.9} r={r*.8} fill={n%2?"#5b8048":"#719456"} stroke="#b0bd83" strokeWidth="1.8"/>
                   <circle cy={-r*1.42} r={r*.72} fill="#7f9d5b" stroke="#c1c995" strokeWidth="1.4"/>
                   <circle cx="-5" cy={-r*1.55} r="4" fill="#d1d9a0" opacity=".55"/>
                 </g>;
