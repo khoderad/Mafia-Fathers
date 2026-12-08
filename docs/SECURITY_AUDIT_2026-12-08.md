@@ -246,3 +246,10 @@ These flows currently have useful server-side validation and row locking, but th
 - Rechecked the frontend source; it still loads and autosaves the legacy save object, so this is not a stable cutover snapshot.
 - No balance, ledger row, migration, or frontend code was changed in this recheck. Do not write the observed +7,563 as an adjustment: it is only a transient difference while the legacy source remains live.
 - Next safe action is to implement a server-side maintenance/cutover transaction that locks the affected save and wallet rows, snapshots the final legacy balance, records a clearly typed reconciliation ledger entry, and moves the client to wallet reads/writes as one coordinated release. Until then keep the authoritative-wallet inflation gate false.
+
+
+## Wallet cutover plan documented — 2026-12-08
+- Added `docs/WALLET_CUTOVER_PLAN.md` with a staged, atomic migration sequence and explicit safety gates.
+- The first vertical slice is residential purchase/sale/rent, because those database functions already validate ownership and lock related rows but still settle against legacy cash.
+- The plan requires frontend autosave to stop accepting browser-supplied cash before cutover, a controlled maintenance lock, row-locked final legacy snapshots, explicit reconciliation ledger entries, and all-or-nothing wallet activation.
+- This is documentation only. No database migration, balance mutation, wallet-authority change, inflation-gate change, APK build, or deployment was performed.
