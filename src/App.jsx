@@ -673,34 +673,30 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             })}
           </g>
           <g className="admin-defined-architecture">
-            {cityStructures.map(b=>{
+            {cityStructures.filter(b=>['bank','police','hospital','city_hall','office','park','factory','garage','warehouse'].includes(b.building_type)).map(b=>{
               const x=Number(b.x)*26,y=Number(b.y)*32;
               const palette={
                 bank:['#9a8052','#59472f','#352e24'],police:['#6b7d7a','#3e5554','#283c3d'],
                 hospital:['#b2b5a5','#68756b','#3e4942'],city_hall:['#a28b62','#6d5739','#403a2b'],
                 office:['#879080','#53604f','#30392f'],park:['#53734a','#345038','#203727'],
                 factory:['#77756b','#4a4b43','#2c302d'],garage:['#77776c','#4d5149','#30342f'],
-                nightclub:['#785d75','#4b354e','#2a2534'],warehouse:['#777064','#514b40','#302e28'],
-                jewelry:['#9c8058','#665039','#3d3026'],car_factory:['#73858a','#465a60','#293b40'],
-                fashion_brand:['#9a806f','#654e48','#392e2b'],safehouse:['#796c55','#514638','#302a22'],
-                tower:['#75817a','#4c5a54','#2d3833'],apartment:['#827b69','#574f41','#343129'],
-                residential:['#8b795b','#5b4b37','#393126']
+                warehouse:['#777064','#514b40','#302e28']
               };
-              const colors=palette[b.building_type]||palette.residential;
-              const tall=['tower','apartment','office','hospital','city_hall'].includes(b.building_type);
-              const w=tall?62:48,h=tall?58:38,levels=tall?4:2;
+              const colors=palette[b.building_type]||palette.office;
+              const civicLarge=['city_hall','hospital','bank'].includes(b.building_type);
+              const w=civicLarge?30:24,h=civicLarge?27:21,wall= civicLarge?37:30;
               return <g key={'admin-structure-'+b.id} transform={'translate('+x+' '+y+')'}>
-                <path d={'M-'+w+' 0L0 -'+h+' '+w+' 0 0 '+h+'Z'} fill={colors[0]} stroke="#d4bd8d" strokeWidth="3"/>
-                <path d={'M-'+w+' 0V'+(h+levels*20)+'L0 '+(h*1.6+levels*20)+'V'+h+'Z'} fill={colors[1]} stroke="#a58d61" strokeWidth="2"/>
-                <path d={'M'+w+' 0V'+(h+levels*20)+'L0 '+(h*1.6+levels*20)+'V'+h+'Z'} fill={colors[2]} stroke="#8b7959" strokeWidth="2"/>
-                {Array.from({length:levels},(_,i)=><g key={i}>
-                  <path d={'M-'+(w*.62)+' '+(10+i*18)+'h13v10h-13z M'+(w*.2)+' '+(10+i*18)+'h13v10h-13z'} fill="#e5d19c" opacity=".9"/>
-                  <path d={'M'+(w*.35)+' '+(10+i*18)+'h13v10h-13z'} fill="#e5d19c" opacity=".75"/>
+                <path d={'M-'+w+' 0L0 -'+h+' '+w+' 0 0 '+h+'Z'} fill={colors[0]} stroke="#d4bd8d" strokeWidth="2"/>
+                <path d={'M-'+w+' 0V'+wall+'L0 '+(wall+h*.45)+'V'+h+'Z'} fill={colors[1]} stroke="#a58d61" strokeWidth="1.5"/>
+                <path d={'M'+w+' 0V'+wall+'L0 '+(wall+h*.45)+'V'+h+'Z'} fill={colors[2]} stroke="#8b7959" strokeWidth="1.5"/>
+                {Array.from({length:2},(_,i)=><g key={i}>
+                  <path d={'M-'+(w*.62)+' '+(8+i*12)+'h6v7h-6z M'+(w*.22)+' '+(8+i*12)+'h6v7h-6z'} fill="#e5d19c" opacity=".9"/>
+                  <path d={'M'+(w*.35)+' '+(8+i*12)+'h6v7h-6z'} fill="#e5d19c" opacity=".75"/>
                 </g>)}
-                {b.building_type==='police'&&<path d="M-15 -28h30v12h-30z" fill="#b9d1d2" stroke="#283c3d" strokeWidth="2"/>}
-                {b.building_type==='hospital'&&<path d="M-7 -30h14v34h-14z M-17 -20h34v14h-34z" fill="#e8e4d7"/>}
-                {b.building_type==='bank'&&<path d="M-26 -12L0 -35 26 -12Z" fill="#d8c18d" stroke="#6e5938" strokeWidth="2"/>}
-                <text x="0" y={h+levels*20+26} textAnchor="middle" fill="#f1dfb8" fontSize="16" fontWeight="bold" stroke="#151914" strokeWidth="4" paintOrder="stroke">{b.display_name.toUpperCase()}</text>
+                {b.building_type==='police'&&<path d="M-10 -19h20v7h-20z" fill="#b9d1d2" stroke="#283c3d" strokeWidth="1.5"/>}
+                {b.building_type==='hospital'&&<path d="M-4 -21h8v20h-8z M-10 -15h20v8h-20z" fill="#e8e4d7"/>}
+                {b.building_type==='bank'&&<path d="M-17 -9L0 -25 17 -9Z" fill="#d8c18d" stroke="#6e5938" strokeWidth="1.5"/>}
+                <text x="0" y={wall+h*.45+15} textAnchor="middle" fill="#f1dfb8" fontSize="10" fontWeight="bold" stroke="#151914" strokeWidth="2.5" paintOrder="stroke">{b.display_name.toUpperCase()}</text>
               </g>;
             })}
           </g>
@@ -815,16 +811,6 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           {x:1300,y:1600},{x:390,y:1700},{x:2020,y:1700},{x:850,y:2550},{x:1650,y:2150},{x:900,y:2900},
           {x:1200,y:850},{x:390,y:1300},{x:2010,y:350},{x:430,y:900},{x:2025,y:900},{x:1250,y:2100},{x:2025,y:2700}
         ].filter(p=>!cityStructures.some(b=>Math.abs(Number(b.x)-Number((p.x/2600*100).toFixed(3)))<.01&&Math.abs(Number(b.y)-Number((p.y/3200*100).toFixed(3)))<.01)).map((p,i)=><button key={'admin-special-'+i} className="admin-building-hit admin-special-hit" style={{left:(p.x/2600*100)+'%',top:(p.y/3200*100)+'%'}} onClick={()=>onSelectCityLot({x:p.x,y:p.y,record:null})} aria-label="Assign civic or landmark building type"><span>＋</span></button>)}
-        {adminMode && Array.from({length:24},(_,iy)=>Array.from({length:24},(_,ix)=>{
-          const x=225+ix*92,y=225+iy*118;
-          const roadX=[680,1050,1300,1450,1850,2200].some(v=>Math.abs(x-v)<47);
-          const roadY=[620,1050,1500,1600,1950,2380].some(v=>Math.abs(y-v)<48);
-          const reserved=[[1300,1600,300],[1300,850,175],[430,900,205],[2025,900,185],[1250,2100,230],[2025,2700,190],[390,1300,135],[390,1700,135],[2020,1700,135],[850,2550,140],[1650,2150,145],[900,2900,145],[1300,330,145],[2010,350,140]];
-          if(roadX||roadY||reserved.some(([cx,cy,r])=>Math.hypot(x-cx,y-cy)<r)||x<190||x>2440||y<170||y>3070)return null;
-          const px=Number((x/2600*100).toFixed(3)),py=Number((y/3200*100).toFixed(3));
-          if(cityStructures.some(b=>Math.abs(Number(b.x)-px)<.01&&Math.abs(Number(b.y)-py)<.01))return null;
-          return <button key={'admin-lot-'+ix+'-'+iy} className="admin-building-hit" style={{left:px+'%',top:py+'%'}} onClick={()=>onSelectCityLot({x,y,record:null})} aria-label="Assign building type"><span>＋</span></button>;
-        })).flat()}
         {plots.filter(p => !p.built).map(p => <button key={p.id} className={'land-plot '+(p.owned ? 'owned ' : '')+(selectedPlot === p.id ? 'chosen' : '')} style={{ left: (p.x / 2600 * 100) + '%', top: (p.y / 3200 * 100) + '%' }} onClick={() => onSelectPlot(p.id)}><span>{p.owned ? '⌂' : '+'}</span><small>{p.owned ? 'OWNED LAND' : 'FOR SALE'}</small></button>)}
         {buildings.map(b => <button key={b.id} className={'building '+(selected === b.id ? 'chosen' : '')} style={{ left: b.x + '%', top: b.y + '%' }} onClick={() => onSelect(b.id)}>
           <span className="building-icon">{b.icon}</span><span className="building-label">{b.name}</span><small>LVL {b.level}</small>
@@ -854,15 +840,14 @@ export default function App() {
   const [adminEditing, setAdminEditing] = useState(false);
   const [cityStructures, setCityStructures] = useState([]);
   const [cityEditor, setCityEditor] = useState(null);
-  const [cityEditorType, setCityEditorType] = useState('residential');
+  const [cityEditorType, setCityEditorType] = useState('police');
   const [cityEditorName, setCityEditorName] = useState('');
   const [cityEditorBusy, setCityEditorBusy] = useState(false);
+  // Admin assigns public/civic functions only. Player-owned homes and businesses stay personal assets.
   const cityBuildingTypes = [
-    ['residential','Residential House'],['apartment','Apartment Building'],['tower','Residential Tower'],
-    ['bank','Bank'],['police','Police Station'],['hospital','Hospital'],['city_hall','City Hall'],
-    ['office','Office / Administration'],['park','Public Park'],['factory','Factory'],['garage','Garage'],
-    ['nightclub','Nightclub'],['warehouse','Warehouse'],['jewelry','Jewelry Factory'],
-    ['car_factory','Automotive Factory'],['fashion_brand','Fashion Brand'],['safehouse','Safehouse']
+    ['bank','Public Bank'],['police','Police Station'],['hospital','Hospital'],['city_hall','City Hall'],
+    ['office','Public Administration'],['park','Public Park'],['factory','Municipal / Industrial Facility'],
+    ['garage','Public Garage'],['warehouse','Public Warehouse']
   ];
   const [networkFamily,setNetworkFamily]=useState(null), [networkMembers,setNetworkMembers]=useState([]), [familyDirectory,setFamilyDirectory]=useState([]), [familyRankings,setFamilyRankings]=useState([]), [familyBattles,setFamilyBattles]=useState([]), [familyQuery,setFamilyQuery]=useState(''), [familyNotice,setFamilyNotice]=useState('Create a family or find one to join.');
   const [saveReady, setSaveReady] = useState(false);
@@ -988,8 +973,8 @@ export default function App() {
     if (!isCityAdmin) return;
     const record=lot.record || cityStructures.find(b=>Math.abs(Number(b.x)-Number((lot.x/2600*100).toFixed(3)))<.01&&Math.abs(Number(b.y)-Number((lot.y/3200*100).toFixed(3)))<.01);
     setCityEditor({x:lot.x,y:lot.y,record:record||null});
-    setCityEditorType(record?.building_type||'residential');
-    setCityEditorName(record?.display_name||'Residential Property');
+    setCityEditorType(cityBuildingTypes.some(([type])=>type===record?.building_type)?record.building_type:'police');
+    setCityEditorName(record?.display_name||'Public Facility');
   }
   async function saveCityBuilding() {
     if (!isCityAdmin || !cityEditor || !session?.user?.id) return;
@@ -997,6 +982,7 @@ export default function App() {
     const py=Number((cityEditor.y/3200*100).toFixed(3));
     const display_name=cityEditorName.trim();
     if(display_name.length<2){setNotice('Building name must contain at least 2 characters.');return;}
+    if(!cityBuildingTypes.some(([type])=>type===cityEditorType)){setNotice('Only public city facilities can be assigned by the administrator.');return;}
     setCityEditorBusy(true);
     const payload={x:px,y:py,building_type:cityEditorType,display_name,updated_by:session.user.id,updated_at:new Date().toISOString()};
     const result=cityEditor.record
