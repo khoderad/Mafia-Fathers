@@ -1789,3 +1789,24 @@
   .game-app .ios-city-map .lamp-halo,
   .game-app .ios-city-map .signal-halo{animation:none!important}
 }
+
+
+/* GRAPHICS PASS 20 · detailed road traffic and night illumination */
+.game-app .ios-city-map .vehicle-car,
+.game-app .ios-city-map .vehicle-truck,
+.game-app .ios-city-map .vehicle-motorcycle{transform-box:fill-box;transform-origin:center}
+.game-app .ios-city-map .vehicle-car path,
+.game-app .ios-city-map .vehicle-truck path{stroke-linejoin:round}
+.game-app .ios-city-map .vehicle-headlight{filter:drop-shadow(0 0 4px #ffe4a3)}
+.game-app .ios-city-map .vehicle-taillight{opacity:.8;filter:drop-shadow(0 0 2px #e36b55)}
+.city-night .ios-city-map .vehicle-headlight{opacity:1}
+.city-night .ios-city-map .vehicle-taillight{opacity:1}
+.game-app .ios-city-map .signature-building-model text{letter-spacing:.8px}
+.game-app .ios-city-map .street-network path{stroke-linecap:round}
+.game-app .ios-city-map .road-markings{filter:drop-shadow(0 1px 1px #090d0b)}
+.game-app .ios-city-map .public-parks circle{filter:drop-shadow(0 3px 2px #0b120c)}
+.game-app .ios-city-map .public-parks path{stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){
+  .game-app .ios-city-map .vehicle-headlight,
+  .game-app .ios-city-map .vehicle-taillight{filter:none}
+}
