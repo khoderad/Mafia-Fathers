@@ -1894,3 +1894,15 @@
   .game-app .map-controls{bottom:56px}
   .game-app .map-hint{bottom:60px}
 }
+
+
+/* Premium park assets and stronger 2.5D building readability */
+.public-parks .premium-park{filter:drop-shadow(0 12px 8px #071009a8)}
+.public-parks .park-tree{filter:drop-shadow(0 5px 3px #0b160dcc)}
+.public-parks .park-bench,.public-parks .park-lamp{filter:drop-shadow(0 3px 2px #0b100b)}
+.home-model{filter:drop-shadow(0 5px 3px #080d09a8)}
+.home-model.tower{filter:drop-shadow(0 8px 5px #080d09c9)}
+.home-model .roof-equipment{filter:drop-shadow(0 2px 2px #080d09)}
+@media(max-width:700px){
+  .public-parks .premium-park text{font-size:21px}
+}
