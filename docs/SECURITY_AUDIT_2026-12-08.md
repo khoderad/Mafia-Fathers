@@ -267,3 +267,12 @@ These flows currently have useful server-side validation and row locking, but th
 - Applied migration `harden_wallet_property_rpc_replay_locks` with post-lock idempotency rechecks for property purchase/sale (after unit lock) and rent claims (after per-player claim lock).
 - Re-verified the three functions include post-lock rechecks; authenticated EXECUTE remains granted and anon EXECUTE remains denied.
 - Authenticated E2E/concurrency tests are still pending; migration control remains `legacy` and the wallet RPCs are not live gameplay paths.
+
+
+### Phase 0 safe save/snapshot RPCs — 2026-12-08
+- Applied migration `add_wallet_cutover_snapshot_and_safe_save_rpc`.
+- Added authenticated `get_player_economy_snapshot()` and `save_player_non_economic_state(jsonb)`. Both require `auth.uid()`, use empty search_path, and revoke EXECUTE from PUBLIC/anon.
+- The save RPC rejects a supplied `cash` field, requires an object payload, caps payload size at 64 KiB, locks the caller's save row and preserves the existing database cash value.
+- Verified both functions are SECURITY DEFINER, auth-checked, anon EXECUTE=false and authenticated EXECUTE=true. Current economy migration mode remains `legacy`.
+- Security Advisor now includes these intentionally callable authenticated SECURITY DEFINER RPCs in its lint findings; their scope is limited to the caller's own save/snapshot. No blanket revocation was made.
+- Not connected to the frontend: replacing current autosave before migrating all 19 cash mutation paths would stop cash changes from persisting. No player save, balance, ledger row, or gameplay behavior changed.
