@@ -587,6 +587,38 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               </g>;
             })}
           </g>
+          <g className="admin-defined-architecture">
+            {cityStructures.map(b=>{
+              const x=Number(b.x)*26,y=Number(b.y)*32;
+              const palette={
+                bank:['#9a8052','#59472f','#352e24'],police:['#6b7d7a','#3e5554','#283c3d'],
+                hospital:['#b2b5a5','#68756b','#3e4942'],city_hall:['#a28b62','#6d5739','#403a2b'],
+                office:['#879080','#53604f','#30392f'],park:['#53734a','#345038','#203727'],
+                factory:['#77756b','#4a4b43','#2c302d'],garage:['#77776c','#4d5149','#30342f'],
+                nightclub:['#785d75','#4b354e','#2a2534'],warehouse:['#777064','#514b40','#302e28'],
+                jewelry:['#9c8058','#665039','#3d3026'],car_factory:['#73858a','#465a60','#293b40'],
+                fashion_brand:['#9a806f','#654e48','#392e2b'],safehouse:['#796c55','#514638','#302a22'],
+                tower:['#75817a','#4c5a54','#2d3833'],apartment:['#827b69','#574f41','#343129'],
+                residential:['#8b795b','#5b4b37','#393126']
+              };
+              const colors=palette[b.building_type]||palette.residential;
+              const tall=['tower','apartment','office','hospital','city_hall'].includes(b.building_type);
+              const w=tall?62:48,h=tall?58:38,levels=tall?4:2;
+              return <g key={'admin-structure-'+b.id} transform={'translate('+x+' '+y+')'}>
+                <path d={'M-'+w+' 0L0 -'+h+' '+w+' 0 0 '+h+'Z'} fill={colors[0]} stroke="#d4bd8d" strokeWidth="3"/>
+                <path d={'M-'+w+' 0V'+(h+levels*20)+'L0 '+(h*1.6+levels*20)+'V'+h+'Z'} fill={colors[1]} stroke="#a58d61" strokeWidth="2"/>
+                <path d={'M'+w+' 0V'+(h+levels*20)+'L0 '+(h*1.6+levels*20)+'V'+h+'Z'} fill={colors[2]} stroke="#8b7959" strokeWidth="2"/>
+                {Array.from({length:levels},(_,i)=><g key={i}>
+                  <path d={'M-'+(w*.62)+' '+(10+i*18)+'h13v10h-13z M'+(w*.2)+' '+(10+i*18)+'h13v10h-13z'} fill="#e5d19c" opacity=".9"/>
+                  <path d={'M'+(w*.35)+' '+(10+i*18)+'h13v10h-13z'} fill="#e5d19c" opacity=".75"/>
+                </g>)}
+                {b.building_type==='police'&&<path d="M-15 -28h30v12h-30z" fill="#b9d1d2" stroke="#283c3d" strokeWidth="2"/>}
+                {b.building_type==='hospital'&&<path d="M-7 -30h14v34h-14z M-17 -20h34v14h-34z" fill="#e8e4d7"/>}
+                {b.building_type==='bank'&&<path d="M-26 -12L0 -35 26 -12Z" fill="#d8c18d" stroke="#6e5938" strokeWidth="2"/>}
+                <text x="0" y={h+levels*20+26} textAnchor="middle" fill="#f1dfb8" fontSize="16" fontWeight="bold" stroke="#151914" strokeWidth="4" paintOrder="stroke">{b.display_name.toUpperCase()}</text>
+              </g>;
+            })}
+          </g>
           <g transform="translate(1200 850)"><path d="M-100 10L0 -48 100 10 0 68Z" fill="#171914"/><path d="M-88 0L0 -55 88 0 0 54Z" fill="#88734d" stroke="#d4b77f" strokeWidth="4"/><path d="M-88 0V70L0 125V54Z" fill="#554633"/><path d="M88 0V70L0 125V54Z" fill="#343126"/><text x="0" y="28" fill="#f1d99e" fontSize="22" textAnchor="middle">MF BANK</text></g>
           <g transform="translate(390 1300)"><path d="M-75 0L0 -45 75 0 0 45Z" fill="#92744d" stroke="#d2b579" strokeWidth="4"/><path d="M-75 0V70L0 115V45Z" fill="#554633"/><path d="M75 0V70L0 115V45Z" fill="#302b24"/><text x="0" y="28" fill="#f1d99e" fontSize="18" textAnchor="middle">FAMILY HQ</text></g>
           <g transform="translate(2010 350)"><path d="M-75 0L0 -45 75 0 0 45Z" fill="#665b47" stroke="#bda475" strokeWidth="4"/><path d="M-75 0V70L0 115V45Z" fill="#494236"/><path d="M75 0V70L0 115V45Z" fill="#2f2c26"/><text x="0" y="28" fill="#f1d99e" fontSize="16" textAnchor="middle">MOTOR WORKS</text></g>
