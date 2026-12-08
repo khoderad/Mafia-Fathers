@@ -94,7 +94,7 @@ jobs:
           app=root.find("application")
           app.set(ns+"label","Nexora City")
           app.set(ns+"icon","@mipmap/ic_launcher")
-          p.write_text('<?xml version="1.0" encoding="utf-8"?>\\n'+ET.tostring(root,encoding="unicode"))
+          p.write_text(ET.tostring(root,encoding="unicode"))
           PY
 
       - name: Build debug APK
