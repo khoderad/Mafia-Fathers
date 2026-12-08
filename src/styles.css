@@ -1209,3 +1209,29 @@
 .game-app .map-world .ios-city-map .residential-map-building { pointer-events:all; cursor:pointer; }
 .residential-buy-button.is-owned { color:#b9c3b0; border-color:#64705f; background:#252c25; opacity:.72; cursor:not-allowed; }
 .game-app .property-sheet-open .residential-unit-list { display:flex; }
+
+
+/* Residential towers are placed in vacant residential parcels, never over roads or alleys. */
+.residential-map-building { cursor:pointer; pointer-events:all; }
+.residential-back-button {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  width:100%; min-height:38px; margin:0 0 12px; padding:9px 12px;
+  border:1px solid rgba(201,169,109,.72); background:#29271f;
+  color:#e7d2a4; font-size:10px; font-weight:800; letter-spacing:1.6px;
+  cursor:pointer; position:sticky; top:0; z-index:4;
+}
+.residential-back-button:active { background:#51432d; }
+.game-app .property-sheet.property-sheet-open {
+  max-height:min(76vh,760px); overflow-y:auto; overscroll-behavior:contain;
+}
+.game-app .property-sheet .residential-unit-list {
+  max-height:min(48vh,480px); overflow-y:auto; overscroll-behavior:contain;
+}
+.residential-map-building text { pointer-events:none; }
+@media(max-width:700px) {
+  .game-app .property-sheet.property-sheet-open {
+    right:8px; bottom:76px; width:min(340px,calc(100vw - 16px));
+    max-height:72vh; padding:12px;
+  }
+  .residential-back-button { min-height:42px; font-size:10px; }
+}
