@@ -1673,25 +1673,19 @@ export default function App() {
   return <main className={`app ${tab === 'city' ? 'game-app' : 'menu-app'}`}>
     <header className="topbar">
       <div className="brand"><div className="brand-mark">MF</div><div><strong>MAFIA FATHERS</strong><span>RULE THE UNDERWORLD</span></div></div>
-      <button type="button" className="player profile-open-trigger" onClick={()=>{setProfileTab("profile");setProfileMessage("");setProfileOpen(true);}} aria-label="Open profile"><span className="online-dot" /> DON <b>{profile?.username?.toUpperCase() || 'PLAYER'}</b><div className="avatar">{(profile?.username||"D").slice(0,1).toUpperCase()}</div></button>
+      
     </header>
     {tab !== 'city' && <section className="hero">
       <div><p className="eyebrow">THE CITY IS YOURS TO TAKE</p><h1>WELCOME BACK, <em>DON.</em></h1><p className="sub">Build your family. Control the streets. Become a legend.</p></div>
       <div className="season"><span>SEASON 01</span><strong>THE RISE</strong><small>NEW YORK · 1928</small></div>
     </section>}
-    <section className="stats hud-stats">
-      <div className="stat"><span>CASH</span><strong>$ {cash.toLocaleString('en-US')}</strong><small>↗ Family funds</small></div>
-      <div className="stat"><span>RESPECT</span><strong>{respect.toLocaleString('en-US')}</strong><small>◆ Street reputation</small></div>
-      <div className="stat"><span>FAMILY RANK</span><strong># 128</strong><small>↑ Top 15% this season</small></div>
-      <div className="stat"><span>POWER</span><strong>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')}</strong><small>♜ Territory strength</small></div>
-      <div className="stat income-stat"><span>HOURLY INCOME</span><strong>$ {incomePerHour.toLocaleString('en-US')}</strong><small>↗ Passive earnings</small></div>
-    </section>
+
     <nav className="tabs game-nav">{[['city','⌂','CITY'],['empire','♜','EMPIRE'],['market','＄','HOUSING'],['territory','⚑','TERRITORY'],['family','♟','FAMILY'],['wars','⚔','WARS'],['jobs','▤','JOBS'],['rankings','♛','RANKINGS']].map(([id,icon,label])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}><span>{icon}</span>{label}</button>)}</nav>
     {tab === 'city' && <section className="content-grid city-screen">
       <div className="city-panel map-full-panel">
         <div className="player-island-hud">
           <div className="player-island-profile">
-            <div className="player-island-identity"><div className="player-island-avatar">{(profile?.username||'D').slice(0,1).toUpperCase()}</div><div><b>{profile?.username||'PLAYER'}</b><small>MAFIA FAMILY · ONLINE</small></div></div>
+            <button type="button" className="player-island-identity profile-island-trigger" onClick={()=>{setProfileTab("profile");setProfileMessage("");setProfileOpen(true);}} aria-label="Open player profile"><div className="player-island-avatar">{(profile?.username||'D').slice(0,1).toUpperCase()}</div><div className="player-island-name"><b>{profile?.username||'PLAYER'}</b><small>DON</small><small className="player-family-name">{networkFamily?.name||profile?.family_name||'NO FAMILY'}</small></div></button>
             {isCityAdmin&&<button className={'admin-profile-control '+(adminEditing?'is-active':'')} onClick={()=>adminEditing?setAdminEditing(false):setCityEditor({mode:'instructions'})}><span>⚙</span>{adminEditing?'EXIT ADMIN MODE':'CITY ADMIN CONTROL'}</button>}
           </div>
           <div className="player-island-assets"><span>CASH <b>$ {cash.toLocaleString('en-US')}</b></span><span>RESPECT <b>{respect.toLocaleString('en-US')}</b></span><span>POWER <b>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')}</b></span><span>INCOME <b>$ {incomePerHour.toLocaleString('en-US')}/H</b></span></div>
