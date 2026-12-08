@@ -456,8 +456,23 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <path d="M2160 0H2600V3200H2160Z" fill="url(#ios-water)"/>
           <path d="M2160 0V3200M2180 0V3200" stroke="#a18d63" strokeWidth="12" opacity=".75"/>
           {Array.from({length:12},(_,i)=><path key={'wave'+i} d={'M2200 '+(70+i*120)+'q70 -22 140 0t140 0'} stroke="#8ba9a5" strokeWidth="3" opacity=".25" fill="none"/>)}
-          <path d="M90 180L2050 180M90 540L2050 540M90 900L2050 900M90 1260L2050 1260M90 1620L2050 1620M90 1980L2050 1980M90 2340L2050 2340M90 2700L2050 2700M300 70V3120M780 70V3120M1260 70V3120M1740 70V3120M2220 70V3120" stroke="#171b19" strokeWidth="38" opacity=".82"/>
-          <path d="M90 180L2050 180M90 540L2050 540M90 900L2050 900M90 1260L2050 1260M90 1620L2050 1620M90 1980L2050 1980M90 2340L2050 2340M90 2700L2050 2700M300 70V3120M780 70V3120M1260 70V3120M1740 70V3120M2220 70V3120" stroke="#77766a" strokeWidth="2" strokeDasharray="16 24" opacity=".55"/>
+          <g className="street-network" fill="none" strokeLinecap="round" strokeLinejoin="round">
+            {[
+              "M150 470 C390 390 570 600 820 560 S1250 390 1510 520 S1960 700 2350 560",
+              "M130 1030 C420 900 620 1130 900 1080 S1370 900 1640 1040 S2040 1200 2380 1060",
+              "M120 1660 C390 1510 620 1740 880 1650 S1320 1460 1580 1600 S2030 1800 2390 1640",
+              "M120 2290 C420 2130 620 2380 900 2280 S1350 2100 1630 2250 S2040 2450 2400 2280",
+              "M160 2850 C430 2680 650 2910 930 2810 S1380 2630 1660 2790 S2050 2970 2350 2820",
+              "M470 150 C650 430 430 760 620 1030 S850 1430 700 1720 S820 2310 760 3000",
+              "M1190 120 C1370 420 1110 760 1300 1050 S1510 1450 1330 1740 S1480 2300 1390 3060",
+              "M1900 150 C1700 460 1990 760 1800 1050 S1640 1460 1880 1740 S1830 2330 2050 3010"
+            ].map((d,i)=><g key={'road-'+i}>
+              <path d={d} stroke="#b3a98a" strokeWidth="116" opacity=".72"/>
+              <path d={d} stroke="#252a27" strokeWidth="94"/>
+              <path d={d} stroke="#41433d" strokeWidth="86"/>
+              <path d={d} stroke="#d0bd83" strokeWidth="3" strokeDasharray="24 26" opacity=".82"/>
+            </g>)}
+          </g>
           <g opacity=".95">
             {[[390,320],[820,300],[1020,350],[1450,300],[1880,350],[360,610],[820,590],[1040,560],[1450,610],[1880,620],[380,850],[900,880],[1120,920],[1450,860],[1900,870],[420,1190],[850,1240],[1120,1240],[1480,1230],[1880,1200]].map(([x,y],i)=><g key={'b'+i} transform={'translate('+x+' '+y+')'}>
               <path d="M-65 12L0 -24 68 12 0 48Z" fill="#101410" opacity=".6"/>
@@ -517,9 +532,20 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               <text x="0" y={b.h*.83} textAnchor="middle" fill="#f1e1bd" fontSize="14" letterSpacing="1">{b.name}</text>
             </g>)}
           </g>
-          <g className="sidewalks" fill="none" stroke="#a29a7d" strokeWidth="15" opacity=".62">
-            <path d="M90 208H2050M90 568H2050M90 928H2050M90 1288H2050M90 1648H2050M90 2008H2050M90 2368H2050M90 2728H2050"/>
-            <path d="M328 70V3120M808 70V3120M1288 70V3120M1768 70V3120M2248 70V3120"/>
+          <g className="sidewalks" fill="none" strokeLinecap="round" strokeLinejoin="round">
+            {[
+              "M150 470 C390 390 570 600 820 560 S1250 390 1510 520 S1960 700 2350 560",
+              "M130 1030 C420 900 620 1130 900 1080 S1370 900 1640 1040 S2040 1200 2380 1060",
+              "M120 1660 C390 1510 620 1740 880 1650 S1320 1460 1580 1600 S2030 1800 2390 1640",
+              "M120 2290 C420 2130 620 2380 900 2280 S1350 2100 1630 2250 S2040 2450 2400 2280",
+              "M160 2850 C430 2680 650 2910 930 2810 S1380 2630 1660 2790 S2050 2970 2350 2820",
+              "M470 150 C650 430 430 760 620 1030 S850 1430 700 1720 S820 2310 760 3000",
+              "M1190 120 C1370 420 1110 760 1300 1050 S1510 1450 1330 1740 S1480 2300 1390 3060",
+              "M1900 150 C1700 460 1990 760 1800 1050 S1640 1460 1880 1740 S1830 2330 2050 3010"
+            ].map((d,i)=><g key={'walkway-'+i}>
+              <path d={d} stroke="#a29a7d" strokeWidth="122" opacity=".48"/>
+              <path d={d} stroke="#b8b09a" strokeWidth="8" opacity=".72"/>
+            </g>)}
           </g>
           <g className="island-residents">
             {Array.from({length:16},(_,i)=>{
@@ -531,13 +557,24 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             })}
           </g>
           <g className="island-traffic">
-            {Array.from({length:10},(_,i)=>{
-              const vertical=i%2===1, lane=vertical?([300,780,1260,1740,2220][Math.floor(i/2)]||300):([540,900,1260,1620,1980][Math.floor(i/2)]||540);
-              const colors=['#8c493d','#526d77','#9a855b','#687a62','#77716a'];
-              return <g key={'traffic-'+i} className={'road-vehicle '+(i%4===0?'truck':i%4===1?'motorcycle':'car')} transform={vertical?'translate('+lane+' 0)':'translate(0 '+lane+')'}>
-                {i%4===0?<><path d="M-28 -13h38v26h-38z" fill={colors[i%5]} stroke="#d0bd91" strokeWidth="3"/><path d="M10 -10h18v23H10z" fill="#7b8580" stroke="#d0bd91" strokeWidth="2"/></>:i%4===1?<><circle cx="-10" cy="0" r="7" fill="#1b1b19" stroke="#c6b58c" strokeWidth="2"/><circle cx="13" cy="0" r="7" fill="#1b1b19" stroke="#c6b58c" strokeWidth="2"/><path d="M-10 0l8 -12 15 12 -13 0z" fill={colors[i%5]} stroke="#d0bd91" strokeWidth="2"/></>:<><path d="M-24 0l10 -12h27l12 12 -12 12h-27z" fill={colors[i%5]} stroke="#d0bd91" strokeWidth="2"/><path d="M-9 -8h18l7 8h-32z" fill="#b4c1b6"/></>}
+            {[
+              "M170 452 C390 372 570 582 820 542 S1250 372 1510 502 S1960 682 2330 542",
+              "M2330 520 C1960 738 1510 558 1510 540 S1250 428 820 578 S390 408 170 478",
+              "M150 1012 C420 882 620 1112 900 1062 S1370 882 1640 1022 S2040 1182 2360 1042",
+              "M2360 1080 C2040 1220 1640 1060 1640 1040 S1370 920 900 1100 S420 920 150 1048",
+              "M140 1642 C390 1492 620 1722 880 1632 S1320 1442 1580 1582 S2030 1782 2370 1622",
+              "M2370 1680 C2030 1820 1580 1620 1580 1620 S1320 1500 880 1680 S390 1540 140 1690",
+              "M140 2272 C420 2112 620 2362 900 2262 S1350 2082 1630 2232 S2040 2432 2380 2262",
+              "M2380 2320 C2040 2470 1630 2290 1630 2270 S1350 2140 900 2300 S420 2160 140 2320",
+              "M490 170 C670 450 450 780 640 1050 S870 1450 720 1740 S840 2330 780 2980",
+              "M740 2980 C800 2330 680 1740 740 1740 S890 1450 660 1050 S470 780 510 170"
+            ].map((path,i)=>{
+              const color=['#8c493d','#526d77','#9a855b','#687a62','#77716a'][i%5];
+              const type=i%5===0?'truck':i%5===1?'motorcycle':'car';
+              return <g key={'traffic-'+i} className={'road-vehicle '+type}>
+                {type==='truck'?<><rect x="-32" y="-13" width="42" height="26" rx="3" fill={color} stroke="#d0bd91" strokeWidth="3"/><rect x="10" y="-10" width="20" height="22" rx="2" fill="#7b8580" stroke="#d0bd91" strokeWidth="2"/></>:type==='motorcycle'?<><circle cx="-13" cy="0" r="7" fill="#171a18" stroke="#c6b58c" strokeWidth="2"/><circle cx="13" cy="0" r="7" fill="#171a18" stroke="#c6b58c" strokeWidth="2"/><path d="M-13 0l9 -12 17 12 -13 0z" fill={color} stroke="#d0bd91" strokeWidth="2"/></>:<><path d="M-27 0l10 -12h29l15 12 -15 12h-29z" fill={color} stroke="#d0bd91" strokeWidth="2"/><path d="M-10 -8h19l8 8h-34z" fill="#b4c1b6"/></>}
                 <circle className="vehicle-headlight" cx="25" cy="-5" r="3" fill="#fff0bd"/><circle className="vehicle-headlight" cx="25" cy="5" r="3" fill="#fff0bd"/>
-                <animateMotion path={vertical?(i%4===1?'M0 3100V80':'M0 80V3100'):(i%4===1?'M2500 0H80':'M80 0H2500')} dur={(isNight ? (i%3===0?58:i%3===1?76:94) : (i%3===0?32:i%3===1?46:58))+'s'} repeatCount="indefinite"/>
+                <animateMotion path={path} rotate="auto" dur={(isNight?76+i%3*13:38+i%3*8)+'s'} repeatCount="indefinite"/>
               </g>;
             })}
           </g>
