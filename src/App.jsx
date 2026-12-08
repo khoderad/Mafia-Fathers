@@ -1369,6 +1369,53 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               </g>;
             })}
           </g>
+          <g className="city-landmarks">
+            <g transform="translate(1080 560)" className="landmark-skyscraper">
+              <ellipse cy="198" rx="78" ry="22" fill="#080d0b" opacity=".5"/>
+              <path d="M-62 0L0 -34 62 0 0 34Z" fill="#839b91" stroke="#d5c49a" strokeWidth="2"/>
+              <path d="M-62 0V160L0 194V34Z" fill="#48666a" stroke="#aebca8" strokeWidth="2"/>
+              <path d="M62 0V160L0 194V34Z" fill="#2f4c53" stroke="#8ca49a" strokeWidth="2"/>
+              <path d="M-48 0L-48 143M-32 -9V152M-16 -18V160M0 -27V168M16 -18V160M32 -9V152M48 0V143" stroke="#c7d9ca" strokeWidth="3" opacity=".55"/>
+              {Array.from({length:9},(_,i)=><g key={i}><path d={'M-55 '+(16+i*15)+'L0 '+(45+i*15)+'L55 '+(16+i*15)} stroke="#a9c3b7" strokeWidth="1.2" opacity=".6"/><path d={'M-'+(42-i%3*3)+' '+(18+i*15)+'h7v8h-7z M'+(28-i%3*3)+' '+(26+i*15)+'h7v8h-7z'} fill="#f0d69c"/></g>)}
+              <path d="M0 -34V-92M-10 -76H10" stroke="#bca879" strokeWidth="4"/>
+              <path d="M-16 -34L0 -49 16 -34" fill="#9eb0a2" stroke="#d6c59b" strokeWidth="2"/>
+            </g>
+            <g transform="translate(560 1190)" className="landmark-church">
+              <ellipse cy="96" rx="68" ry="18" fill="#080d0b" opacity=".48"/>
+              <path d="M-54 0L0 -30 54 0 0 30Z" fill="#9c8867" stroke="#d7c49a" strokeWidth="2"/>
+              <path d="M-54 0V72L0 102V30Z" fill="#74614a" stroke="#c6b18a" strokeWidth="2"/>
+              <path d="M54 0V72L0 102V30Z" fill="#4b4b40" stroke="#a58d66" strokeWidth="2"/>
+              <path d="M-28 -10V-60L0 -78 28 -60V-10Z" fill="#8e7b5a" stroke="#d3bd91" strokeWidth="2"/>
+              <path d="M-28 -60L0 -82 28 -60 0 -42Z" fill="#b49b70" stroke="#e1d0a6" strokeWidth="2"/>
+              <path d="M-13 -50v-15h26v15" fill="#d8c69c" stroke="#5e5140" strokeWidth="2"/>
+              <path d="M0 -82V-118M-10 -106H10" stroke="#d7c69e" strokeWidth="4"/>
+              <path d="M-7 20q7 -18 14 0v27H-7z" fill="#253a3c" stroke="#d2c39b" strokeWidth="2"/>
+              <path d="M-39 17q8 -16 16 0v18h-16z M23 17q8 -16 16 0v18H23z" fill="#314b4b" stroke="#c8b58d" strokeWidth="2"/>
+              <path d="M-12 74h24v28h-24z" fill="#342e24" stroke="#c3a77c" strokeWidth="2"/>
+            </g>
+            <g transform="translate(1640 1250)" className="landmark-theatre">
+              <ellipse cy="72" rx="76" ry="16" fill="#080d0b" opacity=".5"/>
+              <path d="M-72 0L0 -38 72 0 0 38Z" fill="#9b7952" stroke="#d8c093" strokeWidth="2"/>
+              <path d="M-72 0V48L0 86V38Z" fill="#684638" stroke="#c5a578" strokeWidth="2"/>
+              <path d="M72 0V48L0 86V38Z" fill="#40372f" stroke="#9e8159" strokeWidth="2"/>
+              <path d="M-56 -5L0 -34 56 -5 0 24Z" fill="#513b35" stroke="#d7b77e" strokeWidth="2"/>
+              <path d="M-45 0L0 24 45 0" stroke="#f0d18b" strokeWidth="4" fill="none"/>
+              {Array.from({length:9},(_,i)=><circle key={i} cx={-38+i*9.5} cy={12-i%2*2} r="2.4" fill="#ffe4a4"/>)}
+              <rect x="-29" y="27" width="58" height="13" rx="2" fill="#241f1b" stroke="#d7b77e" strokeWidth="1.5"/>
+              <text x="0" y="37" textAnchor="middle" fill="#f5d99e" fontSize="8" letterSpacing="1.2">GRAND</text>
+              <path d="M-8 50h16v36H-8z" fill="#2b2721" stroke="#b79c70" strokeWidth="1.5"/>
+            </g>
+            <g transform="translate(2040 2640)" className="landmark-factory">
+              <ellipse cy="86" rx="90" ry="18" fill="#080d0b" opacity=".48"/>
+              <path d="M-82 0L0 -34 82 0 0 34Z" fill="#77786d" stroke="#c4b596" strokeWidth="2"/>
+              <path d="M-82 0V62L0 96V34Z" fill="#555a51" stroke="#a59d85" strokeWidth="2"/>
+              <path d="M82 0V62L0 96V34Z" fill="#383f3a" stroke="#918c79" strokeWidth="2"/>
+              <path d="M-68 -6L-42 -22 -16 -6 10 -22 36 -6 62 -22 78 -12" fill="none" stroke="#c6bca2" strokeWidth="6"/>
+              <path d="M-48 -20v-62h18v62M28 -12v-88h19v88" fill="#555b55" stroke="#c0b79f" strokeWidth="2"/>
+              <path d="M-43 -82q-18 -18 0 -32q18 14 0 32M37 -100q-18 -18 0 -32q18 14 0 32" fill="#c4c9bf" opacity=".2" className="factory-smoke"/>
+              {Array.from({length:5},(_,i)=><rect key={i} x={-63+i*27} y={25+i%2*5} width="13" height="16" fill="#e2c17d" stroke="#343b36" strokeWidth="1"/>)}
+            </g>
+          </g>
           <g className="commercial-frontages">
             {[
               {x:330,y:790,w:35,h:45,wall:'#704b39',roof:'#a47b55',sign:'CAFE',awning:'#a45d49'},
