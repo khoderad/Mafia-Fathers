@@ -1797,6 +1797,7 @@ export default function App() {
   const [realEstateUnits,setRealEstateUnits]=useState([]);
   const [realEstateAgents,setRealEstateAgents]=useState([]);
   const [realEstateListings,setRealEstateListings]=useState([]);
+  const [realEstateLedger,setRealEstateLedger]=useState([]);
   const [realEstateUnitId,setRealEstateUnitId]=useState('');
   const [realEstateAgentId,setRealEstateAgentId]=useState('');
   const [realEstatePrice,setRealEstatePrice]=useState('');
@@ -3176,13 +3177,14 @@ export default function App() {
 
   async function loadRealEstateDashboard(){
     if(!session?.user?.id)return;
-    const [{data:units},{data:agents},{data:listings},{data:myOffice}]=await Promise.all([
+    const [{data:units},{data:agents},{data:listings},{data:myOffice},{data:ledger}]=await Promise.all([
       supabase.from('residential_units').select('id,unit_number,floor_number,price,property_use').eq('owner_id',session.user.id).order('unit_number'),
       supabase.from('player_commercial_offices').select('user_id,unit_id').eq('office_type','real_estate').eq('status','active'),
       supabase.from('real_estate_mandates').select('*').order('created_at',{ascending:false}),
-      supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',session.user.id).eq('status','active').maybeSingle()
+      supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',session.user.id).eq('status','active').maybeSingle(),
+      supabase.from('wallet_transactions').select('amount,metadata,created_at').eq('user_id',session.user.id).eq('reference_type','real_estate_mandate').order('created_at',{ascending:false})
     ]);
-    setRealEstateUnits(units||[]);setRealEstateAgents(agents||[]);setRealEstateListings(listings||[]);setRealEstateMyAgency(myOffice?.office_type==='real_estate');
+    setRealEstateUnits(units||[]);setRealEstateAgents(agents||[]);setRealEstateListings(listings||[]);setRealEstateMyAgency(myOffice?.office_type==='real_estate');setRealEstateLedger(ledger||[]);
   }
   async function registerRealEstateAgency(){
     setRealEstateBusy(true);const {error}=await supabase.rpc('register_real_estate_agent_v1');setRealEstateBusy(false);
@@ -3576,6 +3578,9 @@ export default function App() {
         {!realEstateMyAgency&&<><p className="muted">To receive mandates, own one active commercial office and register it as a real-estate agency.</p><button className="gold-button" disabled={realEstateBusy} onClick={registerRealEstateAgency}>REGISTER COMMERCIAL OFFICE AS AGENCY</button></>}
         <h3 className="family-section-title">GRANT AN EXCLUSIVE SALE MANDATE</h3>
         {realEstateUnits.length===0?<div className="empty-crew">You have no owned residential units available to list.</div>:<div className="taxi-vehicle-form"><select value={realEstateUnitId} onChange={e=>setRealEstateUnitId(e.target.value)}><option value="">Select your property</option>{realEstateUnits.map(u=><option key={u.id} value={u.id}>Unit {u.unit_number} · Floor {u.floor_number} · $ {Number(u.price).toLocaleString('en-US')}</option>)}</select><select value={realEstateAgentId} onChange={e=>setRealEstateAgentId(e.target.value)}><option value="">Select active agency</option>{realEstateAgents.filter(a=>a.user_id!==session.user.id).map(a=><option key={a.user_id} value={a.user_id}>Agency · {a.user_id.slice(0,8)}</option>)}</select><input type="number" min="1" step="1" value={realEstatePrice} onChange={e=>setRealEstatePrice(e.target.value)} placeholder="Final asking price"/><button className="gold-button" disabled={realEstateBusy||!realEstateUnitId||!realEstateAgentId||!realEstatePrice.trim()} onClick={grantRealEstateMandate}>GRANT EXCLUSIVE MANDATE</button></div>}
+        <div className="taxi-summary"><div><span>AGENCY COMMISSIONS</span><b>$ {realEstateLedger.filter(x=>Number(x.metadata?.commission_percent)===10).reduce((a,x)=>a+Number(x.amount||0),0).toLocaleString('en-US')}</b></div><div><span>COMPLETED SALES</span><b>{realEstateListings.filter(x=>x.status==='sold'&&x.agent_id===session.user.id).length}</b></div></div>
+        <h3 className="family-section-title">MANDATE HISTORY</h3>
+        {realEstateListings.filter(x=>x.status!=='active'&&(x.owner_id===session.user.id||x.agent_id===session.user.id)).map(x=><div className="taxi-fleet-item" key={x.id}><b>{x.status.toUpperCase()} · $ {Number(x.asking_price).toLocaleString('en-US')}</b><span>{x.agent_id===session.user.id?'YOUR AGENCY':'YOUR PROPERTY'}</span><small>{new Date(x.created_at).toLocaleDateString()}</small></div>)}
         <h3 className="family-section-title">PROPERTY MARKET</h3>
         {realEstateListings.filter(x=>x.status==='active').length===0?<div className="empty-crew">No agency listings are available yet.</div>:<div className="taxi-fleet-list">{realEstateListings.filter(x=>x.status==='active').map(item=><article className="taxi-fleet-item" key={item.id}><b>Property listing</b><span>Asking price: $ {Number(item.asking_price).toLocaleString('en-US')}</span><small>AGENT {item.agent_id.slice(0,8)} · OWNER {item.owner_id.slice(0,8)}</small>{item.owner_id===session.user.id?<button className="gold-button" disabled={realEstateBusy} onClick={()=>revokeRealEstateMandate(item.id)}>REVOKE MANDATE</button>:<button className="gold-button" disabled={realEstateBusy||cash<Number(item.asking_price)} onClick={()=>buyRealEstateListing(item.id)}>BUY PROPERTY</button>}</article>)}</div>}
         <div className="notice">{notice}</div>
