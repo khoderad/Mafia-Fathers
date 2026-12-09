@@ -1781,6 +1781,11 @@ export default function App() {
   const [taxiModelDraft,setTaxiModelDraft]=useState('');
   const [taxiPlateDraft,setTaxiPlateDraft]=useState('');
   const [taxiBusy,setTaxiBusy]=useState(false);
+  const [taxiContracts,setTaxiContracts]=useState([]);
+  const [taxiTargetCompany,setTaxiTargetCompany]=useState('');
+  const [taxiSelectedVehicle,setTaxiSelectedVehicle]=useState('');
+  const [taxiDailyRent,setTaxiDailyRent]=useState('');
+  const [taxiDuration,setTaxiDuration]=useState('30');
   const [specialtyTask, setSpecialtyTask] = useState(null);
   const [claimedSpecialtyTask, setClaimedSpecialtyTask] = useState(null);
   const [policeAlerts, setPoliceAlerts] = useState([]);
@@ -3039,7 +3044,8 @@ export default function App() {
       supabase.from('taxi_fleet').select('*,vehicle:player_vehicles(*)').eq('company_id',session.user.id).order('added_at',{ascending:false}),
       supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',session.user.id).eq('status','active').maybeSingle()
     ]);
-    setTaxiVehicles(vehicles||[]);setTaxiFleet(fleet||[]);setTaxiCompany(office?.office_type==='taxi');
+    const {data:contracts}=await supabase.from('taxi_rental_contracts').select('*,vehicle:player_vehicles(*)').or('vehicle_owner_id.eq.'+session.user.id+',taxi_company_id.eq.'+session.user.id).order('created_at',{ascending:false});
+    setTaxiVehicles(vehicles||[]);setTaxiFleet(fleet||[]);setTaxiCompany(office?.office_type==='taxi');setTaxiContracts(contracts||[]);
   }
   async function registerTaxiCompany(){
     setTaxiBusy(true);const {error}=await supabase.rpc('register_taxi_company_v1');setTaxiBusy(false);
@@ -3053,6 +3059,20 @@ export default function App() {
     if(added.error){setNotice('Vehicle registered, but could not join fleet: '+added.error.message);await loadTaxiDashboard();return;}
     setTaxiModelDraft('');setTaxiPlateDraft('');setNotice('Vehicle added to the active taxi fleet.');await loadTaxiDashboard();
   }
+  async function offerTaxiRental(){
+    const rent=Number(taxiDailyRent),days=Number(taxiDuration);
+    if(!taxiSelectedVehicle||!taxiTargetCompany.trim()||!Number.isSafeInteger(rent)||rent<0||!Number.isInteger(days)||days<1||days>365)return;
+    setTaxiBusy(true);
+    const {error}=await supabase.rpc('offer_taxi_vehicle_rental_v1',{p_vehicle_id:taxiSelectedVehicle,p_taxi_company_id:taxiTargetCompany.trim(),p_daily_rent:rent,p_duration_days:days});
+    setTaxiBusy(false);
+    if(error){setNotice(error.message);return;}
+    setTaxiTargetCompany('');setTaxiDailyRent('');setNotice('Rental offer created. The taxi company must accept it before the vehicle enters its fleet.');await loadTaxiDashboard();
+  }
+  async function acceptTaxiRental(contractId){
+    setTaxiBusy(true);const {error}=await supabase.rpc('accept_taxi_vehicle_rental_v1',{p_contract_id:contractId});setTaxiBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Rental accepted. The vehicle is now in your active fleet.');await loadTaxiDashboard();
+  }
+
   async function claimTaxiBase(){
     setTaxiBusy(true);const {data,error}=await supabase.rpc('claim_taxi_daily_base_v1',{p_request_id:crypto.randomUUID()});setTaxiBusy(false);
     if(error){setNotice(error.message);return;}if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
@@ -3302,6 +3322,10 @@ export default function App() {
         {!taxiCompany?<><div className="empty-crew">An active commercial office is required. Each player may operate only one commercial office.</div><button className="gold-button" disabled={taxiBusy} onClick={registerTaxiCompany}>REGISTER THIS OFFICE AS TAXI COMPANY</button></>:<>
           <div className="taxi-summary"><div><span>ACTIVE FLEET</span><b>{taxiFleet.filter(v=>v.status==='active').length} / 5 MINIMUM</b></div><div><span>OWNED VEHICLES</span><b>{taxiVehicles.length}</b></div></div>
           <h3 className="family-section-title">REGISTER COMPANY VEHICLE</h3><div className="taxi-vehicle-form"><input value={taxiModelDraft} onChange={e=>setTaxiModelDraft(e.target.value)} placeholder="Vehicle make and model"/><input value={taxiPlateDraft} onChange={e=>setTaxiPlateDraft(e.target.value)} placeholder="Plate / registration"/><button className="gold-button" disabled={taxiBusy||!taxiModelDraft.trim()||!taxiPlateDraft.trim()} onClick={addTaxiVehicle}>REGISTER & ADD TO FLEET</button></div>
+          <h3 className="family-section-title">PLAYER VEHICLE RENTALS</h3>
+          <p className="muted">Vehicle owners can offer a rental contract to a taxi company. Enter the company player ID and agree on daily rent and contract duration.</p>
+          <div className="taxi-vehicle-form"><select value={taxiSelectedVehicle} onChange={e=>setTaxiSelectedVehicle(e.target.value)}><option value="">Select your vehicle</option>{taxiVehicles.map(v=><option key={v.id} value={v.id}>{v.make_model} · {v.plate}</option>)}</select><input value={taxiTargetCompany} onChange={e=>setTaxiTargetCompany(e.target.value)} placeholder="Taxi company player ID"/><input type="number" min="0" step="1" value={taxiDailyRent} onChange={e=>setTaxiDailyRent(e.target.value)} placeholder="Daily rent"/><input type="number" min="1" max="365" step="1" value={taxiDuration} onChange={e=>setTaxiDuration(e.target.value)} placeholder="Duration (days)"/><button className="gold-button" disabled={taxiBusy||!taxiSelectedVehicle||!taxiTargetCompany.trim()||taxiDailyRent.trim()===''} onClick={offerTaxiRental}>OFFER VEHICLE RENTAL</button></div>
+          {taxiContracts.filter(c=>c.taxi_company_id===session.user.id&&c.status==='active'&&!taxiFleet.some(f=>f.rental_contract_id===c.id)).map(c=><div className="taxi-fleet-item" key={c.id}><b>Rental offer · {c.vehicle?.make_model||'Vehicle'}</b><span>Owner: {c.vehicle_owner_id} · $ {Number(c.daily_rent).toLocaleString('en-US')}/day</span><small>ENDS {new Date(c.ends_at).toLocaleDateString()}</small><button className="gold-button" disabled={taxiBusy} onClick={()=>acceptTaxiRental(c.id)}>ACCEPT RENTAL</button></div>)}
           <h3 className="family-section-title">ACTIVE TAXI FLEET</h3>{taxiFleet.length===0?<div className="empty-crew">No vehicles in your fleet yet.</div>:<div className="taxi-fleet-list">{taxiFleet.map(item=><div className="taxi-fleet-item" key={item.id}><b>{item.vehicle?.make_model||'Vehicle'}</b><span>{item.vehicle?.plate||'—'} · {item.ownership_type==='rented'?'RENTED':'COMPANY OWNED'}</span><small>{item.status.toUpperCase()} · CONDITION {item.vehicle?.condition_percent??'—'}%</small></div>)}</div>}
           <button className="gold-button" disabled={taxiBusy||taxiFleet.filter(v=>v.status==='active').length<5} onClick={claimTaxiBase}>CLAIM DAILY BASE REVENUE</button>
           <p className="muted">The server enforces the five-vehicle minimum and one daily claim. Rental contracts and driver operations are the next implementation increment.</p>
