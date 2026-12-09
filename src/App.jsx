@@ -1805,6 +1805,7 @@ export default function App() {
   const [realEstateBusy,setRealEstateBusy]=useState(false);
   const [realEstateMyAgency,setRealEstateMyAgency]=useState(false);
   const [legalCases,setLegalCases]=useState([]);
+  const [legalLedger,setLegalLedger]=useState([]);
   const [lawyerProgress,setLawyerProgress]=useState(null);
   const [isLawyer,setIsLawyer]=useState(false);
   const [legalDefendantId,setLegalDefendantId]=useState('');
@@ -3137,15 +3138,16 @@ export default function App() {
 
   async function loadLegalDashboard(){
     if(!session?.user?.id)return;
-    const [{data:cases},{data:progress},{data:office},{data:requests},{data:appointment},{data:judges}]=await Promise.all([
+    const [{data:cases},{data:progress},{data:office},{data:requests},{data:appointment},{data:judges},{data:ledger}]=await Promise.all([
       supabase.from('legal_cases').select('*').order('created_at',{ascending:false}),
       supabase.from('player_lawyer_progress').select('*').eq('user_id',session.user.id).maybeSingle(),
       supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',session.user.id).eq('status','active').maybeSingle(),
       supabase.from('judge_appointment_requests').select('*').order('requested_at',{ascending:false}),
       supabase.from('player_judicial_appointments').select('*').eq('user_id',session.user.id).maybeSingle(),
-      supabase.from('player_judicial_appointments').select('*').eq('status','active')
+      supabase.from('player_judicial_appointments').select('*').eq('status','active'),
+      supabase.from('wallet_transactions').select('amount,metadata,reference_type').eq('user_id',session.user.id).eq('reference_type','legal_case')
     ]);
-    setLegalCases(cases||[]);setLawyerProgress(progress||null);setIsLawyer(office?.office_type==='lawyer');setJudgeRequests(requests||[]);setJudgeAppointment(appointment||null);setIsJudge(appointment?.status==='active');setActiveJudges(judges||[]);
+    setLegalCases(cases||[]);setLawyerProgress(progress||null);setIsLawyer(office?.office_type==='lawyer');setJudgeRequests(requests||[]);setJudgeAppointment(appointment||null);setIsJudge(appointment?.status==='active');setActiveJudges(judges||[]);setLegalLedger(ledger||[]);
   }
   async function registerLawyer(){
     setLegalBusy(true);const {error}=await supabase.rpc('register_lawyer_v1');setLegalBusy(false);
@@ -3585,7 +3587,7 @@ export default function App() {
         {isJudge&&<div className="notice">ACTIVE JUDGE · Lawyer practice is suspended while this appointment remains active.</div>}
         {isLawyer&&Number(lawyerProgress?.lawyer_level||1)>=3&&<button className="gold-button" disabled={legalBusy||judgeRequests.some(r=>r.user_id===session.user.id&&r.status==='pending')||isJudge} onClick={submitJudgeRequest}>REQUEST JUDGE APPOINTMENT · LEVEL 3</button>}
         {isCityAdmin&&<><h3 className="family-section-title">ACTIVE JUDGES</h3>{activeJudges.map(j=><div className="taxi-fleet-item" key={j.user_id}><b>{j.user_id}</b><button className="gold-button" disabled={legalBusy} onClick={()=>revokeJudge(j.user_id)}>REVOKE APPOINTMENT</button></div>)}<h3 className="family-section-title">JUDGE APPOINTMENT REVIEW</h3>{judgeRequests.filter(r=>r.status==='pending').map(r=><article className="taxi-fleet-item" key={r.id}><b>APPOINTMENT REQUEST</b><span>Player {r.user_id}</span><small>REQUESTED {new Date(r.requested_at).toLocaleDateString()}</small><div className="taxi-vehicle-form"><button className="gold-button" disabled={legalBusy} onClick={()=>reviewJudgeRequest(r.id,true)}>APPROVE</button><button className="gold-button" disabled={legalBusy} onClick={()=>reviewJudgeRequest(r.id,false)}>REJECT</button></div></article>)}</>}
-        {isLawyer&&<div className="taxi-summary"><div><span>LAWYER LEVEL</span><b>{lawyerProgress?.lawyer_level||1}</b></div><div><span>COMPLETED CASES</span><b>{lawyerProgress?.completed_cases||0} / 10</b></div></div>}
+        {isLawyer&&<div className="taxi-summary"><div><span>LAWYER LEVEL</span><b>{lawyerProgress?.lawyer_level||1}</b></div><div><span>COMPLETED CASES</span><b>{lawyerProgress?.completed_cases||0} / 10</b></div><div><span>SUCCESS FEES</span><b>$ {legalLedger.filter(x=>Number(x.metadata?.fee_percent)===30).reduce((a,x)=>a+Number(x.amount||0),0).toLocaleString('en-US')}</b></div></div>}
         <h3 className="family-section-title">FILE A COMPLAINT</h3>
         <div className="taxi-vehicle-form"><input value={legalDefendantId} onChange={e=>setLegalDefendantId(e.target.value)} placeholder="Defendant player ID"/><input type="number" min="1" step="1" value={legalClaimAmount} onChange={e=>setLegalClaimAmount(e.target.value)} placeholder="Claim amount"/><input value={legalSummary} onChange={e=>setLegalSummary(e.target.value)} placeholder="Complaint summary (10–1000 chars)"/><button className="gold-button" disabled={legalBusy||!legalDefendantId.trim()||!legalClaimAmount.trim()||legalSummary.trim().length<10} onClick={fileLegalComplaint}>FILE COMPLAINT</button></div>
         <h3 className="family-section-title">CASE REGISTER</h3>
