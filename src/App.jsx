@@ -3182,9 +3182,15 @@ export default function App() {
   }
   async function settleGeneralShopArrears(){
     if(!generalShopSelected)return;
-    setGeneralShopBusy(true);const {data,error}=await supabase.rpc('settle_general_shop_arrears_v1',{p_shop_id:generalShopSelected,p_request_id:crypto.randomUUID()});setGeneralShopBusy(false);
+    setGeneralShopBusy(true);
+    const {data,error}=await supabase.rpc('settle_general_shop_arrears_v1',{p_shop_id:generalShopSelected,p_request_id:crypto.randomUUID()});
+    setGeneralShopBusy(false);
     if(error){setNotice('Wage settlement failed: '+error.message);return;}
-    setNotice('Wage arrears processed. Remaining debt: 
+    setNotice('Wage arrears processed. Outstanding: '+Number(data?.outstanding_debt||0).toLocaleString('en-US')+' · Status: '+String(data?.shop_status||'unknown').toUpperCase());
+    await loadGeneralShopDashboard();
+    await loadBankDashboard();
+  }
+  async function requestGeneralShopLoan(){
     if(!generalShopSelected||!generalShopLoanAssetId)return;
     setGeneralShopBusy(true);const {error}=await supabase.rpc('request_general_shop_loan_v1',{p_shop_id:generalShopSelected,p_asset_type:generalShopLoanAssetType,p_asset_id:generalShopLoanAssetId,p_request_id:crypto.randomUUID()});setGeneralShopBusy(false);
     if(error){setNotice(error.message);return;}setNotice('Bank loan approved and transferred to shop treasury.');await loadGeneralShopDashboard();
