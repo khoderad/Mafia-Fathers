@@ -247,6 +247,7 @@ const faTranslations = {
   "Gun Shop Owner": "مدیر اسلحه‌فروشی",
   "SPECIALIZED PROFESSION · REGISTRATION": "شغل تخصصی · ثبت‌نام",
   "PROFESSION": "حرفه",
+  "JOB SPECIALTY": "وظایف تخصصی",
   "OPEN REAL ESTATE AGENT": "ورود به بخش مشاور املاک",
   "OPEN TAXI COMPANY OWNER": "ورود به بخش تاکسیرانی",
   "OPEN LAWYER": "ورود به بخش وکالت",
