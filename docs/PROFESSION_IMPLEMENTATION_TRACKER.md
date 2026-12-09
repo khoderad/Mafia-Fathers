@@ -206,3 +206,21 @@ Source of truth: `docs/JOBS_AND_URBAN_ECONOMY_SPEC.md`.
 - Verified seeded settings, RLS enabled on all six new tables, and owner-scoped read policies.
 - Respect eligibility uses the existing server-owned `player_progression_state.respect` (0–100); no duplicate profession Respect field is being added.
 - Remaining: secure RPCs for debt accrual/settlement, loan request/disbursement, repayment, collateral locking/release/default transfer; vehicle base-price catalog/admin controls; automatic overdue processing; bank/taxi UI and end-to-end tests.
+
+
+## Bank operations implementation — 2026-12-09
+- Added bank_treasury and per-profession debt-entry records, including creditor and idempotency references.
+- Added secure RPCs for admin debt recording, player debt settlement, profession loan request/disbursement, full loan repayment, admin vehicle base-price configuration and service-only overdue-loan processing.
+- Loan principal is the profession's full outstanding debt. For recorded creditor debts, the loan proceeds are routed to those creditors atomically; unassigned debt proceeds remain in the borrower's wallet. The debt is marked refinanced/settled as appropriate and the bank loan becomes the remaining obligation.
+- Taxi rental settlement now records unpaid daily rent as taxi-company debt when the company cannot afford the rent. At the approved threshold, low-Respect taxi companies have owned fleet vehicles suspended and third-party rental contracts terminated.
+- Taxi direct debt settlement charges the approved one-time 20% fee. No direct-settlement fee is invented for other professions; all bank loans retain the universal 20% fee.
+- Added property/vehicle ownership-transfer and deletion guards while an asset is pledged. Whole-asset transfer on default records the asset in bank_owned_assets and removes the previous player's ownership link.
+- Added a pg_cron job that invokes overdue-loan processing every five minutes. The processor is not executable by authenticated clients.
+- Added admin-only read access for bank-wide loan/debt/collateral/treasury/forfeiture records, and admin vehicle base-price controls.
+- Added a Bank tab to the Jobs area with personal debt, loan, collateral, repayment and collateral-selection views, plus bank administration views.
+- Supabase migrations applied: nexora_bank_operations_v1, nexora_bank_collateral_guards_and_taxi_debt_v1, nexora_bank_admin_read_policies_v1, nexora_bank_wallet_transaction_types_v1, nexora_bank_creditor_settlement_and_fee_rules_v1, nexora_bank_asset_delete_guard_and_release_audit_v1.
+- Wallet ledger constraints were extended to recognize bank loan disbursement, debt settlement, debt payment and loan repayment transactions.
+- The latest UI commit is undergoing build/deployment validation. One intermediate UI build failed due to a malformed vehicle-price form; that issue was corrected in the following commit.
+- End-to-end authenticated tests for issue/repay/default and live taxi-debt accrual are still pending. Attempts to run impersonated rollback tests were blocked by the SQL execution safety layer; no test debt, loan, collateral or ownership changes remain in production.
+- Existing test-account Respect data includes a legacy value above 100. Taxi loan eligibility clamps the value to the approved 0–100 scale for the >=70 check; no historical Respect values were modified.
+- Vehicle base prices are not automatically populated. A vehicle is not eligible as collateral until an administrator assigns its system base price. No real player vehicles were found in the current test dataset.
