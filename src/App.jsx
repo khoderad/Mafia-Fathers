@@ -1969,6 +1969,29 @@ export default function App() {
     await loadResidentialUnits(unit.building_id);
   }
 
+  async function convertResidentialUnitToOffice(unit) {
+    if(!session?.user?.id || unit.owner_id!==session.user.id || residentialBusy || economyMode!=='wallet') return;
+    setResidentialBusy(true);
+    const {data,error}=await supabase.rpc('convert_residential_unit_to_commercial_v1',{
+      p_unit_id:unit.id,p_request_id:crypto.randomUUID()
+    });
+    setResidentialBusy(false);
+    if(error){
+      const msg=error.message||'';
+      setNotice(msg.includes('CONVERSION_FEE_NOT_CONFIGURED')
+        ? 'The city has not configured the commercial conversion fee yet.'
+        : msg.includes('COMMERCIAL_OFFICE_LIMIT_REACHED')
+          ? 'You can operate only one active commercial office.'
+          : msg.includes('INSUFFICIENT_FUNDS')
+            ? 'Not enough cash for the municipal conversion fee.'
+            : msg);
+      return;
+    }
+    if(Number.isFinite(Number(data?.balance))) setCash(Number(data.balance));
+    setNotice('Property converted to a commercial office. The municipal fee was transferred to the city treasury.');
+    await loadResidentialUnits(unit.building_id);
+  }
+
   useEffect(() => {
     if(!session?.user?.id){setResidentialBuildings([]);return;}
     let alive=true;
@@ -3113,7 +3136,7 @@ export default function App() {
             {residentialUnits.map(unit=><article className={"residential-unit-row "+(unit.owner_id?"unit-owned":"unit-available")} key={unit.id}>
               <div className="residential-unit-main"><b>UNIT {String(unit.unit_number).padStart(2,'0')}</b><small>FLOOR {unit.floor_number} · APT {unit.unit_in_floor}</small></div>
               <div className="residential-unit-owner"><strong>$ {Number(unit.price).toLocaleString('en-US')}</strong><small>{unit.owner_id===session.user.id?'YOUR PROPERTY':unit.owner_id?(unit.owner_username||'PLAYER'):'AVAILABLE'}</small></div>
-              {unit.owner_id===session.user.id?<button className="residential-buy-button" disabled={residentialBusy} onClick={()=>sellResidentialUnit(unit)}>SELL</button>:<button className={'residential-buy-button '+(unit.owner_id?'is-owned':'')} disabled={Boolean(unit.owner_id)||residentialBusy||cash<Number(unit.price)} onClick={()=>purchaseResidentialUnit(unit)}>{unit.owner_id?'SOLD':cash<Number(unit.price)?'LOCKED':'BUY'}</button>}
+              {unit.owner_id===session.user.id?<div className="residential-unit-actions">{unit.property_use!=='commercial'&&<button className="residential-buy-button office-convert-button" disabled={residentialBusy||economyMode!=='wallet'} onClick={()=>convertResidentialUnitToOffice(unit)}>CONVERT TO OFFICE</button>}{unit.property_use==='commercial'&&<small className="commercial-use-tag">COMMERCIAL OFFICE</small>}<button className="residential-buy-button" disabled={residentialBusy} onClick={()=>sellResidentialUnit(unit)}>SELL</button></div>:<button className={'residential-buy-button '+(unit.owner_id?'is-owned':'')} disabled={Boolean(unit.owner_id)||residentialBusy||cash<Number(unit.price)} onClick={()=>purchaseResidentialUnit(unit)}>{unit.owner_id?'SOLD':cash<Number(unit.price)?'LOCKED':'BUY'}</button>}
             </article>)}
           </div>}
           <div className="notice">{notice}</div>
