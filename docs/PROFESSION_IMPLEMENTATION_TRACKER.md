@@ -121,3 +121,15 @@ Source of truth: `docs/JOBS_AND_URBAN_ECONOMY_SPEC.md`.
 - Integrated purchased equipment into selected robbery missions (home robbery and bank heist): one item is consumed at mission start and reduces duration by the admin-configured number of seconds, bounded by a 30-second minimum. It does not change detection risk or unlock requirements.
 - Added a dedicated Gun Shop dashboard for registration, price management, employee invitations, product market and purchases, plus root-admin catalogue/stock controls.
 - Remaining: employee-specific permission enforcement, product returns/restocking workflow, shop operating expense/net reports, two-account E2E tests and balancing of the admin catalogue.
+
+
+## Rollback-only two-account integration validation — 2026-12-09
+- Ran a transaction-rollback integration scenario using the two existing test accounts. The harness intentionally rolled back every write after validation.
+- Passed: commercial property conversion and municipal fee credit; taxi company registration; five-vehicle active fleet threshold and daily base payout; player vehicle rental offer/acceptance and daily rent transfer; passenger ride request, company assignment and passenger-to-company wallet settlement; gun shop catalogue/stock/price setup and purchase; buyer inventory persistence; robbery equipment consumption and duration reduction; real-estate agency registration, exclusive mandate grant/revoke and 50% immediate release; complaint filing and root-admin award settlement; Lawyer Level 3 appointment submission and root-admin approval.
+- Verified after rollback: no test offices, vehicles, taxi rides, legal cases, gun-shop catalog items or purchased test inventory remained.
+- Not covered by two available accounts: completed 90/10 agency sale (requires a third distinct buyer), lawyer commission with a distinct lawyer/plaintiff/defendant trio, and a judge ruling on a case with no party/family conflict. These remain explicit E2E gaps.
+
+## Current release state
+- Web build: successful on the latest application commit.
+- Cloudflare Pages deployment: successful for the latest tracked repository commit.
+- No new Android APK has been generated for these profession changes. The APK workflow remains manual-only; Android release still requires a later milestone build and device QA.
