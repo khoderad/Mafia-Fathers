@@ -73,3 +73,19 @@ Source of truth: `docs/JOBS_AND_URBAN_ECONOMY_SPEC.md`.
 
 ## Build validation note
 - Several intermediate web-build runs failed due to a malformed taxi handler string during rapid UI edits. The handler was repaired in commit `acb6c2ea2238f66172731a9d26f3629ca8e689eb`; a subsequent build for the later taxi-rental UI commit is being checked. Do not treat earlier failed runs as a release build.
+
+
+## Real-estate profession UI and immediate release — 2026-12-09
+- Added dedicated Real Estate tab in the Jobs area.
+- Added agency registration action for players who already have an active commercial office.
+- Added owner workflow to choose an active agency, set asking price and grant an exclusive mandate.
+- Added active listing market view with server-side purchase action and owner mandate revocation.
+- Added server-authoritative immediate property release at 50% of the unit's listed price, with wallet credit, property ownership reset, ledger entry and audit event. Active agency mandates block immediate release until revoked.
+- Agency backend sale settles buyer debit, owner 90% share, agent 10% commission and ownership transfer atomically.
+- Remaining real-estate work: better agent discovery/profile names, sold/cancelled history and commissions reporting, comprehensive UI states and two-account E2E tests.
+
+## Taxi follow-up
+- Added owner-side rental offers and company-side acceptance/payment actions in the taxi dashboard.
+- Added server-authoritative daily rental payment transfer with company debit and vehicle-owner credit; one payment per contract per date.
+- Daily taxi base and ride rates remain unset until admin balancing.
+- The ride payout endpoint remains inaccessible to clients until a trusted ride dispatch lifecycle is implemented.
