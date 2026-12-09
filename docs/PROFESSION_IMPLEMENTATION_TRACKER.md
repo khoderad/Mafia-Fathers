@@ -235,3 +235,14 @@ Source of truth: `docs/JOBS_AND_URBAN_ECONOMY_SPEC.md`.
 - Verified the approved date/fee arithmetic: USD 10,000 = 3 days; USD 25,000 = 8 days; USD 30,000 = 9 days; USD 30,000 loan fee = USD 6,000.
 - Production remains free of test debt entries, active loans, pledged collateral and bank-owned assets. No player wallet balances or owned assets were changed by validation.
 - Full authenticated borrower/creditor E2E tests, real-device UI QA and testing of actual collateral forfeiture remain release gates.
+
+
+## Car dealership profession — 2026-12-09
+- Added the car_dealer career to the server career allowlist and career selector.
+- Added a one-time USD 100,000 starter-credit account, separate from spendable wallet funds.
+- Added a 15-model catalog across economy, mid-range and luxury categories.
+- Added server RPCs for credit/wallet stock purchases and showroom vehicle sales at a 20% markup. Sale proceeds are credited to the player's wallet and recorded in wallet_transactions.
+- Added player-owned showroom UI, category filters, stock list, sale controls and sales history.
+- Added wallet ledger transaction types and idempotency operation allowlists for dealership purchases and sales.
+- Rollback validation passed: selecting the career, buying a USD 5,000 vehicle with starter credit, and selling it for USD 6,000 produced USD 1,000 profit. All test rows and ledger entries were confirmed rolled back.
+- Web build validation is pending after the initial JSX handler patch was corrected; production deployment has not yet been confirmed.
