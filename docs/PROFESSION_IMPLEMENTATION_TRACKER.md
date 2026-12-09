@@ -57,3 +57,19 @@ Source of truth: `docs/JOBS_AND_URBAN_ECONOMY_SPEC.md`.
 - Listing purchase is wallet-mode-only and atomically transfers the property, debits the buyer, credits 90% to the owner and 10% commission to the agent, and writes three wallet ledger entries.
 - RPCs require auth.uid(), use SECURITY DEFINER with empty search_path, and are executable by authenticated users only; listing rows are read-only to clients.
 - The backend foundation has been applied. The dedicated real-estate management UI and authenticated two-account E2E tests are still pending; do not mark the profession complete yet.
+
+
+## Taxi company foundation — 2026-12-09
+- Added configurable taxi economy settings for daily base revenue per active taxi and a fixed fare per completed ride. Both values remain NULL until an admin explicitly configures them.
+- Added player vehicle registration and a company fleet with a five-active-vehicle minimum for daily base claims.
+- Added taxi company registration using the player's single active commercial office.
+- Added vehicle rental contract offers (owner sets daily rent and 1–365 day duration) and company acceptance.
+- Added atomic daily rental settlement: taxi company wallet is debited and vehicle-owner wallet credited, with one settlement per contract per day and matching ledger entries.
+- Added an authenticated taxi company dashboard with owned vehicle registration, fleet view, rental offer/acceptance and daily rental payment actions.
+- Added root-admin taxi rate controls.
+- The daily base claim RPC checks five eligible active taxis, configured base rate and one claim per day. The rate is intentionally unset pending balancing approval.
+- Taxi ride settlement is NOT enabled for authenticated clients: the RPC was explicitly revoked until trusted dispatch, passenger/driver authorization and a valid ride lifecycle are implemented. This prevents players from minting unlimited ride income.
+- Taxi profession is therefore still in progress. Remaining: trusted ride dispatch and driver employment/assignment, automatic or scheduled rent/base processing, expenses/net reporting, contract termination/expiry handling, two-account E2E testing and UI polish.
+
+## Build validation note
+- Several intermediate web-build runs failed due to a malformed taxi handler string during rapid UI edits. The handler was repaired in commit `acb6c2ea2238f66172731a9d26f3629ca8e689eb`; a subsequent build for the later taxi-rental UI commit is being checked. Do not treat earlier failed runs as a release build.
