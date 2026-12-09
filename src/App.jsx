@@ -1969,19 +1969,14 @@ export default function App() {
   }
 
   async function sellResidentialUnit(unit) {
-    if(!session?.user?.id || unit.owner_id!==session.user.id || residentialBusy)return;
+    if(!session?.user?.id || unit.owner_id!==session.user.id || residentialBusy || economyMode!=='wallet')return;
     setResidentialBusy(true);
-    const {data,error}=economyMode==='wallet'
-      ? await supabase.rpc('sell_residential_unit_wallet_v1',{p_unit_id:unit.id,p_request_id:crypto.randomUUID()})
-      : await supabase.rpc('sell_residential_unit',{p_unit_id:unit.id});
-    if(error){
-      setNotice(error.message.includes('NOT_UNIT_OWNER')?'You no longer own this apartment.':error.message);
-      setResidentialBusy(false);await loadResidentialUnits(unit.building_id);return;
-    }
-    const salePrice=Number(data?.sale_price||0);
-    if(economyMode==='wallet' && Number.isFinite(Number(data?.balance))) setCash(Number(data.balance));
-    else if(economyMode!=='wallet') setCash(v=>v+salePrice);
-    setNotice(`Apartment sold for ${salePrice.toLocaleString('en-US')}.${Number(data?.trader_bonus_percent)>0?' Property trader bonus: '+data.trader_bonus_percent+'%.':''}`);
+    const {data,error}=await supabase.rpc('release_residential_unit_v1',{p_unit_id:unit.id,p_request_id:crypto.randomUUID()});
+    setResidentialBusy(false);
+    if(error){setNotice(error.message.includes('ACTIVE_AGENCY_MANDATE_EXISTS')?'Revoke the active agency mandate before immediate release.':error.message);await loadResidentialUnits(unit.building_id);return;}
+    const salePrice=Number(data?.refund||0);
+    if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+    setNotice('Property released to the city for 50% value: $'+salePrice.toLocaleString('en-US'));
     await loadResidentialUnits(unit.building_id);
   }
 
