@@ -133,3 +133,9 @@ Source of truth: `docs/JOBS_AND_URBAN_ECONOMY_SPEC.md`.
 - Web build: successful on the latest application commit.
 - Cloudflare Pages deployment: successful for the latest tracked repository commit.
 - No new Android APK has been generated for these profession changes. The APK workflow remains manual-only; Android release still requires a later milestone build and device QA.
+
+
+## Profession dashboard refinements — 2026-12-09
+- Taxi: added driver invitations/acceptance, driver roster, company assignment of a ride to an active driver, and driver-only completion authorization. The company owner can still drive as a fallback. Drivers can view invitations and rides assigned to them.
+- Real estate: added sold/revoked mandate history and a commission summary derived from wallet ledger entries.
+- These refinements are included in the current web build validation. They have not yet been tested in a live browser session with both accounts.
