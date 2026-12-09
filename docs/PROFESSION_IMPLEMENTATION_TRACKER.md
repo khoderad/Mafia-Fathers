@@ -245,4 +245,5 @@ Source of truth: `docs/JOBS_AND_URBAN_ECONOMY_SPEC.md`.
 - Added player-owned showroom UI, category filters, stock list, sale controls and sales history.
 - Added wallet ledger transaction types and idempotency operation allowlists for dealership purchases and sales.
 - Rollback validation passed: selecting the career, buying a USD 5,000 vehicle with starter credit, and selling it for USD 6,000 produced USD 1,000 profit. All test rows and ledger entries were confirmed rolled back.
-- Web build validation is pending after the initial JSX handler patch was corrected; production deployment has not yet been confirmed.
+- GitHub Actions web build passed on app commit `c7094d0c9e1570510fdcfcfd59d101c4cb7548ee`.
+- Cloudflare Pages production build and deployment passed for the app commit and the following tracker/spec commit. Production Pages project: `mafia-fathers`.
