@@ -1814,6 +1814,7 @@ export default function App() {
   const [isJudge,setIsJudge]=useState(false);
   const [isGunShop,setIsGunShop]=useState(false);
   const [gunShopOwnerId,setGunShopOwnerId]=useState('');
+  const [isGunShopOwner,setIsGunShopOwner]=useState(false);
   const [gunCatalog,setGunCatalog]=useState([]);
   const [gunInventory,setGunInventory]=useState([]);
   const [gunEmployees,setGunEmployees]=useState([]);
@@ -3092,7 +3093,7 @@ export default function App() {
       supabase.from('gun_shop_employees').select('*').or('shop_owner.eq.'+session.user.id+',employee_id.eq.'+session.user.id).order('invited_at',{ascending:false}),
       supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',session.user.id).eq('status','active').maybeSingle()
     ]);
-    setGunCatalog(catalog||[]);setGunInventory(inventory||[]);setGunEmployees(employees||[]);const ownShop=office?.office_type==='gun_shop';const employeeShop=(employees||[]).find(e=>e.employee_id===session.user.id&&e.status==='active');setIsGunShop(ownShop||Boolean(employeeShop));setGunShopOwnerId(ownShop?session.user.id:(employeeShop?.shop_owner||''));
+    setGunCatalog(catalog||[]);setGunInventory(inventory||[]);setGunEmployees(employees||[]);const ownShop=office?.office_type==='gun_shop';const employeeShop=(employees||[]).find(e=>e.employee_id===session.user.id&&e.status==='active');setIsGunShop(ownShop||Boolean(employeeShop));setIsGunShopOwner(ownShop);setGunShopOwnerId(ownShop?session.user.id:(employeeShop?.shop_owner||''));
   }
   async function registerGunShop(){
     setGunBusy(true);const {error}=await supabase.rpc('register_gun_shop_v1');setGunBusy(false);
@@ -3553,9 +3554,9 @@ export default function App() {
         {isGunShop&&<>
           <h3 className="family-section-title">SET PRODUCT PRICE</h3>
           <div className="taxi-vehicle-form"><select value={gunProductCodeDraft} onChange={e=>setGunProductCodeDraft(e.target.value)}><option value="">Select stocked product</option>{gunInventory.filter(i=>i.shop_owner===gunShopOwnerId).map(i=><option key={i.product_code} value={i.product_code}>{i.catalog?.display_name||i.product_code} · STOCK {i.stock}</option>)}</select><input type="number" min="1" step="1" value={gunPriceDraft} onChange={e=>setGunPriceDraft(e.target.value)} placeholder="Sale price"/><button className="gold-button" disabled={gunBusy||!gunProductCodeDraft||!gunPriceDraft.trim()} onClick={setGunShopPrice}>SAVE PRICE</button></div>
-          <h3 className="family-section-title">EMPLOYEE MANAGEMENT · MAX 10</h3>
+          {isGunShopOwner&&<><h3 className="family-section-title">EMPLOYEE MANAGEMENT · MAX 10</h3>
           <div className="taxi-vehicle-form"><input value={gunEmployeeIdDraft} onChange={e=>setGunEmployeeIdDraft(e.target.value)} placeholder="Player ID to invite"/><select value={gunEmployeeRoleDraft} onChange={e=>setGunEmployeeRoleDraft(e.target.value)}><option value="sales">Sales</option><option value="inventory">Inventory</option></select><button className="gold-button" disabled={gunBusy||!gunEmployeeIdDraft.trim()} onClick={inviteGunEmployee}>INVITE EMPLOYEE</button></div>
-          {gunEmployees.filter(e=>e.shop_owner===gunShopOwnerId).map(e=><div className="taxi-fleet-item" key={e.id}><b>{e.employee_id}</b><span>{e.role.toUpperCase()} · {e.status.toUpperCase()}</span>{e.status==='active'&&e.shop_owner===session.user.id&&<button className="gold-button" disabled={gunBusy} onClick={()=>removeGunEmployee(e.employee_id)}>REMOVE EMPLOYEE</button>}</div>)}
+          {gunEmployees.filter(e=>e.shop_owner===gunShopOwnerId).map(e=><div className="taxi-fleet-item" key={e.id}><b>{e.employee_id}</b><span>{e.role.toUpperCase()} · {e.status.toUpperCase()}</span>{e.status==='active'&&e.shop_owner===session.user.id&&<button className="gold-button" disabled={gunBusy} onClick={()=>removeGunEmployee(e.employee_id)}>REMOVE EMPLOYEE</button>}</div>)}</>}
         </>}
         <h3 className="family-section-title">AVAILABLE SHOPS & PRODUCTS</h3>
         {gunInventory.filter(i=>i.stock>0).map(i=><article className="taxi-fleet-item" key={i.shop_owner+'-'+i.product_code}><b>{i.catalog?.display_name||i.product_code}</b><span>Shop {i.shop_owner.slice(0,8)} · $ {Number(i.unit_price).toLocaleString('en-US')} · STOCK {i.stock}</span><small>{i.catalog?.criminal_only?'CRIMINAL ROLE REQUIRED':'STANDARD ELIGIBILITY'} · {i.catalog?.mission_reduction_seconds||0}s equipment effect</small><div className="taxi-vehicle-form"><input value={gunBuyQtyDraft} onChange={e=>setGunBuyQtyDraft(e.target.value)} type="number" min="1" max="20" step="1" placeholder="Quantity"/><button className="gold-button" disabled={gunBusy||i.shop_owner===session.user.id||Number(gunBuyQtyDraft)<1||Number(gunBuyQtyDraft)>i.stock} onClick={()=>buyGunProduct(i.shop_owner,i.product_code)}>BUY</button></div></article>)}
