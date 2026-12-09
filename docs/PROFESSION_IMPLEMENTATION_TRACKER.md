@@ -193,7 +193,7 @@ Source of truth: `docs/JOBS_AND_URBAN_ECONOMY_SPEC.md`.
 - Universal bank loan terms for all professions: 20% one-time fee; 3 days per USD 10,000, rounded up; clock starts when funds are credited.
 - Player selects one owned eligible collateral asset: residential unit, commercial unit, or vehicle. System value/base price is authoritative; collateral value must be at least the principal.
 - One whole asset secures each loan; pledged assets cannot be sold/transferred or reused as collateral. Full repayment releases collateral; default transfers the entire asset to the bank, even if it is worth more than principal.
-- These rules are documented and approved; implementation, schema, admin configuration, UI, scheduled default processing and integration tests remain pending. No database or gameplay changes have been made for these rules yet.
+- At the time this specification entry was first written, implementation had not started. The subsequent Bank operations implementation and Bank UI release-validation sections below supersede that initial status.
 
 
 ## Bank foundation implementation update — 2026-12-09
