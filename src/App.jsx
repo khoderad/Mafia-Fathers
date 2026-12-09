@@ -3202,7 +3202,7 @@ export default function App() {
       supabase.from('gun_shop_inventory').select('*,catalog:gun_shop_catalog(*)').order('updated_at',{ascending:false}),
       supabase.from('gun_shop_employees').select('*').or('shop_owner.eq.'+session.user.id+',employee_id.eq.'+session.user.id).order('invited_at',{ascending:false}),
       supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',session.user.id).eq('status','active').maybeSingle(),
-      supabase.from('wallet_transactions').select('amount,transaction_type').eq('user_id',session.user.id).eq('reference_type','gun_shop_purchase')
+      supabase.from('wallet_transactions').select('amount,transaction_type,created_at,metadata').eq('user_id',session.user.id).eq('reference_type','gun_shop_purchase').order('created_at',{ascending:false})
     ]);
     setGunCatalog(catalog||[]);setGunInventory(inventory||[]);setGunEmployees(employees||[]);setGunLedger(ledger||[]);const ownShop=office?.office_type==='gun_shop';const employeeShop=(employees||[]).find(e=>e.employee_id===session.user.id&&e.status==='active');setIsGunShop(ownShop||Boolean(employeeShop));setIsGunShopOwner(ownShop);setGunShopOwnerId(ownShop?session.user.id:(employeeShop?.shop_owner||''));
   }
@@ -3847,6 +3847,13 @@ export default function App() {
           {gunEmployees.filter(e=>e.shop_owner===gunShopOwnerId).map(e=><div className="taxi-fleet-item" key={e.id}><b>{e.employee_id}</b><span>{e.role.toUpperCase()} · {e.status.toUpperCase()}</span>{e.status==='active'&&e.shop_owner===session.user.id&&<button className="gold-button" disabled={gunBusy} onClick={()=>removeGunEmployee(e.employee_id)}>REMOVE EMPLOYEE</button>}</div>)}</>}
         </>}
         {isGunShop&&<div className="taxi-summary"><div><span>GROSS SALES</span><b>$ {gunLedger.filter(x=>Number(x.amount)>0).reduce((a,x)=>a+Number(x.amount||0),0).toLocaleString('en-US')}</b></div><div><span>INVENTORY UNITS</span><b>{gunInventory.filter(i=>i.shop_owner===gunShopOwnerId).reduce((a,i)=>a+Number(i.stock||0),0)}</b></div></div>}
+        {isGunShopOwner&&<><h3 className="family-section-title">RECENT SALES · SHOP LEDGER</h3>
+          {gunLedger.filter(x=>Number(x.amount)>0).slice(0,12).map((sale,index)=><div className="detail-row" key={sale.created_at+'-'+index}>
+            <span>{sale.metadata?.product_code||'PRODUCT'} · {Number(sale.metadata?.quantity||1)} unit(s) · {new Date(sale.created_at).toLocaleString()}</span>
+            <b>+$ {Number(sale.amount).toLocaleString('en-US')}</b>
+          </div>)}
+          {gunLedger.filter(x=>Number(x.amount)>0).length===0&&<p className="muted">No sales recorded yet.</p>}
+        </>}
         <h3 className="family-section-title">AVAILABLE SHOPS & PRODUCTS</h3>
         {gunInventory.filter(i=>i.stock>0).map(i=><article className="taxi-fleet-item" key={i.shop_owner+'-'+i.product_code}><b>{i.catalog?.display_name||i.product_code}</b><span>Shop {i.shop_owner.slice(0,8)} · $ {Number(i.unit_price).toLocaleString('en-US')} · STOCK {i.stock}</span><small>{i.catalog?.criminal_only?'CRIMINAL ROLE REQUIRED':'STANDARD ELIGIBILITY'} · {i.catalog?.mission_reduction_seconds||0}s equipment effect</small><div className="taxi-vehicle-form"><input value={gunBuyQtyDraft} onChange={e=>setGunBuyQtyDraft(e.target.value)} type="number" min="1" max="20" step="1" placeholder="Quantity"/><button className="gold-button" disabled={gunBusy||i.shop_owner===session.user.id||Number(gunBuyQtyDraft)<1||Number(gunBuyQtyDraft)>i.stock} onClick={()=>buyGunProduct(i.shop_owner,i.product_code)}>BUY</button></div></article>)}
         {gunEmployees.filter(e=>e.employee_id===session.user.id&&e.status==='invited').map(e=><div className="taxi-fleet-item" key={e.id}><b>SHOP EMPLOYMENT INVITATION</b><span>{e.shop_owner} · {e.role}</span><div className="taxi-vehicle-form"><button className="gold-button" disabled={gunBusy} onClick={()=>respondGunInvite(e.id,true)}>ACCEPT INVITATION</button><button className="gold-button" disabled={gunBusy} onClick={()=>respondGunInvite(e.id,false)}>DECLINE</button></div></div>)}
