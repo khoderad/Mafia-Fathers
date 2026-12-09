@@ -172,3 +172,9 @@ Source of truth: `docs/JOBS_AND_URBAN_ECONOMY_SPEC.md`.
 - Lawyer panel now summarizes completed-case progression and 30% success-fee income from ledger entries.
 - Gun shop panel now summarizes gross sales and remaining stock.
 - Real-estate panel already summarizes agency commissions and mandate history.
+
+
+## Additional role validation — 2026-12-09
+- Rollback-only two-account validation passed for gun-shop inventory employee invitation/acceptance/removal and taxi driver invitation/acceptance.
+- Verified the server rejects assigning a passenger as their own driver.
+- All validation writes were rolled back; no test memberships, offices, vehicles or ride requests remain.
