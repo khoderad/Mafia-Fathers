@@ -1799,6 +1799,14 @@ export default function App() {
   const [realEstatePrice,setRealEstatePrice]=useState('');
   const [realEstateBusy,setRealEstateBusy]=useState(false);
   const [realEstateMyAgency,setRealEstateMyAgency]=useState(false);
+  const [legalCases,setLegalCases]=useState([]);
+  const [lawyerProgress,setLawyerProgress]=useState(null);
+  const [isLawyer,setIsLawyer]=useState(false);
+  const [legalDefendantId,setLegalDefendantId]=useState('');
+  const [legalClaimAmount,setLegalClaimAmount]=useState('');
+  const [legalSummary,setLegalSummary]=useState('');
+  const [legalAwardDrafts,setLegalAwardDrafts]=useState({});
+  const [legalBusy,setLegalBusy]=useState(false);
   const [specialtyTask, setSpecialtyTask] = useState(null);
   const [claimedSpecialtyTask, setClaimedSpecialtyTask] = useState(null);
   const [policeAlerts, setPoliceAlerts] = useState([]);
@@ -3045,6 +3053,39 @@ export default function App() {
     setNotice('Job completed. +'+cashReward.toLocaleString('en-US')+' cash and +'+respectReward+' respect.');
   }
 
+  async function loadLegalDashboard(){
+    if(!session?.user?.id)return;
+    const [{data:cases},{data:progress},{data:office}]=await Promise.all([
+      supabase.from('legal_cases').select('*').order('created_at',{ascending:false}),
+      supabase.from('player_lawyer_progress').select('*').eq('user_id',session.user.id).maybeSingle(),
+      supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',session.user.id).eq('status','active').maybeSingle()
+    ]);
+    setLegalCases(cases||[]);setLawyerProgress(progress||null);setIsLawyer(office?.office_type==='lawyer');
+  }
+  async function registerLawyer(){
+    setLegalBusy(true);const {error}=await supabase.rpc('register_lawyer_v1');setLegalBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Lawyer practice activated. You can now review eligible complaints.');await loadLegalDashboard();
+  }
+  async function fileLegalComplaint(){
+    const amount=Number(legalClaimAmount);
+    if(!legalDefendantId.trim()||!Number.isSafeInteger(amount)||amount<=0||legalSummary.trim().length<10)return;
+    setLegalBusy(true);
+    const {error}=await supabase.rpc('file_legal_complaint_v1',{p_defendant_id:legalDefendantId.trim(),p_claim_amount:amount,p_summary:legalSummary.trim(),p_request_id:crypto.randomUUID()});
+    setLegalBusy(false);
+    if(error){setNotice(error.message);return;}
+    setLegalDefendantId('');setLegalClaimAmount('');setLegalSummary('');setNotice('Complaint filed and added to the case register.');await loadLegalDashboard();
+  }
+  async function acceptLegalCase(caseId){
+    setLegalBusy(true);const {error}=await supabase.rpc('accept_lawyer_case_v1',{p_case_id:caseId});setLegalBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Case accepted under the 30% success-fee contract.');await loadLegalDashboard();
+  }
+  async function decideLegalCase(caseId,approved){
+    const amount=approved?Number(legalAwardDrafts[caseId]||0):0;
+    if(approved&&(!Number.isSafeInteger(amount)||amount<=0))return;
+    setLegalBusy(true);const {error}=await supabase.rpc('admin_decide_legal_case_v1',{p_case_id:caseId,p_award_amount:amount,p_approve:approved});setLegalBusy(false);
+    if(error){setNotice(error.message);return;}setNotice(approved?'Ruling recorded and award distributed atomically.':'Complaint rejected and closed.');await loadLegalDashboard();
+  }
+
   async function loadRealEstateDashboard(){
     if(!session?.user?.id)return;
     const [{data:units},{data:agents},{data:listings},{data:myOffice}]=await Promise.all([
@@ -3387,7 +3428,7 @@ export default function App() {
       {battleHistory.length>0&&<><h3 className="family-section-title">RECENT BATTLES</h3><div className="battle-history">{battleHistory.map(b=><div key={b.id}><span>{b.won?'VICTORY':'DEFEAT'}</span><b>{b.opponent}</b><small>{b.power} vs {b.enemyPower} PWR</small></div>)}</div></>}
       <div className="notice">{notice}</div>
     </section>}
-    {tab === 'jobs' && <section className="simple-panel jobs-career-panel"><p className="eyebrow">CAREER OFFICE · EMPLOYMENT & UNDERWORLD</p><div className="job-subnav"><button className={jobSubTab==='career'?'active':''} onClick={()=>setJobSubTab('career')}>CAREER</button>{career&&<button className={jobSubTab==='specialty'?'active':''} onClick={()=>{setJobSubTab('specialty');loadSpecialtyTasks();}}>JOB SPECIALTY</button>}<button className={jobSubTab==='taxi'?'active':''} onClick={()=>{setJobSubTab('taxi');loadTaxiDashboard();}}>TAXI COMPANY</button><button className={jobSubTab==='realestate'?'active':''} onClick={()=>{setJobSubTab('realestate');loadRealEstateDashboard();}}>REAL ESTATE</button></div>{jobSubTab==='career'&&<><h2>Choose Your Career</h2><p className="muted">Your career defines your legal status, salary, secondary work and access to criminal operations. Select a career to read its terms before confirming.</p>
+    {tab === 'jobs' && <section className="simple-panel jobs-career-panel"><p className="eyebrow">CAREER OFFICE · EMPLOYMENT & UNDERWORLD</p><div className="job-subnav"><button className={jobSubTab==='career'?'active':''} onClick={()=>setJobSubTab('career')}>CAREER</button>{career&&<button className={jobSubTab==='specialty'?'active':''} onClick={()=>{setJobSubTab('specialty');loadSpecialtyTasks();}}>JOB SPECIALTY</button>}<button className={jobSubTab==='taxi'?'active':''} onClick={()=>{setJobSubTab('taxi');loadTaxiDashboard();}}>TAXI COMPANY</button><button className={jobSubTab==='realestate'?'active':''} onClick={()=>{setJobSubTab('realestate');loadRealEstateDashboard();}}>REAL ESTATE</button><button className={jobSubTab==='legal'?'active':''} onClick={()=>{setJobSubTab('legal');loadLegalDashboard();}}>LEGAL</button></div>{jobSubTab==='career'&&<><h2>Choose Your Career</h2><p className="muted">Your career defines your legal status, salary, secondary work and access to criminal operations. Select a career to read its terms before confirming.</p>
       <div className="career-current"><span>CURRENT CAREER</span><strong>{career?careerOptions.find(x=>x.id===career.id)?.title||'UNASSIGNED':'NOT SELECTED'}</strong><small>{secondaryCareer==='property'?'SECONDARY · RESIDENTIAL PROPERTY TRADER':career?.id==='criminal'?'UNDERWORLD PATH · RANK '+(career.rank||1):career?.id==='police'?'GOVERNMENT SERVICE':'CAREER STATUS'}</small></div>
       <div className="career-options">{careerOptions.map(option=><button type="button" key={option.id} className={'career-option '+(careerPreview===option.id?'selected':'')} onClick={()=>setCareerPreview(option.id)}><span className="career-option-icon">{option.icon}</span><span><b>{option.title}</b><small>{option.salary?`FIXED PAY · ${option.salary.toLocaleString('en-US')} / HOUR`:'NO FIXED SALARY · CRIME PROFITS'}</small></span><i>{careerPreview===option.id?'✓':'›'}</i></button>)}</div>
       {careerPreview&&(()=>{const option=careerOptions.find(x=>x.id===careerPreview);return <div className="career-preview"><p className="eyebrow">CAREER DETAILS</p><h3>{option.title}</h3><p>{option.description}</p><div className="career-terms"><span>PAY <b>{option.salary?`${option.salary}/HOUR`:'VARIABLE'}</b></span><span>SECOND JOB <b>{option.sideJobs.length?'AVAILABLE':'NOT AVAILABLE'}</b></span><span>STATUS <b>{option.id==='criminal'?'UNDERWORLD':'LEGAL'}</b></span></div>{option.id==='bank'&&<button className={'secondary-career-toggle '+(secondaryCareer==='property'?'active':'')} onClick={()=>setSecondaryCareer(v=>v==='property'?null:'property')}>{secondaryCareer==='property'?'✓ PROPERTY TRADING ENABLED':'+ ADD PROPERTY TRADING AS SECOND JOB'}</button>}{criminalRecord&&option.id!=='criminal'&&<p className="job-lock-reason">A criminal record blocks government employment.</p>}<button className="gold-button career-confirm" disabled={Boolean(activeJob)||Date.now()<jailUntil||(criminalRecord&&option.id!=='criminal')} onClick={confirmCareer}>{career?.id===option.id?'CONFIRM CAREER SETTINGS':'CONFIRM '+option.title.toUpperCase()}</button></div>;})()}
@@ -3397,6 +3438,17 @@ export default function App() {
       {career&&career.id==='criminal'&&<><p className="eyebrow">{storyObjective.chapter}</p><h2>{storyObjective.title}</h2><p className="muted">{storyObjective.detail}</p><div className="story-objective"><b>STORY PROGRESS · {storyObjective.progress}%</b><span>{storyObjective.status}</span><div className="story-progress"><i style={{width: storyObjective.progress + '%'}} /></div></div><h3 className="family-section-title">AVAILABLE JOBS</h3><p className="muted">Choose a job, send your crew, then collect the reward when they return.</p>{activeJob&&<MissionScene job={availableJobs.find(j=>j.id===activeJob.id)} activeJob={activeJob} jobNow={jobNow}/>}<div className="jobs-grid">{availableJobs.map(job => { const isActive = activeJob?.id === job.id; const busy = Boolean(activeJob || territoryOperation || activeFamilyBattle || pendingRaid); const lockReason = jobLock(job); const locked = Boolean(lockReason); const progress = isActive ? Math.min(100, Math.max(0, ((jobNow - activeJob.startedAt) / (activeJob.endsAt - activeJob.startedAt)) * 100)) : 0; return <article className={'job-card '+(isActive ? 'active-job-card' : '')} key={job.id}><div className="job-card-copy"><span className="job-type">{job.difficulty} · {Math.round(job.duration/1000)} SEC</span><h3>{job.title}</h3><p className="muted">{job.description}</p><b>Reward: ${job.cashReward.toLocaleString('en-US')} + {job.respectReward} Respect</b>{locked && <small className="job-lock-reason">🔒 {lockReason}</small>}{isActive && <div className="job-progress-wrap"><div className="job-progress-label"><span>{jobNow >= activeJob.endsAt ? 'CREW RETURNED' : 'CREW IN THE FIELD'}</span><strong>{Math.max(0, Math.ceil((activeJob.endsAt - jobNow) / 1000))}s</strong></div><div className="job-progress"><i style={{width: progress + '%'}} /></div></div>}</div>{isActive ? <button className="gold-button" onClick={claimJob} disabled={jobNow < activeJob.endsAt}>{jobNow < activeJob.endsAt ? 'JOB IN PROGRESS…' : 'CLAIM REWARD ↗'}</button> : <button className="gold-button" onClick={() => startJob(job)} disabled={busy || locked}>{locked ? 'LOCKED' : busy ? 'CREW BUSY' : 'SEND CREW ↗'}</button>}</article>; })}</div>{activeJob && <p className="job-footnote">Your crew is busy. This mission is saved automatically if you leave the game.</p>}</>}
       {!career&&<div className="empty-crew">Choose and confirm a career above to unlock work and criminal operations.</div>}
       </>}
+      {jobSubTab==='legal'&&<div className="job-specialty-view legal-dashboard">
+        <p className="eyebrow">JUSTICE DEPARTMENT · LEGAL SERVICES</p><h2>Legal & Lawyer Office</h2>
+        <p className="muted">File a complaint, review cases or operate a lawyer office. Lawyers receive 30% of a successful award; every ten completed cases advances their level.</p>
+        {!isLawyer&&<><p className="muted">Lawyer registration requires one active commercial office and a clean record: no arrests, or at least 30 days since the most recent arrest.</p><button className="gold-button" disabled={legalBusy} onClick={registerLawyer}>REGISTER AS LAWYER</button></>}
+        {isLawyer&&<div className="taxi-summary"><div><span>LAWYER LEVEL</span><b>{lawyerProgress?.lawyer_level||1}</b></div><div><span>COMPLETED CASES</span><b>{lawyerProgress?.completed_cases||0} / 10</b></div></div>}
+        <h3 className="family-section-title">FILE A COMPLAINT</h3>
+        <div className="taxi-vehicle-form"><input value={legalDefendantId} onChange={e=>setLegalDefendantId(e.target.value)} placeholder="Defendant player ID"/><input type="number" min="1" step="1" value={legalClaimAmount} onChange={e=>setLegalClaimAmount(e.target.value)} placeholder="Claim amount"/><input value={legalSummary} onChange={e=>setLegalSummary(e.target.value)} placeholder="Complaint summary (10–1000 chars)"/><button className="gold-button" disabled={legalBusy||!legalDefendantId.trim()||!legalClaimAmount.trim()||legalSummary.trim().length<10} onClick={fileLegalComplaint}>FILE COMPLAINT</button></div>
+        <h3 className="family-section-title">CASE REGISTER</h3>
+        {legalCases.length===0?<div className="empty-crew">No cases are currently visible to this account.</div>:<div className="taxi-fleet-list">{legalCases.map(c=><article className="taxi-fleet-item" key={c.id}><b>CASE · {c.status.toUpperCase()}</b><span>{c.summary}</span><small>CLAIM $ {Number(c.claim_amount).toLocaleString('en-US')} · FILED {new Date(c.created_at).toLocaleDateString()}</small>{c.status==='filed'&&isLawyer&&c.plaintiff_id!==session.user.id&&c.defendant_id!==session.user.id&&<button className="gold-button" disabled={legalBusy} onClick={()=>acceptLegalCase(c.id)}>ACCEPT CASE · 30% SUCCESS FEE</button>}{isCityAdmin&&['filed','represented'].includes(c.status)&&<><input type="number" min="0" max={c.claim_amount} step="1" value={legalAwardDrafts[c.id]??''} onChange={e=>setLegalAwardDrafts(v=>({...v,[c.id]:e.target.value}))} placeholder="Approved award (0–claim amount)"/><div className="taxi-vehicle-form"><button className="gold-button" disabled={legalBusy||!legalAwardDrafts[c.id]} onClick={()=>decideLegalCase(c.id,true)}>APPROVE & PAY AWARD</button><button className="gold-button" disabled={legalBusy} onClick={()=>decideLegalCase(c.id,false)}>REJECT CASE</button></div></>}</article>)}</div>}
+        <div className="notice">{notice}</div>
+      </div>}
       {jobSubTab==='realestate'&&<div className="job-specialty-view real-estate-dashboard">
         <p className="eyebrow">PROPERTY DIVISION · REAL ESTATE AGENCY</p><h2>Real Estate Management</h2>
         <p className="muted">Owners may release property immediately for 50% of its listed value, or grant one exclusive sale mandate to an active agency. Agency transactions distribute 90% to the owner and 10% to the agent.</p>
