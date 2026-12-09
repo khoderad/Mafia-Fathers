@@ -1872,6 +1872,15 @@ export default function App() {
   const [gunAdminStockCode,setGunAdminStockCode]=useState('');
   const [gunAdminStockQty,setGunAdminStockQty]=useState('');
   const [gunBusy,setGunBusy]=useState(false);
+  const [adminCatalogCars,setAdminCatalogCars]=useState([]);
+  const [adminCatalogGuns,setAdminCatalogGuns]=useState([]);
+  const [adminCatalogBusy,setAdminCatalogBusy]=useState(false);
+  const [adminCarId,setAdminCarId]=useState('');
+  const [adminCarBrand,setAdminCarBrand]=useState('');
+  const [adminCarModel,setAdminCarModel]=useState('');
+  const [adminCarCategory,setAdminCarCategory]=useState('economy');
+  const [adminCarPrice,setAdminCarPrice]=useState('');
+
   const [judgeRequests,setJudgeRequests]=useState([]);
   const [judgeAppointment,setJudgeAppointment]=useState(null);
   const [activeJudges,setActiveJudges]=useState([]);
@@ -3224,6 +3233,38 @@ export default function App() {
     setGunBusy(true);const {error}=await supabase.rpc('admin_set_gun_shop_catalog_item_v1',{p_code:gunAdminCode.trim(),p_name:gunAdminName.trim(),p_min_price:min,p_max_price:max,p_criminal_only:gunAdminCriminal,p_mission_reduction_seconds:reduction});setGunBusy(false);
     if(error){setNotice(error.message);return;}setNotice('Gun shop catalogue item saved.');await loadGunShopDashboard();
   }
+
+  async function loadAdminBusinessCatalogs(){
+    setAdminCatalogBusy(true);
+    const {data,error}=await supabase.rpc('admin_get_business_catalogs_v1');
+    setAdminCatalogBusy(false);
+    if(error){setNotice('Could not load business catalogs: '+error.message);return;}
+    setAdminCatalogCars(data?.cars||[]);setAdminCatalogGuns(data?.guns||[]);
+  }
+  async function adminSaveCarCatalogItem(){
+    const price=Number(adminCarPrice);
+    if(!adminCarId.trim()||!adminCarBrand.trim()||!adminCarModel.trim()||!Number.isSafeInteger(price)||price<=0)return;
+    setAdminCatalogBusy(true);
+    const {error}=await supabase.rpc('admin_upsert_car_dealer_catalog_item_v1',{
+      p_id:adminCarId.trim(),p_brand:adminCarBrand.trim(),p_model:adminCarModel.trim(),
+      p_category:adminCarCategory,p_purchase_price:price,p_active:true
+    });
+    setAdminCatalogBusy(false);
+    if(error){setNotice('Vehicle catalog save failed: '+error.message);return;}
+    setNotice('Vehicle catalog item saved.');
+    setAdminCarId('');setAdminCarBrand('');setAdminCarModel('');setAdminCarPrice('');
+    await loadAdminBusinessCatalogs();await loadCarDealerDashboard();
+  }
+  async function adminToggleCatalogItem(kind,item){
+    setAdminCatalogBusy(true);
+    const {error}=kind==='car'
+      ?await supabase.rpc('admin_set_car_dealer_catalog_active_v1',{p_id:item.id,p_active:!item.active})
+      :await supabase.rpc('admin_set_gun_shop_catalog_active_v1',{p_product_code:item.product_code,p_active:!item.active});
+    setAdminCatalogBusy(false);
+    if(error){setNotice('Catalog update failed: '+error.message);return;}
+    setNotice('Catalog status updated.');
+    await loadAdminBusinessCatalogs();await loadCarDealerDashboard();await loadGunShopDashboard();
+  }
   async function adminGrantGunStock(){
     const qty=Number(gunAdminStockQty);if(!gunAdminStockOwner.trim()||!gunAdminStockCode||!Number.isInteger(qty)||qty<0)return;
     setGunBusy(true);const {error}=await supabase.rpc('admin_grant_gun_shop_stock_v1',{p_shop_owner:gunAdminStockOwner.trim(),p_product_code:gunAdminStockCode,p_stock:qty});setGunBusy(false);
@@ -3737,7 +3778,21 @@ export default function App() {
       {battleHistory.length>0&&<><h3 className="family-section-title">RECENT BATTLES</h3><div className="battle-history">{battleHistory.map(b=><div key={b.id}><span>{b.won?'VICTORY':'DEFEAT'}</span><b>{b.opponent}</b><small>{b.power} vs {b.enemyPower} PWR</small></div>)}</div></>}
       <div className="notice">{notice}</div>
     </section>}
-    {tab === 'jobs' && <section className="simple-panel jobs-career-panel"><p className="eyebrow">CAREER OFFICE · EMPLOYMENT & UNDERWORLD</p><div className="job-subnav"><button className={jobSubTab==='career'?'active':''} onClick={()=>setJobSubTab('career')}>CAREER</button>{career&&['police','bank','municipal','criminal'].includes(career.id)&&<button className={jobSubTab==='specialty'?'active':''} onClick={()=>{setJobSubTab('specialty');loadSpecialtyTasks();}}>JOB SPECIALTY</button>}<button className={jobSubTab==='taxi'?'active':''} onClick={()=>{setJobSubTab('taxi');loadTaxiDashboard();}}>TAXI COMPANY</button><button className={jobSubTab==='realestate'?'active':''} onClick={()=>{setJobSubTab('realestate');loadRealEstateDashboard();}}>REAL ESTATE</button><button className={jobSubTab==='gunshop'?'active':''} onClick={()=>{setJobSubTab('gunshop');loadGunShopDashboard();}}>GUN SHOP</button><button className={jobSubTab==='generalshop'?'active':''} onClick={()=>{setJobSubTab('generalshop');loadGeneralShopDashboard();}}>MY SHOPS</button><button className={jobSubTab==='bank'?'active':''} onClick={()=>{setJobSubTab('bank');loadBankDashboard();}}>BANK</button></div>{jobSubTab==='career'&&<><h2>Choose Your Career</h2><p className="muted">Your career defines your legal status, salary, secondary work and access to criminal operations. Select a career to read its terms before confirming.</p>
+    {tab === 'jobs' && <section className="simple-panel jobs-career-panel"><p className="eyebrow">CAREER OFFICE · EMPLOYMENT & UNDERWORLD</p><div className="job-subnav"><button className={jobSubTab==='career'?'active':''} onClick={()=>setJobSubTab('career')}>CAREER</button>{career&&['police','bank','municipal','criminal'].includes(career.id)&&<button className={jobSubTab==='specialty'?'active':''} onClick={()=>{setJobSubTab('specialty');loadSpecialtyTasks();}}>JOB SPECIALTY</button>}<button className={jobSubTab==='taxi'?'active':''} onClick={()=>{setJobSubTab('taxi');loadTaxiDashboard();}}>TAXI COMPANY</button><button className={jobSubTab==='realestate'?'active':''} onClick={()=>{setJobSubTab('realestate');loadRealEstateDashboard();}}>REAL ESTATE</button><button className={jobSubTab==='gunshop'?'active':''} onClick={()=>{setJobSubTab('gunshop');loadGunShopDashboard();}}>GUN SHOP</button><button className={jobSubTab==='generalshop'?'active':''} onClick={()=>{setJobSubTab('generalshop');loadGeneralShopDashboard();}}>MY SHOPS</button><button className={jobSubTab==='bank'?'active':''} onClick={()=>{setJobSubTab('bank');loadBankDashboard();}}>BANK</button>{isCityAdmin&&<button className={jobSubTab==='catalogs'?'active':''} onClick={()=>{setJobSubTab('catalogs');loadAdminBusinessCatalogs();}}>BUSINESS CATALOGS</button>}</div>{jobSubTab==='catalogs'&&isCityAdmin&&<div className="job-specialty-view"><p className="eyebrow">ROOT ADMIN · NEXORA CITY</p><h2>Business Catalog Management</h2><p className="muted">Manage vehicle and gun-shop products from one place. Changes affect future purchases; existing player inventories are preserved.</p>
+      <h3 className="family-section-title">VEHICLE CATALOG · ADD / UPDATE</h3><div className="taxi-vehicle-form">
+        <input value={adminCarId} onChange={e=>setAdminCarId(e.target.value)} placeholder="Unique ID (e.g. eco-toyota-yaris)"/>
+        <input value={adminCarBrand} onChange={e=>setAdminCarBrand(e.target.value)} placeholder="Brand"/>
+        <input value={adminCarModel} onChange={e=>setAdminCarModel(e.target.value)} placeholder="Model"/>
+        <select value={adminCarCategory} onChange={e=>setAdminCarCategory(e.target.value)}><option value="economy">Economy</option><option value="midrange">Midrange</option><option value="luxury">Luxury</option></select>
+        <input type="number" min="1" value={adminCarPrice} onChange={e=>setAdminCarPrice(e.target.value)} placeholder="Showroom stock cost ($)"/>
+        <button className="gold-button" disabled={adminCatalogBusy||!adminCarId.trim()||!adminCarBrand.trim()||!adminCarModel.trim()||!adminCarPrice.trim()} onClick={adminSaveCarCatalogItem}>SAVE VEHICLE</button>
+      </div>
+      <h3 className="family-section-title">VEHICLE ITEMS · {adminCatalogCars.length}</h3>
+      <div className="crime-grid">{adminCatalogCars.map(car=><article className="crime-card" key={car.id}><h3>{car.brand} {car.model}</h3><div className="detail-row"><span>{car.category.toUpperCase()}</span><b>$ {Number(car.purchase_price).toLocaleString('en-US')}</b></div><div className="detail-row"><span>Status</span><b>{car.active?'ACTIVE':'INACTIVE'}</b></div><button className="gold-button" disabled={adminCatalogBusy} onClick={()=>adminToggleCatalogItem('car',car)}>{car.active?'DEACTIVATE':'ACTIVATE'}</button></article>)}</div>
+      <h3 className="family-section-title">GUN SHOP CATALOG · {adminCatalogGuns.length}</h3>
+      <div className="crime-grid">{adminCatalogGuns.map(item=><article className="crime-card" key={item.product_code}><h3>{item.display_name}</h3><div className="detail-row"><span>CODE</span><b>{item.product_code}</b></div><div className="detail-row"><span>Allowed price</span><b>$ {Number(item.min_price).toLocaleString('en-US')} – {Number(item.max_price).toLocaleString('en-US')}</b></div><div className="detail-row"><span>Mission reduction</span><b>{item.mission_reduction_seconds}s</b></div><div className="detail-row"><span>Status</span><b>{item.active?'ACTIVE':'INACTIVE'}</b></div><button className="gold-button" disabled={adminCatalogBusy} onClick={()=>adminToggleCatalogItem('gun',item)}>{item.active?'DEACTIVATE':'ACTIVATE'}</button></article>)}</div>
+      <div className="notice">{notice}</div>
+    </div>}{jobSubTab==='career'&&<><h2>Choose Your Career</h2><p className="muted">Your career defines your legal status, salary, secondary work and access to criminal operations. Select a career to read its terms before confirming.</p>
       <div className="career-current"><span>CURRENT CAREER</span><strong>{career?careerOptions.find(x=>x.id===career.id)?.title||'UNASSIGNED':'NOT SELECTED'}</strong><small>{secondaryCareer==='property'?'SECONDARY · RESIDENTIAL PROPERTY TRADER':career?.id==='criminal'?'UNDERWORLD PATH · RANK '+(career.rank||1):career?.id==='police'?'GOVERNMENT SERVICE':'CAREER STATUS'}</small></div>
       <div className="career-options">{careerOptions.map(option=><button type="button" key={option.id} className={'career-option '+(careerPreview===option.id?'selected':'')} onClick={()=>setCareerPreview(option.id)}><span className="career-option-icon">{option.icon}</span><span><b>{option.title}</b><small>{option.salary?`FIXED PAY · ${option.salary.toLocaleString('en-US')} / HOUR`:option.entryTab?'SPECIALIZED PROFESSION · REGISTRATION':'NO FIXED SALARY · '+(option.id==='car_dealer'?'BUSINESS PROFIT':'CRIME PROFITS')}</small></span><i>{careerPreview===option.id?'✓':'›'}</i></button>)}</div>
       {careerPreview&&(()=>{const option=careerOptions.find(x=>x.id===careerPreview);return <div className="career-preview"><p className="eyebrow">CAREER DETAILS</p><h3>{option.title}</h3><p>{option.description}</p><div className="career-terms"><span>PAY <b>{option.salary?`${option.salary}/HOUR`:'VARIABLE'}</b></span><span>SECOND JOB <b>{option.sideJobs.length?'AVAILABLE':'NOT AVAILABLE'}</b></span><span>STATUS <b>{option.entryTab?'PROFESSION':option.id==='criminal'?'UNDERWORLD':'LEGAL'}</b></span></div>{option.id==='car_dealer'&&<p className="job-lock-reason">ENTRY REQUIREMENT · $5,000 available wallet balance. This money stays yours; it is not charged as a fee.</p>}{option.id==='bank'&&<button className={'secondary-career-toggle '+(secondaryCareer==='property'?'active':'')} onClick={()=>setSecondaryCareer(v=>v==='property'?null:'property')}>{secondaryCareer==='property'?'✓ PROPERTY TRADING ENABLED':'+ ADD PROPERTY TRADING AS SECOND JOB'}</button>}{criminalRecord&&['municipal','bank','police'].includes(option.id)&&<p className="job-lock-reason">A criminal record blocks government employment.</p>}<button className="gold-button career-confirm" disabled={Boolean(activeJob)||Date.now()<jailUntil||(criminalRecord&&['municipal','bank','police'].includes(option.id))||(option.id==='car_dealer'&&cash<5000)} onClick={confirmCareer}>{option.entryTab?'OPEN '+option.title.toUpperCase():career?.id===option.id?'CONFIRM CAREER SETTINGS':'CONFIRM '+option.title.toUpperCase()}</button></div>;})()}
