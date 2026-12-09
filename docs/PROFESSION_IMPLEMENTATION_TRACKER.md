@@ -178,3 +178,9 @@ Source of truth: `docs/JOBS_AND_URBAN_ECONOMY_SPEC.md`.
 - Rollback-only two-account validation passed for gun-shop inventory employee invitation/acceptance/removal and taxi driver invitation/acceptance.
 - Verified the server rejects assigning a passenger as their own driver.
 - All validation writes were rolled back; no test memberships, offices, vehicles or ride requests remain.
+
+
+## Additional security/role validation — 2026-12-09
+- Rollback-only test passed for inventory-role staff changing a shop price, while sales-role staff are denied that permission.
+- Rollback-only test passed for an approved judge being blocked from deciding a case in which they are a party.
+- No test records were committed.
