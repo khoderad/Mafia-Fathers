@@ -224,3 +224,14 @@ Source of truth: `docs/JOBS_AND_URBAN_ECONOMY_SPEC.md`.
 - End-to-end authenticated tests for issue/repay/default and live taxi-debt accrual are still pending. Attempts to run impersonated rollback tests were blocked by the SQL execution safety layer; no test debt, loan, collateral or ownership changes remain in production.
 - Existing test-account Respect data includes a legacy value above 100. Taxi loan eligibility clamps the value to the approved 0–100 scale for the >=70 check; no historical Respect values were modified.
 - Vehicle base prices are not automatically populated. A vehicle is not eligible as collateral until an administrator assigns its system base price. No real player vehicles were found in the current test dataset.
+
+
+## Bank UI release validation — 2026-12-09
+- Corrected the bank dashboard vehicle-price JSX after two intermediate build failures.
+- Final UI commit: 9f587e1b0e0b573429db778979219bccc373d5c0.
+- GitHub Actions web build: successful.
+- Cloudflare Pages production deployment: successful; deployment ID bc7921c4-4de9-4899-bab1-c8e54a707fc8.
+- Executed the overdue-loan processor against the empty live loan set; it returned success with zero loans processed. This validates the scheduled processor's no-op path, not the full default/forfeiture path.
+- Verified the approved date/fee arithmetic: USD 10,000 = 3 days; USD 25,000 = 8 days; USD 30,000 = 9 days; USD 30,000 loan fee = USD 6,000.
+- Production remains free of test debt entries, active loans, pledged collateral and bank-owned assets. No player wallet balances or owned assets were changed by validation.
+- Full authenticated borrower/creditor E2E tests, real-device UI QA and testing of actual collateral forfeiture remain release gates.
