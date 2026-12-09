@@ -352,3 +352,12 @@ This completes the automatic calculation engine and scheduler foundation, but do
 - The player chooses one eligible unpledged asset; the server validates it and issues the loan in one transaction.
 - If the player is ineligible or has no sufficient collateral, do not create a loan. Apply only the profession-specific fallback already defined (for taxi: suspend company-owned vehicles and terminate third-party rental contracts).
 - All percentages, thresholds, Respect requirements, loan terms, and eligible collateral categories are stored as central configurable economy settings, seeded only with the approved values above.
+
+
+## Car dealership profession
+- Selecting the car dealership career grants a one-time USD 100,000 inventory credit. The credit is separate from the player's spendable wallet, cannot be withdrawn, and is never reissued if the player changes careers and later returns.
+- The dealership owner buys vehicles from a central catalog divided into economy, mid-range, and luxury categories. Purchased vehicles become inventory in that player's own showroom.
+- Initial catalog: 15 models, five per category, with system purchase prices from USD 5,000 to USD 100,000.
+- Each vehicle's showroom sale price is exactly 120% of its purchase price (20% gross margin). On sale, the full sale price is credited to the player's wallet and recorded in the wallet ledger.
+- After the one-time credit is spent, the dealer may purchase additional stock using spendable wallet funds. Sale proceeds are unrestricted and may be spent or reinvested.
+- Career eligibility, credit balance, stock purchases, sales, and ledger entries are server-authoritative, transactional and idempotent. Players can only manage their own showroom inventory.
