@@ -1791,7 +1791,7 @@ export default function App() {
   const [jailUntil, setJailUntil] = useState(0);
   const [criminalRecord, setCriminalRecord] = useState(false);
   const [jobSubTab, setJobSubTab] = useState('career');
-  const [dealerCatalog,setDealerCatalog]=useState([]), [dealerInventory,setDealerInventory]=useState([]), [dealerAccount,setDealerAccount]=useState(null), [dealerCategory,setDealerCategory]=useState('economy'), [dealerBusy,setDealerBusy]=useState(false);
+  const [dealerCatalog,setDealerCatalog]=useState([]), [dealerInventory,setDealerInventory]=useState([]), [dealerAccount,setDealerAccount]=useState(null), [dealerLedger,setDealerLedger]=useState([]), [dealerCategory,setDealerCategory]=useState('economy'), [dealerBusy,setDealerBusy]=useState(false);
   const [bankAdminVehicles,setBankAdminVehicles]=useState([]), [bankDebts,setBankDebts]=useState([]), [bankLoans,setBankLoans]=useState([]), [bankCollateral,setBankCollateral]=useState([]), [bankProperties,setBankProperties]=useState([]), [bankVehicles,setBankVehicles]=useState([]), [bankSettings,setBankSettings]=useState(null), [bankTreasury,setBankTreasury]=useState(null), [bankAdminLoans,setBankAdminLoans]=useState([]), [bankAdminDebts,setBankAdminDebts]=useState([]), [bankOwnedAssets,setBankOwnedAssets]=useState([]), [bankProfession,setBankProfession]=useState('taxi'), [bankAssetType,setBankAssetType]=useState('property'), [bankAssetId,setBankAssetId]=useState(''), [bankVehiclePriceId,setBankVehiclePriceId]=useState(''), [bankVehiclePrice,setBankVehiclePrice]=useState(''), [bankDebtUserId,setBankDebtUserId]=useState(''), [bankDebtAmount,setBankDebtAmount]=useState(''), [bankBusy,setBankBusy]=useState(false);
   const [taxiVehicles,setTaxiVehicles]=useState([]);
   const [taxiFleet,setTaxiFleet]=useState([]);
@@ -3521,13 +3521,14 @@ export default function App() {
 
   async function loadCarDealerDashboard(){
     if(!session?.user?.id)return;
-    const [catalog,inventory,account]=await Promise.all([
+    const [catalog,inventory,account,ledger]=await Promise.all([
       supabase.from('car_dealer_catalog').select('*').eq('active',true).order('purchase_price'),
       supabase.from('car_dealer_inventory').select('*').eq('owner_id',session.user.id).order('purchased_at',{ascending:false}),
-      supabase.from('car_dealer_accounts').select('*').eq('user_id',session.user.id).maybeSingle()
+      supabase.from('car_dealer_accounts').select('*').eq('user_id',session.user.id).maybeSingle(),
+      supabase.from('wallet_transactions').select('amount,transaction_type,created_at,metadata,reference_type').eq('user_id',session.user.id).in('reference_type',['car_dealer_catalog','car_dealer_inventory']).order('created_at',{ascending:false}).limit(100)
     ]);
-    if(catalog.error||inventory.error||account.error){setNotice('Could not load showroom: '+(catalog.error||inventory.error||account.error).message);return;}
-    setDealerCatalog(catalog.data||[]);setDealerInventory(inventory.data||[]);setDealerAccount(account.data||null);
+    if(catalog.error||inventory.error||account.error||ledger.error){setNotice('Could not load showroom: '+(catalog.error||inventory.error||account.error||ledger.error).message);return;}
+    setDealerCatalog(catalog.data||[]);setDealerInventory(inventory.data||[]);setDealerAccount(account.data||null);setDealerLedger(ledger.data||[]);
   }
   async function buyDealerCar(car,source){
     setDealerBusy(true);
@@ -3825,6 +3826,19 @@ export default function App() {
         <div className="crime-grid">{dealerCatalog.filter(car=>car.category===dealerCategory).map(car=><article className="crime-card" key={car.id}><h3>{car.brand} {car.model}</h3><div className="detail-row"><span>Stock cost</span><b>$ {Number(car.purchase_price).toLocaleString('en-US')}</b></div><div className="detail-row"><span>Sale price (+20%)</span><b>$ {Math.ceil(Number(car.purchase_price)*1.2).toLocaleString('en-US')}</b></div><button className="gold-button" disabled={dealerBusy||cash<Number(car.purchase_price)} onClick={()=>buyDealerCar(car,'wallet')}>{dealerBusy?'PROCESSING…':cash<Number(car.purchase_price)?'NOT ENOUGH CASH':'BUY FOR SHOWROOM'}</button></article>)}</div>
         <h4>YOUR INVENTORY · {dealerInventory.filter(car=>car.status==='available').length} AVAILABLE</h4>
         <div className="crime-grid">{dealerInventory.filter(car=>car.status==='available').map(car=><article className="crime-card" key={car.id}><h3>{car.brand} {car.model}</h3><div className="detail-row"><span>Purchase price</span><b>$ {Number(car.purchase_price).toLocaleString('en-US')}</b></div><div className="detail-row"><span>Sale price</span><b>$ {Number(car.sale_price).toLocaleString('en-US')}</b></div><div className="detail-row"><span>Expected profit</span><b>$ {(Number(car.sale_price)-Number(car.purchase_price)).toLocaleString('en-US')}</b></div><button className="gold-button" disabled={dealerBusy} onClick={()=>sellDealerCar(car)}>{dealerBusy?'PROCESSING…':'SELL VEHICLE'}</button></article>)}</div>
+        <h4>DEALERSHIP FINANCIAL REPORT</h4>
+        <div className="taxi-summary">
+          <div><span>STOCK PURCHASES</span><b>$ {Math.abs(dealerLedger.filter(x=>x.transaction_type==='car_dealer_stock_purchase').reduce((n,x)=>n+Number(x.amount||0),0)).toLocaleString('en-US')}</b></div>
+          <div><span>SALES REVENUE</span><b>$ {dealerLedger.filter(x=>x.transaction_type==='car_dealer_sale').reduce((n,x)=>n+Number(x.amount||0),0).toLocaleString('en-US')}</b></div>
+          <div><span>REALIZED PROFIT</span><b>$ {dealerLedger.filter(x=>x.transaction_type==='car_dealer_sale').reduce((n,x)=>n+Number(x.metadata?.profit||0),0).toLocaleString('en-US')}</b></div>
+          <div><span>UNSOLD STOCK COST</span><b>$ {dealerInventory.filter(x=>x.status==='available').reduce((n,x)=>n+Number(x.purchase_price||0),0).toLocaleString('en-US')}</b></div>
+        </div>
+        <h4>RECENT DEALERSHIP TRANSACTIONS</h4>
+        {dealerLedger.slice(0,12).map((tx,index)=><div className="detail-row" key={tx.created_at+'-'+index}>
+          <span>{tx.transaction_type==='car_dealer_sale'?'VEHICLE SALE':'STOCK PURCHASE'} · {tx.metadata?.brand||tx.metadata?.model||'VEHICLE'} · {new Date(tx.created_at).toLocaleString()}</span>
+          <b>{Number(tx.amount)>=0?'+':'−'}$ {Math.abs(Number(tx.amount)).toLocaleString('en-US')}</b>
+        </div>)}
+        {!dealerLedger.length&&<p className="muted">No dealership transactions yet.</p>}
         {!dealerCatalog.length&&<p className="muted">The vehicle catalog is loading or currently empty.</p>}
       </section>}
       {jailUntil>Date.now()&&<div className="jail-alert"><b>IN CUSTODY</b><span>Release in {Math.ceil((jailUntil-Date.now())/3600000)} hours. Career actions are suspended.</span></div>}
