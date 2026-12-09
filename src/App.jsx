@@ -1808,6 +1808,28 @@ export default function App() {
   const [legalAwardDrafts,setLegalAwardDrafts]=useState({});
   const [legalBusy,setLegalBusy]=useState(false);
   const [isJudge,setIsJudge]=useState(false);
+  const [isGunShop,setIsGunShop]=useState(false);
+  const [gunCatalog,setGunCatalog]=useState([]);
+  const [gunInventory,setGunInventory]=useState([]);
+  const [gunEmployees,setGunEmployees]=useState([]);
+  const [gunProductCodeDraft,setGunProductCodeDraft]=useState('');
+  const [gunPriceDraft,setGunPriceDraft]=useState('');
+  const [gunStockDraft,setGunStockDraft]=useState('');
+  const [gunEmployeeIdDraft,setGunEmployeeIdDraft]=useState('');
+  const [gunEmployeeRoleDraft,setGunEmployeeRoleDraft]=useState('sales');
+  const [gunBuyShopDraft,setGunBuyShopDraft]=useState('');
+  const [gunBuyCodeDraft,setGunBuyCodeDraft]=useState('');
+  const [gunBuyQtyDraft,setGunBuyQtyDraft]=useState('1');
+  const [gunAdminCode,setGunAdminCode]=useState('');
+  const [gunAdminName,setGunAdminName]=useState('');
+  const [gunAdminMin,setGunAdminMin]=useState('');
+  const [gunAdminMax,setGunAdminMax]=useState('');
+  const [gunAdminReduction,setGunAdminReduction]=useState('0');
+  const [gunAdminCriminal,setGunAdminCriminal]=useState(false);
+  const [gunAdminStockOwner,setGunAdminStockOwner]=useState('');
+  const [gunAdminStockCode,setGunAdminStockCode]=useState('');
+  const [gunAdminStockQty,setGunAdminStockQty]=useState('');
+  const [gunBusy,setGunBusy]=useState(false);
   const [judgeRequests,setJudgeRequests]=useState([]);
   const [judgeAppointment,setJudgeAppointment]=useState(null);
   const [specialtyTask, setSpecialtyTask] = useState(null);
@@ -3056,6 +3078,51 @@ export default function App() {
     setNotice('Job completed. +'+cashReward.toLocaleString('en-US')+' cash and +'+respectReward+' respect.');
   }
 
+  async function loadGunShopDashboard(){
+    if(!session?.user?.id)return;
+    const [{data:catalog},{data:inventory},{data:employees},{data:office}]=await Promise.all([
+      supabase.from('gun_shop_catalog').select('*').eq('active',true).order('display_name'),
+      supabase.from('gun_shop_inventory').select('*,catalog:gun_shop_catalog(*)').order('updated_at',{ascending:false}),
+      supabase.from('gun_shop_employees').select('*').or('shop_owner.eq.'+session.user.id+',employee_id.eq.'+session.user.id).order('invited_at',{ascending:false}),
+      supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',session.user.id).eq('status','active').maybeSingle()
+    ]);
+    setGunCatalog(catalog||[]);setGunInventory(inventory||[]);setGunEmployees(employees||[]);setIsGunShop(office?.office_type==='gun_shop');
+  }
+  async function registerGunShop(){
+    setGunBusy(true);const {error}=await supabase.rpc('register_gun_shop_v1');setGunBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Gun shop registered. Ask city administration to seed approved catalogue stock.');await loadGunShopDashboard();
+  }
+  async function setGunShopPrice(){
+    const price=Number(gunPriceDraft);if(!gunProductCodeDraft||!Number.isSafeInteger(price)||price<=0)return;
+    setGunBusy(true);const {error}=await supabase.rpc('owner_set_gun_shop_price_v1',{p_product_code:gunProductCodeDraft,p_price:price});setGunBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Shop price updated.');await loadGunShopDashboard();
+  }
+  async function inviteGunEmployee(){
+    if(!gunEmployeeIdDraft.trim())return;setGunBusy(true);
+    const {error}=await supabase.rpc('invite_gun_shop_employee_v1',{p_employee_id:gunEmployeeIdDraft.trim(),p_role:gunEmployeeRoleDraft});setGunBusy(false);
+    if(error){setNotice(error.message);return;}setGunEmployeeIdDraft('');setNotice('Employee invitation sent.');await loadGunShopDashboard();
+  }
+  async function acceptGunInvite(id){
+    setGunBusy(true);const {error}=await supabase.rpc('accept_gun_shop_employee_invite_v1',{p_invite_id:id});setGunBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Employee invitation accepted.');await loadGunShopDashboard();
+  }
+  async function buyGunProduct(){
+    const qty=Number(gunBuyQtyDraft);if(!gunBuyShopDraft||!gunBuyCodeDraft||!Number.isInteger(qty)||qty<1)return;
+    setGunBusy(true);const {data,error}=await supabase.rpc('buy_gun_shop_product_v1',{p_shop_owner:gunBuyShopDraft,p_product_code:gunBuyCodeDraft,p_quantity:qty,p_request_id:crypto.randomUUID()});setGunBusy(false);
+    if(error){setNotice(error.message);return;}if(Number.isFinite(Number(data?.buyer_balance)))setCash(Number(data.buyer_balance));setNotice('Purchase complete. '+qty+' item(s) added to your inventory.');await loadGunShopDashboard();
+  }
+  async function adminSaveGunCatalog(){
+    const min=Number(gunAdminMin),max=Number(gunAdminMax),reduction=Number(gunAdminReduction);
+    if(!gunAdminCode.trim()||!gunAdminName.trim()||!Number.isSafeInteger(min)||!Number.isSafeInteger(max)||!Number.isInteger(reduction))return;
+    setGunBusy(true);const {error}=await supabase.rpc('admin_set_gun_shop_catalog_item_v1',{p_code:gunAdminCode.trim(),p_name:gunAdminName.trim(),p_min_price:min,p_max_price:max,p_criminal_only:gunAdminCriminal,p_mission_reduction_seconds:reduction});setGunBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Gun shop catalogue item saved.');await loadGunShopDashboard();
+  }
+  async function adminGrantGunStock(){
+    const qty=Number(gunAdminStockQty);if(!gunAdminStockOwner.trim()||!gunAdminStockCode||!Number.isInteger(qty)||qty<0)return;
+    setGunBusy(true);const {error}=await supabase.rpc('admin_grant_gun_shop_stock_v1',{p_shop_owner:gunAdminStockOwner.trim(),p_product_code:gunAdminStockCode,p_stock:qty});setGunBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Shop inventory stock updated.');await loadGunShopDashboard();
+  }
+
   async function loadLegalDashboard(){
     if(!session?.user?.id)return;
     const [{data:cases},{data:progress},{data:office},{data:requests},{data:appointment}]=await Promise.all([
@@ -3446,7 +3513,7 @@ export default function App() {
       {battleHistory.length>0&&<><h3 className="family-section-title">RECENT BATTLES</h3><div className="battle-history">{battleHistory.map(b=><div key={b.id}><span>{b.won?'VICTORY':'DEFEAT'}</span><b>{b.opponent}</b><small>{b.power} vs {b.enemyPower} PWR</small></div>)}</div></>}
       <div className="notice">{notice}</div>
     </section>}
-    {tab === 'jobs' && <section className="simple-panel jobs-career-panel"><p className="eyebrow">CAREER OFFICE · EMPLOYMENT & UNDERWORLD</p><div className="job-subnav"><button className={jobSubTab==='career'?'active':''} onClick={()=>setJobSubTab('career')}>CAREER</button>{career&&<button className={jobSubTab==='specialty'?'active':''} onClick={()=>{setJobSubTab('specialty');loadSpecialtyTasks();}}>JOB SPECIALTY</button>}<button className={jobSubTab==='taxi'?'active':''} onClick={()=>{setJobSubTab('taxi');loadTaxiDashboard();}}>TAXI COMPANY</button><button className={jobSubTab==='realestate'?'active':''} onClick={()=>{setJobSubTab('realestate');loadRealEstateDashboard();}}>REAL ESTATE</button><button className={jobSubTab==='legal'?'active':''} onClick={()=>{setJobSubTab('legal');loadLegalDashboard();}}>LEGAL</button></div>{jobSubTab==='career'&&<><h2>Choose Your Career</h2><p className="muted">Your career defines your legal status, salary, secondary work and access to criminal operations. Select a career to read its terms before confirming.</p>
+    {tab === 'jobs' && <section className="simple-panel jobs-career-panel"><p className="eyebrow">CAREER OFFICE · EMPLOYMENT & UNDERWORLD</p><div className="job-subnav"><button className={jobSubTab==='career'?'active':''} onClick={()=>setJobSubTab('career')}>CAREER</button>{career&&<button className={jobSubTab==='specialty'?'active':''} onClick={()=>{setJobSubTab('specialty');loadSpecialtyTasks();}}>JOB SPECIALTY</button>}<button className={jobSubTab==='taxi'?'active':''} onClick={()=>{setJobSubTab('taxi');loadTaxiDashboard();}}>TAXI COMPANY</button><button className={jobSubTab==='realestate'?'active':''} onClick={()=>{setJobSubTab('realestate');loadRealEstateDashboard();}}>REAL ESTATE</button><button className={jobSubTab==='legal'?'active':''} onClick={()=>{setJobSubTab('legal');loadLegalDashboard();}}>LEGAL</button><button className={jobSubTab==='gunshop'?'active':''} onClick={()=>{setJobSubTab('gunshop');loadGunShopDashboard();}}>GUN SHOP</button></div>{jobSubTab==='career'&&<><h2>Choose Your Career</h2><p className="muted">Your career defines your legal status, salary, secondary work and access to criminal operations. Select a career to read its terms before confirming.</p>
       <div className="career-current"><span>CURRENT CAREER</span><strong>{career?careerOptions.find(x=>x.id===career.id)?.title||'UNASSIGNED':'NOT SELECTED'}</strong><small>{secondaryCareer==='property'?'SECONDARY · RESIDENTIAL PROPERTY TRADER':career?.id==='criminal'?'UNDERWORLD PATH · RANK '+(career.rank||1):career?.id==='police'?'GOVERNMENT SERVICE':'CAREER STATUS'}</small></div>
       <div className="career-options">{careerOptions.map(option=><button type="button" key={option.id} className={'career-option '+(careerPreview===option.id?'selected':'')} onClick={()=>setCareerPreview(option.id)}><span className="career-option-icon">{option.icon}</span><span><b>{option.title}</b><small>{option.salary?`FIXED PAY · ${option.salary.toLocaleString('en-US')} / HOUR`:'NO FIXED SALARY · CRIME PROFITS'}</small></span><i>{careerPreview===option.id?'✓':'›'}</i></button>)}</div>
       {careerPreview&&(()=>{const option=careerOptions.find(x=>x.id===careerPreview);return <div className="career-preview"><p className="eyebrow">CAREER DETAILS</p><h3>{option.title}</h3><p>{option.description}</p><div className="career-terms"><span>PAY <b>{option.salary?`${option.salary}/HOUR`:'VARIABLE'}</b></span><span>SECOND JOB <b>{option.sideJobs.length?'AVAILABLE':'NOT AVAILABLE'}</b></span><span>STATUS <b>{option.id==='criminal'?'UNDERWORLD':'LEGAL'}</b></span></div>{option.id==='bank'&&<button className={'secondary-career-toggle '+(secondaryCareer==='property'?'active':'')} onClick={()=>setSecondaryCareer(v=>v==='property'?null:'property')}>{secondaryCareer==='property'?'✓ PROPERTY TRADING ENABLED':'+ ADD PROPERTY TRADING AS SECOND JOB'}</button>}{criminalRecord&&option.id!=='criminal'&&<p className="job-lock-reason">A criminal record blocks government employment.</p>}<button className="gold-button career-confirm" disabled={Boolean(activeJob)||Date.now()<jailUntil||(criminalRecord&&option.id!=='criminal')} onClick={confirmCareer}>{career?.id===option.id?'CONFIRM CAREER SETTINGS':'CONFIRM '+option.title.toUpperCase()}</button></div>;})()}
@@ -3456,6 +3523,24 @@ export default function App() {
       {career&&career.id==='criminal'&&<><p className="eyebrow">{storyObjective.chapter}</p><h2>{storyObjective.title}</h2><p className="muted">{storyObjective.detail}</p><div className="story-objective"><b>STORY PROGRESS · {storyObjective.progress}%</b><span>{storyObjective.status}</span><div className="story-progress"><i style={{width: storyObjective.progress + '%'}} /></div></div><h3 className="family-section-title">AVAILABLE JOBS</h3><p className="muted">Choose a job, send your crew, then collect the reward when they return.</p>{activeJob&&<MissionScene job={availableJobs.find(j=>j.id===activeJob.id)} activeJob={activeJob} jobNow={jobNow}/>}<div className="jobs-grid">{availableJobs.map(job => { const isActive = activeJob?.id === job.id; const busy = Boolean(activeJob || territoryOperation || activeFamilyBattle || pendingRaid); const lockReason = jobLock(job); const locked = Boolean(lockReason); const progress = isActive ? Math.min(100, Math.max(0, ((jobNow - activeJob.startedAt) / (activeJob.endsAt - activeJob.startedAt)) * 100)) : 0; return <article className={'job-card '+(isActive ? 'active-job-card' : '')} key={job.id}><div className="job-card-copy"><span className="job-type">{job.difficulty} · {Math.round(job.duration/1000)} SEC</span><h3>{job.title}</h3><p className="muted">{job.description}</p><b>Reward: ${job.cashReward.toLocaleString('en-US')} + {job.respectReward} Respect</b>{locked && <small className="job-lock-reason">🔒 {lockReason}</small>}{isActive && <div className="job-progress-wrap"><div className="job-progress-label"><span>{jobNow >= activeJob.endsAt ? 'CREW RETURNED' : 'CREW IN THE FIELD'}</span><strong>{Math.max(0, Math.ceil((activeJob.endsAt - jobNow) / 1000))}s</strong></div><div className="job-progress"><i style={{width: progress + '%'}} /></div></div>}</div>{isActive ? <button className="gold-button" onClick={claimJob} disabled={jobNow < activeJob.endsAt}>{jobNow < activeJob.endsAt ? 'JOB IN PROGRESS…' : 'CLAIM REWARD ↗'}</button> : <button className="gold-button" onClick={() => startJob(job)} disabled={busy || locked}>{locked ? 'LOCKED' : busy ? 'CREW BUSY' : 'SEND CREW ↗'}</button>}</article>; })}</div>{activeJob && <p className="job-footnote">Your crew is busy. This mission is saved automatically if you leave the game.</p>}</>}
       {!career&&<div className="empty-crew">Choose and confirm a career above to unlock work and criminal operations.</div>}
       </>}
+      {jobSubTab==='gunshop'&&<div className="job-specialty-view gun-shop-dashboard">
+        <p className="eyebrow">COMMERCE DIVISION · EQUIPMENT STORE</p><h2>Gun Shop Management</h2>
+        <p className="muted">Shop owners manage approved product prices and staff. City administration controls the catalogue and stock. Purchases are settled through the server wallet ledger.</p>
+        {!isGunShop&&<button className="gold-button" disabled={gunBusy} onClick={registerGunShop}>REGISTER COMMERCIAL OFFICE AS GUN SHOP</button>}
+        {isGunShop&&<>
+          <h3 className="family-section-title">SET PRODUCT PRICE</h3>
+          <div className="taxi-vehicle-form"><select value={gunProductCodeDraft} onChange={e=>setGunProductCodeDraft(e.target.value)}><option value="">Select stocked product</option>{gunInventory.filter(i=>i.shop_owner===session.user.id).map(i=><option key={i.product_code} value={i.product_code}>{i.catalog?.display_name||i.product_code} · STOCK {i.stock}</option>)}</select><input type="number" min="1" step="1" value={gunPriceDraft} onChange={e=>setGunPriceDraft(e.target.value)} placeholder="Sale price"/><button className="gold-button" disabled={gunBusy||!gunProductCodeDraft||!gunPriceDraft.trim()} onClick={setGunShopPrice}>SAVE PRICE</button></div>
+          <h3 className="family-section-title">EMPLOYEE MANAGEMENT · MAX 10</h3>
+          <div className="taxi-vehicle-form"><input value={gunEmployeeIdDraft} onChange={e=>setGunEmployeeIdDraft(e.target.value)} placeholder="Player ID to invite"/><select value={gunEmployeeRoleDraft} onChange={e=>setGunEmployeeRoleDraft(e.target.value)}><option value="sales">Sales</option><option value="inventory">Inventory</option></select><button className="gold-button" disabled={gunBusy||!gunEmployeeIdDraft.trim()} onClick={inviteGunEmployee}>INVITE EMPLOYEE</button></div>
+          {gunEmployees.filter(e=>e.shop_owner===session.user.id).map(e=><div className="taxi-fleet-item" key={e.id}><b>{e.employee_id}</b><span>{e.role.toUpperCase()} · {e.status.toUpperCase()}</span></div>)}
+        </>}
+        <h3 className="family-section-title">AVAILABLE SHOPS & PRODUCTS</h3>
+        {gunInventory.filter(i=>i.stock>0).map(i=><article className="taxi-fleet-item" key={i.shop_owner+'-'+i.product_code}><b>{i.catalog?.display_name||i.product_code}</b><span>Shop {i.shop_owner.slice(0,8)} · $ {Number(i.unit_price).toLocaleString('en-US')} · STOCK {i.stock}</span><small>{i.catalog?.criminal_only?'CRIMINAL ROLE REQUIRED':'STANDARD ELIGIBILITY'} · {i.catalog?.mission_reduction_seconds||0}s equipment effect</small><div className="taxi-vehicle-form"><input value={gunBuyQtyDraft} onChange={e=>setGunBuyQtyDraft(e.target.value)} type="number" min="1" max="20" step="1" placeholder="Quantity"/><button className="gold-button" disabled={gunBusy||i.shop_owner===session.user.id||Number(gunBuyQtyDraft)<1||Number(gunBuyQtyDraft)>i.stock} onClick={()=>{setGunBuyShopDraft(i.shop_owner);setGunBuyCodeDraft(i.product_code);buyGunProduct();}}>BUY</button></div></article>)}
+        {gunEmployees.filter(e=>e.employee_id===session.user.id&&e.status==='invited').map(e=><div className="taxi-fleet-item" key={e.id}><b>SHOP EMPLOYMENT INVITATION</b><span>{e.shop_owner} · {e.role}</span><button className="gold-button" disabled={gunBusy} onClick={()=>acceptGunInvite(e.id)}>ACCEPT INVITATION</button></div>)}
+        {isCityAdmin&&<><h3 className="family-section-title">ROOT ADMIN · PRODUCT CATALOGUE</h3><div className="taxi-vehicle-form"><input value={gunAdminCode} onChange={e=>setGunAdminCode(e.target.value)} placeholder="Product code"/><input value={gunAdminName} onChange={e=>setGunAdminName(e.target.value)} placeholder="Product name"/><input type="number" min="1" value={gunAdminMin} onChange={e=>setGunAdminMin(e.target.value)} placeholder="Minimum price"/><input type="number" min="1" value={gunAdminMax} onChange={e=>setGunAdminMax(e.target.value)} placeholder="Maximum price"/><input type="number" min="0" value={gunAdminReduction} onChange={e=>setGunAdminReduction(e.target.value)} placeholder="Mission seconds reduced"/><label><input type="checkbox" checked={gunAdminCriminal} onChange={e=>setGunAdminCriminal(e.target.checked)}/> Criminal role only</label><button className="gold-button" disabled={gunBusy||!gunAdminCode.trim()||!gunAdminName.trim()||!gunAdminMin.trim()||!gunAdminMax.trim()} onClick={adminSaveGunCatalog}>SAVE CATALOGUE ITEM</button></div>
+          <h3 className="family-section-title">ROOT ADMIN · GRANT STOCK</h3><div className="taxi-vehicle-form"><input value={gunAdminStockOwner} onChange={e=>setGunAdminStockOwner(e.target.value)} placeholder="Shop owner player ID"/><select value={gunAdminStockCode} onChange={e=>setGunAdminStockCode(e.target.value)}><option value="">Product</option>{gunCatalog.map(c=><option key={c.product_code} value={c.product_code}>{c.display_name}</option>)}</select><input type="number" min="0" value={gunAdminStockQty} onChange={e=>setGunAdminStockQty(e.target.value)} placeholder="Stock quantity"/><button className="gold-button" disabled={gunBusy||!gunAdminStockOwner.trim()||!gunAdminStockCode||!gunAdminStockQty.trim()} onClick={adminGrantGunStock}>GRANT STOCK</button></div></>}
+        <div className="notice">{notice}</div>
+      </div>}
       {jobSubTab==='legal'&&<div className="job-specialty-view legal-dashboard">
         <p className="eyebrow">JUSTICE DEPARTMENT · LEGAL SERVICES</p><h2>Legal & Lawyer Office</h2>
         <p className="muted">File a complaint, review cases or operate a lawyer office. Lawyers receive 30% of a successful award; every ten completed cases advances their level.</p>
