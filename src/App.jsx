@@ -1807,6 +1807,9 @@ export default function App() {
   const [legalSummary,setLegalSummary]=useState('');
   const [legalAwardDrafts,setLegalAwardDrafts]=useState({});
   const [legalBusy,setLegalBusy]=useState(false);
+  const [isJudge,setIsJudge]=useState(false);
+  const [judgeRequests,setJudgeRequests]=useState([]);
+  const [judgeAppointment,setJudgeAppointment]=useState(null);
   const [specialtyTask, setSpecialtyTask] = useState(null);
   const [claimedSpecialtyTask, setClaimedSpecialtyTask] = useState(null);
   const [policeAlerts, setPoliceAlerts] = useState([]);
@@ -3055,12 +3058,14 @@ export default function App() {
 
   async function loadLegalDashboard(){
     if(!session?.user?.id)return;
-    const [{data:cases},{data:progress},{data:office}]=await Promise.all([
+    const [{data:cases},{data:progress},{data:office},{data:requests},{data:appointment}]=await Promise.all([
       supabase.from('legal_cases').select('*').order('created_at',{ascending:false}),
       supabase.from('player_lawyer_progress').select('*').eq('user_id',session.user.id).maybeSingle(),
-      supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',session.user.id).eq('status','active').maybeSingle()
+      supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',session.user.id).eq('status','active').maybeSingle(),
+      supabase.from('judge_appointment_requests').select('*').order('requested_at',{ascending:false}),
+      supabase.from('player_judicial_appointments').select('*').eq('user_id',session.user.id).maybeSingle()
     ]);
-    setLegalCases(cases||[]);setLawyerProgress(progress||null);setIsLawyer(office?.office_type==='lawyer');
+    setLegalCases(cases||[]);setLawyerProgress(progress||null);setIsLawyer(office?.office_type==='lawyer');setJudgeRequests(requests||[]);setJudgeAppointment(appointment||null);setIsJudge(appointment?.status==='active');
   }
   async function registerLawyer(){
     setLegalBusy(true);const {error}=await supabase.rpc('register_lawyer_v1');setLegalBusy(false);
@@ -3079,6 +3084,19 @@ export default function App() {
     setLegalBusy(true);const {error}=await supabase.rpc('accept_lawyer_case_v1',{p_case_id:caseId});setLegalBusy(false);
     if(error){setNotice(error.message);return;}setNotice('Case accepted under the 30% success-fee contract.');await loadLegalDashboard();
   }
+  async function submitJudgeRequest(){
+    setLegalBusy(true);const {error}=await supabase.rpc('submit_judge_appointment_request_v1');setLegalBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Judge appointment request submitted for root-admin review.');await loadLegalDashboard();
+  }
+  async function reviewJudgeRequest(id,approve){
+    setLegalBusy(true);const {error}=await supabase.rpc('admin_review_judge_appointment_v1',{p_request_id:id,p_approve:approve,p_note:''});setLegalBusy(false);
+    if(error){setNotice(error.message);return;}setNotice(approve?'Judge appointment approved; lawyer practice suspended.':'Judge appointment request rejected.');await loadLegalDashboard();
+  }
+  async function revokeJudge(userId){
+    setLegalBusy(true);const {error}=await supabase.rpc('admin_revoke_judicial_appointment_v1',{p_user_id:userId,p_note:'Administrative review'});setLegalBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Judicial appointment revoked.');await loadLegalDashboard();
+  }
+
   async function decideLegalCase(caseId,approved){
     const amount=approved?Number(legalAwardDrafts[caseId]||0):0;
     if(approved&&(!Number.isSafeInteger(amount)||amount<=0))return;
@@ -3442,11 +3460,14 @@ export default function App() {
         <p className="eyebrow">JUSTICE DEPARTMENT · LEGAL SERVICES</p><h2>Legal & Lawyer Office</h2>
         <p className="muted">File a complaint, review cases or operate a lawyer office. Lawyers receive 30% of a successful award; every ten completed cases advances their level.</p>
         {!isLawyer&&<><p className="muted">Lawyer registration requires one active commercial office and a clean record: no arrests, or at least 30 days since the most recent arrest.</p><button className="gold-button" disabled={legalBusy} onClick={registerLawyer}>REGISTER AS LAWYER</button></>}
+        {isJudge&&<div className="notice">ACTIVE JUDGE · Lawyer practice is suspended while this appointment remains active.</div>}
+        {isLawyer&&Number(lawyerProgress?.lawyer_level||1)>=3&&<button className="gold-button" disabled={legalBusy||judgeRequests.some(r=>r.user_id===session.user.id&&r.status==='pending')||isJudge} onClick={submitJudgeRequest}>REQUEST JUDGE APPOINTMENT · LEVEL 3</button>}
+        {isCityAdmin&&<><h3 className="family-section-title">JUDGE APPOINTMENT REVIEW</h3>{judgeRequests.filter(r=>r.status==='pending').map(r=><article className="taxi-fleet-item" key={r.id}><b>APPOINTMENT REQUEST</b><span>Player {r.user_id}</span><small>REQUESTED {new Date(r.requested_at).toLocaleDateString()}</small><div className="taxi-vehicle-form"><button className="gold-button" disabled={legalBusy} onClick={()=>reviewJudgeRequest(r.id,true)}>APPROVE</button><button className="gold-button" disabled={legalBusy} onClick={()=>reviewJudgeRequest(r.id,false)}>REJECT</button></div></article>)}</>}
         {isLawyer&&<div className="taxi-summary"><div><span>LAWYER LEVEL</span><b>{lawyerProgress?.lawyer_level||1}</b></div><div><span>COMPLETED CASES</span><b>{lawyerProgress?.completed_cases||0} / 10</b></div></div>}
         <h3 className="family-section-title">FILE A COMPLAINT</h3>
         <div className="taxi-vehicle-form"><input value={legalDefendantId} onChange={e=>setLegalDefendantId(e.target.value)} placeholder="Defendant player ID"/><input type="number" min="1" step="1" value={legalClaimAmount} onChange={e=>setLegalClaimAmount(e.target.value)} placeholder="Claim amount"/><input value={legalSummary} onChange={e=>setLegalSummary(e.target.value)} placeholder="Complaint summary (10–1000 chars)"/><button className="gold-button" disabled={legalBusy||!legalDefendantId.trim()||!legalClaimAmount.trim()||legalSummary.trim().length<10} onClick={fileLegalComplaint}>FILE COMPLAINT</button></div>
         <h3 className="family-section-title">CASE REGISTER</h3>
-        {legalCases.length===0?<div className="empty-crew">No cases are currently visible to this account.</div>:<div className="taxi-fleet-list">{legalCases.map(c=><article className="taxi-fleet-item" key={c.id}><b>CASE · {c.status.toUpperCase()}</b><span>{c.summary}</span><small>CLAIM $ {Number(c.claim_amount).toLocaleString('en-US')} · FILED {new Date(c.created_at).toLocaleDateString()}</small>{c.status==='filed'&&isLawyer&&c.plaintiff_id!==session.user.id&&c.defendant_id!==session.user.id&&<button className="gold-button" disabled={legalBusy} onClick={()=>acceptLegalCase(c.id)}>ACCEPT CASE · 30% SUCCESS FEE</button>}{isCityAdmin&&['filed','represented'].includes(c.status)&&<><input type="number" min="0" max={c.claim_amount} step="1" value={legalAwardDrafts[c.id]??''} onChange={e=>setLegalAwardDrafts(v=>({...v,[c.id]:e.target.value}))} placeholder="Approved award (0–claim amount)"/><div className="taxi-vehicle-form"><button className="gold-button" disabled={legalBusy||!legalAwardDrafts[c.id]} onClick={()=>decideLegalCase(c.id,true)}>APPROVE & PAY AWARD</button><button className="gold-button" disabled={legalBusy} onClick={()=>decideLegalCase(c.id,false)}>REJECT CASE</button></div></>}</article>)}</div>}
+        {legalCases.length===0?<div className="empty-crew">No cases are currently visible to this account.</div>:<div className="taxi-fleet-list">{legalCases.map(c=><article className="taxi-fleet-item" key={c.id}><b>CASE · {c.status.toUpperCase()}</b><span>{c.summary}</span><small>CLAIM $ {Number(c.claim_amount).toLocaleString('en-US')} · FILED {new Date(c.created_at).toLocaleDateString()}</small>{c.status==='filed'&&isLawyer&&c.plaintiff_id!==session.user.id&&c.defendant_id!==session.user.id&&<button className="gold-button" disabled={legalBusy} onClick={()=>acceptLegalCase(c.id)}>ACCEPT CASE · 30% SUCCESS FEE</button>}{(isCityAdmin||isJudge)&&['filed','represented'].includes(c.status)&&<><input type="number" min="0" max={c.claim_amount} step="1" value={legalAwardDrafts[c.id]??''} onChange={e=>setLegalAwardDrafts(v=>({...v,[c.id]:e.target.value}))} placeholder="Approved award (0–claim amount)"/><div className="taxi-vehicle-form"><button className="gold-button" disabled={legalBusy||!legalAwardDrafts[c.id]} onClick={()=>decideLegalCase(c.id,true)}>APPROVE & PAY AWARD</button><button className="gold-button" disabled={legalBusy} onClick={()=>decideLegalCase(c.id,false)}>REJECT CASE</button></div></>}</article>)}</div>}
         <div className="notice">{notice}</div>
       </div>}
       {jobSubTab==='realestate'&&<div className="job-specialty-view real-estate-dashboard">
