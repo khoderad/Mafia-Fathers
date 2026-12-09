@@ -3076,7 +3076,11 @@ export default function App() {
   async function claimTaxiBase(){
     setTaxiBusy(true);const {data,error}=await supabase.rpc('claim_taxi_daily_base_v1',{p_request_id:crypto.randomUUID()});setTaxiBusy(false);
     if(error){setNotice(error.message);return;}if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
-    setNotice('Daily taxi base revenue claimed: 
+    setNotice('Daily taxi base revenue claimed: $' + Number(data.amount || 0).toLocaleString('en-US'));
+  }
+
+  async function confirmCareer(){
+    const option=careerOptions.find(x=>x.id===careerPreview);
     if(!option||activeJob||Date.now()<jailUntil)return;
     const requestedSecondary=option.id==='bank'&&secondaryCareer==='property'?'property':null;
     if(economyMode==='wallet'){
