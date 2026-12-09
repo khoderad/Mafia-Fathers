@@ -3591,6 +3591,23 @@ export default function App() {
     setNotice(vehicle.make_model+' listed for $'+price.toLocaleString('en-US')+'.');
     await loadVehicleMarket();
   }
+  async function buyMarketVehicle(listing){
+    setVehicleMarketBusy(true);
+    const {data,error}=await supabase.rpc('buy_player_vehicle_listing_v1',{p_listing_id:listing.id,p_request_id:crypto.randomUUID()});
+    setVehicleMarketBusy(false);
+    if(error){setNotice('Vehicle purchase failed: '+error.message);return;}
+    if(Number.isFinite(Number(data.balance)))setCash(Number(data.balance));
+    setNotice(listing.make_model+' purchased and transferred to your garage.');
+    await loadVehicleMarket();
+  }
+  async function cancelMarketListing(listing){
+    setVehicleMarketBusy(true);
+    const {error}=await supabase.rpc('cancel_player_vehicle_listing_v1',{p_listing_id:listing.id});
+    setVehicleMarketBusy(false);
+    if(error){setNotice('Listing cancellation failed: '+error.message);return;}
+    setNotice('Vehicle listing cancelled.');
+    await loadVehicleMarket();
+  }
   async function loadCarDealerDashboard(){
     if(!session?.user?.id)return;
     const [catalog,inventory,account,ledger]=await Promise.all([
