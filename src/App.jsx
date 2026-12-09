@@ -3340,7 +3340,7 @@ export default function App() {
     const [unitsResult,agentsResult,listingsResult,officeResult,ledgerResult]=await Promise.all([
       supabase.from('residential_units').select('id,unit_number,floor_number,price,property_use').eq('owner_id',userId).order('unit_number').limit(200),
       supabase.from('player_commercial_offices').select('user_id,unit_id').eq('office_type','real_estate').eq('status','active').limit(200),
-      supabase.from('real_estate_mandates').select('*').or('owner_id.eq.'+userId+',agent_id.eq.'+userId).order('created_at',{ascending:false}).limit(200),
+      supabase.from('real_estate_mandates').select('*').order('created_at',{ascending:false}).limit(200),
       supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',userId).eq('status','active').maybeSingle(),
       supabase.from('wallet_transactions').select('amount,transaction_type,reference_id,metadata,created_at,idempotency_key').eq('user_id',userId).eq('reference_type','real_estate_mandate').order('created_at',{ascending:false}).limit(200)
     ]);
