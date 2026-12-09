@@ -322,3 +322,33 @@ This completes the automatic calculation engine and scheduler foundation, but do
 - Fixed mode validation so Disabled / Fixed can always return to 0%, even when an admin has configured a positive minimum inflation floor for Manual/Automatic rates.
 - Active mode background is explicitly preserved during hover and keyboard focus.
 - Automatic mode remains locked by the authoritative-wallet safety gate; current legacy client cash writes have not yet been migrated.
+
+
+## 9. Approved cross-profession bank loans and taxi-company debt rules (2026-12-09)
+
+### Shared profession debt settlement
+- A taxi company may accumulate unpaid operating/rental obligations up to a debt threshold of USD 25,000.
+- When the company settles accumulated debt directly, it pays the outstanding principal plus a one-time 20% settlement fee (total = debt × 1.20).
+- Crossing the USD 25,000 threshold triggers a profession credit check. The taxi company's profession Respect is measured on a 0–100 scale; 70 or higher qualifies it to apply for a bank loan.
+- If Respect is below 70, company-owned taxis are suspended and rented vehicles owned by other players have their rental contracts terminated. These consequences apply to the taxi fleet only; the system must preserve ownership and contract audit history.
+- If Respect is 70 or higher, the company may obtain a bank loan equal to its full outstanding debt, subject to sufficient eligible collateral.
+
+### Bank loan rules — apply to all professions
+- The same loan terms apply to every profession.
+- Loan fee: one-time 20% of principal. Total repayment = principal × 1.20.
+- Repayment period: 3 days for each USD 10,000 of principal, rounded up to the next whole USD 10,000 block. Formula: `ceil(principal / 10000) × 3 days`.
+- The repayment clock starts when the approved loan is credited to the profession's account.
+- Collateral must be owned by the borrowing player and have a system-recorded value at least equal to the loan principal. Eligible collateral: residential units, commercial units, and vehicles.
+- Collateral value is taken only from the property's registered system value or the vehicle's registered base price; player asking/listing prices are ignored.
+- The player selects the collateral asset. The simplest implementation is one whole asset per loan; an asset cannot secure more than one active loan or be transferred/sold while pledged.
+- If the loan is not fully repaid by its due time, the entire pledged asset is forfeited and ownership is transferred to the bank, even when its value exceeds the loan principal. The transfer and loan default must be recorded atomically and audibly.
+- A loan can be issued only after the server verifies profession eligibility, outstanding debt, collateral ownership/value/availability, and the absence of another active loan for the same debt.
+- Loan issuance, fee calculation, repayment, default, collateral lock/release, and asset transfer must be server-authoritative, atomic, idempotent, and recorded in the wallet ledger/audit trail.
+- Use whole-day deadlines and server timestamps. Display the exact due date/time to the player. Partial payments do not count as full settlement; the loan remains active until the total due is paid.
+- After full repayment, release the collateral immediately. After default, do not automatically liquidate or return the asset; it remains bank-owned until a future bank asset-management feature is defined.
+
+### Simplest workflow defaults
+- When a profession crosses its configured debt threshold, show the player the eligibility result and, if eligible, a bank-loan action.
+- The player chooses one eligible unpledged asset; the server validates it and issues the loan in one transaction.
+- If the player is ineligible or has no sufficient collateral, do not create a loan. Apply only the profession-specific fallback already defined (for taxi: suspend company-owned vehicles and terminate third-party rental contracts).
+- All percentages, thresholds, Respect requirements, loan terms, and eligible collateral categories are stored as central configurable economy settings, seeded only with the approved values above.
