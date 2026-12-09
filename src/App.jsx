@@ -41,6 +41,8 @@ const faTranslations = {
   "VEHICLES": "وسایل نقلیه",
   "BACK TO MAP": "بازگشت به نقشه",
   "RESIDENTIAL PROPERTY MARKET": "بازار املاک مسکونی",
+  "COMMERCIAL PROPERTY MARKET": "بازار املاک تجاری",
+  "SHOP": "مغازه",
   "FLOORS": "طبقه",
   "FOR SALE": "برای فروش",
   "APARTMENTS": "آپارتمان‌ها",
@@ -1287,12 +1289,12 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             {residentialBuildings.map((b,index)=>{
               const x=Number(b.map_x)*26,y=Number(b.map_y)*32;
               const w=30,h=34,levels=Math.min(20,Number(b.floors)||20);
-              return <g key={b.id} transform={'translate('+x+' '+y+')'} className="residential-map-building"
+              return <g key={b.id} transform={'translate('+x+' '+y+')'} className={'residential-map-building '+(b.building_type==='commercial'?'commercial-map-building':'')}
                 onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();onSelectResidentialBuilding?.(b);}} role="button" tabIndex="0"
                 aria-label={'Open '+b.name+' residential units'}>
-                <path d={'M-'+w+' 0L0 -'+h+' '+w+' 0 0 '+h+'Z'} fill="#8a8068" stroke="#d8c49a" strokeWidth="2"/>
-                <path d={'M-'+w+' 0V'+(h+levels*2)+'L0 '+(h+levels*2+18)+'V'+h+'Z'} fill="#5c5b4b" stroke="#c3a979" strokeWidth="2"/>
-                <path d={'M'+w+' 0V'+(h+levels*2)+'L0 '+(h+levels*2+18)+'V'+h+'Z'} fill="#343b35" stroke="#a58d61" strokeWidth="2"/>
+                <path d={'M-'+w+' 0L0 -'+h+' '+w+' 0 0 '+h+'Z'} fill={b.building_type==='commercial'?'#9b7442':'#8a8068'} stroke={b.building_type==='commercial'?'#f0c77b':'#d8c49a'} strokeWidth="2"/>
+                <path d={'M-'+w+' 0V'+(h+levels*2)+'L0 '+(h+levels*2+18)+'V'+h+'Z'} fill={b.building_type==='commercial'?'#73502f':'#5c5b4b'} stroke={b.building_type==='commercial'?'#e4b96c':'#c3a979'} strokeWidth="2"/>
+                <path d={'M'+w+' 0V'+(h+levels*2)+'L0 '+(h+levels*2+18)+'V'+h+'Z'} fill={b.building_type==='commercial'?'#493322':'#343b35'} stroke={b.building_type==='commercial'?'#c28e49':'#a58d61'} strokeWidth="2"/>
                 {Array.from({length:Math.min(10,levels)},(_,i)=><g key={i}>
                   <path d={'M-23 '+(7+i*5)+'h7v3h-7z M-8 '+(7+i*5)+'h7v3h-7z M8 '+(7+i*5)+'h7v3h-7z'} fill="#ead39a"/>
                   <path d={'M18 '+(7+i*5)+'h5v3h-5z'} fill="#ead39a" opacity=".8"/>
@@ -1300,7 +1302,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                 <path d="M-9 -7h18v7h-18z" fill="#c5a86d" stroke="#3b3428"/>
                 <text x="0" y={h+levels*2+35} textAnchor="middle" fill="#f5e4bd" fontSize="12" fontWeight="bold" stroke="#151914" strokeWidth="3" paintOrder="stroke">{b.name.toUpperCase()}</text>
                 <rect x="-37" y={h+levels*2+39} width="74" height="22" rx="4" fill="#171b17" stroke="#c7aa72" strokeWidth="1.5"/>
-                <text x="0" y={h+levels*2+54} textAnchor="middle" fill="#e8d4a7" fontSize="10">VIEW UNITS ↗</text>
+                <text x="0" y={h+levels*2+54} textAnchor="middle" fill="#e8d4a7" fontSize="10">{b.building_type==='commercial'?'VIEW SHOP ↗':'VIEW UNITS ↗'}</text>
               </g>;
             })}
           </g>
@@ -2023,14 +2025,16 @@ export default function App() {
 
   async function purchaseResidentialUnit(unit) {
     if(!session?.user?.id || unit.owner_id || residentialBusy) return;
-    if(economyMode!=='wallet' && cash < Number(unit.price)){setNotice('Not enough cash to buy this apartment.');return;}
+    if(economyMode!=='wallet' && cash < Number(unit.price)){setNotice('Not enough cash to buy this property.');return;}
     setResidentialBusy(true);
+    const purchaseRpc=unit.property_use==='shop'?'purchase_city_shop_wallet_v1':'purchase_residential_unit_wallet_v1';
     const {data,error}=economyMode==='wallet'
-      ? await supabase.rpc('purchase_residential_unit_wallet_v1',{p_unit_id:unit.id,p_request_id:crypto.randomUUID()})
+      ? await supabase.rpc(purchaseRpc,{p_unit_id:unit.id,p_request_id:crypto.randomUUID()})
       : await supabase.rpc('purchase_residential_unit',{p_unit_id:unit.id});
     if(error){
-      const message=error.message.includes('UNIT_ALREADY_SOLD')?'This unit has just been purchased by another player.':
-        error.message.includes('NOT_ENOUGH_CASH')?'Not enough cash to buy this apartment.':error.message;
+      const message=error.message.includes('UNIT_ALREADY_SOLD')?'This property has just been purchased by another player.':
+        error.message.includes('NOT_ENOUGH_CASH')?'Not enough cash to buy this property.':
+        error.message.includes('NOT_A_CITY_SHOP')?'This shop is not available for purchase.':error.message;
       setNotice(message); setResidentialBusy(false); await loadResidentialUnits(unit.building_id); return;
     }
     if(economyMode==='wallet' && Number.isFinite(Number(data?.balance))) setCash(Number(data.balance));
@@ -3571,16 +3575,16 @@ export default function App() {
       <aside className={"side-panel property-sheet "+(propertyDetailsOpen?"property-sheet-open":"property-sheet-compact")}><div className="sheet-grip"/>
         {selectedResidentialBuilding ? <>
           <button className="residential-back-button" onClick={()=>{setPropertyDetailsOpen(false);setSelectedResidentialBuilding(null);setResidentialUnits([]);setShowResidentialOwners(false);}}>← BACK TO MAP</button>
-          <div className="property-title"><div><p className="eyebrow">RESIDENTIAL PROPERTY MARKET</p><h2>{selectedResidentialBuilding.name}</h2><p className="muted">{selectedResidentialBuilding.neighborhood} · {selectedResidentialBuilding.floors} FLOORS</p></div><span className="district-tag">FOR SALE</span></div>
-          <div className="detail-row"><span>APARTMENTS</span><b>{residentialUnits.length}</b></div>
+          <div className="property-title"><div><p className="eyebrow">{selectedResidentialBuilding.building_type==='commercial'?'COMMERCIAL PROPERTY MARKET':'RESIDENTIAL PROPERTY MARKET'}</p><h2>{selectedResidentialBuilding.name}</h2><p className="muted">{selectedResidentialBuilding.neighborhood} · {selectedResidentialBuilding.floors} FLOORS</p></div><span className="district-tag">FOR SALE</span></div>
+          <div className="detail-row"><span>{selectedResidentialBuilding.building_type==='commercial'?'SHOPS':'APARTMENTS'}</span><b>{residentialUnits.length}</b></div>
           <div className="detail-row"><span>LOCATION PRICE INDEX</span><b>×{Number(selectedResidentialBuilding.location_multiplier).toFixed(2)}</b></div>
           <button className="property-manage-toggle" onClick={()=>setShowResidentialOwners(v=>!v)}>{showResidentialOwners?"HIDE UNIT REGISTER":"SHOW UNIT OWNERS"} <span>{showResidentialOwners?"×":"↗"}</span></button>
           {showResidentialOwners && <div className="residential-unit-list">
             {residentialBusy && <p className="muted">UPDATING UNIT REGISTER...</p>}
             {residentialUnits.map(unit=><article className={"residential-unit-row "+(unit.owner_id?"unit-owned":"unit-available")} key={unit.id}>
-              <div className="residential-unit-main"><b>UNIT {String(unit.unit_number).padStart(2,'0')}</b><small>FLOOR {unit.floor_number} · APT {unit.unit_in_floor}</small></div>
+              <div className="residential-unit-main"><b>{unit.property_use==='shop'?'SHOP':'UNIT'} {String(unit.unit_number).padStart(2,'0')}</b><small>{unit.property_use==='shop'?'COMMERCIAL SPACE': 'FLOOR '+unit.floor_number+' · APT '+unit.unit_in_floor}</small></div>
               <div className="residential-unit-owner"><strong>$ {Number(unit.price).toLocaleString('en-US')}</strong><small>{unit.owner_id===session.user.id?'YOUR PROPERTY':unit.owner_id?(unit.owner_username||'PLAYER'):'AVAILABLE'}</small></div>
-              {unit.owner_id===session.user.id?<div className="residential-unit-actions">{unit.property_use!=='commercial'&&<button className="residential-buy-button office-convert-button" disabled={residentialBusy||economyMode!=='wallet'} onClick={()=>convertResidentialUnitToOffice(unit)}>CONVERT TO OFFICE</button>}{unit.property_use==='commercial'&&<small className="commercial-use-tag">COMMERCIAL OFFICE</small>}<button className="residential-buy-button" disabled={residentialBusy} onClick={()=>sellResidentialUnit(unit)}>SELL</button></div>:<button className={'residential-buy-button '+(unit.owner_id?'is-owned':'')} disabled={Boolean(unit.owner_id)||residentialBusy||cash<Number(unit.price)} onClick={()=>purchaseResidentialUnit(unit)}>{unit.owner_id?'SOLD':cash<Number(unit.price)?'LOCKED':'BUY'}</button>}
+              {unit.owner_id===session.user.id?<div className="residential-unit-actions">{selectedResidentialBuilding.building_type!=='commercial'&&unit.property_use==='residential'&&<button className="residential-buy-button office-convert-button" disabled={residentialBusy||economyMode!=='wallet'} onClick={()=>convertResidentialUnitToOffice(unit)}>CONVERT TO OFFICE</button>}{unit.property_use==='commercial'&&<small className="commercial-use-tag">COMMERCIAL OFFICE</small>}<button className="residential-buy-button" disabled={residentialBusy} onClick={()=>sellResidentialUnit(unit)}>SELL</button></div>:<button className={'residential-buy-button '+(unit.owner_id?'is-owned':'')} disabled={Boolean(unit.owner_id)||residentialBusy||cash<Number(unit.price)} onClick={()=>purchaseResidentialUnit(unit)}>{unit.owner_id?'SOLD':cash<Number(unit.price)?'LOCKED':'BUY'}</button>}
             </article>)}
           </div>}
           <div className="notice">{notice}</div>
@@ -3819,10 +3823,12 @@ export default function App() {
       <div className="notice">{notice}</div>
     </section>}
     {tab === 'market' && <section className="simple-panel market-panel">
-      <p className="eyebrow">RESIDENTIAL REAL ESTATE</p><h2>Apartment Market</h2>
-      <p className="muted">Buy individual apartments in shared residential buildings. Each unit can have only one owner; location and floor determine its value. Commercial properties are not available yet.</p>
-      <div className="market-status"><span>AVAILABLE OWNED PLOT</span><strong>{freeOwnedPlot ? 'PLOT #'+freeOwnedPlot.id : 'NONE'}</strong><small>{freeOwnedPlot ? 'Ready for a new acquisition' : 'Secure an empty plot from the city map'}</small></div>
-      <div className="market-grid residential-market-grid">{residentialBuildings.map(building=><article className="market-card residential-market-card" key={building.id}><div className="market-card-top"><span className="market-icon">⌂</span><span className="job-type">{building.neighborhood.toUpperCase()}</span></div><h3>{building.name}</h3><p className="muted">{building.floors} floors · {building.units_per_floor} apartments per floor</p><div className="market-stats"><span>LOCATION INDEX</span><b>×{Number(building.location_multiplier).toFixed(2)}</b></div><div className="detail-row"><span>Starting price</span><b>$ {Number(building.base_unit_price).toLocaleString('en-US')}</b></div><button className="gold-button" onClick={()=>openResidentialBuilding(building)}>VIEW UNITS & OWNERS ↗</button></article>)}</div>
+      <p className="eyebrow">CITY PROPERTY EXCHANGE</p><h2>Property Market</h2>
+      <p className="muted">Buy residential apartments and vacant commercial shop buildings. Each property can have only one owner and is visible to every player on the shared city map.</p>
+      <h3 className="market-section-heading">RESIDENTIAL APARTMENTS · $10,000–$100,000</h3>
+      <div className="market-grid residential-market-grid">{residentialBuildings.filter(building=>building.building_type!=='commercial').map(building=><article className="market-card residential-market-card" key={building.id}><div className="market-card-top"><span className="market-icon">⌂</span><span className="job-type">{building.neighborhood.toUpperCase()}</span></div><h3>{building.name}</h3><p className="muted">{building.floors} floors · {building.units_per_floor} apartments per floor</p><div className="market-stats"><span>LOCATION INDEX</span><b>×{Number(building.location_multiplier).toFixed(2)}</b></div><div className="detail-row"><span>Starting price</span><b>$ {Number(building.base_unit_price).toLocaleString('en-US')}</b></div><button className="gold-button" onClick={()=>openResidentialBuilding(building)}>VIEW APARTMENTS ↗</button></article>)}</div>
+      <h3 className="market-section-heading">COMMERCIAL SHOP BUILDINGS · $20,000–$50,000</h3>
+      <div className="market-grid residential-market-grid">{residentialBuildings.filter(building=>building.building_type==='commercial').map(building=><article className="market-card residential-market-card commercial-market-card" key={building.id}><div className="market-card-top"><span className="market-icon">▣</span><span className="job-type">{building.neighborhood.toUpperCase()}</span></div><h3>{building.name}</h3><p className="muted">Vacant shop · Ready for purchase</p><div className="detail-row"><span>Shop purchase price</span><b>$ {Number(building.base_unit_price).toLocaleString('en-US')}</b></div><button className="gold-button" onClick={()=>openResidentialBuilding(building)}>VIEW SHOP & BUY ↗</button></article>)}</div>
       <div className="notice">{notice}</div>
     </section>}
     {tab === 'territory' && <section className="simple-panel territory-panel">
