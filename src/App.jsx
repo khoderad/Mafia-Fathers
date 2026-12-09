@@ -1721,6 +1721,8 @@ export default function App() {
   const [inflationBusy,setInflationBusy]=useState(false);
   const [inflationMessage,setInflationMessage]=useState('');
   const [inflationConfigDraft,setInflationConfigDraft]=useState({});
+  const [conversionFeeDraft,setConversionFeeDraft]=useState('');
+  const [conversionFeeMessage,setConversionFeeMessage]=useState('');
   const inflationConfigFields=[
     ['base_monthly_rate','Base monthly rate (%)'],['issuance_weight','Net issuance weight'],
     ['velocity_weight','Money velocity weight'],['price_weight','Traded price index weight'],
@@ -2743,6 +2745,25 @@ export default function App() {
     setInflationBusy(false);
   }
 
+  useEffect(()=>{
+    if(!session?.user?.id||!isCityAdmin)return;
+    let alive=true;
+    supabase.from('municipal_economy_settings').select('commercial_conversion_fee').eq('singleton',true).maybeSingle()
+      .then(({data})=>{if(alive&&data)setConversionFeeDraft(data.commercial_conversion_fee==null?'':String(data.commercial_conversion_fee));});
+    return ()=>{alive=false;};
+  },[session?.user?.id,isCityAdmin]);
+
+  async function saveCommercialConversionFee(){
+    if(!isCityAdmin||inflationBusy||conversionFeeDraft.trim()==='')return;
+    const fee=Number(conversionFeeDraft);
+    if(!Number.isSafeInteger(fee)||fee<0){setConversionFeeMessage('Enter a whole non-negative amount.');return;}
+    setInflationBusy(true);setConversionFeeMessage('');
+    const {data,error}=await supabase.rpc('admin_set_commercial_conversion_fee',{p_fee:fee});
+    if(error){setConversionFeeMessage(error.message||'The server rejected the fee.');setInflationBusy(false);return;}
+    setConversionFeeMessage('Municipal conversion fee saved.');
+    setInflationBusy(false);
+  }
+
   async function saveInflationMode(mode) {
     if(!isCityAdmin || inflationBusy) return;
     const parsedRate=Number(inflationRateDraft);
@@ -3294,6 +3315,12 @@ export default function App() {
               <div className="inflation-config-grid">{inflationConfigFields.map(([key,label])=><label key={key}>{label}<input type="number" step="any" value={inflationConfigDraft[key]??''} onChange={e=>setInflationConfigDraft(v=>({...v,[key]:e.target.value}))} disabled={inflationBusy} placeholder="Required"/></label>)}</div>
               <button type="button" className="gold-button" disabled={inflationBusy||inflationConfigFields.some(([key])=>inflationConfigDraft[key]===undefined||String(inflationConfigDraft[key]).trim()==='')} onClick={saveInflationConfig}>{inflationBusy?'SAVING…':'SAVE AUTOMATIC RULES'}</button>
               {inflationSettings?.mode==='automatic'&&<p className="inflation-feedback">Automatic engine is enabled. Next scheduled run: {inflationSettings.next_calculation_at?new Date(inflationSettings.next_calculation_at).toLocaleString():'monthly schedule active'}. If data coverage is insufficient, the previous rate is retained.</p>}
+            </div>
+            <div className="inflation-auto-config">
+              <h4>MUNICIPAL COMMERCIAL CONVERSION FEE</h4>
+              <p className="inflation-preview">Set the fee charged when a player converts an owned residential unit into their one permitted commercial office. The fee is credited to the municipal treasury.</p>
+              <div className="inflation-rate-entry"><input type="number" min="0" step="1" value={conversionFeeDraft} onChange={e=>setConversionFeeDraft(e.target.value)} placeholder="Fee in game cash" disabled={inflationBusy}/><button className="gold-button" disabled={inflationBusy||conversionFeeDraft.trim()===''} onClick={saveCommercialConversionFee}>{inflationBusy?'SAVING…':'SAVE CONVERSION FEE'}</button></div>
+              {conversionFeeMessage&&<p className="inflation-feedback" role="status">{conversionFeeMessage}</p>}
             </div>
           </section>
           <p className="muted">Select a building on the island. Assign its official use here; the change is stored centrally and appears for every player.</p><div className="admin-city-summary"><b>{cityStructures.filter(b=>publicCityBuildingTypes.includes(b.building_type)).length}</b><span>SHARED PUBLIC FACILITIES</span></div><button className="gold-button" onClick={()=>{setAdminEditing(true);setCityEditor(null);}}>START SELECTING ON THE MAP ↗</button></> : <>
