@@ -194,3 +194,15 @@ Source of truth: `docs/JOBS_AND_URBAN_ECONOMY_SPEC.md`.
 - Player selects one owned eligible collateral asset: residential unit, commercial unit, or vehicle. System value/base price is authoritative; collateral value must be at least the principal.
 - One whole asset secures each loan; pledged assets cannot be sold/transferred or reused as collateral. Full repayment releases collateral; default transfers the entire asset to the bank, even if it is worth more than principal.
 - These rules are documented and approved; implementation, schema, admin configuration, UI, scheduled default processing and integration tests remain pending. No database or gameplay changes have been made for these rules yet.
+
+
+## Bank foundation implementation update — 2026-12-09
+- Applied Supabase migration `20261209093718_create_bank_loan_and_profession_debt_foundation_v1`.
+- Added central bank settings seeded with approved values: 20% loan fee, USD 10,000 blocks, 3 days per block, taxi debt threshold USD 25,000, taxi settlement fee 20%, minimum Respect 70/100.
+- Added server-owned profession debt, bank loan, collateral, bank-owned asset and loan audit-event tables.
+- Added `player_vehicles.base_price`; it is nullable until a system base price is assigned, so vehicles without a verified base price cannot yet qualify as collateral.
+- Enabled RLS on all new tables; players can read only their own debt, loans, collateral and loan events. Direct client writes are revoked.
+- Added matching migration SQL to GitHub at `supabase/migrations/20261209093718_create_bank_loan_and_profession_debt_foundation_v1.sql`.
+- Verified seeded settings, RLS enabled on all six new tables, and owner-scoped read policies.
+- Respect eligibility uses the existing server-owned `player_progression_state.respect` (0–100); no duplicate profession Respect field is being added.
+- Remaining: secure RPCs for debt accrual/settlement, loan request/disbursement, repayment, collateral locking/release/default transfer; vehicle base-price catalog/admin controls; automatic overdue processing; bank/taxi UI and end-to-end tests.
