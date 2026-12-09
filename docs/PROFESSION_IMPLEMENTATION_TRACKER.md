@@ -101,3 +101,13 @@ Source of truth: `docs/JOBS_AND_URBAN_ECONOMY_SPEC.md`.
 - Award payment uses a distinct negative `legal_award` ledger type.
 - Judge appointment and independent judicial permissions are still pending; current case decisions are root-admin-only until the judge workflow is implemented.
 - Two-account authenticated E2E tests and legal workflow UI polish remain pending.
+
+
+## Judge appointment foundation — 2026-12-09
+- Added judge appointment requests and active/revoked judicial appointment records.
+- Appointment requests require Lawyer Level 3 and an active lawyer office; approval rechecks eligibility.
+- Root admin approval suspends the player's lawyer office. Revocation restores the office and ends judge permissions.
+- Approved judges can read pending/represented cases and use the authoritative decision RPC.
+- Judge decisions are blocked for own cases, cases where the judge is the contracted lawyer, and cases involving a player sharing the judge's family membership. Root admins retain administrative adjudication.
+- Added Legal-tab UI for appointment submission, admin approve/reject, and judge case decisions.
+- Remaining: expand conflict checks to explicit business/crew links when those case relationships exist, judicial audit/reporting, and two-account role testing.
