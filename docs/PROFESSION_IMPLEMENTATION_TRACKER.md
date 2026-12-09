@@ -158,3 +158,10 @@ Source of truth: `docs/JOBS_AND_URBAN_ECONOMY_SPEC.md`.
 - Inventory-role staff may update retail prices within the admin-approved product range.
 - Shop owners alone can invite/remove staff and grant stock remains root-admin-only.
 - Sales-role staff do not receive inventory price permissions.
+
+
+## Separate judiciary dashboard — 2026-12-09
+- Added a dedicated Judiciary tab distinct from the lawyer/legal-services panel.
+- Candidates can submit appointment requests from the judicial workflow after reaching Level 3.
+- Root admins can review pending requests and revoke active appointments.
+- Active judges can review pending/represented cases and issue approved/rejected rulings through the conflict-checked server function.
