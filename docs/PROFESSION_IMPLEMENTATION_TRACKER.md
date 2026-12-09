@@ -184,3 +184,13 @@ Source of truth: `docs/JOBS_AND_URBAN_ECONOMY_SPEC.md`.
 - Rollback-only test passed for inventory-role staff changing a shop price, while sales-role staff are denied that permission.
 - Rollback-only test passed for an approved judge being blocked from deciding a case in which they are a party.
 - No test records were committed.
+
+
+## Approved bank loan and taxi debt specification — 2026-12-09
+- Approved taxi debt threshold: USD 25,000; direct debt settlement includes a one-time 20% fee.
+- Crossing the threshold triggers a profession Respect check (0–100); Respect >=70 qualifies the company to apply for a bank loan equal to its full outstanding debt.
+- If taxi Respect is below 70, company-owned taxis are suspended and third-party rented vehicle contracts are terminated.
+- Universal bank loan terms for all professions: 20% one-time fee; 3 days per USD 10,000, rounded up; clock starts when funds are credited.
+- Player selects one owned eligible collateral asset: residential unit, commercial unit, or vehicle. System value/base price is authoritative; collateral value must be at least the principal.
+- One whole asset secures each loan; pledged assets cannot be sold/transferred or reused as collateral. Full repayment releases collateral; default transfers the entire asset to the bank, even if it is worth more than principal.
+- These rules are documented and approved; implementation, schema, admin configuration, UI, scheduled default processing and integration tests remain pending. No database or gameplay changes have been made for these rules yet.
