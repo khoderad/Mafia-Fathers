@@ -89,3 +89,15 @@ Source of truth: `docs/JOBS_AND_URBAN_ECONOMY_SPEC.md`.
 - Added server-authoritative daily rental payment transfer with company debit and vehicle-owner credit; one payment per contract per date.
 - Daily taxi base and ride rates remain unset until admin balancing.
 - The ride payout endpoint remains inaccessible to clients until a trusted ride dispatch lifecycle is implemented.
+
+
+## Lawyer profession foundation — 2026-12-09
+- Added lawyer progression state with level 1 baseline and completed-case counter.
+- Added arrest timestamp tracking in player crime state. Existing arrested accounts are conservatively stamped at migration time; they must wait 30 days before lawyer eligibility.
+- Lawyer registration and case acceptance require an active lawyer office, no current jail, and either no arrest history or 30 days since the last arrest.
+- Added player complaint filing, lawyer acceptance contracts at the approved 30% success fee, case event audit trail, and read access limited to plaintiff, defendant, assigned lawyer, eligible active lawyers viewing filed cases, and city admins.
+- Added root-admin adjudication workflow. Successful awards debit the defendant and distribute 70% to plaintiff / 30% to lawyer atomically; the lawyer gains one completed case and advances one level per ten completed cases. Rejected cases cancel the active lawyer contract.
+- Added a dedicated Legal tab for complaint filing, case register, lawyer registration, case acceptance, and admin decisions.
+- Award payment uses a distinct negative `legal_award` ledger type.
+- Judge appointment and independent judicial permissions are still pending; current case decisions are root-admin-only until the judge workflow is implemented.
+- Two-account authenticated E2E tests and legal workflow UI polish remain pending.
