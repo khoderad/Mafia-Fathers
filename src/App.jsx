@@ -3412,7 +3412,8 @@ export default function App() {
       setSecondaryCareer(requestedSecondary);
       setCareerPayAt(Date.now());if(option.id==='criminal')setCriminalRecord(true);
     }
-    setJobSubTab('specialty');
+    setJobSubTab(option.id==='car_dealer'?'dealer':'specialty');
+    if(option.id==='car_dealer')await loadCarDealerDashboard();
     setNotice(`${option.title.toUpperCase()} CONFIRMED. Your career is now active.`);
   }
   async function loadSpecialtyTasks(){
