@@ -146,3 +146,15 @@ Source of truth: `docs/JOBS_AND_URBAN_ECONOMY_SPEC.md`.
 - Shop owners can remove active employees or pending invitations.
 - Shop-owner-only employee invitation/removal controls are separated from employee inventory controls in the dashboard.
 - Sales-role employees do not receive inventory price-management permission.
+
+
+## Taxi driver roster and assignment — 2026-12-09
+- Added company driver invitations and acceptance, one active company per driver, and a configurable roster cap.
+- Taxi dispatch can assign a ride to the company owner or an accepted driver. Only the assigned driver can complete the ride; a passenger cannot be assigned to drive their own ride.
+- Invited drivers can see and accept invitations and view rides assigned to them.
+- The fare remains paid by passenger to company; driver payroll/split is not specified in the approved design and is not invented.
+
+## Gun shop role permissions — 2026-12-09
+- Inventory-role staff may update retail prices within the admin-approved product range.
+- Shop owners alone can invite/remove staff and grant stock remains root-admin-only.
+- Sales-role staff do not receive inventory price permissions.
