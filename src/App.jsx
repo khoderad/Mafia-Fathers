@@ -3125,11 +3125,12 @@ export default function App() {
 
   async function loadGeneralShopDashboard(){
     if(!session?.user?.id)return;
-    const [{data:shops,error:shopError},{data:employees},{data:invites},{data:ownedUnits},{data:vehicles}]=await Promise.all([
+    const [{data:shops,error:shopError},{data:employees},{data:invites},{data:ownedUnits},{data:ownedProperties},{data:vehicles}]=await Promise.all([
       supabase.from('player_general_shops').select('*,unit:residential_units(unit_number,price)').order('created_at',{ascending:false}),
       supabase.from('player_general_shop_employees').select('*').order('invited_at',{ascending:false}),
       supabase.from('player_general_shop_employees').select('*,shop:player_general_shops(id,shop_name,owner_id)').eq('employee_id',session.user.id).eq('status','invited'),
       supabase.from('residential_units').select('id,unit_number,floor_number,price,property_use,building:residential_buildings(building_type,name)').eq('owner_id',session.user.id).eq('property_use','shop'),
+      supabase.from('residential_units').select('id,unit_number,floor_number,price,property_use').eq('owner_id',session.user.id),
       supabase.from('player_vehicles').select('id,make_model,plate,base_price').eq('owner_id',session.user.id).eq('status','available')
     ]);
     if(shopError){setNotice(shopError.message);return;}
@@ -3144,7 +3145,7 @@ export default function App() {
     setGeneralShopPayroll(pay||[]);setGeneralShopLedger(ledger||[]);
     const paymentMap=new Map();[...(myPayments||[]),...(shopPayments||[])].forEach(p=>paymentMap.set(p.id,p));setGeneralShopPayments([...paymentMap.values()]);
     if(!generalShopSelected&&mine.length)setGeneralShopSelected(mine[0].id);
-    setBankProperties(ownedUnits||[]);setBankVehicles(vehicles||[]);
+    setBankProperties(ownedProperties||[]);setBankVehicles(vehicles||[]);
   }
   async function createGeneralShop(){
     if(!generalShopUnitId||!generalShopName.trim())return;
