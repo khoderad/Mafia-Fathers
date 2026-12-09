@@ -111,3 +111,13 @@ Source of truth: `docs/JOBS_AND_URBAN_ECONOMY_SPEC.md`.
 - Judge decisions are blocked for own cases, cases where the judge is the contracted lawyer, and cases involving a player sharing the judge's family membership. Root admins retain administrative adjudication.
 - Added Legal-tab UI for appointment submission, admin approve/reject, and judge case decisions.
 - Remaining: expand conflict checks to explicit business/crew links when those case relationships exist, judicial audit/reporting, and two-account role testing.
+
+
+## Gun shop profession foundation — 2026-12-09
+- Added root-admin-managed product catalogue with configurable min/max prices, criminal-role eligibility and mission-time reduction seconds. No catalogue products or prices are pre-seeded.
+- Added per-shop inventory. Root admin grants stock; shop owner sets the retail price within the configured range.
+- Added employee invitations and acceptance with a maximum of ten active/pending employees per shop and one active shop assignment per employee.
+- Added atomic wallet purchases: buyer is charged, shop owner receives business income, stock decreases and the buyer receives a persistent inventory item.
+- Integrated purchased equipment into selected robbery missions (home robbery and bank heist): one item is consumed at mission start and reduces duration by the admin-configured number of seconds, bounded by a 30-second minimum. It does not change detection risk or unlock requirements.
+- Added a dedicated Gun Shop dashboard for registration, price management, employee invitations, product market and purchases, plus root-admin catalogue/stock controls.
+- Remaining: employee-specific permission enforcement, product returns/restocking workflow, shop operating expense/net reports, two-account E2E tests and balancing of the admin catalogue.
