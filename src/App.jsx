@@ -1723,6 +1723,9 @@ export default function App() {
   const [inflationConfigDraft,setInflationConfigDraft]=useState({});
   const [conversionFeeDraft,setConversionFeeDraft]=useState('');
   const [conversionFeeMessage,setConversionFeeMessage]=useState('');
+  const [taxiDailyBaseDraft,setTaxiDailyBaseDraft]=useState('');
+  const [taxiRideFareDraft,setTaxiRideFareDraft]=useState('');
+  const [taxiRateMessage,setTaxiRateMessage]=useState('');
   const inflationConfigFields=[
     ['base_monthly_rate','Base monthly rate (%)'],['issuance_weight','Net issuance weight'],
     ['velocity_weight','Money velocity weight'],['price_weight','Traded price index weight'],
@@ -2759,6 +2762,23 @@ export default function App() {
     return ()=>{alive=false;};
   },[session?.user?.id,isCityAdmin]);
 
+  useEffect(()=>{
+    if(!session?.user?.id||!isCityAdmin)return;
+    let alive=true;
+    supabase.from('taxi_economy_settings').select('daily_base_per_active_taxi,completed_ride_fare').eq('singleton',true).maybeSingle()
+      .then(({data})=>{if(alive&&data){setTaxiDailyBaseDraft(data.daily_base_per_active_taxi==null?'':String(data.daily_base_per_active_taxi));setTaxiRideFareDraft(data.completed_ride_fare==null?'':String(data.completed_ride_fare));}});
+    return ()=>{alive=false;};
+  },[session?.user?.id,isCityAdmin]);
+
+  async function saveTaxiRates(){
+    if(!isCityAdmin||inflationBusy||taxiDailyBaseDraft.trim()===''||taxiRideFareDraft.trim()==='')return;
+    const base=Number(taxiDailyBaseDraft),fare=Number(taxiRideFareDraft);
+    if(!Number.isSafeInteger(base)||base<0||!Number.isSafeInteger(fare)||fare<0){setTaxiRateMessage('Enter whole non-negative amounts.');return;}
+    setInflationBusy(true);setTaxiRateMessage('');
+    const {error}=await supabase.rpc('admin_set_taxi_economy_v1',{p_daily_base:base,p_ride_fare:fare});
+    setInflationBusy(false);setTaxiRateMessage(error?error.message:'Taxi economy rates saved.');
+  }
+
   async function saveCommercialConversionFee(){
     if(!isCityAdmin||inflationBusy||conversionFeeDraft.trim()==='')return;
     const fee=Number(conversionFeeDraft);
@@ -3363,6 +3383,13 @@ export default function App() {
               <p className="inflation-preview">Set the fee charged when a player converts an owned residential unit into their one permitted commercial office. The fee is credited to the municipal treasury.</p>
               <div className="inflation-rate-entry"><input type="number" min="0" step="1" value={conversionFeeDraft} onChange={e=>setConversionFeeDraft(e.target.value)} placeholder="Fee in game cash" disabled={inflationBusy}/><button className="gold-button" disabled={inflationBusy||conversionFeeDraft.trim()===''} onClick={saveCommercialConversionFee}>{inflationBusy?'SAVING…':'SAVE CONVERSION FEE'}</button></div>
               {conversionFeeMessage&&<p className="inflation-feedback" role="status">{conversionFeeMessage}</p>}
+            </div>
+            <div className="inflation-auto-config">
+              <h4>TAXI COMPANY ECONOMY</h4>
+              <p className="inflation-preview">Configure daily base income per active taxi and fixed revenue per completed ride. Leave values unset until balancing is approved. Ride settlement remains disabled until dispatch validation is implemented.</p>
+              <div className="inflation-config-grid"><label>DAILY BASE / TAXI<input type="number" min="0" step="1" value={taxiDailyBaseDraft} onChange={e=>setTaxiDailyBaseDraft(e.target.value)} placeholder="Not configured"/></label><label>FARE / COMPLETED RIDE<input type="number" min="0" step="1" value={taxiRideFareDraft} onChange={e=>setTaxiRideFareDraft(e.target.value)} placeholder="Not configured"/></label></div>
+              <button className="gold-button" disabled={inflationBusy||taxiDailyBaseDraft.trim()===''||taxiRideFareDraft.trim()===''} onClick={saveTaxiRates}>{inflationBusy?'SAVING…':'SAVE TAXI RATES'}</button>
+              {taxiRateMessage&&<p className="inflation-feedback" role="status">{taxiRateMessage}</p>}
             </div>
           </section>
           <p className="muted">Select a building on the island. Assign its official use here; the change is stored centrally and appears for every player.</p><div className="admin-city-summary"><b>{cityStructures.filter(b=>publicCityBuildingTypes.includes(b.building_type)).length}</b><span>SHARED PUBLIC FACILITIES</span></div><button className="gold-button" onClick={()=>{setAdminEditing(true);setCityEditor(null);}}>START SELECTING ON THE MAP ↗</button></> : <>
