@@ -165,3 +165,10 @@ Source of truth: `docs/JOBS_AND_URBAN_ECONOMY_SPEC.md`.
 - Candidates can submit appointment requests from the judicial workflow after reaching Level 3.
 - Root admins can review pending requests and revoke active appointments.
 - Active judges can review pending/represented cases and issue approved/rejected rulings through the conflict-checked server function.
+
+
+## Profession financial dashboards — 2026-12-09
+- Taxi company panel now summarizes gross taxi/base income and rental expenses from wallet ledger entries.
+- Lawyer panel now summarizes completed-case progression and 30% success-fee income from ledger entries.
+- Gun shop panel now summarizes gross sales and remaining stock.
+- Real-estate panel already summarizes agency commissions and mandate history.
