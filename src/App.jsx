@@ -3336,37 +3336,22 @@ export default function App() {
 
   async function loadRealEstateDashboard(){
     if(!session?.user?.id)return;
-    const [{data:units},{data:agents},{data:listings},{data:myOffice},{data:ledger}]=await Promise.all([
-      supabase.from('residential_units').select('id,unit_number,floor_number,price,property_use').eq('owner_id',session.user.id).order('unit_number'),
-      supabase.from('player_commercial_offices').select('user_id,unit_id').eq('office_type','real_estate').eq('status','active'),
-      supabase.from('real_estate_mandates').select('*').order('created_at',{ascending:false}),
-      supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',session.user.id).eq('status','active').maybeSingle(),
-      supabase.from('wallet_transactions').select('amount,metadata,created_at').eq('user_id',session.user.id).eq('reference_type','real_estate_mandate').order('created_at',{ascending:false})
+    const userId=session.user.id;
+    const [unitsResult,agentsResult,listingsResult,officeResult,ledgerResult]=await Promise.all([
+      supabase.from('residential_units').select('id,unit_number,floor_number,price,property_use').eq('owner_id',userId).order('unit_number').limit(200),
+      supabase.from('player_commercial_offices').select('user_id,unit_id').eq('office_type','real_estate').eq('status','active').limit(200),
+      supabase.from('real_estate_mandates').select('*').or('owner_id.eq.'+userId+',agent_id.eq.'+userId).order('created_at',{ascending:false}).limit(200),
+      supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',userId).eq('status','active').maybeSingle(),
+      supabase.from('wallet_transactions').select('amount,transaction_type,reference_id,metadata,created_at,idempotency_key').eq('user_id',userId).eq('reference_type','real_estate_mandate').order('created_at',{ascending:false}).limit(200)
     ]);
-    setRealEstateUnits(units||[]);setRealEstateAgents(agents||[]);setRealEstateListings(listings||[]);setRealEstateMyAgency(myOffice?.office_type==='real_estate');setRealEstateLedger(ledger||[]);
+    const loadError=[unitsResult,agentsResult,listingsResult,officeResult,ledgerResult].find(result=>result.error)?.error;
+    if(loadError){setNotice('Could not load real-estate data: '+loadError.message);return;}
+    setRealEstateUnits(unitsResult.data||[]);
+    setRealEstateAgents(agentsResult.data||[]);
+    setRealEstateListings(listingsResult.data||[]);
+    setRealEstateMyAgency(officeResult.data?.office_type==='real_estate');
+    setRealEstateLedger(ledgerResult.data||[]);
   }
-  async function registerRealEstateAgency(){
-    setRealEstateBusy(true);const {error}=await supabase.rpc('register_real_estate_agent_v1');setRealEstateBusy(false);
-    if(error){setNotice(error.message);return;}setNotice('Real-estate agency registered. You can now receive exclusive property mandates.');await loadRealEstateDashboard();
-  }
-  async function grantRealEstateMandate(){
-    const price=Number(realEstatePrice);
-    if(!realEstateUnitId||!realEstateAgentId||!Number.isSafeInteger(price)||price<=0)return;
-    setRealEstateBusy(true);
-    const {error}=await supabase.rpc('grant_real_estate_mandate_v1',{p_unit_id:realEstateUnitId,p_agent_id:realEstateAgentId,p_asking_price:price,p_request_id:crypto.randomUUID()});
-    setRealEstateBusy(false);
-    if(error){setNotice(error.message);return;}setNotice('Exclusive sale mandate granted to the selected agency.');setRealEstatePrice('');await loadRealEstateDashboard();
-  }
-  async function revokeRealEstateMandate(id){
-    setRealEstateBusy(true);const {error}=await supabase.rpc('revoke_real_estate_mandate_v1',{p_mandate_id:id});setRealEstateBusy(false);
-    if(error){setNotice(error.message);return;}setNotice('Agency mandate revoked.');await loadRealEstateDashboard();
-  }
-  async function buyRealEstateListing(id){
-    setRealEstateBusy(true);const {data,error}=await supabase.rpc('buy_real_estate_listing_v1',{p_mandate_id:id,p_request_id:crypto.randomUUID()});setRealEstateBusy(false);
-    if(error){setNotice(error.message);return;}if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
-    setNotice('Property purchased through agency. Owner and agent shares were settled by the server.');await loadRealEstateDashboard();
-  }
-
   async function loadTaxiDashboard(){
     if(!session?.user?.id)return;
     const userId=session.user.id;
