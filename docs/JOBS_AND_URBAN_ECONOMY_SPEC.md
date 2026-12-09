@@ -329,7 +329,7 @@ This completes the automatic calculation engine and scheduler foundation, but do
 ### Shared profession debt settlement
 - A taxi company may accumulate unpaid operating/rental obligations up to a debt threshold of USD 25,000.
 - When the company settles accumulated debt directly, it pays the outstanding principal plus a one-time 20% settlement fee (total = debt × 1.20).
-- Crossing the USD 25,000 threshold triggers a profession credit check. The taxi company's profession Respect is measured on a 0–100 scale; 70 or higher qualifies it to apply for a bank loan.
+- Crossing the USD 25,000 threshold triggers a profession credit check. The existing server-owned player Respect (`player_progression_state.respect`, capped at 100) is used as the eligibility score; 70 or higher qualifies the taxi company owner to apply for a bank loan. Do not introduce a separate profession Respect field.
 - If Respect is below 70, company-owned taxis are suspended and rented vehicles owned by other players have their rental contracts terminated. These consequences apply to the taxi fleet only; the system must preserve ownership and contract audit history.
 - If Respect is 70 or higher, the company may obtain a bank loan equal to its full outstanding debt, subject to sufficient eligible collateral.
 
