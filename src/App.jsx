@@ -1291,7 +1291,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               const w=30,h=34,levels=Math.min(20,Number(b.floors)||20);
               return <g key={b.id} transform={'translate('+x+' '+y+')'} className={'residential-map-building '+(b.building_type==='commercial'?'commercial-map-building':'')}
                 onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();onSelectResidentialBuilding?.(b);}} role="button" tabIndex="0"
-                aria-label={'Open '+b.name+' residential units'}>
+                aria-label={'Open '+b.name+(b.building_type==='commercial'?' shop':' residential units')}>
                 <path d={'M-'+w+' 0L0 -'+h+' '+w+' 0 0 '+h+'Z'} fill={b.building_type==='commercial'?'#9b7442':'#8a8068'} stroke={b.building_type==='commercial'?'#f0c77b':'#d8c49a'} strokeWidth="2"/>
                 <path d={'M-'+w+' 0V'+(h+levels*2)+'L0 '+(h+levels*2+18)+'V'+h+'Z'} fill={b.building_type==='commercial'?'#73502f':'#5c5b4b'} stroke={b.building_type==='commercial'?'#e4b96c':'#c3a979'} strokeWidth="2"/>
                 <path d={'M'+w+' 0V'+(h+levels*2)+'L0 '+(h+levels*2+18)+'V'+h+'Z'} fill={b.building_type==='commercial'?'#493322':'#343b35'} stroke={b.building_type==='commercial'?'#c28e49':'#a58d61'} strokeWidth="2"/>
