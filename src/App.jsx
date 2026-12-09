@@ -1839,6 +1839,8 @@ export default function App() {
   const [generalShopInvites,setGeneralShopInvites]=useState([]);
   const [generalShopEmployees,setGeneralShopEmployees]=useState([]);
   const [generalShopPayroll,setGeneralShopPayroll]=useState([]);
+  const [generalShopLedger,setGeneralShopLedger]=useState([]);
+  const [generalShopPayments,setGeneralShopPayments]=useState([]);
   const [generalShopName,setGeneralShopName]=useState('');
   const [generalShopType,setGeneralShopType]=useState('general');
   const [generalShopUnitId,setGeneralShopUnitId]=useState('');
@@ -3133,10 +3135,14 @@ export default function App() {
     if(shopError){setNotice(shopError.message);return;}
     setGeneralShops(shops||[]);setGeneralShopEmployees(employees||[]);setGeneralShopInvites(invites||[]);setGeneralShopUnits(ownedUnits||[]);
     const mine=(shops||[]).filter(x=>x.owner_id===session.user.id);const ids=mine.map(x=>x.id);
-    if(ids.length){const [{data:pay},{data:ledger}]=await Promise.all([
-      supabase.from('player_general_shop_payroll').select('*').in('shop_id',ids).order('payroll_date',{ascending:false}).limit(30),
-      supabase.from('player_general_shop_ledger').select('*').in('shop_id',ids).order('created_at',{ascending:false}).limit(50)
-    ]);setGeneralShopPayroll(pay||[]);setGeneralShopLedger(ledger||[]);}else{setGeneralShopPayroll([]);setGeneralShopLedger([]);}
+    const [{data:pay},{data:ledger},{data:myPayments},{data:shopPayments}]=await Promise.all([
+      ids.length?supabase.from('player_general_shop_payroll').select('*').in('shop_id',ids).order('payroll_date',{ascending:false}).limit(30):Promise.resolve({data:[]}),
+      ids.length?supabase.from('player_general_shop_ledger').select('*').in('shop_id',ids).order('created_at',{ascending:false}).limit(50):Promise.resolve({data:[]}),
+      supabase.from('player_general_shop_payments').select('*,shop:player_general_shops(shop_name)').eq('payee_id',session.user.id).order('payroll_date',{ascending:false}).limit(20),
+      ids.length?supabase.from('player_general_shop_payments').select('*').in('shop_id',ids).order('payroll_date',{ascending:false}).limit(100):Promise.resolve({data:[]})
+    ]);
+    setGeneralShopPayroll(pay||[]);setGeneralShopLedger(ledger||[]);
+    const paymentMap=new Map();[...(myPayments||[]),...(shopPayments||[])].forEach(p=>paymentMap.set(p.id,p));setGeneralShopPayments([...paymentMap.values()]);
     if(!generalShopSelected&&mine.length)setGeneralShopSelected(mine[0].id);
     setBankProperties(ownedUnits||[]);setBankVehicles(vehicles||[]);
   }
@@ -3788,7 +3794,9 @@ export default function App() {
           <div className="taxi-vehicle-form"><input type="number" min="1" value={generalShopFundAmount} onChange={e=>setGeneralShopFundAmount(e.target.value)} placeholder="Amount to deposit from your wallet"/><button className="gold-button" disabled={generalShopBusy||!generalShopFundAmount} onClick={fundGeneralShop}>FUND SHOP ACCOUNT</button></div>
           <h4>HIRE EMPLOYEE · $300 ONCE</h4><div className="taxi-vehicle-form"><input value={generalShopEmployeeId} onChange={e=>setGeneralShopEmployeeId(e.target.value)} placeholder="Employee player ID"/><button className="gold-button" disabled={generalShopBusy||!generalShopEmployeeId.trim()} onClick={inviteGeneralShopEmployee}>SEND INVITATION</button></div>
           <h4>EMPLOYEES</h4>{generalShopEmployees.filter(e=>e.shop_id===shop.id).map(e=><div className="detail-row" key={e.id}><span>{e.employee_id.slice(0,8)} · {e.status.toUpperCase()}</span><b>{e.status==='active'?'$700 / DAY':''}</b></div>)}
-          <h4>PAYROLL HISTORY</h4>{generalShopPayroll.filter(p=>p.shop_id===shop.id).slice(0,7).map(p=><div className="detail-row" key={p.id}><span>{p.payroll_date} · {p.employee_count} EMPLOYEES</span><b>Due $ {Number(p.total_due).toLocaleString('en-US')} · Debt $ {Number(p.unpaid_amount).toLocaleString('en-US')}</b></div>)}
+          <h4>PAYROLL HISTORY</h4>{generalShopPayroll.filter(p=>p.shop_id===shop.id).slice(0,7).map(p=><div className="detail-row" key={p.id}><span>{p.payroll_date} · {p.employee_count} EMPLOYEES</span><b>Due $ {Number(p.total_due).toLocaleString('en-US')} · Paid $ {Number(p.paid_from_shop+p.paid_from_owner).toLocaleString('en-US')} · Debt $ {Number(p.unpaid_amount).toLocaleString('en-US')}</b></div>)}
+          <h4>PAYMENT DETAILS</h4>{generalShopPayments.filter(p=>p.shop_id===shop.id).slice(0,20).map(p=><div className="detail-row" key={p.id}><span>{p.payee_role==='owner_manager'?'OWNER / MANAGER':p.payee_id.slice(0,8)} · {p.payroll_date}</span><b>$ {Number(p.paid_amount).toLocaleString('en-US')} / $ {Number(p.due_amount).toLocaleString('en-US')}</b></div>)}
+          <h4>FINANCIAL ACTIVITY</h4>{generalShopLedger.filter(x=>x.shop_id===shop.id).slice(0,12).map(x=><div className="detail-row" key={x.id}><span>{x.event_type.replaceAll('_',' ').toUpperCase()} · {new Date(x.created_at).toLocaleDateString()}</span><b>$ {Number(x.amount).toLocaleString('en-US')}</b></div>)}
           <h4>BANK LOAN · 20% FEE</h4><div className="taxi-vehicle-form"><select value={generalShopLoanAssetType} onChange={e=>{setGeneralShopLoanAssetType(e.target.value);setGeneralShopLoanAssetId('');}}><option value="property">Property collateral</option><option value="vehicle">Vehicle collateral</option></select><select value={generalShopLoanAssetId} onChange={e=>setGeneralShopLoanAssetId(e.target.value)}><option value="">Select collateral</option>{(generalShopLoanAssetType==='property'?bankProperties:bankVehicles).filter(a=>generalShopLoanAssetType==='property'?a.property_use!=='shop':true).map(a=><option key={a.id} value={a.id}>{generalShopLoanAssetType==='property'?'Unit '+a.unit_number+' / '+Number(a.price).toLocaleString('en-US'):a.make_model+' / '+a.plate+' / '+Number(a.base_price).toLocaleString('en-US')}</option>)}</select><button className="gold-button" disabled={generalShopBusy||!generalShopLoanAssetId||Number(shop.debt_balance)<=0} onClick={requestGeneralShopLoan}>REQUEST LOAN & REACTIVATE</button></div>
         </div>;})()}
         <p className="eyebrow">NEXORA CITY · CENTRAL BANK</p><h2>Bank & Credit Office</h2>
