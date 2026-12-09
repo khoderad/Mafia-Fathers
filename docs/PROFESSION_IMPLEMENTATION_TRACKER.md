@@ -49,3 +49,11 @@ Source of truth: `docs/JOBS_AND_URBAN_ECONOMY_SPEC.md`.
 ## Release gates
 - The current debug APK is not a public beta release.
 - Still required: real-device installation/visual QA, authenticated two-account gameplay tests, stable deployed web commit verification, signed Release APK/AAB, privacy policy/data-safety disclosure and tester support workflow.
+
+
+## Real-estate agency backend foundation — 2026-12-09
+- Added `real_estate_mandates` with one-active-mandate-per-property enforcement and request-id uniqueness.
+- Added server RPCs to register an existing active commercial office as a real-estate agency, grant an owner-approved mandate, revoke an unsold mandate, and buy an agency listing.
+- Listing purchase is wallet-mode-only and atomically transfers the property, debits the buyer, credits 90% to the owner and 10% commission to the agent, and writes three wallet ledger entries.
+- RPCs require auth.uid(), use SECURITY DEFINER with empty search_path, and are executable by authenticated users only; listing rows are read-only to clients.
+- The backend foundation has been applied. The dedicated real-estate management UI and authenticated two-account E2E tests are still pending; do not mark the profession complete yet.
