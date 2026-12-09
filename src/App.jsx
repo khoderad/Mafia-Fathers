@@ -4017,3 +4017,4 @@ export default function App() {
 
     {tab !== 'city' && <footer><span>NEXORA CITY © 2026</span><span>BUILD YOUR CITY. SHAPE YOUR LEGACY.</span><span>EARLY DEVELOPMENT BUILD</span></footer>}
   </main>;
+}
