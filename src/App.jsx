@@ -3069,12 +3069,23 @@ export default function App() {
     setTaxiTargetCompany('');setTaxiDailyRent('');setNotice('Rental offer created. The taxi company must accept it before the vehicle enters its fleet.');await loadTaxiDashboard();
   }
   async function settleTaxiRent(contractId){
-    setTaxiBusy(true);const {data,error}=await supabase.rpc('settle_taxi_rental_day_v1',{p_contract_id:contractId,p_request_id:crypto.randomUUID()});setTaxiBusy(false);
-    if(error){setNotice(error.message);return;}setCash(v=>Math.max(0,v-Number(data.paid||0)));setNotice('Daily vehicle rent paid: 
-    setTaxiBusy(true);const {error}=await supabase.rpc('accept_taxi_vehicle_rental_v1',{p_contract_id:contractId});setTaxiBusy(false);
-    if(error){setNotice(error.message);return;}setNotice('Rental accepted. The vehicle is now in your active fleet.');await loadTaxiDashboard();
+    setTaxiBusy(true);
+    const {data,error}=await supabase.rpc('settle_taxi_rental_day_v1',{p_contract_id:contractId,p_request_id:crypto.randomUUID()});
+    setTaxiBusy(false);
+    if(error){setNotice(error.message);return;}
+    setCash(v=>Math.max(0,v-Number(data.paid||0)));
+    setNotice('Daily vehicle rent paid: $'+Number(data.paid||0).toLocaleString('en-US'));
+    await loadTaxiDashboard();
   }
 
+  async function acceptTaxiRental(contractId){
+    setTaxiBusy(true);
+    const {error}=await supabase.rpc('accept_taxi_vehicle_rental_v1',{p_contract_id:contractId});
+    setTaxiBusy(false);
+    if(error){setNotice(error.message);return;}
+    setNotice('Rental accepted. The vehicle is now in your active fleet.');
+    await loadTaxiDashboard();
+  }
   async function claimTaxiBase(){
     setTaxiBusy(true);const {data,error}=await supabase.rpc('claim_taxi_daily_base_v1',{p_request_id:crypto.randomUUID()});setTaxiBusy(false);
     if(error){setNotice(error.message);return;}if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
