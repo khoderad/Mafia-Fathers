@@ -1775,6 +1775,7 @@ export default function App() {
   const [jailUntil, setJailUntil] = useState(0);
   const [criminalRecord, setCriminalRecord] = useState(false);
   const [jobSubTab, setJobSubTab] = useState('career');
+  const [bankDebts,setBankDebts]=useState([]), [bankLoans,setBankLoans]=useState([]), [bankCollateral,setBankCollateral]=useState([]), [bankProperties,setBankProperties]=useState([]), [bankVehicles,setBankVehicles]=useState([]), [bankSettings,setBankSettings]=useState(null), [bankTreasury,setBankTreasury]=useState(null), [bankAdminLoans,setBankAdminLoans]=useState([]), [bankAdminDebts,setBankAdminDebts]=useState([]), [bankOwnedAssets,setBankOwnedAssets]=useState([]), [bankProfession,setBankProfession]=useState('taxi'), [bankAssetType,setBankAssetType]=useState('property'), [bankAssetId,setBankAssetId]=useState(''), [bankVehiclePriceId,setBankVehiclePriceId]=useState(''), [bankVehiclePrice,setBankVehiclePrice]=useState(''), [bankDebtUserId,setBankDebtUserId]=useState(''), [bankDebtAmount,setBankDebtAmount]=useState(''), [bankBusy,setBankBusy]=useState(false);
   const [taxiVehicles,setTaxiVehicles]=useState([]);
   const [taxiFleet,setTaxiFleet]=useState([]);
   const [taxiCompany,setTaxiCompany]=useState(false);
@@ -3237,6 +3238,68 @@ export default function App() {
     ]);
     setTaxiVehicles(vehicles||[]);setTaxiFleet(fleet||[]);setTaxiCompany(office?.office_type==='taxi');setTaxiContracts(contracts||[]);setTaxiCompanies(companies||[]);setTaxiRideRows(rides||[]);setTaxiDrivers((drivers||[]).filter(d=>d.company_id===session.user.id&&d.status==='active'));setTaxiDriverInvites((drivers||[]).filter(d=>d.driver_id===session.user.id&&d.status==='invited'));setTaxiLedger(ledger||[]);
   }
+  async function loadBankDashboard(){
+    if(!session?.user?.id)return;
+    const [{data:debts},{data:loans},{data:collateral},{data:properties},{data:vehicles},{data:settings},{data:treasury}]=await Promise.all([
+      supabase.from('profession_debts').select('*').eq('user_id',session.user.id).order('updated_at',{ascending:false}),
+      supabase.from('bank_loans').select('*').eq('borrower_id',session.user.id).order('created_at',{ascending:false}),
+      supabase.from('bank_loan_collateral').select('*').eq('owner_id',session.user.id).order('pledged_at',{ascending:false}),
+      supabase.from('residential_units').select('id,unit_number,floor_number,price,property_use').eq('owner_id',session.user.id).order('unit_number'),
+      supabase.from('player_vehicles').select('id,make_model,plate,base_price,status').eq('owner_id',session.user.id).order('created_at',{ascending:false}),
+      supabase.from('bank_economy_settings').select('*').eq('singleton',true).maybeSingle(),
+      isCityAdmin?supabase.from('bank_treasury').select('*').eq('singleton',true).maybeSingle():Promise.resolve({data:null})
+    ]);
+    setBankDebts(debts||[]);setBankLoans(loans||[]);setBankCollateral(collateral||[]);setBankProperties(properties||[]);setBankVehicles(vehicles||[]);setBankSettings(settings||null);setBankTreasury(treasury||null);
+    if(isCityAdmin){
+      const [{data:allLoans},{data:allDebts},{data:ownedAssets}]=await Promise.all([
+        supabase.from('bank_loans').select('*').order('created_at',{ascending:false}).limit(100),
+        supabase.from('profession_debts').select('*').order('updated_at',{ascending:false}).limit(100),
+        supabase.from('bank_owned_assets').select('*').order('acquired_at',{ascending:false}).limit(100)
+      ]);
+      setBankAdminLoans(allLoans||[]);setBankAdminDebts(allDebts||[]);setBankOwnedAssets(ownedAssets||[]);
+    }
+  }
+  async function requestBankLoan(){
+    if(!bankProfession||!bankAssetId)return;
+    setBankBusy(true);
+    const {data,error}=await supabase.rpc('request_profession_loan_v1',{p_profession:bankProfession,p_asset_type:bankAssetType,p_asset_id:bankAssetId,p_request_id:crypto.randomUUID()});
+    setBankBusy(false);
+    if(error){setNotice(error.message);return;}
+    setNotice('Bank loan issued: $'+Number(data.principal||0).toLocaleString('en-US')+' · repayment due in '+data.due_days+' days.');
+    setBankAssetId('');await loadBankDashboard();
+  }
+  async function settleBankDebt(profession){
+    setBankBusy(true);
+    const {data,error}=await supabase.rpc('settle_profession_debt_v1',{p_profession:profession,p_request_id:crypto.randomUUID()});
+    setBankBusy(false);
+    if(error){setNotice(error.message);return;}
+    setNotice('Debt settled: $'+Number(data.total_paid||0).toLocaleString('en-US')+' including fee.');await loadBankDashboard();
+  }
+  async function repayBankLoan(loanId){
+    setBankBusy(true);
+    const {data,error}=await supabase.rpc('repay_bank_loan_v1',{p_loan_id:loanId,p_request_id:crypto.randomUUID()});
+    setBankBusy(false);
+    if(error){setNotice(error.message);return;}
+    setNotice('Loan repaid. Collateral has been released.');await loadBankDashboard();
+  }
+  async function adminSetBankVehiclePrice(){
+    const price=Number(bankVehiclePrice);
+    if(!bankVehiclePriceId||!Number.isSafeInteger(price)||price<=0)return;
+    setBankBusy(true);
+    const {error}=await supabase.rpc('admin_set_vehicle_base_price_v1',{p_vehicle_id:bankVehiclePriceId,p_base_price:price});
+    setBankBusy(false);
+    if(error){setNotice(error.message);return;}
+    setNotice('Vehicle base price updated.');setBankVehiclePrice('');setBankVehiclePriceId('');await loadBankDashboard();
+  }
+  async function adminAddProfessionDebt(){
+    const amount=Number(bankDebtAmount);
+    if(!bankDebtUserId.trim()||!bankProfession||!Number.isSafeInteger(amount)||amount<=0)return;
+    setBankBusy(true);
+    const {error}=await supabase.rpc('admin_record_profession_debt_v1',{p_user_id:bankDebtUserId.trim(),p_profession:bankProfession,p_amount:amount,p_creditor_id:null,p_reference_type:'admin_adjustment',p_reference_id:crypto.randomUUID(),p_request_id:crypto.randomUUID()});
+    setBankBusy(false);
+    if(error){setNotice(error.message);return;}
+    setNotice('Profession debt recorded.');setBankDebtAmount('');await loadBankDashboard();
+  }
   async function registerTaxiCompany(){
     setTaxiBusy(true);const {error}=await supabase.rpc('register_taxi_company_v1');setTaxiBusy(false);
     if(error){setNotice(error.message);return;}setNotice('Taxi company registered. Add five active vehicles to qualify for daily base revenue.');await loadTaxiDashboard();
@@ -3543,7 +3606,7 @@ export default function App() {
       {battleHistory.length>0&&<><h3 className="family-section-title">RECENT BATTLES</h3><div className="battle-history">{battleHistory.map(b=><div key={b.id}><span>{b.won?'VICTORY':'DEFEAT'}</span><b>{b.opponent}</b><small>{b.power} vs {b.enemyPower} PWR</small></div>)}</div></>}
       <div className="notice">{notice}</div>
     </section>}
-    {tab === 'jobs' && <section className="simple-panel jobs-career-panel"><p className="eyebrow">CAREER OFFICE · EMPLOYMENT & UNDERWORLD</p><div className="job-subnav"><button className={jobSubTab==='career'?'active':''} onClick={()=>setJobSubTab('career')}>CAREER</button>{career&&<button className={jobSubTab==='specialty'?'active':''} onClick={()=>{setJobSubTab('specialty');loadSpecialtyTasks();}}>JOB SPECIALTY</button>}<button className={jobSubTab==='taxi'?'active':''} onClick={()=>{setJobSubTab('taxi');loadTaxiDashboard();}}>TAXI COMPANY</button><button className={jobSubTab==='realestate'?'active':''} onClick={()=>{setJobSubTab('realestate');loadRealEstateDashboard();}}>REAL ESTATE</button><button className={jobSubTab==='legal'?'active':''} onClick={()=>{setJobSubTab('legal');loadLegalDashboard();}}>LEGAL</button><button className={jobSubTab==='gunshop'?'active':''} onClick={()=>{setJobSubTab('gunshop');loadGunShopDashboard();}}>GUN SHOP</button><button className={jobSubTab==='judiciary'?'active':''} onClick={()=>{setJobSubTab('judiciary');loadLegalDashboard();}}>JUDICIARY</button></div>{jobSubTab==='career'&&<><h2>Choose Your Career</h2><p className="muted">Your career defines your legal status, salary, secondary work and access to criminal operations. Select a career to read its terms before confirming.</p>
+    {tab === 'jobs' && <section className="simple-panel jobs-career-panel"><p className="eyebrow">CAREER OFFICE · EMPLOYMENT & UNDERWORLD</p><div className="job-subnav"><button className={jobSubTab==='career'?'active':''} onClick={()=>setJobSubTab('career')}>CAREER</button>{career&&<button className={jobSubTab==='specialty'?'active':''} onClick={()=>{setJobSubTab('specialty');loadSpecialtyTasks();}}>JOB SPECIALTY</button>}<button className={jobSubTab==='taxi'?'active':''} onClick={()=>{setJobSubTab('taxi');loadTaxiDashboard();}}>TAXI COMPANY</button><button className={jobSubTab==='realestate'?'active':''} onClick={()=>{setJobSubTab('realestate');loadRealEstateDashboard();}}>REAL ESTATE</button><button className={jobSubTab==='legal'?'active':''} onClick={()=>{setJobSubTab('legal');loadLegalDashboard();}}>LEGAL</button><button className={jobSubTab==='gunshop'?'active':''} onClick={()=>{setJobSubTab('gunshop');loadGunShopDashboard();}}>GUN SHOP</button><button className={jobSubTab==='judiciary'?'active':''} onClick={()=>{setJobSubTab('judiciary');loadLegalDashboard();}}>JUDICIARY</button><button className={jobSubTab==='bank'?'active':''} onClick={()=>{setJobSubTab('bank');loadBankDashboard();}}>BANK</button></div>{jobSubTab==='career'&&<><h2>Choose Your Career</h2><p className="muted">Your career defines your legal status, salary, secondary work and access to criminal operations. Select a career to read its terms before confirming.</p>
       <div className="career-current"><span>CURRENT CAREER</span><strong>{career?careerOptions.find(x=>x.id===career.id)?.title||'UNASSIGNED':'NOT SELECTED'}</strong><small>{secondaryCareer==='property'?'SECONDARY · RESIDENTIAL PROPERTY TRADER':career?.id==='criminal'?'UNDERWORLD PATH · RANK '+(career.rank||1):career?.id==='police'?'GOVERNMENT SERVICE':'CAREER STATUS'}</small></div>
       <div className="career-options">{careerOptions.map(option=><button type="button" key={option.id} className={'career-option '+(careerPreview===option.id?'selected':'')} onClick={()=>setCareerPreview(option.id)}><span className="career-option-icon">{option.icon}</span><span><b>{option.title}</b><small>{option.salary?`FIXED PAY · ${option.salary.toLocaleString('en-US')} / HOUR`:'NO FIXED SALARY · CRIME PROFITS'}</small></span><i>{careerPreview===option.id?'✓':'›'}</i></button>)}</div>
       {careerPreview&&(()=>{const option=careerOptions.find(x=>x.id===careerPreview);return <div className="career-preview"><p className="eyebrow">CAREER DETAILS</p><h3>{option.title}</h3><p>{option.description}</p><div className="career-terms"><span>PAY <b>{option.salary?`${option.salary}/HOUR`:'VARIABLE'}</b></span><span>SECOND JOB <b>{option.sideJobs.length?'AVAILABLE':'NOT AVAILABLE'}</b></span><span>STATUS <b>{option.id==='criminal'?'UNDERWORLD':'LEGAL'}</b></span></div>{option.id==='bank'&&<button className={'secondary-career-toggle '+(secondaryCareer==='property'?'active':'')} onClick={()=>setSecondaryCareer(v=>v==='property'?null:'property')}>{secondaryCareer==='property'?'✓ PROPERTY TRADING ENABLED':'+ ADD PROPERTY TRADING AS SECOND JOB'}</button>}{criminalRecord&&option.id!=='criminal'&&<p className="job-lock-reason">A criminal record blocks government employment.</p>}<button className="gold-button career-confirm" disabled={Boolean(activeJob)||Date.now()<jailUntil||(criminalRecord&&option.id!=='criminal')} onClick={confirmCareer}>{career?.id===option.id?'CONFIRM CAREER SETTINGS':'CONFIRM '+option.title.toUpperCase()}</button></div>;})()}
@@ -3570,6 +3633,28 @@ export default function App() {
         {gunEmployees.filter(e=>e.employee_id===session.user.id&&e.status==='invited').map(e=><div className="taxi-fleet-item" key={e.id}><b>SHOP EMPLOYMENT INVITATION</b><span>{e.shop_owner} · {e.role}</span><button className="gold-button" disabled={gunBusy} onClick={()=>acceptGunInvite(e.id)}>ACCEPT INVITATION</button></div>)}
         {isCityAdmin&&<><h3 className="family-section-title">ROOT ADMIN · PRODUCT CATALOGUE</h3><div className="taxi-vehicle-form"><input value={gunAdminCode} onChange={e=>setGunAdminCode(e.target.value)} placeholder="Product code"/><input value={gunAdminName} onChange={e=>setGunAdminName(e.target.value)} placeholder="Product name"/><input type="number" min="1" value={gunAdminMin} onChange={e=>setGunAdminMin(e.target.value)} placeholder="Minimum price"/><input type="number" min="1" value={gunAdminMax} onChange={e=>setGunAdminMax(e.target.value)} placeholder="Maximum price"/><input type="number" min="0" value={gunAdminReduction} onChange={e=>setGunAdminReduction(e.target.value)} placeholder="Mission seconds reduced"/><label><input type="checkbox" checked={gunAdminCriminal} onChange={e=>setGunAdminCriminal(e.target.checked)}/> Criminal role only</label><button className="gold-button" disabled={gunBusy||!gunAdminCode.trim()||!gunAdminName.trim()||!gunAdminMin.trim()||!gunAdminMax.trim()} onClick={adminSaveGunCatalog}>SAVE CATALOGUE ITEM</button></div>
           <h3 className="family-section-title">ROOT ADMIN · GRANT STOCK</h3><div className="taxi-vehicle-form"><input value={gunAdminStockOwner} onChange={e=>setGunAdminStockOwner(e.target.value)} placeholder="Shop owner player ID"/><select value={gunAdminStockCode} onChange={e=>setGunAdminStockCode(e.target.value)}><option value="">Product</option>{gunCatalog.map(c=><option key={c.product_code} value={c.product_code}>{c.display_name}</option>)}</select><input type="number" min="0" value={gunAdminStockQty} onChange={e=>setGunAdminStockQty(e.target.value)} placeholder="Stock quantity"/><button className="gold-button" disabled={gunBusy||!gunAdminStockOwner.trim()||!gunAdminStockCode||!gunAdminStockQty.trim()} onClick={adminGrantGunStock}>GRANT STOCK</button></div></>}
+        <div className="notice">{notice}</div>
+      </div>}
+      {jobSubTab==='bank'&&<div className="job-specialty-view bank-dashboard">
+        <p className="eyebrow">NEXORA CITY · CENTRAL BANK</p><h2>Bank & Credit Office</h2>
+        <p className="muted">Loans carry a one-time 20% fee. Each $10,000 corresponds to three days of repayment time, rounded up to a full day. The full selected asset is pledged until repayment.</p>
+        {bankSettings&&<div className="taxi-fleet-item"><b>APPROVED BANK TERMS</b><span>Loan fee: {bankSettings.loan_fee_percent}% · Taxi debt threshold: ${Number(bankSettings.taxi_debt_threshold).toLocaleString('en-US')} · Minimum Respect: {bankSettings.taxi_minimum_respect}/100</span><small>Loan duration is calculated proportionally and rounded up to a whole day.</small></div>}
+        <h3 className="family-section-title">YOUR PROFESSION DEBTS</h3>
+        {bankDebts.length?bankDebts.map(d=><article className="taxi-fleet-item" key={d.id}><b>{d.profession.toUpperCase()} · {d.status.toUpperCase()}</b><span>Outstanding: ${Number(d.outstanding_amount).toLocaleString('en-US')}</span>{Number(d.outstanding_amount)>0&&<div className="taxi-vehicle-form"><button className="gold-button" disabled={bankBusy} onClick={()=>settleBankDebt(d.profession)}>SETTLE DEBT + 20% FEE</button></div>}</article>):<div className="empty-crew">No profession debts recorded.</div>}
+        <h3 className="family-section-title">YOUR BANK LOANS</h3>
+        {bankLoans.length?bankLoans.map(l=><article className="taxi-fleet-item" key={l.id}><b>{l.profession.toUpperCase()} · {l.status.toUpperCase()}</b><span>Principal ${Number(l.principal).toLocaleString('en-US')} · Fee ${Number(l.fee_amount).toLocaleString('en-US')}</span><span>Total due ${Number(l.total_due-l.amount_paid).toLocaleString('en-US')}</span><small>Due: {new Date(l.due_at).toLocaleString()}</small>{l.status==='active'&&<button className="gold-button" disabled={bankBusy} onClick={()=>repayBankLoan(l.id)}>REPAY & RELEASE COLLATERAL</button>}</article>):<div className="empty-crew">No bank loans yet.</div>}
+        {bankDebts.some(d=>Number(d.outstanding_amount)>0)&&<><h3 className="family-section-title">APPLY FOR A PROFESSION LOAN</h3><p className="muted">The loan equals the selected profession's full outstanding debt. Taxi applications require debt above $25,000 and Respect of at least 70/100.</p>
+          <div className="taxi-vehicle-form"><select value={bankProfession} onChange={e=>{setBankProfession(e.target.value);setBankAssetId('');}}>{bankDebts.filter(d=>Number(d.outstanding_amount)>0).map(d=><option key={d.profession} value={d.profession}>{d.profession} · ${Number(d.outstanding_amount).toLocaleString('en-US')}</option>)}</select>
+          <select value={bankAssetType} onChange={e=>{setBankAssetType(e.target.value);setBankAssetId('');}}><option value="property">Property</option><option value="vehicle">Vehicle</option></select>
+          <select value={bankAssetId} onChange={e=>setBankAssetId(e.target.value)}><option value="">Choose collateral asset</option>{bankAssetType==='property'?bankProperties.map(p=><option key={p.id} value={p.id}>{p.property_use} · Unit {p.unit_number} · ${Number(p.price).toLocaleString('en-US')}</option>):bankVehicles.filter(v=>Number(v.base_price)>0).map(v=><option key={v.id} value={v.id}>{v.make_model} · {v.plate} · ${Number(v.base_price).toLocaleString('en-US')}</option>)}</select>
+          <button className="gold-button" disabled={bankBusy||!bankAssetId} onClick={requestBankLoan}>APPLY & RECEIVE LOAN</button></div>
+        </>}
+        {isCityAdmin&&<><h3 className="family-section-title">BANK ADMINISTRATION</h3><div className="taxi-fleet-item"><b>BANK TREASURY</b><span>Balance: ${Number(bankTreasury?.balance||0).toLocaleString('en-US')}</span><small>Loans: {bankAdminLoans.length} · Debt accounts: {bankAdminDebts.length} · Forfeited assets: {bankOwnedAssets.length}</small></div>
+          <h3 className="family-section-title">RECORD PROFESSION DEBT</h3><div className="taxi-vehicle-form"><input value={bankDebtUserId} onChange={e=>setBankDebtUserId(e.target.value)} placeholder="Player user ID"/><select value={bankProfession} onChange={e=>setBankProfession(e.target.value)}><option value="taxi">taxi</option><option value="real_estate">real_estate</option><option value="lawyer">lawyer</option><option value="judge">judge</option><option value="gun_shop">gun_shop</option></select><input type="number" min="1" value={bankDebtAmount} onChange={e=>setBankDebtAmount(e.target.value)} placeholder="Debt amount"/><button className="gold-button" disabled={bankBusy} onClick={adminAddProfessionDebt}>RECORD DEBT</button></div>
+          <h3 className="family-section-title">SET VEHICLE COLLATERAL BASE PRICE</h3><div className="taxi-vehicle-form"><input value={bankVehiclePriceId} onChange={e=>setBankVehiclePriceId(e.target.value)} placeholder="Vehicle ID"/><input type="number" min="1" value={bankVehiclePrice} onChange={e=>setBankVehiclePrice(e.target.value)} placeholder="System base price"/><button className="gold-button" disabled={bankBusy} onClick={adminSetBankVehiclePrice}>SAVE BASE PRICE</button></div>
+          <h3 className="family-section-title">RECENT BANK LOANS</h3>{bankAdminLoans.map(l=><div className="taxi-fleet-item" key={l.id}><b>{l.profession} · {l.status}</b><span>{l.borrower_id} · ${Number(l.principal).toLocaleString('en-US')}</span></div>)}
+          <h3 className="family-section-title">FORFEITED ASSETS</h3>{bankOwnedAssets.map(a=><div className="taxi-fleet-item" key={a.id}><b>{a.asset_type.toUpperCase()} · {a.status.toUpperCase()}</b><span>Previous owner: {a.previous_owner_id} · Value ${Number(a.recorded_value).toLocaleString('en-US')}</span></div>)}
+        </>}
         <div className="notice">{notice}</div>
       </div>}
       {jobSubTab==='judiciary'&&<div className="job-specialty-view judiciary-dashboard">
