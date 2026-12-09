@@ -3350,7 +3350,7 @@ export default function App() {
     const [unitsResult,agentsResult,listingsResult,officeResult,ledgerResult]=await Promise.all([
       supabase.from('residential_units').select('id,unit_number,floor_number,price,property_use').eq('owner_id',userId).order('unit_number').limit(200),
       supabase.from('player_commercial_offices').select('user_id,unit_id').eq('office_type','real_estate').eq('status','active').limit(200),
-      supabase.from('real_estate_mandates').select('*').order('created_at',{ascending:false}).limit(200),
+      supabase.from('real_estate_mandates').select('*,unit:residential_units(id,unit_number,floor_number,building_id,property_use,owner_id,price,building:residential_buildings(name,neighborhood,building_type))').order('created_at',{ascending:false}).limit(200),
       supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',userId).eq('status','active').maybeSingle(),
       supabase.from('wallet_transactions').select('amount,transaction_type,reference_id,metadata,created_at,idempotency_key').eq('user_id',userId).eq('reference_type','real_estate_mandate').order('created_at',{ascending:false}).limit(200)
     ]);
@@ -3361,6 +3361,49 @@ export default function App() {
     setRealEstateListings(listingsResult.data||[]);
     setRealEstateMyAgency(officeResult.data?.office_type==='real_estate');
     setRealEstateLedger(ledgerResult.data||[]);
+  }
+  async function registerRealEstateAgency(){
+    setRealEstateBusy(true);
+    const {error}=await supabase.rpc('register_real_estate_agent_v1');
+    setRealEstateBusy(false);
+    if(error){setNotice('Agency registration failed: '+error.message);return;}
+    setNotice('Your commercial office is now registered as a real-estate agency.');
+    await loadRealEstateDashboard();
+  }
+  async function grantRealEstateMandate(){
+    const askingPrice=Number(realEstatePrice);
+    if(!realEstateUnitId||!realEstateAgentId||!Number.isSafeInteger(askingPrice)||askingPrice<=0)return;
+    setRealEstateBusy(true);
+    const {error}=await supabase.rpc('grant_real_estate_mandate_v1',{
+      p_unit_id:realEstateUnitId,p_agent_id:realEstateAgentId,
+      p_asking_price:askingPrice,p_request_id:crypto.randomUUID()
+    });
+    setRealEstateBusy(false);
+    if(error){setNotice('Property mandate failed: '+error.message);return;}
+    setRealEstateUnitId('');setRealEstateAgentId('');setRealEstatePrice('');
+    setNotice('Exclusive sale mandate published to the city property market.');
+    await loadRealEstateDashboard();
+  }
+  async function revokeRealEstateMandate(mandateId){
+    if(!mandateId||realEstateBusy)return;
+    setRealEstateBusy(true);
+    const {error}=await supabase.rpc('revoke_real_estate_mandate_v1',{p_mandate_id:mandateId});
+    setRealEstateBusy(false);
+    if(error){setNotice('Mandate cancellation failed: '+error.message);return;}
+    setNotice('Property mandate revoked. The property remains in your ownership.');
+    await loadRealEstateDashboard();
+  }
+  async function buyRealEstateListing(mandateId){
+    if(!mandateId||realEstateBusy)return;
+    setRealEstateBusy(true);
+    const {data,error}=await supabase.rpc('buy_real_estate_listing_v1',{
+      p_mandate_id:mandateId,p_request_id:crypto.randomUUID()
+    });
+    setRealEstateBusy(false);
+    if(error){setNotice('Property purchase failed: '+error.message);await loadRealEstateDashboard();return;}
+    if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+    setNotice('Property purchased successfully. Ownership and the seller/agency payments have been updated.');
+    await loadRealEstateDashboard();
   }
   async function loadTaxiDashboard(){
     if(!session?.user?.id)return;
@@ -3983,7 +4026,7 @@ export default function App() {
         <h3 className="family-section-title">MANDATE HISTORY</h3>
         {realEstateListings.filter(x=>x.status!=='active'&&(x.owner_id===session.user.id||x.agent_id===session.user.id)).map(x=><div className="taxi-fleet-item" key={x.id}><b>{x.status.toUpperCase()} · $ {Number(x.asking_price).toLocaleString('en-US')}</b><span>{x.agent_id===session.user.id?'YOUR AGENCY':'YOUR PROPERTY'}</span><small>{new Date(x.created_at).toLocaleDateString()}</small></div>)}
         <h3 className="family-section-title">PROPERTY MARKET</h3>
-        {realEstateListings.filter(x=>x.status==='active').length===0?<div className="empty-crew">No agency listings are available yet.</div>:<div className="taxi-fleet-list">{realEstateListings.filter(x=>x.status==='active').map(item=><article className="taxi-fleet-item" key={item.id}><b>Property listing</b><span>Asking price: $ {Number(item.asking_price).toLocaleString('en-US')}</span><small>AGENT {item.agent_id.slice(0,8)} · OWNER {item.owner_id.slice(0,8)}</small>{item.owner_id===session.user.id?<button className="gold-button" disabled={realEstateBusy} onClick={()=>revokeRealEstateMandate(item.id)}>REVOKE MANDATE</button>:<button className="gold-button" disabled={realEstateBusy||cash<Number(item.asking_price)} onClick={()=>buyRealEstateListing(item.id)}>BUY PROPERTY</button>}</article>)}</div>}
+        {realEstateListings.filter(x=>x.status==='active').length===0?<div className="empty-crew">No agency listings are available yet.</div>:<div className="taxi-fleet-list">{realEstateListings.filter(x=>x.status==='active').map(item=>{const unit=item.unit;const ownershipValid=Boolean(unit?.owner_id&&unit.owner_id===item.owner_id);return <article className="taxi-fleet-item" key={item.id}><b>{unit?.building?.name||'CITY PROPERTY'} · {unit?.property_use==='shop'?'COMMERCIAL UNIT':'UNIT'} {unit?.unit_number??'—'}</b><span>{unit?.building?.neighborhood||'City district'} · Floor {unit?.floor_number??'—'} · Asking price: $ {Number(item.asking_price).toLocaleString('en-US')}</span><small>AGENT {item.agent_id.slice(0,8)} · OWNER {item.owner_id.slice(0,8)} · {ownershipValid?'OWNERSHIP VERIFIED':'LISTING NEEDS OWNER REVIEW'}</small>{item.owner_id===session.user.id?<button className="gold-button" disabled={realEstateBusy} onClick={()=>revokeRealEstateMandate(item.id)}>REVOKE MANDATE</button>:<button className="gold-button" disabled={realEstateBusy||!ownershipValid||cash<Number(item.asking_price)} onClick={()=>buyRealEstateListing(item.id)}>{!ownershipValid?'UNAVAILABLE':cash<Number(item.asking_price)?'INSUFFICIENT FUNDS':'BUY PROPERTY'}</button>}</article>;})}</div>}
         <div className="notice">{notice}</div>
       </div>}
       {jobSubTab==='taxi'&&<div className="job-specialty-view taxi-dashboard">
