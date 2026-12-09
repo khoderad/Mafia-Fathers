@@ -2032,12 +2032,22 @@ export default function App() {
     const {data:units,error}=await supabase.from('residential_units').select('*').eq('building_id',buildingId).order('unit_number');
     if(error){setNotice('Could not load apartment units: '+error.message);setResidentialBusy(false);return;}
     const ownerIds=[...new Set((units||[]).map(u=>u.owner_id).filter(Boolean))];
-    let profilesById={};
-    if(ownerIds.length){
-      const {data:owners}=await supabase.from('profiles').select('id,username').in('id',ownerIds);
-      profilesById=Object.fromEntries((owners||[]).map(p=>[p.id,p.username]));
-    }
-    setResidentialUnits((units||[]).map(u=>({...u,owner_username:u.owner_id?(profilesById[u.owner_id]||'PLAYER'):null})));
+    const unitIds=(units||[]).map(u=>u.id);
+    let profilesById={},officeByUnit={},shopByUnit={};
+    const [ownersResult,officesResult,shopsResult]=await Promise.all([
+      ownerIds.length?supabase.from('profiles').select('id,username').in('id',ownerIds):Promise.resolve({data:[]}),
+      unitIds.length?supabase.from('player_commercial_offices').select('unit_id,office_type,status').in('unit_id',unitIds).eq('status','active'):Promise.resolve({data:[]}),
+      unitIds.length?supabase.from('player_general_shops').select('unit_id,shop_name,status').in('unit_id',unitIds).neq('status','closed'):Promise.resolve({data:[]})
+    ]);
+    if(ownersResult.error||officesResult.error||shopsResult.error){setNotice('Could not load property business details.');setResidentialBusy(false);return;}
+    profilesById=Object.fromEntries((ownersResult.data||[]).map(p=>[p.id,p.username]));
+    officeByUnit=Object.fromEntries((officesResult.data||[]).map(o=>[o.unit_id,o]));
+    shopByUnit=Object.fromEntries((shopsResult.data||[]).map(shop=>[shop.unit_id,shop]));
+    const officeNames={general:'GENERAL BUSINESS',real_estate:'REAL ESTATE AGENCY',taxi:'TAXI COMPANY',lawyer:'LAW OFFICE',judge:'JUDICIAL OFFICE',gun_shop:'GUN SHOP'};
+    setResidentialUnits((units||[]).map(u=>({...u,
+      owner_username:u.owner_id?(profilesById[u.owner_id]||'PLAYER'):null,
+      business_label:shopByUnit[u.id]?.shop_name||(officeByUnit[u.id]?officeNames[officeByUnit[u.id].office_type]||'REGISTERED BUSINESS':null)
+    })));
     setResidentialBusy(false);
   }
 
@@ -3708,7 +3718,7 @@ export default function App() {
             {residentialUnits.map(unit=><article className={"residential-unit-row "+(unit.owner_id?"unit-owned":"unit-available")} key={unit.id}>
               <div className="residential-unit-main"><b>{unit.property_use==='shop'?'SHOP':'UNIT'} {String(unit.unit_number).padStart(2,'0')}</b><small>{unit.property_use==='shop'?'COMMERCIAL SPACE': 'FLOOR '+unit.floor_number+' · APT '+unit.unit_in_floor}</small></div>
               <div className="residential-unit-owner"><strong>$ {Number(unit.price).toLocaleString('en-US')}</strong><small>{unit.owner_id===session.user.id?'YOUR PROPERTY':unit.owner_id?(unit.owner_username||'PLAYER'):'AVAILABLE'}</small></div>
-              {unit.owner_id===session.user.id?<div className="residential-unit-actions">{selectedResidentialBuilding.building_type!=='commercial'&&unit.property_use==='residential'&&<button className="residential-buy-button office-convert-button" disabled={residentialBusy||economyMode!=='wallet'} onClick={()=>convertResidentialUnitToOffice(unit)}>CONVERT TO OFFICE</button>}{unit.property_use==='commercial'&&<small className="commercial-use-tag">COMMERCIAL OFFICE</small>}<button className="residential-buy-button" disabled={residentialBusy} onClick={()=>sellResidentialUnit(unit)}>SELL</button></div>:<button className={'residential-buy-button '+(unit.owner_id?'is-owned':'')} disabled={Boolean(unit.owner_id)||residentialBusy||cash<Number(unit.price)} onClick={()=>purchaseResidentialUnit(unit)}>{unit.owner_id?'SOLD':cash<Number(unit.price)?'LOCKED':'BUY'}</button>}
+              {unit.owner_id===session.user.id?<div className="residential-unit-actions">{selectedResidentialBuilding.building_type!=='commercial'&&unit.property_use==='residential'&&<button className="residential-buy-button office-convert-button" disabled={residentialBusy||economyMode!=='wallet'} onClick={()=>convertResidentialUnitToOffice(unit)}>CONVERT TO OFFICE</button>}{unit.property_use==='commercial'&&<small className="commercial-use-tag">{unit.business_label||'COMMERCIAL SPACE'}{unit.business_label?' · ACTIVE':' · UNREGISTERED'}</small>}<button className="residential-buy-button" disabled={residentialBusy} onClick={()=>sellResidentialUnit(unit)}>SELL</button></div>:<button className={'residential-buy-button '+(unit.owner_id?'is-owned':'')} disabled={Boolean(unit.owner_id)||residentialBusy||cash<Number(unit.price)} onClick={()=>purchaseResidentialUnit(unit)}>{unit.owner_id?'SOLD':cash<Number(unit.price)?'LOCKED':'BUY'}</button>}
             </article>)}
           </div>}
           <div className="notice">{notice}</div>
