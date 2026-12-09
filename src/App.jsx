@@ -4065,7 +4065,7 @@ export default function App() {
             </div>
             <div className="inflation-auto-config">
               <h4>TAXI COMPANY ECONOMY</h4>
-              <p className="inflation-preview">Configure daily base income per active taxi and fixed revenue per completed ride. Leave values unset until balancing is approved. Ride settlement remains disabled until dispatch validation is implemented.</p>
+              <p className="inflation-preview">Configure daily base income per active taxi, the fare for each completed ride, and the share paid to the assigned driver. The remaining fare goes to the company.</p>
               <div className="inflation-config-grid"><label>DAILY BASE / TAXI<input type="number" min="0" step="1" value={taxiDailyBaseDraft} onChange={e=>setTaxiDailyBaseDraft(e.target.value)} placeholder="Not configured"/></label><label>FARE / COMPLETED RIDE<input type="number" min="0" step="1" value={taxiRideFareDraft} onChange={e=>setTaxiRideFareDraft(e.target.value)} placeholder="Not configured"/></label><label>DRIVER SHARE (%)<input type="number" min="0" max="100" step="0.1" value={taxiDriverShareDraft} onChange={e=>setTaxiDriverShareDraft(e.target.value)} placeholder="Not configured"/></label></div>
               <p className="inflation-preview">Each completed ride pays this percentage to the assigned driver; the remaining amount goes to the taxi company. The owner can also drive and receive the full fare.</p>
               <button className="gold-button" disabled={inflationBusy||taxiDailyBaseDraft.trim()===''||taxiRideFareDraft.trim()===''||taxiDriverShareDraft.trim()===''} onClick={saveTaxiRates}>{inflationBusy?'SAVING…':'SAVE TAXI RATES'}</button>
