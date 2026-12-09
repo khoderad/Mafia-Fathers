@@ -1793,7 +1793,7 @@ export default function App() {
   const [jobSubTab, setJobSubTab] = useState('career');
   const [dealerCatalog,setDealerCatalog]=useState([]), [dealerInventory,setDealerInventory]=useState([]), [dealerAccount,setDealerAccount]=useState(null), [dealerLedger,setDealerLedger]=useState([]), [dealerCategory,setDealerCategory]=useState('economy'), [dealerBusy,setDealerBusy]=useState(false);
   const [vehicleMarketListings,setVehicleMarketListings]=useState([]), [myMarketVehicles,setMyMarketVehicles]=useState([]), [vehicleMarketPrice,setVehicleMarketPrice]=useState({}), [vehicleMarketBusy,setVehicleMarketBusy]=useState(false);
-  const [bankTransactions,setBankTransactions]=useState([]), [bankAdminVehicles,setBankAdminVehicles]=useState([]), [bankDebts,setBankDebts]=useState([]), [bankLoans,setBankLoans]=useState([]), [bankCollateral,setBankCollateral]=useState([]), [bankProperties,setBankProperties]=useState([]), [bankVehicles,setBankVehicles]=useState([]), [bankSettings,setBankSettings]=useState(null), [bankTreasury,setBankTreasury]=useState(null), [bankAdminLoans,setBankAdminLoans]=useState([]), [bankAdminDebts,setBankAdminDebts]=useState([]), [bankOwnedAssets,setBankOwnedAssets]=useState([]), [bankProfession,setBankProfession]=useState('taxi'), [bankAssetType,setBankAssetType]=useState('property'), [bankAssetId,setBankAssetId]=useState(''), [bankVehiclePriceId,setBankVehiclePriceId]=useState(''), [bankVehiclePrice,setBankVehiclePrice]=useState(''), [bankDebtUserId,setBankDebtUserId]=useState(''), [bankDebtAmount,setBankDebtAmount]=useState(''), [bankBusy,setBankBusy]=useState(false);
+  const [bankTransactions,setBankTransactions]=useState([]), [bankBusinessSummary,setBankBusinessSummary]=useState([]), [bankAdminVehicles,setBankAdminVehicles]=useState([]), [bankDebts,setBankDebts]=useState([]), [bankLoans,setBankLoans]=useState([]), [bankCollateral,setBankCollateral]=useState([]), [bankProperties,setBankProperties]=useState([]), [bankVehicles,setBankVehicles]=useState([]), [bankSettings,setBankSettings]=useState(null), [bankTreasury,setBankTreasury]=useState(null), [bankAdminLoans,setBankAdminLoans]=useState([]), [bankAdminDebts,setBankAdminDebts]=useState([]), [bankOwnedAssets,setBankOwnedAssets]=useState([]), [bankProfession,setBankProfession]=useState('taxi'), [bankAssetType,setBankAssetType]=useState('property'), [bankAssetId,setBankAssetId]=useState(''), [bankVehiclePriceId,setBankVehiclePriceId]=useState(''), [bankVehiclePrice,setBankVehiclePrice]=useState(''), [bankDebtUserId,setBankDebtUserId]=useState(''), [bankDebtAmount,setBankDebtAmount]=useState(''), [bankBusy,setBankBusy]=useState(false);
   const [taxiVehicles,setTaxiVehicles]=useState([]);
   const [taxiFleet,setTaxiFleet]=useState([]);
   const [taxiCompany,setTaxiCompany]=useState(false);
@@ -3432,7 +3432,7 @@ export default function App() {
   }
   async function loadBankDashboard(){
     if(!session?.user?.id)return;
-    const [{data:debts},{data:loans},{data:collateral},{data:properties},{data:vehicles},{data:settings},{data:treasury},{data:transactions,error:transactionsError}]=await Promise.all([
+    const [{data:debts},{data:loans},{data:collateral},{data:properties},{data:vehicles},{data:settings},{data:treasury},{data:transactions,error:transactionsError},{data:businessSummary,error:businessSummaryError}]=await Promise.all([
       supabase.from('profession_debts').select('*').eq('user_id',session.user.id).order('updated_at',{ascending:false}),
       supabase.from('bank_loans').select('*').eq('borrower_id',session.user.id).order('created_at',{ascending:false}),
       supabase.from('bank_loan_collateral').select('*').eq('owner_id',session.user.id).order('pledged_at',{ascending:false}),
@@ -3440,10 +3440,11 @@ export default function App() {
       supabase.from('player_vehicles').select('id,make_model,plate,base_price,status').eq('owner_id',session.user.id).order('created_at',{ascending:false}),
       supabase.from('bank_economy_settings').select('*').eq('singleton',true).maybeSingle(),
       isCityAdmin?supabase.from('bank_treasury').select('*').eq('singleton',true).maybeSingle():Promise.resolve({data:null}),
-      supabase.from('wallet_transactions').select('id,transaction_type,amount,balance_after,reference_type,reference_id,metadata,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(100)
+      supabase.from('wallet_transactions').select('id,transaction_type,amount,balance_after,reference_type,reference_id,metadata,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(100),
+      supabase.from('player_business_economy_summary_v1').select('*').order('reference_type').order('transaction_type')
     ]);
-    if(transactionsError){setNotice('Could not load wallet history: '+transactionsError.message);return;}
-    setBankTransactions(transactions||[]);
+    if(transactionsError||businessSummaryError){setNotice('Could not load central economy report: '+(transactionsError||businessSummaryError).message);return;}
+    setBankTransactions(transactions||[]);setBankBusinessSummary(businessSummary||[]);
     setBankDebts((debts||[]).filter(d=>!String(d.profession||'').startsWith('shop:')));setBankLoans(loans||[]);setBankCollateral(collateral||[]);setBankProperties(properties||[]);setBankVehicles(vehicles||[]);setBankSettings(settings||null);setBankTreasury(treasury||null);
     if(isCityAdmin){
       const [{data:allLoans},{data:allDebts},{data:ownedAssets},{data:allVehicles}]=await Promise.all([
@@ -3995,6 +3996,8 @@ export default function App() {
         <p className="muted">Loans carry a one-time 20% fee. Each $10,000 corresponds to three days of repayment time, rounded up to a full day. The full selected asset is pledged until repayment.</p>
         {bankSettings&&<div className="taxi-fleet-item"><b>APPROVED BANK TERMS</b><span>Loan fee: {bankSettings.loan_fee_percent}% · Taxi debt threshold: ${Number(bankSettings.taxi_debt_threshold).toLocaleString('en-US')} · Minimum Respect: {bankSettings.taxi_minimum_respect}/100</span><small>Loan duration is calculated proportionally and rounded up to a whole day.</small></div>}
         <div className="taxi-summary"><div><span>AVAILABLE WALLET BALANCE</span><b>$ {Number(cash||0).toLocaleString('en-US')}</b></div><div><span>RECENT MONEY MOVEMENTS</span><b>{bankTransactions.length}</b></div></div>
+        <h3 className="family-section-title">BUSINESS ECONOMY · CENTRAL LEDGER SUMMARY</h3>
+        {bankBusinessSummary.length===0?<div className="empty-crew">No categorized business transactions recorded yet.</div>:<div className="taxi-fleet-list">{bankBusinessSummary.map(row=><article className="taxi-fleet-item" key={row.reference_type+'-'+row.transaction_type}><b>{String(row.reference_type||'general_gameplay').replaceAll('_',' ').toUpperCase()} · {String(row.transaction_type||'transaction').replaceAll('_',' ').toUpperCase()}</b><span>{Number(row.transaction_count||0)} transactions · Income +$ {Number(row.total_income||0).toLocaleString('en-US')} · Expenses −$ {Number(row.total_expenses||0).toLocaleString('en-US')}</span><small>Net: {Number(row.net_amount)>=0?'+':'−'}$ {Math.abs(Number(row.net_amount||0)).toLocaleString('en-US')} · Last: {row.last_transaction_at?new Date(row.last_transaction_at).toLocaleString():'—'}</small></article>)}</div>}
         <h3 className="family-section-title">UNIFIED PLAYER WALLET · ALL BUSINESS & CITY TRANSACTIONS (LATEST 100)</h3>
         {bankTransactions.length===0?<div className="empty-crew">No wallet transactions recorded yet.</div>:<div className="taxi-fleet-list">{bankTransactions.map(tx=><article className="taxi-fleet-item" key={tx.id}><b>{String(tx.transaction_type||'transaction').replaceAll('_',' ').toUpperCase()}</b><span>{Number(tx.amount)>=0?'+':'−'}$ {Math.abs(Number(tx.amount||0)).toLocaleString('en-US')} · Balance after: $ {Number(tx.balance_after||0).toLocaleString('en-US')}</span><small>{new Date(tx.created_at).toLocaleString()} · {tx.reference_type||'game'} {tx.reference_id?('· '+String(tx.reference_id).slice(0,12)):''}</small></article>)}</div>}
         <h3 className="family-section-title">YOUR PROFESSION DEBTS</h3>
