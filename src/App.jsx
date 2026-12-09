@@ -1791,6 +1791,7 @@ export default function App() {
   const [taxiDrivers,setTaxiDrivers]=useState([]);
   const [taxiDriverInvites,setTaxiDriverInvites]=useState([]);
   const [taxiDriverDraft,setTaxiDriverDraft]=useState('');
+  const [taxiLedger,setTaxiLedger]=useState([]);
   const [taxiPickup,setTaxiPickup]=useState('');
   const [taxiDestination,setTaxiDestination]=useState('');
   const [taxiSelectedCompany,setTaxiSelectedCompany]=useState('');
@@ -3223,13 +3224,14 @@ export default function App() {
       supabase.from('taxi_fleet').select('*,vehicle:player_vehicles(*)').eq('company_id',session.user.id).order('added_at',{ascending:false}),
       supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',session.user.id).eq('status','active').maybeSingle()
     ]);
-    const [{data:contracts},{data:companies},{data:rides},{data:drivers}]=await Promise.all([
+    const [{data:contracts},{data:companies},{data:rides},{data:drivers},{data:ledger}]=await Promise.all([
       supabase.from('taxi_rental_contracts').select('*,vehicle:player_vehicles(*)').or('vehicle_owner_id.eq.'+session.user.id+',taxi_company_id.eq.'+session.user.id).order('created_at',{ascending:false}),
       supabase.from('player_commercial_offices').select('user_id').eq('office_type','taxi').eq('status','active'),
       supabase.from('taxi_ride_dispatch').select('*').or('company_id.eq.'+session.user.id+',passenger_id.eq.'+session.user.id+',driver_id.eq.'+session.user.id).order('requested_at',{ascending:false}),
-      supabase.from('taxi_company_drivers').select('*').or('company_id.eq.'+session.user.id+',driver_id.eq.'+session.user.id).order('created_at',{ascending:false})
+      supabase.from('taxi_company_drivers').select('*').or('company_id.eq.'+session.user.id+',driver_id.eq.'+session.user.id).order('created_at',{ascending:false}),
+      supabase.from('wallet_transactions').select('amount,transaction_type,reference_type').eq('user_id',session.user.id).in('reference_type',['taxi_ride','taxi_daily_base','taxi_rental'])
     ]);
-    setTaxiVehicles(vehicles||[]);setTaxiFleet(fleet||[]);setTaxiCompany(office?.office_type==='taxi');setTaxiContracts(contracts||[]);setTaxiCompanies(companies||[]);setTaxiRideRows(rides||[]);setTaxiDrivers((drivers||[]).filter(d=>d.company_id===session.user.id&&d.status==='active'));setTaxiDriverInvites((drivers||[]).filter(d=>d.driver_id===session.user.id&&d.status==='invited'));
+    setTaxiVehicles(vehicles||[]);setTaxiFleet(fleet||[]);setTaxiCompany(office?.office_type==='taxi');setTaxiContracts(contracts||[]);setTaxiCompanies(companies||[]);setTaxiRideRows(rides||[]);setTaxiDrivers((drivers||[]).filter(d=>d.company_id===session.user.id&&d.status==='active'));setTaxiDriverInvites((drivers||[]).filter(d=>d.driver_id===session.user.id&&d.status==='invited'));setTaxiLedger(ledger||[]);
   }
   async function registerTaxiCompany(){
     setTaxiBusy(true);const {error}=await supabase.rpc('register_taxi_company_v1');setTaxiBusy(false);
@@ -3613,7 +3615,7 @@ export default function App() {
         {taxiDriverInvites.map(d=><div className="taxi-fleet-item" key={d.id}><b>DRIVER INVITATION</b><span>Company {d.company_id}</span><button className="gold-button" disabled={taxiBusy} onClick={()=>acceptTaxiDriverInvite(d.id)}>ACCEPT DRIVER ROLE</button></div>)}
         {taxiRideRows.filter(r=>r.driver_id===session.user.id&&r.status==='active').map(r=><div className="taxi-fleet-item" key={r.id}><b>ASSIGNED TAXI RIDE</b><span>{r.pickup} → {r.destination}</span><button className="gold-button" disabled={taxiBusy} onClick={()=>completeTaxiRide(r.id)}>COMPLETE RIDE</button></div>)}
         {!taxiCompany?<><div className="empty-crew">An active commercial office is required. Each player may operate only one commercial office.</div><button className="gold-button" disabled={taxiBusy} onClick={registerTaxiCompany}>REGISTER THIS OFFICE AS TAXI COMPANY</button></>:<>
-          <div className="taxi-summary"><div><span>ACTIVE FLEET</span><b>{taxiFleet.filter(v=>v.status==='active').length} / 5 MINIMUM</b></div><div><span>OWNED VEHICLES</span><b>{taxiVehicles.length}</b></div></div>
+          <div className="taxi-summary"><div><span>ACTIVE FLEET</span><b>{taxiFleet.filter(v=>v.status==='active').length} / 5 MINIMUM</b></div><div><span>OWNED VEHICLES</span><b>{taxiVehicles.length}</b></div><div><span>GROSS INCOME</span><b>$ {taxiLedger.filter(x=>x.reference_type==='taxi_ride'||x.reference_type==='taxi_daily_base').reduce((a,x)=>a+Math.max(0,Number(x.amount||0)),0).toLocaleString('en-US')}</b></div><div><span>RENT EXPENSES</span><b>$ {Math.abs(taxiLedger.filter(x=>x.reference_type==='taxi_rental').reduce((a,x)=>a+Math.min(0,Number(x.amount||0)),0)).toLocaleString('en-US')}</b></div></div>
           <h3 className="family-section-title">REGISTER COMPANY VEHICLE</h3><div className="taxi-vehicle-form"><input value={taxiModelDraft} onChange={e=>setTaxiModelDraft(e.target.value)} placeholder="Vehicle make and model"/><input value={taxiPlateDraft} onChange={e=>setTaxiPlateDraft(e.target.value)} placeholder="Plate / registration"/><button className="gold-button" disabled={taxiBusy||!taxiModelDraft.trim()||!taxiPlateDraft.trim()} onClick={addTaxiVehicle}>REGISTER & ADD TO FLEET</button></div>
           <h3 className="family-section-title">PLAYER VEHICLE RENTALS</h3>
           <p className="muted">Vehicle owners can offer a rental contract to a taxi company. Enter the company player ID and agree on daily rent and contract duration.</p>
