@@ -139,3 +139,10 @@ Source of truth: `docs/JOBS_AND_URBAN_ECONOMY_SPEC.md`.
 - Taxi: added driver invitations/acceptance, driver roster, company assignment of a ride to an active driver, and driver-only completion authorization. The company owner can still drive as a fallback. Drivers can view invitations and rides assigned to them.
 - Real estate: added sold/revoked mandate history and a commission summary derived from wallet ledger entries.
 - These refinements are included in the current web build validation. They have not yet been tested in a live browser session with both accounts.
+
+
+## Gun shop employee permission refinement — 2026-12-09
+- Inventory-role employees can update the shop's retail prices within the approved catalogue range.
+- Shop owners can remove active employees or pending invitations.
+- Shop-owner-only employee invitation/removal controls are separated from employee inventory controls in the dashboard.
+- Sales-role employees do not receive inventory price-management permission.
