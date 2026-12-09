@@ -3231,7 +3231,7 @@ export default function App() {
     const min=Number(gunAdminMin),max=Number(gunAdminMax),reduction=Number(gunAdminReduction);
     if(!gunAdminCode.trim()||!gunAdminName.trim()||!Number.isSafeInteger(min)||!Number.isSafeInteger(max)||!Number.isInteger(reduction))return;
     setGunBusy(true);const {error}=await supabase.rpc('admin_set_gun_shop_catalog_item_v1',{p_code:gunAdminCode.trim(),p_name:gunAdminName.trim(),p_min_price:min,p_max_price:max,p_criminal_only:gunAdminCriminal,p_mission_reduction_seconds:reduction});setGunBusy(false);
-    if(error){setNotice(error.message);return;}setNotice('Gun shop catalogue item saved.');await loadGunShopDashboard();
+    if(error){setNotice(error.message);return;}setNotice('Gun shop catalogue item saved.');await loadGunShopDashboard();await loadAdminBusinessCatalogs();
   }
 
   async function loadAdminBusinessCatalogs(){
@@ -3789,8 +3789,17 @@ export default function App() {
       </div>
       <h3 className="family-section-title">VEHICLE ITEMS · {adminCatalogCars.length}</h3>
       <div className="crime-grid">{adminCatalogCars.map(car=><article className="crime-card" key={car.id}><h3>{car.brand} {car.model}</h3><div className="detail-row"><span>{car.category.toUpperCase()}</span><b>$ {Number(car.purchase_price).toLocaleString('en-US')}</b></div><div className="detail-row"><span>Status</span><b>{car.active?'ACTIVE':'INACTIVE'}</b></div><button className="gold-button" disabled={adminCatalogBusy} onClick={()=>adminToggleCatalogItem('car',car)}>{car.active?'DEACTIVATE':'ACTIVATE'}</button></article>)}</div>
+      <h3 className="family-section-title">GUN SHOP CATALOG · ADD / UPDATE</h3><div className="taxi-vehicle-form">
+        <input value={gunAdminCode} onChange={e=>setGunAdminCode(e.target.value)} placeholder="Product code"/>
+        <input value={gunAdminName} onChange={e=>setGunAdminName(e.target.value)} placeholder="Product name"/>
+        <input type="number" min="1" value={gunAdminMin} onChange={e=>setGunAdminMin(e.target.value)} placeholder="Minimum price"/>
+        <input type="number" min="1" value={gunAdminMax} onChange={e=>setGunAdminMax(e.target.value)} placeholder="Maximum price"/>
+        <input type="number" min="0" value={gunAdminReduction} onChange={e=>setGunAdminReduction(e.target.value)} placeholder="Mission seconds reduced"/>
+        <label><input type="checkbox" checked={gunAdminCriminal} onChange={e=>setGunAdminCriminal(e.target.checked)}/> Criminal role only</label>
+        <button className="gold-button" disabled={adminCatalogBusy||gunBusy||!gunAdminCode.trim()||!gunAdminName.trim()||!gunAdminMin.trim()||!gunAdminMax.trim()} onClick={adminSaveGunCatalog}>SAVE GUN ITEM</button>
+      </div>
       <h3 className="family-section-title">GUN SHOP CATALOG · {adminCatalogGuns.length}</h3>
-      <div className="crime-grid">{adminCatalogGuns.map(item=><article className="crime-card" key={item.product_code}><h3>{item.display_name}</h3><div className="detail-row"><span>CODE</span><b>{item.product_code}</b></div><div className="detail-row"><span>Allowed price</span><b>$ {Number(item.min_price).toLocaleString('en-US')} – {Number(item.max_price).toLocaleString('en-US')}</b></div><div className="detail-row"><span>Mission reduction</span><b>{item.mission_reduction_seconds}s</b></div><div className="detail-row"><span>Status</span><b>{item.active?'ACTIVE':'INACTIVE'}</b></div><button className="gold-button" disabled={adminCatalogBusy} onClick={()=>adminToggleCatalogItem('gun',item)}>{item.active?'DEACTIVATE':'ACTIVATE'}</button></article>)}</div>
+      <div className="crime-grid">{adminCatalogGuns.map(item=><article className="crime-card" key={item.product_code}><h3>{item.display_name}</h3><div className="detail-row"><span>CODE</span><b>{item.product_code}</b></div><div className="detail-row"><span>Allowed price</span><b>$ {Number(item.min_price).toLocaleString('en-US')} – {Number(item.max_price).toLocaleString('en-US')}</b></div><div className="detail-row"><span>Mission reduction</span><b>{item.mission_reduction_seconds}s</b></div><div className="detail-row"><span>Status</span><b>{item.active?'ACTIVE':'INACTIVE'}</b></div><div className="taxi-vehicle-form"><button className="gold-button" disabled={adminCatalogBusy||gunBusy} onClick={()=>{setGunAdminCode(item.product_code);setGunAdminName(item.display_name);setGunAdminMin(String(item.min_price));setGunAdminMax(String(item.max_price));setGunAdminReduction(String(item.mission_reduction_seconds));setGunAdminCriminal(Boolean(item.criminal_only));}}>EDIT</button><button className="gold-button" disabled={adminCatalogBusy} onClick={()=>adminToggleCatalogItem('gun',item)}>{item.active?'DEACTIVATE':'ACTIVATE'}</button></div></article>)}</div>
       <div className="notice">{notice}</div>
     </div>}{jobSubTab==='career'&&<><h2>Choose Your Career</h2><p className="muted">Your career defines your legal status, salary, secondary work and access to criminal operations. Select a career to read its terms before confirming.</p>
       <div className="career-current"><span>CURRENT CAREER</span><strong>{career?careerOptions.find(x=>x.id===career.id)?.title||'UNASSIGNED':'NOT SELECTED'}</strong><small>{secondaryCareer==='property'?'SECONDARY · RESIDENTIAL PROPERTY TRADER':career?.id==='criminal'?'UNDERWORLD PATH · RANK '+(career.rank||1):career?.id==='police'?'GOVERNMENT SERVICE':'CAREER STATUS'}</small></div>
