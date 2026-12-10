@@ -1,6 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
+import PedestrianLayer from './PedestrianLayer.jsx';
 import './styles.css';
 
 class AppErrorBoundary extends React.Component {
@@ -29,5 +30,5 @@ class AppErrorBoundary extends React.Component {
 }
 
 createRoot(document.getElementById('root')).render(
-  <React.StrictMode><AppErrorBoundary><App /></AppErrorBoundary></React.StrictMode>
+  <React.StrictMode><AppErrorBoundary><><App /><PedestrianLayer /></></AppErrorBoundary></React.StrictMode>
 );
