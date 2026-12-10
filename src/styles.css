@@ -1075,7 +1075,11 @@
 
 /* Shared city administration */
 .admin-city-toggle{border:1px solid #b7965e;background:#292319;color:#e5c98e;padding:9px 12px;font-size:9px;font-weight:800;letter-spacing:1px;cursor:pointer}
-.shared-city-building{position:absolute;z-index:3;transform:translate(-50%,-50%);pointer-events:auto;display:flex;align-items:center;gap:4px;padding:4px 6px;border:1px solid #c5a36b;background:#171914ed;color:#f0dfbd;box-shadow:0 3px 12px #000b;white-space:nowrap;cursor:default}
+.shared-city-building{position:absolute;z-index:3;transform:translate(-50%,-50%);pointer-events:auto;display:block;width:68px;height:76px;padding:0;border:1px solid transparent;background:transparent;color:transparent;box-shadow:none;cursor:pointer;opacity:.01}
+.shared-city-building span,.shared-city-building small{opacity:0;pointer-events:none}
+.shared-city-building:hover,.shared-city-building:focus-visible{opacity:.9;border:1px solid #e7ca8e;background:#e7ca8e18;outline:1px solid #e7ca8e}
+.shared-city-building:hover span,.shared-city-building:focus-visible span{opacity:1;color:#f0d99e}
+.shared-city-building:hover small,.shared-city-building:focus-visible small{opacity:1;color:#f0dfbd;background:#171914e8;padding:2px 4px}
 .shared-city-building span{font-size:13px;color:#e2c17e}.shared-city-building small{font-size:7px;letter-spacing:.6px}
 .shared-city-building.type-police,.shared-city-building.type-hospital{border-color:#8ba3a8}
 .shared-city-building.type-bank,.shared-city-building.type-city_hall{border-color:#d6b879}
