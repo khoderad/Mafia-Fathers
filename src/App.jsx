@@ -757,7 +757,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       ['taxi','park','home','home']
     ]
   ];
-  const cityBlockParks=[[430,900,330,220],[2025,900,180,120],[1650,2100,180,130],[2025,2700,180,130]];
+  const cityBlockParks=[];
   const plannedCityBlocks=[];
   cityBlockRows.forEach(([y1,y2],ri)=>cityBlockColumns.forEach(([x1,x2],ci)=>{
     const cx=(x1+x2)/2,cy=(y1+y2)/2;
@@ -777,10 +777,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     {x:1217,y:647,rx:56,ry:78}
   ];
   const fixedLandmarkFootprints=[
-    {x:1144,y:545,rx:70,ry:85},
-    {x:1650,y:850,rx:100,ry:90},
-    {x:390,y:1300,rx:85,ry:85},
-    {x:2025,y:350,rx:85,ry:85}
+    {x:1144,y:545,rx:70,ry:85}
   ];
   const overlapsCityFootprint=(x,y,rx,ry,p,gap=18)=>
     Math.abs(x-p.x)<rx+p.rx+gap&&Math.abs(y-p.y)<ry+p.ry+gap;
