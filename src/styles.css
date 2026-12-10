@@ -2168,3 +2168,99 @@
   .game-app .player-island-assets{grid-template-columns:repeat(2,minmax(68px,1fr))}
   .game-app .game-nav button{min-width:61px}
 }
+
+
+/* GRAPHICS STAGE 4 · tactile map interaction and selection feedback */
+.game-app .map-buildings button,
+.game-app .land-plot,
+.game-app .building,
+.game-app .admin-building-hit{
+  position:relative;
+  isolation:isolate;
+  transition:filter .18s ease,scale .16s ease,background-color .18s ease,border-color .18s ease,box-shadow .18s ease;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+.game-app .map-buildings button::after,
+.game-app .land-plot::after,
+.game-app .building::after,
+.game-app .admin-building-hit::after{
+  content:"";
+  position:absolute;
+  inset:-7px;
+  border:1px solid rgba(231,194,124,0);
+  border-radius:inherit;
+  pointer-events:none;
+  opacity:0;
+  scale:.88;
+  transition:opacity .18s ease,scale .18s ease,border-color .18s ease;
+}
+.game-app .map-buildings button:active,
+.game-app .land-plot:active,
+.game-app .building:active,
+.game-app .admin-building-hit:active{
+  scale:.94;
+  filter:brightness(1.3) drop-shadow(0 0 9px rgba(231,190,111,.45));
+}
+.game-app .map-buildings button:active::after,
+.game-app .land-plot:active::after,
+.game-app .building:active::after,
+.game-app .admin-building-hit:active::after{
+  opacity:1;
+  scale:1;
+  border-color:rgba(231,194,124,.72);
+}
+.game-app .map-buildings button:focus-visible,
+.game-app .land-plot:focus-visible,
+.game-app .building:focus-visible,
+.game-app .admin-building-hit:focus-visible{
+  outline:2px solid #e8c783;
+  outline-offset:5px;
+  filter:drop-shadow(0 0 9px rgba(231,190,111,.55));
+}
+.game-app .land-plot.chosen,
+.game-app .building.chosen{
+  z-index:8;
+  scale:1.08;
+  filter:brightness(1.22) drop-shadow(0 0 10px rgba(231,190,111,.62));
+}
+.game-app .land-plot.chosen::after,
+.game-app .building.chosen::after{
+  opacity:1;
+  scale:1;
+  border-color:rgba(231,194,124,.82);
+  animation:mapSelectionPulse 1.8s ease-out infinite;
+}
+.game-app .map-buildings button:active span,
+.game-app .land-plot:active span,
+.game-app .building:active .building-icon{
+  filter:brightness(1.35);
+}
+.game-app .player-map-marker{
+  transition:left .22s linear,top .22s linear,filter .2s ease;
+  will-change:left,top;
+}
+.game-app .player-map-marker.is-walking{
+  filter:drop-shadow(0 0 8px rgba(245,207,133,.72));
+}
+.game-app .player-map-marker.is-walking span{
+  animation:playerStepBounce .34s ease-in-out infinite alternate;
+}
+@keyframes mapSelectionPulse{
+  0%{opacity:.82;scale:.92}
+  75%,100%{opacity:0;scale:1.28}
+}
+@keyframes playerStepBounce{
+  from{translate:0 0}
+  to{translate:0 -3px}
+}
+@media(prefers-reduced-motion:reduce){
+  .game-app .map-buildings button,
+  .game-app .land-plot,
+  .game-app .building,
+  .game-app .admin-building-hit,
+  .game-app .player-map-marker{transition:none!important}
+  .game-app .land-plot.chosen::after,
+  .game-app .building.chosen::after,
+  .game-app .player-map-marker.is-walking span{animation:none!important}
+}
