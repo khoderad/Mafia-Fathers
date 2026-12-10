@@ -1119,7 +1119,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                           ['taxi','home','empty','empty']
                         ]
                       ];
-                      const labels={home:'HOME',shop:'SHOP',gunshop:'GUN SHOP',hospital:'HOSPITAL',bank:'BANK',court:'COURTHOUSE',largeHome:'LARGE RESIDENCE',police:'POLICE',townhall:'TOWN HALL',park:'PARK',club:'CLUB',casino:'CASINO',tower:'SKY TOWER'};
+                      const labels={home:'HOME',shop:'SHOP',gunshop:'GUN SHOP',hospital:'HOSPITAL',bank:'BANK',court:'COURTHOUSE',largeHome:'LARGE RESIDENCE',police:'POLICE',townhall:'TOWN HALL',park:'PARK',club:'CLUB',casino:'CASINO',tower:'SKY TOWER',taxi:'TAXI',realtor:'REAL ESTATE',factory:'FACTORY'};
                       return <g key={'nexora-placed-block-'+(c+1)} className={'nexora-placed-block block-'+(c+1)}>
                         {plans[r][c].map((type,sector)=>{
                           const px=x+12+(sector%2)*146;
@@ -1182,6 +1182,29 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <circle cx="78" cy="105" r="14" fill="#659451"/>
                               <path d="M18 137Q57 124 98 138" fill="none" stroke="#e4d5a9" strokeWidth="4"/>
                               <circle cx="28" cy="122" r="4" fill="#e8c86e"/><circle cx="91" cy="126" r="4" fill="#e8c86e"/>
+                            </g>}
+                            {type==='taxi'&&<g>
+                              <path d="M12 128L31 110H108L91 148H12Z" fill="#b9aa83"/>
+                              <path d="M25 92L38 64H84L101 92L108 126H19Z" fill="#e2b83e" stroke="#755c2d" strokeWidth="3"/>
+                              <path d="M42 67H78L91 91H31Z" fill="#8bb4bd" stroke="#e8e1c9" strokeWidth="3"/>
+                              <rect x="51" y="52" width="23" height="13" rx="3" fill="#f3d45b" stroke="#755c2d" strokeWidth="2"/>
+                              <circle cx="37" cy="127" r="10" fill="#252c2b" stroke="#d7d0b8" strokeWidth="3"/>
+                              <circle cx="88" cy="127" r="10" fill="#252c2b" stroke="#d7d0b8" strokeWidth="3"/>
+                            </g>}
+                            {type==='realtor'&&<g>
+                              <path d="M12 129L60 43L109 129Z" fill="#c6ad79" stroke="#f0dfb8" strokeWidth="3"/>
+                              <path d="M29 91L60 62L91 91V139H29Z" fill="#e8d8b9" stroke="#8c795f" strokeWidth="3"/>
+                              <path d="M21 91L60 52L99 91" fill="none" stroke="#416c4d" strokeWidth="9"/>
+                              <rect x="53" y="105" width="15" height="34" fill="#76553b"/>
+                              <path d="M79 55L95 39L108 52" fill="none" stroke="#e8c86c" strokeWidth="5"/>
+                            </g>}
+                            {type==='factory'&&<g>
+                              <path d="M9 132L30 113H112L91 150H9Z" fill="#aeb49e"/>
+                              <path d="M24 80L48 62V79L70 62V79L91 62V139H24Z" fill="#8a9690" stroke="#d7d8c6" strokeWidth="3"/>
+                              <path d="M34 62V35H48V62M77 62V27H91V62" fill="#687c7a" stroke="#d7d8c6" strokeWidth="3"/>
+                              <rect x="37" y="98" width="17" height="22" fill="#385a61"/>
+                              <rect x="65" y="98" width="17" height="22" fill="#385a61"/>
+                              <path d="M24 83H91" stroke="#e0b85d" strokeWidth="4"/>
                             </g>}
                             {type==='club'&&<g>
                               <path d="M16 129L37 110H109L88 149H16Z" fill="#293b46"/>
