@@ -707,6 +707,56 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   // Every block is divided into four independently allocatable quarter-block sectors.
   const cityBlockColumns=[[330,630],[662,962],[994,1294],[1326,1626],[1658,1958],[1990,2290]];
   const cityBlockRows=[[350,740],[780,1170],[1210,1600],[1640,2030],[2070,2460],[2500,2890]];
+  const cityBuildingPlan=[
+    [
+      ['home','home','home','home'],
+      ['home','shop','police','home'],
+      ['townhall','green','green','green'],
+      ['home','home','home','home'],
+      ['home','home','home','shop'],
+      ['club','casino','tower','park']
+    ],
+    [
+      ['shop','home','home','home'],
+      ['home','home','hospital','bank'],
+      ['largeHome','largeHome','largeHome','largeHome'],
+      ['gunshop','park','court','home'],
+      ['home','home','home','home'],
+      ['home','home','home','home']
+    ],
+    [
+      ['home','park','home','home'],
+      ['club','home','home','home'],
+      ['casino','home','home','home'],
+      ['police','home','home','empty'],
+      ['gunshop','taxi','home','empty'],
+      ['shop','empty','empty','home']
+    ],
+    [
+      ['gunshop','home','home','empty'],
+      ['factory','home','home','empty'],
+      ['factory','shop','empty','empty'],
+      ['bank','hospital','home','empty'],
+      ['realtor','home','empty','empty'],
+      ['realtor','home','empty','empty']
+    ],
+    [
+      ['home','realtor','home','empty'],
+      ['shop','home','empty','empty'],
+      ['taxi','park','home','empty'],
+      ['home','shop','empty','empty'],
+      ['realtor','home','empty','empty'],
+      ['taxi','home','empty','empty']
+    ],
+    [
+      ['bank','home','empty','empty'],
+      ['casino','home','empty','empty'],
+      ['shop','home','empty','empty'],
+      ['club','home','empty','empty'],
+      ['gunshop','home','empty','empty'],
+      ['taxi','park','empty','empty']
+    ]
+  ];
   const cityBlockParks=[[430,900,330,220],[2025,900,180,120],[1650,2100,180,130],[2025,2700,180,130]];
   const plannedCityBlocks=[];
   cityBlockRows.forEach(([y1,y2],ri)=>cityBlockColumns.forEach(([x1,x2],ci)=>{
@@ -1025,7 +1075,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onDoubleClick={handleMapDoubleClick} onWheel={handleMapWheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
     <div className="map-world" style={{ transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+') rotateX(14deg) scaleY(1.08)' }}>
       <div className="phaser-host" ref={host}>
-        {<svg className="ios-city-map nexora-empty-grid" viewBox="0 0 2600 3200" role="img" aria-label="Nexora City empty island map with 6 by 6 blocks and four plots per block">
+        {<svg className="ios-city-map nexora-empty-grid" viewBox="0 0 2600 3200" role="img" aria-label="Nexora City 6 by 6 city map with 144 plot sections and assigned structures">
           <defs>
             <linearGradient id="nc-ocean" x1="0" y1="0" x2="0.9" y2="1"><stop stopColor="#397b8b"/><stop offset=".48" stopColor="#155267"/><stop offset="1" stopColor="#092b3c"/></linearGradient>
             <radialGradient id="nc-sea-glow" cx=".5" cy=".45" r=".72"><stop stopColor="#7fc0c5" stopOpacity=".3"/><stop offset="1" stopColor="#052331" stopOpacity=".18"/></radialGradient>
@@ -1069,63 +1119,15 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                   </g>
                   <g className={'nexora-row-buildings row-'+(r+1)}>
                     {(()=>{
-                      const plans=[
-                        [
-                          ['home','home','home','home'],
-                          ['home','shop','police','home'],
-                          ['townhall','park','park','park'],
-                          ['home','home','home','home'],
-                          ['home','home','home','shop'],
-                          ['club','casino','tower','park']
-                        ],
-                        [
-                          ['shop','home','home','home'],
-                          ['home','home','hospital','bank'],
-                          ['largeHome','largeHome','largeHome','largeHome'],
-                          ['gunshop','home','park','court'],
-                          ['home','home','home','home'],
-                          ['home','home','hospital','home']
-                        ],
-                        [
-                          ['home','home','home','home'],
-                          ['club','home','home','empty'],
-                          ['casino','home','home','empty'],
-                          ['police','home','home','empty'],
-                          ['gunshop','taxi','home','empty'],
-                          ['shop','empty','empty','empty']
-                        ],
-                        [
-                          ['gunshop','home','home','empty'],
-                          ['factory','home','home','empty'],
-                          ['factory','shop','empty','empty'],
-                          ['bank','home','home','empty'],
-                          ['realtor','home','empty','empty'],
-                          ['realtor','home','empty','empty']
-                        ],
-                        [
-                          ['home','realtor','home','empty'],
-                          ['shop','home','empty','empty'],
-                          ['taxi','home','home','empty'],
-                          ['home','shop','empty','empty'],
-                          ['realtor','home','empty','empty'],
-                          ['taxi','home','empty','empty']
-                        ],
-                        [
-                          ['bank','home','empty','empty'],
-                          ['casino','home','empty','empty'],
-                          ['shop','home','empty','empty'],
-                          ['club','home','empty','empty'],
-                          ['gunshop','home','empty','empty'],
-                          ['taxi','home','empty','empty']
-                        ]
-                      ];
-                      const labels={home:'HOME',shop:'SHOP',gunshop:'GUN SHOP',hospital:'HOSPITAL',bank:'BANK',court:'COURTHOUSE',largeHome:'LARGE RESIDENCE',police:'POLICE',townhall:'TOWN HALL',park:'PARK',club:'CLUB',casino:'CASINO',tower:'SKY TOWER',taxi:'TAXI',realtor:'REAL ESTATE',factory:'FACTORY'};
+                      const plans=cityBuildingPlan;
+                      const labels={home:'HOME',shop:'SHOP',gunshop:'GUN SHOP',hospital:'HOSPITAL',bank:'BANK',court:'COURTHOUSE',largeHome:'LARGE RESIDENCE',police:'POLICE',townhall:'TOWN HALL',park:'PARK',club:'CLUB',casino:'CASINO',tower:'SKY TOWER',taxi:'TAXI',realtor:'REAL ESTATE',factory:'FACTORY',green:'GREEN SPACE'};
                       return <g key={'nexora-placed-block-'+(c+1)} className={'nexora-placed-block block-'+(c+1)}>
-                        {plans[r][c].map((type,sector)=>{
-                          const px=x+12+(sector%2)*146;
-                          const py=y+12+Math.floor(sector/2)*190;
+                        {plans[r][c].map((type,sector)=>({type,sector})).sort((a,b)=>(a.type==='townhall'?1:0)-(b.type==='townhall'?1:0)).map(({type,sector})=>{
+                          const isTownHall=type==='townhall';
+                          const px=isTownHall?x+104:x+12+(sector%2)*146;
+                          const py=isTownHall?y+129:y+12+Math.floor(sector/2)*190;
                           if(type==='empty')return null;
-                          return <g key={'lot-'+sector} className={'nexora-placed-lot lot-'+type} transform={'translate('+px+' '+py+')'}>
+                          return <g key={'lot-'+sector} className={'nexora-placed-lot lot-'+type} transform={'translate('+px+' '+py+')'+(isTownHall?' scale(.7)':'')}>
                             <ellipse cx="65" cy="151" rx="54" ry="10" fill="#17231b" opacity=".32"/>
                             {type==='home'&&<g>
                               <path d="M9 128L30 112H112L91 148H9Z" fill="#b9aa83"/>
@@ -1172,7 +1174,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               {Array.from({length:4},(_,i)=><g key={'column-'+i}><rect x={31+i*16} y="86" width="6" height="49" fill="#f4ead3"/><path d={'M'+(28+i*16)+' 86h12'} stroke="#a99a7d" strokeWidth="4"/></g>)}
                               <rect x="52" y="116" width="15" height="23" fill="#7d6548"/>
                             </g>}
-                            {type==='park'&&<g>
+                            {(type==='park'||type==='green')&&<g>
                               <path d="M7 131L28 112H111L91 150H7Z" fill="#b4a77f"/>
                               <path d="M16 124Q24 96 45 101Q53 78 72 91Q95 79 105 108L91 139H24Z" fill="#527c4c" stroke="#b7c98b" strokeWidth="3"/>
                               <path d="M29 122Q36 98 52 106Q61 83 77 103Q91 99 94 120" fill="none" stroke="#9fbd78" strokeWidth="5"/>
