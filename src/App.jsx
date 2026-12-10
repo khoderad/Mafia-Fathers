@@ -1071,63 +1071,118 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                     <rect x={x+12} y={y+202} width="130" height="176" rx="8"/>
                     <rect x={x+158} y={y+202} width="130" height="176" rx="8"/>
                   </g>
-                  {r===0&&c===0&&<g className="nexora-block-1-1-buildings">
-                    <g transform={'translate('+(x+12)+' '+(y+12)+')'}>
-                      <ellipse cx="68" cy="145" rx="48" ry="10" fill="#263b2c" opacity=".28"/>
-                      <path d="M18 132L43 114H111L87 146H18Z" fill="#c6b98f"/>
-                      <path d="M88 62L111 47V128L88 145Z" fill="#24556b"/>
-                      <path d="M25 77L88 77V145H25Z" fill="#327e9c"/>
-                      <path d="M25 77L45 58H111L88 77Z" fill="#9bc9d2"/>
-                      <path d="M34 87H78V99H34ZM34 106H78V118H34ZM34 125H78V137H34Z" fill="#bde4e8" opacity=".9"/>
-                      <path d="M83 84L103 70V83L83 97ZM83 104L103 90V103L83 117ZM83 124L103 110V123L83 137Z" fill="#a7d8e2"/>
-                      <path d="M25 77L45 58H111L88 77Z" fill="#d8e5df" stroke="#547f7c" strokeWidth="2"/>
-                      <rect x="47" y="61" width="22" height="7" rx="2" fill="#647d83"/>
-                      <path d="M17 146H91L116 130" fill="none" stroke="#e5d8b6" strokeWidth="4"/>
-                      <rect x="52" y="129" width="12" height="16" fill="#203b4b"/>
-                    </g>
-                    <g transform={'translate('+(x+158)+' '+(y+12)+')'}>
-                      <ellipse cx="66" cy="147" rx="48" ry="9" fill="#263b2c" opacity=".25"/>
-                      <path d="M18 132L40 115H111L88 147H18Z" fill="#c6b98f"/>
-                      <path d="M30 88L82 88V140H30Z" fill="#e9d7b5"/>
-                      <path d="M82 88L105 73V124L82 140Z" fill="#b88e68"/>
-                      <path d="M23 89L54 56L113 75L82 101Z" fill="#b94d38" stroke="#773c31" strokeWidth="3"/>
-                      <path d="M54 56L54 69L82 88L82 101Z" fill="#d56b4d"/>
-                      <path d="M82 101L113 75V88L82 114Z" fill="#913d32"/>
-                      <rect x="42" y="103" width="14" height="20" rx="2" fill="#85b8c1" stroke="#725b45" strokeWidth="2"/>
-                      <rect x="64" y="103" width="12" height="20" rx="2" fill="#85b8c1" stroke="#725b45" strokeWidth="2"/>
-                      <rect x="42" y="126" width="14" height="14" fill="#684a36"/>
-                      <path d="M35 141H84L105 127" fill="none" stroke="#f0dfbd" strokeWidth="4"/>
-                      <rect x="92" y="119" width="17" height="10" rx="2" fill="#4b9db0" stroke="#e2d5ad" strokeWidth="2"/>
-                      <path d="M15 147q10 -14 20 0M98 147q10 -14 20 0" fill="none" stroke="#47744d" strokeWidth="5"/>
-                    </g>
-                    <g transform={'translate('+(x+12)+' '+(y+202)+')'}>
-                      <ellipse cx="66" cy="145" rx="48" ry="9" fill="#263b2c" opacity=".25"/>
-                      <path d="M17 130L39 113H111L88 145H17Z" fill="#c9b995"/>
-                      <path d="M27 83L91 83V139H27Z" fill="#d8c7a2"/>
-                      <path d="M91 83L111 69V124L91 139Z" fill="#9d8062"/>
-                      <path d="M22 83L43 64H111L91 83Z" fill="#e8dfca" stroke="#8b806b" strokeWidth="2"/>
-                      <path d="M22 84H91V99H22Z" fill="#f2eee2"/>
-                      <path d="M27 99H91V111H27Z" fill="#b64b3d"/>
-                      {Array.from({length:5},(_,i)=><path key={'awning-'+i} d={'M'+(29+i*12)+' 99v12'} stroke="#f7e8cf" strokeWidth="5"/>)}
-                      <rect x="39" y="116" width="40" height="23" fill="#6d9da0" stroke="#8b7259" strokeWidth="2"/>
-                      <path d="M39 116V139M59 116V139M79 116V139" stroke="#e8e1cc" strokeWidth="2"/>
-                      <path d="M31 145H90" stroke="#f0e2c4" strokeWidth="4"/>
-                      <circle cx="19" cy="145" r="6" fill="#4d8051"/><circle cx="108" cy="145" r="6" fill="#4d8051"/>
-                    </g>
-                    <g transform={'translate('+(x+158)+' '+(y+202)+')'}>
-                      <ellipse cx="67" cy="145" rx="49" ry="9" fill="#263b2c" opacity=".25"/>
-                      <path d="M15 132L38 113H113L89 147H15Z" fill="#c9b995"/>
-                      <path d="M25 87L88 87V139H25Z" fill="#b9c2c2"/>
-                      <path d="M88 87L111 72V124L88 139Z" fill="#71868b"/>
-                      <path d="M21 87L44 65H111L88 87Z" fill="#d9e0dc" stroke="#75878a" strokeWidth="2"/>
-                      <path d="M31 99H82V108H31Z" fill="#6c8790"/>
-                      <rect x="34" y="112" width="45" height="27" fill="#667c80" stroke="#d6dfd8" strokeWidth="2"/>
-                      <path d="M34 112H79V118H34Z" fill="#aebcba"/>
-                      <path d="M88 99L108 86V117L88 130Z" fill="#d0d7d3"/>
-                      <path d="M42 73L59 58H101L84 73Z" fill="#6c8790"/>
-                      <path d="M20 146H90" stroke="#e8dfc8" strokeWidth="4"/>
-                      <rect x="91" y="128" width="15" height="11" rx="2" fill="#d8a44c"/>
-                    </g>
+                  {r===0&&<g className="nexora-first-row-buildings">
+                    {Array.from({length:6},(_,blockCol)=>{
+                      const plans=[
+                        ['home','home','home','home'],
+                        ['home','shop','police','home'],
+                        ['townhall','park','park','park'],
+                        ['home','home','home','home'],
+                        ['home','home','home','shop'],
+                        ['club','casino','tower','park']
+                      ];
+                      const labels={home:'HOME',shop:'SHOP',police:'POLICE',townhall:'TOWN HALL',park:'PARK',club:'CLUB',casino:'CASINO',tower:'SKY TOWER'};
+                      return <g key={'nexora-placed-block-'+(blockCol+1)} className={'nexora-placed-block block-'+(blockCol+1)}>
+                        {plans[blockCol].map((type,sector)=>{
+                          const px=x+12+(sector%2)*146;
+                          const py=y+12+Math.floor(sector/2)*190;
+                          return <g key={'lot-'+sector} className={'nexora-placed-lot lot-'+type} transform={'translate('+px+' '+py+')'}>
+                            <ellipse cx="65" cy="151" rx="54" ry="10" fill="#17231b" opacity=".32"/>
+                            {type==='home'&&<g>
+                              <path d="M9 128L30 112H112L91 148H9Z" fill="#b9aa83"/>
+                              <path d="M26 74H88V139H26Z" fill="#e8d8b9" stroke="#8c795f" strokeWidth="2"/>
+                              <path d="M88 74L109 59V124L88 139Z" fill="#b98e69"/>
+                              <path d="M18 74L47 43L116 63L88 91Z" fill="#a94335" stroke="#6e332b" strokeWidth="3"/>
+                              <path d="M47 43L47 58L88 84V91Z" fill="#d46a4c"/>
+                              <path d="M88 91L116 63V78L88 107Z" fill="#87392f"/>
+                              <rect x="37" y="91" width="15" height="21" rx="2" fill="#75aeb9" stroke="#705a43" strokeWidth="2"/>
+                              <rect x="62" y="91" width="15" height="21" rx="2" fill="#75aeb9" stroke="#705a43" strokeWidth="2"/>
+                              <rect x="50" y="117" width="17" height="22" fill="#684a36"/>
+                              <path d="M17 148H92L113 132" fill="none" stroke="#e9dbbd" strokeWidth="4"/>
+                            </g>}
+                            {type==='shop'&&<g>
+                              <path d="M8 128L29 111H111L91 148H8Z" fill="#b8a984"/>
+                              <path d="M25 73H91V139H25Z" fill="#d7c7a5" stroke="#806d54" strokeWidth="2"/>
+                              <path d="M91 73L111 59V124L91 139Z" fill="#9b8062"/>
+                              <path d="M17 73L39 49H112L91 73Z" fill="#e8dfca" stroke="#87765f" strokeWidth="2"/>
+                              <path d="M25 86H91V103H25Z" fill="#bd4538"/>
+                              {Array.from({length:5},(_,i)=><path key={'awning-'+i} d={'M'+(28+i*12)+' 86v17'} stroke="#fff0d8" strokeWidth="5"/> )}
+                              <rect x="35" y="108" width="48" height="31" fill="#5e929b" stroke="#eee2c9" strokeWidth="3"/>
+                              <path d="M59 108V139M35 124H83" stroke="#d7e8df" strokeWidth="2"/>
+                              <rect x="44" y="58" width="31" height="10" rx="2" fill="#f3dfb7"/>
+                              <text x="59" y="66" textAnchor="middle" fontSize="7" fontWeight="bold" fill="#594936">SHOP</text>
+                            </g>}
+                            {type==='police'&&<g>
+                              <path d="M8 130L30 112H112L91 150H8Z" fill="#aeb99d"/>
+                              <path d="M27 74H91V140H27Z" fill="#d7e0df" stroke="#536d78" strokeWidth="2"/>
+                              <path d="M91 74L112 59V124L91 140Z" fill="#55778a"/>
+                              <path d="M17 74L39 48H112L91 74Z" fill="#315a75" stroke="#203e56" strokeWidth="2"/>
+                              <rect x="36" y="88" width="46" height="51" fill="#315d7a" stroke="#d9e2df" strokeWidth="3"/>
+                              <path d="M59 88V139M36 112H82" stroke="#c9d9d8" strokeWidth="2"/>
+                              <rect x="39" y="58" width="43" height="12" rx="2" fill="#e6eee8"/>
+                              <text x="60" y="67" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#23445a">POLICE</text>
+                              <path d="M58 44L67 34L76 44L67 54Z" fill="#e7c86c" stroke="#8d6b35" strokeWidth="2"/>
+                            </g>}
+                            {type==='townhall'&&<g>
+                              <path d="M4 132L28 112H114L91 151H4Z" fill="#c5b58c"/>
+                              <path d="M23 77H92V139H23Z" fill="#e4d9bd" stroke="#8d8068" strokeWidth="2"/>
+                              <path d="M92 77L111 63V125L92 139Z" fill="#a9987d"/>
+                              <path d="M14 78L58 50L102 78Z" fill="#c8b58f" stroke="#87765e" strokeWidth="2"/>
+                              <path d="M43 53Q58 22 73 53Z" fill="#b8c9c1" stroke="#7b8d83" strokeWidth="2"/>
+                              <path d="M58 22V12" stroke="#e8d9b4" strokeWidth="3"/>
+                              {Array.from({length:4},(_,i)=><g key={'column-'+i}><rect x={31+i*16} y="86" width="6" height="49" fill="#f4ead3"/><path d={'M'+(28+i*16)+' 86h12'} stroke="#a99a7d" strokeWidth="4"/></g>)}
+                              <rect x="52" y="116" width="15" height="23" fill="#7d6548"/>
+                            </g>}
+                            {type==='park'&&<g>
+                              <path d="M7 131L28 112H111L91 150H7Z" fill="#b4a77f"/>
+                              <path d="M16 124Q24 96 45 101Q53 78 72 91Q95 79 105 108L91 139H24Z" fill="#527c4c" stroke="#b7c98b" strokeWidth="3"/>
+                              <path d="M29 122Q36 98 52 106Q61 83 77 103Q91 99 94 120" fill="none" stroke="#9fbd78" strokeWidth="5"/>
+                              <rect x="59" y="110" width="7" height="27" fill="#795a3d"/>
+                              <circle cx="61" cy="91" r="23" fill="#477447" stroke="#9dbb78" strokeWidth="3"/>
+                              <circle cx="47" cy="105" r="13" fill="#5c8a50"/>
+                              <circle cx="78" cy="105" r="14" fill="#659451"/>
+                              <path d="M18 137Q57 124 98 138" fill="none" stroke="#e4d5a9" strokeWidth="4"/>
+                              <circle cx="28" cy="122" r="4" fill="#e8c86e"/><circle cx="91" cy="126" r="4" fill="#e8c86e"/>
+                            </g>}
+                            {type==='club'&&<g>
+                              <path d="M16 129L37 110H109L88 149H16Z" fill="#293b46"/>
+                              <path d="M31 57H89V138H31Z" fill="#233e59" stroke="#a46ce2" strokeWidth="3"/>
+                              <path d="M89 57L108 43V122L89 138Z" fill="#152b43"/>
+                              <path d="M22 57L43 38H108L89 57Z" fill="#45315e" stroke="#c27aff" strokeWidth="2"/>
+                              <rect x="36" y="68" width="48" height="17" rx="3" fill="#171b2b" stroke="#e36bff" strokeWidth="2"/>
+                              <text x="60" y="80" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#ff8cff">CLUB</text>
+                              <rect x="40" y="94" width="39" height="42" fill="#4c6c83" stroke="#a4d5dd" strokeWidth="2"/>
+                              <path d="M40 108H79M59 94V136" stroke="#a9dbe1" strokeWidth="2"/>
+                              <path d="M28 142H93" stroke="#e4b9ff" strokeWidth="3"/>
+                            </g>}
+                            {type==='casino'&&<g>
+                              <path d="M13 130L35 110H111L89 149H13Z" fill="#3c3530"/>
+                              <path d="M27 67H91V138H27Z" fill="#473a31" stroke="#d2a84e" strokeWidth="3"/>
+                              <path d="M91 67L111 52V123L91 138Z" fill="#302a28"/>
+                              <path d="M18 67L42 43H111L91 67Z" fill="#7c572d" stroke="#e4c06c" strokeWidth="2"/>
+                              <rect x="34" y="78" width="51" height="19" rx="3" fill="#1e1b19" stroke="#e5c46b" strokeWidth="2"/>
+                              <text x="59" y="91" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#ffd96d">CASINO</text>
+                              <rect x="39" y="105" width="42" height="33" fill="#273d48" stroke="#c8a45c" strokeWidth="2"/>
+                              <path d="M59 105V138M39 121H81" stroke="#e2c878" strokeWidth="2"/>
+                            </g>}
+                            {type==='tower'&&<g>
+                              <path d="M17 132L38 113H110L89 150H17Z" fill="#9eaa9e"/>
+                              <path d="M42 48H83V137H42Z" fill="#4d7f8d" stroke="#d3e2d8" strokeWidth="2"/>
+                              <path d="M83 48L99 37V126L83 137Z" fill="#2c5968"/>
+                              <path d="M34 48L49 30H92L83 48Z" fill="#d7e5df" stroke="#66848a" strokeWidth="2"/>
+                              <path d="M49 30V16H78V30" fill="#83aeb4" stroke="#dce9df" strokeWidth="2"/>
+                              {Array.from({length:5},(_,i)=><g key={'floor-'+i}><path d={'M43 '+(65+i*14)+'H82'} stroke="#d6e6dc" strokeWidth="3"/><path d={'M53 '+(52+i*14)+'v10M70 '+(52+i*14)+'v10'} stroke="#b9d8d8" strokeWidth="5"/></g>)}
+                              <path d="M42 138H100" stroke="#e4d6b6" strokeWidth="4"/>
+                            </g>}
+                            <text x="65" y="169" textAnchor="middle" fontSize="10" fontWeight="bold" letterSpacing=".6" fill="#f5edda" stroke="#26352a" strokeWidth="2" paintOrder="stroke">{labels[type]}</text>
+                          </g>;
+                        })}
+                        <g transform={'translate('+(x+8)+' '+(y-25)+')'}>
+                          <rect width="100" height="22" rx="8" fill="#14251f" stroke="#dfc28c" strokeWidth="2"/>
+                          <text x="50" y="15" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#fff0cc">{blockCol+1}-1</text>
+                        </g>
+                      </g>;
+                    })}
                   </g>}
                   <path d={'M'+(x+150)+' '+(y+5)+'V'+(y+h-5)+' M'+(x+5)+' '+(y+195)+'H'+(x+w-5)} stroke="#303936" strokeWidth="14"/>
                   <path d={'M'+(x+150)+' '+(y+5)+'V'+(y+h-5)+' M'+(x+5)+' '+(y+195)+'H'+(x+w-5)} stroke="#c9bd99" strokeWidth="1.8" strokeDasharray="9 10" opacity=".85"/>
