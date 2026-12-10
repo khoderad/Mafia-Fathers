@@ -2298,3 +2298,74 @@
     transform-origin: top left !important;
   }
 }
+
+
+/* GRAPHICS STAGE 6.3 · raised architecture, roof planes and visible building depth */
+.game-app .map-buildings .building,
+.game-app .map-buildings .shared-city-building{
+  position:absolute;
+  isolation:isolate;
+  overflow:visible;
+  border-top:3px solid #d2b77e;
+  border-left:1px solid #b49a69;
+  border-right:1px solid #514632;
+  border-bottom:1px solid #332d21;
+  background:linear-gradient(145deg,#55503d 0%,#292a22 42%,#171b17 100%);
+  box-shadow:0 5px 0 #11150f,0 8px 0 #080b08,0 12px 18px #000b,inset 0 1px 0 #f0d9a044;
+  text-shadow:0 1px 3px #000;
+  transform:translate(-50%,-50%) perspective(420px) rotateX(9deg);
+}
+.game-app .map-buildings .building::before,
+.game-app .map-buildings .shared-city-building::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  left:4px;
+  right:-7px;
+  top:100%;
+  height:9px;
+  background:linear-gradient(90deg,#292b23,#11150f);
+  border-right:1px solid #766344;
+  border-bottom:2px solid #080b08;
+  transform:skewY(24deg);
+  transform-origin:top left;
+  pointer-events:none;
+}
+.game-app .map-buildings .building-icon,
+.game-app .map-buildings .shared-city-building span{
+  color:#e2c58b;
+  filter:drop-shadow(0 2px 2px #000);
+}
+.game-app .map-buildings .building-label,
+.game-app .map-buildings .shared-city-building small{
+  color:#f0dfbd;
+  text-shadow:0 2px 3px #000;
+}
+.game-app .map-buildings .building.chosen,
+.game-app .map-buildings .shared-city-building:focus-visible{
+  border-top-color:#f4d18d;
+  box-shadow:0 6px 0 #17140e,0 10px 0 #090b08,0 0 22px #d5ad5b88,inset 0 1px 0 #fff0c077;
+}
+.game-app .map-buildings .land-plot{
+  border-top:3px solid #a88e5d;
+  background:linear-gradient(145deg,#454638,#20251d 58%,#121711);
+  box-shadow:0 5px 0 #10140e,0 9px 13px #000a,inset 0 1px 0 #e5d09a33;
+}
+.game-app .map-buildings .land-plot::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  left:3px;
+  right:-5px;
+  top:100%;
+  height:7px;
+  background:#11160f;
+  transform:skewY(22deg);
+  pointer-events:none;
+}
+@media(max-width:520px){
+  .game-app .map-buildings .building,
+  .game-app .map-buildings .shared-city-building{box-shadow:0 3px 0 #11150f,0 6px 10px #000a,inset 0 1px 0 #f0d9a044}
+  .game-app .map-buildings .building::before,
+  .game-app .map-buildings .shared-city-building::before{height:6px;right:-4px}
+}
