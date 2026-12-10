@@ -2790,3 +2790,40 @@
     text-shadow:0 2px 18px #d1aa6255;
   }
 }
+
+/* GRAPHICS STAGE 12 REFINEMENT · prevent header/HUD overlap in landscape */
+@media (orientation:landscape) and (max-height:600px) and (max-width:1100px){
+  .game-app .topbar{
+    height:36px!important;
+    min-height:36px!important;
+    padding:0 9px!important;
+    background:linear-gradient(180deg,#0d100ef2,#0d100ec9)!important;
+  }
+  .game-app .brand{gap:6px!important}
+  .game-app .brand-mark{width:25px!important;height:25px!important;font-size:13px!important}
+  .game-app .brand strong{font-size:11px!important;letter-spacing:1px!important}
+  .game-app .brand span{font-size:5px!important;letter-spacing:1px!important}
+  .game-app .player-island-hud{
+    top:42px!important;
+    left:max(8px,env(safe-area-inset-left))!important;
+    max-width:min(58vw,430px)!important;
+    transform:scale(.76)!important;
+    transform-origin:top left!important;
+  }
+  .game-app .map-compass{top:42px!important;right:10px!important}
+  .game-app .map-controls{right:10px!important;bottom:60px!important}
+  .game-app .map-hint{left:10px!important;bottom:60px!important}
+  .game-app .property-sheet{bottom:60px!important;max-height:calc(100dvh - 70px)!important}
+}
+@media (orientation:portrait) and (max-width:900px){
+  .game-app .city-screen:before{
+    position:absolute;
+    z-index:100;
+    inset:0;
+    display:grid;
+    place-items:center;
+    content:'ROTATE YOUR DEVICE TO PLAY';
+    color:#e8d5ad;
+    pointer-events:none;
+  }
+}
