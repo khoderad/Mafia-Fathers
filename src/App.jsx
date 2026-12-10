@@ -767,10 +767,11 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   }));
   // Reserve permanent parks and landmarks before creating the 144 quarter-block slots.
   const fixedParkFootprints=[
-    {x:430,y:900,rx:165,ry:110},
-    {x:2025,y:900,rx:90,ry:60},
-    {x:1650,y:2100,rx:90,ry:65},
-    {x:2025,y:2700,rx:90,ry:65}
+    {x:2213,y:647,rx:56,ry:78},
+    {x:1549,y:887,rx:56,ry:78},
+    {x:553,y:1317,rx:56,ry:78},
+    {x:1217,y:2177,rx:56,ry:78},
+    {x:2213,y:2607,rx:56,ry:78}
   ];
   const fixedLandmarkFootprints=[
     {x:1650,y:850,rx:100,ry:90},
@@ -799,7 +800,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const allocateCityFootprint=(entity,kind)=>{
     // Town Hall is the sole exception: it occupies the landscaped central civic plaza.
     if(kind==='civic'&&entity.building_type==='city_hall'){
-      const hall={x:1300,y:1600,rx:112,ry:112,blockNumber:0,sector:0,civicPlaza:true};
+      const hall={x:1144,y:545,rx:70,ry:85,blockNumber:3,sector:1,civicPlaza:true};
       occupiedCityFootprints.push(hall);
       return hall;
     }
@@ -1161,8 +1162,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <rect x="36" y="88" width="46" height="51" fill="#315d7a" stroke="#d9e2df" strokeWidth="3"/>
                               <path d="M59 88V139M36 112H82" stroke="#c9d9d8" strokeWidth="2"/>
                               <rect x="39" y="58" width="43" height="12" rx="2" fill="#e6eee8"/>
-                              <text x="60" y="67" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#23445a">POLICE</text>
-                              <path d="M58 44L67 34L76 44L67 54Z" fill="#e7c86c" stroke="#8d6b35" strokeWidth="2"/>
+                              <text x="60" y="67" textAnchor="middle" fontSize="8" fontWeight="bold" fill={type==='hospital'?'#9b2f2c':'#23445a'}>{type==='hospital'?'HOSPITAL':'POLICE'}</text>
+                              {type==='police'?<path d="M58 44L67 34L76 44L67 54Z" fill="#e7c86c" stroke="#8d6b35" strokeWidth="2"/>:<g><path d="M49 32H70V40H78V55H70V63H49V55H41V40H49Z" fill="#d94a42" stroke="#f8e9d8" strokeWidth="2"/></g>}
                             </g>}
                             {(type==='townhall'||type==='bank'||type==='court')&&<g>
                               <path d="M4 132L28 112H114L91 151H4Z" fill="#c5b58c"/>
@@ -1229,7 +1230,19 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <rect x="39" y="105" width="42" height="33" fill="#273d48" stroke="#c8a45c" strokeWidth="2"/>
                               <path d="M59 105V138M39 121H81" stroke="#e2c878" strokeWidth="2"/>
                             </g>}
-                            {(type==='tower'||type==='largeHome')&&<g>
+                            {type==='largeHome'&&<g>
+                              <path d="M7 132L29 111H113L91 151H7Z" fill="#b9aa83"/>
+                              <path d="M24 72H93V140H24Z" fill="#e9ddc4" stroke="#8c795f" strokeWidth="3"/>
+                              <path d="M93 72L113 57V124L93 140Z" fill="#b98e69"/>
+                              <path d="M14 72L44 36L121 60L93 94Z" fill="#a94335" stroke="#6e332b" strokeWidth="3"/>
+                              <path d="M44 36V52L93 83V94Z" fill="#d46a4c"/>
+                              <rect x="34" y="88" width="17" height="23" fill="#75aeb9" stroke="#705a43" strokeWidth="2"/>
+                              <rect x="64" y="88" width="17" height="23" fill="#75aeb9" stroke="#705a43" strokeWidth="2"/>
+                              <rect x="50" y="114" width="18" height="26" fill="#684a36"/>
+                              <path d="M31 70H85" stroke="#f4ead3" strokeWidth="4"/>
+                              <path d="M41 117H82" stroke="#c9b48c" strokeWidth="3"/>
+                            </g>}
+                            {type==='tower'&&<g>
                               <path d="M17 132L38 113H110L89 150H17Z" fill="#9eaa9e"/>
                               <path d="M42 48H83V137H42Z" fill="#4d7f8d" stroke="#d3e2d8" strokeWidth="2"/>
                               <path d="M83 48L99 37V126L83 137Z" fill="#2c5968"/>
