@@ -2522,3 +2522,74 @@
 @media(prefers-reduced-motion:reduce){
   .game-app .map-world{will-change:auto}
 }
+
+
+/* GRAPHICS STAGE 10 · mobile GPU and memory budget */
+@media (max-width:700px), (pointer:coarse){
+  .game-app .map-shell{
+    contain:layout paint;
+    perspective:1200px;
+  }
+  /* The map is a very large SVG: avoid forcing it into a full-size GPU texture. */
+  .game-app .map-world{
+    will-change:auto;
+    backface-visibility:visible;
+  }
+  .game-app .ios-city-map,
+  .game-app .city-day .ios-city-map,
+  .game-app .city-night .ios-city-map{
+    filter:none;
+    transition:none;
+  }
+  .game-app .city-night .ios-city-map{
+    filter:brightness(.84) saturate(.88)!important;
+  }
+  .game-app .ios-city-map .city-building-model,
+  .game-app .ios-city-map .home-model,
+  .game-app .ios-city-map .admin-defined-architecture>g,
+  .game-app .ios-city-map .residential-map-building,
+  .game-app .ios-city-map .commercial-map-building,
+  .game-app .ios-city-map .civic-roof-garage,
+  .game-app .ios-city-map .civic-roof-warehouse,
+  .game-app .ios-city-map .civic-roof-office,
+  .game-app .ios-city-map .civic-entrance-details{
+    filter:none!important;
+  }
+  .game-app .ios-city-map .moving-city-car,
+  .game-app .ios-city-map .city-pedestrian,
+  .game-app .ios-city-map .animated-street-glow{
+    will-change:auto;
+  }
+  .game-app .ios-city-map .traffic-car-one{animation-duration:26s}
+  .game-app .ios-city-map .traffic-car-two{animation-duration:30s}
+  .game-app .ios-city-map .traffic-car-three{animation-duration:28s}
+  .game-app .ios-city-map .ocean-ripples .ocean-ripple,
+  .game-app .ios-city-map .shore-shimmer{
+    animation-duration:16s,9s;
+  }
+  .game-app .ios-city-map .park-tree circle{
+    animation-duration:8s;
+  }
+  .game-app .player-map-marker{
+    will-change:auto;
+  }
+  .game-app .map-buildings .building,
+  .game-app .map-buildings .shared-city-building{
+    box-shadow:0 2px 0 #11150f,0 4px 8px #0008;
+  }
+  .game-app .player-island-hud{
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+  }
+}
+
+/* Low-motion preference: preserve navigation but stop decorative loops. */
+@media(prefers-reduced-motion:reduce){
+  .game-app .ios-city-map .city-life-layer *,
+  .game-app .ios-city-map .ocean-ripples *,
+  .game-app .ios-city-map .shore-shimmer,
+  .game-app .ios-city-map .park-fountain *,
+  .game-app .ios-city-map .park-tree circle{
+    animation:none!important;
+  }
+}
