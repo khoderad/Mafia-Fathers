@@ -1626,48 +1626,52 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <path d="M28 142H93" stroke="#e4b9ff" strokeWidth="3"/>
                             </g>}
                             {type==='casino'&&<g className="casino-tower-3d">
-                              <path d="M3 145L28 119H119L95 163H3Z" fill="#35443b" stroke="#bca77d" strokeWidth="2"/>
-                              <path d="M9 141L30 121H114L93 153H9Z" fill="#59744b"/>
-                              <path d="M15 137L34 119H110L92 148H15Z" fill="#33384a" stroke="#e6c36b" strokeWidth="2"/>
-                              <path d="M28 52Q28 44 38 44H83Q95 44 95 56V128Q95 139 83 139H39Q27 139 27 127Z" fill="#182c55" stroke="#d69b37" strokeWidth="3"/>
-                              <path d="M95 56L112 45V117L95 132Z" fill="#172344" stroke="#b57b2c" strokeWidth="2"/>
-                              <path d="M29 56Q29 45 40 45H83Q94 45 94 56V64H29Z" fill="#244b80" stroke="#efc45a" strokeWidth="2"/>
-                              <path d="M29 78H94M29 99H94M29 120H94" stroke="#dca53e" strokeWidth="4"/>
-                              <path d="M35 58V76M48 58V76M62 58V76M76 58V76M88 58V76M35 80V97M48 80V97M62 80V97M76 80V97M88 80V97M35 102V118M48 102V118M62 102V118M76 102V118M88 102V118" stroke="#75b9d1" strokeWidth="5" opacity=".85"/>
-                              <path d="M36 58V76M62 58V76M88 58V76M36 80V97M62 80V97M88 80V97M36 102V118M62 102V118M88 102V118" stroke="#d6e5e9" strokeWidth="1.2"/>
-                              <path d="M21 91Q21 76 34 71L45 66L51 72L40 81Q35 85 35 93V126H21Z" fill="none" stroke="#eab84d" strokeWidth="6"/>
-                              <path d="M20 92Q20 78 33 73L45 67" fill="none" stroke="#ffdf75" strokeWidth="2"/>
-                              <path d="M85 91Q85 76 98 71L109 65" fill="none" stroke="#eab84d" strokeWidth="6"/>
-                              <path d="M31 46Q31 34 43 34H80Q92 34 92 46V51H31Z" fill="#1b315d" stroke="#e8bd54" strokeWidth="3"/>
-                              <path d="M40 35V27H82V35" fill="#273c68" stroke="#e8bd54" strokeWidth="2"/>
-                              <circle cx="61" cy="39" r="10" fill="#d9a83d" stroke="#fff0a0" strokeWidth="2"/>
-                              <text x="61" y="43" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#24324c">H</text>
-                              <path d="M58 28V12M64 28V5M70 28V15" stroke="#f6c64e" strokeWidth="2.5" strokeLinecap="round"/>
-                              <circle cx="64" cy="5" r="2" fill="#fff1a0"/>
-                              <path d="M29 113Q29 104 39 104H85Q96 104 96 114V133H29Z" fill="#202c50" stroke="#e7b64a" strokeWidth="3"/>
-                              <path d="M32 113Q32 106 40 106H84Q93 106 93 114V119H32Z" fill="#452b69" stroke="#ef72da" strokeWidth="2"/>
-                              <path d="M36 117H89" stroke="#ff9ae9" strokeWidth="2"/>
-                              <path d="M31 119H94V132H31Z" fill="#dca73c" stroke="#fff0a0" strokeWidth="2"/>
-                              <rect x="38" y="120" width="49" height="10" rx="3" fill="#34204e" stroke="#f28ee8" strokeWidth="1.5"/>
-                              <text x="62" y="128" textAnchor="middle" fontSize="7.5" fontWeight="900" fill="#ffe17b">CASINO</text>
-                              <path d="M43 109L49 100L56 108L62 99L69 108L76 100L83 109" fill="#fff0d6" stroke="#d9a83d" strokeWidth="1.5"/>
-                              <path d="M48 103L52 98L56 103L52 108Z" fill="#d94758"/><path d="M59 103L63 98L67 103L63 108Z" fill="#f3f0e5"/><path d="M70 103L74 98L78 103L74 108Z" fill="#25354e"/>
-                              <path d="M42 132H82V148H42Z" fill="#f1b94c" stroke="#fff0b0" strokeWidth="2"/>
-                              <path d="M46 133V148M54 133V148M62 133V148M70 133V148M78 133V148" stroke="#6b4a2d" strokeWidth="2"/>
-                              <path d="M52 149L62 159L72 149" fill="#b83242" stroke="#f5d477" strokeWidth="2"/>
-                              {[[17,122],[106,123],[21,143],[104,145]].map(([x,y],i)=><g key={'casino-palm-'+i}>
-                                <path d={'M'+x+' '+(y+11)+'l-2 -12'} stroke="#80613b" strokeWidth="3"/>
-                                <path d={'M'+(x-10)+' '+(y+1)+'q8 -12 12 0q8 -13 12 0q-10 -4 -12 5q-5 -7 -12 -5'} fill="#4d9b43" stroke="#2e6e3c" strokeWidth="1"/>
+                              <path d="M1 146L28 119H119L96 163H1Z" fill="#39433d" stroke="#c6a45e" strokeWidth="2"/>
+                              <path d="M8 142L31 121H113L92 154H8Z" fill="#344c3c" stroke="#7d9a57" strokeWidth="2"/>
+                              <path d="M14 137L34 119H109L91 148H14Z" fill="#252c43" stroke="#e9b64d" strokeWidth="2"/>
+                              <path d="M34 47Q34 34 47 34H79Q93 34 93 48V121Q93 137 79 137H47Q33 137 33 121Z" fill="#17264b" stroke="#e6a936" strokeWidth="3"/>
+                              <path d="M93 48L109 37V115L93 130Z" fill="#151f3e" stroke="#b77c2c" strokeWidth="2"/>
+                              <path d="M39 49Q39 40 48 40H78Q87 40 87 49V122Q87 130 78 130H48Q39 130 39 122Z" fill="#243f70"/>
+                              <path d="M40 57H87M40 80H87M40 103H87M40 124H87" stroke="#e7ad3f" strokeWidth="3.5"/>
+                              {Array.from({length:5},(_,i)=><g key={'casino-window-column-'+i}>
+                                <path d={'M'+(44+i*9)+' 58V76M'+(44+i*9)+' 82V99M'+(44+i*9)+' 105V121'} stroke="#76c5e0" strokeWidth="4" opacity=".9"/>
+                                <path d={'M'+(45+i*9)+' 58V76M'+(45+i*9)+' 82V99M'+(45+i*9)+' 105V121'} stroke="#d7f0f3" strokeWidth="1" opacity=".8"/>
                               </g>)}
-                              {[[10,133],[112,135]].map(([x,y],i)=><g key={'casino-fountain-'+i}>
-                                <ellipse cx={x} cy={y+5} rx="10" ry="5" fill="#6aa8c2" stroke="#d7d4b8" strokeWidth="2"/>
+                              <path d="M28 66Q16 72 16 88V119Q16 132 30 136" fill="none" stroke="#eab545" strokeWidth="7"/>
+                              <path d="M28 66Q16 72 16 88V119Q16 132 30 136" fill="none" stroke="#fff0a0" strokeWidth="1.8"/>
+                              <path d="M88 66Q103 70 103 88V113" fill="none" stroke="#eab545" strokeWidth="6"/>
+                              <path d="M31 38Q31 27 44 27H82Q96 27 96 40V48H31Z" fill="#1d315d" stroke="#f0c04e" strokeWidth="3"/>
+                              <path d="M40 29H87V37H40Z" fill="#31518a"/>
+                              <circle cx="64" cy="33" r="10" fill="#dcae45" stroke="#fff0a2" strokeWidth="2"/>
+                              <text x="64" y="37" textAnchor="middle" fontSize="12" fontWeight="900" fill="#273455">♠</text>
+                              <path d="M57 27V10M64 27V3M71 27V13" stroke="#f6c64e" strokeWidth="2.5" strokeLinecap="round"/>
+                              <circle cx="64" cy="3" r="2" fill="#fff3ac"/>
+                              <path d="M23 118Q23 105 36 105H91Q105 105 105 119V139H23Z" fill="#272b4a" stroke="#edb642" strokeWidth="3"/>
+                              <path d="M27 117Q27 109 38 109H89Q101 109 101 119V124H27Z" fill="#4a2867" stroke="#f079d9" strokeWidth="2"/>
+                              <path d="M29 123H100" stroke="#ff9ce8" strokeWidth="2"/>
+                              <path d="M27 126H101V139H27Z" fill="#dca73c" stroke="#fff0a0" strokeWidth="2"/>
+                              <rect x="34" y="127" width="60" height="10" rx="3" fill="#35204f" stroke="#f18ee7" strokeWidth="1.5"/>
+                              <text x="64" y="135" textAnchor="middle" fontSize="8" fontWeight="900" fill="#ffe17b">CASINO</text>
+                              <path d="M39 109L46 99L54 108L62 97L70 108L78 99L88 109" fill="#fff0d6" stroke="#d9a83d" strokeWidth="1.5"/>
+                              <path d="M45 103L50 98L55 103L50 108Z" fill="#d94758"/><path d="M59 103L64 98L69 103L64 108Z" fill="#f3f0e5"/><path d="M73 103L78 98L83 103L78 108Z" fill="#25354e"/>
+                              <path d="M42 139H86V151H42Z" fill="#e7b44a" stroke="#fff0a0" strokeWidth="2"/>
+                              <path d="M47 140V151M56 140V151M65 140V151M74 140V151M83 140V151" stroke="#694a2d" strokeWidth="2"/>
+                              <path d="M53 151L64 160L75 151" fill="#b83242" stroke="#f5d477" strokeWidth="2"/>
+                              <path d="M27 50Q27 43 35 40L42 39" fill="none" stroke="#f4c85a" strokeWidth="4"/>
+                              <path d="M90 41L101 33" stroke="#f4c85a" strokeWidth="4"/>
+                              {[[15,129],[112,128],[20,148],[105,148]].map(([x,y],i)=><g key={'casino-palm-'+i}>
+                                <path d={'M'+x+' '+(y+10)+'l-1 -13'} stroke="#80613b" strokeWidth="3"/>
+                                <path d={'M'+(x-10)+' '+(y-2)+'q8 -12 12 0q8 -13 12 0q-10 -4 -12 5q-5 -7 -12 -5'} fill="#4d9b43" stroke="#2e6e3c" strokeWidth="1"/>
+                              </g>)}
+                              {[[10,136],[115,137]].map(([x,y],i)=><g key={'casino-fountain-'+i}>
+                                <ellipse cx={x} cy={y+5} rx="10" ry="5" fill="#6aa8c2" stroke="#e4d8ba" strokeWidth="2"/>
                                 <path d={'M'+x+' '+y+'q-4 -9 0 -12q4 5 0 12'} fill="none" stroke="#8be5fa" strokeWidth="2"/>
                               </g>)}
-                              {[[27,151],[91,151],[14,116],[111,115]].map(([x,y],i)=><g key={'casino-light-'+i}>
+                              {[[28,153],[96,153],[13,115],[113,115]].map(([x,y],i)=><g key={'casino-light-'+i}>
                                 <path d={'M'+x+' '+y+'v-10'} stroke="#333b48" strokeWidth="2"/>
-                                <circle cx={x} cy={y-11} r="2.8" fill="#ffe58b" stroke="#fff4c4" strokeWidth="1"/>
+                                <circle cx={x} cy={y-11} r="3" fill="#ffe58b" stroke="#fff4c4" strokeWidth="1"/>
                               </g>)}
-                              <path d="M5 156H96" stroke="#eee0bf" strokeWidth="3"/>
+                              <path d="M4 157H97" stroke="#eee0bf" strokeWidth="3"/>
                             </g>}
                             {type==='tower'&&<g>
                               <path d="M17 132L38 113H110L89 150H17Z" fill="#9eaa9e"/>
