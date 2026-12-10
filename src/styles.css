@@ -2974,3 +2974,12 @@
   .game-app .planned-city-block .lot-building,
   .game-app .planned-city-block .lot-shopfront{filter:none}
 }
+
+
+/* NEXORA CITY · marina finish */
+.game-app .harbor-port-piers{filter:drop-shadow(0 8px 6px rgba(3,10,14,.55))}
+.game-app .harbor-port-piers path{stroke-linejoin:round}
+@media(max-width:700px),(pointer:coarse){
+  .game-app .harbor-port-piers{filter:drop-shadow(0 3px 2px rgba(3,10,14,.42))}
+}
+@media(prefers-reduced-motion:reduce){.game-app .harbor-port-piers{filter:none}}
