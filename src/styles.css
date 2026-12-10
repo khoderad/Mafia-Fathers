@@ -2369,3 +2369,51 @@
   .game-app .map-buildings .building::before,
   .game-app .map-buildings .shared-city-building::before{height:6px;right:-4px}
 }
+
+
+/* GRAPHICS STAGE 6.6 · lightweight living city animation */
+.game-app .ios-city-map .city-life-layer{pointer-events:none}
+.game-app .ios-city-map .moving-city-car{
+  transform-box:view-box;
+  transform-origin:center;
+  will-change:transform;
+}
+.game-app .ios-city-map .traffic-car-one{animation:cityTrafficEast 18s linear infinite}
+.game-app .ios-city-map .traffic-car-two{animation:cityTrafficSouth 22s linear infinite}
+.game-app .ios-city-map .traffic-car-three{animation:cityTrafficWest 20s linear infinite}
+.game-app .ios-city-map .city-pedestrian{
+  transform-box:fill-box;
+  transform-origin:center bottom;
+  animation:cityPedestrianWalk 1.15s ease-in-out infinite alternate;
+}
+.game-app .ios-city-map .pedestrian-two{animation-delay:-.55s;animation-duration:1.35s}
+.game-app .ios-city-map .street-infrastructure-details .animated-street-glow{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:cityLampBreath 3.2s ease-in-out infinite alternate;
+}
+@keyframes cityTrafficEast{
+  0%{translate:0 0}
+  100%{translate:190px 0}
+}
+@keyframes cityTrafficSouth{
+  0%{translate:0 0}
+  100%{translate:0 175px}
+}
+@keyframes cityTrafficWest{
+  0%{translate:0 0}
+  100%{translate:-185px 0}
+}
+@keyframes cityPedestrianWalk{
+  from{translate:0 0;rotate:-3deg}
+  to{translate:0 -3px;rotate:3deg}
+}
+@keyframes cityLampBreath{
+  from{opacity:.48}
+  to{opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+  .game-app .ios-city-map .moving-city-car,
+  .game-app .ios-city-map .city-pedestrian,
+  .game-app .ios-city-map .animated-street-glow{animation:none!important;will-change:auto}
+}
