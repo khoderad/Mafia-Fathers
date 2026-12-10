@@ -667,10 +667,10 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const [playerTarget, setPlayerTarget] = useState(null);
   const [isWalking, setIsWalking] = useState(false);
   const [trafficCars, setTrafficCars] = useState([]);
+  const [trafficSignalTime, setTrafficSignalTime] = useState(0);
   const trafficRoutes = (() => {
-    // Road corridors are 32 px wide vertically and 40 px wide horizontally.
-    // Every vehicle follows the same right-hand traffic lane: the lane centre
-    // is offset 8 px from the road centreline, never the roadside/curb edge.
+    // One directed lane around each block. Route corners map to the shared
+    // 5x5 junction grid; each corner records the incoming travel direction.
     const verticals=[630,962,1294,1626,1958], horizontals=[740,1170,1600,2030,2460], laneOffset=8;
     const routes=[];
     for(let row=0;row<horizontals.length-1;row++){for(let col=0;col<verticals.length-1;col++){
@@ -679,30 +679,52 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       const points=[[left,top],[right,top],[right,bottom],[left,bottom]];
       const lengths=points.map((p,i)=>{const q=points[(i+1)%points.length];return Math.hypot(q[0]-p[0],q[1]-p[1]);});
       const cumulative=[0];lengths.forEach(v=>cumulative.push(cumulative[cumulative.length-1]+v));
-      routes.push({points,lengths,cumulative,total:cumulative[cumulative.length-1]});
+      const intersections=[`${row}-${col+1}`,`${row+1}-${col+1}`,`${row+1}-${col}`,`${row}-${col}`];
+      routes.push({points,lengths,cumulative,total:cumulative[cumulative.length-1],intersections});
     }}
     return routes;
   })();
   const trafficRoutesKey=trafficRoutes.map(route=>route.points.map(point=>point.join(',')).join(';')).join('|');
+  const intersectionSignals=Array.from({length:5},(_,row)=>Array.from({length:5},(_,col)=>({id:`${row}-${col}`,x:646+col*332+8,y:760+row*430+8}))).flat();
+  const signalFor=(intersectionId,direction,now)=>{
+    const phaseDuration=6000,phase=Math.floor(now/phaseDuration)%4,elapsed=now%phaseDuration;
+    if(phase!==direction)return 'red';
+    if(elapsed<4500)return 'green';
+    if(elapsed<5500)return 'yellow';
+    return 'red';
+  };
   useEffect(() => {
     const colors=['#e74b4b','#328fe5','#f2b638','#f1f0e9','#36b77a','#9b6bd3','#ef8735','#4ec5c8','#d85c91','#8b98a5','#e6d34a','#4775d6','#e66b36','#5c9b57','#d0a2e8','#8e6d4d'];
     const perRoute=Array(trafficRoutes.length).fill(0);for(let id=0;id<50;id++)perRoute[id%trafficRoutes.length]++;
     const used=Array(trafficRoutes.length).fill(0);
-    // Rebuild the complete fleet together so no vehicle can retain an old
-    // curb-side route after the lane geometry changes.
-    const cars=Array.from({length:50},(_,id)=>{const routeIndex=id%trafficRoutes.length,slot=used[routeIndex]++,count=perRoute[routeIndex],route=trafficRoutes[routeIndex];return {id,color:colors[id%colors.length],routeIndex,progress:route.total*slot/count,waitUntil:0};});
+    const cars=Array.from({length:50},(_,id)=>{const routeIndex=id%trafficRoutes.length,slot=used[routeIndex]++,count=perRoute[routeIndex],route=trafficRoutes[routeIndex];return {id,color:colors[id%colors.length],routeIndex,progress:route.total*slot/count};});
     setTrafficCars(cars.map(car=>({...car})));
     let frame=0,last=0,lastPaint=0;
-    const animate=now=>{const dt=Math.min(.05,(now-(last||now))/1000);last=now;const next=cars.map(car=>({...car}));
-      next.forEach(car=>{if(car.waitUntil>now)return;const route=trafficRoutes[car.routeIndex],current=car.progress%route.total;
-        const ordered=cars.filter(other=>other.routeIndex===car.routeIndex).sort((a,b)=>a.progress-b.progress),index=ordered.findIndex(other=>other.id===car.id),leader=ordered[(index+1)%ordered.length];
-        const gap=(leader.progress-current+route.total)%route.total,advance=58*dt;if(gap<=49+advance)return;
-        const nextCorner=route.cumulative.find(value=>value>current+.5)??route.total;
-        if(nextCorner-current<=advance+1){car.progress=nextCorner%route.total;car.waitUntil=now+3000;return;}
+    const animate=now=>{
+      const dt=Math.min(.05,(now-(last||now))/1000);last=now;
+      const next=cars.map(car=>({...car}));
+      const orderedByRoute=trafficRoutes.map((_,routeIndex)=>cars.filter(car=>car.routeIndex===routeIndex).sort((a,b)=>a.progress-b.progress));
+      next.forEach(car=>{
+        const route=trafficRoutes[car.routeIndex],current=car.progress%route.total;
+        const ordered=orderedByRoute[car.routeIndex],index=ordered.findIndex(other=>other.id===car.id),leader=ordered[(index+1)%ordered.length];
+        const gap=(leader.progress-current+route.total)%route.total,advance=58*dt;
+        if(gap<=49+advance)return;
+        let segment=0;while(segment<route.lengths.length-1&&current>=route.cumulative[segment+1])segment++;
+        const nextCorner=route.cumulative[segment+1],distanceToCorner=nextCorner-current;
+        const intersectionId=route.intersections[segment],signal=signalFor(intersectionId,segment,now);
+        const stopLine=42;
+        if(signal!=='green'&&distanceToCorner<=stopLine+advance){
+          car.progress=Math.max(current,nextCorner-stopLine);
+          return;
+        }
         car.progress=(current+Math.min(advance,gap-49))%route.total;
       });
-      cars.splice(0,cars.length,...next);if(now-lastPaint>45){lastPaint=now;setTrafficCars(cars.map(car=>({...car})));}frame=requestAnimationFrame(animate);
-    };frame=requestAnimationFrame(animate);return()=>cancelAnimationFrame(frame);
+      cars.splice(0,cars.length,...next);
+      if(now-lastPaint>45){lastPaint=now;setTrafficCars(cars.map(car=>({...car})));setTrafficSignalTime(now);}
+      frame=requestAnimationFrame(animate);
+    };
+    frame=requestAnimationFrame(animate);
+    return()=>cancelAnimationFrame(frame);
   }, [trafficRoutesKey]);
   const lastPresenceAt = useRef(0);
   const [onlinePlayers, setOnlinePlayers] = useState([]);
@@ -1948,7 +1970,23 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <g fill="none" stroke="#d8eee4" strokeWidth="5" opacity=".35">
             <path d="M80 520q60 -38 120 0M2390 610q70 -40 130 0M70 2520q70 -42 140 0M2280 2860q80 -38 160 0"/>
           </g>
-                  <g className="city-traffic" pointerEvents="none">
+                  <g className="city-traffic-signals" pointerEvents="none">
+            {intersectionSignals.map(signal=>{
+              const direction=Math.floor(trafficSignalTime/6000)%4,elapsed=trafficSignalTime%6000;
+              const active=signalFor(signal.id,0,trafficSignalTime);
+              const colors=[0,1,2,3].map(lane=>lane===direction?(elapsed<4500?'#42d66b':elapsed<5500?'#ffd34d':'#ed4b43'):'#ed4b43');
+              return <g key={'traffic-signal-'+signal.id} transform={'translate('+signal.x+' '+signal.y+')'}>
+                <circle cx="0" cy="0" r="13" fill="#222b31" stroke="#d4d9d4" strokeWidth="2"/>
+                <rect x="-5" y="-35" width="10" height="25" rx="3" fill="#303a40" stroke="#151c20" strokeWidth="1.5"/>
+                <rect x="-8" y="-58" width="16" height="30" rx="5" fill="#20282d" stroke="#aab4b4" strokeWidth="1.5"/>
+                <circle cx="0" cy="-51" r="4" fill={colors[0]}/>
+                <circle cx="0" cy="-42" r="4" fill={colors[1]}/>
+                <circle cx="0" cy="-33" r="4" fill={colors[2]}/>
+                <circle cx="0" cy="-24" r="4" fill={colors[3]}/>
+              </g>;
+            })}
+          </g>
+          <g className="city-traffic" pointerEvents="none">
             {trafficCars.map(car=>{const route=trafficRoutes[car.routeIndex];let d=car.progress%route.total,seg=0;while(seg<route.lengths.length-1&&d>=route.lengths[seg]){d-=route.lengths[seg];seg++;}
               const a=route.points[seg],b=route.points[(seg+1)%route.points.length],len=route.lengths[seg]||1,t=d/len,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
               return <g key={car.id} transform={"translate("+x+" "+y+") rotate("+angle+")"} className="city-traffic-car">
