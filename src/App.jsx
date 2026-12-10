@@ -1319,7 +1319,16 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                 </g>)}
                 {b.building_type==='police'&&<path d="M-10 -19h20v7h-20z" fill="#b9d1d2" stroke="#283c3d" strokeWidth="1.5"/>}
                 {b.building_type==='hospital'&&<path d="M-4 -21h8v20h-8z M-10 -15h20v8h-20z" fill="#e8e4d7"/>}
-                {b.building_type==='bank'&&<path d="M-17 -9L0 -25 17 -9Z" fill="#d8c18d" stroke="#6e5938" strokeWidth="1.5"/>}
+                {b.building_type==='bank'&&<g className="civic-roof-bank"><path d="M-17 -9L0 -25 17 -9Z" fill="#d8c18d" stroke="#6e5938" strokeWidth="1.5"/><path d="M-18 -7H18M-15 -4V8M-5 -4V8M5 -4V8M15 -4V8" stroke="#e2d0a5" strokeWidth="2.4"/><path d="M-20 9H20" stroke="#b99b65" strokeWidth="3"/></g>}
+                {b.building_type==='city_hall'&&<g className="civic-roof-hall"><path d="M-25 -4L0 -29 25 -4Z" fill="#d8c18d" stroke="#705b3b" strokeWidth="2"/><path d="M-20 -2H20M-17 0V15M-6 0V15M6 0V15M17 0V15" stroke="#ead8ad" strokeWidth="3"/><path d="M-24 16H24" stroke="#c5a675" strokeWidth="4"/></g>}
+                {b.building_type==='police'&&<g className="civic-roof-police"><path d="M-12 -19H12V-12H-12Z" fill="#b9d1d2" stroke="#283c3d" strokeWidth="1.5"/><path d="M0 -20V-30M-5 -27H5" stroke="#d8e2dc" strokeWidth="2"/><circle cy="-30" r="2.5" fill="#d7b66d"/></g>}
+                {b.building_type==='hospital'&&<g className="civic-roof-hospital"><path d="M-4 -21H4V-5H-4Z M-12 -16H12V-9H-12Z" fill="#f4eee0" stroke="#a64d45" strokeWidth="1"/><rect x="-23" y="-2" width="46" height="5" fill="#d7ded0" opacity=".85"/></g>}
+                {b.building_type==='factory'&&<g className="civic-roof-factory"><path d="M-17 -5V-25H-9V-5M7 -5V-31H15V-5" fill="#454b43" stroke="#c0b69a" strokeWidth="1.5"/><path d="M-5 -26q-7 -8 0 -13q7 6 0 13M19 -32q-7 -8 0 -13q7 6 0 13" fill="#c4c9bf" opacity=".35"/></g>}
+                {b.building_type==='garage'&&<g className="civic-roof-garage"><path d="M-20 3H20V21H-20Z" fill="#252d29" stroke="#b8a77f" strokeWidth="1.5"/><path d="M-16 7H16M-16 12H16M-16 17H16" stroke="#9ca99a" strokeWidth="1.2"/></g>}
+                {b.building_type==='warehouse'&&<g className="civic-roof-warehouse"><path d="M-21 -3L0 -22 21 -3" fill="none" stroke="#c0b69a" strokeWidth="3"/><path d="M-18 4H18V18H-18Z" fill="#353b35" stroke="#a99a78" strokeWidth="1.5"/><path d="M-12 7V17M0 7V17M12 7V17" stroke="#c3b28e" strokeWidth="1.2"/></g>}
+                {b.building_type==='office'&&<g className="civic-roof-office"><path d="M-19 -4H19V1H-19Z" fill="#bdc8b4"/><path d="M-15 -7V-17M-5 -7V-17M5 -7V-17M15 -7V-17" stroke="#d5dfcf" strokeWidth="2"/></g>}
+                <path d={`M-${w*.28} ${wall+h*.45-1}H${w*.28}V${wall+h*.45+11}H-${w*.28}Z`} fill="#252a24" stroke="#b79b69" strokeWidth="1.2"/>
+                <path d={`M-3 ${wall+h*.45+2}V${wall+h*.45+10}M3 ${wall+h*.45+2}V${wall+h*.45+10}`} stroke="#d6bd8b" strokeWidth="1"/>
                 <text x="0" y={wall+h*.45+15} textAnchor="middle" fill="#f1dfb8" fontSize="10" fontWeight="bold" stroke="#151914" strokeWidth="2.5" paintOrder="stroke">{b.display_name.toUpperCase()}</text>
               </g>;
             })}
