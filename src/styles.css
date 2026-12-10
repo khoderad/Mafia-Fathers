@@ -2851,7 +2851,7 @@
 
 
 /* CITY REBUILD · stage 1: true affine isometric map projection */
-.game-app .map-full-panel .map-world{perspective:none!important;transform-style:flat!important}
+.game-app .map-full-panel .map-world{transform-style:preserve-3d!important;backface-visibility:visible!important}
 .game-app .map-full-panel .map-world .ios-city-map{overflow:visible!important}
 .game-app .map-full-panel .map-world .map-buildings{transform-origin:0 0!important}
 
@@ -2983,3 +2983,6 @@
   .game-app .harbor-port-piers{filter:drop-shadow(0 3px 2px rgba(3,10,14,.42))}
 }
 @media(prefers-reduced-motion:reduce){.game-app .harbor-port-piers{filter:none}}
+
+.game-app .map-full-panel>.map-shell{perspective:1800px!important;perspective-origin:50% 43%!important}
+.game-app .map-full-panel .map-world{transform-style:preserve-3d!important}
