@@ -2929,3 +2929,48 @@
   .game-app .civic-rooftop-layer,
   .game-app .home-ground-entrance{filter:none}
 }
+
+
+/* NEXORA CITY · rebuilt architectural blocks */
+.game-app .planned-city-block{isolation:isolate}
+.game-app .planned-city-block>path:first-child{
+  stroke-linejoin:round;
+  vector-effect:non-scaling-stroke;
+}
+.game-app .planned-city-block .lot-building{
+  filter:drop-shadow(0 7px 5px rgba(5,9,6,.58));
+  transform-box:fill-box;
+  transform-origin:center bottom;
+}
+.game-app .planned-city-block .lot-building>path{
+  stroke-linejoin:round;
+}
+.game-app .planned-city-block .lot-building rect{
+  shape-rendering:geometricPrecision;
+}
+.game-app .planned-city-block .building-balcony-rails,
+.game-app .planned-city-block .planned-shopfront{
+  pointer-events:none;
+}
+.game-app .planned-city-block .lot-shopfront{
+  filter:drop-shadow(0 8px 5px rgba(5,9,6,.64));
+}
+.game-app .planned-city-block .planned-shopfront text{
+  font-family:Arial,sans-serif;
+  letter-spacing:.45px;
+  paint-order:stroke;
+  stroke:#182019;
+  stroke-width:1.2px;
+}
+.game-app .planned-city-block .lot-industrial{
+  filter:drop-shadow(0 6px 4px rgba(5,9,6,.52));
+}
+@media(max-width:700px),(pointer:coarse){
+  .game-app .planned-city-block .lot-building,
+  .game-app .planned-city-block .lot-shopfront,
+  .game-app .planned-city-block .lot-industrial{filter:drop-shadow(0 3px 2px rgba(5,9,6,.45))}
+}
+@media(prefers-reduced-motion:reduce){
+  .game-app .planned-city-block .lot-building,
+  .game-app .planned-city-block .lot-shopfront{filter:none}
+}
