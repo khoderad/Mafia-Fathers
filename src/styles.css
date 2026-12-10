@@ -2285,3 +2285,15 @@
 .game-app .city-night .player-map-marker span{box-shadow:0 0 0 2px rgba(255,220,158,.52),0 0 20px rgba(255,204,116,.62)}
 @media(max-width:700px){.game-app .ios-city-map{filter:none}.game-app .city-night .ios-city-map{filter:brightness(.82) saturate(.86) contrast(1.08)}.game-app .city-night .ios-city-map .city-building-model,.game-app .city-night .ios-city-map .home-model,.game-app .city-night .ios-city-map .admin-defined-architecture>g,.game-app .city-night .ios-city-map .residential-map-building{filter:drop-shadow(0 3px 3px rgba(0,0,0,.58))}}
 @media(prefers-reduced-motion:reduce){.game-app .ios-city-map{transition:none}}
+
+
+/* MOBILE LANDSCAPE HUD FIX · keep the player card at the map's top edge */
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 900px) {
+  .game-app .player-island-hud {
+    top: 8px !important;
+    left: 10px !important;
+    right: auto !important;
+    transform: scale(.82) !important;
+    transform-origin: top left !important;
+  }
+}
