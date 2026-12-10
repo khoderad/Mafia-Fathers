@@ -696,6 +696,13 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     const t=clamp(((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy||1),0,1);
     return Math.hypot(px-(x1+t*dx),py-(y1+t*dy));
   };
+  // Reject parcels whose footprint would overlap a road corridor.
+  // This helper is used while the 36-block / 144-quarter-block plan is built.
+  const isRoadClear = (x,y,rx,ry) => !cityRoadSegments.some(segment => {
+    const halfRoadWidth = segment[4] || 0;
+    const parcelRadius = Math.hypot(rx,ry);
+    return distanceToRoadSegment(x,y,segment) < halfRoadWidth + parcelRadius + 12;
+  });
   // All city assets are assigned together to collision-free, off-street parcels.
   const commercialShopDisplayPositions = new Map();
   // One shared block plan drives both parcel boundaries and buildings.
