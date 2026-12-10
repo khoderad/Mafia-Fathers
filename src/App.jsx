@@ -669,11 +669,11 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const [trafficCars, setTrafficCars] = useState([]);
   const trafficRoutes = (() => {
     const verticals=[630,962,1294,1626,1958], horizontals=[740,1170,1600,2030,2460], laneOffset=12;
-    const project=([x,y])=>[1.06*(x-y)+4218,0.612*(x+y)+3025];
+    // Each route stays inside the painted road corridor, one lane off the road centerline.
     const routes=[];
     for(let row=0;row<horizontals.length-1;row++){for(let col=0;col<verticals.length-1;col++){
-      const left=verticals[col]+laneOffset,right=verticals[col+1]-laneOffset,top=horizontals[row]+laneOffset,bottom=horizontals[row+1]-laneOffset;
-      const points=[[left,top],[right,top],[right,bottom],[left,bottom]].map(project);
+      const left=verticals[col]+8,right=verticals[col+1]-8,top=horizontals[row]+8,bottom=horizontals[row+1]-8;
+      const points=[[left,top],[right,top],[right,bottom],[left,bottom]];
       const lengths=points.map((p,i)=>{const q=points[(i+1)%points.length];return Math.hypot(q[0]-p[0],q[1]-p[1]);});
       const cumulative=[0];lengths.forEach(v=>cumulative.push(cumulative[cumulative.length-1]+v));
       routes.push({points,lengths,cumulative,total:cumulative[cumulative.length-1]});
@@ -1955,8 +1955,6 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                 <rect x="-15" y="-5" width="2.5" height="3" rx=".8" fill="#f35a52"/><rect x="-15" y="2" width="2.5" height="3" rx=".8" fill="#f35a52"/>
                 {isNight&&<g><path d="M14 -5L52 -15L52 -2L14 -1Z" fill="#fff2b0" opacity=".2"/><path d="M14 1L52 2L52 15L14 5Z" fill="#fff2b0" opacity=".2"/><circle cx="14" cy="-4" r="2" fill="#fff7c9"/><circle cx="14" cy="4" r="2" fill="#fff7c9"/></g>}
               </g>;
-            })}
-          </g>;
             })}
           </g>
 </svg>}
