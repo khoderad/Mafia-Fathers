@@ -1254,17 +1254,53 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                                 <path d="M17 -13L28 -25H57L65 -13Z" fill="#b8dce2" stroke="#4c5a5d" strokeWidth="2"/>
                                 <circle cx="18" cy="17" r="7" fill="#30383b"/><circle cx="65" cy="17" r="7" fill="#30383b"/>
                               </g>
-                            </g>}{type==='gunshop'&&<g>
-                              <path d="M8 128L29 111H111L91 148H8Z" fill="#b8a984"/>
-                              <path d="M25 73H91V139H25Z" fill="#d7c7a5" stroke="#806d54" strokeWidth="2"/>
-                              <path d="M91 73L111 59V124L91 139Z" fill="#9b8062"/>
-                              <path d="M17 73L39 49H112L91 73Z" fill="#e8dfca" stroke="#87765f" strokeWidth="2"/>
-                              <path d="M25 86H91V103H25Z" fill="#bd4538"/>
-                              {Array.from({length:5},(_,i)=><path key={'gun-awning-'+i} d={'M'+(28+i*12)+' 86v17'} stroke="#fff0d8" strokeWidth="5"/> )}
-                              <rect x="35" y="108" width="48" height="31" fill="#5e929b" stroke="#eee2c9" strokeWidth="3"/>
-                              <path d="M59 108V139M35 124H83" stroke="#d7e8df" strokeWidth="2"/>
-                              <rect x="44" y="58" width="31" height="10" rx="2" fill="#f3dfb7"/>
-                              <text x="59" y="66" textAnchor="middle" fontSize="7" fontWeight="bold" fill="#594936">SHOP</text>
+                            </g>}{type==='gunshop'&&<g className="gun-shop-3d-reference">
+                              <path d="M3 143L28 119L119 119L96 160L3 160Z" fill="#9aa78b" stroke="#e5d7bd" strokeWidth="2"/>
+                              <path d="M8 139L29 119L116 119L94 151L8 151Z" fill="#668b50"/>
+                              <path d="M14 137L33 119L112 119L93 143L14 143Z" fill="#414b54" stroke="#d8cbb2" strokeWidth="2"/>
+                              <path d="M21 76H91V139H21Z" fill="#d8d2c5" stroke="#746f69" strokeWidth="2"/>
+                              <path d="M91 76L113 61V124L91 139Z" fill="#858b91" stroke="#555f68" strokeWidth="2"/>
+                              <path d="M14 76L38 51H113L91 76Z" fill="#e9e2d4" stroke="#707981" strokeWidth="2"/>
+                              <path d="M21 82H91V89H21Z" fill="#c93437"/>
+                              <path d="M91 82L113 67V74L91 89Z" fill="#a92631"/>
+                              <path d="M21 103H91V108H21Z" fill="#c93437"/>
+                              <path d="M91 103L113 88V94L91 108Z" fill="#a92631"/>
+                              {Array.from({length:5},(_,i)=><g key={'gun-shop-window-'+i}>
+                                <rect x={27+i*13} y="91" width="10" height="10" rx="1" fill="#438ba5" stroke="#e5e5dc" strokeWidth="1.5"/>
+                                <path d={'M'+(32+i*13)+' 91V101'} stroke="#bce3e8" strokeWidth="1"/>
+                              </g>)}
+                              <path d="M95 91L107 82V101L95 110Z" fill="#4a8ba0" stroke="#dce4dc" strokeWidth="1.5"/>
+                              <path d="M34 111H78V139H34Z" fill="#28536a" stroke="#e8dfca" strokeWidth="2"/>
+                              <path d="M56 111V139M34 125H78" stroke="#8dc4d0" strokeWidth="1.5"/>
+                              <path d="M17 76L38 51H113V58H38L17 83Z" fill="#d8cdb8" stroke="#7d7770" strokeWidth="1.5"/>
+                              <path d="M27 67L45 49H103L91 67Z" fill="#333e4b" stroke="#b8c2c7" strokeWidth="2"/>
+                              <path d="M34 64L49 53H99L87 64Z" fill="#253544"/>
+                              <path d="M43 61L51 54H86L92 59L85 63H57L52 67L45 66Z" fill="#dce5e7" stroke="#83929a" strokeWidth="1.2"/>
+                              <path d="M58 56L66 56L69 60L64 63L58 61Z" fill="#a9b8bd"/>
+                              <circle cx="92" cy="58" r="6" fill="none" stroke="#dc4a3e" strokeWidth="2"/>
+                              <path d="M92 49V54M92 62V67M83 58H88M96 58H101" stroke="#dc4a3e" strokeWidth="1.5"/>
+                              <rect x="42" y="37" width="57" height="17" rx="2" fill="#263544" stroke="#bfc7c8" strokeWidth="2"/>
+                              <path d="M45 40H96V51H45Z" fill="#354a5b"/>
+                              <text x="70" y="49" textAnchor="middle" fontSize="8" fontWeight="900" fill="#fff3df">GUN SHOP</text>
+                              <path d="M29 79H96V85H29Z" fill="#f0e5d0"/>
+                              <path d="M31 85H94V92H31Z" fill="#c83437"/>
+                              {Array.from({length:6},(_,i)=><path key={'gun-awning-stripe-'+i} d={'M'+(32+i*10)+' 85v7'} stroke="#fff0d8" strokeWidth="4"/> )}
+                              <path d="M3 115L24 96L48 96L27 115Z" fill="#7e8a91" stroke="#d2d7d4" strokeWidth="2"/>
+                              <path d="M7 113L27 98L45 98L25 113Z" fill="#53616a"/>
+                              <path d="M5 116L5 143M47 100V129M5 143L47 129" fill="none" stroke="#303e49" strokeWidth="2"/>
+                              {[[12,121],[21,114],[34,112],[41,119]].map(([x,y],i)=><g key={'gun-yard-crate-'+i}>
+                                <rect x={x} y={y} width="8" height="7" rx="1" fill={i%2?'#687c58':'#8c9566'} stroke="#35463b" strokeWidth="1"/>
+                                <path d={'M'+x+' '+(y+3)+'h8'} stroke="#c5c39a" strokeWidth="1"/>
+                              </g>)}
+                              <rect x="97" y="124" width="12" height="9" rx="1" fill="#5c6b70" stroke="#c4c7bc" strokeWidth="1"/>
+                              <path d="M99 124V133M105 124V133" stroke="#d5d4c7" strokeWidth="1"/>
+                              {[[12,148],[109,143],[16,91],[115,99]].map(([x,y],i)=><g key={'gun-shop-shrub-'+i}>
+                                <ellipse cx={x} cy={y+4} rx="7" ry="3" fill="#263d2c" opacity=".35"/>
+                                <circle cx={x} cy={y} r="5" fill={i%2?'#4c8c42':'#65a34d'} stroke="#b6ce8b" strokeWidth="1"/>
+                              </g>)}
+                              <path d="M2 153H95" stroke="#eee3cc" strokeWidth="3"/>
+                              <path d="M8 158L24 146L30 149L15 161Z" fill="#d9c7a4"/>
+                              <path d="M80 145L96 134L102 137L87 150Z" fill="#d9c7a4"/>
                             </g>}
                             {type==='hospital'&&<g className="hospital-3d-reference">
                               <path d="M3 139L29 119H119L94 158H3Z" fill="#9caa88" stroke="#d8d0b8" strokeWidth="2"/>
