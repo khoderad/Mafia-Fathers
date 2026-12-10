@@ -2023,3 +2023,45 @@
     filter:drop-shadow(0 3px 2px rgba(4,9,6,.48));
   }
 }
+
+
+/* GRAPHICS STAGE 2 · bespoke civic architecture and readable entrances */
+.game-app .ios-city-map .admin-defined-architecture>g{
+  filter:drop-shadow(0 7px 5px rgba(4,9,6,.58));
+  transition:filter .18s ease;
+}
+.game-app .ios-city-map .admin-defined-architecture>g>path{
+  stroke-linejoin:round;
+}
+.game-app .ios-city-map .admin-defined-architecture text{
+  paint-order:stroke;
+  stroke:#111710;
+  stroke-width:3px;
+  stroke-linejoin:round;
+  letter-spacing:.55px;
+}
+.game-app .ios-city-map .civic-roof-bank,
+.game-app .ios-city-map .civic-roof-hall,
+.game-app .ios-city-map .civic-roof-police,
+.game-app .ios-city-map .civic-roof-hospital,
+.game-app .ios-city-map .civic-roof-factory,
+.game-app .ios-city-map .civic-roof-garage,
+.game-app .ios-city-map .civic-roof-warehouse,
+.game-app .ios-city-map .civic-roof-office{
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.48));
+}
+.game-app .ios-city-map .residential-map-building{
+  filter:drop-shadow(0 6px 4px rgba(5,9,6,.5));
+}
+.game-app .ios-city-map .residential-map-building path{
+  stroke-linejoin:round;
+}
+.game-app .ios-city-map .commercial-map-building{
+  filter:drop-shadow(0 6px 5px rgba(8,7,4,.58));
+}
+@media(max-width:700px){
+  .game-app .ios-city-map .admin-defined-architecture>g,
+  .game-app .ios-city-map .residential-map-building{
+    filter:drop-shadow(0 3px 2px rgba(4,9,6,.48));
+  }
+}
