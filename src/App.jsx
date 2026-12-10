@@ -728,33 +728,33 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       ['home','park','home','home'],
       ['club','home','home','home'],
       ['casino','home','home','home'],
-      ['police','home','home','empty'],
-      ['gunshop','taxi','home','empty'],
-      ['shop','empty','empty','home']
+      ['police','home','home','home'],
+      ['gunshop','taxi','home','home'],
+      ['shop','home','home','home']
     ],
     [
-      ['gunshop','home','home','empty'],
-      ['factory','home','home','empty'],
-      ['factory','shop','empty','empty'],
-      ['bank','hospital','home','empty'],
-      ['realtor','home','empty','empty'],
-      ['realtor','home','empty','empty']
+      ['gunshop','home','home','home'],
+      ['factory','home','home','home'],
+      ['factory','shop','home','home'],
+      ['bank','hospital','home','home'],
+      ['realtor','home','home','home'],
+      ['realtor','home','home','home']
     ],
     [
-      ['home','realtor','home','empty'],
-      ['shop','home','empty','empty'],
-      ['taxi','park','home','empty'],
-      ['home','shop','empty','empty'],
-      ['realtor','home','empty','empty'],
-      ['taxi','home','empty','empty']
+      ['home','realtor','home','home'],
+      ['shop','home','home','home'],
+      ['taxi','park','home','home'],
+      ['home','shop','home','home'],
+      ['realtor','home','home','home'],
+      ['taxi','home','home','home']
     ],
     [
-      ['bank','home','empty','empty'],
-      ['casino','home','empty','empty'],
-      ['shop','home','empty','empty'],
-      ['club','home','empty','empty'],
-      ['gunshop','home','empty','empty'],
-      ['taxi','park','empty','empty']
+      ['bank','home','home','home'],
+      ['casino','home','home','home'],
+      ['shop','home','home','home'],
+      ['club','home','home','home'],
+      ['gunshop','home','home','home'],
+      ['taxi','park','home','home']
     ]
   ];
   const cityBlockParks=[[430,900,330,220],[2025,900,180,120],[1650,2100,180,130],[2025,2700,180,130]];
