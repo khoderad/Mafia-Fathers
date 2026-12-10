@@ -660,7 +660,6 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const host = useRef(null);
   const viewport = useRef(null);
   const [view, setView] = useState({ x: 0, y: 0, zoom: 0.1 });
-  const [mapEngine, setMapEngine] = useState('isocity');
   const [iranClock, setIranClock] = useState(() => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tehran' })));
   const isNight = iranClock.getHours() >= 19 || iranClock.getHours() < 6;
   const [cameraMode, setCameraMode] = useState('free');
@@ -1105,14 +1104,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     return undefined;
   }, []);
 
-  return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onDoubleClick={mapEngine==='nexora'?handleMapDoubleClick:undefined} onWheel={mapEngine==='nexora'?handleMapWheel:undefined} onPointerDown={mapEngine==='nexora'?pointerDown:undefined} onPointerMove={mapEngine==='nexora'?pointerMove:undefined} onPointerUp={mapEngine==='nexora'?pointerUp:undefined} onPointerCancel={mapEngine==='nexora'?pointerUp:undefined}>
-    <div style={{position:'absolute',top:12,left:12,zIndex:100,display:'flex',gap:8,flexWrap:'wrap',maxWidth:'calc(100% - 24px)',pointerEvents:'auto'}}>
-      <button type="button" onClick={()=>setMapEngine('isocity')} style={{border:'1px solid #d5bd8c',borderRadius:9,padding:'9px 13px',background:mapEngine==='isocity'?'#d8bd83':'rgba(15,27,30,.94)',color:mapEngine==='isocity'?'#1d2925':'#f6e8c7',fontWeight:800,boxShadow:'0 3px 12px #0008'}}>ISOCITY · نقشه جدید</button>
-      <button type="button" onClick={()=>setMapEngine('nexora')} style={{border:'1px solid #d5bd8c',borderRadius:9,padding:'9px 13px',background:mapEngine==='nexora'?'#d8bd83':'rgba(15,27,30,.94)',color:mapEngine==='nexora'?'#1d2925':'#f6e8c7',fontWeight:800,boxShadow:'0 3px 12px #0008'}}>NEXORA · نقشه قبلی</button>
-      {mapEngine==='isocity'&&<a href="https://iso-city.com/" target="_blank" rel="noreferrer" style={{border:'1px solid #d5bd8c',borderRadius:9,padding:'9px 13px',background:'rgba(15,27,30,.94)',color:'#f6e8c7',fontWeight:700,textDecoration:'none'}}>باز کردن مستقل ↗</a>}
-    </div>
-    {mapEngine==='isocity'&&<iframe title="IsoCity city builder preview" src="https://iso-city.com/" loading="eager" allow="fullscreen; gamepad; pointer-lock" referrerPolicy="strict-origin-when-cross-origin" style={{position:'absolute',inset:0,width:'100%',height:'100%',border:0,background:'#101a1c',zIndex:30}} />}
-    <div className="map-world" style={{display:mapEngine==='nexora'?'':'none',transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+') rotateX(14deg) scaleY(1.08)' }}>
+  return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onDoubleClick={handleMapDoubleClick} onWheel={handleMapWheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
+    <div className="map-world" style={{transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+') rotateX(14deg) scaleY(1.08)' }}>
       <div className="phaser-host" ref={host}>
         {<svg className="ios-city-map nexora-empty-grid" viewBox="0 0 2600 3200" role="img" aria-label="Nexora City 6 by 6 city map with 144 plot sections and assigned structures">
           <defs>
