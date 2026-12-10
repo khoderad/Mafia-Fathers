@@ -1239,16 +1239,25 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               {Array.from({length:4},(_,i)=><g key={'column-'+i}><rect x={31+i*16} y="86" width="6" height="49" fill="#f4ead3"/><path d={'M'+(28+i*16)+' 86h12'} stroke="#a99a7d" strokeWidth="4"/></g>)}
                               <rect x="52" y="116" width="15" height="23" fill="#7d6548"/>
                             </g>}
-                            {(type==='park'||type==='green')&&<g>
-                              <path d="M7 131L28 112H111L91 150H7Z" fill="#b4a77f"/>
-                              <path d="M16 124Q24 96 45 101Q53 78 72 91Q95 79 105 108L91 139H24Z" fill="#527c4c" stroke="#b7c98b" strokeWidth="3"/>
-                              <path d="M29 122Q36 98 52 106Q61 83 77 103Q91 99 94 120" fill="none" stroke="#9fbd78" strokeWidth="5"/>
-                              <rect x="59" y="110" width="7" height="27" fill="#795a3d"/>
-                              <circle cx="61" cy="91" r="23" fill="#477447" stroke="#9dbb78" strokeWidth="3"/>
-                              <circle cx="47" cy="105" r="13" fill="#5c8a50"/>
-                              <circle cx="78" cy="105" r="14" fill="#659451"/>
-                              <path d="M18 137Q57 124 98 138" fill="none" stroke="#e4d5a9" strokeWidth="4"/>
-                              <circle cx="28" cy="122" r="4" fill="#e8c86e"/><circle cx="91" cy="126" r="4" fill="#e8c86e"/>
+                            {(type==='park'||type==='green')&&<g className="full-green-park">
+                              <rect x="1" y="1" width="128" height="174" rx="8" fill="#4f824c" stroke="#b8ce8e" strokeWidth="3"/>
+                              <path d="M7 83Q34 65 64 83T123 83" fill="none" stroke="#6b9b58" strokeWidth="24" opacity=".8"/>
+                              <path d="M8 83Q34 65 64 83T122 83" fill="none" stroke="#e5d7ad" strokeWidth="9" strokeLinecap="round"/>
+                              <path d="M64 8V168" fill="none" stroke="#dfd0a4" strokeWidth="8" strokeLinecap="round"/>
+                              <path d="M64 8V168" fill="none" stroke="#f2e8c9" strokeWidth="2" strokeDasharray="5 8"/>
+                              <path d="M8 36Q30 25 51 36M77 130Q101 118 123 130" fill="none" stroke="#80a967" strokeWidth="4" opacity=".9"/>
+                              {[[20,22],[105,23],[21,143],[108,145],[43,55],[91,105],[43,117],[91,52]].map(([tx,ty],i)=><g key={'park-tree-'+i}>
+                                <ellipse cx={tx+2} cy={ty+8} rx="13" ry="7" fill="#203d2a" opacity=".3"/>
+                                <rect x={tx-2} y={ty+1} width="5" height="14" rx="2" fill="#76563b"/>
+                                <circle cx={tx} cy={ty-3} r={i<4?12:9} fill={i%2?'#477747':'#5d914e'} stroke="#a9c77d" strokeWidth="2"/>
+                                <circle cx={tx-4} cy={ty-7} r="4" fill="#91b96b" opacity=".8"/>
+                              </g>)}
+                              {[[37,18],[93,157],[36,157],[94,18]].map(([bx,by],i)=><g key={'park-bench-'+i}>
+                                <path d={'M'+(bx-7)+' '+by+'h14'} stroke="#795b3e" strokeWidth="4" strokeLinecap="round"/>
+                                <path d={'M'+(bx-5)+' '+(by-3)+'v7M'+(bx+5)+' '+(by-3)+'v7'} stroke="#d7c49a" strokeWidth="2"/>
+                              </g>)}
+                              <circle cx="64" cy="83" r="8" fill="#c6d6a0" stroke="#e8e0bf" strokeWidth="2"/>
+                              <circle cx="64" cy="83" r="3" fill="#6ca5a0"/>
                             </g>}
                             {type==='taxi'&&<g>
                               <path d="M12 128L31 110H108L91 148H12Z" fill="#b9aa83"/>
