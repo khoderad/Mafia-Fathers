@@ -2986,3 +2986,46 @@
 
 .game-app .map-full-panel>.map-shell{perspective:1800px!important;perspective-origin:50% 43%!important}
 .game-app .map-full-panel .map-world{transform-style:preserve-3d!important}
+
+
+/* NEXORA CITY · map rebuild stage 1: empty island and visible beach only */
+.game-app .stage-one-empty-island{
+  background:#173e4b!important;
+  filter:none!important;
+}
+.game-app .stage-one-empty-island .ios-city-map{
+  filter:none!important;
+  transition:none!important;
+}
+.game-app .stage-one-empty-island .map-buildings{
+  display:none!important;
+}
+.game-app .stage-one-empty-island .map-hint,
+.game-app .stage-one-empty-island .player-walk-pad{
+  display:none!important;
+}
+.game-app .stage-one-empty-island .ocean-ripples .ocean-ripple,
+.game-app .stage-one-empty-island .shore-shimmer{
+  animation-duration:18s,10s;
+}
+
+
+/* STAGE 1 MOBILE RENDER FIX · keep the SVG island above the Phaser fallback canvas.
+   Phaser creates an opaque canvas after the SVG inside the same host; on iOS
+   that canvas was covering the island artwork with only its flat background. */
+.game-app .stage-one-empty-island .phaser-host{
+  background:transparent!important;
+}
+.game-app .stage-one-empty-island .phaser-host canvas{
+  display:none!important;
+}
+.game-app .stage-one-empty-island .phaser-host .ios-city-map{
+  position:absolute!important;
+  inset:0!important;
+  z-index:2!important;
+  display:block!important;
+  width:7800px!important;
+  height:9600px!important;
+  max-width:none!important;
+  pointer-events:auto;
+}
