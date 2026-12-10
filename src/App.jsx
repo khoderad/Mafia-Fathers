@@ -700,21 +700,19 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const commercialShopDisplayPositions = new Map();
   // One shared block plan drives both parcel boundaries and buildings.
   // Every block is inset from the street corridors; the civic square and parks stay clear.
-  const cityBlockColumns=[[150,580],[780,950],[1550,1750],[1950,2100],[2300,2430]];
+  // Canonical city grid: 6 columns × 6 rows = 36 numbered blocks.
+  // Every block is divided into four independently allocatable quarter-block sectors.
+  const cityBlockColumns=[[150,580],[780,950],[1120,1270],[1550,1750],[1950,2100],[2300,2430]];
   const cityBlockRows=[[150,520],[700,950],[1120,1320],[1680,1880],[2040,2280],[2460,2900]];
   const cityBlockParks=[[430,900,330,220],[2025,900,180,120],[1650,2100,180,130],[2025,2700,180,130]];
   const plannedCityBlocks=[];
   cityBlockRows.forEach(([y1,y2],ri)=>cityBlockColumns.forEach(([x1,x2],ci)=>{
     const cx=(x1+x2)/2,cy=(y1+y2)/2;
-    const civic=cx>1080&&cx<1520&&cy>1370&&cy<1830;
-    const park=cityBlockParks.some(([px,py,pw,ph])=>Math.abs(cx-px)<pw/2+25&&Math.abs(cy-py)<ph/2+25);
-    if(!civic&&!park){
-      const commercial=(ri===1&&[1,3,4].includes(ci))||(ri===3&&[0,4].includes(ci))||(ri===4&&[2,3].includes(ci));
-      const industrial=ri===5&&[0,4,5].includes(ci);
-      plannedCityBlocks.push({x:x1+18,y:y1+18,w:x2-x1-36,h:y2-y1-36,ri,ci,commercial,industrial});
-    }
+    const commercial=(ri===1&&[1,3,4].includes(ci))||(ri===3&&[0,4].includes(ci))||(ri===4&&[2,3].includes(ci));
+    const industrial=ri===5&&[0,4,5].includes(ci);
+    plannedCityBlocks.push({blockNumber:ri*6+ci+1,x:x1+18,y:y1+18,w:x2-x1-36,h:y2-y1-36,ri,ci,commercial,industrial});
   }));
-  // Reserve designed parks and permanent landmarks before allocating player/public assets.
+  // Reserve permanent parks and landmarks before creating the 144 quarter-block slots.
   const fixedParkFootprints=[
     {x:430,y:900,rx:165,ry:110},
     {x:2025,y:900,rx:90,ry:60},
@@ -726,41 +724,49 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     {x:390,y:1300,rx:85,ry:85},
     {x:2025,y:350,rx:85,ry:85}
   ];
-  const cityPlacementCandidates=[];
-  const isRoadClear=(x,y,rx,ry)=>{
-    for(const seg of cityRoadSegments){
-      const [x1,y1,x2,y2,half]=seg;
-      if(y1===y2){
-        if(x>=Math.min(x1,x2)-rx&&x<=Math.max(x1,x2)+rx&&Math.abs(y-y1)<half+ry+18)return false;
-      }else if(x1===x2){
-        if(y>=Math.min(y1,y2)-ry&&y<=Math.max(y1,y2)+ry&&Math.abs(x-x1)<half+rx+18)return false;
-      }else if(distanceToRoadSegment(x,y,seg)<half+Math.max(rx,ry)+18)return false;
-    }
-    return true;
-  };
-  for(let y=220;y<=2980;y+=40)for(let x=220;x<=2380;x+=40){
-    const insideBlock=plannedCityBlocks.some(b=>x>=b.x+62&&x<=b.x+b.w-62&&y>=b.y+82&&y<=b.y+b.h-82);
-    if(insideBlock&&isRoadClear(x,y,62,82))cityPlacementCandidates.push({x,y});
-  }
-  const occupiedCityFootprints=[...fixedParkFootprints,...fixedLandmarkFootprints].map(p=>({...p}));
-  const overlapsCityFootprint=(x,y,rx,ry,p,gap=24)=>
+  const overlapsCityFootprint=(x,y,rx,ry,p,gap=18)=>
     Math.abs(x-p.x)<rx+p.rx+gap&&Math.abs(y-p.y)<ry+p.ry+gap;
+  const quarterBlockSlots=[];
+  plannedCityBlocks.forEach(block=>{
+    const halfW=block.w/2,halfH=block.h/2;
+    for(let sector=1;sector<=4;sector++){
+      const col=(sector-1)%2,row=Math.floor((sector-1)/2);
+      const x=block.x+col*halfW+halfW/2;
+      const y=block.y+row*halfH+halfH/2;
+      const rx=Math.max(28,halfW-17),ry=Math.max(34,halfH-17);
+      const reserved=[...fixedParkFootprints,...fixedLandmarkFootprints]
+        .some(p=>overlapsCityFootprint(x,y,rx,ry,p,8));
+      if(!reserved&&isRoadClear(x,y,rx,ry)){
+        quarterBlockSlots.push({blockNumber:block.blockNumber,sector,x,y,rx,ry,commercial:block.commercial,industrial:block.industrial});
+      }
+    }
+  });
+  const occupiedCityFootprints=[...fixedParkFootprints,...fixedLandmarkFootprints].map(p=>({...p}));
+  const availableQuarterSlots=[...quarterBlockSlots];
   const allocateCityFootprint=(entity,kind)=>{
-    const rx=kind==='park'?88:kind==='civic'?66:kind==='commercial'?58:56;
-    const ry=kind==='park'?76:kind==='civic'?104:kind==='commercial'?100:kind==='residential'||kind==='personal'||kind==='plot'?100:82;
+    // Town Hall is the sole exception: it occupies the landscaped central civic plaza.
+    if(kind==='civic'&&entity.building_type==='city_hall'){
+      const hall={x:1300,y:1600,rx:112,ry:112,blockNumber:0,sector:0,civicPlaza:true};
+      occupiedCityFootprints.push(hall);
+      return hall;
+    }
     const rawX=kind==='residential'?Number(entity.map_x)*26:Number(entity.x)*26;
     const rawY=kind==='residential'?Number(entity.map_y)*32:Number(entity.y)*32;
     const preferred={x:Number.isFinite(rawX)?rawX:1300,y:Number.isFinite(rawY)?rawY:1600};
-    const candidates=cityPlacementCandidates.filter(p=>
-      plannedCityBlocks.some(block=>p.x>=block.x+rx&&p.x<=block.x+block.w-rx&&p.y>=block.y+ry&&p.y<=block.y+block.h-ry)&&
-      isRoadClear(p.x,p.y,rx,ry)&&
-      !occupiedCityFootprints.some(o=>overlapsCityFootprint(p.x,p.y,rx,ry,o))
+    const candidates=availableQuarterSlots.filter(slot=>
+      (kind!=='commercial'||slot.commercial)&&
+      (kind!=='industrial'||slot.industrial)&&
+      !occupiedCityFootprints.some(o=>overlapsCityFootprint(slot.x,slot.y,slot.rx,slot.ry,o,10))
     );
     if(!candidates.length)return null;
-    candidates.sort((a,b)=>Math.hypot(a.x-preferred.x,a.y-preferred.y)-Math.hypot(b.x-preferred.x,b.y-preferred.y));
-    const chosen={x:candidates[0].x,y:candidates[0].y,rx,ry};
-    occupiedCityFootprints.push(chosen);
-    return chosen;
+    candidates.sort((a,b)=>
+      Math.hypot(a.x-preferred.x,a.y-preferred.y)-Math.hypot(b.x-preferred.x,b.y-preferred.y)
+    );
+    const chosen=candidates[0];
+    availableQuarterSlots.splice(availableQuarterSlots.indexOf(chosen),1);
+    const position={...chosen};
+    occupiedCityFootprints.push(position);
+    return position;
   };
   const cityStructurePositions=new Map();
   const residentialBuildingPositions=new Map();
