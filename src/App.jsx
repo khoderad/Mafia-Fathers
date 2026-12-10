@@ -685,17 +685,17 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   };
   const isoAssetForType = (type, variant = 0) => {
     const key = String(type || '').toLowerCase();
-    if (['home','residential','house','apartment_low'].includes(key)) return variant % 4 === 0 ? '/assets/isocity/house_medium.webp' : '/assets/isocity/house_small.webp';
-    if (['largehome','large_residential','apartment','tower','mansion'].includes(key)) return variant % 2 ? '/assets/isocity/mansion.webp' : '/assets/isocity/house_medium.webp';
-    if (key === 'hospital') return '/assets/isocity/hospital.webp';
-    if (['police','police_station'].includes(key)) return '/assets/isocity/police_station.webp';
-    if (['park','green','green_space'].includes(key)) return '/assets/isocity/park.webp';
-    if (['factory','industrial'].includes(key)) return '/assets/isocity/industrial.webp';
-    if (key === 'warehouse') return '/assets/isocity/warehouse.webp';
-    if (['bank','city_hall','townhall','court','courthouse','university','school'].includes(key)) return '/assets/isocity/university.webp';
-    if (['club','nightclub','casino','gunshop','gun_shop','shop','commercial','taxi','taxi_stand','garage'].includes(key)) return variant % 2 ? '/assets/isocity/shop_medium.webp' : '/assets/isocity/shop_small.webp';
-    if (['office','realtor','real_estate','jewelry','car_factory','fashion_brand','safehouse'].includes(key)) return '/assets/isocity/commercial.webp';
-    return '/assets/isocity/house_small.webp';
+    if (['home','residential','house','apartment_low'].includes(key)) return variant % 4 === 0 ? '/assets/isocity/house_medium.svg' : '/assets/isocity/house_small.svg';
+    if (['largehome','large_residential','apartment','tower','mansion'].includes(key)) return variant % 2 ? '/assets/isocity/mansion.svg' : '/assets/isocity/house_medium.svg';
+    if (key === 'hospital') return '/assets/isocity/hospital.svg';
+    if (['police','police_station'].includes(key)) return '/assets/isocity/police_station.svg';
+    if (['park','green','green_space'].includes(key)) return '/assets/isocity/park.svg';
+    if (['factory','industrial'].includes(key)) return '/assets/isocity/industrial.svg';
+    if (key === 'warehouse') return '/assets/isocity/warehouse.svg';
+    if (['bank','city_hall','townhall','court','courthouse','university','school'].includes(key)) return '/assets/isocity/university.svg';
+    if (['club','nightclub','casino','gunshop','gun_shop','shop','commercial','taxi','taxi_stand','garage'].includes(key)) return variant % 2 ? '/assets/isocity/shop_medium.svg' : '/assets/isocity/shop_small.svg';
+    if (['office','realtor','real_estate','jewelry','car_factory','fashion_brand','safehouse'].includes(key)) return '/assets/isocity/commercial.svg';
+    return '/assets/isocity/house_small.svg';
   };
   const isoLabelForType = (type) => ({
     home:'RESIDENTIAL',largeHome:'LARGE RESIDENCE',shop:'SHOP',gunshop:'GUN SHOP',
