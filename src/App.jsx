@@ -1433,6 +1433,16 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                   <path d={'M'+(w*.12)+' '+(height*.28)+'h'+(w*.7)+'v4h-'+(w*.7)+'z'} fill="#b8a47c" opacity=".75"/>
                   <path d={'M'+(w*.12)+' '+(height*.28)+'v-5m'+(w*.23)+' 5v-5m'+(w*.23)+' 5v-5m'+(w*.24)+' 5v-5'} stroke="#d4c49d" strokeWidth="1"/>
                 </g>}
+                <g className="home-roof-terrace" pointerEvents="none">
+                  <path d={'M-'+(w*.72)+' -'+(height*.48-3)+'L0 -'+(height*.48+9)+' '+(w*.72)+' -'+(height*.48-3)+' 0 -'+(height*.48-15)+'Z'} fill="#c1ae87" stroke="#e0d0ad" strokeWidth="1.1"/>
+                  <path d={'M-'+(w*.52)+' -'+(height*.48-7)+'h'+(w*1.04)+'v3h-'+(w*1.04)+'z'} fill="#4d5146" opacity=".9"/>
+                  <rect x={w*.2} y={-height*.48-15} width="7" height="6" fill="#3c433b" stroke="#b8a77f" strokeWidth=".8"/>
+                </g>
+                <g className="home-ground-entrance" pointerEvents="none">
+                  <path d={'M-'+(w*.22)+' '+(height*.7)+'h'+(w*.44)+'v'+(height*.22)+'h-'+(w*.44)+'z'} fill="#272a24" stroke="#c3a879" strokeWidth="1"/>
+                  <path d={'M-'+(w*.22)+' '+(height*.7)+'h'+(w*.44)} stroke="#e2c58e" strokeWidth="2"/>
+                  <circle cx={w*.17} cy={height*.83} r="1.5" fill="#e9cf91"/>
+                </g>
                 {h.seed%4===0&&<g className="roof-equipment">
                   <rect x={-w*.62} y={-height*.48-7} width="9" height="7" fill="#343a34" stroke="#a89a78" strokeWidth=".8"/>
                   <path d={'M'+(w*.25)+' -'+(height*.48+3)+'v-9h7v9'} fill="#514d40" stroke="#b3a17b" strokeWidth=".8"/>
@@ -1477,6 +1487,23 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                 {b.building_type==='office'&&<g className="civic-roof-office"><path d="M-19 -4H19V1H-19Z" fill="#bdc8b4"/><path d="M-15 -7V-17M-5 -7V-17M5 -7V-17M15 -7V-17" stroke="#d5dfcf" strokeWidth="2"/></g>}
                 <path d={`M-${w*.28} ${wall+h*.45-1}H${w*.28}V${wall+h*.45+11}H-${w*.28}Z`} fill="#252a24" stroke="#b79b69" strokeWidth="1.2"/>
                 <path d={`M-3 ${wall+h*.45+2}V${wall+h*.45+10}M3 ${wall+h*.45+2}V${wall+h*.45+10}`} stroke="#d6bd8b" strokeWidth="1"/>
+                <g className="civic-rooftop-layer" pointerEvents="none">
+                  <path d={'M-'+(w+5)+' -2L0 -'+(h+8)+' '+(w+5)+' -2 0 '+(h+8)+'Z'} fill="#d5c29a" stroke="#ead9b7" strokeWidth="1.4"/>
+                  <path d={'M-'+(w*.72)+' -'+(h*.32)+'L0 -'+(h*.32+12)+' '+(w*.72)+' -'+(h*.32)+' 0 -'+(h*.32-12)+'Z'} fill="#6c6654" stroke="#d3c29b" strokeWidth="1"/>
+                  <path d={'M-'+(w*.55)+' -'+(h*.32)+'V-'+(h*.32+12)+' M'+(w*.55)+' -'+(h*.32)+'V-'+(h*.32+12)} stroke="#b8aa88" strokeWidth="1.2"/>
+                  <rect x={w*.27} y={-h*.56} width="10" height="7" rx="1" fill="#343b35" stroke="#b6a47e" strokeWidth="1"/>
+                  <rect x={-w*.48} y={-h*.68} width="13" height="8" rx="1" fill="#4d5148" stroke="#c6b48a" strokeWidth="1"/>
+                  <path d={'M-'+(w+4)+' -1L0 '+(h+4)+' '+(w+4)+' -1'} fill="none" stroke="#f1dfb8" strokeWidth="1.5" opacity=".72"/>
+                </g>
+                <g className="civic-facade-balconies" pointerEvents="none">
+                  {Array.from({length:civicLarge?3:2},(_,i)=>{
+                    const by=wall*.28+i*15;
+                    return <g key={'balcony-'+i}>
+                      <path d={'M-'+(w*.78)+' '+by+'h'+(w*1.48)+'v3h-'+(w*1.48)+'z'} fill="#c1ad83" stroke="#665b45" strokeWidth=".8"/>
+                      <path d={'M-'+(w*.75)+' '+(by-6)+'v6m'+(w*.32)+' -6v6m'+(w*.32)+' -6v6m'+(w*.32)+' -6v6'} stroke="#e1d2b0" strokeWidth="1.1"/>
+                    </g>;
+                  })}
+                </g>
                 <g className="civic-entrance-details" pointerEvents="none">
                   <path d={`M-${w*.34} ${wall+h*.45-3}H${w*.34}L${w*.43} ${wall+h*.45+2}H-${w*.43}Z`} fill="#c4a36a" stroke="#ead5a8" strokeWidth="1.1"/>
                   <path d={`M-4 ${wall+h*.45+1}H4V${wall+h*.45+10}H-4Z`} fill="#52645d" stroke="#d4bd8d" strokeWidth="1"/>
