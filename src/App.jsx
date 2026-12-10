@@ -1072,7 +1072,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                     <rect x={x+158} y={y+202} width="130" height="176" rx="8"/>
                   </g>
                   {r===0&&<g className="nexora-first-row-buildings">
-                    {Array.from({length:6},(_,blockCol)=>{
+                    {(()=>{
                       const plans=[
                         ['home','home','home','home'],
                         ['home','shop','police','home'],
@@ -1082,8 +1082,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                         ['club','casino','tower','park']
                       ];
                       const labels={home:'HOME',shop:'SHOP',police:'POLICE',townhall:'TOWN HALL',park:'PARK',club:'CLUB',casino:'CASINO',tower:'SKY TOWER'};
-                      return <g key={'nexora-placed-block-'+(blockCol+1)} className={'nexora-placed-block block-'+(blockCol+1)}>
-                        {plans[blockCol].map((type,sector)=>{
+                      return <g key={'nexora-placed-block-'+(c+1)} className={'nexora-placed-block block-'+(c+1)}>
+                        {plans[c].map((type,sector)=>{
                           const px=x+12+(sector%2)*146;
                           const py=y+12+Math.floor(sector/2)*190;
                           return <g key={'lot-'+sector} className={'nexora-placed-lot lot-'+type} transform={'translate('+px+' '+py+')'}>
@@ -1179,10 +1179,10 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                         })}
                         <g transform={'translate('+(x+8)+' '+(y-25)+')'}>
                           <rect width="100" height="22" rx="8" fill="#14251f" stroke="#dfc28c" strokeWidth="2"/>
-                          <text x="50" y="15" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#fff0cc">{blockCol+1}-1</text>
+                          <text x="50" y="15" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#fff0cc">{c+1}-1</text>
                         </g>
                       </g>;
-                    })}
+                    })()}
                   </g>}
                   <path d={'M'+(x+150)+' '+(y+5)+'V'+(y+h-5)+' M'+(x+5)+' '+(y+195)+'H'+(x+w-5)} stroke="#303936" strokeWidth="14"/>
                   <path d={'M'+(x+150)+' '+(y+5)+'V'+(y+h-5)+' M'+(x+5)+' '+(y+195)+'H'+(x+w-5)} stroke="#c9bd99" strokeWidth="1.8" strokeDasharray="9 10" opacity=".85"/>
