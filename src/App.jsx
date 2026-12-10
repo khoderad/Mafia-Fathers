@@ -685,7 +685,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     return routes;
   })();
   const trafficRoutesKey=trafficRoutes.map(route=>route.points.map(point=>point.join(',')).join(';')).join('|');
-  const intersectionSignals=Array.from({length:5},(_,row)=>Array.from({length:5},(_,col)=>({id:`${row}-${col}`,x:646+col*332+8,y:760+row*430+8}))).flat();
+  const intersectionSignals=Array.from({length:5},(_,row)=>Array.from({length:5},(_,col)=>({id:`${row}-${col}`,x:646+col*332,y:760+row*430}))).flat();
   const signalFor=(intersectionId,direction,now)=>{
     const phaseDuration=6000,phase=Math.floor(now/phaseDuration)%4,elapsed=now%phaseDuration;
     if(phase!==direction)return 'red';
