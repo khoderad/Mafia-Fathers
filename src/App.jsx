@@ -664,14 +664,14 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const isNight = iranClock.getHours() >= 19 || iranClock.getHours() < 6;
   // IsoCity visual projection only: the original Nexora 6×6 blocks and 4 plots per block remain the source of truth.
   const isoPointForSlot = (slot) => {
-    if (!slot) return { x: 1300, y: 1600, depth: 0 };
+    if (!slot) return { x: 1300, y: 1300, depth: 0 };
     if (Number.isFinite(Number(slot.blockNumber)) && Number.isFinite(Number(slot.sector))) {
       const blockIndex = Math.max(0, Number(slot.blockNumber) - 1);
       const blockRow = Math.floor(blockIndex / 6), blockCol = blockIndex % 6;
       const sectorIndex = Math.max(0, Number(slot.sector) - 1);
       const tileRow = blockRow * 3 + Math.floor(sectorIndex / 2);
       const tileCol = blockCol * 3 + (sectorIndex % 2);
-      return { x: 1300 + (tileCol - tileRow) * 75, y: 1600 + (tileCol + tileRow) * 41, depth: tileRow + tileCol };
+      return { x: 1300 + (tileCol - tileRow) * 75, y: 1300 + (tileCol + tileRow) * 41, depth: tileRow + tileCol };
     }
     return isoPointFromLegacy(slot.x, slot.y);
   };
@@ -1153,7 +1153,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   }, []);
 
   return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onDoubleClick={handleMapDoubleClick} onWheel={handleMapWheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
-    <div className="map-world" style={{transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+') rotateX(14deg) scaleY(1.08)' }}>
+    <div className="map-world" style={{transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+')' }}>
       <div className="phaser-host" ref={host}>
         {<svg className="ios-city-map nexora-empty-grid" viewBox="0 0 2600 3200" role="img" aria-label="Nexora City 6 by 6 city map with 144 plot sections and assigned structures">
           <defs>
@@ -1390,7 +1390,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <path d="M1300 860L2545 2297L1300 3025L55 2297Z" fill="#66865f" stroke="#c7b782" strokeWidth="8"/>
           <g>
             {Array.from({length:324},(_,i)=>{
-              const r=Math.floor(i/18),c=i%18,x=1300+(c-r)*75,y=1600+(c+r)*41;
+              const r=Math.floor(i/18),c=i%18,x=1300+(c-r)*75,y=1300+(c+r)*41;
               const roadRow=r%3===2,roadCol=c%3===2,road=roadRow||roadCol;
               const points=[x+','+(y-41),(x+75)+','+y,x+','+(y+41),(x-75)+','+y].join(' ');
               return <g key={'iso-tile-'+r+'-'+c}>
