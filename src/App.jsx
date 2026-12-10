@@ -1363,7 +1363,55 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                                 <circle cx="18" cy="17" r="7" fill="#222b30"/><circle cx="65" cy="17" r="7" fill="#222b30"/>
                               </g>
                             </g>}
-                            {(type==='townhall'||type==='bank'||type==='court')&&<g>
+                            {type==='bank'&&<g className="city-bank-3d">
+                              <path d="M2 143L29 121H119L94 160H2Z" fill="#a8b47b" stroke="#e6d9bd" strokeWidth="2"/>
+                              <path d="M8 135L31 119H114L92 145H8Z" fill="#d9d0b9"/>
+                              <path d="M17 77H93V139H17Z" fill="#d7c6a9" stroke="#766b68" strokeWidth="2"/>
+                              <path d="M93 77L116 60V123L93 139Z" fill="#9d8b83" stroke="#665f65" strokeWidth="2"/>
+                              <path d="M8 77L35 49H116L93 77Z" fill="#f2e3c9" stroke="#86796e" strokeWidth="2"/>
+                              <path d="M12 72L35 47H117L95 73Z" fill="#293d59" stroke="#d6b36a" strokeWidth="4"/>
+                              <path d="M15 78H95V86H15Z" fill="#e3ae3f"/>
+                              <path d="M95 78L117 62V70L95 86Z" fill="#c58b32"/>
+                              <path d="M17 89H93V96H17Z" fill="#294968"/>
+                              <path d="M17 96H93V119H17Z" fill="#4d9db5" stroke="#f1e4ce" strokeWidth="2"/>
+                              {Array.from({length:3},(_,i)=><g key={'bank-window-'+i}>
+                                <path d={'M'+(23+i*22)+' 97V118'} stroke="#d7eef0" strokeWidth="2"/>
+                                <path d={'M'+(25+i*22)+' 99L'+(38+i*22)+' 99'} stroke="#a9d8e0" strokeWidth="1.5"/>
+                              </g>)}
+                              <path d="M93 96L116 80V103L93 119Z" fill="#315b78" stroke="#e6d8bf" strokeWidth="2"/>
+                              <path d="M24 79L35 63H95V79Z" fill="#d9c6a6"/>
+                              <path d="M17 82H96V93H17Z" fill="#d79b32" stroke="#775c36" strokeWidth="2"/>
+                              <rect x="21" y="83" width="70" height="19" rx="2" fill="#263e5c" stroke="#e9b64c" strokeWidth="3"/>
+                              <text x="56" y="97" textAnchor="middle" fontSize="13" fontWeight="bold" fill="#ffd66b">BANK</text>
+                              <path d="M27 104H36V137H27Z" fill="#e8d4b0" stroke="#9e8665" strokeWidth="1.5"/>
+                              <path d="M77 104H86V137H77Z" fill="#e8d4b0" stroke="#9e8665" strokeWidth="1.5"/>
+                              <path d="M24 103H39M74 103H89" stroke="#f5d99e" strokeWidth="4"/>
+                              <rect x="45" y="113" width="23" height="26" rx="10" fill="#5bb2c4" stroke="#f4e5ce" strokeWidth="3"/>
+                              <path d="M56.5 114V138" stroke="#d5f0ec" strokeWidth="1.5"/>
+                              <path d="M41 139L71 139L78 148H34Z" fill="#d8c6a9" stroke="#8e7c68" strokeWidth="2"/>
+                              <path d="M30 147H82" stroke="#f4e4c9" strokeWidth="3"/>
+                              <path d="M101 104L114 95V124L101 133Z" fill="#303e55" stroke="#d2b16a" strokeWidth="2"/>
+                              <circle cx="107.5" cy="113" r="8" fill="#182b42" stroke="#d4b36d" strokeWidth="2"/>
+                              <circle cx="107.5" cy="113" r="4" fill="none" stroke="#d4b36d" strokeWidth="1.5"/>
+                              <path d="M105 113H110M107.5 110V116" stroke="#d4b36d" strokeWidth="1.2"/>
+                              <circle cx="56" cy="43" r="17" fill="#d99a25" stroke="#ffe18a" strokeWidth="3"/>
+                              <circle cx="56" cy="43" r="12" fill="#f3bd42" stroke="#9b6821" strokeWidth="1.5"/>
+                              <text x="56" y="51" textAnchor="middle" fontSize="22" fontWeight="bold" fill="#80521b">$</text>
+                              <path d="M39 42L39 26M73 42V25" stroke="#d8b36b" strokeWidth="3"/>
+                              <path d="M39 26L28 21L39 16Z" fill="#315c91" stroke="#d9c38b" strokeWidth="1"/>
+                              <path d="M73 25L84 20L73 15Z" fill="#315c91" stroke="#d9c38b" strokeWidth="1"/>
+                              <path d="M25 21L37 26" stroke="#f2f0e5" strokeWidth="1.5"/>
+                              <rect x="18" y="121" width="12" height="19" rx="2" fill="#2778a0" stroke="#e4d5bb" strokeWidth="1.5"/>
+                              <rect x="20" y="124" width="8" height="6" fill="#9fd1d7"/>
+                              <path d="M21 133H27M21 136H27" stroke="#e5c76d" strokeWidth="1.5"/>
+                              <rect x="92" y="125" width="12" height="17" rx="2" fill="#2778a0" stroke="#e4d5bb" strokeWidth="1.5"/>
+                              <rect x="94" y="128" width="8" height="5" fill="#9fd1d7"/>
+                              {[[10,130],[111,132],[15,151],[103,151],[5,91],[119,91]].map(([tx,ty],i)=><g key={'bank-landscape-'+i}>
+                                <circle cx={tx} cy={ty+4} r={i<2?8:6} fill="#345a37" opacity=".35"/>
+                                <circle cx={tx} cy={ty} r={i<2?9:6} fill={i%2?'#4b8245':'#65964d'} stroke="#b3cb83" strokeWidth="1.3"/>
+                              </g>)}
+                            </g>}
+                            {(type==='townhall'||type==='court')&&<g>
                               <path d="M4 132L28 112H114L91 151H4Z" fill="#c5b58c"/>
                               <path d="M23 77H92V139H23Z" fill="#e4d9bd" stroke="#8d8068" strokeWidth="2"/>
                               <path d="M92 77L111 63V125L92 139Z" fill="#a9987d"/>
