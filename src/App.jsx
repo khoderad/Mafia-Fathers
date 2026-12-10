@@ -1205,7 +1205,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onDoubleClick={handleMapDoubleClick} onWheel={handleMapWheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
     <div className="map-world" style={{ transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+')' }}>
       <div className="phaser-host" ref={host}>
-        {<svg className="ios-city-map" viewBox="0 0 7800 9600" role="img" aria-label="Irregular island city map of Little Italy">
+        {<svg className="ios-city-map" viewBox="450 2700 6900 4300" role="img" aria-label="Irregular island city map of Little Italy">
           <defs>
             <linearGradient id="ios-ground" x2="0" y2="1"><stop stopColor="#394238"/><stop offset="1" stopColor="#202720"/></linearGradient>
             <linearGradient id="ios-water" x2="0.18" y2="1"><stop stopColor="#46717a"/><stop offset=".22" stopColor="#28515e"/><stop offset=".58" stopColor="#183a48"/><stop offset="1" stopColor="#0c202c"/></linearGradient>
@@ -1954,9 +1954,9 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           </g>
           <g className="harbor-boats" pointerEvents="none">
             {[
-              {x:2545,y:1040,s:1.05,c:'#e8e0c9',deck:'#9a7953'},
-              {x:2570,y:1510,s:.82,c:'#d8e2dc',deck:'#526c70'},
-              {x:2540,y:2070,s:1.12,c:'#d6d0bd',deck:'#8a5d49'}
+              {x:5814,y:5218,s:1.05,c:'#e8e0c9',deck:'#9a7953'},
+              {x:5342,y:5855,s:.82,c:'#d8e2dc',deck:'#526c70'},
+              {x:4716,y:6190,s:1.12,c:'#d6d0bd',deck:'#8a5d49'}
             ].map((boat,i)=><g key={'harbor-boat-'+i} transform={'translate('+boat.x+' '+boat.y+') scale('+boat.s+')'}>
               <ellipse cx="4" cy="12" rx="38" ry="15" fill="#07151a" opacity=".55"/>
               <path d="M-42 0L-30 -13H27L43 0 29 18H-28Z" fill="#1b2929" stroke="#d5c6a2" strokeWidth="2.4"/>
