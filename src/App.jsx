@@ -1943,6 +1943,24 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             </g>)}
           </g>
           </g>
+          <g className="harbor-port-piers" pointerEvents="none">
+            {[
+              {x:6040,y:4240,len:500},
+              {x:6140,y:4740,len:440},
+              {x:6060,y:5260,len:510}
+            ].map((pier,i)=><g key={'harbor-pier-'+i} transform={'translate('+pier.x+' '+pier.y+')'}>
+              <path d={'M-18 18L'+(pier.len+10)+' -56L'+(pier.len+40)+' -12L12 62Z'} fill="#081820" opacity=".42"/>
+              <path d={'M0 0L'+pier.len+' -72L'+(pier.len+28)+' -28L28 44Z'} fill="#76583b" stroke="#d1b68a" strokeWidth="5"/>
+              <path d={'M8 4L'+pier.len+' -64M18 23L'+(pier.len+12)+' -42'} stroke="#b58a5b" strokeWidth="3" opacity=".9"/>
+              {Array.from({length:10},(_,n)=><path key={'plank-'+n} d={'M'+(30+n*(pier.len-50)/9)+' '+(39-n*7.2)+'l18 26'} stroke="#3c3328" strokeWidth="3" opacity=".7"/>)}
+              {Array.from({length:6},(_,n)=><g key={'pier-post-'+n} transform={'translate('+(24+n*(pier.len-20)/5)+' '+(40-n*14.4)+')'}>
+                <path d="M-5 0v28h10V0Z" fill="#4b3a2b" stroke="#b28c5b" strokeWidth="2"/>
+                <ellipse cy="0" rx="7" ry="4" fill="#d0b080" stroke="#59432e" strokeWidth="1.5"/>
+              </g>)}
+              <path d={'M'+(pier.len-30)+' -64l32 -16 32 46 -32 16Z'} fill="#9b7950" stroke="#e1c99a" strokeWidth="3"/>
+              <path d={'M'+(pier.len-17)+' -57l17 -8 17 23 -17 8Z'} fill="#6e8c8a" stroke="#d9d1b7" strokeWidth="2"/>
+            </g>)}
+          </g>
           <g className="harbor-boats" pointerEvents="none">
             {[
               {x:5814,y:5218,s:1.05,c:'#e8e0c9',deck:'#9a7953'},
