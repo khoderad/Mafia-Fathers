@@ -1339,6 +1339,15 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                 {b.building_type==='office'&&<g className="civic-roof-office"><path d="M-19 -4H19V1H-19Z" fill="#bdc8b4"/><path d="M-15 -7V-17M-5 -7V-17M5 -7V-17M15 -7V-17" stroke="#d5dfcf" strokeWidth="2"/></g>}
                 <path d={`M-${w*.28} ${wall+h*.45-1}H${w*.28}V${wall+h*.45+11}H-${w*.28}Z`} fill="#252a24" stroke="#b79b69" strokeWidth="1.2"/>
                 <path d={`M-3 ${wall+h*.45+2}V${wall+h*.45+10}M3 ${wall+h*.45+2}V${wall+h*.45+10}`} stroke="#d6bd8b" strokeWidth="1"/>
+                <g className="civic-entrance-details" pointerEvents="none">
+                  <path d={`M-${w*.34} ${wall+h*.45-3}H${w*.34}L${w*.43} ${wall+h*.45+2}H-${w*.43}Z`} fill="#c4a36a" stroke="#ead5a8" strokeWidth="1.1"/>
+                  <path d={`M-4 ${wall+h*.45+1}H4V${wall+h*.45+10}H-4Z`} fill="#52645d" stroke="#d4bd8d" strokeWidth="1"/>
+                  <path d={`M0 ${wall+h*.45+2}V${wall+h*.45+10}`} stroke="#e5d4ad" strokeWidth=".8"/>
+                  <path d={`M-${w*.42} ${wall+h*.45+11}H${w*.42}l3 3H-${w*.42}Z`} fill="#b39a6b" stroke="#e0c99a" strokeWidth=".8"/>
+                  <rect x={-w*.48} y={-h*.22-5} width={w*.96} height="6" rx="1.5" fill="#242820" stroke="#d1b477" strokeWidth="1"/>
+                  <path d={`M-${w*.4} -${h*.22+2}H${w*.4}`} stroke="#f1d89e" strokeWidth="1.2" opacity=".9"/>
+                  <circle cx={w*.39} cy={wall+h*.45+1} r="1.8" fill="#f5d38a"/>
+                </g>
                 <text x="0" y={wall+h*.45+15} textAnchor="middle" fill="#f1dfb8" fontSize="10" fontWeight="bold" stroke="#151914" strokeWidth="2.5" paintOrder="stroke">{b.display_name.toUpperCase()}</text>
               </g>;
             })}
