@@ -1161,19 +1161,42 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                           if(type==='empty')return null;
                           return <g key={'lot-'+sector} className={'nexora-placed-lot lot-'+type} transform={'translate('+px+' '+py+')'+(isTownHall?' scale(.7)':'')}>
                             <ellipse cx="65" cy="151" rx="54" ry="10" fill="#17231b" opacity=".32"/>
-                            {type==='home'&&<g>
-                              <path d="M9 128L30 112H112L91 148H9Z" fill="#b9aa83"/>
-                              <path d="M26 74H88V139H26Z" fill="#e8d8b9" stroke="#8c795f" strokeWidth="2"/>
-                              <path d="M88 74L109 59V124L88 139Z" fill="#b98e69"/>
-                              <path d="M18 74L47 43L116 63L88 91Z" fill="#a94335" stroke="#6e332b" strokeWidth="3"/>
-                              <path d="M47 43L47 58L88 84V91Z" fill="#d46a4c"/>
-                              <path d="M88 91L116 63V78L88 107Z" fill="#87392f"/>
-                              <rect x="37" y="91" width="15" height="21" rx="2" fill="#75aeb9" stroke="#705a43" strokeWidth="2"/>
-                              <rect x="62" y="91" width="15" height="21" rx="2" fill="#75aeb9" stroke="#705a43" strokeWidth="2"/>
-                              <rect x="50" y="117" width="17" height="22" fill="#684a36"/>
-                              <path d="M17 148H92L113 132" fill="none" stroke="#e9dbbd" strokeWidth="4"/>
-                            </g>}
-                            {(type==='shop'||type==='gunshop')&&<g>
+                            {(type==='home'||type==='largeHome')&&<g className={'residential-3d residential-3d-v'+((r*7+c*3+sector)%4)}>
+                              {(()=>{
+                                const v=(r*7+c*3+sector)%4;
+                                const floors=type==='largeHome'?5:4;
+                                const palette=[
+                                  {front:'#e8e4dc',side:'#9d8f83',accent:'#b8794e',roof:'#d5c9b8'},
+                                  {front:'#d9e3e5',side:'#718b91',accent:'#e2b96e',roof:'#aebfc0'},
+                                  {front:'#e4c69f',side:'#a87955',accent:'#f0dfc2',roof:'#927052'},
+                                  {front:'#e9e9e4',side:'#8d9996',accent:'#c18c54',roof:'#b8b8ad'}
+                                ][v];
+                                return <g>
+                                  <path d="M5 137L29 119H119L94 158H5Z" fill="#b9aa83" stroke="#e9ddc4" strokeWidth="2"/>
+                                  <path d="M22 48H89V137H22Z" fill={palette.front} stroke="#756f67" strokeWidth="2"/>
+                                  <path d="M89 48L112 32V120L89 137Z" fill={palette.side} stroke="#625e58" strokeWidth="2"/>
+                                  <path d="M18 48L45 25L119 32L89 55Z" fill={palette.roof} stroke="#756d62" strokeWidth="2"/>
+                                  {Array.from({length:floors},(_,i)=>{
+                                    const y=57+i*17;
+                                    return <g key={'res-floor-'+i}>
+                                      <path d={'M26 '+y+'H85'} stroke={palette.accent} strokeWidth="2.5"/>
+                                      {Array.from({length:3},(_,j)=><g key={'res-window-'+i+'-'+j}>
+                                        <rect x={29+j*18} y={y+3} width="12" height="10" rx="1" fill="#77aab4" stroke="#f6eee0" strokeWidth="1.5"/>
+                                        <path d={'M'+(29+j*18)+' '+(y+12)+'H'+(41+j*18)} stroke={palette.accent} strokeWidth="2"/>
+                                      </g>)}
+                                      <path d={'M91 '+(y+2)+'l15 -10v10l-15 10z'} fill="#c7d8d6" stroke="#f4ead8" strokeWidth="1"/>
+                                    </g>;
+                                  })}
+                                  {v===0&&<g><path d="M35 25V16H69V25" fill="#b8794e" stroke="#6e6257" strokeWidth="2"/><path d="M31 19H73" stroke="#f0dfc2" strokeWidth="3"/></g>}
+                                  {v===1&&<g><path d="M24 45Q55 28 88 45" fill="none" stroke="#5d8990" strokeWidth="5"/><path d="M25 43V137M87 44V137" stroke="#f5f2e9" strokeWidth="3"/></g>}
+                                  {v===2&&<g><path d="M18 47L42 20L119 28L91 53Z" fill="#d9b17d" stroke="#8d704f" strokeWidth="2"/><path d="M46 24V44" stroke="#fff0d6" strokeWidth="3"/></g>}
+                                  {v===3&&<g><path d="M30 30H77V43H30Z" fill="#bd8c55" stroke="#746d63" strokeWidth="2"/><path d="M34 30V18H73V30" fill="none" stroke="#e6c58e" strokeWidth="3"/><circle cx="104" cy="27" r="5" fill="#5b8750"/></g>}
+                                  {Array.from({length:4},(_,i)=><g key={'res-balcony-'+i}><path d={'M24 '+(70+i*17)+'H87'} stroke="#d8d5ca" strokeWidth="2"/><path d={'M24 '+(70+i*17)+'v7h18v-7M63 '+(70+i*17)+'v7h24v-7'} fill="none" stroke="#e9e8df" strokeWidth="1.5"/></g>)}
+                                  <rect x="51" y="116" width="17" height="21" fill="#76553b" stroke="#e8dcc5" strokeWidth="1.5"/>
+                                  <path d="M19 141H91L112 126" fill="none" stroke="#f3e7d0" strokeWidth="3"/>
+                                </g>;
+                              })()}
+                            </g>}{(type==='shop'||type==='gunshop')&&<g>
                               <path d="M8 128L29 111H111L91 148H8Z" fill="#b8a984"/>
                               <path d="M25 73H91V139H25Z" fill="#d7c7a5" stroke="#806d54" strokeWidth="2"/>
                               <path d="M91 73L111 59V124L91 139Z" fill="#9b8062"/>
@@ -1260,18 +1283,6 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <text x="59" y="91" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#ffd96d">CASINO</text>
                               <rect x="39" y="105" width="42" height="33" fill="#273d48" stroke="#c8a45c" strokeWidth="2"/>
                               <path d="M59 105V138M39 121H81" stroke="#e2c878" strokeWidth="2"/>
-                            </g>}
-                            {type==='largeHome'&&<g>
-                              <path d="M7 132L29 111H113L91 151H7Z" fill="#b9aa83"/>
-                              <path d="M24 72H93V140H24Z" fill="#e9ddc4" stroke="#8c795f" strokeWidth="3"/>
-                              <path d="M93 72L113 57V124L93 140Z" fill="#b98e69"/>
-                              <path d="M14 72L44 36L121 60L93 94Z" fill="#a94335" stroke="#6e332b" strokeWidth="3"/>
-                              <path d="M44 36V52L93 83V94Z" fill="#d46a4c"/>
-                              <rect x="34" y="88" width="17" height="23" fill="#75aeb9" stroke="#705a43" strokeWidth="2"/>
-                              <rect x="64" y="88" width="17" height="23" fill="#75aeb9" stroke="#705a43" strokeWidth="2"/>
-                              <rect x="50" y="114" width="18" height="26" fill="#684a36"/>
-                              <path d="M31 70H85" stroke="#f4ead3" strokeWidth="4"/>
-                              <path d="M41 117H82" stroke="#c9b48c" strokeWidth="3"/>
                             </g>}
                             {type==='tower'&&<g>
                               <path d="M17 132L38 113H110L89 150H17Z" fill="#9eaa9e"/>
