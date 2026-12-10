@@ -1971,20 +1971,20 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             <path d="M80 520q60 -38 120 0M2390 610q70 -40 130 0M70 2520q70 -42 140 0M2280 2860q80 -38 160 0"/>
           </g>
                   <g className="city-traffic-signals" pointerEvents="none">
-            {intersectionSignals.map(signal=>{
-              const direction=Math.floor(trafficSignalTime/6000)%4,elapsed=trafficSignalTime%6000;
-              const active=signalFor(signal.id,0,trafficSignalTime);
-              const colors=[0,1,2,3].map(lane=>lane===direction?(elapsed<4500?'#42d66b':elapsed<5500?'#ffd34d':'#ed4b43'):'#ed4b43');
-              return <g key={'traffic-signal-'+signal.id} transform={'translate('+signal.x+' '+signal.y+')'}>
-                <circle cx="0" cy="0" r="13" fill="#222b31" stroke="#d4d9d4" strokeWidth="2"/>
-                <rect x="-5" y="-35" width="10" height="25" rx="3" fill="#303a40" stroke="#151c20" strokeWidth="1.5"/>
-                <rect x="-8" y="-58" width="16" height="30" rx="5" fill="#20282d" stroke="#aab4b4" strokeWidth="1.5"/>
-                <circle cx="0" cy="-51" r="4" fill={colors[0]}/>
-                <circle cx="0" cy="-42" r="4" fill={colors[1]}/>
-                <circle cx="0" cy="-33" r="4" fill={colors[2]}/>
-                <circle cx="0" cy="-24" r="4" fill={colors[3]}/>
-              </g>;
-            })}
+            {intersectionSignals.map(signal=><g key={'traffic-signal-'+signal.id}>
+              {[0,1,2,3].map(direction=>{
+                const state=signalFor(signal.id,direction,trafficSignalTime);
+                const positions=[[-25,-25],[25,-25],[25,25],[-25,25]];
+                const [sx,sy]=positions[direction];
+                return <g key={'signal-head-'+direction} transform={'translate('+(signal.x+sx)+' '+(signal.y+sy)+') rotate('+(direction*90)+')'}>
+                  <path d="M0 13V21" stroke="#424c50" strokeWidth="3"/>
+                  <rect x="-5.5" y="-7" width="11" height="23" rx="3" fill="#20282d" stroke="#b7c1bd" strokeWidth="1"/>
+                  <circle cx="0" cy="-2" r="2.5" fill={state==='red'?'#ff4944':'#693b39'}/>
+                  <circle cx="0" cy="4.5" r="2.5" fill={state==='yellow'?'#ffd34d':'#66572e'}/>
+                  <circle cx="0" cy="11" r="2.5" fill={state==='green'?'#42d66b':'#31583d'}/>
+                </g>;
+              })}
+            </g>)}
           </g>
           <g className="city-traffic" pointerEvents="none">
             {trafficCars.map(car=>{const route=trafficRoutes[car.routeIndex];let d=car.progress%route.total,seg=0;while(seg<route.lengths.length-1&&d>=route.lengths[seg]){d-=route.lengths[seg];seg++;}
