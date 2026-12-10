@@ -1407,12 +1407,12 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               const seed=(ix*13+iy*7)%11;
               return {x,y,seed,ix,iy,type:seed<5?"villa":seed<9?"apartment":"tower"};
             })).flat().filter(Boolean).map(h=>{
-              const w=(h.type==="villa"?24:h.type==="apartment"?29:32)*1.22;
-              const height=(h.type==="villa"?22:h.type==="apartment"?35:49)*1.18;
+              const w=(h.type==="villa"?24:h.type==="apartment"?29:32)*1.55;
+              const height=(h.type==="villa"?22:h.type==="apartment"?35:49)*1.38;
               const roof=["#746448","#625b47","#52604f","#6b5b43","#75644e","#5c6652"][h.seed%6];
               const wall=["#584638","#66503e","#4f5142","#625a4a","#735943"][h.seed%5];
               const side=["#302e27","#3b3930","#30372f","#39352c","#40352d"][h.seed%5];
-              return <g key={'dense-home-'+h.ix+'-'+h.iy} transform={'translate('+h.x+' '+h.y+') scale(1.12)'} className={'home-model '+h.type}>
+              return <g key={'dense-home-'+h.ix+'-'+h.iy} transform={'translate('+h.x+' '+h.y+') scale(1.24)'} className={'home-model '+h.type}>
                 <path className="home-lot-shadow" d={'M-'+(w+15)+' 0L0 -19 '+(w+15)+' 0 0 19Z'} fill="#101710" opacity=".48"/>
                 <path className="home-lot-boundary" d={'M-'+(w+12)+' 0L0 -16 '+(w+12)+' 0 0 16Z'} fill={h.seed%3===0?"#536348":"#665a43"} stroke="#b6a176" strokeWidth="1.1" strokeDasharray="3 3" opacity=".9"/>
                 <path d={'M-'+w+' 4L0 -'+(height*.48)+' '+w+' 4 0 '+(height*.48)+'Z'} fill="#101410" opacity=".42"/>
@@ -1430,9 +1430,13 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                   <path d="M-8 18h14" stroke="#c4a879" strokeWidth="1.5"/>
                 </g>}
                 {h.type!=="villa"&&<g className="home-balconies">
-                  <path d={'M'+(w*.12)+' '+(height*.28)+'h'+(w*.7)+'v4h-'+(w*.7)+'z'} fill="#b8a47c" opacity=".75"/>
-                  <path d={'M'+(w*.12)+' '+(height*.28)+'v-5m'+(w*.23)+' 5v-5m'+(w*.23)+' 5v-5m'+(w*.24)+' 5v-5'} stroke="#d4c49d" strokeWidth="1"/>
+                  <path d={'M'+(w*.12)+' '+(height*.28)+'h'+(w*.7)+'v4h-'+(w*.7)+'z'} fill="#b8a47c" opacity=".85"/>
+                  <path d={'M'+(w*.12)+' '+(height*.28)+'v-5m'+(w*.23)+' 5v-5m'+(w*.23)+' 5v-5m'+(w*.24)+' 5v-5'} stroke="#e1d3ae" strokeWidth="1.25"/>
+                  <path d={'M-'+(w*.72)+' '+(height*.28)+'h'+(w*.48)+'v3h-'+(w*.48)+'z'} fill="#8c7859" stroke="#d1bd92" strokeWidth=".8"/>
                 </g>}
+                <g className="home-facade-detail">
+                  <path d={'M-'+(w*.88)+' '+(height*.52)+'h'+(w*.2)+'v'+(height*.14)+'h-'+(w*.2)+'z M'+(w*.48)+' '+(height*.52)+'h'+(w*.2)+'v'+(height*.14)+'h-'+(w*.2)+'z'} fill="#b6c4b2" stroke="#3b4035" strokeWidth="1"/>
+                  <path d={'M-'+(w*.88)+' '+(height*.52+height*.07)+'h'+(w*.2)+' M'+(w*.48)+' '+(height*.52+height*.07)+'h'+(w*.2)} stroke="#46534a" strokeWidth="1"/>
                 <g className="home-roof-terrace" pointerEvents="none">
                   <path d={'M-'+(w*.72)+' -'+(height*.48-3)+'L0 -'+(height*.48+9)+' '+(w*.72)+' -'+(height*.48-3)+' 0 -'+(height*.48-15)+'Z'} fill="#c1ae87" stroke="#e0d0ad" strokeWidth="1.1"/>
                   <path d={'M-'+(w*.52)+' -'+(height*.48-7)+'h'+(w*1.04)+'v3h-'+(w*1.04)+'z'} fill="#4d5146" opacity=".9"/>
