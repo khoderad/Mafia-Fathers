@@ -1143,12 +1143,22 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                 return <g key={'nexora-block-'+(r*6+c+1)}>
                   <rect x={x-7} y={y-7} width={w+14} height={h+14} rx="12" fill="#202725" stroke="#d0c39b" strokeWidth="3"/>
                   <rect x={x} y={y} width={w} height={h} rx="8" fill="#7e9870" stroke="#b9b08d" strokeWidth="5"/>
-                  <g fill="#93a983" stroke="#e0d3ac" strokeWidth="3">
+                  {r===0&&c===2?<g className="townhall-civic-plaza">
+                    <rect x={x+8} y={y+8} width={w-16} height={h-16} rx="14" fill="#668d59" stroke="#d7d0a8" strokeWidth="4"/>
+                    <path d={'M'+(x+24)+' '+(y+195)+'H'+(x+w-24)+' M'+(x+150)+' '+(y+24)+'V'+(y+h-24)} stroke="#d9c99c" strokeWidth="13" strokeLinecap="round" fill="none"/>
+                    <path d={'M'+(x+24)+' '+(y+195)+'H'+(x+w-24)+' M'+(x+150)+' '+(y+24)+'V'+(y+h-24)} stroke="#f0e5c4" strokeWidth="2" strokeDasharray="7 9" fill="none"/>
+                    {[[x+35,y+42],[x+265,y+42],[x+35,y+345],[x+265,y+345],[x+45,y+195],[x+255,y+195]].map(([tx,ty],i)=><g key={'plaza-tree-'+i}>
+                      <circle cx={tx} cy={ty+8} r="15" fill="#365b3d" opacity=".35"/>
+                      <circle cx={tx} cy={ty} r="14" fill={i%2?'#477b48':'#54864d'} stroke="#a9c77d" strokeWidth="2"/>
+                      <circle cx={tx-4} cy={ty-5} r="6" fill="#83a965" opacity=".8"/>
+                    </g>)}
+                    <rect x={x+18} y={y+18} width="264" height="354" rx="12" fill="none" stroke="#b6c98a" strokeWidth="2" strokeDasharray="5 8" opacity=".7"/>
+                  </g>:<g fill="#93a983" stroke="#e0d3ac" strokeWidth="3">
                     <rect x={x+12} y={y+12} width="130" height="176" rx="8"/>
                     <rect x={x+158} y={y+12} width="130" height="176" rx="8"/>
                     <rect x={x+12} y={y+202} width="130" height="176" rx="8"/>
                     <rect x={x+158} y={y+202} width="130" height="176" rx="8"/>
-                  </g>
+                  </g>}
                   <g className={'nexora-row-buildings row-'+(r+1)}>
                     {(()=>{
                       const plans=cityBuildingPlan;
@@ -1156,10 +1166,10 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                       return <g key={'nexora-placed-block-'+(c+1)} className={'nexora-placed-block block-'+(c+1)}>
                         {plans[r][c].map((type,sector)=>({type,sector})).sort((a,b)=>(a.type==='townhall'?1:0)-(b.type==='townhall'?1:0)).map(({type,sector})=>{
                           const isTownHall=type==='townhall';
-                          const px=isTownHall?x+104:x+12+(sector%2)*146;
-                          const py=isTownHall?y+129:y+12+Math.floor(sector/2)*190;
+                          const px=isTownHall?x+75:x+12+(sector%2)*146;
+                          const py=isTownHall?y+89:y+12+Math.floor(sector/2)*190;
                           if(type==='empty')return null;
-                          return <g key={'lot-'+sector} className={'nexora-placed-lot lot-'+type} transform={'translate('+px+' '+py+')'+(isTownHall?' scale(.7)':'')}>
+                          return <g key={'lot-'+sector} className={'nexora-placed-lot lot-'+type} transform={'translate('+px+' '+py+')'+(isTownHall?' scale(1.25)':'')}>
                             <ellipse cx="65" cy="151" rx="54" ry="10" fill="#17231b" opacity=".32"/>
                             {(type==='home'||type==='largeHome')&&<g className={'residential-3d residential-3d-v'+((r*7+c*3+sector)%4)}>
                               {(()=>{
@@ -1303,8 +1313,10 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                       </g>;
                     })()}
                   </g>
-                  <path d={'M'+(x+150)+' '+(y+5)+'V'+(y+h-5)+' M'+(x+5)+' '+(y+195)+'H'+(x+w-5)} stroke="#303936" strokeWidth="14"/>
-                  <path d={'M'+(x+150)+' '+(y+5)+'V'+(y+h-5)+' M'+(x+5)+' '+(y+195)+'H'+(x+w-5)} stroke="#c9bd99" strokeWidth="1.8" strokeDasharray="9 10" opacity=".85"/>
+                  {!(r===0&&c===2)&&<g className="block-internal-alleys">
+                    <path d={'M'+(x+150)+' '+(y+5)+'V'+(y+h-5)+' M'+(x+5)+' '+(y+195)+'H'+(x+w-5)} stroke="#303936" strokeWidth="14"/>
+                    <path d={'M'+(x+150)+' '+(y+5)+'V'+(y+h-5)+' M'+(x+5)+' '+(y+195)+'H'+(x+w-5)} stroke="#c9bd99" strokeWidth="1.8" strokeDasharray="9 10" opacity=".85"/>
+                  </g>}
                 </g>;
               }))}
               {Array.from({length:5},(_,i)=>{
