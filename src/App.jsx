@@ -1171,6 +1171,47 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                           if(type==='empty')return null;
                           return <g key={'lot-'+sector} className={'nexora-placed-lot lot-'+type} transform={'translate('+px+' '+py+')'+(isTownHall?' scale(1.25)':'')}>
                             <ellipse cx="65" cy="151" rx="54" ry="10" fill="#17231b" opacity=".32"/>
+                            {(()=>{const seed=(r*13+c*7+sector*3)%4;const carColors=['#e5a13c','#3e9bc0','#c85a54','#8b70b8'];return <g className={'lot-amenities amenity-seed-'+seed}>
+                              <g className="amenity-garden" transform={'translate('+(3+(seed%2)*3)+' 164)'}>
+                                <ellipse cx="9" cy="22" rx="10" ry="3" fill="#263c28" opacity=".35"/>
+                                <path d="M1 21L4 16H15L18 21Z" fill="#b68b61" stroke="#f1d5a5" strokeWidth="1.2"/>
+                                <path d="M3 17L6 13H14L17 17Z" fill="#5b9c49"/>
+                                <path d="M9 17V8" stroke="#795333" strokeWidth="2.2"/>
+                                <circle className="amenity-tree-canopy" cx="9" cy="7" r="7" fill="#398b42" stroke="#a9d77b" strokeWidth="1.2"/>
+                                <circle cx="6" cy="4" r="3.2" fill="#7dc957"/><circle cx="12" cy="5" r="3.4" fill="#58ad45"/>
+                                <circle cx="8" cy="2" r="2" fill="#b2df6c" opacity=".8"/>
+                              </g>
+                              <g className="amenity-parking" transform="translate(29 170)">
+                                <path d="M0 1L25 1L25 15L0 15Z" fill="#d8d1b9" opacity=".65" stroke="#fff1d2" strokeWidth="1" strokeDasharray="3 2"/>
+                                <path d="M3 10L7 5H19L23 10V14H3Z" fill={carColors[seed]} stroke="#35434a" strokeWidth="1.1"/>
+                                <path d="M8 5L11 2H17L20 5Z" fill="#b9e0e7" stroke="#43575d" strokeWidth=".8"/>
+                                <path d="M11 3V6M17 3V6" stroke="#e9f4ed" strokeWidth=".7"/>
+                                <circle cx="8" cy="14" r="2" fill="#263139"/><circle cx="19" cy="14" r="2" fill="#263139"/>
+                                <path d="M5 10H21" stroke="#fff0cb" strokeWidth=".7" opacity=".8"/>
+                              </g>
+                              <g className="amenity-city-detail" transform="translate(112 163)">
+                                <ellipse cx="8" cy="25" rx="7" ry="2.5" fill="#263c28" opacity=".35"/>
+                                <path d="M8 24V4" stroke="#4d5960" strokeWidth="2.2"/>
+                                <path d="M8 5L14 2" stroke="#4d5960" strokeWidth="1.8"/>
+                                <path d="M12 1Q17 -1 18 3L17 7H11Z" fill="#f3c86b" stroke="#fff0bc" strokeWidth="1"/>
+                                <path className="amenity-lamp-glow" d="M11 7Q18 9 20 17Q14 14 9 17Z" fill="#ffe49a" opacity=".32"/>
+                                <path d="M3 24H13" stroke="#b6a47e" strokeWidth="2"/>
+                              </g>
+                              <g className="amenity-leisure" transform="translate(78 170)">
+                                <ellipse cx="12" cy="15" rx="12" ry="3.5" fill="#263c28" opacity=".3"/>
+                                <ellipse cx="12" cy="11" rx="10" ry="5.5" fill="#c6d6c5" stroke="#f6e8c8" strokeWidth="1.3"/>
+                                <ellipse cx="12" cy="10" rx="7.5" ry="3.7" fill="#36a9cf" stroke="#e3f5ef" strokeWidth=".9"/>
+                                <path className="amenity-water" d="M12 9Q9 4 12 1Q15 5 12 9Z" fill="#9cecff" stroke="#e5fbff" strokeWidth=".8"/>
+                                <path d="M12 9L9 5M12 9L15 5" stroke="#d7f8ff" strokeWidth=".8"/>
+                                <circle cx="12" cy="10" r="1.4" fill="#efffff"/>
+                              </g>
+                              <g className="amenity-bench" transform={'translate('+(52+(seed%2)*5)+' 179)'}>
+                                <path d="M0 2H17V6H0Z" fill="#a96c3e" stroke="#f0c58a" strokeWidth=".8"/>
+                                <path d="M2 6V10M15 6V10" stroke="#555b50" strokeWidth="1.2"/>
+                                <path d="M1 1L1 -1H16V1" fill="none" stroke="#e2b27a" strokeWidth="1"/>
+                              </g>
+                            </g>})()}
+
                             {(type==='home'||type==='largeHome')&&<g className={'residential-3d residential-3d-v'+((r*7+c*3+sector)%4)} transform="translate(0 0)">
                               {(()=>{
                                 const v=(r*7+c*3+sector)%4;
