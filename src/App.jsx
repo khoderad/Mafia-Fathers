@@ -1280,18 +1280,41 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <g className="residential-houses">
             {Array.from({length:24},(_,iy)=>Array.from({length:24},(_,ix)=>{
               const x=225+ix*92, y=225+iy*118;
-              const roadX=[680,1050,1300,1450,1850,2200].some(v=>Math.abs(x-v)<47);
-              const roadY=[620,1050,1500,1600,1950,2380].some(v=>Math.abs(y-v)<48);
+              // Streets are protected corridors. Keep a generous margin around
+              // the road centerline so house footprints never spill into asphalt.
+              const roadX=[680,1050,1300,1450,1850,2200].some(v=>Math.abs(x-v)<72);
+              const roadY=[620,1050,1500,1600,1950,2380].some(v=>Math.abs(y-v)<72);
+              // Fixed landmarks and civic buildings reserve their complete lots.
               const reserved=[
-                [1300,1600,300],[1300,850,175],[430,900,205],[2025,900,185],[1250,2100,230],[2025,2700,190],
+                [1300,1600,190],[1300,850,135],[430,900,205],[2025,900,185],[1250,2100,230],[2025,2700,190],
                 [390,1300,135],[390,1700,135],[2020,1700,135],[850,2550,140],[1650,2150,145],[900,2900,145],
-                [1300,330,145],[2010,350,140]
+                [1300,330,145],[2010,350,140],
+                [1080,560,125],[560,1190,105],[1640,1250,120],[2040,2640,145],
+                [760,420,85],[1690,470,105],[2030,1260,105],[760,2160,95],[1710,2550,110],
+                [1130,2780,90],[480,2060,80],[2180,2040,90],
+                [330,790,75],[940,820,80],[1780,850,90],[590,1850,85],[1640,2050,90],[2180,2800,95]
               ];
-              const civicOrPark=reserved.some(([cx,cy,r])=>Math.hypot(x-cx,y-cy)<r);
+              const civicOrLandmark=reserved.some(([cx,cy,r])=>Math.hypot(x-cx,y-cy)<r);
+              // Parks use rectangular footprints, not point-only exclusion zones.
+              const parkLots=[
+                {x:430,y:900,w:390,h:280},{x:2025,y:900,w:360,h:270},
+                {x:1250,y:2100,w:440,h:295},{x:2025,y:2700,w:360,h:270}
+              ];
+              const overlapsPark=parkLots.some(p=>Math.abs(x-p.x)<p.w/2+48&&Math.abs(y-p.y)<p.h/2+58);
+              // Include buildings placed from the shared city database.
+              const overlapsSharedBuilding=cityStructures.some(b=>{
+                const bx=Number(b.x)*26, by=Number(b.y)*32;
+                const radius=['city_hall','hospital','bank','park','factory'].includes(b.building_type)?105:78;
+                return Number.isFinite(bx)&&Number.isFinite(by)&&Math.hypot(x-bx,y-by)<radius;
+              });
+              // Reserve lots occupied by player-owned buildings, even when their
+              // map coordinates are not exactly on a procedural grid point.
+              const overlapsPlayerBuilding=residentialBuildings.some(b=>{
+                const bx=Number(b.map_x)*26, by=Number(b.map_y)*32;
+                return Number.isFinite(bx)&&Number.isFinite(by)&&Math.hypot(x-bx,y-by)<82;
+              });
               const edge=x<190||x>2440||y<170||y>3070;
-              // Residential towers occupy designated empty residential lots only; hide the decorative house beneath them.
-              const hasForSaleBuilding=residentialBuildings.some(b=>Math.round(Number(b.map_x)*26)===x&&Math.round(Number(b.map_y)*32)===y);
-              if(roadX||roadY||civicOrPark||edge||hasForSaleBuilding)return null;
+              if(roadX||roadY||civicOrLandmark||overlapsPark||overlapsSharedBuilding||overlapsPlayerBuilding||edge)return null;
               const seed=(ix*13+iy*7)%11;
               return {x,y,seed,ix,iy,type:seed<5?"villa":seed<9?"apartment":"tower"};
             })).flat().filter(Boolean).map(h=>{
