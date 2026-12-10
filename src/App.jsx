@@ -734,8 +734,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     ],
     [
       ['gunshop','home','home','home'],
-      ['factory','home','home','home'],
-      ['factory','shop','home','home'],
+      ['home','home','home','home'],
+      ['home','shop','home','home'],
       ['bank','hospital','home','home'],
       ['realtor','home','home','home'],
       ['realtor','home','home','home']
