@@ -662,6 +662,47 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const [view, setView] = useState({ x: 0, y: 0, zoom: 0.1 });
   const [iranClock, setIranClock] = useState(() => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tehran' })));
   const isNight = iranClock.getHours() >= 19 || iranClock.getHours() < 6;
+  // IsoCity visual projection only: the original Nexora 6×6 blocks and 4 plots per block remain the source of truth.
+  const isoPointForSlot = (slot) => {
+    if (!slot) return { x: 1300, y: 1600, depth: 0 };
+    if (Number.isFinite(Number(slot.blockNumber)) && Number.isFinite(Number(slot.sector))) {
+      const blockIndex = Math.max(0, Number(slot.blockNumber) - 1);
+      const blockRow = Math.floor(blockIndex / 6), blockCol = blockIndex % 6;
+      const sectorIndex = Math.max(0, Number(slot.sector) - 1);
+      const tileRow = blockRow * 3 + Math.floor(sectorIndex / 2);
+      const tileCol = blockCol * 3 + (sectorIndex % 2);
+      return { x: 1300 + (tileCol - tileRow) * 75, y: 1600 + (tileCol + tileRow) * 41, depth: tileRow + tileCol };
+    }
+    return isoPointFromLegacy(slot.x, slot.y);
+  };
+  const isoPointFromLegacy = (xValue, yValue) => {
+    const x = Number(xValue) || 1300, y = Number(yValue) || 1600;
+    const blockCol = Math.max(0, Math.min(5, Math.floor(x / 2600 * 6)));
+    const blockRow = Math.max(0, Math.min(5, Math.floor(y / 3200 * 6)));
+    const sectorCol = x % (2600 / 6) > (2600 / 12) ? 1 : 0;
+    const sectorRow = y % (3200 / 6) > (3200 / 12) ? 1 : 0;
+    return isoPointForSlot({ blockNumber: blockRow * 6 + blockCol + 1, sector: sectorRow * 2 + sectorCol + 1 });
+  };
+  const isoAssetForType = (type, variant = 0) => {
+    const key = String(type || '').toLowerCase();
+    if (['home','residential','house','apartment_low'].includes(key)) return variant % 4 === 0 ? '/assets/isocity/house_medium.webp' : '/assets/isocity/house_small.webp';
+    if (['largehome','large_residential','apartment','tower','mansion'].includes(key)) return variant % 2 ? '/assets/isocity/mansion.webp' : '/assets/isocity/house_medium.webp';
+    if (key === 'hospital') return '/assets/isocity/hospital.webp';
+    if (['police','police_station'].includes(key)) return '/assets/isocity/police_station.webp';
+    if (['park','green','green_space'].includes(key)) return '/assets/isocity/park.webp';
+    if (['factory','industrial'].includes(key)) return '/assets/isocity/industrial.webp';
+    if (key === 'warehouse') return '/assets/isocity/warehouse.webp';
+    if (['bank','city_hall','townhall','court','courthouse','university','school'].includes(key)) return '/assets/isocity/university.webp';
+    if (['club','nightclub','casino','gunshop','gun_shop','shop','commercial','taxi','taxi_stand','garage'].includes(key)) return variant % 2 ? '/assets/isocity/shop_medium.webp' : '/assets/isocity/shop_small.webp';
+    if (['office','realtor','real_estate','jewelry','car_factory','fashion_brand','safehouse'].includes(key)) return '/assets/isocity/commercial.webp';
+    return '/assets/isocity/house_small.webp';
+  };
+  const isoLabelForType = (type) => ({
+    home:'RESIDENTIAL',largeHome:'LARGE RESIDENCE',shop:'SHOP',gunshop:'GUN SHOP',
+    hospital:'HOSPITAL',bank:'BANK',court:'COURTHOUSE',townhall:'CITY HALL',
+    park:'PARK',club:'CLUB',casino:'CASINO',tower:'TOWER',taxi:'TAXI',
+    realtor:'REAL ESTATE',factory:'FACTORY',green:'GREEN SPACE'
+  })[type] || String(type || 'BUILDING').replaceAll('_',' ').toUpperCase();
   const [cameraMode, setCameraMode] = useState('free');
   const [playerPosition, setPlayerPosition] = useState({x:1300,y:1600});
   const [playerTarget, setPlayerTarget] = useState(null);
@@ -881,6 +922,13 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     if(position)personalBuildingPositions.set(building.id,position);
   });
   const cityAdminBuildSlots=availableQuarterSlots.slice(0,24);
+  const occupiedIsocitySlotKeys = new Set([
+    ...[...cityStructurePositions.values(), ...residentialBuildingPositions.values(), ...personalBuildingPositions.values(), ...plotPositions.values()]
+      .map(p => p && p.blockNumber && p.sector ? String(p.blockNumber)+'-'+String(p.sector) : null).filter(Boolean)
+  ]);
+  const isocityPlanSlots = cityBuildingPlan.flatMap((row,ri)=>row.flatMap((block,ci)=>block.map((type,sector)=>({
+    type, blockNumber:ri*6+ci+1, sector:sector+1
+  })))).filter(slot=>slot.type!=='empty'&&!occupiedIsocitySlotKeys.has(String(slot.blockNumber)+'-'+String(slot.sector)));
   const isIOS = typeof navigator !== 'undefined' && (
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
@@ -1327,20 +1375,48 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             <path d="M80 520q60 -38 120 0M2390 610q70 -40 130 0M70 2520q70 -42 140 0M2280 2860q80 -38 160 0"/>
           </g>
         </svg>}
+        <svg className="isocity-ground" viewBox="0 0 2600 3200" aria-label="Nexora City isometric roads and plots">
+          <defs>
+            <linearGradient id="iso-ocean" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#245f70"/><stop offset=".55" stopColor="#123f50"/><stop offset="1" stopColor="#092b39"/></linearGradient>
+            <linearGradient id="iso-island" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#e4d19b"/><stop offset=".45" stopColor="#b9a875"/><stop offset="1" stopColor="#796f50"/></linearGradient>
+            <linearGradient id="iso-grass" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#83a86f"/><stop offset="1" stopColor="#4f7951"/></linearGradient>
+            <linearGradient id="iso-road" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#606a6b"/><stop offset="1" stopColor="#303a3d"/></linearGradient>
+            <pattern id="iso-water-texture" width="120" height="84" patternUnits="userSpaceOnUse"><path d="M8 22q25 -8 50 0t50 0M-30 62q25 -8 50 0t50 0" fill="none" stroke="#b8dfe0" strokeWidth="2" opacity=".14"/></pattern>
+          </defs>
+          <rect width="2600" height="3200" fill="url(#iso-ocean)"/>
+          <rect width="2600" height="3200" fill="url(#iso-water-texture)"/>
+          <path d="M1300 820L2590 2297L1300 3070L10 2297Z" fill="#082b36" opacity=".5" transform="translate(0 18)"/>
+          <path d="M1300 820L2590 2297L1300 3070L10 2297Z" fill="url(#iso-island)" stroke="#f4e3b8" strokeWidth="26"/>
+          <path d="M1300 860L2545 2297L1300 3025L55 2297Z" fill="#66865f" stroke="#c7b782" strokeWidth="8"/>
+          <g>
+            {Array.from({length:324},(_,i)=>{
+              const r=Math.floor(i/18),c=i%18,x=1300+(c-r)*75,y=1600+(c+r)*41;
+              const roadRow=r%3===2,roadCol=c%3===2,road=roadRow||roadCol;
+              const points=[x+','+(y-41),(x+75)+','+y,x+','+(y+41),(x-75)+','+y].join(' ');
+              return <g key={'iso-tile-'+r+'-'+c}>
+                <polygon points={points} fill={road?'url(#iso-road)':'url(#iso-grass)'} stroke={road?'#263235':'#385c42'} strokeWidth={road?2.2:2.8}/>
+                {road&&<polygon points={[(x)+','+(y-34),(x+62)+','+y,x+','+(y+34),(x-62)+','+y].join(' ')} fill="none" stroke="#899394" strokeWidth="1.3" opacity=".65"/>}
+                {roadRow&&<path d={'M '+(x-75)+' '+y+' L '+x+' '+(y+41)} stroke="#d7d0ac" strokeWidth="2.5" strokeDasharray="9 10" opacity=".7"/>}
+                {roadCol&&<path d={'M '+(x+75)+' '+y+' L '+x+' '+(y+41)} stroke="#d7d0ac" strokeWidth="2.5" strokeDasharray="9 10" opacity=".7"/>}
+                {!road&&<path d={'M '+(x-50)+' '+(y+7)+' Q '+x+' '+(y+25)+' '+(x+50)+' '+(y+7)} fill="none" stroke="#c3d2a4" strokeWidth="1.2" opacity=".32"/>}
+              </g>;
+            })}
+          </g>
+          <path d="M1300 820L2590 2297L1300 3070L10 2297Z" fill="none" stroke="#f3e4bb" strokeWidth="13" opacity=".85"/>
+        </svg>
       </div>
-      <div className="map-buildings">
-        {cityStructures.filter(b=>publicCityBuildingTypes.includes(b.building_type)).map(b => {const p=cityStructurePositions.get(b.id);if(!p)return null;return <button key={b.id} className={'shared-city-building type-'+b.building_type} style={{left:(p.x/2600*100)+'%',top:(p.y/3200*100)+'%'}} title={b.display_name} onClick={()=>adminMode?onSelectCityLot({x:p.x,y:p.y,record:b}):onVisitCityBuilding(b)}><span>{({bank:'＄',police:'★',hospital:'✚',city_hall:'✦',office:'▤',park:'♣',factory:'⚙',garage:'⚒',nightclub:'♫',warehouse:'▦',jewelry:'◇',car_factory:'▰',fashion_brand:'✂',safehouse:'◆',tower:'▥',apartment:'▤',residential:'⌂'})[b.building_type]||'⌂'}</span><small>{b.display_name}</small></button>;})}
-        {adminMode && cityAdminBuildSlots.map((p,i)=><button key={'admin-safe-slot-'+i} className="admin-building-hit admin-special-hit" style={{left:(p.x/2600*100)+'%',top:(p.y/3200*100)+'%'}} onClick={()=>onSelectCityLot({x:p.x,y:p.y,record:null})} aria-label="Assign building to an empty off-street city parcel"><span>＋</span></button>)}
-        {plots.filter(p => !p.built).map(p => {const position=plotPositions.get(p.id);if(!position)return null;return <button key={p.id} className={'land-plot '+(p.owned ? 'owned ' : '')+(selectedPlot === p.id ? 'chosen' : '')} style={{ left: (position.x / 2600 * 100) + '%', top: (position.y / 3200 * 100) + '%' }} onClick={() => onSelectPlot(p.id)}><span>{p.owned ? '⌂' : '+'}</span><small>{p.owned ? 'OWNED LAND' : 'FOR SALE'}</small></button>;})}
-        {buildings.map(b => {const position=personalBuildingPositions.get(b.id);if(!position)return null;return <button key={b.id} className={'building '+(selected === b.id ? 'chosen' : '')} style={{ left: (position.x/2600*100)+'%', top: (position.y/3200*100)+'%' }} onClick={() => onSelect(b.id)}>
-          <span className="building-icon">{b.icon}</span><span className="building-label">{b.name}</span>
-        </button>;})}
+      <div className="map-buildings isocity-building-layer">
+        {isocityPlanSlots.map((slot)=>{const p=isoPointForSlot(slot);return <div key={'iso-plan-'+slot.blockNumber+'-'+slot.sector} className="isocity-building-art" style={{left:(p.x/2600*100)+'%',top:(p.y/3200*100)+'%',zIndex:10+p.depth}}><img src={isoAssetForType(slot.type,slot.blockNumber+slot.sector)} alt={isoLabelForType(slot.type)} loading="eager"/><span className="isocity-label">{isoLabelForType(slot.type)}</span></div>;})}
+        {cityStructures.map(b=>{const p=cityStructurePositions.get(b.id);if(!p)return null;const q=isoPointForSlot(p);return <button key={'iso-city-'+b.id} className="isocity-building-art isocity-building-button" style={{left:(q.x/2600*100)+'%',top:(q.y/3200*100)+'%',zIndex:20+q.depth}} title={b.display_name} onClick={()=>adminMode?onSelectCityLot({x:p.x,y:p.y,record:b}):onVisitCityBuilding(b)}><img src={isoAssetForType(b.building_type,b.id?.length||0)} alt={b.display_name}/><span className="isocity-label">{b.display_name}</span></button>;})}
+        {residentialBuildings.map(b=>{const p=residentialBuildingPositions.get(b.id);if(!p)return null;const q=isoPointForSlot(p);return <button key={'iso-res-'+b.id} className="isocity-building-art isocity-building-button" style={{left:(q.x/2600*100)+'%',top:(q.y/3200*100)+'%',zIndex:20+q.depth}} title={b.display_name||'Residential'} onClick={()=>onSelectResidentialBuilding?.(b.id)}><img src={isoAssetForType(b.building_type||'home',b.id?.length||0)} alt={b.display_name||'Residential building'}/><span className="isocity-label">{b.display_name||'RESIDENTIAL'}</span></button>;})}
+        {adminMode && cityAdminBuildSlots.map((p,i)=>{const q=isoPointForSlot(p);return <button key={'admin-safe-slot-'+i} className="admin-building-hit admin-special-hit" style={{left:(q.x/2600*100)+'%',top:(q.y/3200*100)+'%',zIndex:30+q.depth}} onClick={()=>onSelectCityLot({x:p.x,y:p.y,record:null})} aria-label="Assign building to an empty off-street city parcel"><span>＋</span></button>;})}
+        {plots.filter(p=>!p.built).map(p=>{const position=plotPositions.get(p.id);if(!position)return null;const q=isoPointForSlot(position);return <button key={p.id} className={'land-plot '+(p.owned?'owned ':'')+(selectedPlot===p.id?'chosen':'')} style={{left:(q.x/2600*100)+'%',top:(q.y/3200*100)+'%',zIndex:30+q.depth}} onClick={()=>onSelectPlot(p.id)}><span>{p.owned?'⌂':'+'}</span><small>{p.owned?'OWNED LAND':'FOR SALE'}</small></button>;})}
+        {buildings.map(b=>{const position=personalBuildingPositions.get(b.id);if(!position)return null;const q=isoPointForSlot(position);return <button key={b.id} className={'isocity-building-art isocity-building-button '+(selected===b.id?'chosen':'')} style={{left:(q.x/2600*100)+'%',top:(q.y/3200*100)+'%',zIndex:30+q.depth}} onClick={()=>onSelect(b.id)} title={b.name}><img src={isoAssetForType('home',b.id?.length||0)} alt={b.name}/><span className="isocity-label">{b.name}</span></button>;})}
         <div className="player-presence-layer">
-          <div className={'player-map-marker '+(isWalking?'is-walking':'')} style={{left:(playerPosition.x/2600*100)+'%',top:(playerPosition.y/3200*100)+'%'}}><span>{(profile?.username||'P').slice(0,1).toUpperCase()}</span><small>{profile?.username||'YOU'}</small></div>
-          {onlinePlayers.map((p,i)=><div key={p.user_id||i} className="player-map-marker other-player" style={{left:(Number(p.x)/2600*100)+'%',top:(Number(p.y)/3200*100)+'%'}}><span>{String(p.username||'P').slice(0,1).toUpperCase()}</span><small>{p.username||'PLAYER'}</small></div>)}
+          {(()=>{const q=isoPointFromLegacy(playerPosition.x,playerPosition.y);return <div className={'player-map-marker '+(isWalking?'is-walking':'')} style={{left:(q.x/2600*100)+'%',top:(q.y/3200*100)+'%',zIndex:200+q.depth}}><span>{(profile?.username||'P').slice(0,1).toUpperCase()}</span><small>{profile?.username||'YOU'}</small></div>;})()}
+          {onlinePlayers.map((p,i)=>{const q=isoPointFromLegacy(Number(p.x),Number(p.y));return <div key={p.user_id||i} className="player-map-marker other-player" style={{left:(q.x/2600*100)+'%',top:(q.y/3200*100)+'%',zIndex:200+q.depth}}><span>{String(p.username||'P').slice(0,1).toUpperCase()}</span><small>{p.username||'PLAYER'}</small></div>;})}
         </div>
       </div>
-    </div>
     <div className="map-clock" aria-label="Iran local time"><span>IRAN</span><b>{iranClock.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</b></div>
     <div className="map-compass">N ↑</div>
     <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(.12)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(-.12)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => {const rect=viewport.current?.getBoundingClientRect();if(rect){const zoom=clamp(Math.min(rect.width/worldWidth,rect.height/worldHeight)*.96,.02,.5);setView({x:0,y:0,zoom});}}} aria-label="Fit island">⌖</button><button type="button" className={cameraMode==='follow'?'camera-active':''} onPointerDown={e=>e.stopPropagation()} onClick={()=>{const next=cameraMode==='follow'?'free':'follow';setCameraMode(next);if(next==='follow')centerPlayerAt(playerPosition);}} aria-label="Toggle follow camera">{cameraMode==='follow'?'◎':'◉'}</button></div>
