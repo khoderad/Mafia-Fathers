@@ -2263,6 +2263,7 @@ export default function App() {
       if (!session?.user) { setSaveReady(false); return; }
       setAuthLoading(true);
       const user = session.user;
+      try {
       let { data: playerProfile, error: profileError } = await supabase
         .from('profiles').select('*').eq('id', user.id).maybeSingle();
       if (profileError) console.error('Profile load failed:', profileError.message);
@@ -2356,7 +2357,18 @@ export default function App() {
       }
       if(!saved?.save_data?.career)setTab('jobs');
       setSaveReady(true);
-      setAuthLoading(false);
+      } catch (loadError) {
+        console.error('Player initialization failed:', loadError);
+        setProfile(current => current ?? {
+          username: user.user_metadata?.username || user.email?.split('@')[0] || 'PLAYER',
+          family_name: user.user_metadata?.family_name || 'New Family',
+          created_at: user.created_at
+        });
+        setNotice('Some player data could not be loaded. You can enter the city; please refresh later.');
+        setSaveReady(true);
+      } finally {
+        if (!cancelled) setAuthLoading(false);
+      }
     }
     loadPlayer();
     return () => { cancelled = true; };
