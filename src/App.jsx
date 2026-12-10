@@ -710,7 +710,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   // Canonical city grid: 6 columns × 6 rows = 36 numbered blocks.
   // Every block is divided into four independently allocatable quarter-block sectors.
   const cityBlockColumns=[[150,580],[780,950],[1120,1270],[1550,1750],[1950,2100],[2300,2430]];
-  const cityBlockRows=[[150,520],[700,950],[1120,1320],[1680,1880],[2040,2280],[2460,2900]];
+  const cityBlockRows=[[150,520]];
   const cityBlockParks=[[430,900,330,220],[2025,900,180,120],[1650,2100,180,130],[2025,2700,180,130]];
   const plannedCityBlocks=[];
   cityBlockRows.forEach(([y1,y2],ri)=>cityBlockColumns.forEach(([x1,x2],ci)=>{
@@ -1060,7 +1060,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                   {i>0&&<g><rect x={x-32} y="320" width="32" height="2560" fill="#252d2a"/><path d={'M'+(x-16)+' 340V2860'} stroke="#c4b990" strokeWidth="2" strokeDasharray="15 22" opacity=".7"/></g>}
                 </g>;
               })}
-              {Array.from({length:6},(_,r)=>Array.from({length:6},(_,c)=>{
+              {Array.from({length:1},(_,r)=>Array.from({length:6},(_,c)=>{
                 const x=330+c*332,y=350+r*430,w=300,h=390;
                 return <g key={'nexora-block-'+(r*6+c+1)}>
                   <rect x={x-7} y={y-7} width={w+14} height={h+14} rx="12" fill="#202725" stroke="#d0c39b" strokeWidth="3"/>
@@ -1074,14 +1074,14 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                   {r===0&&<g className="nexora-first-row-buildings">
                     {(()=>{
                       const plans=[
+                        ['shop','home','home','home'],
+                        ['home','home','hospital','bank'],
+                        ['largeHome','largeHome','largeHome','largeHome'],
+                        ['gunshop','home','park','court'],
                         ['home','home','home','home'],
-                        ['home','shop','police','home'],
-                        ['townhall','park','park','park'],
-                        ['home','home','home','home'],
-                        ['home','home','home','shop'],
-                        ['club','casino','tower','park']
+                        ['home','home','hospital','home']
                       ];
-                      const labels={home:'HOME',shop:'SHOP',police:'POLICE',townhall:'TOWN HALL',park:'PARK',club:'CLUB',casino:'CASINO',tower:'SKY TOWER'};
+                      const labels={home:'HOME',shop:'SHOP',gunshop:'GUN SHOP',hospital:'HOSPITAL',bank:'BANK',court:'COURTHOUSE',largeHome:'LARGE RESIDENCE',police:'POLICE',townhall:'TOWN HALL',park:'PARK',club:'CLUB',casino:'CASINO',tower:'SKY TOWER'};
                       return <g key={'nexora-placed-block-'+(c+1)} className={'nexora-placed-block block-'+(c+1)}>
                         {plans[c].map((type,sector)=>{
                           const px=x+12+(sector%2)*146;
@@ -1100,7 +1100,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <rect x="50" y="117" width="17" height="22" fill="#684a36"/>
                               <path d="M17 148H92L113 132" fill="none" stroke="#e9dbbd" strokeWidth="4"/>
                             </g>}
-                            {type==='shop'&&<g>
+                            {(type==='shop'||type==='gunshop')&&<g>
                               <path d="M8 128L29 111H111L91 148H8Z" fill="#b8a984"/>
                               <path d="M25 73H91V139H25Z" fill="#d7c7a5" stroke="#806d54" strokeWidth="2"/>
                               <path d="M91 73L111 59V124L91 139Z" fill="#9b8062"/>
@@ -1112,7 +1112,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <rect x="44" y="58" width="31" height="10" rx="2" fill="#f3dfb7"/>
                               <text x="59" y="66" textAnchor="middle" fontSize="7" fontWeight="bold" fill="#594936">SHOP</text>
                             </g>}
-                            {type==='police'&&<g>
+                            {(type==='police'||type==='hospital')&&<g>
                               <path d="M8 130L30 112H112L91 150H8Z" fill="#aeb99d"/>
                               <path d="M27 74H91V140H27Z" fill="#d7e0df" stroke="#536d78" strokeWidth="2"/>
                               <path d="M91 74L112 59V124L91 140Z" fill="#55778a"/>
@@ -1123,7 +1123,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <text x="60" y="67" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#23445a">POLICE</text>
                               <path d="M58 44L67 34L76 44L67 54Z" fill="#e7c86c" stroke="#8d6b35" strokeWidth="2"/>
                             </g>}
-                            {type==='townhall'&&<g>
+                            {(type==='townhall'||type==='bank'||type==='court')&&<g>
                               <path d="M4 132L28 112H114L91 151H4Z" fill="#c5b58c"/>
                               <path d="M23 77H92V139H23Z" fill="#e4d9bd" stroke="#8d8068" strokeWidth="2"/>
                               <path d="M92 77L111 63V125L92 139Z" fill="#a9987d"/>
@@ -1165,7 +1165,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <rect x="39" y="105" width="42" height="33" fill="#273d48" stroke="#c8a45c" strokeWidth="2"/>
                               <path d="M59 105V138M39 121H81" stroke="#e2c878" strokeWidth="2"/>
                             </g>}
-                            {type==='tower'&&<g>
+                            {(type==='tower'||type==='largeHome')&&<g>
                               <path d="M17 132L38 113H110L89 150H17Z" fill="#9eaa9e"/>
                               <path d="M42 48H83V137H42Z" fill="#4d7f8d" stroke="#d3e2d8" strokeWidth="2"/>
                               <path d="M83 48L99 37V126L83 137Z" fill="#2c5968"/>
@@ -1179,7 +1179,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                         })}
                         <g transform={'translate('+(x+8)+' '+(y-25)+')'}>
                           <rect width="100" height="22" rx="8" fill="#14251f" stroke="#dfc28c" strokeWidth="2"/>
-                          <text x="50" y="15" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#fff0cc">{c+1}-1</text>
+                          <text x="50" y="15" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#fff0cc">{c+1}-2</text>
                         </g>
                       </g>;
                     })()}
