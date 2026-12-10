@@ -666,6 +666,37 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const [playerPosition, setPlayerPosition] = useState({x:1300,y:1600});
   const [playerTarget, setPlayerTarget] = useState(null);
   const [isWalking, setIsWalking] = useState(false);
+  const [trafficCars, setTrafficCars] = useState([]);
+  useEffect(() => {
+    // Traffic stays on the real road centerlines and uses one ordered queue.
+    const route=[[630,740],[962,740],[1294,740],[1626,740],[1958,740],[1958,1170],[1958,1600],[1958,2030],[1626,2030],[1294,2030],[962,2030],[630,2030],[630,1600],[630,1170]];
+    const lengths=route.slice(0,-1).map((p,i)=>Math.hypot(route[i+1][0]-p[0],route[i+1][1]-p[1]));
+    const cumulative=[0]; lengths.forEach(v=>cumulative.push(cumulative[cumulative.length-1]+v));
+    const total=cumulative[cumulative.length-1];
+    const colors=['#e74b4b','#328fe5','#f2b638','#f1f0e9','#36b77a','#9b6bd3','#ef8735','#4ec5c8','#d85c91','#8b98a5','#e6d34a','#4775d6'];
+    const cars=colors.map((color,id)=>({id,color,progress:total*id/colors.length,waitUntil:0}));
+    setTrafficCars(cars.map(car=>({...car})));
+    let frame=0,last=0,lastPaint=0;
+    const animate=now=>{
+      const dt=Math.min(.05,(now-(last||now))/1000); last=now;
+      const speed=54, next=cars.map(car=>({...car}));
+      next.forEach((car,index)=>{
+        if(car.waitUntil>now)return;
+        const p=car.progress%total;
+        const node=cumulative.find(value=>value>p+.5)??total;
+        if(node-p<=speed*dt+.5){car.progress=node%total;car.waitUntil=now+3000;return;}
+        const leader=next[(index+1)%next.length];
+        const gap=(leader.progress-car.progress+total)%total;
+        if(gap<44)return;
+        car.progress=(car.progress+speed*dt)%total;
+      });
+      cars.splice(0,cars.length,...next);
+      if(now-lastPaint>45){lastPaint=now;setTrafficCars(cars.map(car=>({...car})));}
+      frame=requestAnimationFrame(animate);
+    };
+    frame=requestAnimationFrame(animate);
+    return()=>cancelAnimationFrame(frame);
+  }, []);
   const lastPresenceAt = useRef(0);
   const [onlinePlayers, setOnlinePlayers] = useState([]);
   const presenceChannel = useRef(null);
@@ -1910,7 +1941,27 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <g fill="none" stroke="#d8eee4" strokeWidth="5" opacity=".35">
             <path d="M80 520q60 -38 120 0M2390 610q70 -40 130 0M70 2520q70 -42 140 0M2280 2860q80 -38 160 0"/>
           </g>
-        </svg>}
+                  <g className="city-traffic" pointerEvents="none">
+            {trafficCars.map(car=>{
+              const route=[[630,740],[962,740],[1294,740],[1626,740],[1958,740],[1958,1170],[1958,1600],[1958,2030],[1626,2030],[1294,2030],[962,2030],[630,2030],[630,1600],[630,1170]];
+              const lengths=route.slice(0,-1).map((p,i)=>Math.hypot(route[i+1][0]-p[0],route[i+1][1]-p[1]));
+              const total=lengths.reduce((a,b)=>a+b,0);
+              let d=car.progress%total,seg=0; while(seg<lengths.length-1&&d>=lengths[seg]){d-=lengths[seg];seg++;}
+              const a=route[seg],b=route[seg+1],len=lengths[seg]||1,t=d/len;
+              const x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
+              return <g key={car.id} transform={"translate("+x+" "+y+") rotate("+angle+")"} className="city-traffic-car">
+                <ellipse cx="0" cy="5" rx="17" ry="8" fill="#101817" opacity=".35"/>
+                <rect x="-15" y="-7" width="30" height="14" rx="5" fill="#202a31" stroke="#10171c" strokeWidth="1.5"/>
+                <path d="M-9 -6L-5 -10H7L11 -6V6H-9Z" fill={car.color} stroke="#26343b" strokeWidth="1"/>
+                <path d="M-5 -8H6L9 -4H-8Z" fill="#a9d8e6" stroke="#4b6670" strokeWidth=".8"/>
+                <path d="M-7 4H8L5 7H-5Z" fill="#8fbac6" opacity=".9"/>
+                <rect x="11" y="-5" width="3" height="3" rx="1" fill={isNight?"#fff1b1":"#dce8df"}/><rect x="11" y="2" width="3" height="3" rx="1" fill={isNight?"#fff1b1":"#dce8df"}/>
+                <rect x="-15" y="-5" width="2.5" height="3" rx=".8" fill="#f35a52"/><rect x="-15" y="2" width="2.5" height="3" rx=".8" fill="#f35a52"/>
+                {isNight&&<g><path d="M14 -5L52 -15L52 -2L14 -1Z" fill="#fff2b0" opacity=".2"/><path d="M14 1L52 2L52 15L14 5Z" fill="#fff2b0" opacity=".2"/><circle cx="14" cy="-4" r="2" fill="#fff7c9"/><circle cx="14" cy="4" r="2" fill="#fff7c9"/></g>}
+              </g>;
+            })}
+          </g>
+</svg>}
       </div>
       <div className="map-buildings">
         {cityStructures.filter(b=>publicCityBuildingTypes.includes(b.building_type)).map(b => {const p=cityStructurePositions.get(b.id);if(!p)return null;return <button key={b.id} className={'shared-city-building type-'+b.building_type} style={{left:(p.x/2600*100)+'%',top:(p.y/3200*100)+'%'}} title={b.display_name} onClick={()=>adminMode?onSelectCityLot({x:p.x,y:p.y,record:b}):onVisitCityBuilding(b)}><span>{({bank:'＄',police:'★',hospital:'✚',city_hall:'✦',office:'▤',park:'♣',factory:'⚙',garage:'⚒',nightclub:'♫',warehouse:'▦',jewelry:'◇',car_factory:'▰',fashion_brand:'✂',safehouse:'◆',tower:'▥',apartment:'▤',residential:'⌂'})[b.building_type]||'⌂'}</span><small>{b.display_name}</small></button>;})}
