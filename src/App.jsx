@@ -667,37 +667,36 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const [playerTarget, setPlayerTarget] = useState(null);
   const [isWalking, setIsWalking] = useState(false);
   const [trafficCars, setTrafficCars] = useState([]);
+  const trafficRoutes = (() => {
+    const verticals=[630,962,1294,1626,1958], horizontals=[740,1170,1600,2030,2460], laneOffset=12;
+    const project=([x,y])=>[1.06*(x-y)+4218,0.612*(x+y)+3025];
+    const routes=[];
+    for(let row=0;row<horizontals.length-1;row++){for(let col=0;col<verticals.length-1;col++){
+      const left=verticals[col]+laneOffset,right=verticals[col+1]-laneOffset,top=horizontals[row]+laneOffset,bottom=horizontals[row+1]-laneOffset;
+      const points=[[left,top],[right,top],[right,bottom],[left,bottom]].map(project);
+      const lengths=points.map((p,i)=>{const q=points[(i+1)%points.length];return Math.hypot(q[0]-p[0],q[1]-p[1]);});
+      const cumulative=[0];lengths.forEach(v=>cumulative.push(cumulative[cumulative.length-1]+v));
+      routes.push({points,lengths,cumulative,total:cumulative[cumulative.length-1]});
+    }}
+    return routes;
+  })();
   useEffect(() => {
-    // Two independent closed routes sit exactly on the map's street centerlines.
-    const routes=[
-      [[630,740],[962,740],[1294,740],[1626,740],[1958,740],[1958,1170],[1958,1600],[1958,2030],[1626,2030],[1294,2030],[962,2030],[630,2030],[630,1600],[630,1170]],
-      [[962,1170],[1294,1170],[1626,1170],[1626,1600],[1294,1600],[962,1600]]
-    ];
-    const metrics=routes.map(route=>{const lengths=route.map((p,i)=>{const b=route[(i+1)%route.length];return Math.hypot(b[0]-p[0],b[1]-p[1]);});const cumulative=[0];lengths.forEach(v=>cumulative.push(cumulative[cumulative.length-1]+v));return {lengths,cumulative,total:cumulative[cumulative.length-1]};});
-    const colors=['#e74b4b','#328fe5','#f2b638','#f1f0e9','#36b77a','#9b6bd3','#ef8735','#4ec5c8','#d85c91','#8b98a5','#e6d34a','#4775d6'];
-    const cars=colors.map((color,id)=>{const routeIndex=id<6?0:1,slot=id%6;return {id,color,routeIndex,progress:metrics[routeIndex].total*slot/6,waitUntil:0};});
+    const colors=['#e74b4b','#328fe5','#f2b638','#f1f0e9','#36b77a','#9b6bd3','#ef8735','#4ec5c8','#d85c91','#8b98a5','#e6d34a','#4775d6','#e66b36','#5c9b57','#d0a2e8','#8e6d4d'];
+    const perRoute=Array(trafficRoutes.length).fill(0);for(let id=0;id<50;id++)perRoute[id%trafficRoutes.length]++;
+    const used=Array(trafficRoutes.length).fill(0);
+    const cars=Array.from({length:50},(_,id)=>{const routeIndex=id%trafficRoutes.length,slot=used[routeIndex]++,count=perRoute[routeIndex],route=trafficRoutes[routeIndex];return {id,color:colors[id%colors.length],routeIndex,progress:route.total*slot/count,waitUntil:0};});
     setTrafficCars(cars.map(car=>({...car})));
     let frame=0,last=0,lastPaint=0;
-    const animate=now=>{
-      const dt=Math.min(.05,(now-(last||now))/1000);last=now;
-      const next=cars.map(car=>({...car}));
-      next.forEach(car=>{
-        if(car.waitUntil>now)return;
-        const metric=metrics[car.routeIndex],p=car.progress%metric.total;
-        const node=metric.cumulative.find(value=>value>p+.5)??metric.total;
-        if(node-p<=54*dt+.5){car.progress=node%metric.total;car.waitUntil=now+3000;return;}
-        const queue=next.filter(other=>other.routeIndex===car.routeIndex).sort((a,b)=>a.progress-b.progress);
-        const place=queue.findIndex(other=>other.id===car.id),leader=queue[(place+1)%queue.length];
-        const gap=(leader.progress-car.progress+metric.total)%metric.total;
-        if(gap<48)return;
-        car.progress=(car.progress+54*dt)%metric.total;
+    const animate=now=>{const dt=Math.min(.05,(now-(last||now))/1000);last=now;const next=cars.map(car=>({...car}));
+      next.forEach(car=>{if(car.waitUntil>now)return;const route=trafficRoutes[car.routeIndex],current=car.progress%route.total;
+        const ordered=cars.filter(other=>other.routeIndex===car.routeIndex).sort((a,b)=>a.progress-b.progress),index=ordered.findIndex(other=>other.id===car.id),leader=ordered[(index+1)%ordered.length];
+        const gap=(leader.progress-current+route.total)%route.total,advance=58*dt;if(gap<=49+advance)return;
+        const nextCorner=route.cumulative.find(value=>value>current+.5)??route.total;
+        if(nextCorner-current<=advance+1){car.progress=nextCorner%route.total;car.waitUntil=now+3000;return;}
+        car.progress=(current+Math.min(advance,gap-49))%route.total;
       });
-      cars.splice(0,cars.length,...next);
-      if(now-lastPaint>45){lastPaint=now;setTrafficCars(cars.map(car=>({...car})));}
-      frame=requestAnimationFrame(animate);
-    };
-    frame=requestAnimationFrame(animate);
-    return()=>cancelAnimationFrame(frame);
+      cars.splice(0,cars.length,...next);if(now-lastPaint>45){lastPaint=now;setTrafficCars(cars.map(car=>({...car})));}frame=requestAnimationFrame(animate);
+    };frame=requestAnimationFrame(animate);return()=>cancelAnimationFrame(frame);
   }, []);
   const lastPresenceAt = useRef(0);
   const [onlinePlayers, setOnlinePlayers] = useState([]);
@@ -1944,12 +1943,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             <path d="M80 520q60 -38 120 0M2390 610q70 -40 130 0M70 2520q70 -42 140 0M2280 2860q80 -38 160 0"/>
           </g>
                   <g className="city-traffic" pointerEvents="none">
-            {trafficCars.map(car=>{
-              const routes=[[[630,740],[962,740],[1294,740],[1626,740],[1958,740],[1958,1170],[1958,1600],[1958,2030],[1626,2030],[1294,2030],[962,2030],[630,2030],[630,1600],[630,1170]],[[962,1170],[1294,1170],[1626,1170],[1626,1600],[1294,1600],[962,1600]]];
-              const route=routes[car.routeIndex],lengths=route.map((p,i)=>{const b=route[(i+1)%route.length];return Math.hypot(b[0]-p[0],b[1]-p[1]);});
-              const total=lengths.reduce((a,b)=>a+b,0);let d=car.progress%total,seg=0;while(seg<lengths.length-1&&d>=lengths[seg]){d-=lengths[seg];seg++;}
-              const a=route[seg],b=route[(seg+1)%route.length],len=lengths[seg]||1,t=d/len;
-              const x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
+            {trafficCars.map(car=>{const route=trafficRoutes[car.routeIndex];let d=car.progress%route.total,seg=0;while(seg<route.lengths.length-1&&d>=route.lengths[seg]){d-=route.lengths[seg];seg++;}
+              const a=route.points[seg],b=route.points[(seg+1)%route.points.length],len=route.lengths[seg]||1,t=d/len,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
               return <g key={car.id} transform={"translate("+x+" "+y+") rotate("+angle+")"} className="city-traffic-car">
                 <ellipse cx="0" cy="5" rx="17" ry="8" fill="#101817" opacity=".35"/>
                 <rect x="-15" y="-7" width="30" height="14" rx="5" fill="#202a31" stroke="#10171c" strokeWidth="1.5"/>
@@ -1960,6 +1955,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                 <rect x="-15" y="-5" width="2.5" height="3" rx=".8" fill="#f35a52"/><rect x="-15" y="2" width="2.5" height="3" rx=".8" fill="#f35a52"/>
                 {isNight&&<g><path d="M14 -5L52 -15L52 -2L14 -1Z" fill="#fff2b0" opacity=".2"/><path d="M14 1L52 2L52 15L14 5Z" fill="#fff2b0" opacity=".2"/><circle cx="14" cy="-4" r="2" fill="#fff7c9"/><circle cx="14" cy="4" r="2" fill="#fff7c9"/></g>}
               </g>;
+            })}
+          </g>;
             })}
           </g>
 </svg>}
