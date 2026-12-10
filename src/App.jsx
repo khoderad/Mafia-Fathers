@@ -795,10 +795,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     const position=matchingPlot?plotPositions.get(matchingPlot.id):allocateCityFootprint(building,'personal');
     if(position)personalBuildingPositions.set(building.id,position);
   });
-  const cityAdminBuildSlots=cityPlacementCandidates.filter(p=>
-    isRoadClear(p.x,p.y,62,82)&&
-    !occupiedCityFootprints.some(o=>overlapsCityFootprint(p.x,p.y,62,82,o))
-  ).slice(0,24);
+  const cityAdminBuildSlots=availableQuarterSlots.slice(0,24);
   const isIOS = typeof navigator !== 'undefined' && (
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
