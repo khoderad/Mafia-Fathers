@@ -2827,3 +2827,19 @@
     pointer-events:none;
   }
 }
+
+
+/* CITY REBUILD · coordinate alignment
+   The SVG map uses a 7800×9600 world with its 2600×3200 city artwork
+   scaled by 3. Interactive overlays use the original city coordinates,
+   so their plane must be exactly one third of the world dimensions. */
+.game-app .map-full-panel .map-world .map-buildings{
+  left:0!important;
+  top:0!important;
+  right:auto!important;
+  bottom:auto!important;
+  width:2600px!important;
+  height:3200px!important;
+  inset:auto!important;
+  transform:none!important;
+}
