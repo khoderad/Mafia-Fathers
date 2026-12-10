@@ -747,7 +747,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     Math.abs(x-p.x)<rx+p.rx+gap&&Math.abs(y-p.y)<ry+p.ry+gap;
   const allocateCityFootprint=(entity,kind)=>{
     const rx=kind==='park'?88:kind==='civic'?66:kind==='commercial'?58:56;
-    const ry=kind==='park'?76:kind==='civic'?104:kind==='commercial'?100:kind==='residential'?100:82;
+    const ry=kind==='park'?76:kind==='civic'?104:kind==='commercial'?100:kind==='residential'||kind==='personal'||kind==='plot'?100:82;
     const rawX=kind==='residential'?Number(entity.map_x)*26:Number(entity.x)*26;
     const rawY=kind==='residential'?Number(entity.map_y)*32:Number(entity.y)*32;
     const preferred={x:Number.isFinite(rawX)?rawX:1300,y:Number.isFinite(rawY)?rawY:1600};
@@ -777,6 +777,17 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     if(source==='residential')residentialBuildingPositions.set(entity.id,position);
     else cityStructurePositions.set(entity.id,position);
     if(kind==='commercial')commercialShopDisplayPositions.set(entity.id,position);
+  });
+  const plotPositions=new Map();
+  plots.forEach(plot=>{
+    const position=allocateCityFootprint(plot,'plot');
+    if(position)plotPositions.set(plot.id,position);
+  });
+  const personalBuildingPositions=new Map();
+  buildings.forEach(building=>{
+    const matchingPlot=plots.find(plot=>Math.abs(Number(plot.x)-Number(building.x))<.001&&Math.abs(Number(plot.y)-Number(building.y))<.001);
+    const position=matchingPlot?plotPositions.get(matchingPlot.id):allocateCityFootprint(building,'personal');
+    if(position)personalBuildingPositions.set(building.id,position);
   });
   const cityAdminBuildSlots=cityPlacementCandidates.filter(p=>
     isRoadClear(p.x,p.y,62,82)&&
@@ -1948,10 +1959,10 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       <div className="map-buildings">
         {cityStructures.filter(b=>publicCityBuildingTypes.includes(b.building_type)).map(b => {const p=cityStructurePositions.get(b.id);if(!p)return null;return <button key={b.id} className={'shared-city-building type-'+b.building_type} style={{left:(p.x/2600*100)+'%',top:(p.y/3200*100)+'%'}} title={b.display_name} onClick={()=>adminMode?onSelectCityLot({x:p.x,y:p.y,record:b}):onVisitCityBuilding(b)}><span>{({bank:'＄',police:'★',hospital:'✚',city_hall:'✦',office:'▤',park:'♣',factory:'⚙',garage:'⚒',nightclub:'♫',warehouse:'▦',jewelry:'◇',car_factory:'▰',fashion_brand:'✂',safehouse:'◆',tower:'▥',apartment:'▤',residential:'⌂'})[b.building_type]||'⌂'}</span><small>{b.display_name}</small></button>;})}
         {adminMode && cityAdminBuildSlots.map((p,i)=><button key={'admin-safe-slot-'+i} className="admin-building-hit admin-special-hit" style={{left:(p.x/2600*100)+'%',top:(p.y/3200*100)+'%'}} onClick={()=>onSelectCityLot({x:p.x,y:p.y,record:null})} aria-label="Assign building to an empty off-street city parcel"><span>＋</span></button>)}
-        {plots.filter(p => !p.built).map(p => <button key={p.id} className={'land-plot '+(p.owned ? 'owned ' : '')+(selectedPlot === p.id ? 'chosen' : '')} style={{ left: (p.x / 2600 * 100) + '%', top: (p.y / 3200 * 100) + '%' }} onClick={() => onSelectPlot(p.id)}><span>{p.owned ? '⌂' : '+'}</span><small>{p.owned ? 'OWNED LAND' : 'FOR SALE'}</small></button>)}
-        {buildings.map(b => <button key={b.id} className={'building '+(selected === b.id ? 'chosen' : '')} style={{ left: b.x + '%', top: b.y + '%' }} onClick={() => onSelect(b.id)}>
+        {plots.filter(p => !p.built).map(p => {const position=plotPositions.get(p.id);if(!position)return null;return <button key={p.id} className={'land-plot '+(p.owned ? 'owned ' : '')+(selectedPlot === p.id ? 'chosen' : '')} style={{ left: (position.x / 2600 * 100) + '%', top: (position.y / 3200 * 100) + '%' }} onClick={() => onSelectPlot(p.id)}><span>{p.owned ? '⌂' : '+'}</span><small>{p.owned ? 'OWNED LAND' : 'FOR SALE'}</small></button>;})}
+        {buildings.map(b => {const position=personalBuildingPositions.get(b.id);if(!position)return null;return <button key={b.id} className={'building '+(selected === b.id ? 'chosen' : '')} style={{ left: (position.x/2600*100)+'%', top: (position.y/3200*100)+'%' }} onClick={() => onSelect(b.id)}>
           <span className="building-icon">{b.icon}</span><span className="building-label">{b.name}</span>
-        </button>)}
+        </button>;})}
         <div className="player-presence-layer">
           <div className={'player-map-marker '+(isWalking?'is-walking':'')} style={{left:(playerPosition.x/2600*100)+'%',top:(playerPosition.y/3200*100)+'%'}}><span>{(profile?.username||'P').slice(0,1).toUpperCase()}</span><small>{profile?.username||'YOU'}</small></div>
           {onlinePlayers.map((p,i)=><div key={p.user_id||i} className="player-map-marker other-player" style={{left:(Number(p.x)/2600*100)+'%',top:(Number(p.y)/3200*100)+'%'}}><span>{String(p.username||'P').slice(0,1).toUpperCase()}</span><small>{p.username||'PLAYER'}</small></div>)}
