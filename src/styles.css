@@ -2496,3 +2496,29 @@
 @media(prefers-reduced-motion:reduce){
   .game-app .ios-city-map .admin-defined-architecture>g{transition:none}
 }
+
+
+/* GRAPHICS STAGE 9 · camera navigation ergonomics */
+.game-app .map-shell{
+  touch-action:none;
+  overscroll-behavior:contain;
+  cursor:grab;
+  -webkit-user-select:none;
+  user-select:none;
+}
+.game-app .map-shell:active{cursor:grabbing}
+.game-app .map-world{
+  will-change:transform;
+  transform-origin:50% 50%;
+}
+.game-app .map-controls button{
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+.game-app .map-controls button:focus-visible{
+  outline:2px solid #f0d18e;
+  outline-offset:2px;
+}
+@media(prefers-reduced-motion:reduce){
+  .game-app .map-world{will-change:auto}
+}
