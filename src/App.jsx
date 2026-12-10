@@ -1421,25 +1421,53 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               {Array.from({length:4},(_,i)=><g key={'column-'+i}><rect x={31+i*16} y="86" width="6" height="49" fill="#f4ead3"/><path d={'M'+(28+i*16)+' 86h12'} stroke="#a99a7d" strokeWidth="4"/></g>)}
                               <rect x="52" y="116" width="15" height="23" fill="#7d6548"/>
                             </g>}
-                            {(type==='park'||type==='green')&&<g className="full-green-park">
-                              <rect x="1" y="1" width="128" height="174" rx="8" fill="#4f824c" stroke="#b8ce8e" strokeWidth="3"/>
-                              <path d="M7 83Q34 65 64 83T123 83" fill="none" stroke="#6b9b58" strokeWidth="24" opacity=".8"/>
-                              <path d="M8 83Q34 65 64 83T122 83" fill="none" stroke="#e5d7ad" strokeWidth="9" strokeLinecap="round"/>
-                              <path d="M64 8V168" fill="none" stroke="#dfd0a4" strokeWidth="8" strokeLinecap="round"/>
-                              <path d="M64 8V168" fill="none" stroke="#f2e8c9" strokeWidth="2" strokeDasharray="5 8"/>
-                              <path d="M8 36Q30 25 51 36M77 130Q101 118 123 130" fill="none" stroke="#80a967" strokeWidth="4" opacity=".9"/>
-                              {[[20,22],[105,23],[21,143],[108,145],[43,55],[91,105],[43,117],[91,52]].map(([tx,ty],i)=><g key={'park-tree-'+i}>
-                                <ellipse cx={tx+2} cy={ty+8} rx="13" ry="7" fill="#203d2a" opacity=".3"/>
-                                <rect x={tx-2} y={ty+1} width="5" height="14" rx="2" fill="#76563b"/>
-                                <circle cx={tx} cy={ty-3} r={i<4?12:9} fill={i%2?'#477747':'#5d914e'} stroke="#a9c77d" strokeWidth="2"/>
-                                <circle cx={tx-4} cy={ty-7} r="4" fill="#91b96b" opacity=".8"/>
+                            {(type==='park'||type==='green')&&<g className="full-green-park-3d">
+                              <rect x="1" y="1" width="128" height="174" rx="7" fill="#4f9b42" stroke="#d7e5a5" strokeWidth="3"/>
+                              <path d="M5 88L64 42L125 88L64 166Z" fill="#75b957" opacity=".8"/>
+                              <path d="M8 88L64 43L121 88L64 163Z" fill="none" stroke="#e4d4b0" strokeWidth="12" strokeLinejoin="round"/>
+                              <path d="M8 88L64 43L121 88L64 163Z" fill="none" stroke="#f8edcf" strokeWidth="2" strokeLinejoin="round"/>
+                              <path d="M64 42L64 12M8 88L36 109M121 88L92 109M64 163L64 133" stroke="#e4d4b0" strokeWidth="8" strokeLinecap="round"/>
+                              <path d="M64 42L64 12M8 88L36 109M121 88L92 109M64 163L64 133" stroke="#f8edcf" strokeWidth="1.5" strokeDasharray="4 5"/>
+                              <ellipse cx="64" cy="88" rx="23" ry="17" fill="#c9b999" stroke="#8f8067" strokeWidth="2"/>
+                              <ellipse cx="64" cy="86" rx="16" ry="11" fill="#168fc0" stroke="#f4e8d0" strokeWidth="3"/>
+                              <ellipse cx="64" cy="86" rx="10" ry="6" fill="#42c4dd" stroke="#b5eced" strokeWidth="1.5"/>
+                              <path d="M64 83Q58 72 64 68Q70 73 64 83M64 82Q73 74 76 78Q73 85 64 82" fill="#f3fbf7" stroke="#b7e9e9" strokeWidth="1"/>
+                              <path d="M64 83V71" stroke="#f6ffff" strokeWidth="2"/>
+                              <path d="M64 68L61 75L67 75Z" fill="#e8ffff"/>
+                              <path d="M13 44L28 32L43 44L28 56Z" fill="#9b7049" stroke="#654b35" strokeWidth="2"/>
+                              <path d="M17 43L28 34L39 43V58H17Z" fill="#bd8952" stroke="#654b35" strokeWidth="1.5"/>
+                              <path d="M15 43L28 29L41 43" fill="#754b2d" stroke="#e2bb79" strokeWidth="2.5"/>
+                              <path d="M21 47V57M35 47V57" stroke="#f1d49b" strokeWidth="2"/>
+                              <path d="M89 28L111 28L120 42L98 42Z" fill="#d7a24a" stroke="#8a6138" strokeWidth="2"/>
+                              <path d="M94 26L115 26L123 39L102 39Z" fill="#e5bb62" stroke="#8a6138" strokeWidth="1.5"/>
+                              <path d="M98 39V58M108 39V58M119 39V58" stroke="#4776a0" strokeWidth="2.5"/>
+                              <path d="M96 48L119 48M98 54L120 54" stroke="#d84f3f" strokeWidth="2.5"/>
+                              <path d="M94 25L104 16L115 25Z" fill="#e74d3e" stroke="#a73a34" strokeWidth="1.5"/>
+                              <path d="M87 61L101 53L115 61L101 69Z" fill="#d5b27b" stroke="#9b7c51" strokeWidth="1.5"/>
+                              <path d="M11 126L24 118L37 126L24 134Z" fill="#a5c66c" stroke="#58804a" strokeWidth="1.5"/>
+                              <path d="M88 128L103 119L117 127L102 136Z" fill="#a5c66c" stroke="#58804a" strokeWidth="1.5"/>
+                              {[[14,21],[43,16],[91,18],[116,19],[15,153],[110,153],[28,69],[100,99],[34,137],[92,146],[49,29],[78,151]].map(([tx,ty],i)=><g key={'park-tree-3d-'+i}>
+                                <ellipse cx={tx+2} cy={ty+8} rx="9" ry="5" fill="#24442b" opacity=".35"/>
+                                <path d={'M'+tx+' '+(ty+2)+'v12'} stroke="#765039" strokeWidth="3"/>
+                                <circle cx={tx} cy={ty-3} r={i%3===0?10:7} fill={i%2?'#28733a':'#48a33d'} stroke="#a9d57c" strokeWidth="1.5"/>
+                                <circle cx={tx-3} cy={ty-6} r="3" fill="#91d45d"/>
+                                <circle cx={tx+3} cy={ty-1} r="2.5" fill="#75c94c"/>
                               </g>)}
-                              {[[37,18],[93,157],[36,157],[94,18]].map(([bx,by],i)=><g key={'park-bench-'+i}>
-                                <path d={'M'+(bx-7)+' '+by+'h14'} stroke="#795b3e" strokeWidth="4" strokeLinecap="round"/>
-                                <path d={'M'+(bx-5)+' '+(by-3)+'v7M'+(bx+5)+' '+(by-3)+'v7'} stroke="#d7c49a" strokeWidth="2"/>
+                              {[[43,75],[83,75],[44,111],[84,112],[21,95],[108,94]].map(([bx,by],i)=><g key={'park-flowerbed-'+i}>
+                                <ellipse cx={bx} cy={by} rx="9" ry="5" fill="#477a3e" stroke="#d5dca0" strokeWidth="1.2"/>
+                                <circle cx={bx-4} cy={by-1} r="2" fill={i%2?'#f18ab2':'#f6d05a'}/>
+                                <circle cx={bx+1} cy={by-2} r="2" fill="#fff0d0"/>
+                                <circle cx={bx+5} cy={by+1} r="2" fill="#e86b85"/>
                               </g>)}
-                              <circle cx="64" cy="83" r="8" fill="#c6d6a0" stroke="#e8e0bf" strokeWidth="2"/>
-                              <circle cx="64" cy="83" r="3" fill="#6ca5a0"/>
+                              {[[47,58],[80,116],[31,93],[97,91]].map(([bx,by],i)=><g key={'park-bench-3d-'+i}>
+                                <path d={'M'+(bx-5)+' '+by+'h10'} stroke="#744d31" strokeWidth="3.5" strokeLinecap="round"/>
+                                <path d={'M'+(bx-4)+' '+(by-2)+'v5M'+(bx+4)+' '+(by-2)+'v5'} stroke="#e2c99a" strokeWidth="1.5"/>
+                              </g>)}
+                              <path d="M3 9L3 166M127 9V166" stroke="#dce8c3" strokeWidth="1.5" opacity=".8"/>
+                              {Array.from({length:8},(_,i)=><g key={'park-lamp-'+i}>
+                                <path d={'M'+(8+i*16)+' '+(i%2?7:168)+'v-8'} stroke="#4a4b40" strokeWidth="1.5"/>
+                                <circle cx={8+i*16} cy={i%2?7:160} r="2.5" fill="#fff2b0" stroke="#786c50" strokeWidth="1"/>
+                              </g>)}
                             </g>}
                             {type==='taxi'&&<g className="taxi-dispatch-office-3d">
                               <path d="M3 141L29 121H118L93 158H3Z" fill="#a5ad91" stroke="#d8d0b8" strokeWidth="2"/>
