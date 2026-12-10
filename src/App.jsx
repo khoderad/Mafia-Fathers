@@ -682,10 +682,10 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   // Road centerlines mirror the actual SVG street network. The last value
   // is the protected half-width including a safe building/sidewalk margin.
   const cityRoadSegments = [
-    [120,740,2480,740,72],[120,1170,2480,1170,72],[120,1600,2480,1600,72],
-    [120,2030,2480,2030,72],[120,2460,2480,2460,72],
-    [630,120,630,3070,72],[962,120,962,3070,72],[1294,120,1294,3070,72],
-    [1626,120,1626,3070,72],[1958,120,1958,3070,72]
+    [120,740,2480,740,16],[120,1170,2480,1170,16],[120,1600,2480,1600,16],
+    [120,2030,2480,2030,16],[120,2460,2480,2460,16],
+    [630,120,630,3070,16],[962,120,962,3070,16],[1294,120,1294,3070,16],
+    [1626,120,1626,3070,16],[1958,120,1958,3070,16]
   ];
   const distanceToRoadSegment = (px,py,[x1,y1,x2,y2]) => {
     const dx=x2-x1,dy=y2-y1;
@@ -696,7 +696,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   // This helper is used while the 36-block / 144-quarter-block plan is built.
   const isRoadClear = (x,y,rx,ry) => !cityRoadSegments.some(segment => {
     const halfRoadWidth = segment[4] || 0;
-    const parcelRadius = Math.hypot(rx,ry);
+    const parcelRadius = Math.max(rx,ry)*0.6;
     return distanceToRoadSegment(x,y,segment) < halfRoadWidth + parcelRadius + 12;
   });
   // All city assets are assigned together to collision-free, off-street parcels.
@@ -736,7 +736,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       const col=(sector-1)%2,row=Math.floor((sector-1)/2);
       const x=block.x+col*halfW+halfW/2;
       const y=block.y+row*halfH+halfH/2;
-      const rx=Math.max(28,halfW-17),ry=Math.max(34,halfH-17);
+      const rx=Math.max(28,halfW/2-10),ry=Math.max(34,halfH/2-10);
       const reserved=[...fixedParkFootprints,...fixedLandmarkFootprints]
         .some(p=>overlapsCityFootprint(x,y,rx,ry,p,8));
       if(!reserved&&isRoadClear(x,y,rx,ry)){
