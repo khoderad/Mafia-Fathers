@@ -1409,6 +1409,27 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                 <rect x="-18" y="-4" width="36" height="8" rx="2" fill="#8a603d" stroke="#e0c08a" strokeWidth="2"/>
                 <path d="M-14 4v10m28 -10v10M-17 -8h34" stroke="#dfc18a" strokeWidth="3"/>
               </g>
+              <g transform={'translate('+(-p.w*.02)+' '+(-p.h*.02)+')'} className="park-fountain">
+                <ellipse cy="13" rx={p.w*.19} ry={p.h*.105} fill="#101811" opacity=".38"/>
+                <path d={'M-'+(p.w*.18)+' 0L0 -'+(p.h*.09)+' '+(p.w*.18)+' 0 0 '+(p.h*.09)+'Z'} fill="#8c987f" stroke="#d0c39b" strokeWidth="3"/>
+                <path d={'M-'+(p.w*.15)+' 0L0 '+(p.h*.07)+' '+(p.w*.15)+' 0'} fill="none" stroke="#5b746f" strokeWidth="5"/>
+                <ellipse cy="-3" rx={p.w*.12} ry={p.h*.065} fill="#6b9a9a" stroke="#d3d0ad" strokeWidth="2"/>
+                <path d={'M0 -4q-10 -'+(p.h*.13)+' 0 -'+(p.h*.19)+'q10 '+(p.h*.06)+' 0 '+(p.h*.19)} fill="none" stroke="#b8d6c6" strokeWidth="3" opacity=".8"/>
+                <circle cy={-p.h*.13} r="4" fill="#d5e6c9"/>
+              </g>
+              <g transform={'translate('+(-p.w*.02)+' '+(p.h*.28)+')'} className="park-picnic-table">
+                <path d="M-22 -7h44M-22 1h44M-16 5v12m32 -12v12" stroke="#8b633f" strokeWidth="5" strokeLinecap="round"/>
+                <path d="M-28 -12h56" stroke="#d2a36a" strokeWidth="5" strokeLinecap="round"/>
+              </g>
+              <g transform={'translate('+(p.w*.27)+' '+(-p.h*.22)+')'} className="park-gazebo">
+                <path d="M-25 0L0 -20 25 0Z" fill="#80583d" stroke="#d8bd8b" strokeWidth="2"/>
+                <path d="M-21 0v23m14 -23v23m14 -23v23" stroke="#d0b88a" strokeWidth="3"/>
+                <path d="M-25 23h50" stroke="#d8bd8b" strokeWidth="4"/>
+              </g>
+              <g className="park-path-markings" opacity=".55">
+                <path d={'M-'+(p.w*.43)+' '+(p.h*.08)+'Q-'+(p.w*.18)+' '+(p.h*.02)+' 0 '+(p.h*.18)+'T'+(p.w*.43)+' '+(p.h*.38)} fill="none" stroke="#d6c7a1" strokeWidth="9" strokeDasharray="3 7"/>
+                <path d={'M-'+(p.w*.43)+' '+(p.h*.08)+'Q-'+(p.w*.18)+' '+(p.h*.02)+' 0 '+(p.h*.18)+'T'+(p.w*.43)+' '+(p.h*.38)} fill="none" stroke="#786f58" strokeWidth="2"/>
+              </g>
               <g transform={'translate('+ (p.w*.34)+' '+(p.h*.28)+')'} className="park-lamp">
                 <path d="M0 8v-31" stroke="#292c25" strokeWidth="4"/>
                 <path d="M-8 -24h16l-3 -8h-10z" fill="#d7c18c" stroke="#4a4030" strokeWidth="2"/>
