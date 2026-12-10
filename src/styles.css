@@ -2996,3 +2996,25 @@
 .game-app .map-world .phaser-host canvas{display:none!important;visibility:hidden!important;pointer-events:none!important}
 .game-app .map-world .phaser-host{position:relative;background:transparent!important}
 .game-app .map-world .nexora-empty-grid{z-index:3;pointer-events:auto;touch-action:none}
+
+
+/* ISOCITY ART PASS · retain Nexora's 6×6 block / 4-parcel layout, replace only its visual renderer */
+.game-app .map-world .nexora-empty-grid{display:none!important;visibility:hidden!important}
+.game-app .map-world .isocity-ground{position:absolute!important;inset:0!important;width:7800px!important;height:9600px!important;display:block;z-index:1;pointer-events:none;overflow:visible}
+.game-app .map-world .isocity-building-layer{position:absolute!important;inset:0!important;width:7800px!important;height:9600px!important;z-index:5;pointer-events:none;overflow:visible}
+.game-app .isocity-building-art{position:absolute;width:540px;height:540px;display:block;transform:translate(-50%,-80%);padding:0;border:0;background:transparent;box-shadow:none;overflow:visible;pointer-events:none;cursor:default}
+.game-app .isocity-building-art img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 13px 10px #101a1688);user-select:none;-webkit-user-drag:none}
+.game-app button.isocity-building-art{pointer-events:auto;cursor:pointer;appearance:none;-webkit-appearance:none;outline:none}
+.game-app button.isocity-building-art:hover img,.game-app button.isocity-building-art:focus-visible img{filter:drop-shadow(0 0 16px #f4d18a99) drop-shadow(0 13px 10px #101a1688);transform:translateY(-8px)}
+.game-app button.isocity-building-art.chosen img{filter:drop-shadow(0 0 18px #f0c36d) drop-shadow(0 13px 10px #101a1688)}
+.game-app .isocity-label{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);padding:6px 12px;border:1px solid #d5bd8c;background:#101914eF;color:#f5e8cb;font:700 22px 'DM Sans';letter-spacing:1px;white-space:nowrap;opacity:0;pointer-events:none;box-shadow:0 4px 12px #0008}
+.game-app button.isocity-building-art:hover .isocity-label,.game-app button.isocity-building-art:focus-visible .isocity-label{opacity:1}
+.game-app .isocity-building-layer .land-plot{pointer-events:auto;width:220px;height:130px;min-width:0;padding:0;transform:translate(-50%,-50%);background:#14251ac9;border:2px dashed #d5bd8c;color:#f0d9a4;box-shadow:0 8px 18px #0007}
+.game-app .isocity-building-layer .land-plot>span{font-size:54px}
+.game-app .isocity-building-layer .land-plot small{font-size:20px}
+.game-app .isocity-building-layer .admin-building-hit{pointer-events:auto;width:120px;height:120px}
+.game-app .isocity-building-layer .player-presence-layer{position:absolute;inset:0;pointer-events:none}
+@media(max-width:700px){
+ .game-app .isocity-building-art{width:480px;height:480px}
+ .game-app .isocity-label{font-size:20px;padding:5px 9px}
+}
