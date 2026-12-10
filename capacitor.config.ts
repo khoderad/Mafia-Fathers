@@ -1,15 +1,12 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.mafiafathers.game',
+  appId: 'com.nexoracity.game',
   appName: 'Nexora City',
   webDir: 'dist',
-  server: {
-    // Test APK loads the latest deployed game so it can be tested without bundling Supabase credentials.
-    url: 'https://mafia-fathers.pages.dev',
-    cleartext: false,
-    androidScheme: 'https',
-  },
+  // Package the Vite build inside the native app. Do not point the APK at
+  // the live website: the bundled app should start locally and remain usable
+  // when the network is temporarily unavailable.
   android: {
     allowMixedContent: false,
   },
