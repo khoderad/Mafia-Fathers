@@ -1,0 +1,5 @@
+IsoCity building artwork assets
+Source: https://github.com/amilich/isometric-city
+Copyright (c) 2025 amilich
+
+These assets are redistributed under the MIT License. See the upstream LICENSE at the source repository for the full permission and warranty terms.
