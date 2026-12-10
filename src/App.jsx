@@ -771,9 +771,13 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     {x:1549,y:887,rx:56,ry:78},
     {x:553,y:1317,rx:56,ry:78},
     {x:1217,y:2177,rx:56,ry:78},
-    {x:2213,y:2607,rx:56,ry:78}
+    {x:2213,y:2607,rx:56,ry:78},
+    {x:1217,y:457,rx:56,ry:78},
+    {x:1071,y:647,rx:56,ry:78},
+    {x:1217,y:647,rx:56,ry:78}
   ];
   const fixedLandmarkFootprints=[
+    {x:1144,y:545,rx:70,ry:85},
     {x:1650,y:850,rx:100,ry:90},
     {x:390,y:1300,rx:85,ry:85},
     {x:2025,y:350,rx:85,ry:85}
@@ -797,12 +801,34 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   });
   const occupiedCityFootprints=[...fixedParkFootprints,...fixedLandmarkFootprints].map(p=>({...p}));
   const availableQuarterSlots=[...quarterBlockSlots];
-  const allocateCityFootprint=(entity,kind)=>{
+  const plannedVisualSlots=[];
+  cityBuildingPlan.forEach((row,ri)=>row.forEach((block,ci)=>block.forEach((type,sector)=>{
+    if(type==='empty'||type==='green')return;
+    const blockX=330+ci*332,blockY=350+ri*430;
+    const col=(sector%2),rowIndex=Math.floor(sector/2);
+    const position=type==='townhall'
+      ? {x:1144,y:545,rx:70,ry:85}
+      : {x:blockX+12+col*146+65,y:blockY+12+rowIndex*190+95,rx:56,ry:78};
+    plannedVisualSlots.push({...position,type,blockNumber:ri*6+ci+1,sector:sector+1});
+  })));
+  const availableVisualSlots=[...plannedVisualSlots];
+  const allocateCityFootprint=(entity,kind,plannedType)=>{
     // Town Hall is the sole exception: it occupies the landscaped central civic plaza.
     if(kind==='civic'&&entity.building_type==='city_hall'){
       const hall={x:1144,y:545,rx:70,ry:85,blockNumber:3,sector:1,civicPlaza:true};
+      const visualIndex=availableVisualSlots.findIndex(slot=>slot.type==='townhall');
+      if(visualIndex>=0)availableVisualSlots.splice(visualIndex,1);
       occupiedCityFootprints.push(hall);
       return hall;
+    }
+    const plannedIndex=plannedType?availableVisualSlots.findIndex(slot=>slot.type===plannedType):-1;
+    if(plannedIndex>=0){
+      const chosen=availableVisualSlots.splice(plannedIndex,1)[0];
+      const quarterIndex=availableQuarterSlots.findIndex(slot=>slot.blockNumber===chosen.blockNumber&&slot.sector===chosen.sector);
+      if(quarterIndex>=0)availableQuarterSlots.splice(quarterIndex,1);
+      const position={...chosen};
+      occupiedCityFootprints.push(position);
+      return position;
     }
     const rawX=kind==='residential'?Number(entity.map_x)*26:Number(entity.x)*26;
     const rawY=kind==='residential'?Number(entity.map_y)*32:Number(entity.y)*32;
@@ -824,15 +850,23 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   };
   const cityStructurePositions=new Map();
   const residentialBuildingPositions=new Map();
+  const visualTypeForBuilding=(type,source)=>({
+    city_hall:'townhall',hospital:'hospital',police:'police',bank:'bank',
+    park:'park',factory:'factory',nightclub:'club',club:'club',casino:'casino',
+    taxi:'taxi',taxi_stand:'taxi',realtor:'realtor',real_estate:'realtor',
+    gunshop:'gunshop',gun_shop:'gunshop',shop:'shop',commercial:'shop',
+    residential:'home',apartment:'largeHome',large_residential:'largeHome',
+    tower:'tower',courthouse:'court',court:'court'
+  })[type]||(source==='residential'?'home':null);
   const cityEntityQueue=[
-    ...cityStructures.map(entity=>({entity,kind:entity.building_type==='park'?'park':['city_hall','hospital','police','bank','office'].includes(entity.building_type)?'civic':'public',source:'public'})),
-    ...residentialBuildings.map(entity=>({entity,kind:entity.building_type==='commercial'?'commercial':'residential',source:'residential'}))
+    ...cityStructures.map(entity=>({entity,kind:entity.building_type==='park'?'park':['city_hall','hospital','police','bank','office'].includes(entity.building_type)?'civic':'public',visualType:visualTypeForBuilding(entity.building_type,'public'),source:'public'})),
+    ...residentialBuildings.map(entity=>({entity,kind:entity.building_type==='commercial'?'commercial':'residential',visualType:visualTypeForBuilding(entity.building_type,'residential'),source:'residential'}))
   ].sort((a,b)=>{
     const priority=k=>k==='park'?0:k==='civic'?1:k==='commercial'?2:k==='public'?3:4;
     return priority(a.kind)-priority(b.kind);
   });
-  cityEntityQueue.forEach(({entity,kind,source})=>{
-    const position=allocateCityFootprint(entity,kind);
+  cityEntityQueue.forEach(({entity,kind,source,visualType})=>{
+    const position=allocateCityFootprint(entity,kind,visualType);
     if(!position)return;
     if(source==='residential')residentialBuildingPositions.set(entity.id,position);
     else cityStructurePositions.set(entity.id,position);
