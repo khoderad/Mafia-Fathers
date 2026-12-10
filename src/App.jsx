@@ -1508,6 +1508,16 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                   <path d={'M18 '+(7+i*5)+'h5v3h-5z'} fill="#ead39a" opacity=".8"/>
                 </g>)}
                 <path d="M-9 -7h18v7h-18z" fill="#c5a86d" stroke="#3b3428"/>
+                {b.building_type==='commercial'&&<g className="commercial-storefront">
+                  <path d="M-25 18H25V34H-25Z" fill="#252a25" stroke="#d4b47a" strokeWidth="1.8"/>
+                  <path d="M-22 20H-3V32H-22Z M3 20H22V32H3Z" fill="#9ab7b1" stroke="#e4d6b3" strokeWidth="1.2"/>
+                  <path d="M-27 17H27L23 9H-23Z" fill="#e2c28c" stroke="#6c4d2f" strokeWidth="1.4"/>
+                  {Array.from({length:6},(_,i)=><path key={i} d={'M'+(-22+i*9)+' 10l4 7'} stroke={i%2?'#a74f3e':'#f2e5c6'} strokeWidth="5"/>)}
+                  <path d="M-26 4H26V-5H-26Z" fill="#233d38" stroke="#d9bd83" strokeWidth="1.5"/>
+                  <text x="0" y="1" textAnchor="middle" fill="#f5e6bd" fontSize="6.5" fontWeight="bold">{(b.name||'SHOP').toUpperCase().slice(0,18)}</text>
+                  <path d="M-19 36H19" stroke="#e0c28a" strokeWidth="2"/>
+                  <circle cx="-19" cy="36" r="2" fill="#f3dca5"/><circle cx="19" cy="36" r="2" fill="#f3dca5"/>
+                </g>}
                 <text x="0" y={h+levels*2+35} textAnchor="middle" fill="#f5e4bd" fontSize="12" fontWeight="bold" stroke="#151914" strokeWidth="3" paintOrder="stroke">{b.name.toUpperCase()}</text>
                 <rect x="-37" y={h+levels*2+39} width="74" height="22" rx="4" fill="#171b17" stroke="#c7aa72" strokeWidth="1.5"/>
                 <text x="0" y={h+levels*2+54} textAnchor="middle" fill="#e8d4a7" fontSize="10">{b.building_type==='commercial'?'VIEW SHOP ↗':'VIEW UNITS ↗'}</text>
