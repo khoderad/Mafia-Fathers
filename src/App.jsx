@@ -739,7 +739,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     return true;
   };
   for(let y=220;y<=2980;y+=40)for(let x=220;x<=2380;x+=40){
-    if(isRoadClear(x,y,62,82))cityPlacementCandidates.push({x,y});
+    const insideBlock=plannedCityBlocks.some(b=>x>=b.x+62&&x<=b.x+b.w-62&&y>=b.y+82&&y<=b.y+b.h-82);
+    if(insideBlock&&isRoadClear(x,y,62,82))cityPlacementCandidates.push({x,y});
   }
   const occupiedCityFootprints=[...fixedParkFootprints,...fixedLandmarkFootprints].map(p=>({...p}));
   const overlapsCityFootprint=(x,y,rx,ry,p,gap=24)=>
