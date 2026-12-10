@@ -1264,16 +1264,56 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                                 <circle cx="18" cy="17" r="7" fill="#354248"/><circle cx="65" cy="17" r="7" fill="#354248"/>
                               </g>
                             </g>}
-                            {type==='police'&&<g className="police-building">
-                              <path d="M8 130L30 112H112L91 150H8Z" fill="#aeb99d"/>
-                              <path d="M27 74H91V140H27Z" fill="#d7e0df" stroke="#536d78" strokeWidth="2"/>
-                              <path d="M91 74L112 59V124L91 140Z" fill="#55778a"/>
-                              <path d="M17 74L39 48H112L91 74Z" fill="#315a75" stroke="#203e56" strokeWidth="2"/>
-                              <rect x="36" y="88" width="46" height="51" fill="#315d7a" stroke="#d9e2df" strokeWidth="3"/>
-                              <path d="M59 88V139M36 112H82" stroke="#c9d9d8" strokeWidth="2"/>
-                              <rect x="39" y="58" width="43" height="12" rx="2" fill="#e6eee8"/>
-                              <text x="60" y="67" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#23445a">POLICE</text>
-                              <path d="M58 44L67 34L76 44L67 54Z" fill="#e7c86c" stroke="#8d6b35" strokeWidth="2"/>
+                            {type==='police'&&<g className="police-building-3d">
+                              <path d="M3 139L28 119H119L94 158H3Z" fill="#a8ad9b" stroke="#d8d0b8" strokeWidth="2"/>
+                              <path d="M9 132L31 119H115L94 141H9Z" fill="#6e925c"/>
+                              <path d="M14 128L31 117H111L94 132Z" fill="#d6d6ca"/>
+                              <path d="M17 76H92V137H17Z" fill="#d9dedb" stroke="#77858a" strokeWidth="2"/>
+                              <path d="M92 76L115 59V121L92 137Z" fill="#9eaaa9" stroke="#6d7d82" strokeWidth="2"/>
+                              <path d="M10 76L35 51H115L92 76Z" fill="#e6e8e1" stroke="#7b8889" strokeWidth="2"/>
+                              <path d="M17 87H92V94H17Z" fill="#326ca5"/>
+                              <path d="M17 117H92V124H17Z" fill="#326ca5"/>
+                              <path d="M92 87L115 70V78L92 94Z" fill="#285a91"/>
+                              <path d="M92 117L115 100V108L92 124Z" fill="#285a91"/>
+                              {Array.from({length:3},(_,i)=><g key={'police-wing-window-'+i}>
+                                <rect x={23+i*22} y="99" width="15" height="14" rx="1" fill="#6ca6bd" stroke="#f0eee5" strokeWidth="2"/>
+                                <path d={'M'+(30+i*22)+' 99V113'} stroke="#d9e9e7" strokeWidth="1.5"/>
+                              </g>)}
+                              <path d="M97 96L110 86V113L97 123Z" fill="#6da6b9" stroke="#e5eee7" strokeWidth="1.5"/>
+                              <path d="M17 76L43 48H84L92 76Z" fill="#f0f0e9" stroke="#7d898a" strokeWidth="2"/>
+                              <path d="M43 48H84V136H43Z" fill="#e6e8e3" stroke="#75858a" strokeWidth="2"/>
+                              <path d="M43 48H84V59H43Z" fill="#2f67a1"/>
+                              <rect x="47" y="69" width="33" height="24" rx="2" fill="#245b96" stroke="#e8e8df" strokeWidth="2"/>
+                              <path d="M61 73L64 78L70 79L66 84L67 90L61 87L56 90L57 84L53 79L59 78Z" fill="#f0cf69" stroke="#c49d42" strokeWidth="1"/>
+                              <text x="63.5" y="101" textAnchor="middle" fontSize="6.5" fontWeight="bold" fill="#244f7b">POLICE</text>
+                              <rect x="49" y="108" width="29" height="29" fill="#315c7b" stroke="#e4e9e1" strokeWidth="2"/>
+                              <path d="M63.5 108V137" stroke="#d4e4e3" strokeWidth="1.5"/>
+                              <path d="M34 51V32L65 32" fill="none" stroke="#7b8583" strokeWidth="3"/>
+                              <path d="M34 32V9" stroke="#6e7775" strokeWidth="2.5"/>
+                              <path d="M35 12L55 17L35 24Z" fill="#2865a3" stroke="#d9d6c6" strokeWidth="1"/>
+                              <path d="M104 58L104 25L111 18L118 25L118 56" fill="#7e8581" stroke="#4d5657" strokeWidth="2"/>
+                              <path d="M111 18V5M105 15H117M107 10H115" stroke="#a9b0a9" strokeWidth="2"/>
+                              <circle cx="111" cy="5" r="2" fill="#e5e3d6"/>
+                              <path d="M29 139H95" stroke="#f1e8d2" strokeWidth="3"/>
+                              <path d="M8 121L17 113L25 119L17 127Z" fill="#477a48"/>
+                              <circle cx="16" cy="113" r="8" fill="#4d8548" stroke="#a8c77d" strokeWidth="1.5"/>
+                              <path d="M101 132L111 124L119 130L111 138Z" fill="#477a48"/>
+                              <circle cx="111" cy="124" r="8" fill="#568b4e" stroke="#a8c77d" strokeWidth="1.5"/>
+                              <g transform="translate(7 143) scale(.38)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#e9ece8" stroke="#59666a" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#b9d1d6" stroke="#59666a" strokeWidth="2"/>
+                                <rect x="31" y="-20" width="18" height="8" fill="#7db5c2"/>
+                                <path d="M36 -18H41V-14H45V-10H41V-6H36V-10H32V-14H36Z" fill="#d93e3a"/>
+                                <path d="M36 -24H45" stroke="#d33d3b" strokeWidth="4"/>
+                                <circle cx="18" cy="17" r="7" fill="#354248"/><circle cx="65" cy="17" r="7" fill="#354248"/>
+                              </g>
+                              <g transform="translate(80 143) scale(.38)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#26394a" stroke="#59666a" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#a8c8d4" stroke="#59666a" strokeWidth="2"/>
+                                <rect x="31" y="-20" width="18" height="8" fill="#7db5c2"/>
+                                <path d="M36 -24H45" stroke="#e9eeee" strokeWidth="4"/>
+                                <circle cx="18" cy="17" r="7" fill="#222b30"/><circle cx="65" cy="17" r="7" fill="#222b30"/>
+                              </g>
                             </g>}
                             {(type==='townhall'||type==='bank'||type==='court')&&<g>
                               <path d="M4 132L28 112H114L91 151H4Z" fill="#c5b58c"/>
