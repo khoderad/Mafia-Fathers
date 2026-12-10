@@ -679,6 +679,23 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const worldWidth = 7800;
   const worldHeight = 9600;
+  // Road centerlines mirror the actual SVG street network. The last value
+  // is the protected half-width including a safe building/sidewalk margin.
+  const cityRoadSegments = [
+    [120,620,2480,620,72],[120,1500,2480,1500,72],[120,2380,2450,2380,72],
+    [680,120,680,3070,72],[1450,120,1450,3070,72],[2200,120,2200,2950,72],
+    [120,1050,2470,1050,66],[120,1950,2440,1950,66],
+    [1050,120,1050,3070,66],[1850,120,1850,2950,66],
+    [1300,120,1300,1370,72],[1300,1830,1300,3070,72],
+    [120,1600,1080,1600,72],[1520,1600,2480,1600,72],
+    [1080,1370,1520,1370,72],[1080,1830,1520,1830,72],
+    [1080,1370,1080,1830,72],[1520,1370,1520,1830,72]
+  ];
+  const distanceToRoadSegment = (px,py,[x1,y1,x2,y2]) => {
+    const dx=x2-x1,dy=y2-y1;
+    const t=clamp(((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy||1),0,1);
+    return Math.hypot(px-(x1+t*dx),py-(y1+t*dy));
+  };
   const isIOS = typeof navigator !== 'undefined' && (
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
@@ -1280,10 +1297,11 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <g className="residential-houses">
             {Array.from({length:24},(_,iy)=>Array.from({length:24},(_,ix)=>{
               const x=225+ix*92, y=225+iy*118;
-              // Streets are protected corridors. Keep a generous margin around
-              // the road centerline so house footprints never spill into asphalt.
-              const roadX=[680,1050,1300,1450,1850,2200].some(v=>Math.abs(x-v)<72);
-              const roadY=[620,1050,1500,1600,1950,2380].some(v=>Math.abs(y-v)<72);
+              // Test the complete building parcel against every real road
+              // segment, including the interrupted central avenue and civic ring.
+              const roadClearance=cityRoadSegments.some(segment=>
+                distanceToRoadSegment(x,y,segment)<segment[4]+52
+              );
               // Fixed landmarks and civic buildings reserve their complete lots.
               const reserved=[
                 [1300,1600,190],[1300,850,135],[430,900,205],[2025,900,185],[1250,2100,230],[2025,2700,190],
@@ -1314,7 +1332,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                 return Number.isFinite(bx)&&Number.isFinite(by)&&Math.hypot(x-bx,y-by)<82;
               });
               const edge=x<190||x>2440||y<170||y>3070;
-              if(roadX||roadY||civicOrLandmark||overlapsPark||overlapsSharedBuilding||overlapsPlayerBuilding||edge)return null;
+              if(roadClearance||civicOrLandmark||overlapsPark||overlapsSharedBuilding||overlapsPlayerBuilding||edge)return null;
               const seed=(ix*13+iy*7)%11;
               return {x,y,seed,ix,iy,type:seed<5?"villa":seed<9?"apartment":"tower"};
             })).flat().filter(Boolean).map(h=>{
