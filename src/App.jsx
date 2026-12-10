@@ -760,10 +760,25 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       }
     }
   }
+  function zoomAtPoint(amount, clientX, clientY) {
+    const rect=viewport.current?.getBoundingClientRect();
+    if(!rect){zoomBy(amount);return;}
+    const px=clientX-rect.left-rect.width/2,py=clientY-rect.top-rect.height/2;
+    setView(v=>{
+      const zoom=clamp(v.zoom+amount,.02,1.4),ratio=zoom/v.zoom;
+      const max=limits(zoom);
+      return {zoom,x:clamp(px-(px-v.x)*ratio,-max.x,max.x),y:clamp(py-(py-v.y)*ratio,-max.y,max.y)};
+    });
+  }
   function handleMapWheel(e) {
     e.preventDefault();
-    if (e.ctrlKey || e.metaKey) { zoomBy(e.deltaY < 0 ? 0.06 : -0.06); return; }
+    if (e.ctrlKey || e.metaKey) { zoomAtPoint(e.deltaY < 0 ? 0.06 : -0.06,e.clientX,e.clientY); return; }
     setView(v => { const max=limits(v.zoom); const scale=e.deltaMode===1?18:e.deltaMode===2?(viewport.current?.clientHeight||600):1; return {...v,x:clamp(v.x-e.deltaX*scale,-max.x,max.x),y:clamp(v.y-e.deltaY*scale,-max.y,max.y)}; });
+  }
+  function handleMapDoubleClick(e) {
+    if(e.target.closest('button,[role="button"]'))return;
+    e.preventDefault();
+    zoomAtPoint(.16,e.clientX,e.clientY);
   }
   function zoomBy(amount) {
     setView(v => {
@@ -1129,7 +1144,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     return () => { cancelled=true; instance?.destroy(true); };
   }, []);
 
-  return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onWheel={handleMapWheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
+  return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onDoubleClick={handleMapDoubleClick} onWheel={handleMapWheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
     <div className="map-world" style={{ transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+') rotateX(38deg) scaleY(1.27)' }}>
       <div className="phaser-host" ref={host}>
         {<svg className="ios-city-map" viewBox="0 0 7800 9600" role="img" aria-label="Irregular island city map of Little Italy">
