@@ -3008,3 +3008,24 @@
 .game-app .stage-one-empty-island .shore-shimmer{
   animation-duration:18s,10s;
 }
+
+
+/* STAGE 1 MOBILE RENDER FIX · keep the SVG island above the Phaser fallback canvas.
+   Phaser creates an opaque canvas after the SVG inside the same host; on iOS
+   that canvas was covering the island artwork with only its flat background. */
+.game-app .stage-one-empty-island .phaser-host{
+  background:transparent!important;
+}
+.game-app .stage-one-empty-island .phaser-host canvas{
+  display:none!important;
+}
+.game-app .stage-one-empty-island .phaser-host .ios-city-map{
+  position:absolute!important;
+  inset:0!important;
+  z-index:2!important;
+  display:block!important;
+  width:7800px!important;
+  height:9600px!important;
+  max-width:none!important;
+  pointer-events:auto;
+}
