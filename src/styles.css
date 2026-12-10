@@ -2990,3 +2990,9 @@
 /* NEXORA CITY · stage 1: empty 6×6 island road grid */
 .game-app .map-world .map-buildings{display:none!important}
 .game-app .map-world .nexora-empty-grid{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:auto}
+
+/* Stage-one SVG is the active map renderer; hide the legacy opaque Phaser canvas
+   so it cannot cover the island or flash black during pointer/wheel interactions. */
+.game-app .map-world .phaser-host canvas{display:none!important;visibility:hidden!important;pointer-events:none!important}
+.game-app .map-world .phaser-host{position:relative;background:transparent!important}
+.game-app .map-world .nexora-empty-grid{z-index:3;pointer-events:auto;touch-action:none}
