@@ -1181,7 +1181,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                                 <circle cx="6" cy="4" r="3.2" fill="#7dc957"/><circle cx="12" cy="5" r="3.4" fill="#58ad45"/>
                                 <circle cx="8" cy="2" r="2" fill="#b2df6c" opacity=".8"/>
                               </g>
-                              <g className="amenity-parking" transform="translate('+(26+(seed*5)%14)+' 170)">
+                              <g className="amenity-parking" transform={'translate('+(26+(seed*5)%14)+' 170)'}>
                                 <path d="M0 1L25 1L25 15L0 15Z" fill="#d8d1b9" opacity=".65" stroke="#fff1d2" strokeWidth="1" strokeDasharray="3 2"/>
                                 <path d="M3 10L7 5H19L23 10V14H3Z" fill={carColors[seed]} stroke="#35434a" strokeWidth="1.1"/>
                                 <path d="M8 5L11 2H17L20 5Z" fill="#b9e0e7" stroke="#43575d" strokeWidth=".8"/>
@@ -1189,7 +1189,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                                 <circle cx="8" cy="14" r="2" fill="#263139"/><circle cx="19" cy="14" r="2" fill="#263139"/>
                                 <path d="M5 10H21" stroke="#fff0cb" strokeWidth=".7" opacity=".8"/>
                               </g>
-                              <g className="amenity-city-detail" transform="translate('+(101-(seed*3)%9)+' 163)">
+                              <g className="amenity-city-detail" transform={'translate('+(101-(seed*3)%9)+' 163)'}>
                                 <ellipse cx="8" cy="25" rx="7" ry="2.5" fill="#263c28" opacity=".35"/>
                                 <path d="M8 24V4" stroke="#4d5960" strokeWidth="2.2"/>
                                 <path d="M8 5L14 2" stroke="#4d5960" strokeWidth="1.8"/>
@@ -1197,7 +1197,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                                 <path className="amenity-lamp-glow" d="M11 7Q18 9 20 17Q14 14 9 17Z" fill="#ffe49a" opacity=".32"/>
                                 <path d="M3 24H13" stroke="#b6a47e" strokeWidth="2"/>
                               </g>
-                              <g className="amenity-leisure" transform="translate('+(70+(seed*4)%12)+' 170)">
+                              <g className="amenity-leisure" transform={'translate('+(70+(seed*4)%12)+' 170)'}>
                                 <ellipse cx="12" cy="15" rx="12" ry="3.5" fill="#263c28" opacity=".3"/>
                                 <ellipse cx="12" cy="11" rx="10" ry="5.5" fill="#c6d6c5" stroke="#f6e8c8" strokeWidth="1.3"/>
                                 <ellipse cx="12" cy="10" rx="7.5" ry="3.7" fill="#36a9cf" stroke="#e3f5ef" strokeWidth=".9"/>
