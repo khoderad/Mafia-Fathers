@@ -1266,700 +1266,92 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     return () => { cancelled=true; instance?.destroy(true); };
   }, []);
 
-  return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onDoubleClick={handleMapDoubleClick} onWheel={handleMapWheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
+  return <div ref={viewport} className={'map-shell stage-one-empty-island '+(isNight?'city-night':'city-day')} onDoubleClick={handleMapDoubleClick} onWheel={handleMapWheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
     <div className="map-world" style={{ transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+') rotateX(14deg) scaleY(1.08)' }}>
       <div className="phaser-host" ref={host}>
-        {<svg className="ios-city-map" viewBox="450 2700 6900 4300" role="img" aria-label="Irregular island city map of Little Italy">
+        {<svg className="ios-city-map" viewBox="0 0 7800 9600" role="img" aria-label="A large empty island with a visible sandy beach surrounded by ocean" preserveAspectRatio="xMidYMid meet">
           <defs>
-            <linearGradient id="ios-ground" x2="0" y2="1"><stop stopColor="#394238"/><stop offset="1" stopColor="#202720"/></linearGradient>
-            <linearGradient id="ios-water" x2="0.18" y2="1"><stop stopColor="#46717a"/><stop offset=".22" stopColor="#28515e"/><stop offset=".58" stopColor="#183a48"/><stop offset="1" stopColor="#0c202c"/></linearGradient>
-            <radialGradient id="ios-water-light" cx="32%" cy="28%" r="78%"><stop stopColor="#83aeb0" stopOpacity=".26"/><stop offset=".48" stopColor="#4c858c" stopOpacity=".08"/><stop offset="1" stopColor="#061923" stopOpacity=".22"/></radialGradient>
-            <pattern id="ios-water-grain" width="92" height="64" patternUnits="userSpaceOnUse"><path d="M4 18q18 -5 36 0t36 0M-18 48q18 -5 36 0t36 0" fill="none" stroke="#a8c7c1" strokeWidth="1.4" opacity=".13"/></pattern>
-            <linearGradient id="ios-shore-sand" x2="0" y2="1"><stop stopColor="#d6c69d"/><stop offset=".55" stopColor="#b9aa82"/><stop offset="1" stopColor="#8e9678"/></linearGradient>
-            <pattern id="ios-road" width="180" height="180" patternUnits="userSpaceOnUse"><path d="M0 90H180M90 0V180" stroke="#777566" strokeWidth="3" opacity=".34"/><path d="M0 84H180M84 0V180" stroke="#171b19" strokeWidth="13" opacity=".65"/></pattern>
-            <linearGradient id="ios-roof" x2="1" y2="1"><stop stopColor="#8a7652"/><stop offset="1" stopColor="#4a4939"/></linearGradient>
-            <pattern id="ios-isometric-pavers" width="96" height="56" patternUnits="userSpaceOnUse">
-              <path d="M48 0L96 28L48 56L0 28Z" fill="none" stroke="#c3b58e" strokeWidth="1.2" opacity=".22"/>
-              <path d="M48 0V56M0 28H96" fill="none" stroke="#101812" strokeWidth=".8" opacity=".12"/>
-            </pattern>
-            <pattern id="ios-isometric-road-grid" width="144" height="84" patternUnits="userSpaceOnUse">
-              <path d="M72 0L144 42L72 84L0 42Z" fill="none" stroke="#d0c49a" strokeWidth="1.5" opacity=".18"/>
-              <path d="M72 0V84M0 42H144" fill="none" stroke="#0b120d" strokeWidth="1" opacity=".18"/>
-            </pattern>
-            <pattern id="ios-isometric-blocks" width="288" height="168" patternUnits="userSpaceOnUse">
-              <path d="M144 0L288 84L144 168L0 84Z" fill="none" stroke="#a8a184" strokeWidth="2" opacity=".12"/>
-              <path d="M144 0L144 168M0 84H288" fill="none" stroke="#0b120d" strokeWidth="1.2" opacity=".14"/>
-            </pattern>
-            <linearGradient id="ios-city-ground-depth" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#d0c49a" stopOpacity=".07"/><stop offset=".5" stopColor="#111a14" stopOpacity="0"/><stop offset="1" stopColor="#080e0b" stopOpacity=".2"/>
+            <linearGradient id="island-ocean" x1="0" y1="0" x2="0.16" y2="1">
+              <stop offset="0" stopColor="#397481"/>
+              <stop offset="0.42" stopColor="#1f5868"/>
+              <stop offset="1" stopColor="#103747"/>
             </linearGradient>
-            <clipPath id="mf-island-clip"><path d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z"/></clipPath>
+            <radialGradient id="island-ocean-light" cx="48%" cy="42%" r="72%">
+              <stop offset="0" stopColor="#78aeb0" stopOpacity=".2"/>
+              <stop offset=".68" stopColor="#397b87" stopOpacity=".06"/>
+              <stop offset="1" stopColor="#071e2b" stopOpacity=".2"/>
+            </radialGradient>
+            <pattern id="island-water-lines" width="340" height="250" patternUnits="userSpaceOnUse">
+              <path d="M18 54q62 -18 124 0t124 0M-80 166q62 -18 124 0t124 0M210 222q48 -13 96 0" fill="none" stroke="#b2d2cc" strokeWidth="5" strokeLinecap="round" opacity=".12"/>
+              <path d="M245 92q34 -9 68 0" fill="none" stroke="#d0e0d8" strokeWidth="3" strokeLinecap="round" opacity=".1"/>
+            </pattern>
+            <linearGradient id="island-sand" x1="0" y1="0" x2="0.9" y2="1">
+              <stop offset="0" stopColor="#e7d5a8"/>
+              <stop offset=".48" stopColor="#cbb98e"/>
+              <stop offset="1" stopColor="#a99b76"/>
+            </linearGradient>
+            <linearGradient id="island-ground" x1="0" y1="0" x2=".82" y2="1">
+              <stop offset="0" stopColor="#8ca77b"/>
+              <stop offset=".48" stopColor="#78966b"/>
+              <stop offset="1" stopColor="#617f5d"/>
+            </linearGradient>
+            <radialGradient id="island-ground-light" cx="42%" cy="32%" r="75%">
+              <stop offset="0" stopColor="#b4c99a" stopOpacity=".22"/>
+              <stop offset="1" stopColor="#385d48" stopOpacity=".08"/>
+            </radialGradient>
+            <filter id="island-shadow" x="-25%" y="-25%" width="150%" height="160%">
+              <feGaussianBlur stdDeviation="42"/>
+            </filter>
+            <filter id="island-shore-soft" x="-15%" y="-15%" width="130%" height="130%">
+              <feGaussianBlur stdDeviation="12"/>
+            </filter>
+            <path id="island-outer-shape" d="M3900 880
+              C4660 760 5380 1080 5910 1580
+              C6510 1900 6900 2520 6740 3210
+              C7120 3820 6880 4490 7060 5150
+              C7240 5830 6810 6460 6380 6990
+              C6140 7700 5400 8300 4590 8530
+              C3820 8830 3030 8580 2440 8290
+              C1680 8040 1120 7410 940 6730
+              C660 6040 850 5270 700 4560
+              C520 3850 830 3130 910 2460
+              C1160 1770 1740 1260 2450 1090
+              C2920 900 3420 1010 3900 880Z"/>
+            <path id="island-inner-shape" d="M3890 1110
+              C4580 1000 5220 1270 5700 1710
+              C6240 1990 6590 2570 6460 3190
+              C6800 3820 6600 4450 6740 5140
+              C6900 5740 6510 6290 6150 6780
+              C5900 7400 5270 7960 4510 8180
+              C3800 8450 3090 8210 2540 7950
+              C1850 7720 1350 7150 1190 6560
+              C940 5960 1120 5270 980 4570
+              C820 3900 1110 3260 1170 2520
+              C1400 1920 1900 1450 2530 1310
+              C3000 1130 3460 1220 3890 1110Z"/>
           </defs>
-          <g transform="matrix(1.06 0.612 -1.06 0.612 4218 3025)">
-
-          <rect width="2600" height="3200" fill="url(#ios-water)"/>
-          <rect width="2600" height="3200" fill="url(#ios-water-light)"/>
-          <rect width="2600" height="3200" fill="url(#ios-water-grain)" opacity=".72"/>
-          <g className="ocean-ripples" fill="none" strokeLinecap="round">
-            {Array.from({length:58},(_,i)=>{
-              const x=35+(i*173)%2520,y=38+(i*293)%3110,w=34+(i*19)%92;
-              return <path key={'ocean-ripple-'+i} className={'ocean-ripple ripple-'+(i%4)} d={'M'+x+' '+y+'q'+(w*.42)+' -8 '+w+' 0'} stroke={i%3?'#a7c9c4':'#d2dfd0'} strokeWidth={i%4===0?3:2} opacity={.12+(i%4)*.035}/>;
-            })}
+          <rect width="7800" height="9600" fill="url(#island-ocean)"/>
+          <rect width="7800" height="9600" fill="url(#island-ocean-light)"/>
+          <rect width="7800" height="9600" fill="url(#island-water-lines)" opacity=".9"/>
+          <g className="ocean-ripples" fill="none" stroke="#c1d9d1" strokeLinecap="round">
+            <path className="ocean-ripple ripple-1" d="M260 1420q210 -58 420 0t420 0M5600 680q190 -52 380 0t380 0M630 8020q240 -62 480 0t480 0" strokeWidth="8" opacity=".25"/>
+            <path className="ocean-ripple ripple-2" d="M5000 9100q190 -48 380 0t380 0M160 5200q170 -44 340 0t340 0M6740 4200q150 -38 300 0" strokeWidth="6" opacity=".2"/>
+            <path className="ocean-ripple ripple-3" d="M1220 500q170 -42 340 0t340 0M5200 7900q230 -58 460 0t460 0M7000 1800q120 -32 240 0" strokeWidth="5" opacity=".18"/>
           </g>
-          <g clipPath="url(#mf-island-clip)">
-          <rect width="2600" height="3200" fill="url(#ios-ground)"/>
-          <rect width="2600" height="3200" fill="#394238"/>
-          <g className="isometric-ground-plane" pointerEvents="none">
-            <rect width="2600" height="3200" fill="url(#ios-isometric-pavers)" opacity=".62"/>
-            <rect width="2600" height="3200" fill="url(#ios-city-ground-depth)"/>
-            <rect width="2600" height="3200" fill="url(#ios-isometric-road-grid)" opacity=".55"/>
-            <rect width="2600" height="3200" fill="url(#ios-isometric-blocks)" opacity=".42"/>
+          <use href="#island-outer-shape" fill="#071c25" opacity=".55" transform="translate(0 105)" filter="url(#island-shadow)"/>
+          <use href="#island-outer-shape" fill="#3d777b" opacity=".42" filter="url(#island-shore-soft)"/>
+          <use href="#island-outer-shape" fill="url(#island-sand)" stroke="#eadbb5" strokeWidth="34" strokeLinejoin="round" className="island-coastline"/>
+          <use href="#island-inner-shape" fill="url(#island-ground)" stroke="#e5d2a5" strokeWidth="26" strokeLinejoin="round"/>
+          <use href="#island-inner-shape" fill="url(#island-ground-light)" opacity=".9"/>
+          <use href="#island-inner-shape" fill="none" stroke="#b8c99a" strokeWidth="18" opacity=".45"/>
+          <g className="shore-shimmer" fill="none" stroke="#f0e7c9" strokeWidth="13" strokeLinecap="round" opacity=".58">
+            <path d="M3900 1035C4620 920 5290 1200 5800 1650C6400 1940 6730 2550 6600 3200C6960 3820 6720 4480 6900 5150C7040 5760 6660 6370 6260 6880C6000 7540 5330 8130 4550 8350C3800 8610 3070 8360 2490 8070C1760 7830 1260 7250 1060 6650C800 6000 980 5270 850 4560C680 3880 980 3200 1040 2490C1280 1840 1820 1360 2490 1200C2960 1010 3460 1130 3900 1035Z"/>
           </g>
-          <g className="beach-zone" fill="none" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z" stroke="#bcae89" strokeWidth="34"/>
-            <path d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z" stroke="#e0d1a8" strokeWidth="20" strokeDasharray="2 5"/>
+          <g className="shoreline-detail" fill="none" stroke="#f4e7c6" strokeLinecap="round" opacity=".38">
+            <path d="M900 4550q-70 -250 10 -510M1200 6750q-120 -180 -150 -390M6500 6900q190 -190 260 -420M6800 3250q120 190 110 390M5700 1700q-220 -210 -450 -280M2500 8200q-260 -90 -440 -260" strokeWidth="10"/>
+            <path d="M1450 2300q160 -230 390 -340M6300 5700q80 250 0 470M4700 8200q-220 110 -450 100" strokeWidth="6"/>
           </g>
-          <g className="street-network" fill="none" strokeLinecap="butt" strokeLinejoin="miter">
-            <path className="coastal-ring-road" d="M520 190 C720 125 900 190 1060 160 C1240 130 1330 190 1470 160 C1660 125 1800 190 1940 175 C2140 150 2310 270 2390 420 C2450 560 2390 700 2440 850 C2490 1040 2400 1190 2440 1360 C2480 1550 2400 1710 2445 1900 C2480 2100 2370 2260 2410 2430 C2435 2590 2290 2760 2150 2840 C1980 2940 1840 2880 1680 2980 C1510 3070 1360 2990 1200 3060 C1010 3125 850 3000 670 3035 C480 3060 310 2920 225 2770 C140 2600 220 2440 165 2260 C110 2070 205 1890 155 1700 C110 1510 205 1320 155 1130 C105 940 230 780 185 600 C140 420 310 260 520 190 Z" stroke="#202522" strokeWidth="38"/>
-            <path d="M520 190 C720 125 900 190 1060 160 C1240 130 1330 190 1470 160 C1660 125 1800 190 1940 175 C2140 150 2310 270 2390 420 C2450 560 2390 700 2440 850 C2490 1040 2400 1190 2440 1360 C2480 1550 2400 1710 2445 1900 C2480 2100 2370 2260 2410 2430 C2435 2590 2290 2760 2150 2840 C1980 2940 1840 2880 1680 2980 C1510 3070 1360 2990 1200 3060 C1010 3125 850 3000 670 3035 C480 3060 310 2920 225 2770 C140 2600 220 2440 165 2260 C110 2070 205 1890 155 1700 C110 1510 205 1320 155 1130 C105 940 230 780 185 600 C140 420 310 260 520 190 Z" stroke="#414640" strokeWidth="30"/>
-            <path className="town-hall-ring" d="M1080 1370H1520V1830H1080Z" stroke="#202522" strokeWidth="42"/>
-            <path d="M1080 1370H1520V1830H1080Z" stroke="#414640" strokeWidth="30"/>
-            {[
-              {d:"M120 620H2480",k:"street"},{d:"M120 1500H2480",k:"street"},{d:"M120 2380H2450",k:"street"},
-              {d:"M680 120V3070",k:"street"},
-              {d:"M120 1050H2470",k:"alley"},{d:"M120 1950H2440",k:"alley"},
-              {d:"M1050 120V3070",k:"alley"},{d:"M1850 120V2950",k:"alley"},
-              {d:"M1300 120V1370",k:"street"},{d:"M1300 1830V3070",k:"street"},
-              {d:"M1080 1600H120",k:"street"},{d:"M1520 1600H2480",k:"street"}
-            ].map((r,i)=><g key={'orthogonal-road-'+i}>
-              <path d={r.d} stroke="#202522" strokeWidth={r.k==="street"?38:24}/>
-              <path d={r.d} stroke={r.k==="street"?"#414640":"#373d37"} strokeWidth={r.k==="street"?30:18}/>
-              <path d={r.d} stroke="#c4b998" strokeWidth={r.k==="street"?1.4:1} strokeDasharray={r.k==="street"?"15 18":"5 14"} opacity=".62"/>
-            </g>)}
-            {[[680,620],[2200,620],[680,1500],[2200,1500],[680,2380],[2200,2380],[1050,1050],[1850,1050],[1050,1950],[1850,1950]].map(([x,y],i)=><g key={'four-way-'+i} transform={'translate('+x+' '+y+')'} className="four-way-junction"><rect x="-18" y="-18" width="36" height="36" fill="#414640" stroke="#202522" strokeWidth="3"/><path d="M-13 0H13M0 -13V13" stroke="#c9bc9c" strokeWidth="1.5"/></g>)}
-            {[[520,190],[2390,420],[2440,850],[2440,1360],[2445,1900],[2410,2430],[2150,2840],[1680,2980],[1200,3060],[670,3035],[225,2770],[155,1700],[185,600]].map(([x,y],i)=><g key={'coastal-tee-'+i} className="three-way-junction" transform={'translate('+x+' '+y+')'}><circle r="10" fill="#c9bc9c" stroke="#202522" strokeWidth="3"/></g>)}
-          </g>
-          <g className="district-labels" pointerEvents="none">
-            {[
-              [340,330,'OLD TOWN'],[1065,330,'LUXURY RESIDENTIAL'],[1825,330,'UPPER EAST SIDE'],
-              [340,1060,'LITTLE ITALY'],[1065,1060,'DOWNTOWN'],[1825,1060,'FINANCIAL DISTRICT'],
-              [340,1940,'MARKET QUARTER'],[1065,1940,'CENTRAL DISTRICT'],[1825,1940,'HARBOR VIEW'],
-              [340,2780,'UNDERWORLD'],[1065,2780,'WAREHOUSE DISTRICT'],[1825,2780,'INDUSTRIAL ZONE']
-            ].map(([x,y,name])=><g key={name} transform={'translate('+x+' '+y+')' } className="district-name-label">
-              <text textAnchor="middle" dominantBaseline="middle">{name}</text>
-            </g>)}
-          </g>
-            <g transform="translate(520 520)"><text textAnchor="middle" y="4" fill="#ffffff" opacity=".2" fontSize="23" letterSpacing="4">RESIDENTIAL</text></g>
-            <g transform="translate(1880 2480)"><text textAnchor="middle" y="4" fill="#ffffff" opacity=".2" fontSize="23" letterSpacing="4">INDUSTRIAL</text></g>
-            <g transform="translate(2250 1450)"><text textAnchor="middle" y="4" fill="#ffffff" opacity=".2" fontSize="23" letterSpacing="4">HARBOR</text></g>
-            <g transform="translate(1940 520)"><text textAnchor="middle" y="4" fill="#ffffff" opacity=".2" fontSize="23" letterSpacing="4">LUXURY</text></g>
-            <g transform="translate(520 2450)"><rect x="-130" y="-30" width="260" height="52" rx="8" fill="#121713" opacity=".68"/><text textAnchor="middle" y="4" fill="#c9a38d" fontSize="23" letterSpacing="4">UNDERWORLD</text></g>
-          </g>
-          <g className="road-markings" fill="none" stroke="#e4d8b8" strokeWidth="7" opacity=".62">
-            {[620,1500,2380].map(y=><g key={'cross-h-'+y}>{[680].map(x=><g key={x}>{Array.from({length:7},(_,i)=><path key={i} d={'M'+(x-58+i*18)+' '+(y-28)+'v56'}/>)}</g>)}</g>)}
-            {[680,1450].map(x=><g key={'cross-v-'+x}>{[620,1500,2380].map(y=><g key={y}>{Array.from({length:7},(_,i)=><path key={i} d={'M'+(x-28)+' '+(y-58+i*18)+'h56'}/>)}</g>)}</g>)}
-          </g>
-          <g className="roadside-details" fill="none" pointerEvents="none">
-            {[620,1500,2380].map(y=><g key={'curb-h-'+y}>
-              <path d={'M150 '+(y-21)+'H2450 M150 '+(y+21)+'H2450'} stroke="#b4ad91" strokeWidth="2.4" opacity=".46"/>
-              <path d={'M150 '+(y-25)+'H2450 M150 '+(y+25)+'H2450'} stroke="#111713" strokeWidth="2" opacity=".42"/>
-            </g>)}
-            {[680].map(x=><g key={'curb-v-'+x}>
-              <path d={'M'+(x-21)+' 130V3040 M'+(x+21)+' 130V3040'} stroke="#b4ad91" strokeWidth="2.4" opacity=".42"/>
-              <path d={'M'+(x-25)+' 130V3040 M'+(x+25)+' 130V3040'} stroke="#111713" strokeWidth="2" opacity=".38"/>
-            </g>)}
-            {[390,1120,1880].map((x,i)=><g key={'parking-bay-'+i} transform={'translate('+x+' '+([620,1500,2380][i])+')'} stroke="#c7c1a6" strokeWidth="2" opacity=".48">
-              {[-44,-18,8,34].map((dx,j)=><path key={j} d={'M'+dx+' -24v-15'}/>)}
-            </g>)}
-          </g>
-          <g className="street-benches" pointerEvents="none">
-            {[[470,600],[920,1540],[1770,2420],[2100,1050],[520,2380],[2040,620]].map(([x,y],i)=><g key={'bench-'+i} transform={'translate('+x+' '+y+')'}>
-              <path d="M-12 0h24v4h-24z" fill="#76573b" stroke="#c3a77b" strokeWidth="1.3"/>
-              <path d="M-10 4v7m20 -7v7M-12 -4h24" stroke="#5c4936" strokeWidth="1.5"/>
-              <path d="M-8 -2v-5m8 5v-5m8 5v-5" stroke="#d0b98c" strokeWidth="1"/>
-            </g>)}
-          </g>
-          <g className="city-bus-stops" pointerEvents="none">
-            {[[980,1490],[1940,2370],[460,1050]].map(([x,y],i)=><g key={'bus-stop-'+i} transform={'translate('+x+' '+y+')'}>
-              <ellipse cy="12" rx="28" ry="6" fill="#0a0e0b" opacity=".42"/>
-              <path d="M-27 0v-30q0 -5 5 -5h44q5 0 5 5V0" fill="#526d70" fillOpacity=".34" stroke="#a9b8aa" strokeWidth="2"/>
-              <path d="M-27 -30h54" stroke="#d4c59f" strokeWidth="3"/>
-              <path d="M-21 -26v24m42 -24v24" stroke="#9fb7b0" strokeWidth="1.4"/>
-              <rect x="-8" y="-22" width="16" height="12" fill="#d5c69e" opacity=".8"/>
-              <path d="M-12 0h24" stroke="#bca77b" strokeWidth="3"/>
-            </g>)}
-          </g>
-          <g className="traffic-signals">
-            {[[680,590],[1450,1470],[2200,2350],[1050,1020],[1850,1920]].map(([x,y],i)=><g key={'signal-'+i} transform={'translate('+x+' '+y+')'}>
-              <path d="M0 0v-42" stroke="#242722" strokeWidth="7"/><rect x="-9" y="-78" width="18" height="38" rx="4" fill="#171a17" stroke="#a18b60" strokeWidth="2"/><circle cx="0" cy="-69" r="4" fill="#b84f3d"/><circle cx="0" cy="-58" r="4" fill="#c6a45f"/><circle cx="0" cy="-47" r="4" fill="#6d9a69"/>
-            </g>)}
-          </g>
-          <g className="city-block-parcels" pointerEvents="none">
-            {plannedCityBlocks.map((b,i)=>{
-              const edge=b.commercial?"#d0b27b":"#b2a27b";
-              const base=b.commercial?"#78694d":"#64705a";
-              const cellW=b.w/2,cellH=b.h/2;
-              return <g key={'city-parcel-block-'+i} className={b.commercial?'commercial-block':'residential-block'}>
-                <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="9" fill={base} fillOpacity=".2" stroke={edge} strokeWidth="5"/>
-                <rect x={b.x+7} y={b.y+7} width={b.w-14} height={b.h-14} rx="6" fill="none" stroke="#d9c79b" strokeWidth="2" opacity=".34"/>
-                {Array.from({length:4},(_,j)=>{
-                  const px=b.x+(j%2)*cellW+8,py=b.y+Math.floor(j/2)*cellH+8;
-                  const pw=cellW-16,ph=cellH-16;
-                  return <g key={'independent-parcel-'+j}>
-                    <rect x={px} y={py} width={pw} height={ph} rx="5" fill={b.commercial?"#c5a16a":"#8b9874"} fillOpacity=".13" stroke={edge} strokeWidth="2.2" strokeDasharray="8 5" opacity=".72"/>
-                    <path d={'M'+(px+10)+' '+(py+ph-15)+'h'+(pw-20)} stroke={b.commercial?"#d8b77e":"#b9c49a"} strokeWidth="3" opacity=".35"/>
-                    <circle cx={px+pw-13} cy={py+13} r="4" fill="#a9b58b" opacity=".55"/>
-                  </g>;
-                })}
-              </g>;
-            })}
-          </g>
-          {/* Decorative placeholder houses removed: only registered/player-owned buildings render below. */}
-          <g className="admin-defined-architecture">
-            {cityStructures.filter(b=>['bank','police','hospital','city_hall','office','park','factory','garage','warehouse'].includes(b.building_type)).map(b=>{
-              const position=cityStructurePositions.get(b.id);
-              if(!position)return null;
-              const x=position.x,y=position.y;
-              const palette={
-                bank:['#9a8052','#59472f','#352e24'],police:['#6b7d7a','#3e5554','#283c3d'],
-                hospital:['#b2b5a5','#68756b','#3e4942'],city_hall:['#a28b62','#6d5739','#403a2b'],
-                office:['#879080','#53604f','#30392f'],park:['#53734a','#345038','#203727'],
-                factory:['#77756b','#4a4b43','#2c302d'],garage:['#77776c','#4d5149','#30342f'],
-                warehouse:['#777064','#514b40','#302e28']
-              };
-              const colors=palette[b.building_type]||palette.office;
-              const civicLarge=['city_hall','hospital','bank'].includes(b.building_type);
-              const industrial=['factory','warehouse','garage'].includes(b.building_type);
-              const w=civicLarge?42:industrial?38:32,h=civicLarge?36:industrial?31:27,wall=civicLarge?62:industrial?54:48;
-              const buildingScale=Math.max(1.45,Math.min(2.25,Math.min(position.rx/40,position.ry/36)));
-              return <g key={'admin-structure-'+b.id} transform={'translate('+x+' '+y+') scale('+buildingScale+')'}>
-                <path d={'M-'+(w+13)+' 4L0 '+(-h-16)+' '+(w+13)+' 4 0 '+(h+16)+'Z'} fill="#0a100d" opacity=".48"/>
-                <path d={'M-'+(w+9)+' 0L0 -'+(h+12)+' '+(w+9)+' 0 0 '+(h+12)+'Z'} fill="#66705a" stroke="#c0a77a" strokeWidth="2.2"/>
-                <path d={'M-'+w+' 0L0 -'+h+' '+w+' 0 0 '+h+'Z'} fill={colors[0]} stroke="#d4bd8d" strokeWidth="2"/>
-                <path d={'M-'+w+' 0V'+wall+'L0 '+(wall+h*.45)+'V'+h+'Z'} fill={colors[1]} stroke="#a58d61" strokeWidth="1.5"/>
-                <path d={'M'+w+' 0V'+wall+'L0 '+(wall+h*.45)+'V'+h+'Z'} fill={colors[2]} stroke="#8b7959" strokeWidth="1.5"/>
-                {Array.from({length:civicLarge?4:3},(_,i)=><g key={i}>
-                  <path d={'M-'+(w*.62)+' '+(8+i*12)+'h7v8h-7z M'+(w*.22)+' '+(8+i*12)+'h7v8h-7z'} fill="#f0d99e" stroke="#433d30" strokeWidth=".8" opacity=".95"/>
-                  <path d={'M'+(w*.35)+' '+(8+i*12)+'h7v8h-7z'} fill="#d8e2d1" stroke="#35433b" strokeWidth=".8" opacity=".9"/>
-                  <path d={'M-'+(w*.72)+' '+(17+i*12)+'h'+(w*1.44)+'v2h-'+(w*1.44)+'z'} fill="#d1b982" opacity=".35"/>
-                </g>)}
-                {b.building_type==='police'&&<path d="M-10 -19h20v7h-20z" fill="#b9d1d2" stroke="#283c3d" strokeWidth="1.5"/>}
-                {b.building_type==='hospital'&&<path d="M-4 -21h8v20h-8z M-10 -15h20v8h-20z" fill="#e8e4d7"/>}
-                {b.building_type==='bank'&&<g className="civic-roof-bank"><path d="M-17 -9L0 -25 17 -9Z" fill="#d8c18d" stroke="#6e5938" strokeWidth="1.5"/><path d="M-18 -7H18M-15 -4V8M-5 -4V8M5 -4V8M15 -4V8" stroke="#e2d0a5" strokeWidth="2.4"/><path d="M-20 9H20" stroke="#b99b65" strokeWidth="3"/></g>}
-                {b.building_type==='city_hall'&&<g className="civic-roof-hall"><path d="M-25 -4L0 -29 25 -4Z" fill="#d8c18d" stroke="#705b3b" strokeWidth="2"/><path d="M-20 -2H20M-17 0V15M-6 0V15M6 0V15M17 0V15" stroke="#ead8ad" strokeWidth="3"/><path d="M-24 16H24" stroke="#c5a675" strokeWidth="4"/></g>}
-                {b.building_type==='police'&&<g className="civic-roof-police"><path d="M-12 -19H12V-12H-12Z" fill="#b9d1d2" stroke="#283c3d" strokeWidth="1.5"/><path d="M0 -20V-30M-5 -27H5" stroke="#d8e2dc" strokeWidth="2"/><circle cy="-30" r="2.5" fill="#d7b66d"/></g>}
-                {b.building_type==='hospital'&&<g className="civic-roof-hospital"><path d="M-4 -21H4V-5H-4Z M-12 -16H12V-9H-12Z" fill="#f4eee0" stroke="#a64d45" strokeWidth="1"/><rect x="-23" y="-2" width="46" height="5" fill="#d7ded0" opacity=".85"/></g>}
-                {b.building_type==='factory'&&<g className="civic-roof-factory"><path d="M-17 -5V-25H-9V-5M7 -5V-31H15V-5" fill="#454b43" stroke="#c0b69a" strokeWidth="1.5"/><path d="M-5 -26q-7 -8 0 -13q7 6 0 13M19 -32q-7 -8 0 -13q7 6 0 13" fill="#c4c9bf" opacity=".35"/></g>}
-                {b.building_type==='garage'&&<g className="civic-roof-garage"><path d="M-20 3H20V21H-20Z" fill="#252d29" stroke="#b8a77f" strokeWidth="1.5"/><path d="M-16 7H16M-16 12H16M-16 17H16" stroke="#9ca99a" strokeWidth="1.2"/></g>}
-                {b.building_type==='warehouse'&&<g className="civic-roof-warehouse"><path d="M-21 -3L0 -22 21 -3" fill="none" stroke="#c0b69a" strokeWidth="3"/><path d="M-18 4H18V18H-18Z" fill="#353b35" stroke="#a99a78" strokeWidth="1.5"/><path d="M-12 7V17M0 7V17M12 7V17" stroke="#c3b28e" strokeWidth="1.2"/></g>}
-                {b.building_type==='office'&&<g className="civic-roof-office"><path d="M-19 -4H19V1H-19Z" fill="#bdc8b4"/><path d="M-15 -7V-17M-5 -7V-17M5 -7V-17M15 -7V-17" stroke="#d5dfcf" strokeWidth="2"/></g>}
-                <path d={`M-${w*.28} ${wall+h*.45-1}H${w*.28}V${wall+h*.45+11}H-${w*.28}Z`} fill="#252a24" stroke="#b79b69" strokeWidth="1.2"/>
-                <path d={`M-3 ${wall+h*.45+2}V${wall+h*.45+10}M3 ${wall+h*.45+2}V${wall+h*.45+10}`} stroke="#d6bd8b" strokeWidth="1"/>
-                <g className="civic-rooftop-layer" pointerEvents="none">
-                  <path d={'M-'+(w+5)+' -2L0 -'+(h+8)+' '+(w+5)+' -2 0 '+(h+8)+'Z'} fill="#d5c29a" stroke="#ead9b7" strokeWidth="1.4"/>
-                  <path d={'M-'+(w*.72)+' -'+(h*.32)+'L0 -'+(h*.32+12)+' '+(w*.72)+' -'+(h*.32)+' 0 -'+(h*.32-12)+'Z'} fill="#6c6654" stroke="#d3c29b" strokeWidth="1"/>
-                  <path d={'M-'+(w*.55)+' -'+(h*.32)+'V-'+(h*.32+12)+' M'+(w*.55)+' -'+(h*.32)+'V-'+(h*.32+12)} stroke="#b8aa88" strokeWidth="1.2"/>
-                  <rect x={w*.27} y={-h*.56} width="10" height="7" rx="1" fill="#343b35" stroke="#b6a47e" strokeWidth="1"/>
-                  <rect x={-w*.48} y={-h*.68} width="13" height="8" rx="1" fill="#4d5148" stroke="#c6b48a" strokeWidth="1"/>
-                  <path d={'M-'+(w+4)+' -1L0 '+(h+4)+' '+(w+4)+' -1'} fill="none" stroke="#f1dfb8" strokeWidth="1.5" opacity=".72"/>
-                </g>
-                <g className="civic-facade-balconies" pointerEvents="none">
-                  {Array.from({length:civicLarge?3:2},(_,i)=>{
-                    const by=wall*.28+i*15;
-                    return <g key={'balcony-'+i}>
-                      <path d={'M-'+(w*.78)+' '+by+'h'+(w*1.48)+'v3h-'+(w*1.48)+'z'} fill="#c1ad83" stroke="#665b45" strokeWidth=".8"/>
-                      <path d={'M-'+(w*.75)+' '+(by-6)+'v6m'+(w*.32)+' -6v6m'+(w*.32)+' -6v6m'+(w*.32)+' -6v6'} stroke="#e1d2b0" strokeWidth="1.1"/>
-                    </g>;
-                  })}
-                </g>
-                <g className="civic-entrance-details" pointerEvents="none">
-                  <path d={`M-${w*.34} ${wall+h*.45-3}H${w*.34}L${w*.43} ${wall+h*.45+2}H-${w*.43}Z`} fill="#c4a36a" stroke="#ead5a8" strokeWidth="1.1"/>
-                  <path d={`M-4 ${wall+h*.45+1}H4V${wall+h*.45+10}H-4Z`} fill="#52645d" stroke="#d4bd8d" strokeWidth="1"/>
-                  <path d={`M0 ${wall+h*.45+2}V${wall+h*.45+10}`} stroke="#e5d4ad" strokeWidth=".8"/>
-                  <path d={`M-${w*.42} ${wall+h*.45+11}H${w*.42}l3 3H-${w*.42}Z`} fill="#b39a6b" stroke="#e0c99a" strokeWidth=".8"/>
-                  <rect x={-w*.48} y={-h*.22-5} width={w*.96} height="6" rx="1.5" fill="#242820" stroke="#d1b477" strokeWidth="1"/>
-                  <path d={`M-${w*.4} -${h*.22+2}H${w*.4}`} stroke="#f1d89e" strokeWidth="1.2" opacity=".9"/>
-                  <circle cx={w*.39} cy={wall+h*.45+1} r="1.8" fill="#f5d38a"/>
-                </g>
-                <text x="0" y={wall+h*.45+18} textAnchor="middle" fill="#f1dfb8" fontSize="11" fontWeight="bold" stroke="#151914" strokeWidth="3" paintOrder="stroke">{b.display_name.toUpperCase()}</text>
-              </g>;
-            })}
-          </g>
-          <g className="residential-building-markers">
-            {residentialBuildings.map((b,index)=>{
-              const shopLot=b.building_type==='commercial'?commercialShopDisplayPositions.get(b.id):null;
-              // If no safe parcel exists, do not draw a shop on the road.
-              if(b.building_type==='commercial'&&!shopLot)return null;
-              const position=shopLot||residentialBuildingPositions.get(b.id);
-              if(!position)return null;
-              const x=position.x,y=position.y;
-              const w=30,h=34,levels=Math.min(20,Number(b.floors)||20);
-              const buildingScale=Math.max(1.55,Math.min(2.35,Math.min(position.rx/30,position.ry/34)));
-              return <g key={b.id} transform={'translate('+x+' '+y+') scale('+buildingScale+')'} className={'residential-map-building '+(b.building_type==='commercial'?'commercial-map-building':'')}
-                onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();onSelectResidentialBuilding?.(b);}} role="button" tabIndex="0"
-                aria-label={'Open '+b.name+(b.building_type==='commercial'?' shop':' residential units')}>
-                <path d={'M-'+w+' 0L0 -'+h+' '+w+' 0 0 '+h+'Z'} fill={b.building_type==='commercial'?'#9b7442':'#8a8068'} stroke={b.building_type==='commercial'?'#f0c77b':'#d8c49a'} strokeWidth="2"/>
-                <path d={'M-'+w+' 0V'+(h+levels*2)+'L0 '+(h+levels*2+18)+'V'+h+'Z'} fill={b.building_type==='commercial'?'#73502f':'#5c5b4b'} stroke={b.building_type==='commercial'?'#e4b96c':'#c3a979'} strokeWidth="2"/>
-                <path d={'M'+w+' 0V'+(h+levels*2)+'L0 '+(h+levels*2+18)+'V'+h+'Z'} fill={b.building_type==='commercial'?'#493322':'#343b35'} stroke={b.building_type==='commercial'?'#c28e49':'#a58d61'} strokeWidth="2"/>
-                {Array.from({length:Math.min(10,levels)},(_,i)=><g key={i}>
-                  <path d={'M-23 '+(7+i*5)+'h7v3h-7z M-8 '+(7+i*5)+'h7v3h-7z M8 '+(7+i*5)+'h7v3h-7z'} fill="#ead39a"/>
-                  <path d={'M18 '+(7+i*5)+'h5v3h-5z'} fill="#ead39a" opacity=".8"/>
-                </g>)}
-                <path d="M-9 -7h18v7h-18z" fill="#c5a86d" stroke="#3b3428"/>
-                {b.building_type==='commercial'&&<g className="commercial-storefront">
-                  <path d="M-25 18H25V34H-25Z" fill="#252a25" stroke="#d4b47a" strokeWidth="1.8"/>
-                  <path d="M-22 20H-3V32H-22Z M3 20H22V32H3Z" fill="#9ab7b1" stroke="#e4d6b3" strokeWidth="1.2"/>
-                  <path d="M-27 17H27L23 9H-23Z" fill="#e2c28c" stroke="#6c4d2f" strokeWidth="1.4"/>
-                  {Array.from({length:6},(_,i)=><path key={i} d={'M'+(-22+i*9)+' 10l4 7'} stroke={i%2?'#a74f3e':'#f2e5c6'} strokeWidth="5"/>)}
-                  <path d="M-26 4H26V-5H-26Z" fill="#233d38" stroke="#d9bd83" strokeWidth="1.5"/>
-                  <text x="0" y="1" textAnchor="middle" fill="#f5e6bd" fontSize="6.5" fontWeight="bold">{(b.name||'SHOP').toUpperCase().slice(0,18)}</text>
-                  <path d="M-19 36H19" stroke="#e0c28a" strokeWidth="2"/>
-                  <circle cx="-19" cy="36" r="2" fill="#f3dca5"/><circle cx="19" cy="36" r="2" fill="#f3dca5"/>
-                </g>}
-                <text x="0" y={h+levels*2+35} textAnchor="middle" fill="#f5e4bd" fontSize="12" fontWeight="bold" stroke="#151914" strokeWidth="3" paintOrder="stroke">{b.name.toUpperCase()}</text>
-                <rect x="-37" y={h+levels*2+39} width="74" height="22" rx="4" fill="#171b17" stroke="#c7aa72" strokeWidth="1.5"/>
-                <text x="0" y={h+levels*2+54} textAnchor="middle" fill="#e8d4a7" fontSize="10">{b.building_type==='commercial'?'VIEW SHOP ↗':'VIEW UNITS ↗'}</text>
-              </g>;
-            })}
-          </g>
-          <g transform="translate(1650 850)"><path d="M-100 10L0 -48 100 10 0 68Z" fill="#171914"/><path d="M-88 0L0 -55 88 0 0 54Z" fill="#88734d" stroke="#d4b77f" strokeWidth="4"/><path d="M-88 0V70L0 125V54Z" fill="#554633"/><path d="M88 0V70L0 125V54Z" fill="#343126"/><text x="0" y="28" fill="#f1d99e" fontSize="22" textAnchor="middle">NC BANK</text></g>
-          <g transform="translate(390 1300)"><path d="M-75 0L0 -45 75 0 0 45Z" fill="#92744d" stroke="#d2b579" strokeWidth="4"/><path d="M-75 0V70L0 115V45Z" fill="#554633"/><path d="M75 0V70L0 115V45Z" fill="#302b24"/><text x="0" y="28" fill="#f1d99e" fontSize="18" textAnchor="middle">FAMILY HQ</text></g>
-          <g transform="translate(2010 350)"><path d="M-75 0L0 -45 75 0 0 45Z" fill="#665b47" stroke="#bda475" strokeWidth="4"/><path d="M-75 0V70L0 115V45Z" fill="#494236"/><path d="M75 0V70L0 115V45Z" fill="#2f2c26"/><text x="0" y="28" fill="#f1d99e" fontSize="16" textAnchor="middle">MOTOR WORKS</text></g>
-          <g fill="#e1c17d" opacity=".75"><circle cx="550" cy="207" r="12"/><circle cx="970" cy="447" r="12"/><circle cx="1520" cy="427" r="12"/><circle cx="1940" cy="737" r="12"/><circle cx="830" cy="927" r="12"/><circle cx="1520" cy="1117" r="12"/></g>
-          <text x="115" y="65" fill="#d4bd8d" fontSize="38" letterSpacing="8">LITTLE ITALY</text>
-          <text x="115" y="105" fill="#9c9988" fontSize="20" letterSpacing="4">DISTRICT 01 / FAMILY TERRITORY</text>
-          <text x="120" y="1450" fill="#a49b81" fontSize="20" letterSpacing="5">NEW YORK · 1928</text>
-          <g className="public-parks">
-            {[
-              {x:430,y:900,w:330,h:220,name:'WASHINGTON PARK'},
-              {x:2025,y:900,w:180,h:120,name:'RIVERSIDE GARDENS'},
-              {x:1650,y:2100,w:180,h:130,name:'LIBERTY COMMON'},
-              {x:2025,y:2700,w:180,h:130,name:'MAPLEWOOD PARK'}
-            ].map((p,i)=><g key={'park-'+i} transform={'translate('+p.x+' '+p.y+')'} className="premium-park">
-              <rect x={-p.w/2-9} y={-p.h/2-9} width={p.w+18} height={p.h+18} rx="25" fill="#151d17" opacity=".65"/>
-              <rect x={-p.w/2} y={-p.h/2} width={p.w} height={p.h} rx="22" fill="#345b37" stroke="#c1ae7b" strokeWidth="8"/>
-              <rect x={-p.w/2+8} y={-p.h/2+8} width={p.w-16} height={p.h-16} rx="17" fill="#527b45" stroke="#8da36b" strokeWidth="2"/>
-              <path d={'M-'+p.w*.43+' 0 C-'+p.w*.18+' -12 '+p.w*.18+' 12 '+p.w*.43+' 0 M0 -'+p.h*.4+' C-13 -'+p.h*.14+' 13 '+p.h*.14+' 0 '+p.h*.4} fill="none" stroke="#d4c59a" strokeWidth="15" strokeLinecap="round"/>
-              <path d={'M-'+p.w*.43+' 0 C-'+p.w*.18+' -12 '+p.w*.18+' 12 '+p.w*.43+' 0 M0 -'+p.h*.4+' C-13 -'+p.h*.14+' 13 '+p.h*.14+' 0 '+p.h*.4} fill="none" stroke="#e9dfc1" strokeWidth="2.2" strokeDasharray="3 7" opacity=".7"/>
-              <ellipse cx={p.w*.2} cy={-p.h*.19} rx="31" ry="19" fill="#275b62" stroke="#a7c8ad" strokeWidth="4"/>
-              <ellipse cx={p.w*.2} cy={-p.h*.19} rx="21" ry="11" fill="#43818a" opacity=".9"/>
-              <circle cx={p.w*.2} cy={-p.h*.19} r="7" fill="#c3d8ba" opacity=".85"/>
-              <path d={'M'+(p.w*.2)+' '+(-p.h*.19-4)+'v-17m-7 9h14'} stroke="#e4e0c5" strokeWidth="3" strokeLinecap="round"/>
-              {Array.from({length:12},(_,n)=>{
-                const tx=-p.w*.39+(n%6)*p.w*.156;
-                const ty=-p.h*.32+Math.floor(n/6)*p.h*.64;
-                const r=13+(n%3)*3;
-                return <g key={'tree-'+n} transform={'translate('+tx+' '+ty+')'} className="park-tree">
-                  <ellipse cy="13" rx={r+8} ry={r*.48} fill="#102015" opacity=".55"/>
-                  <path d={'M-4 11v-'+(r+13)+'h8V11'} fill="#654a32" stroke="#b08b59" strokeWidth="1.5"/>
-                  <ellipse cy={-r*.58} rx={r*1.25} ry={r*.9} fill="#203c29" opacity=".75"/>
-                  <circle cx="-7" cy={-r*.8} r={r*.76} fill={n%2?"#426d40":"#5a7f48"} stroke="#9caf78" strokeWidth="2"/>
-                  <circle cx="8" cy={-r*.9} r={r*.8} fill={n%2?"#5b8048":"#719456"} stroke="#b0bd83" strokeWidth="1.8"/>
-                  <circle cy={-r*1.42} r={r*.72} fill="#7f9d5b" stroke="#c1c995" strokeWidth="1.4"/>
-                  <circle cx="-5" cy={-r*1.55} r="4" fill="#d1d9a0" opacity=".55"/>
-                </g>;
-              })}
-              {Array.from({length:4},(_,n)=><g key={'flower-bed-'+n} transform={'translate('+(-p.w*.31+n*p.w*.2)+' '+(p.h*.27)+')'}>
-                <ellipse rx="24" ry="10" fill="#2a482f" stroke="#a8a06f" strokeWidth="2"/>
-                {Array.from({length:5},(_,j)=><circle key={j} cx={-15+j*7} cy={(j%2)*3-2} r="3.5" fill={j%2?'#d7b76d':'#d98e78'}/>)}
-              </g>)}
-              <g transform={'translate('+(-p.w*.29)+' '+(-p.h*.23)+')'} className="park-bench">
-                <rect x="-18" y="-4" width="36" height="8" rx="2" fill="#8a603d" stroke="#e0c08a" strokeWidth="2"/>
-                <path d="M-14 4v10m28 -10v10M-17 -8h34" stroke="#dfc18a" strokeWidth="3"/>
-              </g>
-              <g transform={'translate('+(-p.w*.02)+' '+(-p.h*.02)+')'} className="park-fountain">
-                <ellipse cy="13" rx={p.w*.19} ry={p.h*.105} fill="#101811" opacity=".38"/>
-                <path d={'M-'+(p.w*.18)+' 0L0 -'+(p.h*.09)+' '+(p.w*.18)+' 0 0 '+(p.h*.09)+'Z'} fill="#8c987f" stroke="#d0c39b" strokeWidth="3"/>
-                <path d={'M-'+(p.w*.15)+' 0L0 '+(p.h*.07)+' '+(p.w*.15)+' 0'} fill="none" stroke="#5b746f" strokeWidth="5"/>
-                <ellipse cy="-3" rx={p.w*.12} ry={p.h*.065} fill="#6b9a9a" stroke="#d3d0ad" strokeWidth="2"/>
-                <path d={'M0 -4q-10 -'+(p.h*.13)+' 0 -'+(p.h*.19)+'q10 '+(p.h*.06)+' 0 '+(p.h*.19)} fill="none" stroke="#b8d6c6" strokeWidth="3" opacity=".8"/>
-                <circle cy={-p.h*.13} r="4" fill="#d5e6c9"/>
-              </g>
-              <g transform={'translate('+(-p.w*.02)+' '+(p.h*.28)+')'} className="park-picnic-table">
-                <path d="M-22 -7h44M-22 1h44M-16 5v12m32 -12v12" stroke="#8b633f" strokeWidth="5" strokeLinecap="round"/>
-                <path d="M-28 -12h56" stroke="#d2a36a" strokeWidth="5" strokeLinecap="round"/>
-              </g>
-              <g transform={'translate('+(p.w*.27)+' '+(-p.h*.22)+')'} className="park-gazebo">
-                <path d="M-25 0L0 -20 25 0Z" fill="#80583d" stroke="#d8bd8b" strokeWidth="2"/>
-                <path d="M-21 0v23m14 -23v23m14 -23v23" stroke="#d0b88a" strokeWidth="3"/>
-                <path d="M-25 23h50" stroke="#d8bd8b" strokeWidth="4"/>
-              </g>
-              <g className="park-path-markings" opacity=".55">
-                <path d={'M-'+(p.w*.43)+' '+(p.h*.08)+'Q-'+(p.w*.18)+' '+(p.h*.02)+' 0 '+(p.h*.18)+'T'+(p.w*.43)+' '+(p.h*.38)} fill="none" stroke="#d6c7a1" strokeWidth="9" strokeDasharray="3 7"/>
-                <path d={'M-'+(p.w*.43)+' '+(p.h*.08)+'Q-'+(p.w*.18)+' '+(p.h*.02)+' 0 '+(p.h*.18)+'T'+(p.w*.43)+' '+(p.h*.38)} fill="none" stroke="#786f58" strokeWidth="2"/>
-              </g>
-              <g transform={'translate('+ (p.w*.34)+' '+(p.h*.28)+')'} className="park-lamp">
-                <path d="M0 8v-31" stroke="#292c25" strokeWidth="4"/>
-                <path d="M-8 -24h16l-3 -8h-10z" fill="#d7c18c" stroke="#4a4030" strokeWidth="2"/>
-                <circle cy="-27" r="5" fill="#ffe6a4" opacity=".85"/>
-              </g>
-              <text x="0" y={p.h*.45} fill="#f0e2b7" fontSize="16" fontWeight="bold" textAnchor="middle" letterSpacing="2" stroke="#1b2a1d" strokeWidth="4" paintOrder="stroke">{p.name}</text>
-            </g>)}
-          </g>
-          <g className="street-trees">
-            {Array.from({length:30},(_,i)=>{
-              const horizontal=i<18;
-              const road=[620,1500,2380][Math.floor(i/6)%3];
-              const x=horizontal?210+(i%6)*385:[655,705,1025,1075,1425,1475,1825,1875,2175,2225,2385,2435][i%12];
-              const y=horizontal?road+(i%2?34:-34):190+(i%6)*540;
-              const size=8+(i*7%7);
-              return <g key={'sidewalk-tree-'+i} transform={'translate('+x+' '+y+')'}>
-                <ellipse cy="5" rx={size+3} ry={size*.45} fill="#101610" opacity=".4"/>
-                <path d={'M-1.5 3v-'+(size+7)+'h3V3'} fill="#594b35"/>
-                <circle cy={-size*.45} r={size} fill={i%2?'#3e5a3d':'#4c6744'} stroke="#718363" strokeWidth="1.2"/>
-              </g>;
-            })}
-          </g>
-          <g className="street-infrastructure-details" pointerEvents="none">
-            {[
-              {x:420,y:620,vertical:false},{x:1120,y:620,vertical:false},{x:1810,y:1500,vertical:true},
-              {x:2180,y:2380,vertical:false},{x:760,y:2380,vertical:false},{x:1460,y:190,vertical:true}
-            ].map((c,i)=><g key={'crossing-'+i} transform={'translate('+c.x+' '+c.y+') '+(c.vertical?'rotate(90)':'')}>
-              <path d="M-54 -20H54V20H-54Z" fill="#242b25" opacity=".32"/>
-              {Array.from({length:7},(_,n)=><path key={n} d={'M'+(-45+n*15)+' -16h8v32h-8z'} fill="#d8d2b9" opacity=".72"/>)}
-            </g>)}
-            {[
-              [300,590],[900,660],[1510,590],[2130,660],[520,1460],[1040,1530],[1660,1460],[2220,1530],
-              [420,2320],[1120,2390],[1840,2320],[2320,2390],[690,2800],[1960,2780]
-            ].map(([x,y],i)=><g key={'street-lamp-'+i} transform={'translate('+x+' '+y+')'}>
-              <ellipse cy="5" rx="11" ry="4" fill="#080e0a" opacity=".4"/>
-              <path d="M0 3V-43" stroke="#31372f" strokeWidth="4"/>
-              <path d="M0 -42q0 -9 10 -9h9" fill="none" stroke="#31372f" strokeWidth="3"/>
-              <path d="M14 -55h12l-2 8h-8z" fill="#b9a77a" stroke="#514832" strokeWidth="1.5"/>
-              <circle cx="20" cy="-53" r="5" fill="#f7d995" opacity=".82"/>
-              <circle cx="20" cy="-53" r="12" fill="#f6d58a" opacity=".1"/>
-            </g>)}
-            {[
-              {x:570,y:720,c:'#526b72',r:0},{x:1310,y:720,c:'#8b493d',r:0},{x:1980,y:1580,c:'#9a875d',r:90},
-              {x:850,y:2470,c:'#4b5d4e',r:0},{x:1770,y:2470,c:'#6e5142',r:0},{x:2210,y:1940,c:'#667b7c',r:90}
-            ].map((v,i)=><g key={'parked-car-'+i} transform={'translate('+v.x+' '+v.y+') rotate('+v.r+')'}>
-              <ellipse cy="8" rx="30" ry="12" fill="#080e0b" opacity=".4"/>
-              <path d="M-27 0l7 -11h35l12 11v12h-54z" fill={v.c} stroke="#c1b28b" strokeWidth="1.5"/>
-              <path d="M-15 -9h25l7 9h-39z" fill="#9db4b0" stroke="#35423d" strokeWidth="1.2"/>
-              <path d="M-7 -9v9M5 -9v9" stroke="#35423d" strokeWidth="1"/>
-              <circle cx="-17" cy="12" r="5" fill="#1c211e" stroke="#9b927a" strokeWidth="1.2"/>
-              <circle cx="17" cy="12" r="5" fill="#1c211e" stroke="#9b927a" strokeWidth="1.2"/>
-              <path d="M-26 4h4M24 4h3" stroke="#f0dca5" strokeWidth="2"/>
-            </g>)}
-          </g>
-          <g className="city-life-layer" pointerEvents="none">
-            <g className="moving-city-car traffic-car-one" transform="translate(360 690)">
-              <ellipse cy="10" rx="27" ry="9" fill="#080e0b" opacity=".42"/>
-              <path d="M-25 2l7 -12h29l14 12v10h-50z" fill="#b8a16d" stroke="#e1d0a7" strokeWidth="1.5"/>
-              <path d="M-13 -8h22l8 9h-37z" fill="#9db9b5" stroke="#34443e" strokeWidth="1.2"/>
-              <circle cx="-15" cy="11" r="4" fill="#171b18"/><circle cx="16" cy="11" r="4" fill="#171b18"/>
-              <path d="M-24 4h4M23 4h3" stroke="#ffe6a4" strokeWidth="2.5"/>
-            </g>
-            <g className="moving-city-car traffic-car-two" transform="translate(1740 1570) rotate(90)">
-              <ellipse cy="10" rx="27" ry="9" fill="#080e0b" opacity=".42"/>
-              <path d="M-25 2l7 -12h29l14 12v10h-50z" fill="#607b82" stroke="#c1d0c6" strokeWidth="1.5"/>
-              <path d="M-13 -8h22l8 9h-37z" fill="#a9c5c1" stroke="#34443e" strokeWidth="1.2"/>
-              <circle cx="-15" cy="11" r="4" fill="#171b18"/><circle cx="16" cy="11" r="4" fill="#171b18"/>
-              <path d="M-24 4h4M23 4h3" stroke="#ffe6a4" strokeWidth="2.5"/>
-            </g>
-            <g className="moving-city-car traffic-car-three" transform="translate(900 2450)">
-              <ellipse cy="10" rx="27" ry="9" fill="#080e0b" opacity=".42"/>
-              <path d="M-25 2l7 -12h29l14 12v10h-50z" fill="#8a5145" stroke="#d6b6a0" strokeWidth="1.5"/>
-              <path d="M-13 -8h22l8 9h-37z" fill="#a9c5c1" stroke="#34443e" strokeWidth="1.2"/>
-              <circle cx="-15" cy="11" r="4" fill="#171b18"/><circle cx="16" cy="11" r="4" fill="#171b18"/>
-              <path d="M-24 4h4M23 4h3" stroke="#ffe6a4" strokeWidth="2.5"/>
-            </g>
-            <g className="city-pedestrian pedestrian-one" transform="translate(800 920)">
-              <ellipse cy="12" rx="8" ry="3" fill="#101610" opacity=".5"/>
-              <circle cy="-12" r="5" fill="#d7b58a" stroke="#30291f" strokeWidth="1"/>
-              <path d="M0 -6v13m0 -8l-6 5m6 -5l6 5m-6 3l-5 9m5 -9l5 9" fill="none" stroke="#d7c49c" strokeWidth="3" strokeLinecap="round"/>
-            </g>
-            <g className="city-pedestrian pedestrian-two" transform="translate(1900 2150)">
-              <ellipse cy="12" rx="8" ry="3" fill="#101610" opacity=".5"/>
-              <circle cy="-12" r="5" fill="#c99d78" stroke="#30291f" strokeWidth="1"/>
-              <path d="M0 -6v13m0 -8l-6 5m6 -5l6 5m-6 3l-5 9m5 -9l5 9" fill="none" stroke="#9cae9a" strokeWidth="3" strokeLinecap="round"/>
-            </g>
-          </g>
-          <g className="civic-buildings">
-            {[
-              {x:1300,y:1600,w:210,h:145,name:'CITY HALL',kind:'civic'},
-              {x:390,y:1700,w:125,h:84,name:'POLICE WEST',kind:'police'},
-              {x:2020,y:1700,w:125,h:84,name:'POLICE EAST',kind:'police'},
-              {x:850,y:2550,w:118,h:82,name:'ST. MARY HOSPITAL',kind:'hospital'},
-              {x:1650,y:2150,w:118,h:82,name:'RIVERSIDE HOSPITAL',kind:'hospital'},
-              {x:900,y:2900,w:118,h:82,name:'MERCY HOSPITAL',kind:'hospital'}
-            ].map((b,i)=><g key={'civic-'+i} transform={'translate('+b.x+' '+b.y+')'}>
-              <path d={'M-'+b.w/2+' 0L0 -'+b.h*.48+' '+b.w/2+' 0V'+b.h*.65+'H-'+b.w/2+'Z'} fill={b.kind==='hospital'?'#777f78':b.kind==='police'?'#596b76':'#817253'} stroke="#d2bd8c" strokeWidth="5"/>
-              <path d={'M-'+b.w*.42+' 0L0 -'+b.h*.42+' '+b.w*.42+' 0'} fill="none" stroke="#e1cf9f" strokeWidth="9"/>
-              {Array.from({length:5},(_,n)=><rect key={n} x={-b.w*.36+n*b.w*.17} y="14" width="15" height="28" fill="#d9c58f" opacity=".85"/>)}
-              {b.kind==='hospital'?<><path d="M-12 -20h24M0 -32v24" stroke="#f4eee0" strokeWidth="12"/><path d="M-12 -20h24M0 -32v24" stroke="#a64d45" strokeWidth="5"/></>:b.kind==='police'?<text x="0" y="-20" textAnchor="middle" fill="#e5d6b3" fontSize="20">★</text>:<text x="0" y="-22" textAnchor="middle" fill="#f1dfb6" fontSize="20">✦</text>}
-              <text x="0" y={b.h*.83} textAnchor="middle" fill="#f1e1bd" fontSize="14" letterSpacing="1">{b.name}</text>
-            </g>)}
-          </g>
-          <g className="signature-building-models">
-            {[
-              {x:760,y:420,w:48,d:30,h:118,floors:5,kind:'brick',name:'RESIDENCE'},
-              {x:1690,y:470,w:54,d:34,h:168,floors:7,kind:'glass',name:'OFFICES'},
-              {x:2030,y:1260,w:58,d:38,h:142,floors:6,kind:'stone',name:'HOTEL'},
-              {x:760,y:2160,w:52,d:34,h:126,floors:5,kind:'brick',name:'MARKET'},
-              {x:1710,y:2550,w:62,d:40,h:154,floors:6,kind:'industrial',name:'WAREHOUSE'},
-              {x:1130,y:2780,w:48,d:32,h:102,floors:4,kind:'stone',name:'APARTMENTS'},
-              {x:480,y:2060,w:40,d:26,h:78,floors:3,kind:'brick',name:'TOWNHOUSES'},
-              {x:2180,y:2040,w:45,d:29,h:116,floors:5,kind:'glass',name:'TOWER'}
-            ].map((b,i)=>{
-              const palettes={
-                brick:{left:'#805744',right:'#56392f',roof:'#a87858',trim:'#d4b28a',window:'#f0c77f'},
-                glass:{left:'#587b80',right:'#304e59',roof:'#91a9a1',trim:'#b7c8b8',window:'#d6e8dc'},
-                stone:{left:'#8b806b',right:'#5d594d',roof:'#b2a181',trim:'#d8c7a0',window:'#e7d49c'},
-                industrial:{left:'#6d6c62',right:'#454b48',roof:'#85877b',trim:'#c0b69a',window:'#e4c17d'}
-              };
-              const c=palettes[b.kind];
-              return <g key={'signature-building-'+i} transform={'translate('+b.x+' '+b.y+')'} className={'city-building-model '+b.kind}>
-                <ellipse cx="5" cy={b.h+16} rx={b.w*1.45} ry="15" fill="#080d0b" opacity=".42"/>
-                <path d={'M-'+b.w+' 0L0 -'+b.d+' '+b.w+' 0 0 '+b.d+'Z'} fill={c.roof} stroke={c.trim} strokeWidth="2"/>
-                <path d={'M-'+b.w+' 0V'+b.h+'L0 '+(b.h+b.d)+'V'+b.d+'Z'} fill={c.left} stroke={c.trim} strokeWidth="1.8"/>
-                <path d={'M'+b.w+' 0V'+b.h+'L0 '+(b.h+b.d)+'V'+b.d+'Z'} fill={c.right} stroke={c.trim} strokeWidth="1.8"/>
-                {Array.from({length:b.floors},(_,f)=><g key={'floor-'+f}>
-                  <path d={'M-'+b.w+' '+(12+f*(b.h/b.floors))+'L0 '+(b.d+12+f*(b.h/b.floors))+' M'+b.w+' '+(12+f*(b.h/b.floors))+'L0 '+(b.d+12+f*(b.h/b.floors))} stroke={c.trim} strokeWidth="1.3" opacity=".5"/>
-                  {[-.68,-.25].map((v,j)=><rect key={'lw-'+j} x={b.w*v-4} y={12+f*(b.h/b.floors)} width="8" height="11" rx="1" fill={c.window} stroke="#24302b" strokeWidth="1" opacity=".94"/>)}
-                  {[.25,.68].map((v,j)=><rect key={'rw-'+j} x={b.w*v-4} y={12+f*(b.h/b.floors)} width="8" height="11" rx="1" fill={c.window} stroke="#24302b" strokeWidth="1" opacity=".88"/>)}
-                </g>)}
-                <path d={'M-'+(b.w*.7)+' -4L0 -'+(b.d+12)+' '+(b.w*.7)+' -4'} fill="none" stroke={c.trim} strokeWidth="3"/>
-                <path d={'M-'+(b.w*.22)+' '+(b.h-1)+'h'+(b.w*.44)+'v'+(b.d+2)+'h-'+(b.w*.44)+'z'} fill="#242a25" stroke={c.trim} strokeWidth="1.2"/>
-                <path d={'M-'+(b.w*.18)+' '+(b.h*.45)+'h'+(b.w*.36)} stroke={c.trim} strokeWidth="2" opacity=".65"/>
-                {b.kind==='glass'&&<path d={'M-'+(b.w*.92)+' 12L-'+(b.w*.92)+' '+(b.h-8)+' M'+(b.w*.92)+' 12L'+(b.w*.92)+' '+(b.h-8)} stroke="#c7e0d8" strokeWidth="2" opacity=".5"/>}
-                {b.kind==='industrial'&&<><rect x={-b.w*.35} y={-b.d-14} width="12" height="24" fill="#343b37"/><path d={'M-'+(b.w*.29)+' -'+(b.d+14)+'q-13 -16 0 -28q13 12 0 28'} fill="#b9c0b7" opacity=".2"/></>}
-                <text x="0" y={b.h+b.d+24} textAnchor="middle" fill="#f0dfbd" fontSize="10" fontWeight="bold" stroke="#182019" strokeWidth="3" paintOrder="stroke">{b.name}</text>
-              </g>;
-            })}
-          </g>
-          <g className="city-landmarks">
-            <g transform="translate(1080 560)" className="landmark-skyscraper">
-              <ellipse cy="198" rx="78" ry="22" fill="#080d0b" opacity=".5"/>
-              <path d="M-62 0L0 -34 62 0 0 34Z" fill="#839b91" stroke="#d5c49a" strokeWidth="2"/>
-              <path d="M-62 0V160L0 194V34Z" fill="#48666a" stroke="#aebca8" strokeWidth="2"/>
-              <path d="M62 0V160L0 194V34Z" fill="#2f4c53" stroke="#8ca49a" strokeWidth="2"/>
-              <path d="M-48 0L-48 143M-32 -9V152M-16 -18V160M0 -27V168M16 -18V160M32 -9V152M48 0V143" stroke="#c7d9ca" strokeWidth="3" opacity=".55"/>
-              {Array.from({length:9},(_,i)=><g key={i}><path d={'M-55 '+(16+i*15)+'L0 '+(45+i*15)+'L55 '+(16+i*15)} stroke="#a9c3b7" strokeWidth="1.2" opacity=".6"/><path d={'M-'+(42-i%3*3)+' '+(18+i*15)+'h7v8h-7z M'+(28-i%3*3)+' '+(26+i*15)+'h7v8h-7z'} fill="#f0d69c"/></g>)}
-              <path d="M0 -34V-92M-10 -76H10" stroke="#bca879" strokeWidth="4"/>
-              <path d="M-16 -34L0 -49 16 -34" fill="#9eb0a2" stroke="#d6c59b" strokeWidth="2"/>
-            </g>
-            <g transform="translate(560 1190)" className="landmark-church">
-              <ellipse cy="96" rx="68" ry="18" fill="#080d0b" opacity=".48"/>
-              <path d="M-54 0L0 -30 54 0 0 30Z" fill="#9c8867" stroke="#d7c49a" strokeWidth="2"/>
-              <path d="M-54 0V72L0 102V30Z" fill="#74614a" stroke="#c6b18a" strokeWidth="2"/>
-              <path d="M54 0V72L0 102V30Z" fill="#4b4b40" stroke="#a58d66" strokeWidth="2"/>
-              <path d="M-28 -10V-60L0 -78 28 -60V-10Z" fill="#8e7b5a" stroke="#d3bd91" strokeWidth="2"/>
-              <path d="M-28 -60L0 -82 28 -60 0 -42Z" fill="#b49b70" stroke="#e1d0a6" strokeWidth="2"/>
-              <path d="M-13 -50v-15h26v15" fill="#d8c69c" stroke="#5e5140" strokeWidth="2"/>
-              <path d="M0 -82V-118M-10 -106H10" stroke="#d7c69e" strokeWidth="4"/>
-              <path d="M-7 20q7 -18 14 0v27H-7z" fill="#253a3c" stroke="#d2c39b" strokeWidth="2"/>
-              <path d="M-39 17q8 -16 16 0v18h-16z M23 17q8 -16 16 0v18H23z" fill="#314b4b" stroke="#c8b58d" strokeWidth="2"/>
-              <path d="M-12 74h24v28h-24z" fill="#342e24" stroke="#c3a77c" strokeWidth="2"/>
-            </g>
-            <g transform="translate(1640 1250)" className="landmark-theatre">
-              <ellipse cy="72" rx="76" ry="16" fill="#080d0b" opacity=".5"/>
-              <path d="M-72 0L0 -38 72 0 0 38Z" fill="#9b7952" stroke="#d8c093" strokeWidth="2"/>
-              <path d="M-72 0V48L0 86V38Z" fill="#684638" stroke="#c5a578" strokeWidth="2"/>
-              <path d="M72 0V48L0 86V38Z" fill="#40372f" stroke="#9e8159" strokeWidth="2"/>
-              <path d="M-56 -5L0 -34 56 -5 0 24Z" fill="#513b35" stroke="#d7b77e" strokeWidth="2"/>
-              <path d="M-45 0L0 24 45 0" stroke="#f0d18b" strokeWidth="4" fill="none"/>
-              {Array.from({length:9},(_,i)=><circle key={i} cx={-38+i*9.5} cy={12-i%2*2} r="2.4" fill="#ffe4a4"/>)}
-              <rect x="-29" y="27" width="58" height="13" rx="2" fill="#241f1b" stroke="#d7b77e" strokeWidth="1.5"/>
-              <text x="0" y="37" textAnchor="middle" fill="#f5d99e" fontSize="8" letterSpacing="1.2">GRAND</text>
-              <path d="M-8 50h16v36H-8z" fill="#2b2721" stroke="#b79c70" strokeWidth="1.5"/>
-            </g>
-            <g transform="translate(2040 2640)" className="landmark-factory">
-              <ellipse cy="86" rx="90" ry="18" fill="#080d0b" opacity=".48"/>
-              <path d="M-82 0L0 -34 82 0 0 34Z" fill="#77786d" stroke="#c4b596" strokeWidth="2"/>
-              <path d="M-82 0V62L0 96V34Z" fill="#555a51" stroke="#a59d85" strokeWidth="2"/>
-              <path d="M82 0V62L0 96V34Z" fill="#383f3a" stroke="#918c79" strokeWidth="2"/>
-              <path d="M-68 -6L-42 -22 -16 -6 10 -22 36 -6 62 -22 78 -12" fill="none" stroke="#c6bca2" strokeWidth="6"/>
-              <path d="M-48 -20v-62h18v62M28 -12v-88h19v88" fill="#555b55" stroke="#c0b79f" strokeWidth="2"/>
-              <path d="M-43 -82q-18 -18 0 -32q18 14 0 32M37 -100q-18 -18 0 -32q18 14 0 32" fill="#c4c9bf" opacity=".2" className="factory-smoke"/>
-              {Array.from({length:5},(_,i)=><rect key={i} x={-63+i*27} y={25+i%2*5} width="13" height="16" fill="#e2c17d" stroke="#343b36" strokeWidth="1"/>)}
-            </g>
-          </g>
-          <g className="commercial-frontages">
-            {[
-              {x:330,y:790,w:35,h:45,wall:'#704b39',roof:'#a47b55',sign:'CAFE',awning:'#a45d49'},
-              {x:940,y:820,w:39,h:52,wall:'#586a5b',roof:'#8e9a7c',sign:'MARKET',awning:'#c0a36c'},
-              {x:1780,y:850,w:44,h:58,wall:'#5d6060',roof:'#8c9993',sign:'HOTEL',awning:'#6c8790'},
-              {x:590,y:1850,w:40,h:50,wall:'#75533f',roof:'#a47b55',sign:'BAKERY',awning:'#b96d50'},
-              {x:1640,y:2050,w:44,h:54,wall:'#5c5d53',roof:'#9b8a68',sign:'TAILOR',awning:'#637b70'},
-              {x:2180,y:2800,w:48,h:60,wall:'#5a574c',roof:'#82785e',sign:'DOCKS',awning:'#6c8290'}
-            ].map((b,i)=><g key={'shopfront-'+i} transform={'translate('+b.x+' '+b.y+')'} className="shopfront-model">
-              <ellipse cy={b.h+12} rx={b.w*1.3} ry="8" fill="#080d0b" opacity=".48"/>
-              <path d={'M-'+b.w+' 0L0 -'+(b.w*.55)+' '+b.w+' 0 0 '+(b.w*.55)+'Z'} fill={b.roof} stroke="#d1bd91" strokeWidth="1.5"/>
-              <path d={'M-'+b.w+' 0V'+b.h+'L0 '+(b.h+b.w*.55)+'V'+(b.w*.55)+'Z'} fill={b.wall} stroke="#b8a17a" strokeWidth="1.4"/>
-              <path d={'M'+b.w+' 0V'+b.h+'L0 '+(b.h+b.w*.55)+'V'+(b.w*.55)+'Z'} fill="#353c35" stroke="#927f5e" strokeWidth="1.4"/>
-              <path d={'M-'+(b.w*.78)+' '+(b.h*.28)+'h'+(b.w*.72)+'v'+(b.h*.45)+'h-'+(b.w*.72)+'z'} fill="#263a3b" stroke="#c6b28b" strokeWidth="1.5"/>
-              <path d={'M-'+(b.w*.72)+' '+(b.h*.3)+'h'+(b.w*.6)} stroke="#c5ded4" strokeWidth="2" opacity=".7"/>
-              <path d={'M-'+(b.w*.82)+' '+(b.h*.25)+'h'+(b.w*.82)+'l-4 12h-'+(b.w*.78)+'z'} fill={b.awning} stroke="#e1cda5" strokeWidth="1"/>
-              {Array.from({length:5},(_,n)=><path key={n} d={'M'+(-b.w*.8+n*b.w*.38)+' '+(b.h*.25)+'l-3 12'} stroke="#f0dfbd" strokeWidth="1.2" opacity=".8"/>)}
-              <rect x={-b.w*.65} y={-b.w*.55-13} width={b.w*1.3} height="12" rx="2" fill="#171b17" stroke="#d1b985" strokeWidth="1"/>
-              <text x="0" y={-b.w*.55-4} textAnchor="middle" fill="#f1dfbb" fontSize="8" fontWeight="bold" letterSpacing=".8">{b.sign}</text>
-              <path d={'M-'+(b.w*.12)+' '+(b.h*.78)+'h'+(b.w*.24)+'v'+(b.h*.22)+'h-'+(b.w*.24)+'z'} fill="#302b24" stroke="#c2a87b" strokeWidth="1"/>
-              <circle cx={b.w*.72} cy={b.h*.32} r="2.3" fill="#f6d89c"/>
-            </g>)}
-          </g>
-          <g className="street-furniture">
-            {Array.from({length:34},(_,i)=>{
-              const horizontal=i<20;
-              const x=horizontal?250+(i%10)*220:[650,710,1020,1080,1420,1480,1820,1880,2170,2230,2380,2440,650,710][i%14];
-              const y=horizontal?[580,660,1460,1540,2340,2420][Math.floor(i/10)%6]:180+(i%10)*285;
-              return <g key={'street-lamp-'+i} transform={'translate('+x+' '+y+')'} className="street-lamp-model">
-                <ellipse cy="5" rx="9" ry="3" fill="#0b100c" opacity=".5"/>
-                <path d="M0 2v-34q0 -5 5 -5h9" fill="none" stroke="#303832" strokeWidth="4"/>
-                <path d="M9 -39h8" stroke="#a99a72" strokeWidth="3"/>
-                <path d="M8 -42h10l-2 7h-6z" fill="#e7d29b" stroke="#6e644c" strokeWidth="1"/>
-                <circle cx="13" cy="-38" r="10" fill="#f4d99a" opacity=".09" className="lamp-halo"/>
-                <circle cx="13" cy="-38" r="2.5" fill="#ffe7ad"/>
-              </g>;
-            })}
-          </g>
-          <g className="pedestrian-crossing-signals">
-            {[[680,620],[1450,1500],[2200,2380],[1050,1050],[1850,1950],[680,1500],[2200,620],[1450,2380]].map(([x,y],i)=><g key={'ped-signal-'+i} transform={'translate('+x+' '+y+')'}>
-              <path d="M0 0v-28" stroke="#303832" strokeWidth="3"/>
-              <rect x="-6" y="-43" width="12" height="15" rx="2" fill="#171d1b" stroke="#b5a176" strokeWidth="1.2"/>
-              <circle cx="0" cy="-35.5" r="2.8" fill="#e1c17d" opacity=".9"/>
-              <path d="M-2 -32h4v5h-4z" fill="#d9dfca" opacity=".8"/>
-              <circle cx="0" cy="-35.5" r="7" fill="#f1d38b" opacity=".08" className="signal-halo"/>
-            </g>)}
-          </g>
-          <g className="island-residents">
-            {Array.from({length:36},(_,i)=>{
-              const horizontal=i<18;
-              const x=horizontal?185+(i%9)*275:[650,710,1020,1080,1275,1325,1420,1480,1820,1880,2165,2235,650,710,1020,1080,1420,1480][i%18];
-              const y=horizontal?[586,654,1016,1084,1466,1534,1566,1634,1916,1984,2346,2414,580,660,2340,2420,1460,1540][i%18]:185+(i%9)*330;
-              const route=horizontal?(i%2?'M0 0 H160':'M160 0 H0'):(i%2?'M0 0 V160':'M0 160 V0');
-              const coat=['#80564b','#4e6870','#6c704c','#6a536e','#9a754f','#65716e'][i%6];
-              return <g key={'resident-'+i} className={'sidewalk-pedestrian pedestrian-'+(i%4)} transform={'translate('+x+' '+y+')'}>
-                <ellipse cy="9" rx="5" ry="2" fill="#0a0e0b" opacity=".5"/>
-                <circle cy="-8" r="3.1" fill={i%5===0?'#d7b18f':'#bd9074'} stroke="#4a3a30" strokeWidth=".8"/>
-                <path d="M-3 -4q3 -3 6 0l3 10h-12z" fill={coat} stroke="#202923" strokeWidth=".8"/>
-                <path d="M-2 5l-2 7m6 -7l3 7" stroke="#272a26" strokeWidth="2" strokeLinecap="round"/>
-                <path d="M-3 -2l-4 5m10 -5l4 5" stroke={coat} strokeWidth="2" strokeLinecap="round"/>
-                {i%7===0&&<path d="M4 -1l5 5" stroke="#b99b66" strokeWidth="1.5"/>}
-                <animateMotion path={route} dur={(isNight?38:22)+i%6*3+'s'} repeatCount="indefinite"/>
-              </g>;
-            })}
-          </g>
-          <g className="island-traffic">
-            {[
-              {p:"M120 610 H2470",t:"car"},{p:"M2470 630 H120",t:"truck"},
-              {p:"M120 1490 H2470",t:"motorcycle"},{p:"M2470 1510 H120",t:"car"},
-              {p:"M120 2370 H2450",t:"truck"},{p:"M2450 2390 H120",t:"motorcycle"},
-              {p:"M670 120 V3060",t:"car"},{p:"M690 3060 V120",t:"motorcycle"},
-              {p:"M1440 120 V3060",t:"truck"},{p:"M1460 3060 V120",t:"car"},
-              {p:"M2190 120 V3000",t:"motorcycle"},{p:"M2210 3000 V120",t:"car"}
-            ].map((v,i)=>{
-              const color=['#8c493d','#526d77','#9a855b','#687a62','#77716a','#6e5948'][i%6];
-              return <g key={'traffic-'+i} className={'road-vehicle '+v.t}>
-                {v.t==='truck'?<g className="vehicle-truck">
-                  <ellipse cx="1" cy="5" rx="17" ry="7" fill="#080c0b" opacity=".5"/>
-                  <rect x="-15" y="-5.5" width="20" height="11" rx="1.5" fill={color} stroke="#d8c49b" strokeWidth="1"/>
-                  <path d="M-13 -4h15v8h-15z" fill="#8e8c7d" opacity=".32"/>
-                  <rect x="5" y="-5" width="10" height="10" rx="2" fill="#566b70" stroke="#cdbb92" strokeWidth="1"/>
-                  <path d="M7 -3.5h6v7H7z" fill="#c2d3cd" opacity=".78"/>
-                  <path d="M-13 -3h13M-13 0h13M-13 3h13" stroke="#e0cda7" strokeWidth=".55" opacity=".55"/>
-                  <circle cx="-10" cy="-6" r="2" fill="#171a18"/><circle cx="-10" cy="6" r="2" fill="#171a18"/><circle cx="10" cy="-6" r="2" fill="#171a18"/><circle cx="10" cy="6" r="2" fill="#171a18"/>
-                </g>:v.t==='motorcycle'?<g className="vehicle-motorcycle">
-                  <ellipse cy="4" rx="10" ry="4" fill="#080c0b" opacity=".5"/>
-                  <circle cx="-6" cy="0" r="3" fill="#171a18" stroke="#c6b58c" strokeWidth=".9"/>
-                  <circle cx="7" cy="0" r="3" fill="#171a18" stroke="#c6b58c" strokeWidth=".9"/>
-                  <path d="M-6 0l4 -3h6l3 3 -5 2h-5z" fill={color} stroke="#d0bd91" strokeWidth=".9"/>
-                  <path d="M-1 -2.5h4l2 2.5h-7z" fill="#b4c8c2"/>
-                  <circle cx="0" cy="-3.5" r="2" fill="#b78d6d"/>
-                </g>:<g className="vehicle-car">
-                  <ellipse cy="5" rx="17" ry="8" fill="#080c0b" opacity=".52"/>
-                  <rect x="-14" y="-6.5" width="27" height="13" rx="4" fill="#171b19" stroke="#c9b78d" strokeWidth=".8"/>
-                  <path d="M-13 0l3 -5h15l7 5 -5 5h-16z" fill={color} stroke="#d0bd91" strokeWidth="1"/>
-                  <path d="M-6 -3.8h9l5 3.8H-10z" fill="#b9cbc5" stroke="#394c4a" strokeWidth=".7"/>
-                  <path d="M-7 3.7h11l4 -3.7H-11z" fill="#6e7b78" opacity=".62"/>
-                  <path d="M-11 -4h4v8h-4zM8 -3h2v6H8z" fill="#e1c17d" opacity=".65"/>
-                  <circle cx="-8" cy="-6" r="2.1" fill="#111514"/><circle cx="-8" cy="6" r="2.1" fill="#111514"/><circle cx="8" cy="-6" r="2.1" fill="#111514"/><circle cx="8" cy="6" r="2.1" fill="#111514"/>
-                </g>}
-                <circle className="vehicle-headlight" cx="12" cy="-2.2" r="1.5" fill="#fff0bd"/><circle className="vehicle-headlight" cx="12" cy="2.2" r="1.5" fill="#fff0bd"/>
-                <circle className="vehicle-taillight" cx="-12" cy="-2.2" r="1.2" fill="#e36b55"/><circle className="vehicle-taillight" cx="-12" cy="2.2" r="1.2" fill="#e36b55"/>
-                <animateMotion path={v.p} rotate="auto" dur={(isNight?58+i%3*9:30+i%3*5)+'s'} repeatCount="indefinite"/>
-              </g>;
-            })}
-          </g>
-          <g className="street-glows">
-            {Array.from({length:18},(_,i)=>{
-              const x=240+(i%5)*430,y=1620+Math.floor(i/5)*360;
-              return <g key={'south-lamp-'+i} transform={'translate('+x+' '+y+')'}>
-                <circle className="street-glow" r="44" fill="#e7c77f" opacity=".08"/>
-                <path d="M0 0v-48l12 -7" stroke="#9b8a65" strokeWidth="4" fill="none"/>
-                <circle className="lamp-core" cx="12" cy="-55" r="6" fill="#ffe5a0"/>
-              </g>;
-            })}
-          </g>
-          <g className="roof-steam">
-            {[0,1,2,3,4,5].map(i=><g key={'steam-'+i} transform={'translate('+(520+i*340)+' '+(1660+(i%3)*340)+')'}>
-              <path d="M-9 0v-25h18v25" fill="#242923" stroke="#8c8063" strokeWidth="3"/>
-              <circle className="steam-puff puff-a" cx="-2" cy="-31" r="8" fill="#c6c7bd"/>
-              <circle className="steam-puff puff-b" cx="5" cy="-47" r="10" fill="#c6c7bd"/>
-            </g>)}
-          </g>
-          <text x="115" y="3010" fill="#d4bd8d" fontSize="38" letterSpacing="8">LOWER MANHATTAN</text>
-          <text x="115" y="3050" fill="#9c9988" fontSize="20" letterSpacing="4">DISTRICT 02 / INDUSTRIAL QUARTER</text>
-          <g className="coastal-surf" fill="none" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none">
-            <path d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z" stroke="#e7e1c8" strokeWidth="30" opacity=".23"/>
-            <path className="surf-foam surf-foam-wide" d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z" stroke="#e7f0df" strokeWidth="18" strokeDasharray="52 38" opacity=".68"/>
-            <path className="surf-foam surf-foam-fine" d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z" stroke="#ffffff" strokeWidth="7" strokeDasharray="13 27" opacity=".8"/>
-            <path className="shore-shimmer" d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z" stroke="#9fc6c1" strokeWidth="38" strokeDasharray="2 66" opacity=".4"/>
-          </g>
-          <g className="waterfront-details" pointerEvents="none">
-            {[[2390,1040],[2430,1500],[2390,2080]].map(([x,y],i)=><g key={'pier-detail-'+i} transform={'translate('+x+' '+y+')'}>
-              <path d="M0 0l72 -28 0 22 -72 28z" fill="#4d4a3d" stroke="#c0a77a" strokeWidth="2"/>
-              {Array.from({length:6},(_,n)=><path key={n} d={'M'+(n*11)+' '+(-n*4)+'l0 17'} stroke="#b69a6d" strokeWidth="2" opacity=".8"/>)}
-              <path d="M-5 -4l82 -31" stroke="#dfca9e" strokeWidth="3"/>
-              <circle cx="7" cy="-2" r="4" fill="#272d29" stroke="#c1ab7f" strokeWidth="1.5"/>
-              <circle cx="62" cy="-24" r="4" fill="#272d29" stroke="#c1ab7f" strokeWidth="1.5"/>
-            </g>)}
-          </g>
-          <g className="shore-rocks" pointerEvents="none">
-            {[[265,360],[2350,460],[2470,820],[2480,1130],[2470,1760],[2440,2220],[2260,2820],[1960,2990],[1550,3080],[920,3085],[420,3020],[180,2710],[115,2260],[130,1780],[125,1250],[175,820]].map(([x,y],i)=><g key={'shore-rock-'+i} transform={'translate('+x+' '+y+')'}>
-              <ellipse cy="5" rx={8+i%4*3} ry={4+i%3*2} fill="#07151a" opacity=".45"/>
-              <ellipse cy="0" rx={7+i%4*3} ry={4+i%3*2} fill={i%2?'#777c70':'#8d8b79'} stroke="#b4ad91" strokeWidth="1.2"/>
-              <path d={'M-'+(4+i%3*2)+' -1q3 -5 '+(8+i%3*2)+' -1'} stroke="#d2c9aa" strokeWidth="1.2" opacity=".6" fill="none"/>
-            </g>)}
-          </g>
-          </g>
-          <g className="harbor-port-piers" pointerEvents="none">
-            {[
-              {x:6040,y:4240,len:500},
-              {x:6140,y:4740,len:440},
-              {x:6060,y:5260,len:510}
-            ].map((pier,i)=><g key={'harbor-pier-'+i} transform={'translate('+pier.x+' '+pier.y+')'}>
-              <path d={'M-18 18L'+(pier.len+10)+' -56L'+(pier.len+40)+' -12L12 62Z'} fill="#081820" opacity=".42"/>
-              <path d={'M0 0L'+pier.len+' -72L'+(pier.len+28)+' -28L28 44Z'} fill="#76583b" stroke="#d1b68a" strokeWidth="5"/>
-              <path d={'M8 4L'+pier.len+' -64M18 23L'+(pier.len+12)+' -42'} stroke="#b58a5b" strokeWidth="3" opacity=".9"/>
-              {Array.from({length:10},(_,n)=><path key={'plank-'+n} d={'M'+(30+n*(pier.len-50)/9)+' '+(39-n*7.2)+'l18 26'} stroke="#3c3328" strokeWidth="3" opacity=".7"/>)}
-              {Array.from({length:6},(_,n)=><g key={'pier-post-'+n} transform={'translate('+(24+n*(pier.len-20)/5)+' '+(40-n*14.4)+')'}>
-                <path d="M-5 0v28h10V0Z" fill="#4b3a2b" stroke="#b28c5b" strokeWidth="2"/>
-                <ellipse cy="0" rx="7" ry="4" fill="#d0b080" stroke="#59432e" strokeWidth="1.5"/>
-              </g>)}
-              <path d={'M'+(pier.len-30)+' -64l32 -16 32 46 -32 16Z'} fill="#9b7950" stroke="#e1c99a" strokeWidth="3"/>
-              <path d={'M'+(pier.len-17)+' -57l17 -8 17 23 -17 8Z'} fill="#6e8c8a" stroke="#d9d1b7" strokeWidth="2"/>
-            </g>)}
-          </g>
-          <g className="harbor-boats" pointerEvents="none">
-            {[
-              {x:5814,y:5218,s:1.05,c:'#e8e0c9',deck:'#9a7953'},
-              {x:5342,y:5855,s:.82,c:'#d8e2dc',deck:'#526c70'},
-              {x:4716,y:6190,s:1.12,c:'#d6d0bd',deck:'#8a5d49'}
-            ].map((boat,i)=><g key={'harbor-boat-'+i} transform={'translate('+boat.x+' '+boat.y+') scale('+boat.s+')'}>
-              <ellipse cx="4" cy="12" rx="38" ry="15" fill="#07151a" opacity=".55"/>
-              <path d="M-42 0L-30 -13H27L43 0 29 18H-28Z" fill="#1b2929" stroke="#d5c6a2" strokeWidth="2.4"/>
-              <path d="M-35 -1L-26 -10H25L36 -1 25 12H-25Z" fill={boat.c} stroke="#3f4a43" strokeWidth="1.5"/>
-              <path d="M-17 -8H12V7H-17Z" fill={boat.deck} stroke="#e0d2ad" strokeWidth="1.4"/>
-              <path d="M-10 -6H5V-1H-10Z" fill="#a9c5c1" stroke="#455a57" strokeWidth="1"/>
-              <path d="M-4 -8V-18H7V-8" fill="#d5d2c4" stroke="#4d5149" strokeWidth="1.2"/>
-              <path d="M-4 -18H7" stroke="#f0e4c8" strokeWidth="2"/>
-              <path d="M-28 14H24" stroke="#8c684b" strokeWidth="2"/>
-              <circle cx="31" cy="2" r="2.4" fill="#f6dfa3"/>
-            </g>)}
-          </g>
-          
-</svg>}
+        </svg>}}
       </div>
       <div className="map-buildings">
         {cityStructures.filter(b=>publicCityBuildingTypes.includes(b.building_type)).map(b => {const p=cityStructurePositions.get(b.id);if(!p)return null;return <button key={b.id} className={'shared-city-building type-'+b.building_type} style={{left:(p.x/2600*100)+'%',top:(p.y/3200*100)+'%'}} title={b.display_name} onClick={()=>adminMode?onSelectCityLot({x:p.x,y:p.y,record:b}):onVisitCityBuilding(b)}><span>{({bank:'＄',police:'★',hospital:'✚',city_hall:'✦',office:'▤',park:'♣',factory:'⚙',garage:'⚒',nightclub:'♫',warehouse:'▦',jewelry:'◇',car_factory:'▰',fashion_brand:'✂',safehouse:'◆',tower:'▥',apartment:'▤',residential:'⌂'})[b.building_type]||'⌂'}</span><small>{b.display_name}</small></button>;})}
