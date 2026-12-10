@@ -1344,6 +1344,23 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <use href="#island-inner-shape" fill="url(#island-ground)" stroke="#e5d2a5" strokeWidth="26" strokeLinejoin="round"/>
           <use href="#island-inner-shape" fill="url(#island-ground-light)" opacity=".9"/>
           <use href="#island-inner-shape" fill="none" stroke="#b8c99a" strokeWidth="18" opacity=".45"/>
+          {/* 6 x 6 city blocks. Each block is split into four lots by narrow local streets. */}
+          <defs>
+            <clipPath id="city-grid-clip"><use href="#island-inner-shape"/></clipPath>
+          </defs>
+          <g className="city-grid" clipPath="url(#city-grid-clip)">
+            <rect x="1320" y="1450" width="5160" height="6500" fill="#77946a" opacity=".08"/>
+            <g className="main-roads" fill="none" strokeLinecap="square" strokeLinejoin="round">
+              <path d="M2180 1250V8350 M3040 1250V8350 M3900 1250V8350 M4760 1250V8350 M5620 1250V8350 M900 2535H6900 M900 3620H6900 M900 4705H6900 M900 5790H6900 M900 6875H6900" stroke="#52615a" strokeWidth="94"/>
+              <path d="M2180 1250V8350 M3040 1250V8350 M3900 1250V8350 M4760 1250V8350 M5620 1250V8350 M900 2535H6900 M900 3620H6900 M900 4705H6900 M900 5790H6900 M900 6875H6900" stroke="#778078" strokeWidth="8" opacity=".6"/>
+            </g>
+            <g className="local-streets" fill="none" stroke="#8e9b7c" strokeWidth="30" strokeLinecap="square" opacity=".95">
+              <path d="M1750 1250V8350 M2610 1250V8350 M3470 1250V8350 M4330 1250V8350 M5190 1250V8350 M6050 1250V8350 M900 1992H6900 M900 3077H6900 M900 4162H6900 M900 5247H6900 M900 6332H6900 M900 7417H6900"/>
+            </g>
+            <g className="street-center-marks" fill="none" stroke="#d4cba8" strokeWidth="9" strokeDasharray="42 52" opacity=".38">
+              <path d="M2180 1250V8350 M3040 1250V8350 M3900 1250V8350 M4760 1250V8350 M5620 1250V8350 M900 2535H6900 M900 3620H6900 M900 4705H6900 M900 5790H6900 M900 6875H6900"/>
+            </g>
+          </g>
           <g className="shore-shimmer" fill="none" stroke="#f0e7c9" strokeWidth="13" strokeLinecap="round" opacity=".58">
             <path d="M3900 1035C4620 920 5290 1200 5800 1650C6400 1940 6730 2550 6600 3200C6960 3820 6720 4480 6900 5150C7040 5760 6660 6370 6260 6880C6000 7540 5330 8130 4550 8350C3800 8610 3070 8360 2490 8070C1760 7830 1260 7250 1060 6650C800 6000 980 5270 850 4560C680 3880 980 3200 1040 2490C1280 1840 1820 1360 2490 1200C2960 1010 3460 1130 3900 1035Z"/>
           </g>
