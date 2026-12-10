@@ -1330,6 +1330,39 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               <path d="M0 0v-42" stroke="#242722" strokeWidth="7"/><rect x="-9" y="-78" width="18" height="38" rx="4" fill="#171a17" stroke="#a18b60" strokeWidth="2"/><circle cx="0" cy="-69" r="4" fill="#b84f3d"/><circle cx="0" cy="-58" r="4" fill="#c6a45f"/><circle cx="0" cy="-47" r="4" fill="#6d9a69"/>
             </g>)}
           </g>
+          <g className="city-block-parcels" pointerEvents="none">
+            {(()=>{
+              const cols=[[150,650],[710,1020],[1080,1420],[1480,1820],[1880,2170],[2240,2430]];
+              const rows=[[150,590],[660,1020],[1090,1460],[1540,1910],[1990,2340],[2420,2900]];
+              const parks=[[430,900,390,280],[2025,900,360,270],[1250,2100,440,295],[2025,2700,360,270]];
+              const lots=[];
+              rows.forEach(([y1,y2],ri)=>cols.forEach(([x1,x2],ci)=>{
+                const cx=(x1+x2)/2,cy=(y1+y2)/2;
+                const civic= cx>1080&&cx<1520&&cy>1370&&cy<1830;
+                const park=parks.some(([px,py,pw,ph])=>Math.abs(cx-px)<pw/2+25&&Math.abs(cy-py)<ph/2+25);
+                if(civic||park)return;
+                lots.push({x:x1+13,y:y1+13,w:x2-x1-26,h:y2-y1-26,ri,ci});
+              }));
+              return lots.map((b,i)=>{
+                const commercial=(b.ri===1&&[1,3,4].includes(b.ci))||(b.ri===3&&[0,4].includes(b.ci))||(b.ri===4&&[2,3].includes(b.ci));
+                const base=commercial?"#78694d":"#64705a";
+                const edge=commercial?"#d0b27b":"#b2a27b";
+                const midX=b.x+b.w/2,midY=b.y+b.h/2;
+                return <g key={'city-parcel-block-'+i} className={commercial?'commercial-block':'residential-block'}>
+                  <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="8" fill={base} opacity=".18" stroke={edge} strokeWidth="5"/>
+                  <rect x={b.x+7} y={b.y+7} width={b.w-14} height={b.h-14} rx="5" fill="none" stroke="#d9c79b" strokeWidth="2" opacity=".22"/>
+                  <path d={'M'+midX+' '+(b.y+10)+'V'+(b.y+b.h-10)+' M'+(b.x+10)+' '+midY+'H'+(b.x+b.w-10)} stroke={edge} strokeWidth="2.2" strokeDasharray="7 8" opacity=".28"/>
+                  {Array.from({length:4},(_,j)=>{
+                    const sx=b.x+18+(j%2)*(b.w/2),sy=b.y+18+Math.floor(j/2)*(b.h/2);
+                    return <g key={j}>
+                      <rect x={sx} y={sy} width={b.w/2-28} height={b.h/2-28} rx="4" fill={commercial?"#b38c55":"#7f8b69"} fillOpacity=".12" stroke={commercial?"#e2c18a":"#d4c39a"} strokeWidth="1.5" strokeDasharray="5 5" opacity=".34"/>
+                      {commercial&&j%2===0&&<path d={'M'+(sx+8)+' '+(sy+8)+'h'+Math.max(18,b.w/2-48)+'v5h-'+Math.max(18,b.w/2-48)+'z'} fill="#d2a35f" opacity=".28"/>}
+                    </g>;
+                  })}
+                </g>;
+              });
+            })()}
+          </g>
           <g className="residential-houses">
             {Array.from({length:24},(_,iy)=>Array.from({length:24},(_,ix)=>{
               // Wider block spacing gives every home a non-overlapping parcel
