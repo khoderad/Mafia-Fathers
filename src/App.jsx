@@ -739,8 +739,10 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   }
   function centerPlayerAt(position) {
     setView(v => {
-      const x = -(position.x * 3 - worldWidth / 2) * v.zoom;
-      const y = -(position.y * 3 - worldHeight / 2) * v.zoom;
+      const projectedX = 1.06 * (position.x - position.y) + 4218;
+      const projectedY = 0.612 * (position.x + position.y) + 3025;
+      const x = -(projectedX - worldWidth / 2) * v.zoom;
+      const y = -(projectedY - worldHeight / 2) * v.zoom;
       const max = limits(v.zoom);
       return {...v,x:clamp(x,-max.x,max.x),y:clamp(y,-max.y,max.y)};
     });
@@ -753,8 +755,11 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       drag.current = null;
       if (wasTap && viewport.current) {
         const rect=viewport.current.getBoundingClientRect();
-        const x=clamp(((e.clientX-rect.left-rect.width/2-view.x)/view.zoom+worldWidth/2)/3,120,2480);
-        const y=clamp(((e.clientY-rect.top-rect.height/2-view.y)/view.zoom+worldHeight/2)/3,120,3080);
+        const projectedX=(e.clientX-rect.left-rect.width/2-view.x)/view.zoom+worldWidth/2;
+        const projectedY=(e.clientY-rect.top-rect.height/2-view.y)/view.zoom+worldHeight/2;
+        const u=(projectedX-4218)/1.06, v=(projectedY-3025)/0.612;
+        const x=clamp((u+v)/2,120,2480);
+        const y=clamp((v-u)/2,120,3080);
         const next={x,y};
         setPlayerTarget(next);
       }
@@ -1145,7 +1150,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   }, []);
 
   return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onDoubleClick={handleMapDoubleClick} onWheel={handleMapWheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
-    <div className="map-world" style={{ transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+') rotateX(38deg) scaleY(1.27)' }}>
+    <div className="map-world" style={{ transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+')' }}>
       <div className="phaser-host" ref={host}>
         {<svg className="ios-city-map" viewBox="0 0 7800 9600" role="img" aria-label="Irregular island city map of Little Italy">
           <defs>
@@ -1173,7 +1178,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             </linearGradient>
             <clipPath id="mf-island-clip"><path d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z"/></clipPath>
           </defs>
-          <g transform="scale(3)">
+          <g transform="matrix(1.06 0.612 -1.06 0.612 4218 3025)">
 
           <rect width="2600" height="3200" fill="url(#ios-water)"/>
           <rect width="2600" height="3200" fill="url(#ios-water-light)"/>
