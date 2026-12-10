@@ -696,47 +696,13 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     const t=clamp(((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy||1),0,1);
     return Math.hypot(px-(x1+t*dx),py-(y1+t*dy));
   };
-  // Shops must occupy off-street parcels. Resolve a display-only safe lot
-  // around their saved map coordinate; never alter the database coordinates.
+  // All city assets are assigned together to collision-free, off-street parcels.
   const commercialShopDisplayPositions = new Map();
-  const placedShopLots = [];
-  residentialBuildings.filter(b=>b.building_type==='commercial').forEach(shop=>{
-    const ox=Number(shop.map_x)*26, oy=Number(shop.map_y)*32;
-    if(!Number.isFinite(ox)||!Number.isFinite(oy)) return;
-    const isSafe=(x,y)=>{
-      if(x<190||x>2440||y<170||y>3070) return false;
-      if(cityRoadSegments.some(seg=>distanceToRoadSegment(x,y,seg)<seg[4]+92)) return false;
-      if(cityStructures.some(s=>{
-        const sx=Number(s.x)*26,sy=Number(s.y)*32;
-        return Number.isFinite(sx)&&Number.isFinite(sy)&&Math.hypot(x-sx,y-sy)<175;
-      })) return false;
-      if(residentialBuildings.some(other=>{
-        if(other.id===shop.id||other.building_type==='commercial') return false;
-        const bx=Number(other.map_x)*26,by=Number(other.map_y)*32;
-        return Number.isFinite(bx)&&Number.isFinite(by)&&Math.hypot(x-bx,y-by)<125;
-      })) return false;
-      if(placedShopLots.some(p=>Math.hypot(x-p.x,y-p.y)<170)) return false;
-      return true;
-    };
-    let best=null;
-    // Search nearest available parcel in a deterministic expanding grid.
-    for(let ring=0;ring<=14&&!best;ring++){
-      const candidates=[];
-      for(let gx=-ring;gx<=ring;gx++) for(let gy=-ring;gy<=ring;gy++){
-        if(Math.max(Math.abs(gx),Math.abs(gy))!==ring) continue;
-        const x=Math.round((ox+gx*58)/29)*29;
-        const y=Math.round((oy+gy*58)/29)*29;
-        if(isSafe(x,y)) candidates.push({x,y,d:Math.hypot(x-ox,y-oy)});
-      }
-      if(candidates.length) best=candidates.sort((a,b)=>a.d-b.d)[0];
-    }
-    if(best){commercialShopDisplayPositions.set(shop.id,best);placedShopLots.push(best);}
-  });
   // One shared block plan drives both parcel boundaries and buildings.
   // Every block is inset from the street corridors; the civic square and parks stay clear.
-  const cityBlockColumns=[[150,650],[710,1020],[1080,1420],[1480,1820],[1880,2170],[2240,2430]];
-  const cityBlockRows=[[150,590],[660,1020],[1090,1460],[1540,1910],[1990,2340],[2420,2900]];
-  const cityBlockParks=[[430,900,390,280],[2025,900,360,270],[1250,2100,440,295],[2025,2700,360,270]];
+  const cityBlockColumns=[[150,580],[780,950],[1550,1750],[1950,2100],[2300,2430]];
+  const cityBlockRows=[[150,520],[700,950],[1120,1320],[1680,1880],[2040,2280],[2460,2900]];
+  const cityBlockParks=[[430,900,330,220],[2025,900,180,120],[1650,2100,180,130],[2025,2700,180,130]];
   const plannedCityBlocks=[];
   cityBlockRows.forEach(([y1,y2],ri)=>cityBlockColumns.forEach(([x1,x2],ci)=>{
     const cx=(x1+x2)/2,cy=(y1+y2)/2;
@@ -748,6 +714,72 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       plannedCityBlocks.push({x:x1+18,y:y1+18,w:x2-x1-36,h:y2-y1-36,ri,ci,commercial,industrial});
     }
   }));
+  // Reserve designed parks and permanent landmarks before allocating player/public assets.
+  const fixedParkFootprints=[
+    {x:430,y:900,rx:165,ry:110},
+    {x:2025,y:900,rx:90,ry:60},
+    {x:1650,y:2100,rx:90,ry:65},
+    {x:2025,y:2700,rx:90,ry:65}
+  ];
+  const fixedLandmarkFootprints=[
+    {x:1650,y:850,rx:100,ry:90},
+    {x:390,y:1300,rx:85,ry:85},
+    {x:2025,y:350,rx:85,ry:85}
+  ];
+  const cityPlacementCandidates=[];
+  const isRoadClear=(x,y,rx,ry)=>{
+    for(const seg of cityRoadSegments){
+      const [x1,y1,x2,y2,half]=seg;
+      if(y1===y2){
+        if(x>=Math.min(x1,x2)-rx&&x<=Math.max(x1,x2)+rx&&Math.abs(y-y1)<half+ry+18)return false;
+      }else if(x1===x2){
+        if(y>=Math.min(y1,y2)-ry&&y<=Math.max(y1,y2)+ry&&Math.abs(x-x1)<half+rx+18)return false;
+      }else if(distanceToRoadSegment(x,y,seg)<half+Math.max(rx,ry)+18)return false;
+    }
+    return true;
+  };
+  for(let y=220;y<=2980;y+=40)for(let x=220;x<=2380;x+=40){
+    if(isRoadClear(x,y,62,82))cityPlacementCandidates.push({x,y});
+  }
+  const occupiedCityFootprints=[...fixedParkFootprints,...fixedLandmarkFootprints].map(p=>({...p}));
+  const overlapsCityFootprint=(x,y,rx,ry,p,gap=24)=>
+    Math.abs(x-p.x)<rx+p.rx+gap&&Math.abs(y-p.y)<ry+p.ry+gap;
+  const allocateCityFootprint=(entity,kind)=>{
+    const rx=kind==='park'?88:kind==='civic'?66:kind==='commercial'?58:56;
+    const ry=kind==='park'?76:kind==='civic'?88:kind==='commercial'?76:82;
+    const rawX=kind==='residential'?Number(entity.map_x)*26:Number(entity.x)*26;
+    const rawY=kind==='residential'?Number(entity.map_y)*32:Number(entity.y)*32;
+    const preferred={x:Number.isFinite(rawX)?rawX:1300,y:Number.isFinite(rawY)?rawY:1600};
+    const candidates=cityPlacementCandidates.filter(p=>
+      isRoadClear(p.x,p.y,rx,ry)&&
+      !occupiedCityFootprints.some(o=>overlapsCityFootprint(p.x,p.y,rx,ry,o))
+    );
+    if(!candidates.length)return null;
+    candidates.sort((a,b)=>Math.hypot(a.x-preferred.x,a.y-preferred.y)-Math.hypot(b.x-preferred.x,b.y-preferred.y));
+    const chosen={x:candidates[0].x,y:candidates[0].y,rx,ry};
+    occupiedCityFootprints.push(chosen);
+    return chosen;
+  };
+  const cityStructurePositions=new Map();
+  const residentialBuildingPositions=new Map();
+  const cityEntityQueue=[
+    ...cityStructures.map(entity=>({entity,kind:entity.building_type==='park'?'park':['city_hall','hospital','police','bank','office'].includes(entity.building_type)?'civic':'public',source:'public'})),
+    ...residentialBuildings.map(entity=>({entity,kind:entity.building_type==='commercial'?'commercial':'residential',source:'residential'}))
+  ].sort((a,b)=>{
+    const priority=k=>k==='park'?0:k==='civic'?1:k==='commercial'?2:k==='public'?3:4;
+    return priority(a.kind)-priority(b.kind);
+  });
+  cityEntityQueue.forEach(({entity,kind,source})=>{
+    const position=allocateCityFootprint(entity,kind);
+    if(!position)return;
+    if(source==='residential')residentialBuildingPositions.set(entity.id,position);
+    else cityStructurePositions.set(entity.id,position);
+    if(kind==='commercial')commercialShopDisplayPositions.set(entity.id,position);
+  });
+  const cityAdminBuildSlots=cityPlacementCandidates.filter(p=>
+    isRoadClear(p.x,p.y,62,82)&&
+    !occupiedCityFootprints.some(o=>overlapsCityFootprint(p.x,p.y,62,82,o))
+  ).slice(0,24);
   const isIOS = typeof navigator !== 'undefined' && (
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
@@ -1369,7 +1401,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           {/* Decorative placeholder houses removed: only registered/player-owned buildings render below. */}
           <g className="admin-defined-architecture">
             {cityStructures.filter(b=>['bank','police','hospital','city_hall','office','park','factory','garage','warehouse'].includes(b.building_type)).map(b=>{
-              const x=Number(b.x)*26,y=Number(b.y)*32;
+              const position=cityStructurePositions.get(b.id);\n              if(!position)return null;\n              const x=position.x,y=position.y;
               const palette={
                 bank:['#9a8052','#59472f','#352e24'],police:['#6b7d7a','#3e5554','#283c3d'],
                 hospital:['#b2b5a5','#68756b','#3e4942'],city_hall:['#a28b62','#6d5739','#403a2b'],
@@ -1439,7 +1471,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               const shopLot=b.building_type==='commercial'?commercialShopDisplayPositions.get(b.id):null;
               // If no safe parcel exists, do not draw a shop on the road.
               if(b.building_type==='commercial'&&!shopLot)return null;
-              const x=shopLot?shopLot.x:Number(b.map_x)*26,y=shopLot?shopLot.y:Number(b.map_y)*32;
+              const position=shopLot||residentialBuildingPositions.get(b.id);\n              if(!position)return null;\n              const x=position.x,y=position.y;
               const w=30,h=34,levels=Math.min(20,Number(b.floors)||20);
               return <g key={b.id} transform={'translate('+x+' '+y+')'} className={'residential-map-building '+(b.building_type==='commercial'?'commercial-map-building':'')}
                 onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();onSelectResidentialBuilding?.(b);}} role="button" tabIndex="0"
@@ -1468,7 +1500,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               </g>;
             })}
           </g>
-          <g transform="translate(1200 850)"><path d="M-100 10L0 -48 100 10 0 68Z" fill="#171914"/><path d="M-88 0L0 -55 88 0 0 54Z" fill="#88734d" stroke="#d4b77f" strokeWidth="4"/><path d="M-88 0V70L0 125V54Z" fill="#554633"/><path d="M88 0V70L0 125V54Z" fill="#343126"/><text x="0" y="28" fill="#f1d99e" fontSize="22" textAnchor="middle">NC BANK</text></g>
+          <g transform="translate(1650 850)"><path d="M-100 10L0 -48 100 10 0 68Z" fill="#171914"/><path d="M-88 0L0 -55 88 0 0 54Z" fill="#88734d" stroke="#d4b77f" strokeWidth="4"/><path d="M-88 0V70L0 125V54Z" fill="#554633"/><path d="M88 0V70L0 125V54Z" fill="#343126"/><text x="0" y="28" fill="#f1d99e" fontSize="22" textAnchor="middle">NC BANK</text></g>
           <g transform="translate(390 1300)"><path d="M-75 0L0 -45 75 0 0 45Z" fill="#92744d" stroke="#d2b579" strokeWidth="4"/><path d="M-75 0V70L0 115V45Z" fill="#554633"/><path d="M75 0V70L0 115V45Z" fill="#302b24"/><text x="0" y="28" fill="#f1d99e" fontSize="18" textAnchor="middle">FAMILY HQ</text></g>
           <g transform="translate(2010 350)"><path d="M-75 0L0 -45 75 0 0 45Z" fill="#665b47" stroke="#bda475" strokeWidth="4"/><path d="M-75 0V70L0 115V45Z" fill="#494236"/><path d="M75 0V70L0 115V45Z" fill="#2f2c26"/><text x="0" y="28" fill="#f1d99e" fontSize="16" textAnchor="middle">MOTOR WORKS</text></g>
           <g fill="#e1c17d" opacity=".75"><circle cx="550" cy="207" r="12"/><circle cx="970" cy="447" r="12"/><circle cx="1520" cy="427" r="12"/><circle cx="1940" cy="737" r="12"/><circle cx="830" cy="927" r="12"/><circle cx="1520" cy="1117" r="12"/></g>
@@ -1478,9 +1510,9 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <g className="public-parks">
             {[
               {x:430,y:900,w:330,h:220,name:'WASHINGTON PARK'},
-              {x:2025,y:900,w:300,h:210,name:'RIVERSIDE GARDENS'},
-              {x:1250,y:2100,w:380,h:235,name:'LIBERTY COMMON'},
-              {x:2025,y:2700,w:300,h:210,name:'MAPLEWOOD PARK'}
+              {x:2025,y:900,w:180,h:120,name:'RIVERSIDE GARDENS'},
+              {x:1650,y:2100,w:180,h:130,name:'LIBERTY COMMON'},
+              {x:2025,y:2700,w:180,h:130,name:'MAPLEWOOD PARK'}
             ].map((p,i)=><g key={'park-'+i} transform={'translate('+p.x+' '+p.y+')'} className="premium-park">
               <rect x={-p.w/2-9} y={-p.h/2-9} width={p.w+18} height={p.h+18} rx="25" fill="#151d17" opacity=".65"/>
               <rect x={-p.w/2} y={-p.h/2} width={p.w} height={p.h} rx="22" fill="#345b37" stroke="#c1ae7b" strokeWidth="8"/>
@@ -1908,11 +1940,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
 </svg>}
       </div>
       <div className="map-buildings">
-        {cityStructures.filter(b=>publicCityBuildingTypes.includes(b.building_type)).map(b => <button key={b.id} className={'shared-city-building type-'+b.building_type} style={{left:b.x+'%',top:b.y+'%'}} title={b.display_name} onClick={()=>adminMode?onSelectCityLot({x:b.x*26,y:b.y*32,record:b}):onVisitCityBuilding(b)}><span>{({bank:'＄',police:'★',hospital:'✚',city_hall:'✦',office:'▤',park:'♣',factory:'⚙',garage:'⚒',nightclub:'♫',warehouse:'▦',jewelry:'◇',car_factory:'▰',fashion_brand:'✂',safehouse:'◆',tower:'▥',apartment:'▤',residential:'⌂'})[b.building_type]||'⌂'}</span><small>{b.display_name}</small></button>)}
-        {adminMode && [
-          {x:1300,y:1600},{x:390,y:1700},{x:2020,y:1700},{x:850,y:2550},{x:1650,y:2150},{x:900,y:2900},
-          {x:1200,y:850},{x:390,y:1300},{x:2010,y:350},{x:430,y:900},{x:2025,y:900},{x:1250,y:2100},{x:2025,y:2700}
-        ].filter(p=>!cityStructures.some(b=>Math.abs(Number(b.x)-Number((p.x/2600*100).toFixed(3)))<.01&&Math.abs(Number(b.y)-Number((p.y/3200*100).toFixed(3)))<.01)).map((p,i)=><button key={'admin-special-'+i} className="admin-building-hit admin-special-hit" style={{left:(p.x/2600*100)+'%',top:(p.y/3200*100)+'%'}} onClick={()=>onSelectCityLot({x:p.x,y:p.y,record:null})} aria-label="Assign civic or landmark building type"><span>＋</span></button>)}
+        {cityStructures.filter(b=>publicCityBuildingTypes.includes(b.building_type)).map(b => {const p=cityStructurePositions.get(b.id);if(!p)return null;return <button key={b.id} className={'shared-city-building type-'+b.building_type} style={{left:(p.x/2600*100)+'%',top:(p.y/3200*100)+'%'}} title={b.display_name} onClick={()=>adminMode?onSelectCityLot({x:p.x,y:p.y,record:b}):onVisitCityBuilding(b)}><span>{({bank:'＄',police:'★',hospital:'✚',city_hall:'✦',office:'▤',park:'♣',factory:'⚙',garage:'⚒',nightclub:'♫',warehouse:'▦',jewelry:'◇',car_factory:'▰',fashion_brand:'✂',safehouse:'◆',tower:'▥',apartment:'▤',residential:'⌂'})[b.building_type]||'⌂'}</span><small>{b.display_name}</small></button>;})}
+        {adminMode && cityAdminBuildSlots.map((p,i)=><button key={'admin-safe-slot-'+i} className="admin-building-hit admin-special-hit" style={{left:(p.x/2600*100)+'%',top:(p.y/3200*100)+'%'}} onClick={()=>onSelectCityLot({x:p.x,y:p.y,record:null})} aria-label="Assign building to an empty off-street city parcel"><span>＋</span></button>)}
         {plots.filter(p => !p.built).map(p => <button key={p.id} className={'land-plot '+(p.owned ? 'owned ' : '')+(selectedPlot === p.id ? 'chosen' : '')} style={{ left: (p.x / 2600 * 100) + '%', top: (p.y / 3200 * 100) + '%' }} onClick={() => onSelectPlot(p.id)}><span>{p.owned ? '⌂' : '+'}</span><small>{p.owned ? 'OWNED LAND' : 'FOR SALE'}</small></button>)}
         {buildings.map(b => <button key={b.id} className={'building '+(selected === b.id ? 'chosen' : '')} style={{ left: b.x + '%', top: b.y + '%' }} onClick={() => onSelect(b.id)}>
           <span className="building-icon">{b.icon}</span><span className="building-label">{b.name}</span>
