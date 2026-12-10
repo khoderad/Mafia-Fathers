@@ -2691,3 +2691,102 @@
   .game-app .map-buildings .building.chosen::after,
   .game-app .map-buildings .land-plot.chosen::after{animation:none!important}
 }
+
+
+/* GRAPHICS STAGE 12 · cohesive mobile HUD, map and navigation */
+@media (orientation:landscape) and (max-height:600px) and (max-width:1100px){
+  .game-app{
+    height:100dvh!important;
+    min-height:0!important;
+    overflow:hidden!important;
+    padding:0!important;
+  }
+  .game-app .city-screen,
+  .game-app .map-full-panel{
+    inset:0!important;
+    height:100dvh!important;
+    min-height:0!important;
+  }
+  .game-app .map-full-panel>.map-shell{
+    inset:0 0 52px 0!important;
+    height:calc(100% - 52px)!important;
+  }
+  .game-app .game-nav{
+    height:52px!important;
+    min-height:52px!important;
+    padding:0 max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left))!important;
+    display:flex!important;
+    justify-content:flex-start!important;
+    gap:4px!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    overscroll-behavior-x:contain;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  .game-app .game-nav::-webkit-scrollbar{display:none}
+  .game-app .game-nav button{
+    flex:1 0 82px!important;
+    min-width:82px!important;
+    height:48px!important;
+    padding:0 8px!important;
+    gap:5px!important;
+    font-size:8px!important;
+    letter-spacing:.7px!important;
+    white-space:nowrap;
+  }
+  .game-app .game-nav button span{font-size:17px!important}
+  .game-app .player-island-hud{
+    top:max(8px,env(safe-area-inset-top))!important;
+    left:max(10px,env(safe-area-inset-left))!important;
+    right:auto!important;
+    max-width:min(54vw,430px)!important;
+    transform:scale(.82)!important;
+    transform-origin:top left!important;
+    padding:6px!important;
+    gap:5px!important;
+  }
+  .game-app .player-island-assets{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(72px,1fr))!important;
+    gap:3px!important;
+  }
+  .game-app .player-island-assets>span{padding:4px 5px!important;font-size:6px!important}
+  .game-app .player-island-assets>span b{font-size:8px!important}
+  .game-app .map-heading{display:none!important}
+  .game-app .map-compass{top:10px!important;right:12px!important}
+  .game-app .map-controls{right:12px!important;bottom:62px!important}
+  .game-app .map-hint{left:12px!important;bottom:62px!important}
+  .game-app .property-sheet{
+    right:max(10px,env(safe-area-inset-right))!important;
+    bottom:62px!important;
+    width:min(245px,34vw)!important;
+    max-height:calc(100dvh - 76px)!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain;
+    padding:10px!important;
+    border-radius:10px!important;
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+  }
+  .game-app .property-sheet.property-sheet-compact{max-height:54px!important;overflow:hidden!important}
+  .game-app .property-sheet h2{font-size:18px!important}
+  .game-app .property-sheet .gold-button{padding:8px!important;font-size:8px!important}
+}
+
+@media (orientation:portrait) and (max-width:900px){
+  .game-app .city-screen:before{
+    content:'ROTATE YOUR DEVICE TO PLAY';
+    padding:24px;
+    text-align:center;
+    background:
+      radial-gradient(ellipse at 50% 42%,rgba(173,132,66,.2),transparent 48%),
+      linear-gradient(145deg,#171b15f7,#090c09fc);
+    border:1px solid rgba(207,174,111,.22);
+    outline:1px solid rgba(207,174,111,.08);
+    outline-offset:-12px;
+    font:700 18px 'Barlow Condensed',sans-serif;
+    letter-spacing:2.5px;
+    text-shadow:0 2px 18px #d1aa6255;
+  }
+}
