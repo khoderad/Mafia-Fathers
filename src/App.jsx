@@ -1145,6 +1145,14 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               <path d="M48 0L96 28L48 56L0 28Z" fill="none" stroke="#c3b58e" strokeWidth="1.2" opacity=".22"/>
               <path d="M48 0V56M0 28H96" fill="none" stroke="#101812" strokeWidth=".8" opacity=".12"/>
             </pattern>
+            <pattern id="ios-isometric-road-grid" width="144" height="84" patternUnits="userSpaceOnUse">
+              <path d="M72 0L144 42L72 84L0 42Z" fill="none" stroke="#d0c49a" strokeWidth="1.5" opacity=".18"/>
+              <path d="M72 0V84M0 42H144" fill="none" stroke="#0b120d" strokeWidth="1" opacity=".18"/>
+            </pattern>
+            <pattern id="ios-isometric-blocks" width="288" height="168" patternUnits="userSpaceOnUse">
+              <path d="M144 0L288 84L144 168L0 84Z" fill="none" stroke="#a8a184" strokeWidth="2" opacity=".12"/>
+              <path d="M144 0L144 168M0 84H288" fill="none" stroke="#0b120d" strokeWidth="1.2" opacity=".14"/>
+            </pattern>
             <linearGradient id="ios-city-ground-depth" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stopColor="#d0c49a" stopOpacity=".07"/><stop offset=".5" stopColor="#111a14" stopOpacity="0"/><stop offset="1" stopColor="#080e0b" stopOpacity=".2"/>
             </linearGradient>
@@ -1167,6 +1175,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <g className="isometric-ground-plane" pointerEvents="none">
             <rect width="2600" height="3200" fill="url(#ios-isometric-pavers)" opacity=".62"/>
             <rect width="2600" height="3200" fill="url(#ios-city-ground-depth)"/>
+            <rect width="2600" height="3200" fill="url(#ios-isometric-road-grid)" opacity=".55"/>
+            <rect width="2600" height="3200" fill="url(#ios-isometric-blocks)" opacity=".42"/>
           </g>
           <g className="beach-zone" fill="none" strokeLinecap="round" strokeLinejoin="round">
             <path d="M520 82 C690 28 880 105 1030 76 C1190 45 1300 112 1450 82 C1620 47 1770 120 1930 102 C2150 75 2350 180 2460 365 C2525 500 2460 650 2510 820 C2560 1010 2465 1170 2500 1350 C2540 1540 2460 1710 2508 1900 C2550 2110 2430 2290 2470 2460 C2505 2660 2340 2820 2180 2910 C2010 3010 1870 2950 1700 3050 C1530 3150 1370 3060 1200 3130 C1000 3210 830 3070 650 3100 C450 3130 260 3000 170 2820 C70 2640 160 2460 105 2270 C45 2070 140 1890 90 1700 C45 1510 145 1320 90 1130 C35 940 170 770 125 590 C75 390 260 180 520 82 Z" stroke="#bcae89" strokeWidth="34"/>
