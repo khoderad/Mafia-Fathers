@@ -2874,3 +2874,30 @@
 @media (prefers-reduced-motion:reduce){
   .game-app .home-lot-boundary{transition:none!important}
 }
+
+
+/* NEXORA CITY · reference-inspired urban block system */
+.game-app .city-block-parcels{isolation:isolate}
+.game-app .city-block-parcels rect{
+  shape-rendering:geometricPrecision;
+  vector-effect:non-scaling-stroke;
+}
+.game-app .city-block-parcels .commercial-block>rect:first-child{
+  fill:#806746;
+  fill-opacity:.23;
+  stroke:#d4b27b;
+  stroke-opacity:.5;
+}
+.game-app .city-block-parcels .residential-block>rect:first-child{
+  fill:#64765b;
+  fill-opacity:.2;
+  stroke:#c2b18a;
+  stroke-opacity:.42;
+}
+.game-app .city-block-parcels .commercial-block>rect:nth-child(2){
+  stroke:#e4c18a;
+  stroke-opacity:.32;
+}
+@media (max-width:700px),(pointer:coarse){
+  .game-app .city-block-parcels{opacity:.82}
+}
