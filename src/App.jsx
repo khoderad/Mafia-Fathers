@@ -660,6 +660,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const host = useRef(null);
   const viewport = useRef(null);
   const [view, setView] = useState({ x: 0, y: 0, zoom: 0.1 });
+  const [mapSource, setMapSource] = useState('nexora');
   const [iranClock, setIranClock] = useState(() => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tehran' })));
   const isNight = iranClock.getHours() >= 19 || iranClock.getHours() < 6;
   const [cameraMode, setCameraMode] = useState('free');
@@ -1104,8 +1105,14 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     return undefined;
   }, []);
 
-  return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onDoubleClick={handleMapDoubleClick} onWheel={handleMapWheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
-    <div className="map-world" style={{ transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+') rotateX(14deg) scaleY(1.08)' }}>
+  return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onDoubleClick={mapSource==='nexora'?handleMapDoubleClick:undefined} onWheel={mapSource==='nexora'?handleMapWheel:undefined} onPointerDown={mapSource==='nexora'?pointerDown:undefined} onPointerMove={mapSource==='nexora'?pointerMove:undefined} onPointerUp={mapSource==='nexora'?pointerUp:undefined} onPointerCancel={mapSource==='nexora'?pointerUp:undefined}>
+    <div style={{position:'absolute',top:12,left:12,zIndex:80,display:'flex',gap:7,flexWrap:'wrap',maxWidth:'calc(100% - 24px)'}}>
+      <button type="button" onClick={()=>setMapSource('nexora')} style={{border:'1px solid #d5bd8c',borderRadius:9,padding:'9px 13px',background:mapSource==='nexora'?'#d8bd83':'rgba(15,27,30,.92)',color:mapSource==='nexora'?'#1d2925':'#f6e8c7',fontWeight:800,boxShadow:'0 3px 12px #0008'}}>NEXORA · نقشه اصلی</button>
+      <button type="button" onClick={()=>setMapSource('micropolis')} style={{border:'1px solid #d5bd8c',borderRadius:9,padding:'9px 13px',background:mapSource==='micropolis'?'#d8bd83':'rgba(15,27,30,.92)',color:mapSource==='micropolis'?'#1d2925':'#f6e8c7',fontWeight:800,boxShadow:'0 3px 12px #0008'}}>MICROPOLIS · نقشه آزمایشی</button>
+      {mapSource==='micropolis'&&<a href="https://micropolisweb.com/play/micropolis" target="_blank" rel="noreferrer" style={{border:'1px solid #d5bd8c',borderRadius:9,padding:'9px 13px',background:'rgba(15,27,30,.92)',color:'#f6e8c7',fontWeight:700,textDecoration:'none'}}>باز کردن مستقل ↗</a>}
+    </div>
+    {mapSource==='micropolis'&&<iframe title="Micropolis experimental city map" src="https://micropolisweb.com/play/micropolis" loading="eager" allow="fullscreen; gamepad; pointer-lock" referrerPolicy="strict-origin-when-cross-origin" style={{position:'absolute',inset:0,width:'100%',height:'100%',border:0,background:'#101a1c',zIndex:20}} />}
+    <div className="map-world" style={{display:mapSource==='nexora'?'':'none',transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+') rotateX(14deg) scaleY(1.08)' }}>
       <div className="phaser-host" ref={host}>
         {<svg className="ios-city-map nexora-empty-grid" viewBox="0 0 2600 3200" role="img" aria-label="Nexora City 6 by 6 city map with 144 plot sections and assigned structures">
           <defs>
