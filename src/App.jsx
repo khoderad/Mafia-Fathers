@@ -1276,7 +1276,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onDoubleClick={handleMapDoubleClick} onWheel={handleMapWheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
     <div className="map-world" style={{ transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+') rotateX(14deg) scaleY(1.08)' }}>
       <div className="phaser-host" ref={host}>
-        {<svg className="ios-city-map" viewBox="450 2700 6900 4300" role="img" aria-label="Irregular island city map of Little Italy">
+        {<svg className="ios-city-map" viewBox="0 0 2600 3250" role="img" aria-label="Irregular island city map of Little Italy">
           <defs>
             <linearGradient id="ios-ground" x2="0" y2="1"><stop stopColor="#394238"/><stop offset="1" stopColor="#202720"/></linearGradient>
             <linearGradient id="ios-water" x2="0.18" y2="1"><stop stopColor="#46717a"/><stop offset=".22" stopColor="#28515e"/><stop offset=".58" stopColor="#183a48"/><stop offset="1" stopColor="#0c202c"/></linearGradient>
