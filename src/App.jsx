@@ -1203,7 +1203,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   }, []);
 
   return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onDoubleClick={handleMapDoubleClick} onWheel={handleMapWheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
-    <div className="map-world" style={{ transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+')' }}>
+    <div className="map-world" style={{ transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+') rotateX(14deg) scaleY(1.08)' }}>
       <div className="phaser-host" ref={host}>
         {<svg className="ios-city-map" viewBox="450 2700 6900 4300" role="img" aria-label="Irregular island city map of Little Italy">
           <defs>
