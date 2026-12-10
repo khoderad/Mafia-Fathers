@@ -1431,6 +1431,38 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               </g>;
             })}
           </g>
+          <g className="street-infrastructure-details" pointerEvents="none">
+            {[
+              {x:420,y:620,vertical:false},{x:1120,y:620,vertical:false},{x:1810,y:1500,vertical:true},
+              {x:2180,y:2380,vertical:false},{x:760,y:2380,vertical:false},{x:1460,y:190,vertical:true}
+            ].map((c,i)=><g key={'crossing-'+i} transform={'translate('+c.x+' '+c.y+') '+(c.vertical?'rotate(90)':'')}>
+              <path d="M-54 -20H54V20H-54Z" fill="#242b25" opacity=".32"/>
+              {Array.from({length:7},(_,n)=><path key={n} d={'M'+(-45+n*15)+' -16h8v32h-8z'} fill="#d8d2b9" opacity=".72"/>)}
+            </g>)}
+            {[
+              [300,590],[900,660],[1510,590],[2130,660],[520,1460],[1040,1530],[1660,1460],[2220,1530],
+              [420,2320],[1120,2390],[1840,2320],[2320,2390],[690,2800],[1960,2780]
+            ].map(([x,y],i)=><g key={'street-lamp-'+i} transform={'translate('+x+' '+y+')'}>
+              <ellipse cy="5" rx="11" ry="4" fill="#080e0a" opacity=".4"/>
+              <path d="M0 3V-43" stroke="#31372f" strokeWidth="4"/>
+              <path d="M0 -42q0 -9 10 -9h9" fill="none" stroke="#31372f" strokeWidth="3"/>
+              <path d="M14 -55h12l-2 8h-8z" fill="#b9a77a" stroke="#514832" strokeWidth="1.5"/>
+              <circle cx="20" cy="-53" r="5" fill="#f7d995" opacity=".82"/>
+              <circle cx="20" cy="-53" r="12" fill="#f6d58a" opacity=".1"/>
+            </g>)}
+            {[
+              {x:570,y:720,c:'#526b72',r:0},{x:1310,y:720,c:'#8b493d',r:0},{x:1980,y:1580,c:'#9a875d',r:90},
+              {x:850,y:2470,c:'#4b5d4e',r:0},{x:1770,y:2470,c:'#6e5142',r:0},{x:2210,y:1940,c:'#667b7c',r:90}
+            ].map((v,i)=><g key={'parked-car-'+i} transform={'translate('+v.x+' '+v.y+') rotate('+v.r+')'}>
+              <ellipse cy="8" rx="30" ry="12" fill="#080e0b" opacity=".4"/>
+              <path d="M-27 0l7 -11h35l12 11v12h-54z" fill={v.c} stroke="#c1b28b" strokeWidth="1.5"/>
+              <path d="M-15 -9h25l7 9h-39z" fill="#9db4b0" stroke="#35423d" strokeWidth="1.2"/>
+              <path d="M-7 -9v9M5 -9v9" stroke="#35423d" strokeWidth="1"/>
+              <circle cx="-17" cy="12" r="5" fill="#1c211e" stroke="#9b927a" strokeWidth="1.2"/>
+              <circle cx="17" cy="12" r="5" fill="#1c211e" stroke="#9b927a" strokeWidth="1.2"/>
+              <path d="M-26 4h4M24 4h3" stroke="#f0dca5" strokeWidth="2"/>
+            </g>)}
+          </g>
           <g className="civic-buildings">
             {[
               {x:1300,y:1600,w:210,h:145,name:'CITY HALL',kind:'civic'},
