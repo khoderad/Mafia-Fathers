@@ -1614,16 +1614,46 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <rect x="65" y="98" width="17" height="22" fill="#385a61"/>
                               <path d="M24 83H91" stroke="#e0b85d" strokeWidth="4"/>
                             </g>}
-                            {type==='club'&&<g>
-                              <path d="M16 129L37 110H109L88 149H16Z" fill="#293b46"/>
-                              <path d="M31 57H89V138H31Z" fill="#233e59" stroke="#a46ce2" strokeWidth="3"/>
-                              <path d="M89 57L108 43V122L89 138Z" fill="#152b43"/>
-                              <path d="M22 57L43 38H108L89 57Z" fill="#45315e" stroke="#c27aff" strokeWidth="2"/>
-                              <rect x="36" y="68" width="48" height="17" rx="3" fill="#171b2b" stroke="#e36bff" strokeWidth="2"/>
-                              <text x="60" y="80" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#ff8cff">CLUB</text>
-                              <rect x="40" y="94" width="39" height="42" fill="#4c6c83" stroke="#a4d5dd" strokeWidth="2"/>
-                              <path d="M40 108H79M59 94V136" stroke="#a9dbe1" strokeWidth="2"/>
-                              <path d="M28 142H93" stroke="#e4b9ff" strokeWidth="3"/>
+                            {type==='club'&&<g className="nightclub-3d-reference">
+                              <path d="M1 143L26 119H119L96 160H1Z" fill="#343a48" stroke="#b8a9b5" strokeWidth="2"/>
+                              <path d="M7 139L29 119H113L91 151H7Z" fill="#343b43" stroke="#d4c7b7" strokeWidth="1.5"/>
+                              <path d="M14 135L35 115H108L88 146H14Z" fill="#303345" stroke="#c6a9c2" strokeWidth="2"/>
+                              <path d="M22 75Q22 52 43 48L85 48L101 61V126L83 139H27Q20 135 20 124Z" fill="#252c48" stroke="#e0b2d7" strokeWidth="2.5"/>
+                              <path d="M22 75Q22 55 42 51L63 51V125Q63 136 52 136H28Q20 132 20 122Z" fill="#203d59" stroke="#c77ce7" strokeWidth="2"/>
+                              <path d="M63 51H86L101 62V124L84 137H63Z" fill="#172944" stroke="#b87be2" strokeWidth="2"/>
+                              <path d="M27 81Q28 62 44 59H59V123Q59 131 51 131H31Q26 128 26 120Z" fill="#275b7b" stroke="#7ee5f2" strokeWidth="1.5"/>
+                              <path d="M31 83Q33 66 46 64H57V121Q57 127 50 127H34Z" fill="#326c8d"/>
+                              <path d="M64 59H83L96 68V119L82 130H64Z" fill="#263e61" stroke="#8fd7e9" strokeWidth="1.5"/>
+                              <path d="M29 91Q43 84 58 91M29 108Q43 101 58 108M66 91H94M66 109H94" stroke="#a8e7f2" strokeWidth="1.4" opacity=".8"/>
+                              {Array.from({length:6},(_,i)=><g key={'club-dancer-'+i}>
+                                <circle cx={33+i*9} cy={105+(i%2)*3} r="2.1" fill="#16182a"/>
+                                <path d={'M'+(33+i*9)+' '+(108+(i%2)*3)+'v9m0 -6l-3 4m3 -4l3 3m-3 3l-2 5m2 -5l3 5'} stroke="#17172a" strokeWidth="2" strokeLinecap="round"/>
+                              </g>)}
+                              <path d="M18 72Q18 47 43 43H84Q105 44 107 65" fill="none" stroke="#e94de9" strokeWidth="5"/>
+                              <path d="M18 72Q18 47 43 43H84Q105 44 107 65" fill="none" stroke="#ffb5ff" strokeWidth="1.4"/>
+                              <path d="M21 123H102" stroke="#ed4be9" strokeWidth="4"/>
+                              <path d="M29 48L47 31H94L106 45L91 60H45Z" fill="#202a45" stroke="#d6b1d5" strokeWidth="2"/>
+                              <path d="M42 43L53 33H91L100 44L88 54H48Z" fill="#252d4a"/>
+                              <path d="M54 31L61 21H94L104 32L94 43H58Z" fill="#293451" stroke="#a879c8" strokeWidth="1.5"/>
+                              <path d="M77 26H102L111 36L101 47H78Z" fill="#242b47" stroke="#e9b5e5" strokeWidth="2"/>
+                              <path d="M83 31H106L111 37L103 45H83Z" fill="#302b50"/>
+                              <path d="M84 34L94 30L101 34L94 40Z" fill="none" stroke="#f04bea" strokeWidth="2"/>
+                              <path d="M90 29L96 40L102 29" fill="none" stroke="#ff73f4" strokeWidth="2"/>
+                              <path d="M91 41H108" stroke="#f65cf0" strokeWidth="2"/>
+                              <text x="94" y="52" textAnchor="middle" fontSize="10" fontWeight="900" fill="#ff75f4" stroke="#8b329b" strokeWidth=".5">CLUB</text>
+                              <path d="M72 138H96V151H72Z" fill="#a62f49" stroke="#e9c3a0" strokeWidth="1.5"/>
+                              <path d="M77 138V151M84 138V151M91 138V151" stroke="#f2d6c5" strokeWidth="1"/>
+                              <path d="M75 137L85 127L96 137" fill="#f3d9b4" stroke="#c9a477" strokeWidth="1.5"/>
+                              <path d="M12 132L12 107M112 132L112 104" stroke="#74553c" strokeWidth="3"/>
+                              <path d="M12 108Q-1 99 4 91Q12 96 14 103Q17 91 26 91Q25 102 15 108Q26 105 29 113Q19 116 12 108" fill="#37935d" stroke="#21694b" strokeWidth="1"/>
+                              <path d="M112 105Q99 96 103 87Q112 93 114 100Q119 87 127 89Q125 100 115 106Q126 103 129 111Q119 114 112 105" fill="#37935d" stroke="#21694b" strokeWidth="1"/>
+                              {[[17,140],[106,139],[39,147],[59,146]].map(([x,y],i)=><g key={'club-shrub-'+i}>
+                                <circle cx={x} cy={y} r="5" fill="#34794a"/><circle cx={x-2} cy={y-2} r="3" fill="#69b65b"/>
+                              </g>)}
+                              {[[10,119],[108,120],[31,151],[101,151]].map(([x,y],i)=><g key={'club-lamp-'+i}>
+                                <path d={'M'+x+' '+y+'v-12'} stroke="#3b3e4c" strokeWidth="2"/>
+                                <circle cx={x} cy={y-13} r="2.8" fill="#fff0b0" stroke="#c8a86d" strokeWidth="1"/>
+                              </g>)}
                             </g>}
                             {type==='casino'&&<g className="casino-tower-3d">
                               <path d="M1 146L28 119H119L96 163H1Z" fill="#39433d" stroke="#c6a45e" strokeWidth="2"/>
