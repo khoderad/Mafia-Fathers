@@ -2901,3 +2901,11 @@
 @media (max-width:700px),(pointer:coarse){
   .game-app .city-block-parcels{opacity:.82}
 }
+
+
+/* NEXORA CITY · readable commercial frontage */
+.game-app .commercial-storefront{pointer-events:none;filter:drop-shadow(0 3px 2px #080d0b88)}
+.game-app .commercial-storefront text{font-family:Arial,sans-serif;letter-spacing:.35px;paint-order:stroke;stroke:#17201b;stroke-width:.8px}
+.game-app .commercial-map-building .commercial-storefront path{vector-effect:non-scaling-stroke}
+.game-app .commercial-map-building:hover .commercial-storefront{filter:drop-shadow(0 0 5px #e8c887)}
+@media(prefers-reduced-motion:reduce){.game-app .commercial-storefront{filter:none}}
