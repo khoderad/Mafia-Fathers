@@ -726,6 +726,45 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     frame=requestAnimationFrame(animate);
     return()=>cancelAnimationFrame(frame);
   }, [trafficRoutesKey]);
+  // Pedestrians use dedicated sidewalk loops inside each block edge.
+  // Every waypoint is offset from the road centerline; no pedestrian route
+  // crosses a vehicle lane or enters the street/ alley surface.
+  const pedestrianRoadXs=[630,962,1294,1626,1958];
+  const pedestrianRoadYs=[740,1170,1600,2030,2460];
+  const pedestrianRoutes=[];
+  for(let row=0;row<pedestrianRoadYs.length-1;row++){
+    for(let col=0;col<pedestrianRoadXs.length-1;col++){
+      const left=pedestrianRoadXs[col]+28,right=pedestrianRoadXs[col+1]-28;
+      const top=pedestrianRoadYs[row]+28,bottom=pedestrianRoadYs[row+1]-28;
+      const points=[[left,top],[right,top],[right,bottom],[left,bottom]];
+      const lengths=points.map((p,i)=>{const q=points[(i+1)%points.length];return Math.hypot(q[0]-p[0],q[1]-p[1]);});
+      const cumulative=[0];lengths.forEach(v=>cumulative.push(cumulative[cumulative.length-1]+v));
+      pedestrianRoutes.push({points,lengths,cumulative,total:cumulative[cumulative.length-1]});
+    }
+  }
+  const pedestrianColors=['#d94c43','#397acb','#e0a52e','#438b5b','#9a69ba','#e27c38','#2e9b9b','#d45b88','#e8dfc9','#586b82','#b9a13b','#6d8d45'];
+  const pedestrians=Array.from({length:60},(_,id)=>({
+    id,routeIndex:id%pedestrianRoutes.length,
+    progress:(Math.floor(id/pedestrianRoutes.length)*.16+(id%pedestrianRoutes.length)*.071)*pedestrianRoutes[id%pedestrianRoutes.length].total%pedestrianRoutes[id%pedestrianRoutes.length].total,
+    speed:10+(id%5)*1.5,color:pedestrianColors[id%pedestrianColors.length],
+    pauseOffset:(id*137)%19000,scale:.92+(id%4)*.07
+  }));
+  const [pedestrianTime,setPedestrianTime]=useState(0);
+  useEffect(()=>{
+    let frame=0,lastPaint=0;
+    const tick=now=>{if(now-lastPaint>55){lastPaint=now;setPedestrianTime(now/1000);}frame=requestAnimationFrame(tick);};
+    frame=requestAnimationFrame(tick);
+    return()=>cancelAnimationFrame(frame);
+  },[]);
+  const pedestrianPosition=person=>{
+    const route=pedestrianRoutes[person.routeIndex];
+    const pause=((pedestrianTime*1000+person.pauseOffset)%19000)<1700;
+    const distance=(person.progress+(pause?0:pedestrianTime*person.speed))%route.total;
+    let segment=0,d=distance;
+    while(segment<route.lengths.length-1&&d>=route.lengths[segment]){d-=route.lengths[segment];segment++;}
+    const a=route.points[segment],b=route.points[(segment+1)%route.points.length],t=d/(route.lengths[segment]||1);
+    return {x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,angle:Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,walking:!pause};
+  };
   const lastPresenceAt = useRef(0);
   const [onlinePlayers, setOnlinePlayers] = useState([]);
   const presenceChannel = useRef(null);
@@ -1985,6 +2024,17 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                 </g>;
               })}
             </g>)}
+          </g>
+          <g className="city-pedestrians" pointerEvents="none">
+            {pedestrians.map(person=>{const p=pedestrianPosition(person);return <g key={'city-pedestrian-'+person.id} transform={'translate('+p.x+' '+p.y+') rotate('+p.angle+') scale('+person.scale+')'}>
+              <ellipse cx="0" cy="3" rx="6.5" ry="3.2" fill="#17221c" opacity=".28"/>
+              <path d="M-4 8L-5 15L-2 15L0 10L2 15L5 15L4 8Z" fill="#303b43" stroke="#1c252b" strokeWidth=".8"/>
+              <path d="M-5 -1Q-6 2 -5 8Q0 11 5 8Q6 2 5 -1Z" fill={person.color} stroke="#26343b" strokeWidth="1"/>
+              <path d="M-4 0L-1 2L-2 7" fill="none" stroke="#ffffff" strokeOpacity=".38" strokeWidth="1.2"/>
+              <circle cx="0" cy="-5" r="4.2" fill="#e6b995" stroke="#7d5a48" strokeWidth=".8"/>
+              <path d="M-4 -6Q-3 -11 1 -10Q5 -9 4 -5Q1 -7 -1 -7Z" fill="#49382e"/>
+              {p.walking&&<path d="M-3 15L-5 18M3 15L5 18" stroke="#26343b" strokeWidth="1.5" strokeLinecap="round"/>}
+            </g>;})}
           </g>
           <g className="city-traffic" pointerEvents="none">
             {trafficCars.map(car=>{const route=trafficRoutes[car.routeIndex];let d=car.progress%route.total,seg=0;while(seg<route.lengths.length-1&&d>=route.lengths[seg]){d-=route.lengths[seg];seg++;}
