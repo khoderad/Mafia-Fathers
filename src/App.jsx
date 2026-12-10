@@ -1402,7 +1402,9 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           {/* Decorative placeholder houses removed: only registered/player-owned buildings render below. */}
           <g className="admin-defined-architecture">
             {cityStructures.filter(b=>['bank','police','hospital','city_hall','office','park','factory','garage','warehouse'].includes(b.building_type)).map(b=>{
-              const position=cityStructurePositions.get(b.id);\n              if(!position)return null;\n              const x=position.x,y=position.y;
+              const position=cityStructurePositions.get(b.id);
+              if(!position)return null;
+              const x=position.x,y=position.y;
               const palette={
                 bank:['#9a8052','#59472f','#352e24'],police:['#6b7d7a','#3e5554','#283c3d'],
                 hospital:['#b2b5a5','#68756b','#3e4942'],city_hall:['#a28b62','#6d5739','#403a2b'],
@@ -1472,7 +1474,9 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               const shopLot=b.building_type==='commercial'?commercialShopDisplayPositions.get(b.id):null;
               // If no safe parcel exists, do not draw a shop on the road.
               if(b.building_type==='commercial'&&!shopLot)return null;
-              const position=shopLot||residentialBuildingPositions.get(b.id);\n              if(!position)return null;\n              const x=position.x,y=position.y;
+              const position=shopLot||residentialBuildingPositions.get(b.id);
+              if(!position)return null;
+              const x=position.x,y=position.y;
               const w=30,h=34,levels=Math.min(20,Number(b.floors)||20);
               return <g key={b.id} transform={'translate('+x+' '+y+')'} className={'residential-map-building '+(b.building_type==='commercial'?'commercial-map-building':'')}
                 onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();onSelectResidentialBuilding?.(b);}} role="button" tabIndex="0"
