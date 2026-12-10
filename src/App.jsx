@@ -1218,7 +1218,53 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <rect x="44" y="58" width="31" height="10" rx="2" fill="#f3dfb7"/>
                               <text x="59" y="66" textAnchor="middle" fontSize="7" fontWeight="bold" fill="#594936">SHOP</text>
                             </g>}
-                            {(type==='police'||type==='hospital')&&<g>
+                            {type==='hospital'&&<g className="hospital-3d-reference">
+                              <path d="M3 139L29 119H119L94 158H3Z" fill="#9caa88" stroke="#d8d0b8" strokeWidth="2"/>
+                              <path d="M9 132L31 119H116L94 139Z" fill="#6f985d"/>
+                              <path d="M15 130L33 119L112 119L94 132Z" fill="#d8d5c9"/>
+                              <path d="M20 78H91V139H20Z" fill="#e9eeee" stroke="#8a9b9e" strokeWidth="2"/>
+                              <path d="M91 78L113 62V124L91 139Z" fill="#b9c9c9" stroke="#7f9699" strokeWidth="2"/>
+                              <path d="M13 78L37 53H113L91 78Z" fill="#f3f4ef" stroke="#87999b" strokeWidth="2"/>
+                              <path d="M20 89H91V98H20Z" fill="#53b9b8"/>
+                              <path d="M20 117H91V125H20Z" fill="#55b9b7"/>
+                              <path d="M91 89L113 73V82L91 98Z" fill="#3c9f9e"/>
+                              <path d="M91 117L113 101V109L91 125Z" fill="#3c9f9e"/>
+                              {Array.from({length:3},(_,i)=><g key={'hospital-front-window-'+i}>
+                                <rect x={27+i*21} y="101" width="14" height="13" rx="1" fill="#76b9c8" stroke="#f4f4ed" strokeWidth="2"/>
+                                <path d={'M'+(34+i*21)+' 101V114'} stroke="#d7e9e7" strokeWidth="1.5"/>
+                              </g>)}
+                              <path d="M96 94L108 85V113L96 122Z" fill="#6faebb" stroke="#e5eeea" strokeWidth="1.5"/>
+                              <path d="M35 126H77V139H35Z" fill="#5c7880" stroke="#f0f0e9" strokeWidth="2"/>
+                              <path d="M56 126V139" stroke="#d6e5df" strokeWidth="2"/>
+                              <path d="M35 53L55 34H96L113 53Z" fill="#dce4e1" stroke="#87999b" strokeWidth="2"/>
+                              <path d="M35 53H113V60H35Z" fill="#c73d3b"/>
+                              <path d="M35 60H113V65H35Z" fill="#f5f2e9"/>
+                              <rect x="52" y="38" width="20" height="27" rx="2" fill="#f7f5ee" stroke="#c8d0cb" strokeWidth="1.5"/>
+                              <path d="M60 42H65V49H72V54H65V61H60V54H53V49H60Z" fill="#d83f3c"/>
+                              <rect x="43" y="67" width="58" height="8" rx="2" fill="#f8f2e8" stroke="#b6c3be" strokeWidth="1"/>
+                              <text x="72" y="73" textAnchor="middle" fontSize="5.5" fontWeight="bold" fill="#bd3937">MEDICAL CENTER</text>
+                              <path d="M28 34L47 18H93L111 34Z" fill="#7b8587" stroke="#4d5b5e" strokeWidth="2"/>
+                              <path d="M33 31L49 20H90L105 31Z" fill="#374c4d"/>
+                              <path d="M39 30H98" stroke="#c7d0ca" strokeWidth="2"/>
+                              <path d="M44 17L52 11H89L98 17" fill="none" stroke="#677477" strokeWidth="2"/>
+                              <path d="M23 29L44 14H91L108 27" fill="none" stroke="#aab4ae" strokeWidth="2"/>
+                              <path d="M42 25L54 16H83L95 25Z" fill="#426d65" stroke="#dfe7df" strokeWidth="1.5"/>
+                              <circle cx="69" cy="21" r="8" fill="#f4f3e9" stroke="#d1d7cd" strokeWidth="1.5"/>
+                              <path d="M66 16H72V19H75V23H72V26H66V23H63V19H66Z" fill="#d8403c"/>
+                              <path d="M18 139H99" stroke="#e8e1ca" strokeWidth="3"/>
+                              <path d="M10 119L18 112L24 118L18 126Z" fill="#4d8050"/>
+                              <circle cx="17" cy="112" r="8" fill="#4e854a" stroke="#a8c77d" strokeWidth="1.5"/>
+                              <path d="M102 129L111 121L118 127L111 135Z" fill="#4d8050"/>
+                              <circle cx="110" cy="120" r="8" fill="#578c4e" stroke="#a8c77d" strokeWidth="1.5"/>
+                              <g transform="translate(82 137) scale(.43)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#f5f4ed" stroke="#718186" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#dce8e7" stroke="#718186" strokeWidth="2"/>
+                                <rect x="31" y="-20" width="18" height="8" fill="#7db5c2"/>
+                                <path d="M36 -18H41V-14H45V-10H41V-6H36V-10H32V-14H36Z" fill="#d93e3a"/>
+                                <circle cx="18" cy="17" r="7" fill="#354248"/><circle cx="65" cy="17" r="7" fill="#354248"/>
+                              </g>
+                            </g>}
+                            {type==='police'&&<g className="police-building">
                               <path d="M8 130L30 112H112L91 150H8Z" fill="#aeb99d"/>
                               <path d="M27 74H91V140H27Z" fill="#d7e0df" stroke="#536d78" strokeWidth="2"/>
                               <path d="M91 74L112 59V124L91 140Z" fill="#55778a"/>
@@ -1226,8 +1272,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <rect x="36" y="88" width="46" height="51" fill="#315d7a" stroke="#d9e2df" strokeWidth="3"/>
                               <path d="M59 88V139M36 112H82" stroke="#c9d9d8" strokeWidth="2"/>
                               <rect x="39" y="58" width="43" height="12" rx="2" fill="#e6eee8"/>
-                              <text x="60" y="67" textAnchor="middle" fontSize="8" fontWeight="bold" fill={type==='hospital'?'#9b2f2c':'#23445a'}>{type==='hospital'?'HOSPITAL':'POLICE'}</text>
-                              {type==='police'?<path d="M58 44L67 34L76 44L67 54Z" fill="#e7c86c" stroke="#8d6b35" strokeWidth="2"/>:<g><path d="M49 32H70V40H78V55H70V63H49V55H41V40H49Z" fill="#d94a42" stroke="#f8e9d8" strokeWidth="2"/></g>}
+                              <text x="60" y="67" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#23445a">POLICE</text>
+                              <path d="M58 44L67 34L76 44L67 54Z" fill="#e7c86c" stroke="#8d6b35" strokeWidth="2"/>
                             </g>}
                             {(type==='townhall'||type==='bank'||type==='court')&&<g>
                               <path d="M4 132L28 112H114L91 151H4Z" fill="#c5b58c"/>
