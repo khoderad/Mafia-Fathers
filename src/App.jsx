@@ -1363,96 +1363,83 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               });
             })()}
           </g>
-          <g className="residential-houses">
-            {Array.from({length:24},(_,iy)=>Array.from({length:24},(_,ix)=>{
-              // Wider block spacing gives every home a non-overlapping parcel
-              // and keeps the visual density readable at the island zoom level.
-              const x=225+ix*112, y=225+iy*142;
-              // Test the complete building parcel against every real road
-              // segment, including the interrupted central avenue and civic ring.
-              const roadClearance=cityRoadSegments.some(segment=>
-                distanceToRoadSegment(x,y,segment)<segment[4]+52
-              );
-              // Fixed landmarks and civic buildings reserve their complete lots.
-              const reserved=[
-                [1300,1600,190],[1300,850,135],[430,900,205],[2025,900,185],[1250,2100,230],[2025,2700,190],
-                [390,1300,135],[390,1700,135],[2020,1700,135],[850,2550,140],[1650,2150,145],[900,2900,145],
-                [1300,330,145],[2010,350,140],
-                [1080,560,125],[560,1190,105],[1640,1250,120],[2040,2640,145],
-                [760,420,85],[1690,470,105],[2030,1260,105],[760,2160,95],[1710,2550,110],
-                [1130,2780,90],[480,2060,80],[2180,2040,90],
-                [330,790,75],[940,820,80],[1780,850,90],[590,1850,85],[1640,2050,90],[2180,2800,95]
-              ];
-              const civicOrLandmark=reserved.some(([cx,cy,r])=>Math.hypot(x-cx,y-cy)<r);
-              // Parks use rectangular footprints, not point-only exclusion zones.
-              const parkLots=[
-                {x:430,y:900,w:390,h:280},{x:2025,y:900,w:360,h:270},
-                {x:1250,y:2100,w:440,h:295},{x:2025,y:2700,w:360,h:270}
-              ];
-              const overlapsPark=parkLots.some(p=>Math.abs(x-p.x)<p.w/2+48&&Math.abs(y-p.y)<p.h/2+58);
-              // Include buildings placed from the shared city database.
-              const overlapsSharedBuilding=cityStructures.some(b=>{
-                const bx=Number(b.x)*26, by=Number(b.y)*32;
-                const radius=['city_hall','hospital','bank','park','factory'].includes(b.building_type)?105:78;
-                return Number.isFinite(bx)&&Number.isFinite(by)&&Math.hypot(x-bx,y-by)<radius;
+          <g className="residential-houses planned-city-blocks">
+            {(()=>{
+              const cols=[[150,650],[710,1020],[1080,1420],[1480,1820],[1880,2170],[2240,2430]];
+              const rows=[[150,590],[660,1020],[1090,1460],[1540,1910],[1990,2340],[2420,2900]];
+              const parks=[[430,900,390,280],[2025,900,360,270],[1250,2100,440,295],[2025,2700,360,270]];
+              const lots=[];
+              rows.forEach(([y1,y2],ri)=>cols.forEach(([x1,x2],ci)=>{
+                const cx=(x1+x2)/2,cy=(y1+y2)/2;
+                const civic=cx>1080&&cx<1520&&cy>1370&&cy<1830;
+                const park=parks.some(([px,py,pw,ph])=>Math.abs(cx-px)<pw/2+25&&Math.abs(cy-py)<ph/2+25);
+                if(!civic&&!park) lots.push({x:x1+18,y:y1+18,w:x2-x1-36,h:y2-y1-36,ri,ci});
+              }));
+              return lots.map((lot,li)=>{
+                const commercial=(lot.ri===1&&[1,3,4].includes(lot.ci))||(lot.ri===3&&[0,4].includes(lot.ci))||(lot.ri===4&&[2,3].includes(lot.ci));
+                const industrial=lot.ri===5&&[0,4,5].includes(lot.ci);
+                const positions=[
+                  [lot.x+lot.w*.27,lot.y+lot.h*.29],
+                  [lot.x+lot.w*.72,lot.y+lot.h*.29],
+                  [lot.x+lot.w*.27,lot.y+lot.h*.72],
+                  [lot.x+lot.w*.72,lot.y+lot.h*.72]
+                ];
+                return <g key={'planned-block-'+li} className={'planned-city-block '+(commercial?'commercial-city-block':'residential-city-block')}>
+                  <path d={'M'+lot.x+' '+lot.y+'h'+lot.w+'v'+lot.h+'h-'+lot.w+'z'} fill={commercial?'#75684f':'#68715d'} fillOpacity=".34" stroke="#c3b28b" strokeWidth="4" opacity=".72"/>
+                  <path d={'M'+(lot.x+10)+' '+(lot.y+10)+'h'+(lot.w-20)+'v'+(lot.h-20)+'h-'+(lot.w-20)+'z'} fill="none" stroke="#d6c7a2" strokeWidth="2" opacity=".28"/>
+                  <path d={'M'+(lot.x+lot.w*.5)+' '+(lot.y+16)+'v'+(lot.h-32)} stroke="#b6a982" strokeWidth="3" strokeDasharray="5 9" opacity=".22"/>
+                  {positions.map(([bx,by],j)=>{
+                    const seed=(li*7+j*11)%17;
+                    const isShop=commercial&&(j===0||j===2);
+                    const villa=!commercial&&!industrial&&seed%5===0;
+                    const floors=industrial?1+(seed%2):villa?1:2+(seed%4);
+                    const w=(industrial?47:villa?39:43+(seed%3)*5);
+                    const d=industrial?34:villa?29:31+(seed%3)*4;
+                    const wall=industrial?30: villa?32:42+floors*13;
+                    const roofs=['#9a8060','#80694f','#a18a68','#6f7561','#88745a','#6c7060'];
+                    const walls=['#a28a69','#92785d','#9c8c72','#7f8170','#ad9472','#827c68'];
+                    const roof=roofs[seed%roofs.length],front=walls[(seed+2)%walls.length];
+                    const side=['#51483a','#45483e','#5d4a3c','#4b5044'][seed%4];
+                    return <g key={'lot-building-'+j} className={'lot-building '+(isShop?'lot-shopfront':'')+(industrial?' lot-industrial':'')} transform={'translate('+bx+' '+by+')'}>
+                      <path d={'M-'+(w+12)+' 3L0 -'+(d+12)+' '+(w+12)+' 3 0 '+(d+12)+'Z'} fill="#101710" opacity=".48"/>
+                      <path d={'M-'+(w+7)+' 0L0 -'+d+' '+(w+7)+' 0 0 '+d+'Z'} fill="#5b624f" stroke="#d1bd91" strokeWidth="2"/>
+                      <path d={'M-'+w+' 0L0 -'+d+' '+w+' 0 0 '+d+'Z'} fill={roof} stroke="#e3c99a" strokeWidth="2.2"/>
+                      <path d={'M-'+w+' 0V'+wall+'L0 '+(wall+d)+'V'+d+'Z'} fill={front} stroke="#6a5b45" strokeWidth="1.8"/>
+                      <path d={'M'+w+' 0V'+wall+'L0 '+(wall+d)+'V'+d+'Z'} fill={side} stroke="#8b7959" strokeWidth="1.8"/>
+                      <path d={'M-'+(w*.76)+' -'+(d*.05)+'L0 -'+(d*.76)+' '+(w*.76)+' -'+(d*.05)} fill="none" stroke="#d7c29a" strokeWidth="2" opacity=".65"/>
+                      {Array.from({length:floors},(_,fl)=><g key={'floor-'+fl}>
+                        {[-.62,-.18,.28,.66].map((px,wi)=><g key={wi}>
+                          <rect x={w*px-4} y={d*.28+fl*13} width="9" height="10" rx="1" fill={seed%3===0?'#d9e0cb':'#e8d39c'} stroke="#4d4839" strokeWidth="1.1"/>
+                          <path d={'M'+(w*px+.5)+' '+(d*.28+fl*13)+'v10'} stroke="#6f7d73" strokeWidth="1"/>
+                        </g>)}
+                        {fl<floors-1&&<path d={'M-'+(w*.86)+' '+(d*.28+fl*13+11)+'h'+(w*1.72)} stroke="#c9b58a" strokeWidth="3" opacity=".72"/>}
+                      </g>)}
+                      {!villa&&!industrial&&<g className="building-balcony-rails">
+                        <path d={'M-'+(w*.78)+' '+(d*.28+wall*.55)+'h'+(w*1.56)+'v4h-'+(w*1.56)+'z'} fill="#5e5848" stroke="#d4c19a" strokeWidth="1.2"/>
+                        <path d={'M-'+(w*.72)+' '+(d*.28+wall*.55-5)+'v9m'+(w*.36)+' -9v9m'+(w*.36)+' -9v9m'+(w*.36)+' -9v9'} stroke="#e3d2ad" strokeWidth="1.5"/>
+                      </g>}
+                      {isShop&&<g className="planned-shopfront">
+                        <path d={'M-'+(w*.68)+' '+(wall-2)+'h'+(w*1.36)+'v'+(d*.55)+'h-'+(w*1.36)+'z'} fill="#25332d" stroke="#e0c38d" strokeWidth="2"/>
+                        <path d={'M-'+(w*.58)+' '+(wall+3)+'h'+(w*.46)+'v'+(d*.4)+'h-'+(w*.46)+'z M'+(w*.12)+' '+(wall+3)+'h'+(w*.46)+'v'+(d*.4)+'h-'+(w*.46)+'z'} fill="#9dbab3" stroke="#e5d9b8" strokeWidth="1.4"/>
+                        <path d={'M-'+(w*.75)+' '+(wall-4)+'h'+(w*1.5)+'l-'+(w*.12)+' -10h-'+(w*1.26)+'z'} fill="#d9bd88" stroke="#594a35" strokeWidth="1.4"/>
+                        <path d={'M-'+(w*.68)+' '+(wall-12)+'l'+(w*.12)+' 8m'+(w*.22)+' -8l'+(w*.12)+' 8m'+(w*.22)+' -8l'+(w*.12)+' 8m'+(w*.22)+' -8l'+(w*.12)+' 8'} stroke="#a64e3e" strokeWidth="5"/>
+                        <rect x={-w*.62} y={wall-25} width={w*1.24} height="9" rx="2" fill="#263b34" stroke="#dfc28c" strokeWidth="1.2"/>
+                        <text x="0" y={wall-18} textAnchor="middle" fill="#f4e3bd" fontSize="7" fontWeight="bold">MARKET</text>
+                      </g>}
+                      {industrial&&<g>
+                        <path d={'M-'+(w*.65)+' -'+(d*.22)+'v-20h10v20 M'+(w*.28)+' -'+(d*.38)+'v-26h10v26'} fill="#41483f" stroke="#d1c09a" strokeWidth="2"/>
+                        <path d={'M-'+(w*.62)+' -'+(d*.22-20)+'q-9 -10 0 -16q9 8 0 16'} fill="#c7c9bc" opacity=".32"/>
+                      </g>}
+                      <path d={'M-'+(w*.24)+' '+(wall+d*.55)+'h'+(w*.48)+'v'+(d*.44)+'h-'+(w*.48)+'z'} fill="#28302b" stroke="#d3b985" strokeWidth="1.5"/>
+                      <path d={'M-'+(w*.24)+' '+(wall+d*.55)+'h'+(w*.48)} stroke="#f1dca8" strokeWidth="2"/>
+                      <path d={'M-'+(w*.84)+' '+(wall+d*.7)+'h'+(w*.18)+'v'+(d*.12)+'h-'+(w*.18)+'z'} fill="#a9c2b5" stroke="#4d584d" strokeWidth="1"/>
+                      <path d={'M'+(w*.25)+' -'+(d*.25)+'h'+(w*.24)+'v8h-'+(w*.24)+'z'} fill="#3d463d" stroke="#d2c19a" strokeWidth="1.1"/>
+                      <ellipse cx={w*.7} cy={wall+d*.83} rx="6" ry="3" fill="#171e18" opacity=".5"/>
+                    </g>;
+                  })}
+                </g>;
               });
-              // Reserve lots occupied by player-owned buildings, even when their
-              // map coordinates are not exactly on a procedural grid point.
-              const overlapsPlayerBuilding=residentialBuildings.some(b=>{
-                const bx=Number(b.map_x)*26, by=Number(b.map_y)*32;
-                return Number.isFinite(bx)&&Number.isFinite(by)&&Math.hypot(x-bx,y-by)<82;
-              });
-              const edge=x<190||x>2440||y<170||y>3070;
-              if(roadClearance||civicOrLandmark||overlapsPark||overlapsSharedBuilding||overlapsPlayerBuilding||edge)return null;
-              const seed=(ix*13+iy*7)%11;
-              return {x,y,seed,ix,iy,type:seed<5?"villa":seed<9?"apartment":"tower"};
-            })).flat().filter(Boolean).map(h=>{
-              const w=(h.type==="villa"?24:h.type==="apartment"?29:32)*1.55;
-              const height=(h.type==="villa"?22:h.type==="apartment"?35:49)*1.38;
-              const roof=["#746448","#625b47","#52604f","#6b5b43","#75644e","#5c6652"][h.seed%6];
-              const wall=["#584638","#66503e","#4f5142","#625a4a","#735943"][h.seed%5];
-              const side=["#302e27","#3b3930","#30372f","#39352c","#40352d"][h.seed%5];
-              return <g key={'dense-home-'+h.ix+'-'+h.iy} transform={'translate('+h.x+' '+h.y+') scale(1.24)'} className={'home-model '+h.type}>
-                <path className="home-lot-shadow" d={'M-'+(w+15)+' 0L0 -19 '+(w+15)+' 0 0 19Z'} fill="#101710" opacity=".48"/>
-                <path className="home-lot-boundary" d={'M-'+(w+12)+' 0L0 -16 '+(w+12)+' 0 0 16Z'} fill={h.seed%3===0?"#536348":"#665a43"} stroke="#b6a176" strokeWidth="1.1" strokeDasharray="3 3" opacity=".9"/>
-                <path d={'M-'+w+' 4L0 -'+(height*.48)+' '+w+' 4 0 '+(height*.48)+'Z'} fill="#101410" opacity=".42"/>
-                <path d={'M-'+w+' 0L0 -'+(height*.48)+' '+w+' 0 0 '+(height*.48)+'Z'} fill={roof} stroke="#aa9568" strokeWidth="1.2"/>
-                <path d={'M-'+w+' 0V'+height+'L0 '+(height+height*.48)+'V'+(height*.48)+'Z'} fill={wall} stroke="#8c7956" strokeWidth=".9"/>
-                <path d={'M'+w+' 0V'+height+'L0 '+(height+height*.48)+'V'+(height*.48)+'Z'} fill={side} stroke="#8c7956" strokeWidth=".9"/>
-                {h.type!=="villa"&&Array.from({length:h.type==="tower"?3:2},(_,n)=><g key={n}>
-                  <path d={'M-'+(w*.72)+' '+(7+n*11)+'h6v7h-6z M-'+(w*.28)+' '+(7+n*11)+'h6v7h-6z'} fill="#e8c982" stroke="#352f25" strokeWidth=".8"/>
-                  <path d={'M'+(w*.18)+' '+(7+n*11)+'h6v7h-6z M'+(w*.62)+' '+(7+n*11)+'h6v7h-6z'} fill="#d7e0d0" stroke="#34403a" strokeWidth=".7" opacity=".82"/>
-                  {h.type==="tower"&&<path d={'M-'+(w*.9)+' '+(13+n*11)+'h'+(w*1.8)+'v2h-'+(w*1.8)+'z'} fill="#c3ad80" opacity=".55"/>}
-                </g>)}
-                {h.type==="villa"&&<g>
-                  <path d="M-10 9v8m8 -5v8m9 -13v8" stroke="#e1c17d" strokeWidth="2" opacity=".72"/>
-                  <path d="M-5 20h8v8h-8z" fill="#2a2922" stroke="#b69a68" strokeWidth=".8"/>
-                  <path d="M-8 18h14" stroke="#c4a879" strokeWidth="1.5"/>
-                </g>}
-                {h.type!=="villa"&&<g className="home-balconies">
-                  <path d={'M'+(w*.12)+' '+(height*.28)+'h'+(w*.7)+'v4h-'+(w*.7)+'z'} fill="#b8a47c" opacity=".85"/>
-                  <path d={'M'+(w*.12)+' '+(height*.28)+'v-5m'+(w*.23)+' 5v-5m'+(w*.23)+' 5v-5m'+(w*.24)+' 5v-5'} stroke="#e1d3ae" strokeWidth="1.25"/>
-                  <path d={'M-'+(w*.72)+' '+(height*.28)+'h'+(w*.48)+'v3h-'+(w*.48)+'z'} fill="#8c7859" stroke="#d1bd92" strokeWidth=".8"/>
-                </g>}
-                <g className="home-facade-detail">
-                  <path d={'M-'+(w*.88)+' '+(height*.52)+'h'+(w*.2)+'v'+(height*.14)+'h-'+(w*.2)+'z M'+(w*.48)+' '+(height*.52)+'h'+(w*.2)+'v'+(height*.14)+'h-'+(w*.2)+'z'} fill="#b6c4b2" stroke="#3b4035" strokeWidth="1"/>
-                  <path d={'M-'+(w*.88)+' '+(height*.52+height*.07)+'h'+(w*.2)+' M'+(w*.48)+' '+(height*.52+height*.07)+'h'+(w*.2)} stroke="#46534a" strokeWidth="1"/>
-                <g className="home-roof-terrace" pointerEvents="none">
-                  <path d={'M-'+(w*.72)+' -'+(height*.48-3)+'L0 -'+(height*.48+9)+' '+(w*.72)+' -'+(height*.48-3)+' 0 -'+(height*.48-15)+'Z'} fill="#c1ae87" stroke="#e0d0ad" strokeWidth="1.1"/>
-                  <path d={'M-'+(w*.52)+' -'+(height*.48-7)+'h'+(w*1.04)+'v3h-'+(w*1.04)+'z'} fill="#4d5146" opacity=".9"/>
-                  <rect x={w*.2} y={-height*.48-15} width="7" height="6" fill="#3c433b" stroke="#b8a77f" strokeWidth=".8"/>
-                </g>
-                <g className="home-ground-entrance" pointerEvents="none">
-                  <path d={'M-'+(w*.22)+' '+(height*.7)+'h'+(w*.44)+'v'+(height*.22)+'h-'+(w*.44)+'z'} fill="#272a24" stroke="#c3a879" strokeWidth="1"/>
-                  <path d={'M-'+(w*.22)+' '+(height*.7)+'h'+(w*.44)} stroke="#e2c58e" strokeWidth="2"/>
-                  <circle cx={w*.17} cy={height*.83} r="1.5" fill="#e9cf91"/>
-                </g>
-                {h.seed%4===0&&<g className="roof-equipment">
-                  <rect x={-w*.62} y={-height*.48-7} width="9" height="7" fill="#343a34" stroke="#a89a78" strokeWidth=".8"/>
-                  <path d={'M'+(w*.25)+' -'+(height*.48+3)+'v-9h7v9'} fill="#514d40" stroke="#b3a17b" strokeWidth=".8"/>
-                </g>}
-              </g>;
-            })}
+            })()}
           </g>
           <g className="admin-defined-architecture">
             {cityStructures.filter(b=>['bank','police','hospital','city_hall','office','park','factory','garage','warehouse'].includes(b.building_type)).map(b=>{
