@@ -1428,7 +1428,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               const civicLarge=['city_hall','hospital','bank'].includes(b.building_type);
               const industrial=['factory','warehouse','garage'].includes(b.building_type);
               const w=civicLarge?42:industrial?38:32,h=civicLarge?36:industrial?31:27,wall=civicLarge?62:industrial?54:48;
-              return <g key={'admin-structure-'+b.id} transform={'translate('+x+' '+y+') scale(1.18)'}>
+              const buildingScale=Math.max(1.45,Math.min(2.25,Math.min(position.rx/40,position.ry/36)));
+              return <g key={'admin-structure-'+b.id} transform={'translate('+x+' '+y+') scale('+buildingScale+')'}>
                 <path d={'M-'+(w+13)+' 4L0 '+(-h-16)+' '+(w+13)+' 4 0 '+(h+16)+'Z'} fill="#0a100d" opacity=".48"/>
                 <path d={'M-'+(w+9)+' 0L0 -'+(h+12)+' '+(w+9)+' 0 0 '+(h+12)+'Z'} fill="#66705a" stroke="#c0a77a" strokeWidth="2.2"/>
                 <path d={'M-'+w+' 0L0 -'+h+' '+w+' 0 0 '+h+'Z'} fill={colors[0]} stroke="#d4bd8d" strokeWidth="2"/>
@@ -1490,7 +1491,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               if(!position)return null;
               const x=position.x,y=position.y;
               const w=30,h=34,levels=Math.min(20,Number(b.floors)||20);
-              return <g key={b.id} transform={'translate('+x+' '+y+')'} className={'residential-map-building '+(b.building_type==='commercial'?'commercial-map-building':'')}
+              const buildingScale=Math.max(1.55,Math.min(2.35,Math.min(position.rx/30,position.ry/34)));
+              return <g key={b.id} transform={'translate('+x+' '+y+') scale('+buildingScale+')'} className={'residential-map-building '+(b.building_type==='commercial'?'commercial-map-building':'')}
                 onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();onSelectResidentialBuilding?.(b);}} role="button" tabIndex="0"
                 aria-label={'Open '+b.name+(b.building_type==='commercial'?' shop':' residential units')}>
                 <path d={'M-'+w+' 0L0 -'+h+' '+w+' 0 0 '+h+'Z'} fill={b.building_type==='commercial'?'#9b7442':'#8a8068'} stroke={b.building_type==='commercial'?'#f0c77b':'#d8c49a'} strokeWidth="2"/>
