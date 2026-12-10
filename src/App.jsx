@@ -1345,13 +1345,57 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <circle cx="64" cy="83" r="8" fill="#c6d6a0" stroke="#e8e0bf" strokeWidth="2"/>
                               <circle cx="64" cy="83" r="3" fill="#6ca5a0"/>
                             </g>}
-                            {type==='taxi'&&<g>
-                              <path d="M12 128L31 110H108L91 148H12Z" fill="#b9aa83"/>
-                              <path d="M25 92L38 64H84L101 92L108 126H19Z" fill="#e2b83e" stroke="#755c2d" strokeWidth="3"/>
-                              <path d="M42 67H78L91 91H31Z" fill="#8bb4bd" stroke="#e8e1c9" strokeWidth="3"/>
-                              <rect x="51" y="52" width="23" height="13" rx="3" fill="#f3d45b" stroke="#755c2d" strokeWidth="2"/>
-                              <circle cx="37" cy="127" r="10" fill="#252c2b" stroke="#d7d0b8" strokeWidth="3"/>
-                              <circle cx="88" cy="127" r="10" fill="#252c2b" stroke="#d7d0b8" strokeWidth="3"/>
+                            {type==='taxi'&&<g className="taxi-dispatch-office-3d">
+                              <path d="M3 141L29 121H118L93 158H3Z" fill="#a5ad91" stroke="#d8d0b8" strokeWidth="2"/>
+                              <path d="M9 134L31 120H113L92 143H9Z" fill="#6c9659"/>
+                              <path d="M16 78H92V137H16Z" fill="#e4d4bd" stroke="#827467" strokeWidth="2"/>
+                              <path d="M92 78L115 61V122L92 137Z" fill="#c6ad90" stroke="#827467" strokeWidth="2"/>
+                              <path d="M9 78L34 52H115L92 78Z" fill="#f4e7d2" stroke="#92806d" strokeWidth="2"/>
+                              <path d="M16 87H92V94H16Z" fill="#43a7a5"/>
+                              <path d="M16 116H92V124H16Z" fill="#d2a35a"/>
+                              <path d="M92 87L115 70V78L92 94Z" fill="#318c91"/>
+                              <path d="M92 116L115 99V107L92 124Z" fill="#bd914f"/>
+                              {Array.from({length:3},(_,i)=><g key={'taxi-office-window-'+i}>
+                                <rect x={22+i*22} y="98" width="16" height="15" rx="1" fill="#78b8c5" stroke="#f4e9d8" strokeWidth="2"/>
+                                <path d={'M'+(30+i*22)+' 98V113'} stroke="#d9eeee" strokeWidth="1.5"/>
+                              </g>)}
+                              <path d="M98 97L111 87V114L98 124Z" fill="#76b7c1" stroke="#eee5d4" strokeWidth="1.5"/>
+                              <rect x="43" y="124" width="26" height="13" fill="#58757a" stroke="#f2e7d5" strokeWidth="2"/>
+                              <path d="M56 124V137" stroke="#e0e9df" strokeWidth="1.5"/>
+                              <path d="M14 78L34 54H93V78Z" fill="#eadac2" stroke="#a48d70" strokeWidth="2"/>
+                              <path d="M15 46L34 28H95V53H15Z" fill="#f0c044" stroke="#9e702e" strokeWidth="2"/>
+                              <rect x="20" y="32" width="68" height="18" rx="2" fill="#f2bd35" stroke="#986c2b" strokeWidth="1.5"/>
+                              <text x="54" y="44" textAnchor="middle" fontSize="8.5" fontWeight="bold" fill="#342b1d">اداره تاکسیرانی</text>
+                              <path d="M25 53H88" stroke="#f8e6b5" strokeWidth="3"/>
+                              <path d="M32 18V69" stroke="#776b50" strokeWidth="2"/>
+                              <path d="M34 20L52 26L34 33Z" fill="#fff" stroke="#b8b2a1" strokeWidth="1"/>
+                              <path d="M34 25H52" stroke="#23945a" strokeWidth="3"/>
+                              <path d="M34 31H52" stroke="#d34a43" strokeWidth="3"/>
+                              <path d="M32 20L32 32" stroke="#d6d1c5" strokeWidth="1"/>
+                              <rect x="35" y="12" width="24" height="10" rx="2" fill="#5f6b6d" stroke="#ded5c2" strokeWidth="1.5"/>
+                              <circle cx="47" cy="17" r="3" fill="#39484a"/>
+                              <path d="M72 18L85 11L98 18L85 25Z" fill="#2d78b5" stroke="#e0e8df" strokeWidth="1.5"/>
+                              <path d="M76 17L85 13L93 17L84 22Z" fill="#8bc5df"/>
+                              <path d="M5 145H97" stroke="#eee3ce" strokeWidth="3"/>
+                              {[[14,119],[108,126],[20,145],[101,145],[10,91],[112,91]].map(([tx,ty],i)=><g key={'taxi-landscape-'+i}>
+                                <circle cx={tx} cy={ty+5} r="7" fill="#365b37" opacity=".3"/>
+                                <circle cx={tx} cy={ty} r={i<2?9:6} fill={i%2?'#4b8548':'#61964e'} stroke="#b2cc87" strokeWidth="1.3"/>
+                                <circle cx={tx-2} cy={ty-3} r="2.5" fill="#91b96b"/>
+                              </g>)}
+                              <path d="M7 139L29 122H41L24 148Z" fill="#d7d0c0"/>
+                              <path d="M79 141L98 124H113L97 149Z" fill="#d7d0c0"/>
+                              <g transform="translate(14 145) scale(.43)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#f0bf35" stroke="#62543a" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#a8d1d8" stroke="#62543a" strokeWidth="2"/>
+                                <rect x="34" y="-25" width="13" height="5" rx="1" fill="#f7dc6d"/>
+                                <circle cx="18" cy="17" r="7" fill="#30383b"/><circle cx="65" cy="17" r="7" fill="#30383b"/>
+                              </g>
+                              <g transform="translate(72 145) scale(.43)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#e9b72e" stroke="#62543a" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#a8d1d8" stroke="#62543a" strokeWidth="2"/>
+                                <rect x="34" y="-25" width="13" height="5" rx="1" fill="#f7dc6d"/>
+                                <circle cx="18" cy="17" r="7" fill="#30383b"/><circle cx="65" cy="17" r="7" fill="#30383b"/>
+                              </g>
                             </g>}
                             {type==='realtor'&&<g className="realtor-office-3d">
                               <path d="M5 140L30 121H116L92 157H5Z" fill="#b9a98d" stroke="#e5d7bd" strokeWidth="2"/>
