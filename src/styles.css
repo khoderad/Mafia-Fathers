@@ -2996,3 +2996,15 @@
 .game-app .map-world .phaser-host canvas{display:none!important;visibility:hidden!important;pointer-events:none!important}
 .game-app .map-world .phaser-host{position:relative;background:transparent!important}
 .game-app .map-world .nexora-empty-grid{z-index:3;pointer-events:auto;touch-action:none}
+
+
+/* GRAPHICS PASS 12 · SimCity-style animated 3D lot amenities */
+.game-app .ios-city-map .lot-amenities{pointer-events:none;filter:drop-shadow(0 1.5px 1.2px #17251b66)}
+.game-app .ios-city-map .amenity-tree-canopy{transform-box:fill-box;transform-origin:50% 90%;animation:nc-tree-sway 4.8s ease-in-out infinite}
+.game-app .ios-city-map .amenity-water{transform-box:fill-box;transform-origin:50% 100%;animation:nc-fountain-pulse 1.8s ease-in-out infinite}
+.game-app .ios-city-map .amenity-lamp-glow{animation:nc-lamp-glow 3.2s ease-in-out infinite}
+.game-app .ios-city-map .amenity-parking{filter:drop-shadow(0 1px 1px #1118)}
+@keyframes nc-tree-sway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.8deg)}}
+@keyframes nc-fountain-pulse{0%,100%{transform:scaleY(.82);opacity:.72}50%{transform:scaleY(1.12);opacity:1}}
+@keyframes nc-lamp-glow{0%,100%{opacity:.22}50%{opacity:.62}}
+@media(prefers-reduced-motion:reduce){.game-app .ios-city-map .amenity-tree-canopy,.game-app .ios-city-map .amenity-water,.game-app .ios-city-map .amenity-lamp-glow{animation:none!important}}
