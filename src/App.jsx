@@ -1366,73 +1366,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               </g>;
             })}
           </g>
-          <g className="residential-houses planned-city-blocks">
-            {plannedCityBlocks.map((lot,li)=>{
-              const cellW=lot.w/2,cellH=lot.h/2;
-              const subLots=Array.from({length:4},(_,j)=>({
-                x:lot.x+(j%2)*cellW+8,
-                y:lot.y+Math.floor(j/2)*cellH+8,
-                w:cellW-16,h:cellH-16
-              }));
-              const positions=subLots.map(p=>[p.x+p.w/2,p.y+p.h/2]);
-              return <g key={'planned-block-'+li} className={'planned-city-block '+(lot.commercial?'commercial-city-block':'residential-city-block')}>
-                {subLots.map((p,j)=>{
-                  const bx=positions[j][0],by=positions[j][1];
-                  return <path key={'parcel-building-pad-'+j} d={'M'+bx+' '+(by-25)+'l38 22 -38 22 -38 -22Z'} fill={lot.commercial?'#8c7656':'#758267'} fillOpacity=".3" stroke="#d5c39a" strokeWidth="2" opacity=".55"/>;
-                })}
-                {positions.map(([bx,by],j)=>{
-                  const seed=(li*7+j*11)%17;
-                  const isShop=lot.commercial&&(j===0||j===2);
-                  const industrial=lot.industrial;
-                  const villa=!lot.commercial&&!industrial&&seed%5===0;
-                  const floors=industrial?1+(seed%2):villa?1:2+(seed%4);
-                  const w=Math.min(industrial?47:villa?39:43+(seed%3)*5,subLots[j].w*.34);
-                  const d=Math.min(industrial?34:villa?29:31+(seed%3)*4,subLots[j].h*.32);
-                  const wall=industrial?30:villa?32:42+floors*13;
-                  const roofs=['#9a8060','#80694f','#a18a68','#6f7561','#88745a','#6c7060'];
-                  const walls=['#a28a69','#92785d','#9c8c72','#7f8170','#ad9472','#827c68'];
-                  const roof=roofs[seed%roofs.length],front=walls[(seed+2)%walls.length];
-                  const side=['#51483a','#45483e','#5d4a3c','#4b5044'][seed%4];
-                  return <g key={'lot-building-'+j} className={'lot-building '+(isShop?'lot-shopfront':'')+(industrial?' lot-industrial':'')} transform={'translate('+bx+' '+by+')'}>
-                    <path d={'M-'+(w+12)+' 3L0 -'+(d+12)+' '+(w+12)+' 3 0 '+(d+12)+'Z'} fill="#101710" opacity=".48"/>
-                    <path d={'M-'+(w+7)+' 0L0 -'+d+' '+(w+7)+' 0 0 '+d+'Z'} fill="#5b624f" stroke="#d1bd91" strokeWidth="2"/>
-                    <path d={'M-'+w+' 0L0 -'+d+' '+w+' 0 0 '+d+'Z'} fill={roof} stroke="#e3c99a" strokeWidth="2.2"/>
-                    <path d={'M-'+w+' 0V'+wall+'L0 '+(wall+d)+'V'+d+'Z'} fill={front} stroke="#6a5b45" strokeWidth="1.8"/>
-                    <path d={'M'+w+' 0V'+wall+'L0 '+(wall+d)+'V'+d+'Z'} fill={side} stroke="#8b7959" strokeWidth="1.8"/>
-                    <path d={'M-'+(w*.76)+' -'+(d*.05)+'L0 -'+(d*.76)+' '+(w*.76)+' -'+(d*.05)} fill="none" stroke="#d7c29a" strokeWidth="2" opacity=".65"/>
-                    {Array.from({length:floors},(_,fl)=><g key={'floor-'+fl}>
-                      {[-.62,-.18,.28,.66].map((px,wi)=><g key={wi}>
-                        <rect x={w*px-4} y={d*.28+fl*13} width="9" height="10" rx="1" fill={seed%3===0?'#d9e0cb':'#e8d39c'} stroke="#4d4839" strokeWidth="1.1"/>
-                        <path d={'M'+(w*px+.5)+' '+(d*.28+fl*13)+'v10'} stroke="#6f7d73" strokeWidth="1"/>
-                      </g>)}
-                      {fl<floors-1&&<path d={'M-'+(w*.86)+' '+(d*.28+fl*13+11)+'h'+(w*1.72)} stroke="#c9b58a" strokeWidth="3" opacity=".72"/>}
-                    </g>)}
-                    {!villa&&!industrial&&<g className="building-balcony-rails">
-                      <path d={'M-'+(w*.78)+' '+(d*.28+wall*.55)+'h'+(w*1.56)+'v4h-'+(w*1.56)+'z'} fill="#5e5848" stroke="#d4c19a" strokeWidth="1.2"/>
-                      <path d={'M-'+(w*.72)+' '+(d*.28+wall*.55-5)+'v9m'+(w*.36)+' -9v9m'+(w*.36)+' -9v9m'+(w*.36)+' -9v9'} stroke="#e3d2ad" strokeWidth="1.5"/>
-                    </g>}
-                    {isShop&&<g className="planned-shopfront">
-                      <path d={'M-'+(w*.68)+' '+(wall-2)+'h'+(w*1.36)+'v'+(d*.55)+'h-'+(w*1.36)+'z'} fill="#25332d" stroke="#e0c38d" strokeWidth="2"/>
-                      <path d={'M-'+(w*.58)+' '+(wall+3)+'h'+(w*.46)+'v'+(d*.4)+'h-'+(w*.46)+'z M'+(w*.12)+' '+(wall+3)+'h'+(w*.46)+'v'+(d*.4)+'h-'+(w*.46)+'z'} fill="#9dbab3" stroke="#e5d9b8" strokeWidth="1.4"/>
-                      <path d={'M-'+(w*.75)+' '+(wall-4)+'h'+(w*1.5)+'l-'+(w*.12)+' -10h-'+(w*1.26)+'z'} fill="#d9bd88" stroke="#594a35" strokeWidth="1.4"/>
-                      <path d={'M-'+(w*.68)+' '+(wall-12)+'l'+(w*.12)+' 8m'+(w*.22)+' -8l'+(w*.12)+' 8m'+(w*.22)+' -8l'+(w*.12)+' 8m'+(w*.22)+' -8l'+(w*.12)+' 8'} stroke="#a64e3e" strokeWidth="5"/>
-                      <rect x={-w*.62} y={wall-25} width={w*1.24} height="9" rx="2" fill="#263b34" stroke="#dfc28c" strokeWidth="1.2"/>
-                      <text x="0" y={wall-18} textAnchor="middle" fill="#f4e3bd" fontSize="7" fontWeight="bold">MARKET</text>
-                    </g>}
-                    {industrial&&<g>
-                      <path d={'M-'+(w*.65)+' -'+(d*.22)+'v-20h10v20 M'+(w*.28)+' -'+(d*.38)+'v-26h10v26'} fill="#41483f" stroke="#d1c09a" strokeWidth="2"/>
-                      <path d={'M-'+(w*.62)+' -'+(d*.22-20)+'q-9 -10 0 -16q9 8 0 16'} fill="#c7c9bc" opacity=".32"/>
-                    </g>}
-                    <path d={'M-'+(w*.24)+' '+(wall+d*.55)+'h'+(w*.48)+'v'+(d*.44)+'h-'+(w*.48)+'z'} fill="#28302b" stroke="#d3b985" strokeWidth="1.5"/>
-                    <path d={'M-'+(w*.24)+' '+(wall+d*.55)+'h'+(w*.48)} stroke="#f1dca8" strokeWidth="2"/>
-                    <path d={'M-'+(w*.84)+' '+(wall+d*.7)+'h'+(w*.18)+'v'+(d*.12)+'h-'+(w*.18)+'z'} fill="#a9c2b5" stroke="#4d584d" strokeWidth="1"/>
-                    <path d={'M'+(w*.25)+' -'+(d*.25)+'h'+(w*.24)+'v8h-'+(w*.24)+'z'} fill="#3d463d" stroke="#d2c19a" strokeWidth="1.1"/>
-                    <ellipse cx={w*.7} cy={wall+d*.83} rx="6" ry="3" fill="#171e18" opacity=".5"/>
-                  </g>;
-                })}
-              </g>;
-            })}
-          </g>
+          {/* Decorative placeholder houses removed: only registered/player-owned buildings render below. */}
           <g className="admin-defined-architecture">
             {cityStructures.filter(b=>['bank','police','hospital','city_hall','office','park','factory','garage','warehouse'].includes(b.building_type)).map(b=>{
               const x=Number(b.x)*26,y=Number(b.y)*32;
