@@ -2841,5 +2841,12 @@
   width:2600px!important;
   height:3200px!important;
   inset:auto!important;
-  transform:none!important;
+  transform:matrix(1.06,.612,-1.06,.612,4218,3025)!important;
+  transform-origin:0 0!important;
 }
+
+
+/* CITY REBUILD · stage 1: true affine isometric map projection */
+.game-app .map-full-panel .map-world{perspective:none!important;transform-style:flat!important}
+.game-app .map-full-panel .map-world .ios-city-map{overflow:visible!important}
+.game-app .map-full-panel .map-world .map-buildings{transform-origin:0 0!important}
