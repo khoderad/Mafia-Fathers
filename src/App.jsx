@@ -747,11 +747,12 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     Math.abs(x-p.x)<rx+p.rx+gap&&Math.abs(y-p.y)<ry+p.ry+gap;
   const allocateCityFootprint=(entity,kind)=>{
     const rx=kind==='park'?88:kind==='civic'?66:kind==='commercial'?58:56;
-    const ry=kind==='park'?76:kind==='civic'?88:kind==='commercial'?76:82;
+    const ry=kind==='park'?76:kind==='civic'?104:kind==='commercial'?100:kind==='residential'?100:82;
     const rawX=kind==='residential'?Number(entity.map_x)*26:Number(entity.x)*26;
     const rawY=kind==='residential'?Number(entity.map_y)*32:Number(entity.y)*32;
     const preferred={x:Number.isFinite(rawX)?rawX:1300,y:Number.isFinite(rawY)?rawY:1600};
     const candidates=cityPlacementCandidates.filter(p=>
+      plannedCityBlocks.some(block=>p.x>=block.x+rx&&p.x<=block.x+block.w-rx&&p.y>=block.y+ry&&p.y<=block.y+block.h-ry)&&
       isRoadClear(p.x,p.y,rx,ry)&&
       !occupiedCityFootprints.some(o=>overlapsCityFootprint(p.x,p.y,rx,ry,o))
     );
