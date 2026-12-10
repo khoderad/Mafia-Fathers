@@ -128,7 +128,7 @@ export default function CityAsset({ type = 'home', label = '', night = false }) 
       </>}
     </>}
     <path d="M12 151H98" stroke="#f0e2c5" strokeWidth="3" opacity=".9"/>
-    {night && <path d="M31 117h5M88 117h5" stroke="#ffe39a" strokeWidth="4" strokeLinecap="round" filter="url(#nc-soft-glow)"/>}
+    {night && <path d="M31 117h5M88 117h5" stroke="#ffe39a" strokeWidth="4" strokeLinecap="round"/>}
     <text x="65" y="170" textAnchor="middle" className="nc-asset-label">{label}</text>
   </g>;
 }
