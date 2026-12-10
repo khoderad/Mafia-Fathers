@@ -2996,3 +2996,32 @@
 .game-app .map-world .phaser-host canvas{display:none!important;visibility:hidden!important;pointer-events:none!important}
 .game-app .map-world .phaser-host{position:relative;background:transparent!important}
 .game-app .map-world .nexora-empty-grid{z-index:3;pointer-events:auto;touch-action:none}
+
+/* Nexora City · SimCity BuildIt-inspired original isometric asset pass */
+.game-app .ios-city-map .nc-asset{
+  filter:drop-shadow(0 5px 3px rgba(13,24,17,.32));
+  transform-box:fill-box;
+  transform-origin:center bottom;
+  transition:filter .25s ease,transform .25s ease;
+}
+.game-app .ios-city-map .nc-asset-label{
+  font:700 9px 'DM Sans',sans-serif;
+  letter-spacing:.65px;
+  fill:#fff4d9;
+  stroke:#263329;
+  stroke-width:2.6px;
+  stroke-linejoin:round;
+  paint-order:stroke;
+}
+.game-app .city-night .ios-city-map .nc-asset{
+  filter:brightness(.86) saturate(.9) drop-shadow(0 6px 5px rgba(0,0,0,.52));
+}
+.game-app .ios-city-map .nc-asset-park{
+  filter:drop-shadow(0 5px 4px rgba(14,35,17,.38));
+}
+.game-app .ios-city-map .nc-asset-park circle{
+  filter:drop-shadow(0 2px 2px rgba(18,42,19,.3));
+}
+@media(prefers-reduced-motion:reduce){
+  .game-app .ios-city-map .nc-asset{transition:none}
+}
