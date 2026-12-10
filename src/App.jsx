@@ -1138,7 +1138,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
         type: Phaser.AUTO, width:worldWidth, height:worldHeight, parent:host.current,
         backgroundColor:'#171b19', scene:CityScene,
         scale:{mode:Phaser.Scale.NONE},
-        render:{antialias:true, antialiasGL:true, pixelArt:false, roundPixels:false, transparent:false}
+        render:{antialias:!window.matchMedia('(max-width: 700px), (pointer: coarse)').matches, antialiasGL:!window.matchMedia('(max-width: 700px), (pointer: coarse)').matches, pixelArt:false, roundPixels:window.matchMedia('(max-width: 700px), (pointer: coarse)').matches, transparent:false}
       });
     }).catch(err => console.error('Unable to load city renderer',err));
     return () => { cancelled=true; instance?.destroy(true); };
