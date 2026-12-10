@@ -1961,8 +1961,6 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                 {isNight&&<g><path d="M14 -5L52 -15L52 -2L14 -1Z" fill="#fff2b0" opacity=".2"/><path d="M14 1L52 2L52 15L14 5Z" fill="#fff2b0" opacity=".2"/><circle cx="14" cy="-4" r="2" fill="#fff7c9"/><circle cx="14" cy="4" r="2" fill="#fff7c9"/></g>}
               </g>;
             })}
-          </g>;
-            })}
           </g>
 </svg>}
       </div>
