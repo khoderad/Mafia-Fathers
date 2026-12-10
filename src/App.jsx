@@ -1484,6 +1484,39 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               <path d="M-26 4h4M24 4h3" stroke="#f0dca5" strokeWidth="2"/>
             </g>)}
           </g>
+          <g className="city-life-layer" pointerEvents="none">
+            <g className="moving-city-car traffic-car-one" transform="translate(360 690)">
+              <ellipse cy="10" rx="27" ry="9" fill="#080e0b" opacity=".42"/>
+              <path d="M-25 2l7 -12h29l14 12v10h-50z" fill="#b8a16d" stroke="#e1d0a7" strokeWidth="1.5"/>
+              <path d="M-13 -8h22l8 9h-37z" fill="#9db9b5" stroke="#34443e" strokeWidth="1.2"/>
+              <circle cx="-15" cy="11" r="4" fill="#171b18"/><circle cx="16" cy="11" r="4" fill="#171b18"/>
+              <path d="M-24 4h4M23 4h3" stroke="#ffe6a4" strokeWidth="2.5"/>
+            </g>
+            <g className="moving-city-car traffic-car-two" transform="translate(1740 1570) rotate(90)">
+              <ellipse cy="10" rx="27" ry="9" fill="#080e0b" opacity=".42"/>
+              <path d="M-25 2l7 -12h29l14 12v10h-50z" fill="#607b82" stroke="#c1d0c6" strokeWidth="1.5"/>
+              <path d="M-13 -8h22l8 9h-37z" fill="#a9c5c1" stroke="#34443e" strokeWidth="1.2"/>
+              <circle cx="-15" cy="11" r="4" fill="#171b18"/><circle cx="16" cy="11" r="4" fill="#171b18"/>
+              <path d="M-24 4h4M23 4h3" stroke="#ffe6a4" strokeWidth="2.5"/>
+            </g>
+            <g className="moving-city-car traffic-car-three" transform="translate(900 2450)">
+              <ellipse cy="10" rx="27" ry="9" fill="#080e0b" opacity=".42"/>
+              <path d="M-25 2l7 -12h29l14 12v10h-50z" fill="#8a5145" stroke="#d6b6a0" strokeWidth="1.5"/>
+              <path d="M-13 -8h22l8 9h-37z" fill="#a9c5c1" stroke="#34443e" strokeWidth="1.2"/>
+              <circle cx="-15" cy="11" r="4" fill="#171b18"/><circle cx="16" cy="11" r="4" fill="#171b18"/>
+              <path d="M-24 4h4M23 4h3" stroke="#ffe6a4" strokeWidth="2.5"/>
+            </g>
+            <g className="city-pedestrian pedestrian-one" transform="translate(800 920)">
+              <ellipse cy="12" rx="8" ry="3" fill="#101610" opacity=".5"/>
+              <circle cy="-12" r="5" fill="#d7b58a" stroke="#30291f" strokeWidth="1"/>
+              <path d="M0 -6v13m0 -8l-6 5m6 -5l6 5m-6 3l-5 9m5 -9l5 9" fill="none" stroke="#d7c49c" strokeWidth="3" strokeLinecap="round"/>
+            </g>
+            <g className="city-pedestrian pedestrian-two" transform="translate(1900 2150)">
+              <ellipse cy="12" rx="8" ry="3" fill="#101610" opacity=".5"/>
+              <circle cy="-12" r="5" fill="#c99d78" stroke="#30291f" strokeWidth="1"/>
+              <path d="M0 -6v13m0 -8l-6 5m6 -5l6 5m-6 3l-5 9m5 -9l5 9" fill="none" stroke="#9cae9a" strokeWidth="3" strokeLinecap="round"/>
+            </g>
+          </g>
           <g className="civic-buildings">
             {[
               {x:1300,y:1600,w:210,h:145,name:'CITY HALL',kind:'civic'},
