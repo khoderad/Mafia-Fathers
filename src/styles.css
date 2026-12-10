@@ -2417,3 +2417,51 @@
   .game-app .ios-city-map .city-pedestrian,
   .game-app .ios-city-map .animated-street-glow{animation:none!important;will-change:auto}
 }
+
+
+/* GRAPHICS STAGE 7 · living water, fountains and park canopy */
+.game-app .ios-city-map .ocean-ripples .ocean-ripple{
+  stroke-dasharray:18 34;
+  animation:oceanRippleDrift 8s linear infinite, oceanRippleFade 4.8s ease-in-out infinite alternate;
+}
+.game-app .ios-city-map .ocean-ripples .ripple-1{animation-delay:-2s,-1.2s;animation-duration:10s,5.5s}
+.game-app .ios-city-map .ocean-ripples .ripple-2{animation-delay:-4s,-2.1s;animation-duration:12s,6s}
+.game-app .ios-city-map .ocean-ripples .ripple-3{animation-delay:-1s,-.7s;animation-duration:9s,5s}
+.game-app .ios-city-map .shore-shimmer{
+  stroke-dasharray:14 28;
+  animation:shorelineGlint 18s linear infinite, shorelineBreath 6s ease-in-out infinite alternate;
+}
+.game-app .ios-city-map .park-fountain path:nth-of-type(3){
+  stroke-dasharray:7 5;
+  animation:fountainFlow 1.7s linear infinite, fountainSparkle 2.4s ease-in-out infinite alternate;
+}
+.game-app .ios-city-map .park-fountain ellipse:nth-of-type(2){
+  animation:fountainPool 3.2s ease-in-out infinite alternate;
+  transform-box:fill-box;
+  transform-origin:center;
+}
+.game-app .ios-city-map .park-fountain circle{
+  animation:fountainDrop 1.8s ease-in-out infinite alternate;
+}
+.game-app .ios-city-map .park-tree circle{
+  animation:canopyLight 5s ease-in-out infinite alternate;
+}
+.game-app .ios-city-map .park-tree circle:nth-of-type(2){animation-delay:-1.7s}
+.game-app .ios-city-map .park-tree circle:nth-of-type(3){animation-delay:-3.1s}
+@keyframes oceanRippleDrift{to{stroke-dashoffset:-104}}
+@keyframes oceanRippleFade{from{opacity:.08}to{opacity:.3}}
+@keyframes shorelineGlint{to{stroke-dashoffset:-168}}
+@keyframes shorelineBreath{from{opacity:.2}to{opacity:.62}}
+@keyframes fountainFlow{to{stroke-dashoffset:-24}}
+@keyframes fountainSparkle{from{opacity:.42}to{opacity:1}}
+@keyframes fountainPool{from{scale:.94;opacity:.78}to{scale:1.06;opacity:1}}
+@keyframes fountainDrop{from{opacity:.45}to{opacity:1}}
+@keyframes canopyLight{from{opacity:.72}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  .game-app .ios-city-map .ocean-ripples .ocean-ripple,
+  .game-app .ios-city-map .shore-shimmer,
+  .game-app .ios-city-map .park-fountain path,
+  .game-app .ios-city-map .park-fountain ellipse,
+  .game-app .ios-city-map .park-fountain circle,
+  .game-app .ios-city-map .park-tree circle{animation:none!important}
+}
