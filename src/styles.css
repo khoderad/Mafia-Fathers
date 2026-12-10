@@ -2850,3 +2850,23 @@
 .game-app .map-full-panel .map-world{perspective:none!important;transform-style:flat!important}
 .game-app .map-full-panel .map-world .ios-city-map{overflow:visible!important}
 .game-app .map-full-panel .map-world .map-buildings{transform-origin:0 0!important}
+
+
+/* CITY REBUILD · stage 2 refinement: visible individual home parcels */
+.game-app .home-lot-shadow{
+  pointer-events:none;
+  filter:blur(1.4px);
+}
+.game-app .home-lot-boundary{
+  pointer-events:none;
+  stroke-linejoin:round;
+  vector-effect:non-scaling-stroke;
+  opacity:.62;
+}
+.game-app .home-model:hover .home-lot-boundary{
+  opacity:.95;
+  stroke:#e0c58c;
+}
+@media (prefers-reduced-motion:reduce){
+  .game-app .home-lot-boundary{transition:none!important}
+}
