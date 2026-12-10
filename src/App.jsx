@@ -1353,12 +1353,54 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <circle cx="37" cy="127" r="10" fill="#252c2b" stroke="#d7d0b8" strokeWidth="3"/>
                               <circle cx="88" cy="127" r="10" fill="#252c2b" stroke="#d7d0b8" strokeWidth="3"/>
                             </g>}
-                            {type==='realtor'&&<g>
-                              <path d="M12 129L60 43L109 129Z" fill="#c6ad79" stroke="#f0dfb8" strokeWidth="3"/>
-                              <path d="M29 91L60 62L91 91V139H29Z" fill="#e8d8b9" stroke="#8c795f" strokeWidth="3"/>
-                              <path d="M21 91L60 52L99 91" fill="none" stroke="#416c4d" strokeWidth="9"/>
-                              <rect x="53" y="105" width="15" height="34" fill="#76553b"/>
-                              <path d="M79 55L95 39L108 52" fill="none" stroke="#e8c86c" strokeWidth="5"/>
+                            {type==='realtor'&&<g className="realtor-office-3d">
+                              <path d="M5 140L30 121H116L92 157H5Z" fill="#b9a98d" stroke="#e5d7bd" strokeWidth="2"/>
+                              <path d="M10 133L31 120H113L92 141H10Z" fill="#d9d4c7"/>
+                              <path d="M17 76H91V137H17Z" fill="#d8c6ae" stroke="#776b61" strokeWidth="2"/>
+                              <path d="M91 76L113 60V122L91 137Z" fill="#b58a68" stroke="#776b61" strokeWidth="2"/>
+                              <path d="M10 76L34 51H113L91 76Z" fill="#f1e4d3" stroke="#88776b" strokeWidth="2"/>
+                              <path d="M17 85H91V93H17Z" fill="#236fa7"/>
+                              <path d="M17 115H91V123H17Z" fill="#df8741"/>
+                              <path d="M91 85L113 69V77L91 93Z" fill="#1e5c92"/>
+                              <path d="M91 115L113 99V107L91 123Z" fill="#c76f34"/>
+                              <rect x="24" y="98" width="16" height="15" fill="#75b9d0" stroke="#f3e7d4" strokeWidth="2"/>
+                              <rect x="46" y="98" width="16" height="15" fill="#75b9d0" stroke="#f3e7d4" strokeWidth="2"/>
+                              <rect x="68" y="98" width="16" height="15" fill="#75b9d0" stroke="#f3e7d4" strokeWidth="2"/>
+                              <path d="M32 98V113M54 98V113M76 98V113" stroke="#d7eef0" strokeWidth="1.5"/>
+                              <rect x="43" y="124" width="24" height="13" fill="#355d72" stroke="#f1e6d5" strokeWidth="2"/>
+                              <path d="M55 124V137" stroke="#dce8df" strokeWidth="1.5"/>
+                              <path d="M14 76L30 59H95V76Z" fill="#f5eee2" stroke="#a78b6c" strokeWidth="2"/>
+                              <path d="M20 78L20 53L38 35L58 53V78Z" fill="#2d78ad" stroke="#f2d18a" strokeWidth="3"/>
+                              <path d="M16 53L38 30L61 53" fill="none" stroke="#f1b94c" strokeWidth="6" strokeLinejoin="round"/>
+                              <rect x="24" y="56" width="29" height="19" rx="2" fill="#2373aa" stroke="#f7cf69" strokeWidth="3"/>
+                              <text x="38.5" y="70" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#fff4d5">املاک</text>
+                              <path d="M22 80H87" stroke="#f4bd4c" strokeWidth="5"/>
+                              <rect x="26" y="79" width="60" height="17" rx="2" fill="#2373aa" stroke="#f5d078" strokeWidth="2"/>
+                              <text x="56" y="86" textAnchor="middle" fontSize="5.8" fontWeight="bold" fill="#fff">مشاور املاک</text>
+                              <text x="56" y="93" textAnchor="middle" fontSize="4.7" fontWeight="bold" fill="#ffe18b">REAL ESTATE</text>
+                              <path d="M96 98L109 89V111L96 120Z" fill="#2773a5" stroke="#e8d9bf" strokeWidth="2"/>
+                              <path d="M99 103L104 99L109 103L104 107Z" fill="#f3c35b"/>
+                              <rect x="31" y="18" width="26" height="14" rx="2" fill="#6c7780" stroke="#e8dfd1" strokeWidth="2"/>
+                              <circle cx="44" cy="25" r="5" fill="#414b53" stroke="#d7d9d3" strokeWidth="1.5"/>
+                              <path d="M40 25H48M44 21V29" stroke="#b8c2c1" strokeWidth="1"/>
+                              <path d="M71 23L83 15L96 23L84 31Z" fill="#2d77b5" stroke="#dce8e7" strokeWidth="1.5"/>
+                              <path d="M75 22L83 17L90 22L82 27Z" fill="#8bc5df"/>
+                              <path d="M10 142H94" stroke="#f4ead8" strokeWidth="3"/>
+                              {[[15,119],[105,126],[20,145],[101,145]].map(([tx,ty],i)=><g key={'realtor-landscape-'+i}>
+                                <circle cx={tx} cy={ty+5} r="7" fill="#365b37" opacity=".3"/>
+                                <circle cx={tx} cy={ty} r="7" fill={i%2?'#4c8546':'#61944e'} stroke="#a8c77d" strokeWidth="1.3"/>
+                              </g>)}
+                              <g transform="translate(7 146) scale(.31)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#2889c5" stroke="#52636a" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#b8dce2" stroke="#52636a" strokeWidth="2"/>
+                                <circle cx="18" cy="17" r="7" fill="#30383b"/><circle cx="65" cy="17" r="7" fill="#30383b"/>
+                              </g>
+                              <g transform="translate(78 146) scale(.31)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#e7a5d1" stroke="#52636a" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#b8dce2" stroke="#52636a" strokeWidth="2"/>
+                                <circle cx="18" cy="17" r="7" fill="#30383b"/><circle cx="65" cy="17" r="7" fill="#30383b"/>
+                              </g>
+                              <path d="M5 148L17 140L27 148" fill="none" stroke="#e8dfcc" strokeWidth="2"/>
                             </g>}
                             {type==='factory'&&<g>
                               <path d="M9 132L30 113H112L91 150H9Z" fill="#aeb49e"/>
