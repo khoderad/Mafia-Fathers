@@ -1417,6 +1417,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           {onlinePlayers.map((p,i)=>{const q=isoPointFromLegacy(Number(p.x),Number(p.y));return <div key={p.user_id||i} className="player-map-marker other-player" style={{left:(q.x/2600*100)+'%',top:(q.y/3200*100)+'%',zIndex:200+q.depth}}><span>{String(p.username||'P').slice(0,1).toUpperCase()}</span><small>{p.username||'PLAYER'}</small></div>;})}
         </div>
       </div>
+    </div>
     <div className="map-clock" aria-label="Iran local time"><span>IRAN</span><b>{iranClock.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</b></div>
     <div className="map-compass">N ↑</div>
     <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(.12)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(-.12)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => {const rect=viewport.current?.getBoundingClientRect();if(rect){const zoom=clamp(Math.min(rect.width/worldWidth,rect.height/worldHeight)*.96,.02,.5);setView({x:0,y:0,zoom});}}} aria-label="Fit island">⌖</button><button type="button" className={cameraMode==='follow'?'camera-active':''} onPointerDown={e=>e.stopPropagation()} onClick={()=>{const next=cameraMode==='follow'?'free':'follow';setCameraMode(next);if(next==='follow')centerPlayerAt(playerPosition);}} aria-label="Toggle follow camera">{cameraMode==='follow'?'◎':'◉'}</button></div>
