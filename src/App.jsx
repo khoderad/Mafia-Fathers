@@ -1296,7 +1296,9 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           </g>
           <g className="residential-houses">
             {Array.from({length:24},(_,iy)=>Array.from({length:24},(_,ix)=>{
-              const x=225+ix*92, y=225+iy*118;
+              // Wider block spacing gives every home a non-overlapping parcel
+              // and keeps the visual density readable at the island zoom level.
+              const x=225+ix*112, y=225+iy*142;
               // Test the complete building parcel against every real road
               // segment, including the interrupted central avenue and civic ring.
               const roadClearance=cityRoadSegments.some(segment=>
