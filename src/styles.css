@@ -2264,3 +2264,24 @@
   .game-app .building.chosen::after,
   .game-app .player-map-marker.is-walking span{animation:none!important}
 }
+
+/* GRAPHICS STAGE 5 · cinematic day/night lighting, atmosphere and performance */
+.game-app .map-shell{isolation:isolate;background:#17221f}
+.game-app .ios-city-map{filter:drop-shadow(0 18px 28px rgba(0,0,0,.28));transition:filter .8s ease}
+.game-app .city-day .ios-city-map{filter:saturate(1.04) contrast(1.025) drop-shadow(0 18px 28px rgba(0,0,0,.28))}
+.game-app .city-night .ios-city-map{filter:saturate(.82) brightness(.76) contrast(1.12) drop-shadow(0 18px 28px rgba(0,0,0,.42))}
+.game-app .city-night .ios-city-map .lamp-halo,.game-app .city-night .ios-city-map .signal-halo{opacity:.72!important;filter:drop-shadow(0 0 7px rgba(255,215,139,.88))}
+.game-app .city-night .ios-city-map .lamp-core,.game-app .city-night .ios-city-map .vehicle-headlight{filter:drop-shadow(0 0 7px rgba(255,225,163,.95))}
+.game-app .city-night .ios-city-map .street-glow{opacity:.2!important;filter:blur(5px) drop-shadow(0 0 12px rgba(255,208,123,.62))}
+.game-app .city-night .ios-city-map .vehicle-taillight{filter:drop-shadow(0 0 5px rgba(255,91,70,.9))}
+.game-app .city-night .ios-city-map .shore-shimmer{opacity:.22;filter:drop-shadow(0 0 7px rgba(119,195,205,.35))}
+.game-app .city-night .ios-city-map .city-building-model,.game-app .city-night .ios-city-map .home-model,.game-app .city-night .ios-city-map .admin-defined-architecture>g,.game-app .city-night .ios-city-map .residential-map-building{filter:brightness(.9) drop-shadow(0 7px 6px rgba(0,0,0,.68))}
+.game-app .city-night .ios-city-map .signature-building-model text,.game-app .city-night .ios-city-map .district-labels text,.game-app .city-night .ios-city-map .district-name-label text{fill:#e8d8b4}
+.game-app .city-day .ios-city-map .lamp-halo,.game-app .city-day .ios-city-map .signal-halo{opacity:.12}
+.game-app .city-day .ios-city-map .street-glow{opacity:.06}
+.game-app .city-night .ios-city-map .waterfront-details{filter:brightness(.78) drop-shadow(0 5px 5px rgba(0,0,0,.65))}
+.game-app .player-map-marker{filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
+.game-app .player-map-marker span{box-shadow:0 0 0 2px rgba(235,205,143,.32),0 0 16px rgba(239,199,119,.28)}
+.game-app .city-night .player-map-marker span{box-shadow:0 0 0 2px rgba(255,220,158,.52),0 0 20px rgba(255,204,116,.62)}
+@media(max-width:700px){.game-app .ios-city-map{filter:none}.game-app .city-night .ios-city-map{filter:brightness(.82) saturate(.86) contrast(1.08)}.game-app .city-night .ios-city-map .city-building-model,.game-app .city-night .ios-city-map .home-model,.game-app .city-night .ios-city-map .admin-defined-architecture>g,.game-app .city-night .ios-city-map .residential-map-building{filter:drop-shadow(0 3px 3px rgba(0,0,0,.58))}}
+@media(prefers-reduced-motion:reduce){.game-app .ios-city-map{transition:none}}
