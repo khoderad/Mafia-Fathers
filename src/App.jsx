@@ -683,7 +683,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   // is the protected half-width including a safe building/sidewalk margin.
   const cityRoadSegments = [
     [120,620,2480,620,72],[120,1500,2480,1500,72],[120,2380,2450,2380,72],
-    [680,120,680,3070,72],[1450,120,1450,3070,72],
+    [680,120,680,3070,72],
     [120,1050,2470,1050,66],[120,1950,2440,1950,66],
     [1050,120,1050,3070,66],[1850,120,1850,2950,66],
     [1300,120,1300,1370,72],[1300,1830,1300,3070,72],
@@ -1323,7 +1323,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             <path d="M1080 1370H1520V1830H1080Z" stroke="#414640" strokeWidth="30"/>
             {[
               {d:"M120 620H2480",k:"street"},{d:"M120 1500H2480",k:"street"},{d:"M120 2380H2450",k:"street"},
-              {d:"M680 120V3070",k:"street"},{d:"M1450 120V3070",k:"street"},
+              {d:"M680 120V3070",k:"street"},
               {d:"M120 1050H2470",k:"alley"},{d:"M120 1950H2440",k:"alley"},
               {d:"M1050 120V3070",k:"alley"},{d:"M1850 120V2950",k:"alley"},
               {d:"M1300 120V1370",k:"street"},{d:"M1300 1830V3070",k:"street"},
@@ -1333,7 +1333,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               <path d={r.d} stroke={r.k==="street"?"#414640":"#373d37"} strokeWidth={r.k==="street"?30:18}/>
               <path d={r.d} stroke="#c4b998" strokeWidth={r.k==="street"?1.4:1} strokeDasharray={r.k==="street"?"15 18":"5 14"} opacity=".62"/>
             </g>)}
-            {[[680,620],[1450,620],[2200,620],[680,1500],[2200,1500],[680,2380],[1450,2380],[2200,2380],[1050,1050],[1850,1050],[1050,1950],[1850,1950]].map(([x,y],i)=><g key={'four-way-'+i} transform={'translate('+x+' '+y+')'} className="four-way-junction"><rect x="-18" y="-18" width="36" height="36" fill="#414640" stroke="#202522" strokeWidth="3"/><path d="M-13 0H13M0 -13V13" stroke="#c9bc9c" strokeWidth="1.5"/></g>)}
+            {[[680,620],[2200,620],[680,1500],[2200,1500],[680,2380],[2200,2380],[1050,1050],[1850,1050],[1050,1950],[1850,1950]].map(([x,y],i)=><g key={'four-way-'+i} transform={'translate('+x+' '+y+')'} className="four-way-junction"><rect x="-18" y="-18" width="36" height="36" fill="#414640" stroke="#202522" strokeWidth="3"/><path d="M-13 0H13M0 -13V13" stroke="#c9bc9c" strokeWidth="1.5"/></g>)}
             {[[520,190],[2390,420],[2440,850],[2440,1360],[2445,1900],[2410,2430],[2150,2840],[1680,2980],[1200,3060],[670,3035],[225,2770],[155,1700],[185,600]].map(([x,y],i)=><g key={'coastal-tee-'+i} className="three-way-junction" transform={'translate('+x+' '+y+')'}><circle r="10" fill="#c9bc9c" stroke="#202522" strokeWidth="3"/></g>)}
           </g>
           <g className="district-labels" pointerEvents="none">
@@ -1353,7 +1353,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             <g transform="translate(520 2450)"><rect x="-130" y="-30" width="260" height="52" rx="8" fill="#121713" opacity=".68"/><text textAnchor="middle" y="4" fill="#c9a38d" fontSize="23" letterSpacing="4">UNDERWORLD</text></g>
           </g>
           <g className="road-markings" fill="none" stroke="#e4d8b8" strokeWidth="7" opacity=".62">
-            {[620,1500,2380].map(y=><g key={'cross-h-'+y}>{[680,1450].map(x=><g key={x}>{Array.from({length:7},(_,i)=><path key={i} d={'M'+(x-58+i*18)+' '+(y-28)+'v56'}/>)}</g>)}</g>)}
+            {[620,1500,2380].map(y=><g key={'cross-h-'+y}>{[680].map(x=><g key={x}>{Array.from({length:7},(_,i)=><path key={i} d={'M'+(x-58+i*18)+' '+(y-28)+'v56'}/>)}</g>)}</g>)}
             {[680,1450].map(x=><g key={'cross-v-'+x}>{[620,1500,2380].map(y=><g key={y}>{Array.from({length:7},(_,i)=><path key={i} d={'M'+(x-28)+' '+(y-58+i*18)+'h56'}/>)}</g>)}</g>)}
           </g>
           <g className="roadside-details" fill="none" pointerEvents="none">
@@ -1361,7 +1361,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               <path d={'M150 '+(y-21)+'H2450 M150 '+(y+21)+'H2450'} stroke="#b4ad91" strokeWidth="2.4" opacity=".46"/>
               <path d={'M150 '+(y-25)+'H2450 M150 '+(y+25)+'H2450'} stroke="#111713" strokeWidth="2" opacity=".42"/>
             </g>)}
-            {[680,1450].map(x=><g key={'curb-v-'+x}>
+            {[680].map(x=><g key={'curb-v-'+x}>
               <path d={'M'+(x-21)+' 130V3040 M'+(x+21)+' 130V3040'} stroke="#b4ad91" strokeWidth="2.4" opacity=".42"/>
               <path d={'M'+(x-25)+' 130V3040 M'+(x+25)+' 130V3040'} stroke="#111713" strokeWidth="2" opacity=".38"/>
             </g>)}
