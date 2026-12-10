@@ -2593,3 +2593,101 @@
     animation:none!important;
   }
 }
+
+
+/* GRAPHICS STAGE 11 · tactile selection, tap ripple and focus feedback */
+.game-app .map-buildings .building,
+.game-app .map-buildings .land-plot,
+.game-app .map-buildings .shared-city-building,
+.game-app .map-buildings .admin-building-hit{
+  -webkit-tap-highlight-color:transparent;
+  transform-origin:center;
+  transition:filter .16s ease,scale .16s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.game-app .map-buildings .building::after,
+.game-app .map-buildings .land-plot::after,
+.game-app .map-buildings .shared-city-building::after,
+.game-app .map-buildings .admin-building-hit::after{
+  content:"";
+  position:absolute;
+  inset:-9px;
+  border:2px solid rgba(242,205,135,0);
+  border-radius:inherit;
+  pointer-events:none;
+  opacity:0;
+  scale:.72;
+}
+.game-app .map-buildings .building:active,
+.game-app .map-buildings .land-plot:active,
+.game-app .map-buildings .shared-city-building:active,
+.game-app .map-buildings .admin-building-hit:active{
+  scale:.93;
+  filter:brightness(1.42) drop-shadow(0 0 12px rgba(244,202,125,.62));
+}
+.game-app .map-buildings .building:active::after,
+.game-app .map-buildings .land-plot:active::after,
+.game-app .map-buildings .shared-city-building:active::after,
+.game-app .map-buildings .admin-building-hit:active::after{
+  opacity:1;
+  animation:cityTapRipple .48s ease-out;
+}
+.game-app .map-buildings .building:active .building-icon,
+.game-app .map-buildings .shared-city-building:active span,
+.game-app .map-buildings .land-plot:active span{
+  scale:1.18;
+  filter:brightness(1.5);
+}
+.game-app .map-buildings .building.chosen,
+.game-app .map-buildings .land-plot.chosen{
+  z-index:12;
+  filter:brightness(1.2) drop-shadow(0 0 13px rgba(241,198,116,.68));
+}
+.game-app .map-buildings .building.chosen::after,
+.game-app .map-buildings .land-plot.chosen::after{
+  opacity:1;
+  border-color:rgba(242,205,135,.78);
+  scale:1;
+  animation:citySelectedHalo 1.9s ease-out infinite;
+}
+.game-app .map-buildings .shared-city-building:focus-visible,
+.game-app .map-buildings .admin-building-hit:focus-visible{
+  outline:2px solid #f2cd87;
+  outline-offset:5px;
+  filter:brightness(1.25) drop-shadow(0 0 10px rgba(242,205,135,.58));
+}
+.game-app .map-buildings .building:focus-visible,
+.game-app .map-buildings .land-plot:focus-visible{
+  outline:2px solid #f2cd87;
+  outline-offset:5px;
+}
+.game-app .map-buildings .shared-city-building:active small,
+.game-app .map-buildings .building:active .building-label{
+  color:#fff0c9;
+}
+@keyframes cityTapRipple{
+  0%{opacity:.9;scale:.62;border-color:rgba(242,205,135,.95)}
+  100%{opacity:0;scale:1.42;border-color:rgba(242,205,135,0)}
+}
+@keyframes citySelectedHalo{
+  0%{opacity:.85;scale:.9}
+  72%,100%{opacity:0;scale:1.38}
+}
+@media(hover:hover) and (pointer:fine){
+  .game-app .map-buildings .building:hover,
+  .game-app .map-buildings .land-plot:hover,
+  .game-app .map-buildings .shared-city-building:hover{
+    filter:brightness(1.2) drop-shadow(0 0 9px rgba(242,205,135,.42));
+    z-index:10;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .game-app .map-buildings .building,
+  .game-app .map-buildings .land-plot,
+  .game-app .map-buildings .shared-city-building,
+  .game-app .map-buildings .admin-building-hit{transition:none!important}
+  .game-app .map-buildings .building:active::after,
+  .game-app .map-buildings .land-plot:active::after,
+  .game-app .map-buildings .shared-city-building:active::after,
+  .game-app .map-buildings .building.chosen::after,
+  .game-app .map-buildings .land-plot.chosen::after{animation:none!important}
+}
