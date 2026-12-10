@@ -3018,3 +3018,16 @@
  .game-app .isocity-building-art{width:480px;height:480px}
  .game-app .isocity-label{font-size:20px;padding:5px 9px}
 }
+
+
+/* FIX: keep the IsoCity building overlay visible while hiding only the legacy overlay */
+.game-app .map-world .isocity-building-layer{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  z-index:5!important;
+}
+.game-app .map-world .isocity-building-layer .isocity-building-art{
+  visibility:visible!important;
+  opacity:1!important;
+}
