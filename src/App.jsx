@@ -696,6 +696,42 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     const t=clamp(((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy||1),0,1);
     return Math.hypot(px-(x1+t*dx),py-(y1+t*dy));
   };
+  // Shops must occupy off-street parcels. Resolve a display-only safe lot
+  // around their saved map coordinate; never alter the database coordinates.
+  const commercialShopDisplayPositions = new Map();
+  const placedShopLots = [];
+  residentialBuildings.filter(b=>b.building_type==='commercial').forEach(shop=>{
+    const ox=Number(shop.map_x)*26, oy=Number(shop.map_y)*32;
+    if(!Number.isFinite(ox)||!Number.isFinite(oy)) return;
+    const isSafe=(x,y)=>{
+      if(x<190||x>2440||y<170||y>3070) return false;
+      if(cityRoadSegments.some(seg=>distanceToRoadSegment(x,y,seg)<seg[4]+92)) return false;
+      if(cityStructures.some(s=>{
+        const sx=Number(s.x)*26,sy=Number(s.y)*32;
+        return Number.isFinite(sx)&&Number.isFinite(sy)&&Math.hypot(x-sx,y-sy)<175;
+      })) return false;
+      if(residentialBuildings.some(other=>{
+        if(other.id===shop.id||other.building_type==='commercial') return false;
+        const bx=Number(other.map_x)*26,by=Number(other.map_y)*32;
+        return Number.isFinite(bx)&&Number.isFinite(by)&&Math.hypot(x-bx,y-by)<125;
+      })) return false;
+      if(placedShopLots.some(p=>Math.hypot(x-p.x,y-p.y)<170)) return false;
+      return true;
+    };
+    let best=null;
+    // Search nearest available parcel in a deterministic expanding grid.
+    for(let ring=0;ring<=14&&!best;ring++){
+      const candidates=[];
+      for(let gx=-ring;gx<=ring;gx++) for(let gy=-ring;gy<=ring;gy++){
+        if(Math.max(Math.abs(gx),Math.abs(gy))!==ring) continue;
+        const x=Math.round((ox+gx*58)/29)*29;
+        const y=Math.round((oy+gy*58)/29)*29;
+        if(isSafe(x,y)) candidates.push({x,y,d:Math.hypot(x-ox,y-oy)});
+      }
+      if(candidates.length) best=candidates.sort((a,b)=>a.d-b.d)[0];
+    }
+    if(best){commercialShopDisplayPositions.set(shop.id,best);placedShopLots.push(best);}
+  });
   const isIOS = typeof navigator !== 'undefined' && (
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
@@ -1423,7 +1459,10 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           </g>
           <g className="residential-building-markers">
             {residentialBuildings.map((b,index)=>{
-              const x=Number(b.map_x)*26,y=Number(b.map_y)*32;
+              const shopLot=b.building_type==='commercial'?commercialShopDisplayPositions.get(b.id):null;
+              // If no safe parcel exists, do not draw a shop on the road.
+              if(b.building_type==='commercial'&&!shopLot)return null;
+              const x=shopLot?shopLot.x:Number(b.map_x)*26,y=shopLot?shopLot.y:Number(b.map_y)*32;
               const w=30,h=34,levels=Math.min(20,Number(b.floors)||20);
               return <g key={b.id} transform={'translate('+x+' '+y+')'} className={'residential-map-building '+(b.building_type==='commercial'?'commercial-map-building':'')}
                 onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();onSelectResidentialBuilding?.(b);}} role="button" tabIndex="0"
