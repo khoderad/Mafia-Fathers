@@ -1324,6 +1324,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               const wall=["#584638","#66503e","#4f5142","#625a4a","#735943"][h.seed%5];
               const side=["#302e27","#3b3930","#30372f","#39352c","#40352d"][h.seed%5];
               return <g key={'dense-home-'+h.ix+'-'+h.iy} transform={'translate('+h.x+' '+h.y+') scale(1.12)'} className={'home-model '+h.type}>
+                <path className="home-lot-shadow" d={'M-'+(w+15)+' 0L0 -19 '+(w+15)+' 0 0 19Z'} fill="#101710" opacity=".48"/>
+                <path className="home-lot-boundary" d={'M-'+(w+12)+' 0L0 -16 '+(w+12)+' 0 0 16Z'} fill={h.seed%3===0?"#536348":"#665a43"} stroke="#b6a176" strokeWidth="1.1" strokeDasharray="3 3" opacity=".9"/>
                 <path d={'M-'+w+' 4L0 -'+(height*.48)+' '+w+' 4 0 '+(height*.48)+'Z'} fill="#101410" opacity=".42"/>
                 <path d={'M-'+w+' 0L0 -'+(height*.48)+' '+w+' 0 0 '+(height*.48)+'Z'} fill={roof} stroke="#aa9568" strokeWidth="1.2"/>
                 <path d={'M-'+w+' 0V'+height+'L0 '+(height+height*.48)+'V'+(height*.48)+'Z'} fill={wall} stroke="#8c7956" strokeWidth=".9"/>
