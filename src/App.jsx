@@ -852,8 +852,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const residentialBuildingPositions=new Map();
   const visualTypeForBuilding=(type,source)=>({
     city_hall:'townhall',hospital:'hospital',police:'police',bank:'bank',
-    park:'park',factory:'factory',nightclub:'club',club:'club',casino:'casino',
-    taxi:'taxi',taxi_stand:'taxi',realtor:'realtor',real_estate:'realtor',
+    park:'park',factory:'factory',office:'realtor',garage:'taxi',warehouse:'factory',
+    nightclub:'club',club:'club',casino:'casino',taxi:'taxi',taxi_stand:'taxi',realtor:'realtor',real_estate:'realtor',
     gunshop:'gunshop',gun_shop:'gunshop',shop:'shop',commercial:'shop',
     residential:'home',apartment:'largeHome',large_residential:'largeHome',
     tower:'tower',courthouse:'court',court:'court'
