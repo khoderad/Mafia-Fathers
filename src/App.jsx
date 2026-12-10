@@ -668,11 +668,14 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const [isWalking, setIsWalking] = useState(false);
   const [trafficCars, setTrafficCars] = useState([]);
   const trafficRoutes = (() => {
-    const verticals=[630,962,1294,1626,1958], horizontals=[740,1170,1600,2030,2460], laneOffset=12;
-    // Each route stays inside the painted road corridor, one lane off the road centerline.
+    // Road corridors are 32 px wide vertically and 40 px wide horizontally.
+    // Every vehicle follows the same right-hand traffic lane: the lane centre
+    // is offset 8 px from the road centreline, never the roadside/curb edge.
+    const verticals=[630,962,1294,1626,1958], horizontals=[740,1170,1600,2030,2460], laneOffset=8;
     const routes=[];
     for(let row=0;row<horizontals.length-1;row++){for(let col=0;col<verticals.length-1;col++){
-      const left=verticals[col]+8,right=verticals[col+1]-8,top=horizontals[row]+8,bottom=horizontals[row+1]-8;
+      const left=verticals[col]+16+laneOffset,right=verticals[col+1]+16-laneOffset;
+      const top=horizontals[row]+20+laneOffset,bottom=horizontals[row+1]+20-laneOffset;
       const points=[[left,top],[right,top],[right,bottom],[left,bottom]];
       const lengths=points.map((p,i)=>{const q=points[(i+1)%points.length];return Math.hypot(q[0]-p[0],q[1]-p[1]);});
       const cumulative=[0];lengths.forEach(v=>cumulative.push(cumulative[cumulative.length-1]+v));
@@ -680,10 +683,13 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     }}
     return routes;
   })();
+  const trafficRoutesKey=trafficRoutes.map(route=>route.points.map(point=>point.join(',')).join(';')).join('|');
   useEffect(() => {
     const colors=['#e74b4b','#328fe5','#f2b638','#f1f0e9','#36b77a','#9b6bd3','#ef8735','#4ec5c8','#d85c91','#8b98a5','#e6d34a','#4775d6','#e66b36','#5c9b57','#d0a2e8','#8e6d4d'];
     const perRoute=Array(trafficRoutes.length).fill(0);for(let id=0;id<50;id++)perRoute[id%trafficRoutes.length]++;
     const used=Array(trafficRoutes.length).fill(0);
+    // Rebuild the complete fleet together so no vehicle can retain an old
+    // curb-side route after the lane geometry changes.
     const cars=Array.from({length:50},(_,id)=>{const routeIndex=id%trafficRoutes.length,slot=used[routeIndex]++,count=perRoute[routeIndex],route=trafficRoutes[routeIndex];return {id,color:colors[id%colors.length],routeIndex,progress:route.total*slot/count,waitUntil:0};});
     setTrafficCars(cars.map(car=>({...car})));
     let frame=0,last=0,lastPaint=0;
@@ -697,7 +703,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       });
       cars.splice(0,cars.length,...next);if(now-lastPaint>45){lastPaint=now;setTrafficCars(cars.map(car=>({...car})));}frame=requestAnimationFrame(animate);
     };frame=requestAnimationFrame(animate);return()=>cancelAnimationFrame(frame);
-  }, []);
+  }, [trafficRoutesKey]);
   const lastPresenceAt = useRef(0);
   const [onlinePlayers, setOnlinePlayers] = useState([]);
   const presenceChannel = useRef(null);
