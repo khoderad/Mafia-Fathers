@@ -1925,6 +1925,23 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             </g>)}
           </g>
           </g>
+          <g className="harbor-boats" pointerEvents="none">
+            {[
+              {x:2545,y:1040,s:1.05,c:'#e8e0c9',deck:'#9a7953'},
+              {x:2570,y:1510,s:.82,c:'#d8e2dc',deck:'#526c70'},
+              {x:2540,y:2070,s:1.12,c:'#d6d0bd',deck:'#8a5d49'}
+            ].map((boat,i)=><g key={'harbor-boat-'+i} transform={'translate('+boat.x+' '+boat.y+') scale('+boat.s+')'}>
+              <ellipse cx="4" cy="12" rx="38" ry="15" fill="#07151a" opacity=".55"/>
+              <path d="M-42 0L-30 -13H27L43 0 29 18H-28Z" fill="#1b2929" stroke="#d5c6a2" strokeWidth="2.4"/>
+              <path d="M-35 -1L-26 -10H25L36 -1 25 12H-25Z" fill={boat.c} stroke="#3f4a43" strokeWidth="1.5"/>
+              <path d="M-17 -8H12V7H-17Z" fill={boat.deck} stroke="#e0d2ad" strokeWidth="1.4"/>
+              <path d="M-10 -6H5V-1H-10Z" fill="#a9c5c1" stroke="#455a57" strokeWidth="1"/>
+              <path d="M-4 -8V-18H7V-8" fill="#d5d2c4" stroke="#4d5149" strokeWidth="1.2"/>
+              <path d="M-4 -18H7" stroke="#f0e4c8" strokeWidth="2"/>
+              <path d="M-28 14H24" stroke="#8c684b" strokeWidth="2"/>
+              <circle cx="31" cy="2" r="2.4" fill="#f6dfa3"/>
+            </g>)}
+          </g>
           
 </svg>}
       </div>
