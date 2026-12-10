@@ -2465,3 +2465,34 @@
   .game-app .ios-city-map .park-fountain circle,
   .game-app .ios-city-map .park-tree circle{animation:none!important}
 }
+
+
+/* GRAPHICS STAGE 8 · civic entrances, lit doors and architectural signage */
+.game-app .ios-city-map .civic-entrance-details{
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.62));
+}
+.game-app .ios-city-map .civic-entrance-details rect{
+  filter:drop-shadow(0 0 3px rgba(246,205,126,.42));
+}
+.game-app .ios-city-map .civic-entrance-details circle{
+  filter:drop-shadow(0 0 4px rgba(255,215,139,.9));
+}
+.game-app .ios-city-map .admin-defined-architecture>g{
+  transition:filter .2s ease;
+}
+.game-app .city-night .ios-city-map .civic-entrance-details rect,
+.game-app .city-night .ios-city-map .civic-entrance-details circle{
+  filter:drop-shadow(0 0 5px rgba(255,207,123,.95));
+}
+.game-app .ios-city-map .admin-defined-architecture text{
+  paint-order:stroke;
+  stroke:#111710;
+  stroke-width:3px;
+  stroke-linejoin:round;
+}
+@media(max-width:700px){
+  .game-app .ios-city-map .civic-entrance-details{filter:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .game-app .ios-city-map .admin-defined-architecture>g{transition:none}
+}
