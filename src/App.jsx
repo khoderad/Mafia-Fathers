@@ -1171,39 +1171,99 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                           if(type==='empty')return null;
                           return <g key={'lot-'+sector} className={'nexora-placed-lot lot-'+type} transform={'translate('+px+' '+py+')'+(isTownHall?' scale(1.25)':'')}>
                             <ellipse cx="65" cy="151" rx="54" ry="10" fill="#17231b" opacity=".32"/>
-                            {(type==='home'||type==='largeHome')&&<g className={'residential-3d residential-3d-v'+((r*7+c*3+sector)%4)}>
+                            {(type==='home'||type==='largeHome')&&<g className={'residential-3d residential-3d-v'+((r*7+c*3+sector)%4)} transform="translate(0 0)">
                               {(()=>{
                                 const v=(r*7+c*3+sector)%4;
-                                const floors=type==='largeHome'?5:4;
-                                const palette=[
-                                  {front:'#e8e4dc',side:'#9d8f83',accent:'#b8794e',roof:'#d5c9b8'},
-                                  {front:'#d9e3e5',side:'#718b91',accent:'#e2b96e',roof:'#aebfc0'},
-                                  {front:'#e4c69f',side:'#a87955',accent:'#f0dfc2',roof:'#927052'},
-                                  {front:'#e9e9e4',side:'#8d9996',accent:'#c18c54',roof:'#b8b8ad'}
+                                const floors=type==='largeHome'?6:4;
+                                const p=[
+                                  {front:'#f1eee7',side:'#9ca7a7',trim:'#ffffff',accent:'#c98755',glass:'#3986a0',roof:'#4b5861',shadow:'#27343b'},
+                                  {front:'#e8e4d8',side:'#b9a47f',trim:'#fff1d8',accent:'#d7b477',glass:'#287f9e',roof:'#66727a',shadow:'#33424a'},
+                                  {front:'#d9c0a1',side:'#a87955',trim:'#f5dfbd',accent:'#e39a50',glass:'#347f9b',roof:'#57545a',shadow:'#392f2c'},
+                                  {front:'#eef0ed',side:'#7c8b91',trim:'#ffffff',accent:'#4d5964',glass:'#247c9f',roof:'#39434d',shadow:'#222d38'}
                                 ][v];
-                                return <g>
-                                  <path d="M5 137L29 119H119L94 158H5Z" fill="#b9aa83" stroke="#e9ddc4" strokeWidth="2"/>
-                                  <path d="M22 48H89V137H22Z" fill={palette.front} stroke="#756f67" strokeWidth="2"/>
-                                  <path d="M89 48L112 32V120L89 137Z" fill={palette.side} stroke="#625e58" strokeWidth="2"/>
-                                  <path d="M18 48L45 25L119 32L89 55Z" fill={palette.roof} stroke="#756d62" strokeWidth="2"/>
-                                  {Array.from({length:floors},(_,i)=>{
-                                    const y=57+i*17;
-                                    return <g key={'res-floor-'+i}>
-                                      <path d={'M26 '+y+'H85'} stroke={palette.accent} strokeWidth="2.5"/>
-                                      {Array.from({length:3},(_,j)=><g key={'res-window-'+i+'-'+j}>
-                                        <rect x={29+j*18} y={y+3} width="12" height="10" rx="1" fill="#77aab4" stroke="#f6eee0" strokeWidth="1.5"/>
-                                        <path d={'M'+(29+j*18)+' '+(y+12)+'H'+(41+j*18)} stroke={palette.accent} strokeWidth="2"/>
-                                      </g>)}
-                                      <path d={'M91 '+(y+2)+'l15 -10v10l-15 10z'} fill="#c7d8d6" stroke="#f4ead8" strokeWidth="1"/>
-                                    </g>;
-                                  })}
-                                  {v===0&&<g><path d="M35 25V16H69V25" fill="#b8794e" stroke="#6e6257" strokeWidth="2"/><path d="M31 19H73" stroke="#f0dfc2" strokeWidth="3"/></g>}
-                                  {v===1&&<g><path d="M24 45Q55 28 88 45" fill="none" stroke="#5d8990" strokeWidth="5"/><path d="M25 43V137M87 44V137" stroke="#f5f2e9" strokeWidth="3"/></g>}
-                                  {v===2&&<g><path d="M18 47L42 20L119 28L91 53Z" fill="#d9b17d" stroke="#8d704f" strokeWidth="2"/><path d="M46 24V44" stroke="#fff0d6" strokeWidth="3"/></g>}
-                                  {v===3&&<g><path d="M30 30H77V43H30Z" fill="#bd8c55" stroke="#746d63" strokeWidth="2"/><path d="M34 30V18H73V30" fill="none" stroke="#e6c58e" strokeWidth="3"/><circle cx="104" cy="27" r="5" fill="#5b8750"/></g>}
-                                  {Array.from({length:4},(_,i)=><g key={'res-balcony-'+i}><path d={'M24 '+(70+i*17)+'H87'} stroke="#d8d5ca" strokeWidth="2"/><path d={'M24 '+(70+i*17)+'v7h18v-7M63 '+(70+i*17)+'v7h24v-7'} fill="none" stroke="#e9e8df" strokeWidth="1.5"/></g>)}
-                                  <rect x="51" y="116" width="17" height="21" fill="#76553b" stroke="#e8dcc5" strokeWidth="1.5"/>
-                                  <path d="M19 141H91L112 126" fill="none" stroke="#f3e7d0" strokeWidth="3"/>
+                                const floorYs=Array.from({length:floors},(_,i)=>105-i*15);
+                                return <g className="residential-architecture">
+                                  <ellipse cx="65" cy="151" rx="60" ry="12" fill="#15231c" opacity=".32"/>
+                                  <path d="M1 139L29 119L128 119L99 164L1 164Z" fill="#b9aa89" stroke="#f6ead3" strokeWidth="2.2"/>
+                                  <path d="M5 139L29 122L124 122L97 158L5 158Z" fill="#6a9852" stroke="#d6e5ad" strokeWidth="1.5"/>
+                                  <path d="M8 138L29 124L119 124L96 153L8 153Z" fill="#8bbd61" opacity=".75"/>
+                                  <path d="M18 54L91 54L113 38L113 128L91 145L18 145Z" fill={p.side} stroke="#5d6665" strokeWidth="1.8"/>
+                                  <path d="M18 54L91 54L91 145L18 145Z" fill={p.front} stroke="#737b78" strokeWidth="1.8"/>
+                                  <path d="M91 54L113 38V128L91 145Z" fill={p.side} stroke="#5b6566" strokeWidth="1.8"/>
+                                  <path d="M14 54L40 30L119 37L91 61Z" fill={p.roof} stroke="#d6cbb9" strokeWidth="2"/>
+                                  <path d="M18 52L42 34L113 40L91 58Z" fill="#6d777b" stroke={p.trim} strokeWidth="1.5"/>
+                                  <path d="M18 54L91 54L91 61L18 61Z" fill={p.trim}/>
+                                  <path d="M91 54L113 38V45L91 61Z" fill="#e7e5dc"/>
+                                  {floorYs.map((fy,i)=><g key={'res-floor-detail-'+i}>
+                                    <path d={'M18 '+(fy+14)+'H91'} stroke={p.accent} strokeWidth="2.2"/>
+                                    <path d={'M91 '+(fy+14)+'L113 '+(fy-2)} stroke="#f4e7d2" strokeWidth="1.5"/>
+                                    {Array.from({length:3},(_,j)=><g key={'res-window-'+i+'-'+j}>
+                                      <rect x={24+j*21} y={fy} width="14" height="11" rx="1.2" fill={p.glass} stroke={p.trim} strokeWidth="1.8"/>
+                                      <path d={'M'+(31+j*21)+' '+fy+'v11'} stroke="#bce5e9" strokeWidth="1.2" opacity=".9"/>
+                                      <path d={'M'+(24+j*21)+' '+(fy+10)+'h14'} stroke={p.shadow} strokeWidth="1"/>
+                                      <path d={'M'+(94+j*5)+' '+(fy-1-j*3)+'l7 -5v10l-7 5z'} fill={p.glass} stroke={p.trim} strokeWidth="1"/>
+                                    </g>)}
+                                    <path d={'M20 '+(fy+13)+'H91'} stroke="#f7f0e5" strokeWidth="1.3"/>
+                                    {v!==1&&<g>
+                                      <path d={'M21 '+(fy+1)+'H43V'+(fy+5)+'H21Z'} fill="#d8e2df" stroke="#65777b" strokeWidth="1"/>
+                                      <path d={'M21 '+(fy+5)+'V'+(fy+9)+'M43 '+(fy+5)+'V'+(fy+9)+'M21 '+(fy+9)+'H43'} stroke={p.trim} strokeWidth="1.4"/>
+                                      <path d={'M25 '+(fy+3)+'h14'} stroke="#a9d8db" strokeWidth="1"/>
+                                      <path d={'M23 '+(fy+1)+'q8 -5 18 0'} fill="none" stroke="#f4f4e9" strokeWidth="1.4"/>
+                                      <path d={'M27 '+(fy+1)+'v-3h10v3'} fill="none" stroke="#5e7d62" strokeWidth="1"/>
+                                    </g>}
+                                  </g>)}
+                                  {v===1&&<g>
+                                    <path d="M17 58Q53 42 91 58V65Q53 49 17 65Z" fill="#d9e8e5" stroke="#7d9997" strokeWidth="1.5"/>
+                                    <path d="M18 73Q53 57 91 73V78Q53 62 18 78Z" fill="#d9e8e5" stroke="#7d9997" strokeWidth="1.5"/>
+                                    <path d="M18 88Q53 72 91 88V93Q53 77 18 93Z" fill="#d9e8e5" stroke="#7d9997" strokeWidth="1.5"/>
+                                    <path d="M18 103Q53 87 91 103V108Q53 92 18 108Z" fill="#d9e8e5" stroke="#7d9997" strokeWidth="1.5"/>
+                                  </g>}
+                                  {v!==1&&floorYs.slice(0,Math.min(floors,5)).map((fy,i)=><g key={'res-balcony-'+i}>
+                                    <path d={'M20 '+(fy+12)+'H46V'+(fy+17)+'H20Z'} fill="#e7e5dc" stroke="#87918c" strokeWidth="1"/>
+                                    <path d={'M20 '+(fy+12)+'v-5h26v5M25 '+(fy+7)+'v5M32 '+(fy+7)+'v5M39 '+(fy+7)+'v5'} fill="none" stroke="#f7f6ed" strokeWidth="1.3"/>
+                                    <path d={'M23 '+(fy+6)+'q5 -7 10 0'} fill="none" stroke="#5b9650" strokeWidth="2.5"/>
+                                    <circle cx="27" cy={fy+5} r="2.2" fill="#6db64d"/>
+                                  </g>)}
+                                  {v===0&&<g>
+                                    <path d="M48 30V17H76V30" fill="#c9824e" stroke="#f0d7b5" strokeWidth="2"/>
+                                    <path d="M44 18H80V23H44Z" fill="#f3e5d0"/>
+                                    <path d="M50 18V13H74V18" fill="none" stroke="#9e6843" strokeWidth="2"/>
+                                    <path d="M97 30l13 -9v7l-13 9Z" fill="#b5c3c0"/>
+                                  </g>}
+                                  {v===2&&<g>
+                                    <path d="M17 51L42 25L119 33L91 58Z" fill="#e4b77d" stroke="#fff0d6" strokeWidth="2"/>
+                                    <path d="M44 29L91 33L91 39L44 35Z" fill="#a96e42"/>
+                                    <path d="M49 29V45M58 30V46M67 31V47" stroke="#f6dfbd" strokeWidth="2"/>
+                                  </g>}
+                                  {v===3&&<g>
+                                    <path d="M29 36H76V48H29Z" fill="#3c4a56" stroke="#c7d0cf" strokeWidth="1.5"/>
+                                    <path d="M34 36V23H72V36" fill="none" stroke="#e6c58e" strokeWidth="3"/>
+                                    <path d="M35 23H71" stroke="#f7e3b8" strokeWidth="3"/>
+                                    <path d="M96 35L109 26V38L96 47Z" fill="#43525b"/>
+                                  </g>}
+                                  <path d="M45 145V123Q45 116 53 116H67Q75 116 75 123V145Z" fill="#4a6672" stroke="#f3e4cb" strokeWidth="2"/>
+                                  <path d="M52 121H68V145H52Z" fill="#8bc3cb" stroke="#dcebe3" strokeWidth="1.2"/>
+                                  <path d="M60 121V145" stroke="#d8eeee" strokeWidth="1.2"/>
+                                  <path d="M40 145H81" stroke="#f7ebd5" strokeWidth="3"/>
+                                  <path d="M17 146L92 146L114 130" fill="none" stroke="#f4e8d2" strokeWidth="2.5"/>
+                                  <path d="M18 149L91 149L107 137" fill="none" stroke="#8c9b8a" strokeWidth="1.5"/>
+                                  {[[12,133],[108,132],[24,153],[96,154],[9,91],[115,87]].map(([tx,ty],i)=><g key={'res-landscape-'+i}>
+                                    <ellipse cx={tx+2} cy={ty+5} rx="8" ry="3.5" fill="#28442c" opacity=".35"/>
+                                    <circle cx={tx} cy={ty} r={i<2?8:5.5} fill={i%2?'#3e8b42':'#62a94d'} stroke="#b8d78a" strokeWidth="1.3"/>
+                                    <circle cx={tx-2} cy={ty-2} r={i<2?3:2} fill="#8ecf5b"/>
+                                  </g>)}
+                                  <g transform="translate(7 143)">
+                                    <path d="M0 0L9 -7H27L34 0V8H0Z" fill={v===2?'#d9a14d':'#3e8bb2'} stroke="#35474b" strokeWidth="1"/>
+                                    <path d="M9 -7L14 -12H24L27 -7Z" fill="#b7dce5" stroke="#35474b" strokeWidth="1"/>
+                                    <circle cx="8" cy="8" r="3" fill="#273137"/><circle cx="27" cy="8" r="3" fill="#273137"/>
+                                  </g>
+                                  <g transform="translate(83 151)">
+                                    <rect x="0" y="-7" width="17" height="6" rx="2" fill="#e7d6b7" stroke="#8b806d" strokeWidth="1"/>
+                                    <path d="M3 -8V-12M14 -8V-12" stroke="#765c43" strokeWidth="1.2"/>
+                                  </g>
+                                  <path d="M13 136L13 123M117 129L117 116" stroke="#6c5844" strokeWidth="2"/>
+                                  <circle cx="13" cy="121" r="3.5" fill="#5c9b4a" stroke="#c1d99a" strokeWidth="1"/>
+                                  <circle cx="117" cy="114" r="3.5" fill="#5c9b4a" stroke="#c1d99a" strokeWidth="1"/>
                                 </g>;
                               })()}
                             </g>}{type==='shop'&&<g className="city-store-3d">
