@@ -669,7 +669,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const [trafficCars, setTrafficCars] = useState([]);
   useEffect(() => {
     // Traffic stays on the real road centerlines and uses one ordered queue.
-    const route=[[630,740],[962,740],[1294,740],[1626,740],[1958,740],[1958,1170],[1958,1600],[1958,2030],[1626,2030],[1294,2030],[962,2030],[630,2030],[630,1600],[630,1170]];
+    const route=[[630,740],[962,740],[1294,740],[1626,740],[1958,740],[1958,1170],[1958,1600],[1958,2030],[1626,2030],[1294,2030],[962,2030],[630,2030],[630,1600],[630,1170],[630,740]];
     const lengths=route.slice(0,-1).map((p,i)=>Math.hypot(route[i+1][0]-p[0],route[i+1][1]-p[1]));
     const cumulative=[0]; lengths.forEach(v=>cumulative.push(cumulative[cumulative.length-1]+v));
     const total=cumulative[cumulative.length-1];
