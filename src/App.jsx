@@ -1354,14 +1354,14 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           </g>
           <g className="road-markings" fill="none" stroke="#e4d8b8" strokeWidth="7" opacity=".62">
             {[620,1500,2380].map(y=><g key={'cross-h-'+y}>{[680,1450].map(x=><g key={x}>{Array.from({length:7},(_,i)=><path key={i} d={'M'+(x-58+i*18)+' '+(y-28)+'v56'}/>)}</g>)}</g>)}
-            {[680,1450,2200].map(x=><g key={'cross-v-'+x}>{[620,1500,2380].map(y=><g key={y}>{Array.from({length:7},(_,i)=><path key={i} d={'M'+(x-28)+' '+(y-58+i*18)+'h56'}/>)}</g>)}</g>)}
+            {[680,1450].map(x=><g key={'cross-v-'+x}>{[620,1500,2380].map(y=><g key={y}>{Array.from({length:7},(_,i)=><path key={i} d={'M'+(x-28)+' '+(y-58+i*18)+'h56'}/>)}</g>)}</g>)}
           </g>
           <g className="roadside-details" fill="none" pointerEvents="none">
             {[620,1500,2380].map(y=><g key={'curb-h-'+y}>
               <path d={'M150 '+(y-21)+'H2450 M150 '+(y+21)+'H2450'} stroke="#b4ad91" strokeWidth="2.4" opacity=".46"/>
               <path d={'M150 '+(y-25)+'H2450 M150 '+(y+25)+'H2450'} stroke="#111713" strokeWidth="2" opacity=".42"/>
             </g>)}
-            {[680,1450,2200].map(x=><g key={'curb-v-'+x}>
+            {[680,1450].map(x=><g key={'curb-v-'+x}>
               <path d={'M'+(x-21)+' 130V3040 M'+(x+21)+' 130V3040'} stroke="#b4ad91" strokeWidth="2.4" opacity=".42"/>
               <path d={'M'+(x-25)+' 130V3040 M'+(x+25)+' 130V3040'} stroke="#111713" strokeWidth="2" opacity=".38"/>
             </g>)}
