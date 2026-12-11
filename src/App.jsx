@@ -2171,10 +2171,60 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                   <path d="M1836 2718V2770" stroke="#263638" strokeWidth="3"/>
                   <path d="M1821 2770H1851L1847 2782H1825Z" fill="#e0b64f" stroke="#5b4a2d" strokeWidth="3"/>
                   <path d="M1826 2782V2792Q1836 2804 1846 2792V2782" fill="none" stroke="#344447" strokeWidth="4"/>
+                  <g className="mf-crane-load">
+                    <path d="M1817 2796L1855 2796L1855 2824L1817 2824Z" fill="#c45b43" stroke="#503c34" strokeWidth="3"/>
+                    <path d="M1825 2798V2822M1835 2798V2822M1845 2798V2822" stroke="#edaa86" strokeWidth="2"/>
+                    <path d="M1814 2794L1858 2794" stroke="#e4c36e" strokeWidth="4"/>
+                  </g>
                 </g>
               </g>
               <g fill="#fff0b4"><circle cx="1778" cy="2724" r="4"/><circle cx="1884" cy="2724" r="4"/></g>
               <path d="M1775 2696L1785 2688L1795 2696M1915 2700L1925 2692L1935 2700" fill="none" stroke="#d8e0d4" strokeWidth="3"/>
+            </g>
+
+            {/* MF GRAPHICS STAGE 20 · animated forklifts, pallets and cargo transfer */}
+            <g className="mf-port-forklift mf-port-forklift-one" transform="translate(1390 2870)">
+              <ellipse cx="0" cy="20" rx="45" ry="10" fill="#071619" opacity=".32"/>
+              <path d="M-35 -3L-10 -12L18 -4L12 17L-31 17Z" fill="#d6a943" stroke="#59472d" strokeWidth="3"/>
+              <path d="M-24 -6L-8 -17L10 -11L17 -2L-15 4Z" fill="#e5bf62" stroke="#66512f" strokeWidth="3"/>
+              <path d="M-7 -15L7 -20L18 -15L4 -10Z" fill="#8fbcc5" stroke="#435b5e" strokeWidth="2"/>
+              <path d="M-31 1L-17 7L-17 15L-31 12Z" fill="#a77c35"/>
+              <path d="M20 -13L26 -13L27 18L21 18Z" fill="#394849" stroke="#202e2f" strokeWidth="2"/>
+              <path d="M27 -13L32 -13L33 18L27 18Z" fill="#e0b54f" stroke="#59472d" strokeWidth="2"/>
+              <path d="M25 -12L47 -12M28 15L53 15" stroke="#343f3d" strokeWidth="4"/>
+              <g className="mf-forklift-pallet">
+                <path d="M35 -15L58 -15L58 -2L35 -2Z" fill="#b67b43" stroke="#65472f" strokeWidth="2"/>
+                <path d="M38 -14V-3M45 -14V-3M52 -14V-3" stroke="#e0b17a" strokeWidth="1.5"/>
+                <path d="M34 -18L60 -18" stroke="#6b4b30" strokeWidth="3"/>
+              </g>
+              <g fill="#151d1e" stroke="#a6a59a" strokeWidth="2">
+                <ellipse cx="-22" cy="17" rx="8" ry="6"/><ellipse cx="11" cy="17" rx="8" ry="6"/>
+              </g>
+              <circle cx="-22" cy="17" r="2.5" fill="#c4b99a"/><circle cx="11" cy="17" r="2.5" fill="#c4b99a"/>
+              <path d="M-30 -4L-20 -8" stroke="#fff0ae" strokeWidth="3"/>
+            </g>
+            <g className="mf-port-forklift mf-port-forklift-two" transform="translate(1585 2830)">
+              <ellipse cx="0" cy="18" rx="38" ry="8" fill="#071619" opacity=".3"/>
+              <path d="M-29 -1L-8 -9L14 -3L10 14L-26 14Z" fill="#3f8790" stroke="#274a50" strokeWidth="3"/>
+              <path d="M-19 -6L-5 -14L10 -9L16 -2L-10 2Z" fill="#4c9aa1" stroke="#274a50" strokeWidth="2"/>
+              <path d="M-4 -13L8 -17L16 -12L4 -8Z" fill="#9dcbd0" stroke="#45636a" strokeWidth="2"/>
+              <path d="M17 -12L22 -12L23 16L17 16Z" fill="#394849" stroke="#202e2f" strokeWidth="2"/>
+              <path d="M22 -12L27 -12L28 16L22 16Z" fill="#d7ae53" stroke="#59472d" strokeWidth="2"/>
+              <path d="M20 -10L42 -10M23 13L46 13" stroke="#343f3d" strokeWidth="4"/>
+              <g className="mf-forklift-pallet">
+                <path d="M29 -22L48 -22L48 -11L29 -11Z" fill="#c28c50" stroke="#65472f" strokeWidth="2"/>
+                <path d="M33 -21V-12M40 -21V-12M45 -21V-12" stroke="#edc28a" strokeWidth="1.5"/>
+              </g>
+              <g fill="#151d1e" stroke="#a6a59a" strokeWidth="2"><ellipse cx="-18" cy="14" rx="7" ry="5.5"/><ellipse cx="9" cy="14" rx="7" ry="5.5"/></g>
+            </g>
+            <g className="mf-port-pallet-stack">
+              <path d="M1300 2898L1340 2886L1372 2897L1332 2910Z" fill="#b9864c" stroke="#644a32" strokeWidth="2"/>
+              <path d="M1300 2898L1332 2910V2920L1300 2908Z" fill="#805c38"/>
+              <path d="M1332 2910L1372 2897V2907L1332 2920Z" fill="#9b7041"/>
+              <path d="M1307 2897L1340 2908M1318 2894L1351 2904" stroke="#e1b77d" strokeWidth="2"/>
+              <path d="M1320 2878L1358 2867L1388 2878L1350 2890Z" fill="#d0a15c" stroke="#725334" strokeWidth="2"/>
+              <path d="M1320 2878L1350 2890V2901L1320 2889Z" fill="#916b3e"/>
+              <path d="M1350 2890L1388 2878V2889L1350 2901Z" fill="#ad8049"/>
             </g>
             <g className="mf-port-truck mf-port-truck-one" transform="translate(1510 2790)">
               <ellipse cx="0" cy="27" rx="49" ry="10" fill="#081619" opacity=".32"/>
