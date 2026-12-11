@@ -3904,3 +3904,101 @@
     animation:none!important;
   }
 }
+
+
+/* MF GRAPHICS STAGE 14 · premium ocean surface and coastal edge */
+.game-app .ios-city-map .ocean-ripples{
+  opacity:.9;
+  mix-blend-mode:screen;
+}
+.game-app .ios-city-map .ocean-ripple{
+  stroke:rgba(193,231,226,.48);
+  stroke-width:2.2;
+  filter:drop-shadow(0 0 3px rgba(112,205,211,.22));
+}
+.game-app .ios-city-map .ocean-ripple.ripple-2{
+  stroke:rgba(224,244,231,.34);
+  stroke-width:3.4;
+}
+.game-app .ios-city-map .ocean-ripple.ripple-3{
+  stroke:rgba(139,203,211,.4);
+  stroke-width:1.7;
+}
+.game-app .ios-city-map .coastal-surf{
+  filter:drop-shadow(0 1px 2px rgba(215,244,235,.22)) drop-shadow(0 4px 5px rgba(5,24,29,.3));
+}
+.game-app .ios-city-map .surf-foam{
+  stroke:#e4f5e9;
+  stroke-width:3.2;
+  stroke-linecap:round;
+  filter:drop-shadow(0 0 2px rgba(220,247,239,.46));
+}
+.game-app .ios-city-map .surf-foam-fine{
+  stroke:#b9e6df;
+  stroke-width:1.5;
+  opacity:.72;
+}
+.game-app .ios-city-map .shore-shimmer{
+  stroke:#e2edcf;
+  stroke-width:2.2;
+  filter:drop-shadow(0 0 4px rgba(238,223,173,.42));
+}
+.game-app .ios-city-map .island-coastline{
+  stroke:#b6d8cf!important;
+  stroke-width:10!important;
+  paint-order:stroke fill;
+  filter:drop-shadow(0 2px 2px rgba(4,17,20,.72)) drop-shadow(0 0 5px rgba(180,224,213,.2))!important;
+}
+.game-app .ios-city-map .beach-zone{
+  filter:drop-shadow(0 3px 2px rgba(13,24,17,.3)) drop-shadow(0 0 2px rgba(244,219,163,.2));
+}
+.game-app .ios-city-map .beach-zone path:first-child{
+  stroke-width:5;
+  stroke-linecap:round;
+  opacity:.88;
+}
+.game-app .ios-city-map .shore-rocks{
+  filter:drop-shadow(0 3px 2px rgba(2,10,13,.62)) drop-shadow(0 0 1px rgba(220,218,190,.22));
+}
+.game-app .ios-city-map .waterfront-details{
+  filter:drop-shadow(0 4px 3px rgba(3,12,16,.58));
+}
+.game-app .map-shell.city-day .ios-city-map .ocean-ripple{
+  stroke:rgba(203,239,228,.56);
+}
+.game-app .map-shell.city-night .ios-city-map .ocean-ripples{
+  opacity:.72;
+}
+.game-app .map-shell.city-night .ios-city-map .ocean-ripple{
+  stroke:rgba(123,190,216,.48);
+  filter:drop-shadow(0 0 4px rgba(91,175,218,.35));
+}
+.game-app .map-shell.city-night .ios-city-map .surf-foam{
+  stroke:#b9e2e8;
+  filter:drop-shadow(0 0 4px rgba(111,194,221,.42));
+}
+.game-app .map-shell.city-night .ios-city-map .island-coastline{
+  stroke:#86b9bd!important;
+  filter:drop-shadow(0 3px 3px rgba(0,0,0,.78)) drop-shadow(0 0 6px rgba(92,169,190,.28))!important;
+}
+@media(max-width:700px),(pointer:coarse){
+  .game-app .ios-city-map .ocean-ripple,
+  .game-app .ios-city-map .surf-foam,
+  .game-app .ios-city-map .shore-shimmer,
+  .game-app .ios-city-map .shore-rocks,
+  .game-app .ios-city-map .waterfront-details{
+    filter:none;
+  }
+  .game-app .ios-city-map .island-coastline{
+    filter:drop-shadow(0 2px 2px rgba(4,17,20,.55))!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .game-app .ios-city-map .ocean-ripple,
+  .game-app .ios-city-map .surf-foam,
+  .game-app .ios-city-map .surf-foam-fine,
+  .game-app .ios-city-map .shore-shimmer{
+    animation:none!important;
+    transition:none!important;
+  }
+}
