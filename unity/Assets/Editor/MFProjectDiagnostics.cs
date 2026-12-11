@@ -24,6 +24,7 @@ public static class MFProjectDiagnostics
         CheckAsset("Assets/Scripts/MFResidentialDistrict.cs", errors);
         CheckAsset("Assets/Scripts/MFIndustrialWorkshop.cs", errors);
         CheckAsset("Assets/Scripts/MFPerformanceProfile.cs", errors);
+        CheckAsset("Assets/Scripts/MFMaterialPalette.cs", errors);
 
         bool sceneInBuild = false;
         foreach (var scene in EditorBuildSettings.scenes)
