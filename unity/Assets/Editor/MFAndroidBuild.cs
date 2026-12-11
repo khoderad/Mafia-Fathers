@@ -11,7 +11,11 @@ public static class MFAndroidBuild
     public static void Build()
     {
         const string outputDirectory = "Build/Android";
-        const string outputPath = outputDirectory + "/MafiaFathers.apk";
+        bool emulatorValidationBuild =
+            Environment.GetEnvironmentVariable("MF_ANDROID_TEST_X86_64") == "1";
+        string outputPath = outputDirectory + (emulatorValidationBuild
+            ? "/MafiaFathers-Emulator.apk"
+            : "/MafiaFathers.apk");
 
         Directory.CreateDirectory(outputDirectory);
 
@@ -35,7 +39,11 @@ public static class MFAndroidBuild
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
         PlayerSettings.colorSpace = ColorSpace.Linear;
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
-        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+        // Keep the release artifact ARM64-only. CI creates a separate x86_64
+        // validation build so it can be launched in the hosted Android emulator.
+        PlayerSettings.Android.targetArchitectures = emulatorValidationBuild
+            ? AndroidArchitecture.X86_64
+            : AndroidArchitecture.ARM64;
         PlayerSettings.SetScriptingBackend(
             BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
 
@@ -56,6 +64,7 @@ public static class MFAndroidBuild
         }
 
         Debug.Log("MF Android APK created: " + Path.GetFullPath(outputPath) +
+                  " | Architecture: " + (emulatorValidationBuild ? "x86_64 emulator validation" : "ARM64 release") +
                   " | Size: " + report.summary.totalSize + " bytes");
     }
 }
