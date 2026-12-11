@@ -47,6 +47,27 @@ public static class MFProjectSetup
         if (pipeline == null)
             throw new System.InvalidOperationException("MF: Could not create or load a Universal Render Pipeline asset.");
 
+        // A pipeline asset without Renderer Data cannot render cameras. The previous
+        // setup created an empty URP asset, which produced "Default Renderer is missing"
+        // during the Android build and could leave the player with a black screen.
+        if (pipeline.scriptableRendererData == null)
+        {
+            ScriptableRendererData rendererData = pipeline.LoadBuiltinRendererData(RendererType.UniversalRenderer);
+            if (rendererData == null)
+                throw new System.InvalidOperationException("MF: URP could not create its built-in Universal Renderer Data.");
+
+            if (!AssetDatabase.Contains(rendererData))
+                AssetDatabase.AddObjectToAsset(rendererData, pipeline);
+
+            EditorUtility.SetDirty(rendererData);
+            EditorUtility.SetDirty(pipeline);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+        }
+
+        if (pipeline.scriptableRendererData == null)
+            throw new System.InvalidOperationException("MF: URP pipeline still has no default renderer after initialization.");
+
         GraphicsSettings.defaultRenderPipeline = pipeline;
         QualitySettings.renderPipeline = pipeline;
         EditorUtility.SetDirty(pipeline);
