@@ -58,3 +58,10 @@ The first scene creates an island, roads, a park prototype, building blockouts, 
 
 ## Important validation status
 The project files and setup instructions are committed, but the project has **not yet been opened, compiled, or rendered in Unity Editor**. No verified screenshot or Android APK exists yet. The first Unity Console result is needed before claiming a successful build.
+
+## Build an Android APK with GitHub Actions
+A Unity-specific workflow is available at `.github/workflows/unity-android-apk.yml`. It builds the current `unity/` project (not the legacy web/Capacitor app).
+
+Before running it, add a repository Actions secret named `UNITY_LICENSE` containing the Unity license activation file contents accepted by GameCI. Then open the repository's **Actions** tab, choose **Build MF Unity Android APK**, and select **Run workflow** on branch `unity-android`. If the build succeeds, download the `Mafia-Fathers-Android-APK` artifact from that run.
+
+The build entry point is `Assets/Editor/MFAndroidBuild.cs`; it targets Android ARM64, landscape, IL2CPP, and writes `Build/Android/MafiaFathers.apk`. A successful workflow run is required before an APK can be considered produced. The Unity project has not yet been compiled or validated in the Editor.
