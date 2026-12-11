@@ -49,6 +49,8 @@ public sealed class MFSceneOptimizer : MonoBehaviour
             proxy.transform.localScale=new Vector3(Mathf.Max(2,bounds.size.x*.82f),Mathf.Max(3,bounds.size.y*.78f),Mathf.Max(2,bounds.size.z*.82f));
             var pr=proxy.GetComponent<Renderer>();
             pr.sharedMaterial=MFMaterialPalette.Get(new Color(.48f,.54f,.55f));
+            pr.shadowCastingMode=ShadowCastingMode.Off;
+            pr.receiveShadows=false;
             var collider=proxy.GetComponent<Collider>(); if(collider!=null) Destroy(collider);
             var all=root.GetComponentsInChildren<Renderer>();
             var lod0=new List<Renderer>(); var lod1=new List<Renderer>();
