@@ -121,12 +121,12 @@ public sealed class MFCityBootstrap : MonoBehaviour
 
         // Stage 23: decorative traffic props only; no pedestrians.
         var traffic = new GameObject("MF_City_Traffic");
-        traffic.transform.position = Vector3.zero;
+        traffic.transform.position = new Vector3(0f, -0.8f, 0f);
         traffic.AddComponent<MFCityTraffic>().Generate();
 
         // Stage 24: additional trees, shrubs and planted medians.
         var greenery = new GameObject("MF_Greenery_Upgrade");
-        greenery.transform.position = Vector3.zero;
+        greenery.transform.position = new Vector3(0f, -0.8f, 0f);
         greenery.AddComponent<MFGreeneryUpgrade>().Generate();
     }
 
