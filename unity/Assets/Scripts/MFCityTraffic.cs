@@ -21,7 +21,10 @@ public sealed class MFCityTraffic : MonoBehaviour
         MFPrimitiveFactory.Box(root,"Vehicle_Roof",new Vector3(-.15f,1.65f,0),new Vector3(length*.5f,.12f,width*.9f),body);
         for(int side=-1;side<=1;side+=2)
         for(int axle=0;axle<2;axle++)
-            MFPrimitiveFactory.Cylinder(root,"Vehicle_Wheel",new Vector3(axle==0?-length*.3f:length*.3f,.38f,side*(width*.52f)),new Vector3(.38f,.2f,.38f),new Color(.07f,.08f,.09f));
+        {
+            var wheel=MFPrimitiveFactory.Cylinder(root,"Vehicle_Wheel",new Vector3(axle==0?-length*.3f:length*.3f,.38f,side*(width*.52f)),new Vector3(.38f,.2f,.38f),new Color(.07f,.08f,.09f));
+            wheel.transform.localRotation=Quaternion.Euler(90f,0f,0f);
+        }
         MFPrimitiveFactory.Box(root,"Vehicle_Front_Lights",new Vector3(length*.5f,.78f,0),new Vector3(.12f,.22f,width*.55f),new Color(.95f,.85f,.58f));
     }
 }
