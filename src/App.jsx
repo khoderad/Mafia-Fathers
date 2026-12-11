@@ -985,7 +985,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
         const pts = [...pointers.current.values()];
         const distance = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
         setView(v => {
-          const zoom = clamp(pinch.current.zoom * distance / pinch.current.distance, 0.035, 0.65);
+          const zoom = clamp(pinch.current.zoom * distance / pinch.current.distance, 0.01, 0.65);
           const max = limits(zoom);
           return { zoom, x: clamp(v.x, -max.x, max.x), y: clamp(v.y, -max.y, max.y) };
         });
@@ -1032,7 +1032,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     if(!rect){zoomBy(amount);return;}
     const px=clientX-rect.left-rect.width/2,py=clientY-rect.top-rect.height/2;
     setView(v=>{
-      const zoom=clamp(v.zoom*amount,.035,.65),ratio=zoom/v.zoom;
+      const zoom=clamp(v.zoom*amount,.01,.65),ratio=zoom/v.zoom;
       const max=limits(zoom);
       return {zoom,x:clamp(px-(px-v.x)*ratio,-max.x,max.x),y:clamp(py-(py-v.y)*ratio,-max.y,max.y)};
     });
@@ -1049,7 +1049,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   }
   function zoomBy(amount) {
     setView(v => {
-      const zoom = clamp(v.zoom * amount, 0.035, 0.65);
+      const zoom = clamp(v.zoom * amount, 0.01, 0.65);
       const max = limits(zoom);
       return { zoom, x: clamp(v.x, -max.x, max.x), y: clamp(v.y, -max.y, max.y) };
     });
@@ -1138,8 +1138,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     const fitWholeIsland = () => {
       const rect = viewport.current?.getBoundingClientRect();
       if (!rect?.width || !rect?.height) return;
-      const fitZoom = Math.max(rect.width / worldWidth, rect.height / worldHeight) * 0.94;
-      const zoom = clamp(fitZoom, 0.02, 0.5);
+      const fitZoom = Math.min(rect.width / worldWidth, rect.height / worldHeight) * 0.94;
+      const zoom = clamp(fitZoom, 0.01, 0.5);
       const max = limits(zoom);
       setView(v => ({ ...v, x: 0, y: clamp(0, -max.y, max.y), zoom }));
     };
