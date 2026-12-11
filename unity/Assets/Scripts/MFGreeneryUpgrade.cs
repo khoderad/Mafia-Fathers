@@ -14,8 +14,8 @@ public sealed class MFGreeneryUpgrade : MonoBehaviour
         for(int i=0;i<8;i++)
         {
             float z=62+i*27;
-            Median(new Vector3(96,.05f,z));
-            Median(new Vector3(163,.05f,z+8));
+            Median(new Vector3(88,.05f,z));
+            Median(new Vector3(171,.05f,z+8));
         }
     }
     private void Tree(Vector3 p,int seed)
@@ -30,8 +30,8 @@ public sealed class MFGreeneryUpgrade : MonoBehaviour
     }
     private void Median(Vector3 p)
     {
-        MFPrimitiveFactory.Box(transform,"Road_Median_Planter",p,new Vector3(12,.35f,1.6f),new Color(.48f,.44f,.35f));
+        MFPrimitiveFactory.Box(transform,"Road_Median_Planter",p,new Vector3(1.35f,.35f,11.5f),new Color(.48f,.44f,.35f));
         for(int i=0;i<4;i++)
-            MFPrimitiveFactory.Sphere(transform,"Median_Shrub",p+new Vector3(-4.2f+i*2.8f,.75f,0),new Vector3(1.5f,1.1f,1.3f),new Color(.17f,.38f,.19f));
+            MFPrimitiveFactory.Sphere(transform,"Median_Shrub",p+new Vector3(0,.75f,-4.2f+i*2.8f),new Vector3(1.5f,1.1f,1.3f),new Color(.17f,.38f,.19f));
     }
 }
