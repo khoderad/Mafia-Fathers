@@ -4308,3 +4308,88 @@
     will-change:auto;
   }
 }
+
+
+/* MF GRAPHICS STAGE 21 · port fuel depot, tanker logistics and night-shift lighting */
+.game-app .ios-city-map .mf-port-stage21{
+  shape-rendering:geometricPrecision;
+  stroke-linejoin:round;
+  stroke-linecap:round;
+}
+.game-app .ios-city-map .mf-port-yard-crane,
+.game-app .ios-city-map .mf-port-fuel-depot,
+.game-app .ios-city-map .mf-port-tanker{
+  filter:drop-shadow(0 4px 4px rgba(2,11,14,.42));
+}
+.game-app .ios-city-map .mf-port-yard-crane-one{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:mf-port-yard-crane-cycle 10s ease-in-out infinite;
+}
+.game-app .ios-city-map .mf-port-tanker-one{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:mf-port-tanker-roll 17s ease-in-out infinite;
+}
+.game-app .ios-city-map .mf-port-fuel-depot path[stroke="#52696a"]{
+  filter:drop-shadow(0 0 2px rgba(210,190,120,.35));
+}
+.game-app .ios-city-map .mf-port-safety-lights{
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.42));
+}
+.game-app .ios-city-map .mf-port-beacon{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:mf-port-beacon-pulse 1.25s ease-in-out infinite;
+}
+.game-app .ios-city-map .mf-port-beacon-red{animation-delay:-.62s}
+.game-app .ios-city-map .mf-port-floodlights circle{
+  filter:drop-shadow(0 0 5px rgba(255,232,165,.9));
+}
+.game-app .ios-city-map .mf-port-light-spill{opacity:.55}
+.game-app .map-shell.city-night .ios-city-map .mf-port-floodlights circle{
+  filter:drop-shadow(0 0 8px rgba(255,224,139,1));
+}
+.game-app .map-shell.city-night .ios-city-map .mf-port-light-spill{
+  opacity:1;
+  filter:blur(1px);
+}
+.game-app .map-shell.city-night .ios-city-map .mf-port-stage21 .mf-port-beacon{
+  filter:drop-shadow(0 0 7px currentColor);
+}
+.game-app .map-shell.city-night .ios-city-map .mf-port-yard-crane,
+.game-app .map-shell.city-night .ios-city-map .mf-port-fuel-depot,
+.game-app .map-shell.city-night .ios-city-map .mf-port-tanker{
+  filter:brightness(.82) drop-shadow(0 5px 5px rgba(0,0,0,.66));
+}
+@keyframes mf-port-yard-crane-cycle{
+  0%,100%{translate:0 0}
+  42%,62%{translate:0 -3px}
+}
+@keyframes mf-port-tanker-roll{
+  0%,100%{translate:0 0}
+  38%,58%{translate:-9px 2px}
+}
+@keyframes mf-port-beacon-pulse{
+  0%,100%{opacity:.48;scale:.82}
+  50%{opacity:1;scale:1.18}
+}
+@media(max-width:700px),(pointer:coarse){
+  .game-app .ios-city-map .mf-port-yard-crane,
+  .game-app .ios-city-map .mf-port-fuel-depot,
+  .game-app .ios-city-map .mf-port-tanker,
+  .game-app .ios-city-map .mf-port-safety-lights{
+    filter:none;
+  }
+  .game-app .ios-city-map .mf-port-tanker-one{animation-duration:23s}
+}
+@media(prefers-reduced-motion:reduce){
+  .game-app .ios-city-map .mf-port-stage21 *,
+  .game-app .ios-city-map .mf-port-stage21{
+    animation:none!important;
+    transition:none!important;
+    translate:none!important;
+    scale:1!important;
+    will-change:auto;
+  }
+}
