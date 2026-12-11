@@ -90,6 +90,9 @@ public sealed class MFCityBootstrap : MonoBehaviour
         }
 
         BuildPark(new Vector3(48f, -0.7f, 95f));
+        var buildingShowcase = new GameObject("MF_Building_Showcase");
+        buildingShowcase.transform.position = new Vector3(50f, -0.8f, 270f);
+        buildingShowcase.AddComponent<MFBuildingKitPreview>().Generate();
         BuildPrototypeBuilding(new Vector3(112f, -0.8f, 112f));
         BuildSimpleBuilding(new Vector3(77f, -0.8f, 112f), new Vector3(12f, 8f, 11f), new Color(0.72f, 0.52f, 0.36f));
         BuildSimpleBuilding(new Vector3(145f, -0.8f, 112f), new Vector3(13f, 11f, 12f), new Color(0.57f, 0.66f, 0.66f));
