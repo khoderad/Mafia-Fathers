@@ -43,6 +43,13 @@ public static class MFProjectSetup
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+        PlayerSettings.colorSpace = ColorSpace.Linear;
+        PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+        PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[]
+        {
+            GraphicsDeviceType.Vulkan,
+            GraphicsDeviceType.OpenGLES3
+        });
         AssetDatabase.SaveAssets();
     }
 
