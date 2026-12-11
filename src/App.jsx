@@ -1670,10 +1670,19 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <rect x="52" y="116" width="15" height="23" fill="#7d6548"/>
                             </g>}
                             {(type==='park'||type==='green')&&<g className="full-green-park-3d">
+                              {/* Raised park plinth: visible side faces create a stronger isometric footprint. */}
+                              <path d="M1 7L64 1L129 7V179L64 185L1 179Z" fill="#294d31" stroke="#1b3827" strokeWidth="2"/>
+                              <path d="M1 169L64 175L129 169V179L64 185L1 179Z" fill="#315d37"/>
+                              <path d="M129 7V169L121 174V12Z" fill="#397341" opacity=".9"/>
                               <rect x="1" y="1" width="128" height="174" rx="7" fill="#4f9b42" stroke="#d7e5a5" strokeWidth="3"/>
                               <path d="M5 88L64 42L125 88L64 166Z" fill="#75b957" opacity=".8"/>
                               <path d="M8 88L64 43L121 88L64 163Z" fill="none" stroke="#e4d4b0" strokeWidth="12" strokeLinejoin="round"/>
                               <path d="M8 88L64 43L121 88L64 163Z" fill="none" stroke="#f8edcf" strokeWidth="2" strokeLinejoin="round"/>
+                              {/* Fine stone joints and planted lawn islands. */}
+                              <path d="M64 45L64 161M10 88L64 129L119 88M36 65L64 86L92 65" fill="none" stroke="#c9b895" strokeWidth="1" strokeDasharray="2 5" opacity=".7"/>
+                              <path d="M5 87L18 77L31 87L18 97Z M98 110L111 101L123 110L111 119Z" fill="#4a963d" stroke="#a8cb78" strokeWidth="1"/>
+                              <path d="M5 87L18 77L31 87L18 97Z M98 110L111 101L123 110L111 119Z" fill="none" stroke="#d4e4a0" strokeWidth="1" strokeDasharray="2 2"/>
+
                               <path d="M64 42L64 12M8 88L36 109M121 88L92 109M64 163L64 133" stroke="#e4d4b0" strokeWidth="8" strokeLinecap="round"/>
                               <path d="M64 42L64 12M8 88L36 109M121 88L92 109M64 163L64 133" stroke="#f8edcf" strokeWidth="1.5" strokeDasharray="4 5"/>
                               <ellipse cx="64" cy="88" rx="23" ry="17" fill="#c9b999" stroke="#8f8067" strokeWidth="2"/>
@@ -1697,9 +1706,13 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               {[[14,21],[43,16],[91,18],[116,19],[15,153],[110,153],[28,69],[100,99],[34,137],[92,146],[49,29],[78,151]].map(([tx,ty],i)=><g key={'park-tree-3d-'+i}>
                                 <ellipse cx={tx+2} cy={ty+8} rx="9" ry="5" fill="#24442b" opacity=".35"/>
                                 <path d={'M'+tx+' '+(ty+2)+'v12'} stroke="#765039" strokeWidth="3"/>
-                                <circle cx={tx} cy={ty-3} r={i%3===0?10:7} fill={i%2?'#28733a':'#48a33d'} stroke="#a9d57c" strokeWidth="1.5"/>
-                                <circle cx={tx-3} cy={ty-6} r="3" fill="#91d45d"/>
+                                <path d={'M'+(tx-5)+' '+(ty+10)+'q5 -5 10 0'} fill="none" stroke="#173b25" strokeWidth="2" opacity=".55"/>
+                                <ellipse cx={tx+2} cy={ty+1} rx={i%3===0?11:8} ry={i%3===0?7:5.5} fill="#17472a" opacity=".34"/>
+                                <circle cx={tx} cy={ty-3} r={i%3===0?10:7} fill={i%2?'#236637':'#398d38'} stroke="#b8df86" strokeWidth="1.5"/>
+                                <ellipse cx={tx-2} cy={ty-7} rx={i%3===0?7:5} ry="4.5" fill={i%2?'#4b9d45':'#65b84b'} opacity=".95"/>
+                                <circle cx={tx-3} cy={ty-6} r="3" fill="#b0e477"/>
                                 <circle cx={tx+3} cy={ty-1} r="2.5" fill="#75c94c"/>
+                                <circle cx={tx+4} cy={ty-6} r="1.7" fill="#d0ed91" opacity=".9"/>
                               </g>)}
                               {[[43,75],[83,75],[44,111],[84,112],[21,95],[108,94]].map(([bx,by],i)=><g key={'park-flowerbed-'+i}>
                                 <ellipse cx={bx} cy={by} rx="9" ry="5" fill="#477a3e" stroke="#d5dca0" strokeWidth="1.2"/>
