@@ -85,11 +85,11 @@ func _build_roads() -> void:
 	var road_mat := _material(Color(0.105, 0.12, 0.12), 0.98)
 	var curb_mat := _material(Color(0.48, 0.49, 0.43), 0.9)
 	for z in ROAD_Z:
-		_box(self, "Road_Horizontal", Vector3(CITY_W, 0.22, 4.0), Vector3(CITY_W * 0.5, -0.55, z / 10.0), road_mat)
-		_box(self, "Curb_Horizontal", Vector3(CITY_W, 0.12, 0.45), Vector3(CITY_W * 0.5, -0.40, z / 10.0 - 2.15), curb_mat)
+		_box(self, "Road_Horizontal", Vector3(CITY_W, 0.22, 4.0), Vector3(CITY_W * 0.5, -0.55, z), road_mat)
+		_box(self, "Curb_Horizontal", Vector3(CITY_W, 0.12, 0.45), Vector3(CITY_W * 0.5, -0.40, z - 2.15), curb_mat)
 	for x in ROAD_X:
-		_box(self, "Road_Vertical", Vector3(3.6, 0.22, CITY_D), Vector3(x / 10.0, -0.54, CITY_D * 0.5), road_mat)
-		_box(self, "Curb_Vertical", Vector3(0.42, 0.12, CITY_D), Vector3(x / 10.0 - 2.0, -0.39, CITY_D * 0.5), curb_mat)
+		_box(self, "Road_Vertical", Vector3(3.6, 0.22, CITY_D), Vector3(x, -0.54, CITY_D * 0.5), road_mat)
+		_box(self, "Curb_Vertical", Vector3(0.42, 0.12, CITY_D), Vector3(x - 2.0, -0.39, CITY_D * 0.5), curb_mat)
 
 func _build_test_district() -> void:
 	var park_mat := _material(Color(0.20, 0.39, 0.19), 0.95)
