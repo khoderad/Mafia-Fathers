@@ -15,12 +15,7 @@ public sealed class MFCityBootstrap : MonoBehaviour
     private void Start()
     {
         Screen.orientation = ScreenOrientation.LandscapeLeft;
-        Application.targetFrameRate = 60;
-        QualitySettings.vSyncCount = 0;
-        QualitySettings.antiAliasing = 4;
-        QualitySettings.shadowResolution = ShadowResolution.VeryHigh;
-        QualitySettings.shadowDistance = 300f;
-        QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
+        MFPerformanceProfile.Apply();
         BuildWorld();
         BuildCamera();
         BuildLighting();
