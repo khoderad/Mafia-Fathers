@@ -4062,3 +4062,81 @@
     transition:none!important;
   }
 }
+
+
+/* MF GRAPHICS STAGE 18 · gentle harbor vessel motion and animated wakes */
+.game-app .ios-city-map .mf-harbor-cargo-ship{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:mf-cargo-voyage 48s ease-in-out infinite;
+  will-change:transform;
+}
+.game-app .ios-city-map .mf-harbor-yacht{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:mf-yacht-drift 5.8s ease-in-out infinite;
+  will-change:transform;
+}
+.game-app .ios-city-map .mf-harbor-speedboat{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:mf-speedboat-cruise 7.2s ease-in-out infinite;
+  will-change:transform;
+}
+.game-app .ios-city-map .mf-harbor-speedboat-two{
+  animation-delay:-3.6s;
+}
+.game-app .ios-city-map .mf-vessel-wake{
+  stroke-dasharray:18 13;
+  animation:mf-wake-flow 2.8s linear infinite;
+}
+.game-app .ios-city-map .mf-cargo-wake{
+  animation-duration:5.5s;
+}
+.game-app .ios-city-map .mf-yacht-wake{
+  animation-duration:3.6s;
+}
+.game-app .ios-city-map .mf-speedboat-wake{
+  animation-duration:1.45s;
+}
+.game-app .ios-city-map .mf-speedboat-wake-two{
+  animation-duration:1.7s;
+  animation-delay:-.8s;
+}
+@keyframes mf-cargo-voyage{
+  0%,100%{translate:82px 0}
+  48%{translate:-112px 2px}
+  56%{translate:-112px 2px}
+}
+@keyframes mf-yacht-drift{
+  0%,100%{translate:0 0}
+  50%{translate:0 -5px}
+}
+@keyframes mf-speedboat-cruise{
+  0%,100%{translate:-14px 0}
+  50%{translate:18px -3px}
+}
+@keyframes mf-wake-flow{
+  from{stroke-dashoffset:0;opacity:.28}
+  50%{opacity:.58}
+  to{stroke-dashoffset:-62;opacity:.28}
+}
+.game-app .map-shell.city-night .ios-city-map .mf-vessel-wake{
+  stroke:#c7e8e8;
+  opacity:.5;
+}
+@media(max-width:700px),(pointer:coarse){
+  .game-app .ios-city-map .mf-harbor-cargo-ship{animation-duration:58s}
+  .game-app .ios-city-map .mf-harbor-yacht{animation-duration:7s}
+  .game-app .ios-city-map .mf-harbor-speedboat{animation-duration:9s}
+}
+@media(prefers-reduced-motion:reduce){
+  .game-app .ios-city-map .mf-harbor-cargo-ship,
+  .game-app .ios-city-map .mf-harbor-yacht,
+  .game-app .ios-city-map .mf-harbor-speedboat,
+  .game-app .ios-city-map .mf-vessel-wake{
+    animation:none!important;
+    translate:none!important;
+    will-change:auto;
+  }
+}
