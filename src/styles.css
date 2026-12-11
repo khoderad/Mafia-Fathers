@@ -3370,3 +3370,79 @@
 @media(prefers-reduced-motion:reduce){
   .game-app .map-shell::after{transition:none!important;animation:none!important}
 }
+
+
+/* MF GRAPHICS STAGE 07 · lightweight ambient city animation */
+.game-app .ios-city-map .city-cloud-layer{
+  opacity:.72;
+}
+.game-app .ios-city-map .city-cloud{
+  transform-box:fill-box;
+  transform-origin:center;
+  will-change:transform;
+}
+.game-app .ios-city-map .city-cloud-a{animation:mf-cloud-drift-a 46s ease-in-out infinite alternate}
+.game-app .ios-city-map .city-cloud-b{animation:mf-cloud-drift-b 58s ease-in-out infinite alternate}
+.game-app .ios-city-map .city-cloud-c{animation:mf-cloud-drift-c 64s ease-in-out infinite alternate}
+@keyframes mf-cloud-drift-a{from{transform:translateX(-12px)}to{transform:translateX(42px)}}
+@keyframes mf-cloud-drift-b{from{transform:translateX(18px)}to{transform:translateX(-38px)}}
+@keyframes mf-cloud-drift-c{from{transform:translateX(-20px)}to{transform:translateX(30px)}}
+.game-app .ios-city-map .factory-smoke{
+  opacity:.58;
+}
+.game-app .ios-city-map .smoke-puff{
+  transform-box:fill-box;
+  transform-origin:center;
+  opacity:0;
+  animation:mf-smoke-rise 4.8s ease-out infinite;
+}
+.game-app .ios-city-map .smoke-puff-two{animation-delay:1.6s;animation-duration:5.4s}
+.game-app .ios-city-map .smoke-puff-three{animation-delay:3.1s;animation-duration:5s}
+@keyframes mf-smoke-rise{
+  0%{opacity:0;transform:translate(0,5px) scale(.45)}
+  18%{opacity:.42}
+  72%{opacity:.2}
+  100%{opacity:0;transform:translate(8px,-28px) scale(1.7)}
+}
+.game-app .ios-city-map .amenity-water,
+.game-app .ios-city-map .casino-fountain-water path{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:mf-fountain-shimmer 2.8s ease-in-out infinite;
+}
+.game-app .ios-city-map .casino-fountain-water path{animation-duration:2.2s}
+@keyframes mf-fountain-shimmer{
+  0%,100%{opacity:.58;filter:brightness(.92)}
+  50%{opacity:1;filter:brightness(1.3)}
+}
+.game-app .map-shell.city-night .ios-city-map .mf-skyscraper-3d path[stroke="#a9dce2"],
+.game-app .map-shell.city-night .ios-city-map .mf-skyscraper-3d path[stroke="#e3f3eb"]{
+  animation:mf-window-glow 5.5s ease-in-out infinite alternate;
+}
+@keyframes mf-window-glow{
+  from{opacity:.58;filter:drop-shadow(0 0 1px rgba(255,194,94,.35))}
+  to{opacity:1;filter:drop-shadow(0 0 4px rgba(255,194,94,.8))}
+}
+.game-app .map-shell.city-night .ios-city-map .city-traffic-signals circle{
+  transition:filter .25s ease,opacity .25s ease;
+}
+@media(max-width:700px),(pointer:coarse){
+  .game-app .ios-city-map .city-cloud-layer{opacity:.48}
+  .game-app .ios-city-map .city-cloud-a{animation-duration:64s}
+  .game-app .ios-city-map .city-cloud-b{animation-duration:72s}
+  .game-app .ios-city-map .city-cloud-c{animation-duration:80s}
+  .game-app .ios-city-map .smoke-puff{animation-duration:6.5s}
+  .game-app .ios-city-map .smoke-puff-two{animation-duration:7s}
+  .game-app .ios-city-map .smoke-puff-three{animation-duration:6.8s}
+}
+@media(prefers-reduced-motion:reduce){
+  .game-app .ios-city-map .city-cloud,
+  .game-app .ios-city-map .smoke-puff,
+  .game-app .ios-city-map .amenity-water,
+  .game-app .ios-city-map .casino-fountain-water path,
+  .game-app .map-shell.city-night .ios-city-map .mf-skyscraper-3d path[stroke="#a9dce2"],
+  .game-app .map-shell.city-night .ios-city-map .mf-skyscraper-3d path[stroke="#e3f3eb"]{
+    animation:none!important;
+    transition:none!important;
+  }
+}
