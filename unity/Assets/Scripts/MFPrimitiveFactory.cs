@@ -29,14 +29,14 @@ public static class MFPrimitiveFactory
         return go;
     }
 
-    public static GameObject Cylinder(Transform parent, string name, Vector3 position, Vector3 scale, Color color)
+    public static GameObject Cylinder(Transform parent, string name, Vector3 position, Vector3 scale, Color color, float metallic = .12f, float smoothness = .34f)
     {
         var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         go.name = name;
         go.transform.SetParent(parent, false);
         go.transform.localPosition = position;
         go.transform.localScale = scale;
-        go.GetComponent<Renderer>().sharedMaterial = MFMaterialPalette.Get(color, .12f, .34f);
+        go.GetComponent<Renderer>().sharedMaterial = MFMaterialPalette.Get(color, metallic, smoothness);
         var collider = go.GetComponent<Collider>();
         if (collider != null) Object.Destroy(collider);
         return go;
