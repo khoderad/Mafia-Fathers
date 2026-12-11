@@ -1174,6 +1174,17 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             <linearGradient id="nc-sand" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#f0d99d"/><stop offset=".55" stopColor="#d6bd82"/><stop offset="1" stopColor="#b69a67"/></linearGradient>
             <linearGradient id="nc-land" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#78936b"/><stop offset="1" stopColor="#536f54"/></linearGradient>
             <pattern id="nc-water-lines" width="130" height="90" patternUnits="userSpaceOnUse"><path d="M8 24q28 -9 56 0t56 0M-40 68q28 -9 56 0t56 0" fill="none" stroke="#d2eeee" strokeWidth="2" opacity=".22"/></pattern>
+            {/* MF GRAPHICS STAGE 08 · asphalt aggregate and paving texture */}
+            <pattern id="nc-asphalt-grain" width="46" height="38" patternUnits="userSpaceOnUse">
+              <circle cx="5" cy="8" r="1.2" fill="#c2c9bd" opacity=".22"/>
+              <circle cx="26" cy="17" r=".9" fill="#d2d0bd" opacity=".2"/>
+              <circle cx="39" cy="31" r="1.1" fill="#101a18" opacity=".32"/>
+              <path d="M13 29l5 -1M31 5l4 1" stroke="#d1d6c9" strokeWidth=".8" opacity=".16"/>
+            </pattern>
+            <pattern id="nc-sidewalk-grain" width="34" height="34" patternUnits="userSpaceOnUse">
+              <path d="M0 0H34V34H0Z" fill="none" stroke="#eee2c2" strokeWidth="1" opacity=".2"/>
+              <path d="M4 8l5 -2M22 25l5 -2" stroke="#fff1d2" strokeWidth="1" opacity=".25"/>
+            </pattern>
             <clipPath id="nc-island-clip"><path d="M470 105 Q650 55 820 105 Q1010 50 1190 95 Q1380 45 1570 100 Q1770 55 1940 120 Q2290 170 2440 470 Q2500 650 2450 850 Q2510 1040 2455 1240 Q2510 1450 2450 1660 Q2500 1880 2440 2070 Q2500 2320 2350 2580 Q2240 2800 1980 2920 Q1780 3020 1570 2990 Q1350 3080 1160 3015 Q950 3090 770 3015 Q500 3060 290 2860 Q95 2670 145 2420 Q80 2200 140 1990 Q80 1780 140 1570 Q75 1360 135 1150 Q70 920 150 710 Q120 420 300 230 Q380 145 470 105Z"/></clipPath>
           </defs>
           <rect width="2600" height="3200" fill="url(#nc-ocean)"/>
@@ -1203,6 +1214,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             <g fill="none" strokeLinecap="round" strokeLinejoin="round">
               <rect x="300" y="320" width="2000" height="2560" rx="18" stroke="#171e1d" strokeWidth="54"/>
               <rect x="300" y="320" width="2000" height="2560" rx="18" stroke="#515b54" strokeWidth="43"/>
+              <rect x="300" y="320" width="2000" height="2560" rx="18" fill="none" stroke="url(#nc-asphalt-grain)" strokeWidth="40" opacity=".72" pointerEvents="none"/>
               <rect x="300" y="320" width="2000" height="2560" rx="18" stroke="#c5b990" strokeWidth="2.5" strokeDasharray="18 22" opacity=".72"/>
             </g>
             <g>
@@ -2000,6 +2012,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                   </g>
                   {!(r===0&&c===2)&&<g className="block-internal-alleys">
                     <path d={'M'+(x+150)+' '+(y+5)+'V'+(y+h-5)+' M'+(x+5)+' '+(y+195)+'H'+(x+w-5)} stroke="#303936" strokeWidth="14"/>
+                    <path d={'M'+(x+150)+' '+(y+5)+'V'+(y+h-5)+' M'+(x+5)+' '+(y+195)+'H'+(x+w-5)} stroke="url(#nc-asphalt-grain)" strokeWidth="10" opacity=".62" pointerEvents="none"/>
                     <path d={'M'+(x+150)+' '+(y+5)+'V'+(y+h-5)+' M'+(x+5)+' '+(y+195)+'H'+(x+w-5)} stroke="#c9bd99" strokeWidth="1.8" strokeDasharray="9 10" opacity=".85"/>
                   </g>}
                 </g>;
@@ -2008,6 +2021,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                 const y=350+i*430+390;
                 return <g key={'nexora-cross-street-'+i}>
                   <rect x="270" y={y} width="2060" height="40" fill="#252d2a"/>
+                  <rect x="270" y={y+1} width="2060" height="38" fill="url(#nc-asphalt-grain)" opacity=".76" pointerEvents="none"/>
                   <path d={'M285 '+(y+20)+'H2315'} stroke="#c8bc98" strokeWidth="2" strokeDasharray="18 22" opacity=".7"/>
                 </g>;
               })}
@@ -2015,11 +2029,12 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                 const x=330+i*332+300;
                 return <g key={'nexora-side-street-'+i}>
                   <rect x={x} y="300" width="32" height="2640" fill="#252d2a"/>
+                  <rect x={x+1} y="300" width="30" height="2640" fill="url(#nc-asphalt-grain)" opacity=".76" pointerEvents="none"/>
                   <path d={'M'+(x+16)+' 310V2930'} stroke="#c8bc98" strokeWidth="2" strokeDasharray="18 22" opacity=".7"/>
                 </g>;
               })}
             </g>
-            <g pointerEvents="none" opacity=".65">
+            <g className="city-curb-network" pointerEvents="none" opacity=".78">
               {Array.from({length:7},(_,i)=>{
                 const x=300+i*332;
                 return <path key={'nexora-curb-v-'+i} d={'M'+x+' 320V2880'} stroke="#bdb28f" strokeWidth="3"/>;
