@@ -164,7 +164,7 @@ public sealed class MFIndustrialWorkshop : MonoBehaviour
             float y=8.25f+2.15f*Mathf.Sqrt(Mathf.Max(0,1-(x*x)/(halfWidth*halfWidth)));
             vertices[i*2]=new Vector3(x,y,-length/2); vertices[i*2+1]=new Vector3(x,y,length/2);
             uv[i*2]=new Vector2((float)i/segments,0); uv[i*2+1]=new Vector2((float)i/segments,1);
-            if(i<segments){int t=i*6,v=i*2;tris[t]=v;tris[t+1]=v+2;tris[t+2]=v+1;tris[t+3]=v+1;tris[t+4]=v+2;tris[t+5]=v+3;}
+            if(i<segments){int t=i*6,v=i*2;tris[t]=v;tris[t+1]=v+1;tris[t+2]=v+2;tris[t+3]=v+1;tris[t+4]=v+3;tris[t+5]=v+2;}
         }
         var mesh=new Mesh(); mesh.name="Arched blue workshop roof"; mesh.vertices=vertices; mesh.uv=uv; mesh.triangles=tris; mesh.RecalculateNormals();
         var go=new GameObject("Custom curved roof mesh"); go.transform.SetParent(transform,false);
