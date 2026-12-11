@@ -3049,3 +3049,33 @@
   .game-app .nexora-placed-lot:hover>g:not(.lot-amenities){filter:inherit}
 }
 @media(prefers-reduced-motion:reduce){.game-app .nexora-placed-lot>g{transition:none!important}}
+
+
+/* MF Stage 1 completion: consistent architectural contact shadow and depth
+   on every placed city structure, including civic and special-use models. */
+.game-app .nexora-placed-lot{
+  filter:drop-shadow(0 5px 3px rgba(7,13,10,.34));
+  isolation:isolate;
+}
+.game-app .nexora-placed-lot>g:not(.lot-amenities){
+  transform-box:fill-box;
+  transform-origin:50% 88%;
+  backface-visibility:hidden;
+}
+.game-app .nexora-placed-lot .residential-architecture,
+.game-app .nexora-placed-lot .city-store-3d,
+.game-app .nexora-placed-lot .gun-shop-3d-reference,
+.game-app .nexora-placed-lot .hospital-3d-reference,
+.game-app .nexora-placed-lot .police-building-3d,
+.game-app .nexora-placed-lot .city-bank-3d,
+.game-app .nexora-placed-lot .courthouse-classical-3d,
+.game-app .nexora-placed-lot .full-green-park-3d,
+.game-app .nexora-placed-lot .taxi-dispatch-office-3d,
+.game-app .nexora-placed-lot .realtor-office-3d,
+.game-app .nexora-placed-lot .nightclub-3d-reference,
+.game-app .nexora-placed-lot .casino-tower-3d{
+  shape-rendering:geometricPrecision;
+}
+@media(max-width:700px),(pointer:coarse){
+  .game-app .nexora-placed-lot{filter:drop-shadow(0 3px 2px rgba(7,13,10,.3))}
+}
