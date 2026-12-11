@@ -985,7 +985,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
         const pts = [...pointers.current.values()];
         const distance = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
         setView(v => {
-          const zoom = clamp(pinch.current.zoom * distance / pinch.current.distance, 0.02, 1.4);
+          const zoom = clamp(pinch.current.zoom * distance / pinch.current.distance, 0.035, 0.65);
           const max = limits(zoom);
           return { zoom, x: clamp(v.x, -max.x, max.x), y: clamp(v.y, -max.y, max.y) };
         });
@@ -1032,24 +1032,24 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     if(!rect){zoomBy(amount);return;}
     const px=clientX-rect.left-rect.width/2,py=clientY-rect.top-rect.height/2;
     setView(v=>{
-      const zoom=clamp(v.zoom+amount,.02,1.4),ratio=zoom/v.zoom;
+      const zoom=clamp(v.zoom*amount,.035,.65),ratio=zoom/v.zoom;
       const max=limits(zoom);
       return {zoom,x:clamp(px-(px-v.x)*ratio,-max.x,max.x),y:clamp(py-(py-v.y)*ratio,-max.y,max.y)};
     });
   }
   function handleMapWheel(e) {
     e.preventDefault();
-    if (e.ctrlKey || e.metaKey) { zoomAtPoint(e.deltaY < 0 ? 0.06 : -0.06,e.clientX,e.clientY); return; }
+    if (e.ctrlKey || e.metaKey) { zoomAtPoint(e.deltaY < 0 ? 1.08 : 1/1.08,e.clientX,e.clientY); return; }
     setView(v => { const max=limits(v.zoom); const scale=e.deltaMode===1?18:e.deltaMode===2?(viewport.current?.clientHeight||600):1; return {...v,x:clamp(v.x-e.deltaX*scale,-max.x,max.x),y:clamp(v.y-e.deltaY*scale,-max.y,max.y)}; });
   }
   function handleMapDoubleClick(e) {
     if(e.target.closest('button,[role="button"]'))return;
     e.preventDefault();
-    zoomAtPoint(.16,e.clientX,e.clientY);
+    zoomAtPoint(1.25,e.clientX,e.clientY);
   }
   function zoomBy(amount) {
     setView(v => {
-      const zoom = clamp(v.zoom + amount, 0.02, 1.4);
+      const zoom = clamp(v.zoom * amount, 0.035, 0.65);
       const max = limits(zoom);
       return { zoom, x: clamp(v.x, -max.x, max.x), y: clamp(v.y, -max.y, max.y) };
     });
@@ -1165,7 +1165,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   }, []);
 
   return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onDoubleClick={handleMapDoubleClick} onWheel={handleMapWheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
-    <div className="map-world" style={{transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+') rotateX(14deg) scaleY(1.08)' }}>
+    <div className="map-world" style={{transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+')' }}>
       <div className="phaser-host" ref={host}>
         {<svg className="ios-city-map nexora-empty-grid" viewBox="0 0 2600 3200" role="img" aria-label="Nexora City 6 by 6 city map with 144 plot sections and assigned structures">
           <defs>
@@ -2737,7 +2737,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     </div>
     <div className="map-clock" aria-label="Iran local time"><span>IRAN</span><b>{iranClock.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</b></div>
     <div className="map-compass">N ↑</div>
-    <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(.12)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(-.12)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => {const rect=viewport.current?.getBoundingClientRect();if(rect){const zoom=clamp(Math.min(rect.width/worldWidth,rect.height/worldHeight)*.96,.02,.5);setView({x:0,y:0,zoom});}}} aria-label="Fit island">⌖</button><button type="button" className={cameraMode==='follow'?'camera-active':''} onPointerDown={e=>e.stopPropagation()} onClick={()=>{const next=cameraMode==='follow'?'free':'follow';setCameraMode(next);if(next==='follow')centerPlayerAt(playerPosition);}} aria-label="Toggle follow camera">{cameraMode==='follow'?'◎':'◉'}</button></div>
+    <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(1.2)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(1/1.2)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => {const rect=viewport.current?.getBoundingClientRect();if(rect){const zoom=clamp(Math.min(rect.width/worldWidth,rect.height/worldHeight)*.96,.035,.65);setView({x:0,y:0,zoom});}}} aria-label="Fit island">⌖</button><button type="button" className={cameraMode==='follow'?'camera-active':''} onPointerDown={e=>e.stopPropagation()} onClick={()=>{const next=cameraMode==='follow'?'free':'follow';setCameraMode(next);if(next==='follow')centerPlayerAt(playerPosition);}} aria-label="Toggle follow camera">{cameraMode==='follow'?'◎':'◉'}</button></div>
     <div className="map-hint">{cameraMode==='follow'?'FOLLOW CAMERA · TAP A ROAD TO MOVE':'FREE CAMERA · TAP A ROAD TO MOVE'} <span className="desktop-move-hint">· WASD / ARROWS · SHIFT SPRINT</span></div>
     <div className="player-walk-pad" aria-label="Character movement controls">
       <button type="button" onPointerDown={e=>e.stopPropagation()} onClick={()=>stepPlayer(0,-95)} aria-label="Walk north">▲</button>
