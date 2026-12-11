@@ -2087,6 +2087,87 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               </g>;
             })}
           </g>
+
+          {/* MF GRAPHICS STAGE 17 · permanent south-coast harbor, piers and vessel fleet */}
+          <g className="mf-harbor" pointerEvents="none">
+            <g className="mf-harbor-water">
+              <path d="M1040 3008q170 -42 310 8t300 -2q170 -36 340 12t250 -4" fill="none" stroke="#7fc2c5" strokeWidth="9" opacity=".24"/>
+              <path d="M1080 3072q120 -28 240 5m410 -16q120 -26 240 8m-820 74q100 -20 190 4m570 -8q105 -25 200 2" fill="none" stroke="#c5e8df" strokeWidth="4" strokeLinecap="round" opacity=".34"/>
+            </g>
+            <g className="mf-harbor-quay">
+              <path d="M1510 2848L1698 2825L1738 2864L1550 2890Z" fill="#a6a18a" stroke="#e0d2ae" strokeWidth="5"/>
+              <path d="M1550 2890L1738 2864L1738 2890L1550 2917Z" fill="#555e58" stroke="#303b37" strokeWidth="3"/>
+              <path d="M1525 2858L1694 2838" stroke="#f5e7c4" strokeWidth="3" opacity=".8"/>
+              <g fill="#e0c99a" stroke="#675c45" strokeWidth="2">
+                <rect x="1545" y="2845" width="12" height="12" rx="2"/><rect x="1690" y="2828" width="12" height="12" rx="2"/>
+              </g>
+            </g>
+            <g className="mf-harbor-pier">
+              <path d="M1600 2867L1685 2855L1705 3040L1620 3054Z" fill="#76583e" stroke="#342e27" strokeWidth="7"/>
+              <path d="M1610 2874L1676 2865L1695 3031L1629 3041Z" fill="#b68c5d" stroke="#e2c28d" strokeWidth="4"/>
+              <path d="M1620 2894L1681 2886M1624 2924L1685 2916M1628 2954L1689 2946M1632 2984L1693 2976M1636 3014L1697 3006" stroke="#6c4d32" strokeWidth="4" opacity=".85"/>
+              <path d="M1604 2950L1455 2969L1446 3017L1610 2996Z" fill="#9d7950" stroke="#4d4031" strokeWidth="6"/>
+              <path d="M1690 2941L1840 2922L1850 2970L1696 2991Z" fill="#9d7950" stroke="#4d4031" strokeWidth="6"/>
+              <path d="M1614 2877L1625 2875L1645 3048L1634 3050ZM1670 2868L1681 2866L1701 3039L1690 3041" fill="#4b3c2d" opacity=".9"/>
+              <g className="mf-harbor-piles" fill="#493c30" stroke="#c3a274" strokeWidth="2">
+                <path d="M1454 2975l12 -2l7 83l-12 2Z"/><path d="M1829 2929l12 -2l7 83l-12 2Z"/>
+                <path d="M1617 3004l12 -2l7 83l-12 2Z"/><path d="M1683 2994l12 -2l7 83l-12 2Z"/>
+              </g>
+              <g className="mf-harbor-lamps">
+                <g transform="translate(1588 2898)"><path d="M0 0V-38" stroke="#293431" strokeWidth="5"/><path d="M-10 -39H10L7 -31H-7Z" fill="#e8d49e" stroke="#5a5140" strokeWidth="2"/><circle cy="-35" r="10" fill="#ffe6a5" opacity=".22"/></g>
+                <g transform="translate(1705 2970)"><path d="M0 0V-38" stroke="#293431" strokeWidth="5"/><path d="M-10 -39H10L7 -31H-7Z" fill="#e8d49e" stroke="#5a5140" strokeWidth="2"/><circle cy="-35" r="10" fill="#ffe6a5" opacity=".22"/></g>
+                <g transform="translate(1474 2990)"><path d="M0 0V-32" stroke="#293431" strokeWidth="4"/><path d="M-8 -33H8L6 -26H-6Z" fill="#e8d49e" stroke="#5a5140" strokeWidth="2"/></g>
+                <g transform="translate(1832 2945)"><path d="M0 0V-32" stroke="#293431" strokeWidth="4"/><path d="M-8 -33H8L6 -26H-6Z" fill="#e8d49e" stroke="#5a5140" strokeWidth="2"/></g>
+              </g>
+            </g>
+            <g className="mf-harbor-cargo-ship" transform="rotate(-4 2075 3070)">
+              <ellipse cx="2075" cy="3112" rx="190" ry="19" fill="#061d27" opacity=".36"/>
+              <path d="M1885 3030L2255 3030L2210 3100Q2185 3125 2110 3128H1970Q1925 3117 1908 3084Z" fill="#253c46" stroke="#101e25" strokeWidth="8"/>
+              <path d="M1905 3042L2235 3042L2202 3085H1930Z" fill="#a84637" stroke="#e0a07b" strokeWidth="3"/>
+              <path d="M1930 3085H2202L2180 3107H1970Q1945 3100 1930 3085Z" fill="#263a43"/>
+              <path d="M1915 3038H2238" stroke="#e7d8b5" strokeWidth="5"/>
+              <g className="mf-cargo-containers" stroke="#273a43" strokeWidth="3">
+                <rect x="1940" y="2978" width="68" height="58" rx="3" fill="#c65b43"/><path d="M1952 2982V3032M1965 2982V3032M1978 2982V3032M1991 2982V3032" stroke="#e99a72" strokeWidth="2"/>
+                <rect x="2012" y="2970" width="70" height="66" rx="3" fill="#d4a34f"/><path d="M2025 2974V3032M2038 2974V3032M2051 2974V3032M2064 2974V3032" stroke="#f0d08b" strokeWidth="2"/>
+                <rect x="2086" y="2982" width="68" height="54" rx="3" fill="#3e8290"/><path d="M2098 2986V3032M2111 2986V3032M2124 2986V3032M2137 2986V3032" stroke="#8fc6c9" strokeWidth="2"/>
+                <rect x="2158" y="2990" width="54" height="46" rx="3" fill="#b94b3f"/><path d="M2170 2994V3032M2183 2994V3032M2196 2994V3032" stroke="#e99179" strokeWidth="2"/>
+              </g>
+              <g className="mf-cargo-bridge">
+                <path d="M2200 3028V2985H2240V3040Z" fill="#e2e2d2" stroke="#34464a" strokeWidth="4"/>
+                <rect x="2208" y="2992" width="25" height="13" rx="2" fill="#8fc3ce" stroke="#4b6870" strokeWidth="2"/>
+                <path d="M2220 2984V2964M2210 2966H2230" stroke="#d9e1d7" strokeWidth="4"/>
+                <path d="M2222 3010V3027" stroke="#d74b3d" strokeWidth="5"/>
+              </g>
+              <path d="M1920 3050L2218 3050" stroke="#f2d8b5" strokeWidth="3" opacity=".65"/>
+              <g fill="#ffe8ad"><circle cx="2210" cy="3038" r="4"/><circle cx="2227" cy="3035" r="4"/></g>
+            </g>
+            <g className="mf-harbor-yacht" transform="rotate(7 1315 3090)">
+              <ellipse cx="1315" cy="3125" rx="132" ry="13" fill="#061c26" opacity=".35"/>
+              <path d="M1198 3077L1430 3077L1395 3114Q1368 3134 1290 3134Q1230 3128 1210 3107Z" fill="#f0e9d6" stroke="#283d43" strokeWidth="6"/>
+              <path d="M1212 3080H1415L1388 3103H1225Z" fill="#1d586a" stroke="#a9d5d6" strokeWidth="3"/>
+              <path d="M1265 3077V3048H1360V3078Z" fill="#e6e5d9" stroke="#34494d" strokeWidth="4"/>
+              <path d="M1276 3054H1348V3071H1276Z" fill="#79b6c5" stroke="#385c68" strokeWidth="2"/>
+              <path d="M1288 3048V3038H1337V3048" fill="#f1ead8" stroke="#3d5051" strokeWidth="3"/>
+              <path d="M1220 3090H1397" stroke="#f7ffff" strokeWidth="3" opacity=".8"/>
+              <g fill="#f7e7bb"><circle cx="1245" cy="3082" r="3"/><circle cx="1380" cy="3082" r="3"/></g>
+            </g>
+            <g className="mf-harbor-speedboat" transform="rotate(-8 1120 3150)">
+              <ellipse cx="1120" cy="3171" rx="76" ry="9" fill="#061c26" opacity=".32"/>
+              <path d="M1050 3136H1195L1175 3162Q1130 3178 1070 3162Z" fill="#e8e5d8" stroke="#253d43" strokeWidth="5"/>
+              <path d="M1080 3137L1094 3122H1152L1170 3137Z" fill="#d64f3d" stroke="#6d3b34" strokeWidth="3"/>
+              <path d="M1098 3125H1147L1157 3136H1088Z" fill="#80c3d0" stroke="#3e6975" strokeWidth="2"/>
+              <path d="M1070 3144H1182" stroke="#fff" strokeWidth="3" opacity=".7"/>
+            </g>
+            <g className="mf-harbor-speedboat mf-harbor-speedboat-two" transform="rotate(5 1770 3155)">
+              <ellipse cx="1770" cy="3176" rx="68" ry="8" fill="#061c26" opacity=".32"/>
+              <path d="M1708 3144H1832L1810 3168Q1770 3180 1728 3168Z" fill="#dce7e4" stroke="#273d43" strokeWidth="5"/>
+              <path d="M1736 3144L1750 3130H1790L1806 3144Z" fill="#d9a64d" stroke="#70532c" strokeWidth="3"/>
+              <path d="M1752 3132H1787L1797 3143H1744Z" fill="#7dbbc9" stroke="#3e6975" strokeWidth="2"/>
+            </g>
+            <g className="mf-harbor-buoys" fill="#f0b84f" stroke="#6e5432" strokeWidth="2">
+              <circle cx="1030" cy="3075" r="7"/><circle cx="1460" cy="3110" r="7"/><circle cx="1855" cy="3070" r="7"/>
+            </g>
+          </g>
 </svg>}
       </div>
       <div className="map-buildings">
