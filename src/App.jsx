@@ -2363,6 +2363,69 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                 </g>
               </g>
             </g>
+
+            {/* MF GRAPHICS STAGE 22 · container handling gantry, conveyor and cargo transfer details */}
+            <g className="mf-port-stage22" pointerEvents="none">
+              <g className="mf-port-mobile-gantry" transform="translate(1870 2860)">
+                <ellipse cx="0" cy="65" rx="62" ry="10" fill="#071619" opacity=".28"/>
+                <path d="M-48 58L-38 -20L-22 -20L-13 58Z" fill="#d0a347" stroke="#57472d" strokeWidth="4"/>
+                <path d="M18 58L27 -20L43 -20L52 58Z" fill="#bd913e" stroke="#57472d" strokeWidth="4"/>
+                <path d="M-42 -20L-30 -47L36 -47L47 -20Z" fill="#dcb353" stroke="#5c4a2e" strokeWidth="4"/>
+                <path d="M-30 -47L-12 -61L35 -61L36 -47Z" fill="#e4c36e" stroke="#6a552f" strokeWidth="3"/>
+                <path d="M-23 -37L-13 -50M-8 -37L2 -50M7 -37L17 -50M22 -37L32 -50" stroke="#6d5a35" strokeWidth="3"/>
+                <path d="M-4 -47V-12" stroke="#344548" strokeWidth="3"/>
+                <g className="mf-port-gantry-spreader">
+                  <path d="M-42 -12H34L28 -2H-36Z" fill="#394c4c" stroke="#1f3031" strokeWidth="3"/>
+                  <path d="M-33 -2V6M25 -2V6" stroke="#283b3c" strokeWidth="3"/>
+                  <path d="M-35 6H27" stroke="#e1b957" strokeWidth="4"/>
+                  <path d="M-31 6V14M23 6V14" stroke="#344548" strokeWidth="3"/>
+                  <g className="mf-port-gantry-cargo">
+                    <path d="M-32 14H24V42H-32Z" fill="#397d83" stroke="#25494d" strokeWidth="3"/>
+                    <path d="M-24 16V40M-13 16V40M-2 16V40M9 16V40M19 16V40" stroke="#8bc0bd" strokeWidth="2"/>
+                    <path d="M-32 14H24" stroke="#d5b45f" strokeWidth="3"/>
+                  </g>
+                </g>
+                <g fill="#1b2526" stroke="#a3aaa0" strokeWidth="2">
+                  <circle cx="-31" cy="59" r="8"/><circle cx="35" cy="59" r="8"/>
+                </g>
+                <g fill="#e8d08a"><circle cx="-36" cy="-22" r="3"/><circle cx="43" cy="-22" r="3"/></g>
+              </g>
+              <g className="mf-port-conveyor">
+                <path d="M1625 2938L1778 2894L1794 2907L1640 2954Z" fill="#596966" stroke="#293c3c" strokeWidth="4"/>
+                <path d="M1640 2954L1794 2907L1794 2917L1640 2965Z" fill="#374b4a" stroke="#243534" strokeWidth="3"/>
+                <path d="M1637 2944L1787 2900" stroke="#c7b36e" strokeWidth="5" strokeDasharray="8 7"/>
+                <path d="M1658 2949L1652 2970M1758 2919L1752 2940" stroke="#455451" strokeWidth="5"/>
+                <circle cx="1652" cy="2971" r="6" fill="#1d292a" stroke="#9ca69a" strokeWidth="2"/>
+                <circle cx="1752" cy="2941" r="6" fill="#1d292a" stroke="#9ca69a" strokeWidth="2"/>
+                <path d="M1612 2926L1630 2920L1647 2935L1630 2941Z" fill="#b5a47d" stroke="#514d3d" strokeWidth="3"/>
+                <path d="M1612 2926V2940L1630 2954V2941Z" fill="#766d56"/>
+                <path d="M1630 2941L1647 2935V2949L1630 2954Z" fill="#95896c"/>
+                <g className="mf-port-conveyor-load">
+                  <path d="M1680 2924L1702 2918L1716 2926L1694 2933Z" fill="#bf8b4d" stroke="#60472e" strokeWidth="2"/>
+                  <path d="M1694 2933L1716 2926V2935L1694 2942Z" fill="#956a3e"/>
+                  <path d="M1680 2924L1694 2933V2942L1680 2933Z" fill="#805b36"/>
+                  <path d="M1723 2912L1740 2907L1754 2914L1737 2920Z" fill="#b6c0b0" stroke="#586764" strokeWidth="2"/>
+                  <path d="M1737 2920L1754 2914V2923L1737 2929Z" fill="#758781"/>
+                </g>
+              </g>
+              <g className="mf-port-cargo-stacks">
+                <path d="M1810 2950L1850 2938L1882 2950L1842 2963Z" fill="#c35b45" stroke="#603d35" strokeWidth="3"/>
+                <path d="M1810 2950L1842 2963V2980L1810 2967Z" fill="#8d4036"/>
+                <path d="M1842 2963L1882 2950V2967L1842 2980Z" fill="#a64c3e"/>
+                <path d="M1820 2947L1842 2955L1871 2946" fill="none" stroke="#e6a18a" strokeWidth="2"/>
+                <path d="M1860 2927L1900 2915L1932 2927L1892 2940Z" fill="#477f8c" stroke="#2c4d55" strokeWidth="3"/>
+                <path d="M1860 2927L1892 2940V2957L1860 2944Z" fill="#315c68"/>
+                <path d="M1892 2940L1932 2927V2944L1892 2957Z" fill="#3b6d79"/>
+                <path d="M1870 2924V2934M1882 2920V2938M1895 2923V2936M1908 2919V2932" stroke="#9fc6c5" strokeWidth="2"/>
+              </g>
+              <g className="mf-port-unload-markings">
+                <path d="M1788 2948L1810 2942M1794 2961L1817 2955M1900 2982L1942 2969" stroke="#e5d39b" strokeWidth="4" strokeDasharray="7 6" opacity=".8"/>
+                <path d="M1794 2867L1805 2864M1930 2898L1941 2895" stroke="#f2d78a" strokeWidth="3"/>
+                <g fill="#f2d58b" stroke="#665b3c" strokeWidth="1.5">
+                  <circle cx="1800" cy="2870" r="4"/><circle cx="1938" cy="2902" r="4"/>
+                </g>
+              </g>
+            </g>
             <g className="mf-harbor-buoys" fill="#f0b84f" stroke="#6e5432" strokeWidth="2">
               <circle cx="1030" cy="3075" r="7"/><circle cx="1460" cy="3110" r="7"/><circle cx="1855" cy="3070" r="7"/>
             </g>
