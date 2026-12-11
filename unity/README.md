@@ -65,3 +65,6 @@ A Unity-specific workflow is available at `.github/workflows/unity-android-apk.y
 Before running it, add a repository Actions secret named `UNITY_LICENSE` containing the Unity license activation file contents accepted by GameCI. Then open the repository's **Actions** tab, choose **Build MF Unity Android APK**, and select **Run workflow** on branch `unity-android`. If the build succeeds, download the `Mafia-Fathers-Android-APK` artifact from that run.
 
 The build entry point is `Assets/Editor/MFAndroidBuild.cs`; it targets Android ARM64, landscape, IL2CPP, and writes `Build/Android/MafiaFathers.apk`. A successful workflow run is required before an APK can be considered produced. The Unity project has not yet been compiled or validated in the Editor.
+
+## Shared material system (stage 16)
+Procedural city generators now use `Assets/Scripts/MFMaterialPalette.cs` to reuse materials with matching color, metallic and smoothness settings. This reduces duplicate runtime Material instances across the city. The palette is runtime-generated and does not require manual asset setup. It has not yet been profiled in Unity; visual appearance and memory impact still require an Editor/device check.
