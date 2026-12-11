@@ -1179,6 +1179,20 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           <rect width="2600" height="3200" fill="url(#nc-ocean)"/>
           <rect width="2600" height="3200" fill="url(#nc-sea-glow)"/>
           <rect width="2600" height="3200" fill="url(#nc-water-lines)"/>
+          {/* MF GRAPHICS STAGE 07 · distant drifting cloud wisps, kept outside the island footprint */}
+          <g className="city-cloud-layer" pointerEvents="none" fill="none" stroke="#d7e5df" strokeLinecap="round">
+            <g className="city-cloud city-cloud-a" opacity=".34">
+              <path d="M92 360q35 -28 70 0q28 -24 58 0M120 374h115" strokeWidth="13"/>
+              <path d="M145 350q22 -18 44 0" strokeWidth="5" opacity=".65"/>
+            </g>
+            <g className="city-cloud city-cloud-b" opacity=".27">
+              <path d="M2200 260q34 -24 67 0q27 -20 54 0M2230 274h115" strokeWidth="11"/>
+              <path d="M2260 250q20 -16 39 0" strokeWidth="4" opacity=".6"/>
+            </g>
+            <g className="city-cloud city-cloud-c" opacity=".22">
+              <path d="M2380 2200q30 -22 60 0q24 -18 48 0M2405 2213h100" strokeWidth="10"/>
+            </g>
+          </g>
           <path d="M470 105 Q650 55 820 105 Q1010 50 1190 95 Q1380 45 1570 100 Q1770 55 1940 120 Q2290 170 2440 470 Q2500 650 2450 850 Q2510 1040 2455 1240 Q2510 1450 2450 1660 Q2500 1880 2440 2070 Q2500 2320 2350 2580 Q2240 2800 1980 2920 Q1780 3020 1570 2990 Q1350 3080 1160 3015 Q950 3090 770 3015 Q500 3060 290 2860 Q95 2670 145 2420 Q80 2200 140 1990 Q80 1780 140 1570 Q75 1360 135 1150 Q70 920 150 710 Q120 420 300 230 Q380 145 470 105Z" fill="url(#nc-sand)" stroke="#f5e4b7" strokeWidth="28"/>
           <path d="M470 145 Q650 95 820 145 Q1010 90 1190 135 Q1380 85 1570 140 Q1770 95 1940 160 Q2250 205 2400 480 Q2460 650 2410 850 Q2470 1040 2415 1240 Q2470 1450 2410 1660 Q2460 1880 2400 2070 Q2460 2320 2310 2560 Q2200 2760 1960 2880 Q1780 2980 1570 2950 Q1350 3040 1160 2965 Q950 3015 770 2965 Q520 3000 330 2820 Q145 2640 190 2420 Q135 2200 190 1990 Q135 1780 190 1570 Q130 1360 185 1150 Q125 920 200 710 Q175 440 330 270 Q400 185 470 145Z" fill="url(#nc-land)" stroke="#c6ad79" strokeWidth="9"/>
           <g clipPath="url(#nc-island-clip)">
@@ -1831,10 +1845,15 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               </g>
                               <path d="M5 148L17 140L27 148" fill="none" stroke="#e8dfcc" strokeWidth="2"/>
                             </g>}
-                            {type==='factory'&&<g>
+                            {type==='factory'&&<g className="factory-animated-visual">
                               <path d="M9 132L30 113H112L91 150H9Z" fill="#aeb49e"/>
                               <path d="M24 80L48 62V79L70 62V79L91 62V139H24Z" fill="#8a9690" stroke="#d7d8c6" strokeWidth="3"/>
                               <path d="M34 62V35H48V62M77 62V27H91V62" fill="#687c7a" stroke="#d7d8c6" strokeWidth="3"/>
+                              <g className="factory-smoke" fill="#d9dfd6" pointerEvents="none">
+                                <circle className="smoke-puff smoke-puff-one" cx="41" cy="31" r="5"/>
+                                <circle className="smoke-puff smoke-puff-two" cx="84" cy="23" r="4.5"/>
+                                <circle className="smoke-puff smoke-puff-three" cx="45" cy="25" r="3.5"/>
+                              </g>
                               <rect x="37" y="98" width="17" height="22" fill="#385a61"/>
                               <rect x="65" y="98" width="17" height="22" fill="#385a61"/>
                               <path d="M24 83H91" stroke="#e0b85d" strokeWidth="4"/>
@@ -1918,7 +1937,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                                 <path d={'M'+x+' '+(y+10)+'l-1 -13'} stroke="#80613b" strokeWidth="3"/>
                                 <path d={'M'+(x-10)+' '+(y-2)+'q8 -12 12 0q8 -13 12 0q-10 -4 -12 5q-5 -7 -12 -5'} fill="#4d9b43" stroke="#2e6e3c" strokeWidth="1"/>
                               </g>)}
-                              {[[10,136],[115,137]].map(([x,y],i)=><g key={'casino-fountain-'+i}>
+                              {[[10,136],[115,137]].map(([x,y],i)=><g key={'casino-fountain-'+i} className="casino-fountain-water">
                                 <ellipse cx={x} cy={y+5} rx="10" ry="5" fill="#6aa8c2" stroke="#e4d8ba" strokeWidth="2"/>
                                 <path d={'M'+x+' '+y+'q-4 -9 0 -12q4 5 0 12'} fill="none" stroke="#8be5fa" strokeWidth="2"/>
                               </g>)}
