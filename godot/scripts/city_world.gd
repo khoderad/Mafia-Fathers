@@ -88,8 +88,8 @@ func _build_roads() -> void:
 		_box(self, "Road_Horizontal", Vector3(CITY_W, 0.22, 4.0), Vector3(CITY_W * 0.5, -0.55, z), road_mat)
 		_box(self, "Curb_Horizontal", Vector3(CITY_W, 0.12, 0.45), Vector3(CITY_W * 0.5, -0.40, z - 2.15), curb_mat)
 	for x in ROAD_X:
-		_box(self, "Road_Vertical", Vector3(3.6, 0.22, CITY_D), Vector3(x, -0.54, CITY_D * 0.5), road_mat)
-		_box(self, "Curb_Vertical", Vector3(0.42, 0.12, CITY_D), Vector3(x - 2.0, -0.39, CITY_D * 0.5), curb_mat)
+		_box(self, "Road_Vertical", Vector3(3.6, 0.22, CITY_D), Vector3(x, -0.91, CITY_D * 0.5), road_mat)
+		_box(self, "Curb_Vertical", Vector3(0.42, 0.12, CITY_D), Vector3(x - 2.0, -0.74, CITY_D * 0.5), curb_mat)
 
 func _build_test_district() -> void:
 	var park_mat := _material(Color(0.20, 0.39, 0.19), 0.95)
@@ -100,7 +100,7 @@ func _build_test_district() -> void:
 
 	# A small park and a single deliberately detailed 3D building are the
 	# first native-Mesh quality benchmark for the Android renderer.
-	_box(self, "Park_Ground", Vector3(20, 0.18, 18), Vector3(48, -0.37, 95), park_mat)
+	_box(self, "Park_Ground", Vector3(20, 0.18, 18), Vector3(48, -0.70, 95), park_mat)
 	for i in range(6):
 		var x := 41.0 + float(i % 3) * 6.0
 		var z := 90.0 + float(i / 3) * 8.0
@@ -108,9 +108,9 @@ func _build_test_district() -> void:
 
 	var building := Node3D.new()
 	building.name = "Mesh_Building_Prototype"
-	building.position = Vector3(112, 0, 112)
+	building.position = Vector3(112, -0.8, 112)
 	add_child(building)
-	_box(building, "Foundation", Vector3(19, 1.0, 16), Vector3(0, 0.1, 0), concrete)
+	_box(building, "Foundation", Vector3(19, 1.0, 16), Vector3(0, 0.5, 0), concrete)
 	_box(building, "Main_Facade", Vector3(15, 18, 12), Vector3(0, 9.5, 0), facade)
 	_box(building, "Roof_Cap", Vector3(16.2, 1.0, 13.2), Vector3(0, 19.0, 0), roof)
 	_box(building, "Entrance_Canopy", Vector3(5.5, 0.55, 2.8), Vector3(0, 3.0, -7.1), roof)
@@ -143,7 +143,7 @@ func _make_simple_building(pos: Vector3, dimensions: Vector3, color: Color) -> v
 func _make_tree(pos: Vector3, index: int) -> void:
 	var tree := Node3D.new()
 	tree.name = "Park_Tree_%02d" % index
-	tree.position = pos
+	tree.position = pos + Vector3(0, -0.8, 0)
 	add_child(tree)
 	var trunk_mesh := CylinderMesh.new()
 	trunk_mesh.top_radius = 0.22
