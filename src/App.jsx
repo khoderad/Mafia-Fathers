@@ -2427,6 +2427,68 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               </g>
             </g>
 
+
+            {/* MF GRAPHICS STAGE 24 · rail-mounted harbor crane, cargo rail wagon and pallet transfer */}
+            <g className="mf-port-stage24" pointerEvents="none">
+              <g className="mf-port-rail-crane" transform="translate(1190 2805)">
+                <ellipse cx="0" cy="105" rx="84" ry="12" fill="#071619" opacity=".3"/>
+                <path d="M-61 98L-48 8L-29 8L-18 98Z" fill="#d0a34b" stroke="#59482e" strokeWidth="4"/>
+                <path d="M24 98L35 8L54 8L67 98Z" fill="#bd913f" stroke="#59482e" strokeWidth="4"/>
+                <path d="M-53 8L-38 -23L49 -23L59 8Z" fill="#e0b75d" stroke="#604c2d" strokeWidth="4"/>
+                <path d="M-38 -23L-13 -39L49 -39L49 -23Z" fill="#efd080" stroke="#6a552f" strokeWidth="3"/>
+                <path d="M-31 -13L-20 -31M-14 -13L-3 -31M3 -13L14 -31M20 -13L31 -31M37 -13L47 -31" stroke="#725d37" strokeWidth="3"/>
+                <g className="mf-port-rail-boom">
+                  <path d="M-8 -34L-108 -77L-102 -89L-1 -48Z" fill="#d8ad54" stroke="#604b2c" strokeWidth="4"/>
+                  <path d="M-105 -83L-135 -96L-130 -105L-99 -91Z" fill="#e4bf6c" stroke="#604b2c" strokeWidth="3"/>
+                  <path d="M-129 -101V-7" stroke="#34494a" strokeWidth="3"/>
+                  <g className="mf-port-rail-hoist">
+                    <path d="M-129 -7V39" stroke="#273c3e" strokeWidth="3"/>
+                    <path d="M-148 39H-110L-115 49H-143Z" fill="#394f4f" stroke="#1f3031" strokeWidth="3"/>
+                    <g className="mf-port-rail-load">
+                      <path d="M-145 49H-113V78H-145Z" fill="#b45b43" stroke="#603d35" strokeWidth="3"/>
+                      <path d="M-137 51V76M-129 51V76M-121 51V76" stroke="#e7a18a" strokeWidth="2"/>
+                      <path d="M-145 49H-113" stroke="#e1bd68" strokeWidth="3"/>
+                    </g>
+                  </g>
+                </g>
+                <path d="M-53 101H-17M24 101H66" stroke="#384849" strokeWidth="7"/>
+                <g fill="#1d292a" stroke="#a5aaa0" strokeWidth="2"><circle cx="-42" cy="101" r="8"/><circle cx="51" cy="101" r="8"/></g>
+                <g fill="#fff0ad"><circle cx="-49" cy="7" r="4"/><circle cx="57" cy="7" r="4"/></g>
+              </g>
+              <g className="mf-port-rail-track">
+                <path d="M1085 2910H1375M1085 2922H1375" stroke="#455553" strokeWidth="5"/>
+                <path d="M1100 2907V2925M1122 2907V2925M1144 2907V2925M1166 2907V2925M1188 2907V2925M1210 2907V2925M1232 2907V2925M1254 2907V2925M1276 2907V2925M1298 2907V2925M1320 2907V2925M1342 2907V2925M1364 2907V2925" stroke="#8b8c78" strokeWidth="4"/>
+              </g>
+              <g className="mf-port-rail-wagon" transform="translate(1280 2975)">
+                <ellipse cx="0" cy="30" rx="68" ry="9" fill="#071619" opacity=".27"/>
+                <path d="M-61 0H60V17H-61Z" fill="#455b59" stroke="#263b3a" strokeWidth="3"/>
+                <path d="M-53 -5H51V1H-53Z" fill="#bd9d5e"/>
+                <g className="mf-port-wagon-cargo">
+                  <path d="M-48 -33H-10V-6H-48Z" fill="#c58b4d" stroke="#62472d" strokeWidth="2"/>
+                  <path d="M-4 -38H38V-6H-4Z" fill="#a9b7a8" stroke="#53645b" strokeWidth="2"/>
+                  <path d="M-42 -30V-9M-34 -30V-9M-26 -30V-9M-18 -30V-9" stroke="#e3bd7c" strokeWidth="2"/>
+                  <path d="M3 -35V-9M14 -35V-9M25 -35V-9" stroke="#d6e0d0" strokeWidth="2"/>
+                </g>
+                <g fill="#1b2526" stroke="#aab0a5" strokeWidth="2"><circle cx="-43" cy="19" r="8"/><circle cx="43" cy="19" r="8"/></g>
+              </g>
+              <g className="mf-port-pallet-zone">
+                <path d="M1110 2990H1154V2997H1110Z" fill="#8b6842" stroke="#4c3c2b" strokeWidth="2"/>
+                <path d="M1115 2972H1150V2989H1115Z" fill="#c58d50" stroke="#62472d" strokeWidth="2"/>
+                <path d="M1122 2975V2987M1133 2975V2987M1144 2975V2987" stroke="#e7c58a" strokeWidth="2"/>
+                <g className="mf-port-pallet-crate">
+                  <path d="M1165 2978H1195V3002H1165Z" fill="#b78046" stroke="#62472d" strokeWidth="2"/>
+                  <path d="M1170 2983H1190M1170 2990H1190M1170 2997H1190" stroke="#e0bd7b" strokeWidth="2"/>
+                </g>
+              </g>
+              <g className="mf-port-rail-safety">
+                <path d="M1065 2965V2935M1054 2935H1076M1065 2935L1058 2925H1072Z" fill="none" stroke="#59645a" strokeWidth="4"/>
+                <circle className="mf-port-rail-beacon" cx="1065" cy="2925" r="5" fill="#ffbd43"/>
+                <path d="M1365 2970V2940M1354 2940H1376" stroke="#59645a" strokeWidth="4"/>
+                <circle className="mf-port-rail-beacon mf-port-rail-beacon-red" cx="1365" cy="2940" r="5" fill="#f15c50"/>
+                <path d="M1090 2942L1120 2942M1320 2942L1350 2942" stroke="#f0d38b" strokeWidth="3" strokeDasharray="7 6"/>
+              </g>
+            </g>
+
             {/* MF GRAPHICS STAGE 23 · dockside ship-to-shore crane, loading bay and synchronized container trucks */}
             <g className="mf-port-stage23" pointerEvents="none">
               <g className="mf-port-ship-crane mf-port-ship-crane-one" transform="translate(1510 2840)">
