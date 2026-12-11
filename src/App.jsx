@@ -2070,10 +2070,17 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               const a=route.points[seg],b=route.points[(seg+1)%route.points.length],len=route.lengths[seg]||1,t=d/len,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
               return <g key={car.id} transform={"translate("+x+" "+y+") rotate("+angle+")"} className="city-traffic-car">
                 <ellipse cx="0" cy="5" rx="17" ry="8" fill="#101817" opacity=".35"/>
+                <ellipse cx="-8" cy="-6.5" rx="4" ry="2.2" fill="#101316" stroke="#657078" strokeWidth=".65"/>
+                <ellipse cx="8" cy="-6.5" rx="4" ry="2.2" fill="#101316" stroke="#657078" strokeWidth=".65"/>
+                <ellipse cx="-8" cy="6.5" rx="4" ry="2.2" fill="#101316" stroke="#657078" strokeWidth=".65"/>
+                <ellipse cx="8" cy="6.5" rx="4" ry="2.2" fill="#101316" stroke="#657078" strokeWidth=".65"/>
                 <rect x="-15" y="-7" width="30" height="14" rx="5" fill="#202a31" stroke="#10171c" strokeWidth="1.5"/>
                 <path d="M-9 -6L-5 -10H7L11 -6V6H-9Z" fill={car.color} stroke="#26343b" strokeWidth="1"/>
                 <path d="M-5 -8H6L9 -4H-8Z" fill="#a9d8e6" stroke="#4b6670" strokeWidth=".8"/>
                 <path d="M-7 4H8L5 7H-5Z" fill="#8fbac6" opacity=".9"/>
+                <path d="M-2 -8L-1 -4V5" fill="none" stroke="#e4f0e9" strokeOpacity=".35" strokeWidth=".65"/>
+                <path d="M-8 -5L-5 -8H5L8 -5" fill="none" stroke="#fff" strokeOpacity=".28" strokeWidth=".8"/>
+                <path d="M-10 1H9" fill="none" stroke="#17252a" strokeOpacity=".38" strokeWidth=".55"/>
                 <rect x="11" y="-5" width="3" height="3" rx="1" fill={isNight?"#fff1b1":"#dce8df"}/><rect x="11" y="2" width="3" height="3" rx="1" fill={isNight?"#fff1b1":"#dce8df"}/>
                 <rect x="-15" y="-5" width="2.5" height="3" rx=".8" fill="#f35a52"/><rect x="-15" y="2" width="2.5" height="3" rx=".8" fill="#f35a52"/>
                 {isNight&&<g><path d="M14 -5L52 -15L52 -2L14 -1Z" fill="#fff2b0" opacity=".2"/><path d="M14 1L52 2L52 15L14 5Z" fill="#fff2b0" opacity=".2"/><circle cx="14" cy="-4" r="2" fill="#fff7c9"/><circle cx="14" cy="4" r="2" fill="#fff7c9"/></g>}
