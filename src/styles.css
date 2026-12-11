@@ -4456,3 +4456,38 @@
     will-change:auto;
   }
 }
+
+
+/* MF GRAPHICS STAGE 23 · coordinated ship-to-shore container transfer */
+.game-app .ios-city-map .mf-port-stage23{shape-rendering:geometricPrecision;stroke-linejoin:round;stroke-linecap:round}
+.game-app .ios-city-map .mf-port-ship-crane,
+.game-app .ios-city-map .mf-port-loading-warehouse,
+.game-app .ios-city-map .mf-port-stage23-truck{filter:drop-shadow(0 5px 4px rgba(2,11,14,.44))}
+.game-app .ios-city-map .mf-port-ship-crane-boom{transform-box:fill-box;transform-origin:8% 28%;animation:mf-port-boom-swing 9s ease-in-out infinite}
+.game-app .ios-city-map .mf-port-ship-hoist{transform-box:fill-box;transform-origin:top center;animation:mf-port-ship-hoist 6.5s ease-in-out infinite}
+.game-app .ios-city-map .mf-port-ship-container{animation:mf-port-container-transfer 6.5s ease-in-out infinite}
+.game-app .ios-city-map .mf-port-warehouse-door{transform-box:fill-box;transform-origin:left center}
+.game-app .ios-city-map .mf-port-warehouse-door-one{animation:mf-port-door-slide 8s ease-in-out infinite}
+.game-app .ios-city-map .mf-port-warehouse-door-two{animation:mf-port-door-slide 8s ease-in-out infinite reverse}
+.game-app .ios-city-map .mf-port-stage23-truck-one{animation:mf-port-truck-cycle-one 14s ease-in-out infinite}
+.game-app .ios-city-map .mf-port-stage23-truck-two{animation:mf-port-truck-cycle-two 17s ease-in-out infinite}
+.game-app .ios-city-map .mf-port-truck-container{animation:mf-port-truck-load 7s ease-in-out infinite}
+.game-app .ios-city-map .mf-port-stage23-beacon{animation:mf-port-stage23-pulse 1.35s ease-in-out infinite}
+.game-app .ios-city-map .mf-port-stage23-beacon-red{animation-delay:-.67s}
+.game-app .map-shell.city-night .ios-city-map .mf-port-stage23{filter:brightness(.83)}
+.game-app .map-shell.city-night .ios-city-map .mf-port-stage23-safety{filter:drop-shadow(0 0 5px rgba(255,213,126,.7))}
+@keyframes mf-port-boom-swing{0%,100%{rotate:-1deg}50%{rotate:2deg}}
+@keyframes mf-port-ship-hoist{0%,100%{translate:0 0}42%,64%{translate:0 15px}}
+@keyframes mf-port-container-transfer{0%,100%{translate:0 0}45%,65%{translate:0 12px}}
+@keyframes mf-port-door-slide{0%,100%{translate:0 0}42%,58%{translate:24px 0}}
+@keyframes mf-port-truck-cycle-one{0%,100%{translate:0 0}38%,60%{translate:14px -3px}}
+@keyframes mf-port-truck-cycle-two{0%,100%{translate:0 0}40%,62%{translate:-12px 2px}}
+@keyframes mf-port-truck-load{0%,100%{translate:0 0}42%,64%{translate:0 -5px}}
+@keyframes mf-port-stage23-pulse{0%,100%{opacity:.48;scale:.82}50%{opacity:1;scale:1.2}}
+@media(max-width:700px),(pointer:coarse){
+ .game-app .ios-city-map .mf-port-ship-crane,.game-app .ios-city-map .mf-port-loading-warehouse,.game-app .ios-city-map .mf-port-stage23-truck{filter:none}
+ .game-app .ios-city-map .mf-port-stage23-truck-one,.game-app .ios-city-map .mf-port-stage23-truck-two{animation-duration:20s}
+}
+@media(prefers-reduced-motion:reduce){
+ .game-app .ios-city-map .mf-port-stage23,.game-app .ios-city-map .mf-port-stage23 *{animation:none!important;transition:none!important;translate:none!important;rotate:none!important;scale:1!important;will-change:auto}
+}
