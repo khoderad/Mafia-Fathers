@@ -4140,3 +4140,97 @@
     will-change:auto;
   }
 }
+
+ 
+/* MF GRAPHICS STAGE 19 · dimensional port logistics, crane rigging and cargo handling */
+.game-app .ios-city-map .mf-port-warehouse,
+.game-app .ios-city-map .mf-port-container-yard,
+.game-app .ios-city-map .mf-port-crane,
+.game-app .ios-city-map .mf-port-truck{
+  shape-rendering:geometricPrecision;
+  stroke-linejoin:round;
+  stroke-linecap:round;
+}
+.game-app .ios-city-map .mf-port-warehouse{
+  filter:drop-shadow(0 7px 5px rgba(4,13,13,.42));
+}
+.game-app .ios-city-map .mf-port-container-yard{
+  filter:drop-shadow(0 4px 3px rgba(3,12,15,.42));
+}
+.game-app .ios-city-map .mf-yard-container{
+  transform-box:fill-box;
+  transform-origin:center;
+}
+.game-app .ios-city-map .mf-port-crane{
+  filter:drop-shadow(0 5px 4px rgba(3,12,15,.5));
+}
+.game-app .ios-city-map .mf-crane-trolley{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:mf-crane-trolley 8s ease-in-out infinite;
+}
+.game-app .ios-city-map .mf-crane-hoist{
+  transform-box:fill-box;
+  transform-origin:top center;
+  animation:mf-crane-hoist 5s ease-in-out infinite;
+}
+.game-app .ios-city-map .mf-port-truck{
+  filter:drop-shadow(0 3px 2px rgba(2,10,12,.48));
+}
+.game-app .ios-city-map .mf-port-truck-one{
+  animation:mf-yard-truck-one 13s ease-in-out infinite;
+  transform-box:fill-box;
+  transform-origin:center;
+}
+.game-app .ios-city-map .mf-port-truck-two{
+  animation:mf-yard-truck-two 16s ease-in-out infinite;
+  transform-box:fill-box;
+  transform-origin:center;
+}
+.game-app .map-shell.city-night .ios-city-map .mf-port-crane,
+.game-app .map-shell.city-night .ios-city-map .mf-port-warehouse,
+.game-app .map-shell.city-night .ios-city-map .mf-port-truck{
+  filter:brightness(.82) drop-shadow(0 5px 5px rgba(0,0,0,.65));
+}
+.game-app .map-shell.city-night .ios-city-map .mf-port-crane circle,
+.game-app .map-shell.city-night .ios-city-map .mf-port-warehouse circle{
+  filter:drop-shadow(0 0 4px rgba(255,211,128,.8));
+}
+@keyframes mf-crane-trolley{
+  0%,100%{translate:-12px 0}
+  50%{translate:13px 0}
+}
+@keyframes mf-crane-hoist{
+  0%,100%{translate:0 0}
+  45%,65%{translate:0 13px}
+}
+@keyframes mf-yard-truck-one{
+  0%,100%{translate:0 0}
+  38%,58%{translate:15px -4px}
+}
+@keyframes mf-yard-truck-two{
+  0%,100%{translate:0 0}
+  42%,62%{translate:-12px 3px}
+}
+@media(max-width:700px),(pointer:coarse){
+  .game-app .ios-city-map .mf-port-warehouse,
+  .game-app .ios-city-map .mf-port-container-yard,
+  .game-app .ios-city-map .mf-port-crane,
+  .game-app .ios-city-map .mf-port-truck{
+    filter:none;
+  }
+  .game-app .ios-city-map .mf-port-truck-one,
+  .game-app .ios-city-map .mf-port-truck-two{
+    animation-duration:18s;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .game-app .ios-city-map .mf-crane-trolley,
+  .game-app .ios-city-map .mf-crane-hoist,
+  .game-app .ios-city-map .mf-port-truck,
+  .game-app .ios-city-map .mf-port-truck *{
+    animation:none!important;
+    translate:none!important;
+    will-change:auto;
+  }
+}
