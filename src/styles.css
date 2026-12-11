@@ -3268,3 +3268,105 @@
     transition:none!important;
   }
 }
+
+
+/* MF GRAPHICS STAGE 06 · cinematic day/night lighting
+   Uses the existing Tehran-clock city-day/city-night state; no map or gameplay geometry changes. */
+.game-app .map-shell.city-day{
+  background:
+    radial-gradient(ellipse at 28% 18%,rgba(255,230,174,.13),transparent 42%),
+    linear-gradient(145deg,#29352f 0%,#1c2925 58%,#17211f 100%);
+}
+.game-app .map-shell.city-day .ios-city-map .mf-skyscraper-3d,
+.game-app .map-shell.city-day .ios-city-map .residential-architecture,
+.game-app .map-shell.city-day .ios-city-map .full-green-park-3d,
+.game-app .map-shell.city-day .ios-city-map .hospital-3d-reference,
+.game-app .map-shell.city-day .ios-city-map .police-building-3d,
+.game-app .map-shell.city-day .ios-city-map .city-bank-3d,
+.game-app .map-shell.city-day .ios-city-map .courthouse-classical-3d{
+  filter:drop-shadow(9px 13px 5px rgba(8,17,14,.28));
+}
+.game-app .map-shell.city-day .ios-city-map .mf-skyscraper-3d>path[stroke],
+.game-app .map-shell.city-day .ios-city-map .residential-architecture>path[stroke]{
+  stroke-opacity:.9;
+}
+.game-app .map-shell.city-night{
+  background:
+    radial-gradient(ellipse at 52% 42%,rgba(50,82,111,.18),transparent 65%),
+    linear-gradient(145deg,#101a25 0%,#111923 58%,#0b121a 100%);
+}
+.game-app .map-shell.city-night .ios-city-map{
+  filter:brightness(.76) saturate(.84) contrast(1.04);
+}
+.game-app .map-shell.city-night .ios-city-map .mf-skyscraper-3d,
+.game-app .map-shell.city-night .ios-city-map .residential-architecture,
+.game-app .map-shell.city-night .ios-city-map .full-green-park-3d,
+.game-app .map-shell.city-night .ios-city-map .hospital-3d-reference,
+.game-app .map-shell.city-night .ios-city-map .police-building-3d,
+.game-app .map-shell.city-night .ios-city-map .city-bank-3d,
+.game-app .map-shell.city-night .ios-city-map .courthouse-classical-3d{
+  filter:drop-shadow(10px 15px 7px rgba(0,0,0,.48));
+}
+.game-app .map-shell.city-night .ios-city-map .mf-skyscraper-3d path[stroke="#a9dce2"],
+.game-app .map-shell.city-night .ios-city-map .mf-skyscraper-3d path[stroke="#e3f3eb"]{
+  stroke:#ffd98b!important;
+  filter:drop-shadow(0 0 3px rgba(255,194,94,.8));
+}
+.game-app .map-shell.city-night .ios-city-map .mf-skyscraper-3d path[stroke="#f5d58b"],
+.game-app .map-shell.city-night .ios-city-map .mf-skyscraper-3d circle[fill="#ffe5a0"],
+.game-app .map-shell.city-night .ios-city-map .city-traffic-signals circle,
+.game-app .map-shell.city-night .ios-city-map .city-traffic-car{
+  filter:drop-shadow(0 0 4px rgba(255,202,112,.65));
+}
+.game-app .map-shell.city-night .ios-city-map .city-traffic-car rect[fill="#fff1b1"],
+.game-app .map-shell.city-night .ios-city-map .city-traffic-car circle[fill="#fff7c9"]{
+  filter:drop-shadow(0 0 5px rgba(255,236,174,.95));
+}
+.game-app .map-shell.city-night .ios-city-map .city-traffic-signals circle[fill="#ff4944"]{
+  filter:drop-shadow(0 0 4px rgba(255,48,42,.9));
+}
+.game-app .map-shell.city-night .ios-city-map .city-traffic-signals circle[fill="#42d66b"]{
+  filter:drop-shadow(0 0 4px rgba(58,255,119,.85));
+}
+.game-app .map-shell.city-night .ios-city-map .full-green-park-3d{
+  filter:drop-shadow(0 0 8px rgba(55,112,92,.18)) drop-shadow(10px 14px 6px rgba(0,0,0,.48));
+}
+.game-app .map-shell.city-night::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:3;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 22% 30%,rgba(255,196,104,.09),transparent 20%),
+    radial-gradient(circle at 78% 68%,rgba(111,157,205,.08),transparent 25%);
+  mix-blend-mode:screen;
+}
+.game-app .map-shell.city-day::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:3;
+  pointer-events:none;
+  background:linear-gradient(125deg,rgba(255,239,197,.055),transparent 48%);
+}
+.game-app .map-shell .map-controls,
+.game-app .map-shell .map-compass{
+  z-index:19;
+}
+@media(max-width:700px),(pointer:coarse){
+  .game-app .map-shell.city-day .ios-city-map .mf-skyscraper-3d,
+  .game-app .map-shell.city-day .ios-city-map .residential-architecture,
+  .game-app .map-shell.city-day .ios-city-map .full-green-park-3d,
+  .game-app .map-shell.city-night .ios-city-map .mf-skyscraper-3d,
+  .game-app .map-shell.city-night .ios-city-map .residential-architecture,
+  .game-app .map-shell.city-night .ios-city-map .full-green-park-3d{
+    filter:none;
+  }
+  .game-app .map-shell.city-night .ios-city-map{
+    filter:brightness(.82) saturate(.86);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .game-app .map-shell::after{transition:none!important;animation:none!important}
+}
