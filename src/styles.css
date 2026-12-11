@@ -3079,3 +3079,66 @@
 @media(max-width:700px),(pointer:coarse){
   .game-app .nexora-placed-lot{filter:drop-shadow(0 3px 2px rgba(7,13,10,.3))}
 }
+
+
+/* MF CIVIC ARCHITECTURE PASS · stage 03
+   Distinct material response and stronger architectural separation for civic landmarks. */
+.game-app .nexora-placed-lot .hospital-3d-reference,
+.game-app .nexora-placed-lot .police-building-3d,
+.game-app .nexora-placed-lot .city-bank-3d,
+.game-app .nexora-placed-lot .courthouse-classical-3d,
+.game-app .nexora-placed-lot .taxi-dispatch-office-3d,
+.game-app .nexora-placed-lot .realtor-office-3d{
+  transform-box:fill-box;
+  transform-origin:50% 88%;
+  filter:
+    drop-shadow(0 1px 0 rgba(255,249,230,.34))
+    drop-shadow(0 4px 2px rgba(13,20,20,.30))
+    drop-shadow(0 10px 6px rgba(4,9,12,.32))
+    saturate(1.13) contrast(1.055);
+  transition:filter .25s ease, transform .25s ease;
+}
+.game-app .nexora-placed-lot .hospital-3d-reference{
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.48)) drop-shadow(0 4px 2px rgba(31,66,72,.25)) drop-shadow(0 11px 7px rgba(4,13,16,.34)) saturate(1.16) contrast(1.06);
+}
+.game-app .nexora-placed-lot .police-building-3d{
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.38)) drop-shadow(0 4px 2px rgba(22,47,75,.28)) drop-shadow(0 11px 7px rgba(4,10,17,.36)) saturate(1.15) contrast(1.07);
+}
+.game-app .nexora-placed-lot .city-bank-3d{
+  filter:drop-shadow(0 1px 0 rgba(255,244,208,.42)) drop-shadow(0 4px 2px rgba(92,64,28,.26)) drop-shadow(0 12px 7px rgba(12,10,7,.35)) saturate(1.12) contrast(1.08);
+}
+.game-app .nexora-placed-lot .courthouse-classical-3d{
+  filter:drop-shadow(0 1px 0 rgba(255,248,225,.52)) drop-shadow(0 4px 2px rgba(96,79,56,.25)) drop-shadow(0 12px 8px rgba(12,10,7,.34)) saturate(1.08) contrast(1.075);
+}
+.game-app .nexora-placed-lot .taxi-dispatch-office-3d,
+.game-app .nexora-placed-lot .realtor-office-3d{
+  filter:drop-shadow(0 1px 0 rgba(255,246,220,.36)) drop-shadow(0 4px 2px rgba(76,62,38,.24)) drop-shadow(0 10px 6px rgba(8,11,10,.33)) saturate(1.14) contrast(1.055);
+}
+.game-app .nexora-placed-lot:hover .hospital-3d-reference,
+.game-app .nexora-placed-lot:hover .police-building-3d,
+.game-app .nexora-placed-lot:hover .city-bank-3d,
+.game-app .nexora-placed-lot:hover .courthouse-classical-3d,
+.game-app .nexora-placed-lot:hover .taxi-dispatch-office-3d,
+.game-app .nexora-placed-lot:hover .realtor-office-3d{
+  filter:brightness(1.09) saturate(1.18) contrast(1.07)
+    drop-shadow(0 2px 1px rgba(255,245,220,.28))
+    drop-shadow(0 13px 8px rgba(3,8,11,.40));
+}
+.game-app.city-night .nexora-placed-lot .hospital-3d-reference,
+.game-app.city-night .nexora-placed-lot .police-building-3d,
+.game-app.city-night .nexora-placed-lot .city-bank-3d,
+.game-app.city-night .nexora-placed-lot .courthouse-classical-3d{
+  filter:brightness(.86) saturate(1.13) contrast(1.08)
+    drop-shadow(0 3px 2px rgba(0,0,0,.48))
+    drop-shadow(0 12px 8px rgba(0,0,0,.40));
+}
+@media(max-width:700px),(pointer:coarse){
+  .game-app .nexora-placed-lot .hospital-3d-reference,
+  .game-app .nexora-placed-lot .police-building-3d,
+  .game-app .nexora-placed-lot .city-bank-3d,
+  .game-app .nexora-placed-lot .courthouse-classical-3d,
+  .game-app .nexora-placed-lot .taxi-dispatch-office-3d,
+  .game-app .nexora-placed-lot .realtor-office-3d{
+    filter:drop-shadow(0 2px 1px rgba(5,11,13,.30)) drop-shadow(0 7px 4px rgba(4,9,12,.30)) saturate(1.10) contrast(1.045);
+  }
+}
