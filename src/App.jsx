@@ -2297,6 +2297,72 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               <path d="M1736 3144L1750 3130H1790L1806 3144Z" fill="#d9a64d" stroke="#70532c" strokeWidth="3"/>
               <path d="M1752 3132H1787L1797 3143H1744Z" fill="#7dbbc9" stroke="#3e6975" strokeWidth="2"/>
             </g>
+
+            {/* MF GRAPHICS STAGE 21 · fuel depot, yard crane and night-shift safety lighting */}
+            <g className="mf-port-stage21" pointerEvents="none">
+              <g className="mf-port-yard-crane mf-port-yard-crane-one" transform="translate(1980 2790)">
+                <ellipse cx="0" cy="34" rx="66" ry="11" fill="#071619" opacity=".28"/>
+                <path d="M-48 22L-37 -8L-22 -8L-13 22Z" fill="#b78b3e" stroke="#58472d" strokeWidth="4"/>
+                <path d="M-32 -8L-24 -55L-14 -55L-4 -8Z" fill="#d6aa4f" stroke="#59482d" strokeWidth="4"/>
+                <path d="M-24 -51L50 -72L54 -64L-17 -42Z" fill="#d7ad54" stroke="#59482d" strokeWidth="4"/>
+                <path d="M-18 -42L-18 -28M45 -67L45 -25" stroke="#394849" strokeWidth="3"/>
+                <path d="M38 -25H52L48 -16H42Z" fill="#4b5551" stroke="#273534" strokeWidth="2"/>
+                <path d="M45 -16V-1" stroke="#263638" strokeWidth="3"/>
+                <path d="M38 -1Q45 8 52 -1" fill="none" stroke="#d9b65c" strokeWidth="4"/>
+                <path d="M-36 -5L-20 -5M-31 -18L-17 -18" stroke="#fff0ae" strokeWidth="3"/>
+                <circle cx="-30" cy="25" r="5" fill="#202b2b"/><circle cx="-30" cy="25" r="2" fill="#9da7a0"/>
+              </g>
+              <g className="mf-port-fuel-depot">
+                <ellipse cx="2150" cy="2860" rx="115" ry="17" fill="#071619" opacity=".3"/>
+                <path d="M2045 2830L2045 2798Q2045 2783 2060 2783H2120Q2135 2783 2135 2798V2830Z" fill="#71868a" stroke="#34494b" strokeWidth="4"/>
+                <ellipse cx="2090" cy="2798" rx="45" ry="15" fill="#b8c4b9" stroke="#52666a" strokeWidth="3"/>
+                <path d="M2045 2811H2135M2055 2788V2827M2125 2788V2827" stroke="#d6dfd1" strokeWidth="2" opacity=".8"/>
+                <path d="M2064 2830V2845M2116 2830V2845" stroke="#3c4b49" strokeWidth="6"/>
+                <path d="M2148 2843V2808Q2148 2794 2162 2794H2220Q2234 2794 2234 2808V2843Z" fill="#8a9b98" stroke="#354b4d" strokeWidth="4"/>
+                <ellipse cx="2191" cy="2808" rx="43" ry="14" fill="#c0c8ba" stroke="#53666a" strokeWidth="3"/>
+                <path d="M2148 2820H2234M2158 2799V2840M2224 2799V2840" stroke="#e1e4d5" strokeWidth="2" opacity=".75"/>
+                <path d="M2170 2794V2778H2197V2794M2184 2778V2765" fill="none" stroke="#526468" strokeWidth="4"/>
+                <path d="M2135 2820H2148M2234 2822L2252 2822L2252 2832" fill="none" stroke="#d0b66e" strokeWidth="4"/>
+                <path d="M2252 2832L2268 2832" stroke="#52696a" strokeWidth="5"/>
+                <rect x="2075" y="2800" width="25" height="9" rx="3" fill="#d7b45f" opacity=".9"/>
+                <rect x="2178" y="2810" width="25" height="9" rx="3" fill="#d7b45f" opacity=".9"/>
+              </g>
+              <g className="mf-port-tanker mf-port-tanker-one" transform="translate(2260 2890)">
+                <ellipse cx="0" cy="24" rx="75" ry="11" fill="#071619" opacity=".3"/>
+                <path d="M-63 -3L-15 -17L5 -9L5 19L-63 19Z" fill="#b8b9a9" stroke="#485552" strokeWidth="3"/>
+                <path d="M-15 -17L8 -24L34 -15L34 13L5 19L5 -9Z" fill="#e0dfcb" stroke="#485552" strokeWidth="3"/>
+                <path d="M-52 -1L-17 -12L-17 8L-52 17Z" fill="#8bb9c0" stroke="#425d61" strokeWidth="2"/>
+                <path d="M-14 -14L5 -20L5 -3L-14 2Z" fill="#82b6c0"/>
+                <path d="M34 -15L55 -10L66 1L66 17L34 13Z" fill="#3e777c" stroke="#29474a" strokeWidth="3"/>
+                <path d="M41 -11L55 -7L61 1H41Z" fill="#9bc8c9"/>
+                <path d="M-8 -18Q12 -38 42 -22L49 -14L49 8Q16 23 -8 8Z" fill="#d4d7c8" stroke="#566664" strokeWidth="3"/>
+                <path d="M-3 -17Q16 -31 39 -19" fill="none" stroke="#f5f1dc" strokeWidth="3"/>
+                <path d="M-5 -4H46M-4 4H47" stroke="#a6b0a4" strokeWidth="2"/>
+                <g fill="#182223" stroke="#9aa39b" strokeWidth="2"><ellipse cx="-38" cy="20" rx="10" ry="7"/><ellipse cx="18" cy="17" rx="9" ry="7"/><ellipse cx="52" cy="17" rx="9" ry="7"/></g>
+                <circle cx="63" cy="5" r="3" fill="#fff0a7"/>
+                <rect x="-58" y="-8" width="5" height="4" rx="1" fill="#e9d18a"/>
+              </g>
+              <g className="mf-port-safety-lights">
+                <path d="M2028 2777V2747M2028 2747L2040 2738" stroke="#465553" strokeWidth="4"/>
+                <path d="M2012 2747H2044" stroke="#d7dfd0" strokeWidth="3"/>
+                <circle className="mf-port-beacon mf-port-beacon-amber" cx="2028" cy="2738" r="6" fill="#ffbd43"/>
+                <path d="M2240 2777V2748M2240 2748L2252 2739" stroke="#465553" strokeWidth="4"/>
+                <circle className="mf-port-beacon mf-port-beacon-red" cx="2240" cy="2739" r="6" fill="#fa5b50"/>
+                <g className="mf-port-floodlights">
+                  <path d="M1938 2820V2745M1920 2745H1956" stroke="#465553" strokeWidth="5"/>
+                  <path d="M1920 2745L1914 2735H1932L1938 2745Z" fill="#d9d9bd" stroke="#59635a" strokeWidth="2"/>
+                  <circle cx="1923" cy="2742" r="4" fill="#fff0b1"/>
+                  <path d="M2310 2860V2770M2294 2770H2326" stroke="#465553" strokeWidth="5"/>
+                  <path d="M2294 2770L2288 2760H2306L2312 2770Z" fill="#d9d9bd" stroke="#59635a" strokeWidth="2"/>
+                  <circle cx="2298" cy="2767" r="4" fill="#fff0b1"/>
+                </g>
+                <g className="mf-port-light-spill">
+                  <path d="M1923 2747L1875 2835H1990Z" fill="#ffe6a0" opacity=".08"/>
+                  <path d="M2298 2772L2248 2870H2360Z" fill="#ffe6a0" opacity=".08"/>
+                  <ellipse cx="2090" cy="2850" rx="105" ry="35" fill="#ffe6a0" opacity=".07"/>
+                </g>
+              </g>
+            </g>
             <g className="mf-harbor-buoys" fill="#f0b84f" stroke="#6e5432" strokeWidth="2">
               <circle cx="1030" cy="3075" r="7"/><circle cx="1460" cy="3110" r="7"/><circle cx="1855" cy="3070" r="7"/>
             </g>
