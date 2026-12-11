@@ -7,6 +7,7 @@ using UnityEngine.Rendering.Universal;
 public static class MFProjectSetup
 {
     private const string SettingsFolder = "Assets/Settings";
+    private const string PipelinePath = SettingsFolder + "/MF_UniversalRenderPipeline.asset";
     private const string ScenePath = "Assets/Scenes/Main.unity";
 
     static MFProjectSetup()
@@ -19,25 +20,42 @@ public static class MFProjectSetup
     {
         if (!AssetDatabase.IsValidFolder(SettingsFolder))
             AssetDatabase.CreateFolder("Assets", "Settings");
-        if (!AssetDatabase.IsValidFolder("Assets/Scenes"))
-            AssetDatabase.CreateFolder("Assets", "Scenes");
 
-        var pipelineGuids = AssetDatabase.FindAssets("t:UniversalRenderPipelineAsset", new[] { SettingsFolder });
-        if (pipelineGuids.Length == 0)
+        UniversalRenderPipelineAsset pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(PipelinePath);
+
+        if (pipeline == null)
         {
-            Selection.activeObject = AssetDatabase.LoadAssetAtPath<DefaultAsset>(SettingsFolder);
-            EditorApplication.ExecuteMenuItem("Assets/Create/Rendering/URP Asset (with Universal Renderer)");
-            EditorApplication.delayCall += AssignPipeline;
+            string[] guids = AssetDatabase.FindAssets("t:UniversalRenderPipelineAsset");
+            if (guids.Length > 0)
+            {
+                string existingPath = AssetDatabase.GUIDToAssetPath(guids[0]);
+                pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(existingPath);
+            }
         }
-        else
+
+        if (pipeline == null)
         {
-            AssignPipeline();
+            // URP 17.3 factory creates a pipeline asset with its default Universal Renderer.
+            pipeline = UniversalRenderPipelineAsset.Create();
+            pipeline.name = "MF_UniversalRenderPipeline";
+            AssetDatabase.CreateAsset(pipeline, PipelinePath);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("MF: Created URP pipeline asset at " + PipelinePath);
         }
+
+        if (pipeline == null)
+            throw new System.InvalidOperationException("MF: Could not create or load a Universal Render Pipeline asset.");
+
+        GraphicsSettings.defaultRenderPipeline = pipeline;
+        QualitySettings.renderPipeline = pipeline;
+        EditorUtility.SetDirty(pipeline);
 
         EditorBuildSettings.scenes = new[]
         {
             new EditorBuildSettingsScene(ScenePath, true)
         };
+
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
         PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.mafiafathers.city");
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
@@ -47,22 +65,11 @@ public static class MFProjectSetup
         PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
         PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[]
         {
-            GraphicsDeviceType.Vulkan,
-            GraphicsDeviceType.OpenGLES3
+            GraphicsDeviceType.OpenGLES3,
+            GraphicsDeviceType.Vulkan
         });
-        AssetDatabase.SaveAssets();
-    }
 
-    private static void AssignPipeline()
-    {
-        var guids = AssetDatabase.FindAssets("t:UniversalRenderPipelineAsset", new[] { SettingsFolder });
-        if (guids.Length == 0) return;
-        string path = AssetDatabase.GUIDToAssetPath(guids[0]);
-        var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
-        if (pipeline == null) return;
-        GraphicsSettings.defaultRenderPipeline = pipeline;
-        QualitySettings.renderPipeline = pipeline;
-        EditorUtility.SetDirty(pipeline);
         AssetDatabase.SaveAssets();
+        Debug.Log("MF: URP assigned to Graphics and Quality settings. Active pipeline: " + pipeline.name);
     }
 }
