@@ -2429,6 +2429,76 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
 
 
 
+
+            {/* MF GRAPHICS STAGE 26 · ship repair yard, maintenance gantry and harbor tug */}
+            <g className="mf-port-stage26" pointerEvents="none">
+              <g className="mf-port-repair-workshop" transform="translate(1785 2875)">
+                <ellipse cx="0" cy="118" rx="98" ry="13" fill="#071619" opacity=".28"/>
+                <path d="M-88 22L-48 -5L48 -5L88 22V110H-88Z" fill="#8b9c91" stroke="#3e514b" strokeWidth="4"/>
+                <path d="M-88 22L-48 -5L48 -5L88 22" fill="none" stroke="#e0d7b9" strokeWidth="5"/>
+                <path d="M-74 30H74V106H-74Z" fill="#536b65" stroke="#354a45" strokeWidth="3"/>
+                <path d="M-57 39H-8V106H-57Z" fill="#243a3d" stroke="#c7b58a" strokeWidth="3"/>
+                <path d="M8 39H57V106H8Z" fill="#243a3d" stroke="#c7b58a" strokeWidth="3"/>
+                <g className="mf-port-repair-shutter">
+                  <path d="M-53 42H-12V103H-53Z" fill="#a97d45" stroke="#51432d" strokeWidth="2"/>
+                  <path d="M-49 50H-16M-49 60H-16M-49 70H-16M-49 80H-16M-49 90H-16" stroke="#e3c17d" strokeWidth="2"/>
+                </g>
+                <path d="M12 43H53V102H12Z" fill="#9bb8b2" stroke="#4c625c" strokeWidth="2"/>
+                <path d="M32 44V102M13 72H52" stroke="#526e68" strokeWidth="2"/>
+                <path d="M-78 109H78" stroke="#e3ca8e" strokeWidth="4"/>
+                <path d="M-72 15H-45M48 15H74" stroke="#f3d990" strokeWidth="4"/>
+                <g fill="#ffdf91"><circle cx="-68" cy="29" r="4"/><circle cx="68" cy="29" r="4"/></g>
+                <rect x="-16" y="0" width="32" height="7" rx="2" fill="#d7c89e" stroke="#5a6658" strokeWidth="2"/>
+              </g>
+              <g className="mf-port-repair-gantry" transform="translate(1650 2930)">
+                <ellipse cx="0" cy="74" rx="78" ry="10" fill="#071619" opacity=".26"/>
+                <path d="M-62 68L-52 -16L-35 -16L-28 68Z" fill="#d1a34d" stroke="#5a482d" strokeWidth="4"/>
+                <path d="M28 68L35 -16L52 -16L62 68Z" fill="#bd9140" stroke="#5a482d" strokeWidth="4"/>
+                <path d="M-58 -16L-42 -35H43L58 -16Z" fill="#e2bb65" stroke="#5a482d" strokeWidth="4"/>
+                <path d="M-43 -31L-25 -45H35L47 -31" fill="#f0d58d" stroke="#66532f" strokeWidth="3"/>
+                <path d="M-44 -11L-31 -30M-23 -11L-10 -30M-2 -11L11 -30M19 -11L32 -30" stroke="#80663a" strokeWidth="3"/>
+                <g className="mf-port-repair-boom">
+                  <path d="M0 -37L76 -73L84 -62L7 -25Z" fill="#d7ad58" stroke="#604b2c" strokeWidth="4"/>
+                  <path d="M80 -68V-2" stroke="#34494a" strokeWidth="3"/>
+                  <g className="mf-port-repair-hook">
+                    <path d="M80 -2V24" stroke="#293e40" strokeWidth="3"/>
+                    <path d="M70 24H90L86 32H74Z" fill="#e1b858" stroke="#59472d" strokeWidth="2"/>
+                    <path d="M80 32Q69 43 80 47Q91 43 80 32" fill="none" stroke="#34494a" strokeWidth="3"/>
+                  </g>
+                </g>
+                <path d="M-50 70H-28M28 70H50" stroke="#3d4e4b" strokeWidth="7"/>
+                <g fill="#202b2b" stroke="#a5aaa0" strokeWidth="2"><circle cx="-39" cy="70" r="8"/><circle cx="40" cy="70" r="8"/></g>
+                <g fill="#fff0ad"><circle cx="-48" cy="-18" r="4"/><circle cx="49" cy="-18" r="4"/></g>
+              </g>
+              <g className="mf-port-repair-slipway">
+                <path d="M1515 3000L1685 3000L1740 3050L1560 3050Z" fill="#6f8177" stroke="#3c514b" strokeWidth="4"/>
+                <path d="M1530 3007L1678 3007L1718 3043L1570 3043Z" fill="#b9a77d" stroke="#756b51" strokeWidth="3"/>
+                <path d="M1550 3012L1680 3012M1565 3024L1692 3024M1580 3036L1705 3036" stroke="#e6d5a9" strokeWidth="3" strokeDasharray="8 6"/>
+                <path d="M1538 2995V3010M1665 2995V3010M1528 2995H1548M1655 2995H1675" stroke="#4b5e57" strokeWidth="4"/>
+              </g>
+              <g className="mf-port-tugboat" transform="translate(1610 3140) rotate(-7)">
+                <path d="M-75 12Q-50 36 24 34Q65 31 83 8L70 30Q45 51 -27 49Q-64 45 -75 12Z" fill="#071b25" opacity=".32"/>
+                <path d="M-80 -5H79L58 28Q35 43 -34 39Q-64 34 -80 -5Z" fill="#273f49" stroke="#10272f" strokeWidth="5"/>
+                <path d="M-67 -2H66L51 18H-53Z" fill="#b94f3e" stroke="#6b3d32" strokeWidth="3"/>
+                <path d="M-26 -29H28V-4H-26Z" fill="#d8d8c6" stroke="#405650" strokeWidth="3"/>
+                <path d="M-18 -24H-3V-8H-18Z" fill="#83b9c0" stroke="#4d6561" strokeWidth="2"/>
+                <path d="M5 -24H20V-8H5Z" fill="#83b9c0" stroke="#4d6561" strokeWidth="2"/>
+                <path d="M-31 -5V-35H33V-29H-23V-5" fill="#d3ae5d" stroke="#5c4a2c" strokeWidth="3"/>
+                <path d="M0 -35V-50M-8 -50H8" stroke="#3e5553" strokeWidth="3"/>
+                <path d="M-58 -7H-42M43 -7H59" stroke="#f1d48c" strokeWidth="3"/>
+                <g className="mf-port-tug-exhaust">
+                  <path d="M8 -51Q-1 -64 9 -73M17 -51Q8 -64 18 -76" fill="none" stroke="#c5d9d2" strokeWidth="3" opacity=".6"/>
+                </g>
+                <path className="mf-port-tug-wake" d="M-65 35Q-105 48 -125 32M48 35Q94 48 118 27" fill="none" stroke="#d8eeee" strokeWidth="4" opacity=".55"/>
+                <g fill="#ffdfa0"><circle cx="-67" cy="-8" r="3"/><circle cx="65" cy="-8" r="3"/></g>
+              </g>
+              <g className="mf-port-repair-safety">
+                <path d="M1715 2968V2940M1704 2940H1726" stroke="#4d6059" strokeWidth="4"/>
+                <circle className="mf-port-repair-beacon" cx="1715" cy="2939" r="5" fill="#ffbd43"/>
+                <path d="M1740 3000H1800M1740 3008H1800" stroke="#e4cf94" strokeWidth="3" strokeDasharray="7 6"/>
+              </g>
+            </g>
+
             {/* MF GRAPHICS STAGE 25 · refrigerated cargo depot, bulk storage tanks and ship service quay */}
             <g className="mf-port-stage25" pointerEvents="none">
               <g className="mf-port-cold-store" transform="translate(1390 3025)">
