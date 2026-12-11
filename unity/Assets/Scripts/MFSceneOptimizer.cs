@@ -30,9 +30,13 @@ public sealed class MFSceneOptimizer : MonoBehaviour
         var roots=FindObjectsOfType<Transform>();
         foreach(var root in roots)
         {
-            if(root==null || root.parent!=null) continue;
+            if(root==null) continue;
             string n=root.name.ToLowerInvariant();
-            if(!(n.Contains("commercial")||n.Contains("civic")||n.Contains("healthcare")||n.Contains("leisure")||n.Contains("skyline")||n.Contains("residential")||n.Contains("industrial")||n.Contains("building_showcase"))) continue;
+            bool target=n.StartsWith("commercial_") || n.StartsWith("civic_") ||
+                        n.StartsWith("healthcare_") || n.StartsWith("leisure_") ||
+                        n.StartsWith("skyline_") || n=="mf_residential_district" ||
+                        n=="mf_industrial_workshop_landmark" || n=="mf_building_showcase";
+            if(!target) continue;
             if(root.GetComponent<LODGroup>()!=null) continue;
             var full=root.GetComponentsInChildren<Renderer>();
             if(full.Length<2) continue;
