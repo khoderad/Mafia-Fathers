@@ -29,7 +29,8 @@ public static class MFMaterialPalette
         var material = new Material(shader)
         {
             name = "MF_Shared_" + key,
-            color = color
+            color = color,
+            enableInstancing = true
         };
         if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
         if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
