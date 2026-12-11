@@ -3,17 +3,58 @@
 This is the native Android rendering track. The older web prototype is kept separate and is not the target renderer.
 
 ## Target
-- Unity 6 LTS
+- Unity 6.3 LTS (baseline: 6000.3.0f1)
 - Universal Render Pipeline (URP)
 - Android ARM64, landscape
-- Vulkan first, OpenGL ES fallback to be configured after device testing
-- Real-time 3D meshes, PBR materials, shadows, LOD and instancing
+- Vulkan first, OpenGL ES fallback (verify on a physical device)
+- Real-time 3D meshes, materials, shadows, LOD and instancing
 
-## Open
-Open this `unity/` folder in Unity Hub. On first editor load, the setup helper creates/assigns a URP asset and configures the Android target. Open `Assets/Scenes/Main.unity` and press Play.
+## Open the project
+1. Install Unity Hub on Windows.
+2. In Unity Hub, choose **Add > Add project from disk**.
+3. Select the repository's `unity` folder (not the repository root).
+4. Use Unity Editor version **6000.3.0f1** if available.
+5. Let Unity finish importing packages. The first import can take several minutes.
+6. Open `Assets/Scenes/Main.unity`.
+7. If Unity asks to upgrade or resolve packages, stop and share a screenshot before accepting changes.
 
-## Stage 1
-The first scene is a rendering benchmark: island ground, road grid, a park prototype, several building blockouts, and a detailed mesh-building prototype. It is not yet the complete city and does not replace the existing city/plot data.
+The editor setup helper is in `Assets/Editor/MFProjectSetup.cs`. It attempts to create/assign a URP asset and configure Android player settings. This helper has not yet been verified in a running Unity Editor, so check the Console for errors after import. You can also run **MF > Initialize Android URP Project** from the menu.
 
-## Preview
-Use Unity Editor Play Mode for iteration and a native Android APK on a physical Android phone for the real graphics/performance check. Browser previews are not the quality target.
+## First visual check (Editor)
+1. Open `Assets/Scenes/Main.unity`.
+2. Open **Window > General > Console** and clear old messages.
+3. Press **Play**.
+4. Wait a few seconds for the procedural city to appear.
+5. Use these keyboard shortcuts while the Game view is focused:
+   - **F1** — city overview
+   - **F2** — residential district
+   - **F3** — industrial workshop
+   - **F12** — request a 2× PNG screenshot
+6. Press **Play** again to stop the scene.
+
+If the view is blank, the scene does not start, or the Console shows red errors, take a screenshot of the Console and share it. Do not try random package or graphics setting changes; diagnose the first red error first.
+
+## Screenshot location
+The screenshot helper writes to Unity's `Application.persistentDataPath` and prints the full destination in the Console as:
+`MF render screenshot requested: <path>`
+
+On Windows Editor, this is normally under:
+`%USERPROFILE%\\AppData\\LocalLow\\<CompanyName>\\<ProductName>\\`
+
+The exact folder depends on the Unity Player company/product settings. Use the full path printed in the Console rather than guessing the folder. The screenshot is captured asynchronously; wait a moment after pressing F12 before checking the file.
+
+## Android preview
+Editor Play Mode is the first visual check, not a substitute for testing on a phone. After the Editor scene is confirmed:
+1. Install Android Build Support, Android SDK & NDK Tools, and OpenJDK from Unity Hub.
+2. In **File > Build Profiles**, select Android and switch platform.
+3. Confirm the enabled scene is `Assets/Scenes/Main.unity`.
+4. Build an APK and install it on a physical Android device.
+5. Check rendering, touch controls, temperature and frame rate on the device before tuning quality.
+
+Do not use a browser preview as the graphics benchmark. The current bootstrap is a visual prototype, not yet the complete 48-section city.
+
+## Current prototype scope
+The first scene creates an island, roads, a park prototype, building blockouts, a residential district and an industrial workshop. It is a rendering benchmark and does not replace the existing city/plot data or complete the 48-section map.
+
+## Important validation status
+The project files and setup instructions are committed, but the project has **not yet been opened, compiled, or rendered in Unity Editor**. No verified screenshot or Android APK exists yet. The first Unity Console result is needed before claiming a successful build.
