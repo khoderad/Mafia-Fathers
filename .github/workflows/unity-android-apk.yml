@@ -2,6 +2,12 @@ name: Build MF Unity Android APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - unity-android
+    paths:
+      - 'unity/**'
+      - '.github/workflows/unity-android-apk.yml'
 
 permissions:
   contents: read
