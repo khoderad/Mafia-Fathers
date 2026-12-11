@@ -4542,3 +4542,30 @@
 @media(prefers-reduced-motion:reduce){
  .game-app .ios-city-map .mf-port-stage25,.game-app .ios-city-map .mf-port-stage25 *{animation:none!important;transition:none!important;translate:none!important;rotate:none!important;scale:1!important;will-change:auto}
 }
+
+
+/* MF GRAPHICS STAGE 26 · ship repair workshop, service gantry and tugboat */
+.game-app .ios-city-map .mf-port-stage26{shape-rendering:geometricPrecision;stroke-linejoin:round;stroke-linecap:round}
+.game-app .ios-city-map .mf-port-repair-workshop,.game-app .ios-city-map .mf-port-repair-gantry,.game-app .ios-city-map .mf-port-tugboat{filter:drop-shadow(0 4px 4px rgba(2,11,14,.36))}
+.game-app .ios-city-map .mf-port-repair-shutter{transform-box:fill-box;transform-origin:left center;animation:mf-port-repair-shutter-cycle 10s ease-in-out infinite}
+.game-app .ios-city-map .mf-port-repair-boom{transform-box:fill-box;transform-origin:0 0;animation:mf-port-repair-boom-swing 8s ease-in-out infinite}
+.game-app .ios-city-map .mf-port-repair-hook{animation:mf-port-repair-hook-lift 4s ease-in-out infinite}
+.game-app .ios-city-map .mf-port-tugboat{animation:mf-port-tug-drift 7s ease-in-out infinite}
+.game-app .ios-city-map .mf-port-tug-exhaust{animation:mf-port-tug-smoke 3s ease-out infinite}
+.game-app .ios-city-map .mf-port-tug-wake{animation:mf-port-tug-wake 3.5s ease-in-out infinite}
+.game-app .ios-city-map .mf-port-repair-beacon{animation:mf-port-repair-pulse 1.6s ease-in-out infinite}
+.game-app .map-shell.city-night .ios-city-map .mf-port-stage26{filter:brightness(.82)}
+.game-app .map-shell.city-night .ios-city-map .mf-port-repair-beacon{filter:drop-shadow(0 0 5px rgba(255,190,65,.85))}
+@keyframes mf-port-repair-shutter-cycle{0%,100%{translate:0 0}42%,60%{translate:12px 0}}
+@keyframes mf-port-repair-boom-swing{0%,100%{rotate:0deg}50%{rotate:5deg}}
+@keyframes mf-port-repair-hook-lift{0%,100%{translate:0 0}50%{translate:0 8px}}
+@keyframes mf-port-tug-drift{0%,100%{translate:0 0}50%{translate:3px -2px}}
+@keyframes mf-port-tug-smoke{0%{opacity:.1;translate:0 3px}50%{opacity:.75;translate:0 -4px}100%{opacity:.05;translate:0 -9px}}
+@keyframes mf-port-tug-wake{0%,100%{opacity:.3}50%{opacity:.75}}
+@keyframes mf-port-repair-pulse{0%,100%{opacity:.45;scale:.82}50%{opacity:1;scale:1.18}}
+@media(max-width:700px),(pointer:coarse){
+ .game-app .ios-city-map .mf-port-repair-workshop,.game-app .ios-city-map .mf-port-repair-gantry,.game-app .ios-city-map .mf-port-tugboat{filter:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .game-app .ios-city-map .mf-port-stage26,.game-app .ios-city-map .mf-port-stage26 *{animation:none!important;transition:none!important;translate:none!important;rotate:none!important;scale:1!important;will-change:auto}
+}
