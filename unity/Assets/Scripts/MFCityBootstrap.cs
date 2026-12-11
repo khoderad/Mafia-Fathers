@@ -94,6 +94,10 @@ public sealed class MFCityBootstrap : MonoBehaviour
         buildingShowcase.transform.position = new Vector3(50f, -0.8f, 270f);
         buildingShowcase.AddComponent<MFBuildingKitPreview>().Generate();
 
+        var residentialDistrict = new GameObject("MF_Residential_District");
+        residentialDistrict.transform.position = new Vector3(25f, -0.8f, 181f);
+        residentialDistrict.AddComponent<MFResidentialDistrict>().Generate();
+
         var industrialLandmark = new GameObject("MF_Industrial_Workshop_Landmark");
         industrialLandmark.transform.position = new Vector3(130f, -0.8f, 280f);
         industrialLandmark.AddComponent<MFIndustrialWorkshop>().Generate();
