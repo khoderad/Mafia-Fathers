@@ -4517,3 +4517,28 @@
 @media(prefers-reduced-motion:reduce){
  .game-app .ios-city-map .mf-port-stage24,.game-app .ios-city-map .mf-port-stage24 *{animation:none!important;transition:none!important;translate:none!important;rotate:none!important;scale:1!important;will-change:auto}
 }
+
+
+/* MF GRAPHICS STAGE 25 · cold-chain depot, bulk tanks and ship services */
+.game-app .ios-city-map .mf-port-stage25{shape-rendering:geometricPrecision;stroke-linejoin:round;stroke-linecap:round}
+.game-app .ios-city-map .mf-port-cold-store,.game-app .ios-city-map .mf-port-bulk-tank,.game-app .ios-city-map .mf-port-ship-service{filter:drop-shadow(0 4px 4px rgba(2,11,14,.38))}
+.game-app .ios-city-map .mf-port-cold-door{transform-box:fill-box;transform-origin:left center}
+.game-app .ios-city-map .mf-port-cold-door-one{animation:mf-port-cold-door-cycle 9s ease-in-out infinite}
+.game-app .ios-city-map .mf-port-cold-door-two{animation:mf-port-cold-door-cycle 9s ease-in-out infinite reverse}
+.game-app .ios-city-map .mf-port-cold-vapor{animation:mf-port-cold-vapor-pulse 3.2s ease-in-out infinite}
+.game-app .ios-city-map .mf-port-service-hose{animation:mf-port-service-hose-flow 5s ease-in-out infinite}
+.game-app .ios-city-map .mf-port-power-indicator,.game-app .ios-city-map .mf-port-service-beacon{animation:mf-port-service-pulse 1.5s ease-in-out infinite}
+.game-app .ios-city-map .mf-port-bulk-tank-two{animation:mf-port-tank-glint 6s ease-in-out infinite}
+.game-app .map-shell.city-night .ios-city-map .mf-port-stage25{filter:brightness(.84)}
+.game-app .map-shell.city-night .ios-city-map .mf-port-power-indicator{filter:drop-shadow(0 0 5px rgba(120,255,181,.8))}
+@keyframes mf-port-cold-door-cycle{0%,100%{translate:0 0}40%,58%{translate:13px 0}}
+@keyframes mf-port-cold-vapor-pulse{0%,100%{opacity:.35;translate:0 2px}50%{opacity:.9;translate:0 -3px}}
+@keyframes mf-port-service-hose-flow{0%,100%{translate:0 0}50%{translate:2px -2px}}
+@keyframes mf-port-service-pulse{0%,100%{opacity:.5;scale:.82}50%{opacity:1;scale:1.18}}
+@keyframes mf-port-tank-glint{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+@media(max-width:700px),(pointer:coarse){
+ .game-app .ios-city-map .mf-port-cold-store,.game-app .ios-city-map .mf-port-bulk-tank,.game-app .ios-city-map .mf-port-ship-service{filter:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .game-app .ios-city-map .mf-port-stage25,.game-app .ios-city-map .mf-port-stage25 *{animation:none!important;transition:none!important;translate:none!important;rotate:none!important;scale:1!important;will-change:auto}
+}
