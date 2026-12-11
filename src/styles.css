@@ -3723,3 +3723,60 @@
     transition:none!important;
   }
 }
+
+
+/* STAGE 11 · park canopy richness and planted-area finish */
+.game-app .ios-city-map .full-green-park-3d circle[fill="#17472a"],
+.game-app .ios-city-map .full-green-park-3d circle[fill="#236637"],
+.game-app .ios-city-map .full-green-park-3d circle[fill="#398d38"]{
+  stroke:#d3ed9b;
+  stroke-width:1.15;
+  paint-order:stroke fill;
+}
+.game-app .ios-city-map .full-green-park-3d ellipse[fill="#24442b"]{
+  opacity:.48;
+}
+.game-app .ios-city-map .full-green-park-3d ellipse[fill="#4b9d45"],
+.game-app .ios-city-map .full-green-park-3d ellipse[fill="#65b84b"]{
+  stroke:#a9d978;
+  stroke-width:.65;
+  paint-order:stroke fill;
+}
+.game-app .ios-city-map .full-green-park-3d path[fill="#a5c66c"]{
+  stroke:#d5e9a1;
+  stroke-width:1.2;
+}
+.game-app .ios-city-map .full-green-park-3d path[stroke="#744d31"]{
+  stroke:#765035;
+  stroke-width:3.8;
+}
+.game-app .ios-city-map .amenity-garden circle.amenity-tree-canopy{
+  stroke:#c6e98c;
+  stroke-width:1.35;
+  paint-order:stroke fill;
+}
+.game-app .ios-city-map .amenity-garden circle[fill="#7dc957"]{
+  stroke:#d8f2a5;
+  stroke-width:.55;
+}
+.game-app .ios-city-map .amenity-garden circle[fill="#58ad45"]{
+  stroke:#a8dc72;
+  stroke-width:.6;
+}
+.game-app .map-shell.city-night .ios-city-map .full-green-park-3d circle[fill="#398d38"],
+.game-app .map-shell.city-night .ios-city-map .full-green-park-3d circle[fill="#236637"]{
+  filter:brightness(.82) saturate(.9) drop-shadow(0 1px 1px rgba(4,16,8,.45));
+}
+@media(max-width:700px),(pointer:coarse){
+  .game-app .ios-city-map .full-green-park-3d circle,
+  .game-app .ios-city-map .amenity-garden circle{
+    filter:none!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .game-app .ios-city-map .full-green-park-3d *,
+  .game-app .ios-city-map .amenity-garden *{
+    transition:none!important;
+    animation:none!important;
+  }
+}
