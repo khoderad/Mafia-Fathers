@@ -24,6 +24,11 @@ public static class MFAndroidBuild
         EditorUserBuildSettings.SwitchActiveBuildTarget(
             BuildTargetGroup.Android, BuildTarget.Android);
 
+        // Guarantee URP exists and is assigned before the player is built.
+        MFProjectSetup.EnsureProjectSetup();
+        if (GraphicsSettings.defaultRenderPipeline == null)
+            throw new InvalidOperationException("URP pipeline was not assigned; refusing to build a pink-screen APK.");
+
         PlayerSettings.SetApplicationIdentifier(
             BuildTargetGroup.Android, "com.mafiafathers.city");
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
