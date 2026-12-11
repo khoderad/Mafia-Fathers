@@ -116,12 +116,7 @@ public sealed class MFIndustrialWorkshop : MonoBehaviour
 
     private Material Mat(Color c,float metallic=0f,float smooth=.3f)
     {
-        Shader s=Shader.Find("Universal Render Pipeline/Lit");
-        if(s==null)s=Shader.Find("Standard");
-        var m=new Material(s); m.color=c;
-        if(m.HasProperty("_Metallic"))m.SetFloat("_Metallic",metallic);
-        if(m.HasProperty("_Smoothness"))m.SetFloat("_Smoothness",smooth);
-        return m;
+        return MFMaterialPalette.Get(c, metallic, smooth);
     }
     private GameObject Box(string n,Vector3 p,Vector3 s,Material m)
     {
