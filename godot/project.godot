@@ -1,0 +1,27 @@
+; Mafia Fathers — native Android 3D project
+; Godot 4.x | Mobile renderer | landscape-first
+
+config_version=5
+
+[application]
+config/name="Mafia Fathers"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.4", "GL Compatibility")
+
+[display]
+window/size/viewport_width=1600
+window/size/viewport_height=1000
+window/handheld/orientation=1
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+textures/default_filters/use_nearest_mipmap_filter=true
+environment/defaults/default_clear_color=Color(0.055, 0.11, 0.13, 1)
+
+[physics]
+3d/default_gravity=9.8
+
+[application]
+config/name="Mafia Fathers"
