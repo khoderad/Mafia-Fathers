@@ -25,6 +25,15 @@ public static class MFProjectDiagnostics
         CheckAsset("Assets/Scripts/MFIndustrialWorkshop.cs", errors);
         CheckAsset("Assets/Scripts/MFPerformanceProfile.cs", errors);
         CheckAsset("Assets/Scripts/MFMaterialPalette.cs", errors);
+        CheckAsset("Assets/Scripts/MFPrimitiveFactory.cs", errors);
+        CheckAsset("Assets/Scripts/MFCommercialDistrict.cs", errors);
+        CheckAsset("Assets/Scripts/MFCivicDistrict.cs", errors);
+        CheckAsset("Assets/Scripts/MFStreetDetails.cs", errors);
+        CheckAsset("Assets/Scripts/MFLandmarkTowers.cs", errors);
+        CheckAsset("Assets/Scripts/MFCityTraffic.cs", errors);
+        CheckAsset("Assets/Scripts/MFGreeneryUpgrade.cs", errors);
+        CheckAsset("Assets/Scripts/MFSceneOptimizer.cs", errors);
+        CheckAsset("Assets/Scripts/MFEnvironmentPolish.cs", errors);
 
         bool sceneInBuild = false;
         foreach (var scene in EditorBuildSettings.scenes)
