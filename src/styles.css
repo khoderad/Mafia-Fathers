@@ -4491,3 +4491,29 @@
 @media(prefers-reduced-motion:reduce){
  .game-app .ios-city-map .mf-port-stage23,.game-app .ios-city-map .mf-port-stage23 *{animation:none!important;transition:none!important;translate:none!important;rotate:none!important;scale:1!important;will-change:auto}
 }
+
+
+/* MF GRAPHICS STAGE 24 · rail crane and intermodal cargo transfer */
+.game-app .ios-city-map .mf-port-stage24{shape-rendering:geometricPrecision;stroke-linejoin:round;stroke-linecap:round}
+.game-app .ios-city-map .mf-port-rail-crane,.game-app .ios-city-map .mf-port-rail-wagon{filter:drop-shadow(0 5px 4px rgba(2,11,14,.4))}
+.game-app .ios-city-map .mf-port-rail-boom{transform-box:fill-box;transform-origin:8% 35%;animation:mf-port-rail-boom-swing 10s ease-in-out infinite}
+.game-app .ios-city-map .mf-port-rail-hoist{transform-box:fill-box;transform-origin:top center;animation:mf-port-rail-hoist-cycle 7s ease-in-out infinite}
+.game-app .ios-city-map .mf-port-rail-load{animation:mf-port-rail-load-cycle 7s ease-in-out infinite}
+.game-app .ios-city-map .mf-port-wagon-cargo{animation:mf-port-wagon-cargo-bounce 5s ease-in-out infinite}
+.game-app .ios-city-map .mf-port-pallet-crate{animation:mf-port-crate-shift 8s ease-in-out infinite}
+.game-app .ios-city-map .mf-port-rail-beacon{animation:mf-port-rail-pulse 1.4s ease-in-out infinite}
+.game-app .ios-city-map .mf-port-rail-beacon-red{animation-delay:-.7s}
+.game-app .map-shell.city-night .ios-city-map .mf-port-stage24{filter:brightness(.84)}
+.game-app .map-shell.city-night .ios-city-map .mf-port-rail-safety{filter:drop-shadow(0 0 5px rgba(255,213,126,.7))}
+@keyframes mf-port-rail-boom-swing{0%,100%{rotate:-1deg}50%{rotate:1.8deg}}
+@keyframes mf-port-rail-hoist-cycle{0%,100%{translate:0 0}42%,62%{translate:0 17px}}
+@keyframes mf-port-rail-load-cycle{0%,100%{translate:0 0}42%,62%{translate:0 13px}}
+@keyframes mf-port-wagon-cargo-bounce{0%,100%{translate:0 0}48%,58%{translate:0 -2px}}
+@keyframes mf-port-crate-shift{0%,100%{translate:0 0}45%,60%{translate:7px -1px}}
+@keyframes mf-port-rail-pulse{0%,100%{opacity:.45;scale:.82}50%{opacity:1;scale:1.2}}
+@media(max-width:700px),(pointer:coarse){
+ .game-app .ios-city-map .mf-port-rail-crane,.game-app .ios-city-map .mf-port-rail-wagon{filter:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .game-app .ios-city-map .mf-port-stage24,.game-app .ios-city-map .mf-port-stage24 *{animation:none!important;transition:none!important;translate:none!important;rotate:none!important;scale:1!important;will-change:auto}
+}
