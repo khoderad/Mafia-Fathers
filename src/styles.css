@@ -3175,3 +3175,96 @@
 @media(prefers-reduced-motion:reduce){
   .game-app .nexora-placed-lot .full-green-park-3d{transition:none!important}
 }
+
+
+/* MF GRAPHICS STAGE 05 · city material response
+   Surface-only refinement: preserves all map coordinates, lots and gameplay hit areas. */
+.game-app .nexora-placed-lot .mf-skyscraper-3d,
+.game-app .nexora-placed-lot .residential-architecture,
+.game-app .nexora-placed-lot .lot-civic-building,
+.game-app .nexora-placed-lot .lot-commercial-building{
+  shape-rendering:geometricPrecision;
+}
+.game-app .nexora-placed-lot .mf-skyscraper-3d [class*="window"],
+.game-app .nexora-placed-lot .mf-skyscraper-3d [class*="glass"],
+.game-app .nexora-placed-lot .residential-architecture [class*="window"]{
+  stroke:rgba(222,239,236,.58);
+  stroke-width:1.15;
+  paint-order:stroke fill;
+}
+.game-app.city-day .nexora-placed-lot .mf-skyscraper-3d [class*="window"],
+.game-app.city-day .nexora-placed-lot .residential-architecture [class*="window"]{
+  filter:drop-shadow(0 0 1.5px rgba(205,232,238,.48));
+}
+.game-app.city-night .nexora-placed-lot .mf-skyscraper-3d [class*="window"],
+.game-app.city-night .nexora-placed-lot .residential-architecture [class*="window"]{
+  filter:drop-shadow(0 0 2px rgba(255,205,119,.42));
+}
+.game-app .nexora-placed-lot .residential-architecture [class*="brick"],
+.game-app .nexora-placed-lot .residential-architecture [class*="facade"],
+.game-app .nexora-placed-lot .lot-civic-building [class*="facade"]{
+  stroke:rgba(53,42,31,.38);
+  stroke-width:.8;
+  stroke-linejoin:round;
+}
+.game-app .nexora-placed-lot .hospital-3d-reference,
+.game-app .nexora-placed-lot .police-building-3d,
+.game-app .nexora-placed-lot .city-bank-3d,
+.game-app .nexora-placed-lot .courthouse-classical-3d,
+.game-app .nexora-placed-lot .taxi-dispatch-office-3d,
+.game-app .nexora-placed-lot .realtor-office-3d{
+  shape-rendering:geometricPrecision;
+}
+.game-app .nexora-placed-lot .hospital-3d-reference path,
+.game-app .nexora-placed-lot .police-building-3d path,
+.game-app .nexora-placed-lot .city-bank-3d path,
+.game-app .nexora-placed-lot .courthouse-classical-3d path,
+.game-app .nexora-placed-lot .taxi-dispatch-office-3d path,
+.game-app .nexora-placed-lot .realtor-office-3d path{
+  stroke-linejoin:round;
+}
+.game-app .nexora-placed-lot .full-green-park-3d [class*="path"],
+.game-app .nexora-placed-lot .full-green-park-3d path{
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.game-app .ios-city-map .city-road,
+.game-app .ios-city-map .road-surface,
+.game-app .ios-city-map .street-surface,
+.game-app .ios-city-map .map-road{
+  stroke:#252b2b;
+  stroke-linejoin:round;
+  paint-order:stroke fill;
+}
+.game-app .ios-city-map .road-marking,
+.game-app .ios-city-map .road-line,
+.game-app .ios-city-map .street-marking{
+  stroke:#e7d8ad;
+  stroke-linecap:round;
+  stroke-dasharray:12 10;
+  opacity:.76;
+}
+.game-app .ios-city-map .sidewalk,
+.game-app .ios-city-map .sidewalk-surface,
+.game-app .ios-city-map .pavement{
+  stroke:#a99b80;
+  stroke-linejoin:round;
+}
+.game-app.city-night .ios-city-map .city-road,
+.game-app.city-night .ios-city-map .road-surface,
+.game-app.city-night .ios-city-map .street-surface,
+.game-app.city-night .ios-city-map .map-road{
+  filter:brightness(.78) saturate(.82);
+}
+@media(max-width:700px),(pointer:coarse){
+  .game-app .nexora-placed-lot .mf-skyscraper-3d [class*="window"],
+  .game-app .nexora-placed-lot .residential-architecture [class*="window"]{
+    filter:none!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .game-app .nexora-placed-lot .mf-skyscraper-3d *,
+  .game-app .nexora-placed-lot .residential-architecture *{
+    transition:none!important;
+  }
+}
