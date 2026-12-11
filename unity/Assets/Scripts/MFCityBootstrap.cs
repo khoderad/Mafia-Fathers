@@ -19,6 +19,10 @@ public sealed class MFCityBootstrap : MonoBehaviour
         BuildWorld();
         BuildCamera();
         BuildLighting();
+        var environment = new GameObject("MF_Environment_Polish");
+        environment.AddComponent<MFEnvironmentPolish>().Apply();
+        var optimizer = new GameObject("MF_Scene_Optimizer");
+        optimizer.AddComponent<MFSceneOptimizer>().Apply();
     }
 
     private Material MakeMaterial(Color color, float metallic = 0f, float smoothness = 0.25f)
@@ -94,6 +98,36 @@ public sealed class MFCityBootstrap : MonoBehaviour
         BuildSimpleBuilding(new Vector3(77f, -0.8f, 112f), new Vector3(12f, 8f, 11f), new Color(0.72f, 0.52f, 0.36f));
         BuildSimpleBuilding(new Vector3(145f, -0.8f, 112f), new Vector3(13f, 11f, 12f), new Color(0.57f, 0.66f, 0.66f));
         BuildSimpleBuilding(new Vector3(112f, -0.8f, 75f), new Vector3(14f, 7f, 12f), new Color(0.76f, 0.72f, 0.59f));
+
+        // Stage 17: commercial district, placed in the open eastern blocks.
+        var commercial = new GameObject("MF_Commercial_District");
+        commercial.transform.position = new Vector3(190f, -0.8f, 58f);
+        commercial.AddComponent<MFCommercialDistrict>().Generate();
+
+        // Stages 18-20: civic, healthcare and leisure landmarks.
+        var civic = new GameObject("MF_Civic_And_Leisure_District");
+        civic.transform.position = new Vector3(188f, -0.8f, 160f);
+        civic.AddComponent<MFCivicDistrict>().Generate();
+
+        // Stage 21: street furniture and public-realm details.
+        var streetDetails = new GameObject("MF_Street_Details");
+        streetDetails.transform.position = new Vector3(0f, -0.8f, 0f);
+        streetDetails.AddComponent<MFStreetDetails>().Generate();
+
+        // Stage 22: recognizable skyline towers.
+        var skyline = new GameObject("MF_Skyline_Landmarks");
+        skyline.transform.position = new Vector3(224f, -0.8f, 257f);
+        skyline.AddComponent<MFLandmarkTowers>().Generate();
+
+        // Stage 23: decorative traffic props only; no pedestrians.
+        var traffic = new GameObject("MF_City_Traffic");
+        traffic.transform.position = Vector3.zero;
+        traffic.AddComponent<MFCityTraffic>().Generate();
+
+        // Stage 24: additional trees, shrubs and planted medians.
+        var greenery = new GameObject("MF_Greenery_Upgrade");
+        greenery.transform.position = Vector3.zero;
+        greenery.AddComponent<MFGreeneryUpgrade>().Generate();
     }
 
     private void BuildPrototypeBuilding(Vector3 origin)
