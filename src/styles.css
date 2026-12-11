@@ -3780,3 +3780,64 @@
     animation:none!important;
   }
 }
+
+
+/* STAGE 12 · street lighting and intersection signal clarity */
+.game-app .ios-city-map .amenity-city-detail{
+  filter:drop-shadow(0 1.5px 1px rgba(8,15,12,.42));
+}
+.game-app .ios-city-map .amenity-city-detail path[stroke="#4d5960"]{
+  stroke:#46545a;
+  stroke-width:2.6;
+  stroke-linecap:round;
+}
+.game-app .ios-city-map .amenity-city-detail path[fill="#f3c86b"]{
+  stroke:#fff3c7;
+  stroke-width:1.1;
+  filter:drop-shadow(0 0 2px rgba(255,219,145,.65));
+}
+.game-app .ios-city-map .amenity-lamp-glow{
+  opacity:.4;
+  filter:drop-shadow(0 0 3px rgba(255,218,139,.65));
+}
+.game-app .map-shell.city-night .ios-city-map .amenity-lamp-glow{
+  opacity:.78;
+  filter:drop-shadow(0 0 5px rgba(255,205,111,.9));
+}
+.game-app .ios-city-map .city-traffic-signals rect{
+  stroke:#c6d1cc;
+  stroke-width:1.1;
+  filter:drop-shadow(0 2px 2px rgba(3,8,10,.55));
+}
+.game-app .ios-city-map .city-traffic-signals circle{
+  stroke:rgba(8,15,16,.65);
+  stroke-width:.55;
+}
+.game-app .ios-city-map .city-traffic-signals circle[fill="#ff4944"]{
+  filter:drop-shadow(0 0 3px rgba(255,55,49,.72));
+}
+.game-app .ios-city-map .city-traffic-signals circle[fill="#ffd34d"]{
+  filter:drop-shadow(0 0 3px rgba(255,207,65,.72));
+}
+.game-app .ios-city-map .city-traffic-signals circle[fill="#42d66b"]{
+  filter:drop-shadow(0 0 3px rgba(55,230,105,.72));
+}
+.game-app .map-shell.city-night .ios-city-map .city-traffic-signals circle[fill="#ff4944"],
+.game-app .map-shell.city-night .ios-city-map .city-traffic-signals circle[fill="#ffd34d"],
+.game-app .map-shell.city-night .ios-city-map .city-traffic-signals circle[fill="#42d66b"]{
+  filter:drop-shadow(0 0 4px currentColor) drop-shadow(0 1px 1px rgba(0,0,0,.4));
+}
+@media(max-width:700px),(pointer:coarse){
+  .game-app .ios-city-map .amenity-city-detail,
+  .game-app .ios-city-map .city-traffic-signals rect,
+  .game-app .ios-city-map .city-traffic-signals circle{
+    filter:none;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .game-app .ios-city-map .amenity-lamp-glow,
+  .game-app .ios-city-map .city-traffic-signals circle{
+    animation:none!important;
+    transition:none!important;
+  }
+}
