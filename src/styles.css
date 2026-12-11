@@ -3142,3 +3142,36 @@
     filter:drop-shadow(0 2px 1px rgba(5,11,13,.30)) drop-shadow(0 7px 4px rgba(4,9,12,.30)) saturate(1.10) contrast(1.045);
   }
 }
+
+
+/* MF GRAPHICS STAGE 04 · park landscape volume, stonework and foliage */
+.game-app .nexora-placed-lot .full-green-park-3d{
+  isolation:isolate;
+  filter:drop-shadow(0 3px 2px rgba(8,24,12,.32)) drop-shadow(0 9px 6px rgba(5,16,9,.34));
+  shape-rendering:geometricPrecision;
+}
+.game-app .nexora-placed-lot .full-green-park-3d>rect:first-of-type{
+  stroke:#d9e8ae;
+  stroke-width:3;
+}
+.game-app .nexora-placed-lot .full-green-park-3d path,
+.game-app .nexora-placed-lot .full-green-park-3d ellipse{
+  stroke-linejoin:round;
+}
+.game-app .nexora-placed-lot .full-green-park-3d [key^="park-tree-3d"]{
+  filter:drop-shadow(1px 3px 1.5px rgba(13,42,19,.4));
+}
+.game-app .nexora-placed-lot .full-green-park-3d circle{
+  paint-order:stroke fill;
+}
+.game-app.city-night .nexora-placed-lot .full-green-park-3d{
+  filter:brightness(.88) saturate(1.16) drop-shadow(0 4px 3px rgba(0,0,0,.48)) drop-shadow(0 10px 7px rgba(0,0,0,.38));
+}
+@media(max-width:700px),(pointer:coarse){
+  .game-app .nexora-placed-lot .full-green-park-3d{
+    filter:drop-shadow(0 2px 1px rgba(5,16,9,.32)) drop-shadow(0 5px 3px rgba(5,16,9,.28));
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .game-app .nexora-placed-lot .full-green-park-3d{transition:none!important}
+}
