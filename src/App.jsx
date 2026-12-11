@@ -2428,6 +2428,84 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             </g>
 
 
+
+            {/* MF GRAPHICS STAGE 25 · refrigerated cargo depot, bulk storage tanks and ship service quay */}
+            <g className="mf-port-stage25" pointerEvents="none">
+              <g className="mf-port-cold-store" transform="translate(1390 3025)">
+                <ellipse cx="0" cy="83" rx="86" ry="11" fill="#071619" opacity=".27"/>
+                <path d="M-78 10L-45 -10L65 -10L82 10V78H-78Z" fill="#9baea8" stroke="#405652" strokeWidth="4"/>
+                <path d="M-78 10L-45 -10L65 -10L82 10" fill="none" stroke="#e0e4d1" strokeWidth="5"/>
+                <path d="M-66 17H69V70H-66Z" fill="#6b827d" stroke="#405652" strokeWidth="3"/>
+                <path d="M-56 25H-7V70H-56Z" fill="#293f42" stroke="#d0c6a4" strokeWidth="3"/>
+                <path d="M8 25H58V70H8Z" fill="#293f42" stroke="#d0c6a4" strokeWidth="3"/>
+                <g className="mf-port-cold-door mf-port-cold-door-one">
+                  <path d="M-53 28H-10V68H-53Z" fill="#b7c9c1" stroke="#516762" strokeWidth="2"/>
+                  <path d="M-48 32V64M-39 32V64M-30 32V64M-21 32V64" stroke="#718d86" strokeWidth="2"/>
+                </g>
+                <g className="mf-port-cold-door mf-port-cold-door-two">
+                  <path d="M11 28H55V68H11Z" fill="#b7c9c1" stroke="#516762" strokeWidth="2"/>
+                  <path d="M16 32V64M26 32V64M36 32V64M46 32V64" stroke="#718d86" strokeWidth="2"/>
+                </g>
+                <path d="M-67 4H68" stroke="#f0d58f" strokeWidth="3"/>
+                <g fill="#e7f1e4"><circle cx="-60" cy="16" r="4"/><circle cx="64" cy="16" r="4"/></g>
+                <g className="mf-port-cold-vapor">
+                  <path d="M-64 -5Q-75 -19 -64 -31M-52 -7Q-63 -22 -52 -35M68 -5Q79 -19 68 -31" fill="none" stroke="#c9e7df" strokeWidth="4" opacity=".8"/>
+                </g>
+                <rect x="-18" y="-2" width="36" height="9" rx="3" fill="#d5e5dc" stroke="#526b65" strokeWidth="2"/>
+              </g>
+              <g className="mf-port-bulk-tanks">
+                <g className="mf-port-bulk-tank mf-port-bulk-tank-one" transform="translate(1530 3050)">
+                  <ellipse cx="0" cy="30" rx="29" ry="8" fill="#071619" opacity=".28"/>
+                  <path d="M-25 -8V28Q0 43 25 28V-8Z" fill="#b9c2b1" stroke="#53645c" strokeWidth="3"/>
+                  <ellipse cx="0" cy="-8" rx="25" ry="9" fill="#dce0cb" stroke="#53645c" strokeWidth="3"/>
+                  <path d="M-18 -8V25M0 -15V32M18 -8V25" stroke="#82948a" strokeWidth="2"/>
+                  <path d="M-28 1H28" stroke="#d5b76d" strokeWidth="4"/>
+                  <path d="M-7 -18V-28H7V-18" fill="#75857b" stroke="#4b5d55" strokeWidth="2"/>
+                </g>
+                <g className="mf-port-bulk-tank mf-port-bulk-tank-two" transform="translate(1595 3060)">
+                  <ellipse cx="0" cy="26" rx="25" ry="7" fill="#071619" opacity=".25"/>
+                  <path d="M-22 -7V23Q0 36 22 23V-7Z" fill="#d0b06c" stroke="#675334" strokeWidth="3"/>
+                  <ellipse cx="0" cy="-7" rx="22" ry="8" fill="#e5ca87" stroke="#675334" strokeWidth="3"/>
+                  <path d="M-15 -7V22M0 -14V28M15 -7V22" stroke="#a4864e" strokeWidth="2"/>
+                  <path d="M-24 3H24" stroke="#f0dda5" strokeWidth="3"/>
+                  <path d="M-6 -15V-24H6V-15" fill="#8a7449" stroke="#675334" strokeWidth="2"/>
+                </g>
+                <path d="M1503 3081H1622M1508 3087H1628" stroke="#4d605b" strokeWidth="4"/>
+                <path d="M1508 3081V3092M1538 3081V3092M1568 3081V3092M1598 3081V3092" stroke="#9b9a7e" strokeWidth="3"/>
+              </g>
+              <g className="mf-port-ship-service" transform="translate(1920 3025)">
+                <ellipse cx="0" cy="58" rx="65" ry="10" fill="#071619" opacity=".28"/>
+                <path d="M-48 25H48L36 48H-32Z" fill="#3e747a" stroke="#29494b" strokeWidth="3"/>
+                <path d="M-18 2H22V26H-18Z" fill="#d1d5c2" stroke="#52645d" strokeWidth="3"/>
+                <path d="M-11 7H-1V18H-11Z" fill="#83b7bd" stroke="#4b6260" strokeWidth="2"/>
+                <path d="M6 7H16V18H6Z" fill="#83b7bd" stroke="#4b6260" strokeWidth="2"/>
+                <path d="M-27 25V8H-20V25M26 25V8H33V25" fill="#b88f4e" stroke="#604b30" strokeWidth="2"/>
+                <path d="M-12 2V-17H27V-12H-7V2" fill="none" stroke="#d5b15d" strokeWidth="5"/>
+                <path d="M24 -14V-28M18 -28H30" stroke="#3f5553" strokeWidth="3"/>
+                <g className="mf-port-service-hose">
+                  <path d="M-30 20Q-48 34 -39 47Q-31 56 -17 47" fill="none" stroke="#d8bd79" strokeWidth="4"/>
+                  <path d="M-18 46L-12 51" stroke="#526a66" strokeWidth="5"/>
+                </g>
+                <path d="M-43 31H-34M32 31H42" stroke="#f2d78d" strokeWidth="3"/>
+                <g fill="#ffdf91"><circle cx="-39" cy="25" r="3"/><circle cx="39" cy="25" r="3"/></g>
+              </g>
+              <g className="mf-port-shore-power" transform="translate(1810 3060)">
+                <path d="M-16 22V-18H16V22Z" fill="#536b66" stroke="#2f4643" strokeWidth="3"/>
+                <path d="M-10 -11H10V7H-10Z" fill="#9fc4bd" stroke="#405d59" strokeWidth="2"/>
+                <path d="M-5 -6V2M5 -6V2" stroke="#4d7774" strokeWidth="2"/>
+                <path d="M0 -18V-31M-9 -31H9" stroke="#425954" strokeWidth="4"/>
+                <circle className="mf-port-power-indicator" cx="0" cy="-31" r="5" fill="#8de0b1"/>
+                <path d="M16 10Q38 13 39 31" fill="none" stroke="#343f3d" strokeWidth="4"/>
+                <path d="M33 31H45" stroke="#d8bd79" strokeWidth="4"/>
+              </g>
+              <g className="mf-port-stage25-markings">
+                <path d="M1300 3120H1470M1490 3110H1640M1765 3105H1850" stroke="#e6d29a" strokeWidth="3" strokeDasharray="8 7" opacity=".75"/>
+                <path d="M1350 3100L1362 3090L1374 3100M1430 3100L1442 3090L1454 3100" fill="none" stroke="#e3c77f" strokeWidth="3"/>
+                <path d="M1670 3040V3070M1660 3050H1680" stroke="#53645b" strokeWidth="3"/>
+                <circle className="mf-port-service-beacon" cx="1670" cy="3038" r="5" fill="#ffbd43"/>
+              </g>
+            </g>
+
             {/* MF GRAPHICS STAGE 24 · rail-mounted harbor crane, cargo rail wagon and pallet transfer */}
             <g className="mf-port-stage24" pointerEvents="none">
               <g className="mf-port-rail-crane" transform="translate(1190 2805)">
