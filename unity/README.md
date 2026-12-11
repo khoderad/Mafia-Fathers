@@ -18,7 +18,7 @@ This is the native Android rendering track. The older web prototype is kept sepa
 6. Open `Assets/Scenes/Main.unity`.
 7. If Unity asks to upgrade or resolve packages, stop and share a screenshot before accepting changes.
 
-The editor setup helper is in `Assets/Editor/MFProjectSetup.cs`. It attempts to create/assign a URP asset and configure Android player settings. This helper has not yet been verified in a running Unity Editor, so check the Console for errors after import. You can also run **MF > Initialize Android URP Project** from the menu.
+The editor setup helper is in `Assets/Editor/MFProjectSetup.cs`. After import, run **MF > Run Project Diagnostics**. The read-only checker reports missing project assets and common URP/Android configuration mismatches in the Console. It does not compile or render the scene. It attempts to create/assign a URP asset and configure Android player settings. This helper has not yet been verified in a running Unity Editor, so check the Console for errors after import. You can also run **MF > Initialize Android URP Project** from the menu.
 
 ## First visual check (Editor)
 1. Open `Assets/Scenes/Main.unity`.
