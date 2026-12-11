@@ -23,13 +23,7 @@ public sealed class MFCityBootstrap : MonoBehaviour
 
     private Material MakeMaterial(Color color, float metallic = 0f, float smoothness = 0.25f)
     {
-        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-        if (shader == null) shader = Shader.Find("Standard");
-        var material = new Material(shader);
-        material.color = color;
-        material.SetFloat("_Metallic", metallic);
-        material.SetFloat("_Smoothness", smoothness);
-        return material;
+        return MFMaterialPalette.Get(color, metallic, smoothness);
     }
 
     private GameObject Box(string objectName, Vector3 position, Vector3 size, Material material, Transform parent = null)
