@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public sealed class MFCityBootstrap : MonoBehaviour
@@ -14,15 +15,48 @@ public sealed class MFCityBootstrap : MonoBehaviour
 
     private void Start()
     {
+        // Bring up a visible camera and lighting before any procedural generation.
+        // A failure in a district must never leave the player with an empty black screen.
         Screen.orientation = ScreenOrientation.LandscapeLeft;
-        MFPerformanceProfile.Apply();
-        BuildWorld();
+        Application.targetFrameRate = 30;
         BuildCamera();
         BuildLighting();
-        var environment = new GameObject("MF_Environment_Polish");
-        environment.AddComponent<MFEnvironmentPolish>().Apply();
-        var optimizer = new GameObject("MF_Scene_Optimizer");
-        optimizer.AddComponent<MFSceneOptimizer>().Apply();
+
+        try
+        {
+            MFPerformanceProfile.Apply();
+            BuildWorld();
+
+            var environment = new GameObject("MF_Environment_Polish");
+            environment.AddComponent<MFEnvironmentPolish>().Apply();
+
+            // Optimizer is intentionally deferred until runtime validation confirms
+            // that it does not disable or strip the active camera/renderers.
+            Debug.Log("MF: City world generation completed successfully.");
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError("MF: City generation failed; creating emergency visible scene. " + ex);
+            BuildEmergencyWorld();
+        }
+
+        if (cityCamera == null || !cityCamera.enabled)
+        {
+            Debug.LogError("MF: Main camera was missing or disabled; restoring it.");
+            BuildCamera();
+        }
+    }
+
+    private void BuildEmergencyWorld()
+    {
+        var ground = MakeMaterial(new Color(0.24f, 0.34f, 0.27f));
+        var road = MakeMaterial(new Color(0.12f, 0.14f, 0.15f));
+        var building = MakeMaterial(new Color(0.72f, 0.62f, 0.48f));
+        GroundPlane("MF_Emergency_Ground", new Vector3(130f, -1f, 160f), new Vector2(260f, 320f), ground);
+        Box("MF_Emergency_Road", new Vector3(130f, -0.3f, 160f), new Vector3(260f, 0.5f, 12f), road);
+        Box("MF_Emergency_Building_A", new Vector3(95f, 9f, 130f), new Vector3(24f, 18f, 22f), building);
+        Box("MF_Emergency_Building_B", new Vector3(160f, 13f, 190f), new Vector3(28f, 26f, 24f), building);
+        Debug.Log("MF: Emergency scene created; camera remains active.");
     }
 
     private Material MakeMaterial(Color color, float metallic = 0f, float smoothness = 0.25f)
