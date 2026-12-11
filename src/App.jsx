@@ -1915,14 +1915,46 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               </g>)}
                               <path d="M4 157H97" stroke="#eee0bf" strokeWidth="3"/>
                             </g>}
-                            {type==='tower'&&<g>
-                              <path d="M17 132L38 113H110L89 150H17Z" fill="#9eaa9e"/>
-                              <path d="M42 48H83V137H42Z" fill="#4d7f8d" stroke="#d3e2d8" strokeWidth="2"/>
-                              <path d="M83 48L99 37V126L83 137Z" fill="#2c5968"/>
-                              <path d="M34 48L49 30H92L83 48Z" fill="#d7e5df" stroke="#66848a" strokeWidth="2"/>
-                              <path d="M49 30V16H78V30" fill="#83aeb4" stroke="#dce9df" strokeWidth="2"/>
-                              {Array.from({length:5},(_,i)=><g key={'floor-'+i}><path d={'M43 '+(65+i*14)+'H82'} stroke="#d6e6dc" strokeWidth="3"/><path d={'M53 '+(52+i*14)+'v10M70 '+(52+i*14)+'v10'} stroke="#b9d8d8" strokeWidth="5"/></g>)}
-                              <path d="M42 138H100" stroke="#e4d6b6" strokeWidth="4"/>
+                            {type==='tower'&&<g className="mf-skyscraper-3d">
+                              {/* Deep podium and cast shadow */}
+                              <path d="M3 145L31 119H120L96 164H3Z" fill="#192b31" opacity=".55"/>
+                              <path d="M7 139L31 119H116L94 151H7Z" fill="#687c79" stroke="#d7d1b7" strokeWidth="2"/>
+                              <path d="M13 134L34 113H111L91 145H13Z" fill="#9ba99d" stroke="#e5ddc5" strokeWidth="2"/>
+                              <path d="M19 126L39 108H103L85 137H19Z" fill="#354d55" stroke="#c6d6d1" strokeWidth="2"/>
+                              {/* Main tower: front face, right side and roof */}
+                              <path d="M39 44L91 44L91 125L39 125Z" fill="#397b8a" stroke="#d8e6df" strokeWidth="2"/>
+                              <path d="M91 44L108 32L108 113L91 125Z" fill="#214d5c" stroke="#9bb9b8" strokeWidth="2"/>
+                              <path d="M29 44L48 25L108 25L91 44Z" fill="#b9d1c9" stroke="#e2ece2" strokeWidth="2"/>
+                              <path d="M48 25L108 25L108 32L48 32Z" fill="#6d9ba0"/>
+                              {/* Stepped crown and rooftop mechanical penthouse */}
+                              <path d="M47 25V15L57 7H83L92 15V25Z" fill="#477d89" stroke="#d8e6df" strokeWidth="2"/>
+                              <path d="M57 15H83V25H57Z" fill="#83b5b7"/>
+                              <path d="M67 7V-2M72 7V-8" stroke="#c8d8cf" strokeWidth="2"/>
+                              <circle cx="72" cy="-9" r="2" fill="#f3d48b"/>
+                              <path d="M39 48L91 48M39 64L91 64M39 80L91 80M39 96L91 96M39 112L91 112" stroke="#c4e0dc" strokeWidth="2" opacity=".85"/>
+                              <path d="M91 48L108 36M91 64L108 52M91 80L108 68M91 96L108 84M91 112L108 100" stroke="#86b4b8" strokeWidth="1.8"/>
+                              {/* Repeating glazed window bays */}
+                              {Array.from({length:5},(_,i)=><g key={'tower-floor-'+i}>
+                                <path d={'M'+(44+i*9)+' 51V61M'+(44+i*9)+' 67V77M'+(44+i*9)+' 83V93M'+(44+i*9)+' 99V109'} stroke="#a9dce2" strokeWidth="4"/>
+                                <path d={'M'+(45+i*9)+' 51V61M'+(45+i*9)+' 67V77M'+(45+i*9)+' 83V93M'+(45+i*9)+' 99V109'} stroke="#e3f3eb" strokeWidth="1" opacity=".8"/>
+                              </g>)}
+                              <path d="M39 44V125M91 44V125" stroke="#e1e9dd" strokeWidth="2"/>
+                              <path d="M98 41V119" stroke="#8ab7b9" strokeWidth="1.5" opacity=".8"/>
+                              {/* Illuminated crown band and corner highlights */}
+                              <path d="M38 43H92" stroke="#f0d58f" strokeWidth="3"/>
+                              <path d="M39 122H91L103 114" fill="none" stroke="#f0d58f" strokeWidth="3"/>
+                              {/* Podium glazing and grand entrance */}
+                              <path d="M27 126L43 110H91L78 132H27Z" fill="#254b58" stroke="#d6e0d2" strokeWidth="1.5"/>
+                              <path d="M34 124L45 113H55L47 126Z" fill="#9bd1d4"/>
+                              <path d="M58 126L67 113H78L70 126Z" fill="#8bc3cc"/>
+                              <path d="M79 126L87 113H94L87 126Z" fill="#6ba6b3"/>
+                              <path d="M51 127L61 115H73L65 130Z" fill="#172f3b" stroke="#e6d9b8" strokeWidth="1.5"/>
+                              <path d="M47 132L65 132L72 139H40Z" fill="#d9c9a8" stroke="#8d8d78" strokeWidth="1.5"/>
+                              <path d="M30 141H96" stroke="#f1e4c5" strokeWidth="3"/>
+                              {/* Architectural lighting */}
+                              <path d="M36 47V119M94 45L105 37V110" stroke="#f5d58b" strokeWidth="1.5" opacity=".8"/>
+                              <circle cx="45" cy="134" r="2" fill="#ffe5a0"/>
+                              <circle cx="84" cy="134" r="2" fill="#ffe5a0"/>
                             </g>}
                             <text x="65" y="169" textAnchor="middle" fontSize="10" fontWeight="bold" letterSpacing=".6" fill="#f5edda" stroke="#26352a" strokeWidth="2" paintOrder="stroke">{labels[type]}</text>
                           </g>;
