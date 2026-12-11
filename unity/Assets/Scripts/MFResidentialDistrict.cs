@@ -29,11 +29,7 @@ public sealed class MFResidentialDistrict : MonoBehaviour
     }
     Material Mat(Color c,float metal=0,float smooth=.28f)
     {
-        Shader s=Shader.Find("Universal Render Pipeline/Lit"); if(s==null)s=Shader.Find("Standard");
-        var m=new Material(s); m.color=c;
-        if(m.HasProperty("_Metallic"))m.SetFloat("_Metallic",metal);
-        if(m.HasProperty("_Smoothness"))m.SetFloat("_Smoothness",smooth);
-        return m;
+        return MFMaterialPalette.Get(c, metal, smooth);
     }
     void Slab(string n,Vector3 p,Vector3 s,Material m)
     {
