@@ -2120,6 +2120,85 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                 <g transform="translate(1832 2945)"><path d="M0 0V-32" stroke="#293431" strokeWidth="4"/><path d="M-8 -33H8L6 -26H-6Z" fill="#e8d49e" stroke="#5a5140" strokeWidth="2"/></g>
               </g>
             </g>
+
+            {/* MF GRAPHICS STAGE 19 · isometric port logistics yard */}
+            <g className="mf-port-warehouse">
+              <path d="M1218 2810L1370 2768L1512 2810L1358 2857Z" fill="#253b3d" opacity=".34"/>
+              <path d="M1232 2760L1364 2720L1490 2760L1357 2804Z" fill="#b8a889" stroke="#5c6258" strokeWidth="5"/>
+              <path d="M1232 2760L1357 2804V2880L1232 2836Z" fill="#68766c" stroke="#35443f" strokeWidth="5"/>
+              <path d="M1357 2804L1490 2760V2837L1357 2880Z" fill="#465b58" stroke="#293b39" strokeWidth="5"/>
+              <path d="M1232 2760L1364 2720L1490 2760L1357 2804Z" fill="#d2c19c" stroke="#6e715f" strokeWidth="4"/>
+              <path d="M1250 2763L1364 2730L1470 2763L1357 2795Z" fill="#89958a" opacity=".72"/>
+              <path d="M1260 2770L1357 2799V2870M1290 2751L1290 2780M1320 2742L1320 2790M1390 2730V2795M1420 2740V2785M1450 2750V2775" fill="none" stroke="#d9d0b5" strokeWidth="3" opacity=".62"/>
+              <path d="M1260 2798L1328 2820V2853L1260 2831Z" fill="#263c43" stroke="#d6c49c" strokeWidth="4"/>
+              <path d="M1270 2803L1318 2819V2840L1270 2825Z" fill="#8dbac0"/>
+              <path d="M1380 2813L1468 2784V2818L1380 2848Z" fill="#d1b77e" stroke="#6a604c" strokeWidth="3"/>
+              <path d="M1390 2820L1458 2798M1390 2830L1458 2808M1390 2840L1458 2818" stroke="#776d55" strokeWidth="2" opacity=".7"/>
+              <path d="M1245 2842L1357 2880L1490 2837" fill="none" stroke="#d9c9a4" strokeWidth="4"/>
+              <g fill="#f0d99d"><circle cx="1250" cy="2760" r="4"/><circle cx="1485" cy="2760" r="4"/></g>
+            </g>
+            <g className="mf-port-container-yard">
+              <path d="M1450 2745L1565 2712L1642 2738L1528 2773Z" fill="#182c31" opacity=".28"/>
+              <g className="mf-yard-container mf-yard-container-one">
+                <path d="M1458 2705L1532 2684L1592 2705L1518 2728Z" fill="#c15c43" stroke="#613e36" strokeWidth="3"/>
+                <path d="M1458 2705L1518 2728V2761L1458 2738Z" fill="#8e4337" stroke="#513b35" strokeWidth="3"/>
+                <path d="M1518 2728L1592 2705V2738L1518 2761Z" fill="#a94c3c" stroke="#513b35" strokeWidth="3"/>
+                <path d="M1470 2709V2742M1483 2713V2747M1496 2717V2752M1508 2721V2756M1530 2724V2757M1543 2720V2753M1556 2716V2749M1570 2712V2745" stroke="#e59b79" strokeWidth="2"/>
+              </g>
+              <g className="mf-yard-container mf-yard-container-two">
+                <path d="M1530 2684L1604 2662L1664 2683L1590 2706Z" fill="#3f8790" stroke="#284d55" strokeWidth="3"/>
+                <path d="M1530 2684L1590 2706V2739L1530 2717Z" fill="#2e6570" stroke="#284d55" strokeWidth="3"/>
+                <path d="M1590 2706L1664 2683V2716L1590 2739Z" fill="#367680" stroke="#284d55" strokeWidth="3"/>
+                <path d="M1542 2688V2721M1555 2692V2726M1568 2696V2730M1580 2701V2735M1602 2702V2735M1615 2698V2731M1628 2694V2727M1641 2690V2723" stroke="#9acbd0" strokeWidth="2"/>
+              </g>
+            </g>
+            <g className="mf-port-crane">
+              <ellipse cx="1818" cy="2860" rx="82" ry="18" fill="#06171b" opacity=".28"/>
+              <path d="M1750 2848L1770 2840L1787 2868L1768 2877Z" fill="#394a49" stroke="#1e302f" strokeWidth="4"/>
+              <path d="M1870 2832L1890 2824L1907 2852L1887 2860Z" fill="#394a49" stroke="#1e302f" strokeWidth="4"/>
+              <path d="M1768 2850L1787 2718L1810 2718L1802 2857Z" fill="#d2a84e" stroke="#5c4c31" strokeWidth="5"/>
+              <path d="M1878 2838L1860 2718L1882 2714L1900 2838Z" fill="#d2a84e" stroke="#5c4c31" strokeWidth="5"/>
+              <path d="M1779 2720L1872 2720L1908 2695L1810 2695Z" fill="#e3bc61" stroke="#655333" strokeWidth="5"/>
+              <path d="M1810 2695L1908 2695L1945 2711L1845 2711Z" fill="#f0cf79" stroke="#655333" strokeWidth="4"/>
+              <path d="M1840 2699L1870 2699L1904 2710L1874 2710Z" fill="#fff0b3" opacity=".55"/>
+              <path d="M1784 2730L1802 2730L1798 2828L1780 2832ZM1871 2730L1887 2730L1893 2824L1878 2828Z" fill="#f1c85f" opacity=".45"/>
+              <path d="M1768 2780L1890 2780M1772 2810L1895 2810" stroke="#5a4930" strokeWidth="4" opacity=".72"/>
+              <path d="M1815 2710L1845 2740L1875 2710" fill="none" stroke="#6b5735" strokeWidth="4"/>
+              <g className="mf-crane-trolley">
+                <path d="M1825 2703L1847 2703L1854 2718L1818 2718Z" fill="#39494a" stroke="#182b2d" strokeWidth="3"/>
+                <circle cx="1826" cy="2703" r="5" fill="#222f30"/><circle cx="1848" cy="2703" r="5" fill="#222f30"/>
+                <g className="mf-crane-hoist">
+                  <path d="M1836 2718V2770" stroke="#263638" strokeWidth="3"/>
+                  <path d="M1821 2770H1851L1847 2782H1825Z" fill="#e0b64f" stroke="#5b4a2d" strokeWidth="3"/>
+                  <path d="M1826 2782V2792Q1836 2804 1846 2792V2782" fill="none" stroke="#344447" strokeWidth="4"/>
+                </g>
+              </g>
+              <g fill="#fff0b4"><circle cx="1778" cy="2724" r="4"/><circle cx="1884" cy="2724" r="4"/></g>
+              <path d="M1775 2696L1785 2688L1795 2696M1915 2700L1925 2692L1935 2700" fill="none" stroke="#d8e0d4" strokeWidth="3"/>
+            </g>
+            <g className="mf-port-truck mf-port-truck-one" transform="translate(1510 2790)">
+              <ellipse cx="0" cy="27" rx="49" ry="10" fill="#081619" opacity=".32"/>
+              <path d="M-42 0L12 -15L42 -4L-12 13Z" fill="#b84f3e" stroke="#472f2b" strokeWidth="3"/>
+              <path d="M-42 0L-12 13V33L-42 20Z" fill="#853e34" stroke="#472f2b" strokeWidth="3"/>
+              <path d="M-12 13L42 -4V16L-12 33Z" fill="#a64739" stroke="#472f2b" strokeWidth="3"/>
+              <path d="M-4 -16L16 -23L36 -15L16 -8Z" fill="#d4a14e" stroke="#5c482c" strokeWidth="3"/>
+              <path d="M-4 -16L16 -8V10L-4 3Z" fill="#b9813d" stroke="#5c482c" strokeWidth="3"/>
+              <path d="M16 -8L36 -15V3L16 10Z" fill="#d39b48" stroke="#5c482c" strokeWidth="3"/>
+              <path d="M1 -14L14 -18L29 -13L16 -9Z" fill="#8fc0c8"/>
+              <g className="mf-truck-wheels"><ellipse cx="-28" cy="22" rx="8" ry="6" fill="#11191b" stroke="#9aa19a" strokeWidth="2"/><ellipse cx="23" cy="8" rx="8" ry="6" fill="#11191b" stroke="#9aa19a" strokeWidth="2"/></g>
+              <path d="M-40 5L-16 16M-10 19L35 5" stroke="#e9a18a" strokeWidth="2" opacity=".7"/>
+            </g>
+            <g className="mf-port-truck mf-port-truck-two" transform="translate(1650 2760)">
+              <ellipse cx="0" cy="25" rx="43" ry="9" fill="#081619" opacity=".3"/>
+              <path d="M-37 0L9 -13L37 -3L-9 10Z" fill="#3e8290" stroke="#28464d" strokeWidth="3"/>
+              <path d="M-37 0L-9 10V29L-37 18Z" fill="#2d6570" stroke="#28464d" strokeWidth="3"/>
+              <path d="M-9 10L37 -3V16L-9 29Z" fill="#367580" stroke="#28464d" strokeWidth="3"/>
+              <path d="M7 -13L22 -18L36 -12L21 -7Z" fill="#d2a34e" stroke="#5c482c" strokeWidth="3"/>
+              <path d="M7 -13L21 -7V8L7 3Z" fill="#a77a3d" stroke="#5c482c" strokeWidth="3"/>
+              <path d="M21 -7L36 -12V3L21 8Z" fill="#c28e43" stroke="#5c482c" strokeWidth="3"/>
+              <path d="M10 -12L20 -15L31 -11L21 -8Z" fill="#a7d0d4"/>
+              <g className="mf-truck-wheels"><ellipse cx="-25" cy="20" rx="7" ry="5.5" fill="#11191b" stroke="#9aa19a" strokeWidth="2"/><ellipse cx="22" cy="5" rx="7" ry="5.5" fill="#11191b" stroke="#9aa19a" strokeWidth="2"/></g>
+            </g>
             <g className="mf-harbor-cargo-ship" transform="rotate(-4 2075 3070)">
               <path className="mf-vessel-wake mf-cargo-wake" d="M1890 3108q-85 20 -150 2M2245 3100q65 18 125 -5" fill="none" stroke="#d9eee5" strokeWidth="5" strokeLinecap="round" opacity=".42"/>
               <ellipse cx="2075" cy="3112" rx="190" ry="19" fill="#061d27" opacity=".36"/>
