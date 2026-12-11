@@ -195,6 +195,8 @@ public sealed class MFCityBootstrap : MonoBehaviour
         cityCamera.orthographicSize = zoom;
         cityCamera.backgroundColor = new Color(0.035f, 0.105f, 0.14f);
         cityCamera.clearFlags = CameraClearFlags.SolidColor;
+        var renderTools = cameraObject.AddComponent<MFRenderTools>();
+        renderTools.Configure(cityCamera);
         UpdateCamera();
     }
 
