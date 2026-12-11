@@ -82,3 +82,5 @@ jobs:
           path: unity/Build/Android/MafiaFathers.apk
           if-no-files-found: error
           retention-days: 30
+
+# CI trigger revision: built-in Unity modules enabled
