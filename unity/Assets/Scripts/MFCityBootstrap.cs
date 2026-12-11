@@ -47,6 +47,18 @@ public sealed class MFCityBootstrap : MonoBehaviour
         return go;
     }
 
+    private GameObject GroundPlane(string objectName, Vector3 position, Vector2 size, Material material)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        go.name = objectName;
+        go.transform.position = position;
+        go.transform.localScale = new Vector3(size.x / 10f, 1f, size.y / 10f);
+        go.GetComponent<Renderer>().sharedMaterial = material;
+        var collider = go.GetComponent<Collider>();
+        if (collider != null) Destroy(collider);
+        return go;
+    }
+
     private void BuildWorld()
     {
         var ocean = MakeMaterial(new Color(0.025f, 0.18f, 0.24f), 0.28f, 0.72f);
@@ -55,8 +67,8 @@ public sealed class MFCityBootstrap : MonoBehaviour
         var asphalt = MakeMaterial(new Color(0.105f, 0.12f, 0.12f));
         var curb = MakeMaterial(new Color(0.48f, 0.49f, 0.43f));
 
-        Box("Deep_Ocean", new Vector3(130f, -2.2f, 160f), new Vector3(1100f, 1f, 1100f), ocean);
-        Box("City_Island", new Vector3(130f, -0.8f, 160f), new Vector3(CityWidth, 1f, CityDepth), land);
+        GroundPlane("Deep_Ocean", new Vector3(130f, -2.2f, 160f), new Vector2(1100f, 1100f), ocean);
+        GroundPlane("City_Island", new Vector3(130f, -0.8f, 160f), new Vector2(CityWidth, CityDepth), land);
         Box("North_Shore", new Vector3(130f, -0.15f, 0f), new Vector3(CityWidth, 0.8f, 5f), sand);
         Box("South_Shore", new Vector3(130f, -0.15f, CityDepth), new Vector3(CityWidth, 0.8f, 5f), sand);
         Box("West_Shore", new Vector3(0f, -0.15f, 160f), new Vector3(5f, 0.8f, CityDepth), sand);
