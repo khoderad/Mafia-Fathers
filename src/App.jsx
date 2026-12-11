@@ -2121,6 +2121,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               </g>
             </g>
             <g className="mf-harbor-cargo-ship" transform="rotate(-4 2075 3070)">
+              <path className="mf-vessel-wake mf-cargo-wake" d="M1890 3108q-85 20 -150 2M2245 3100q65 18 125 -5" fill="none" stroke="#d9eee5" strokeWidth="5" strokeLinecap="round" opacity=".42"/>
               <ellipse cx="2075" cy="3112" rx="190" ry="19" fill="#061d27" opacity=".36"/>
               <path d="M1885 3030L2255 3030L2210 3100Q2185 3125 2110 3128H1970Q1925 3117 1908 3084Z" fill="#253c46" stroke="#101e25" strokeWidth="8"/>
               <path d="M1905 3042L2235 3042L2202 3085H1930Z" fill="#a84637" stroke="#e0a07b" strokeWidth="3"/>
@@ -2142,6 +2143,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               <g fill="#ffe8ad"><circle cx="2210" cy="3038" r="4"/><circle cx="2227" cy="3035" r="4"/></g>
             </g>
             <g className="mf-harbor-yacht" transform="rotate(7 1315 3090)">
+              <path className="mf-vessel-wake mf-yacht-wake" d="M1205 3114q-58 20 -108 5M1408 3110q48 14 92 -8" fill="none" stroke="#d9eee5" strokeWidth="4" strokeLinecap="round" opacity=".45"/>
               <ellipse cx="1315" cy="3125" rx="132" ry="13" fill="#061c26" opacity=".35"/>
               <path d="M1198 3077L1430 3077L1395 3114Q1368 3134 1290 3134Q1230 3128 1210 3107Z" fill="#f0e9d6" stroke="#283d43" strokeWidth="6"/>
               <path d="M1212 3080H1415L1388 3103H1225Z" fill="#1d586a" stroke="#a9d5d6" strokeWidth="3"/>
@@ -2152,6 +2154,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               <g fill="#f7e7bb"><circle cx="1245" cy="3082" r="3"/><circle cx="1380" cy="3082" r="3"/></g>
             </g>
             <g className="mf-harbor-speedboat" transform="rotate(-8 1120 3150)">
+              <path className="mf-vessel-wake mf-speedboat-wake" d="M1058 3160q-42 18 -80 6M1180 3158q35 12 70 -5" fill="none" stroke="#e0f2e9" strokeWidth="4" strokeLinecap="round" opacity=".5"/>
               <ellipse cx="1120" cy="3171" rx="76" ry="9" fill="#061c26" opacity=".32"/>
               <path d="M1050 3136H1195L1175 3162Q1130 3178 1070 3162Z" fill="#e8e5d8" stroke="#253d43" strokeWidth="5"/>
               <path d="M1080 3137L1094 3122H1152L1170 3137Z" fill="#d64f3d" stroke="#6d3b34" strokeWidth="3"/>
@@ -2159,6 +2162,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               <path d="M1070 3144H1182" stroke="#fff" strokeWidth="3" opacity=".7"/>
             </g>
             <g className="mf-harbor-speedboat mf-harbor-speedboat-two" transform="rotate(5 1770 3155)">
+              <path className="mf-vessel-wake mf-speedboat-wake-two" d="M1714 3170q-38 15 -72 2M1820 3165q34 10 62 -8" fill="none" stroke="#e0f2e9" strokeWidth="4" strokeLinecap="round" opacity=".48"/>
               <ellipse cx="1770" cy="3176" rx="68" ry="8" fill="#061c26" opacity=".32"/>
               <path d="M1708 3144H1832L1810 3168Q1770 3180 1728 3168Z" fill="#dce7e4" stroke="#273d43" strokeWidth="5"/>
               <path d="M1736 3144L1750 3130H1790L1806 3144Z" fill="#d9a64d" stroke="#70532c" strokeWidth="3"/>
