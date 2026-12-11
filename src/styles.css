@@ -4234,3 +4234,77 @@
     will-change:auto;
   }
 }
+
+ 
+/* MF GRAPHICS STAGE 20 · forklift cargo handling and animated loading cycle */
+.game-app .ios-city-map .mf-port-forklift,
+.game-app .ios-city-map .mf-port-pallet-stack{
+  filter:drop-shadow(0 4px 3px rgba(2,10,12,.45));
+  stroke-linejoin:round;
+  stroke-linecap:round;
+}
+.game-app .ios-city-map .mf-port-forklift-one{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:mf-forklift-run-one 12s ease-in-out infinite;
+}
+.game-app .ios-city-map .mf-port-forklift-two{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:mf-forklift-run-two 15s ease-in-out infinite;
+}
+.game-app .ios-city-map .mf-forklift-pallet{
+  transform-box:fill-box;
+  transform-origin:bottom center;
+  animation:mf-forklift-lift 4.8s ease-in-out infinite;
+}
+.game-app .ios-city-map .mf-crane-load{
+  transform-box:fill-box;
+  transform-origin:top center;
+  animation:mf-container-hoist 5s ease-in-out infinite;
+}
+.game-app .ios-city-map .mf-port-pallet-stack{
+  opacity:.98;
+}
+.game-app .map-shell.city-night .ios-city-map .mf-port-forklift,
+.game-app .map-shell.city-night .ios-city-map .mf-port-pallet-stack{
+  filter:brightness(.8) drop-shadow(0 4px 4px rgba(0,0,0,.68));
+}
+.game-app .map-shell.city-night .ios-city-map .mf-port-forklift path[stroke="#fff0ae"]{
+  filter:drop-shadow(0 0 4px rgba(255,228,151,.9));
+}
+@keyframes mf-forklift-run-one{
+  0%,100%{translate:0 0}
+  35%,62%{translate:18px -5px}
+}
+@keyframes mf-forklift-run-two{
+  0%,100%{translate:0 0}
+  40%,66%{translate:-14px 4px}
+}
+@keyframes mf-forklift-lift{
+  0%,100%{translate:0 0}
+  45%,70%{translate:0 -7px}
+}
+@keyframes mf-container-hoist{
+  0%,100%{translate:0 0}
+  42%,68%{translate:0 14px}
+}
+@media(max-width:700px),(pointer:coarse){
+  .game-app .ios-city-map .mf-port-forklift,
+  .game-app .ios-city-map .mf-port-pallet-stack{
+    filter:none;
+  }
+  .game-app .ios-city-map .mf-port-forklift-one,
+  .game-app .ios-city-map .mf-port-forklift-two{
+    animation-duration:19s;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .game-app .ios-city-map .mf-port-forklift,
+  .game-app .ios-city-map .mf-port-forklift *,
+  .game-app .ios-city-map .mf-crane-load{
+    animation:none!important;
+    translate:none!important;
+    will-change:auto;
+  }
+}
