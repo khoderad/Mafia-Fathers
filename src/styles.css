@@ -3561,3 +3561,165 @@
     transition:none!important;
   }
 }
+ 
+/* MF GRAPHICS STAGES 10–16 · consolidated city polish
+   Presentation-only pass. Existing SVG routes, plot geometry, map coordinates and hit areas stay intact. */
+
+/* STAGE 10 · traffic fleet finish */
+.game-app .ios-city-map .city-traffic-car{
+  transform-box:fill-box;
+  transform-origin:center;
+  filter:drop-shadow(0 2px 1.4px rgba(5,12,15,.42));
+}
+.game-app .ios-city-map .city-traffic-car rect,
+.game-app .ios-city-map .city-traffic-car path{
+  stroke-linejoin:round;
+  stroke-linecap:round;
+}
+.game-app .ios-city-map .city-traffic-car path[fill="#a9d8e6"]{
+  filter:drop-shadow(0 0 1.5px rgba(190,235,244,.42));
+}
+.game-app .ios-city-map .city-traffic-car rect[fill="#f35a52"]{
+  filter:drop-shadow(0 0 2px rgba(255,66,55,.58));
+}
+.game-app .map-shell.city-night .ios-city-map .city-traffic-car{
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.62)) drop-shadow(0 0 3px rgba(255,211,137,.28));
+}
+
+/* STAGE 11 · richer tree crowns and planted areas */
+.game-app .ios-city-map .full-green-park-3d{
+  shape-rendering:geometricPrecision;
+}
+.game-app .ios-city-map .full-green-park-3d circle{
+  paint-order:stroke fill;
+  stroke-linejoin:round;
+}
+.game-app .ios-city-map .full-green-park-3d circle[fill="#17472a"],
+.game-app .ios-city-map .full-green-park-3d circle[fill="#236637"],
+.game-app .ios-city-map .full-green-park-3d circle[fill="#398d38"]{
+  filter:drop-shadow(1px 2px 1px rgba(9,35,16,.34));
+}
+.game-app .ios-city-map .amenity-garden{
+  filter:drop-shadow(0 2px 1.5px rgba(10,28,12,.32));
+}
+.game-app .ios-city-map .amenity-tree-canopy{
+  filter:drop-shadow(0 1px 1px rgba(7,28,11,.3));
+}
+
+/* STAGE 12 · street lamps, signal heads and night visibility */
+.game-app .ios-city-map .amenity-city-detail path[stroke="#4d5960"]{
+  stroke:#46565a;
+  stroke-width:2.5;
+}
+.game-app .ios-city-map .amenity-lamp-glow{
+  filter:drop-shadow(0 0 3px rgba(255,218,139,.72));
+}
+.game-app .ios-city-map .city-traffic-signals rect{
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.45));
+}
+.game-app .ios-city-map .city-traffic-signals circle[fill="#ff4944"],
+.game-app .ios-city-map .city-traffic-signals circle[fill="#42d66b"],
+.game-app .ios-city-map .city-traffic-signals circle[fill="#ffd34d"]{
+  filter:drop-shadow(0 0 2.5px currentColor);
+}
+.game-app .map-shell.city-night .ios-city-map .amenity-lamp-glow{
+  opacity:.72;
+  filter:drop-shadow(0 0 5px rgba(255,205,111,.86));
+}
+
+/* STAGE 13 · atmospheric weather mood: soft haze, not a permanent rain effect */
+.game-app .map-shell.city-day::before,
+.game-app .map-shell.city-night::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at 18% 24%,rgba(215,232,218,.075),transparent 34%),
+    radial-gradient(ellipse at 82% 72%,rgba(190,211,204,.055),transparent 38%);
+  mix-blend-mode:screen;
+}
+.game-app .map-shell.city-night::before{
+  background:
+    radial-gradient(ellipse at 18% 24%,rgba(121,160,190,.075),transparent 34%),
+    radial-gradient(ellipse at 82% 72%,rgba(76,120,157,.055),transparent 38%);
+}
+.game-app .ios-city-map .city-cloud-layer{
+  pointer-events:none;
+  filter:drop-shadow(0 2px 2px rgba(15,35,43,.12));
+}
+
+/* STAGE 14 · camera controls and touch navigation */
+.game-app .map-shell{
+  overscroll-behavior:contain;
+  -webkit-tap-highlight-color:transparent;
+}
+.game-app .map-shell .map-world{
+  backface-visibility:hidden;
+  transform-style:preserve-3d;
+}
+.game-app .map-shell .map-controls button{
+  min-width:38px;
+  min-height:38px;
+  border-radius:12px;
+  touch-action:manipulation;
+  transition:background-color .18s ease,filter .18s ease,transform .18s ease;
+}
+.game-app .map-shell .map-controls button:active{
+  transform:scale(.94);
+}
+.game-app .map-shell .map-controls button:focus-visible{
+  outline:2px solid #f3d28d;
+  outline-offset:3px;
+}
+.game-app .map-shell .player-walk-pad button{
+  min-width:38px;
+  min-height:38px;
+  touch-action:manipulation;
+}
+
+/* STAGE 15 · construction and upgrade feedback on existing selectable plots */
+.game-app .ios-city-map .land-plot{
+  transition:filter .2s ease,opacity .2s ease;
+  filter:drop-shadow(0 2px 2px rgba(5,12,9,.34));
+}
+.game-app .ios-city-map .land-plot.chosen{
+  filter:drop-shadow(0 0 5px rgba(255,210,113,.9)) drop-shadow(0 3px 2px rgba(4,10,8,.48));
+}
+.game-app .ios-city-map .building.chosen{
+  filter:drop-shadow(0 0 6px rgba(255,211,126,.86));
+}
+.game-app .ios-city-map .nexora-placed-lot:hover>g:not(.lot-amenities){
+  filter:brightness(1.055) saturate(1.1) drop-shadow(0 5px 3px rgba(4,10,12,.42)) drop-shadow(0 12px 8px rgba(4,8,11,.3));
+}
+
+/* STAGE 16 · mobile rendering budget and accessibility */
+@media(max-width:700px),(pointer:coarse){
+  .game-app .ios-city-map .city-traffic-car,
+  .game-app .ios-city-map .full-green-park-3d circle[fill="#17472a"],
+  .game-app .ios-city-map .full-green-park-3d circle[fill="#236637"],
+  .game-app .ios-city-map .full-green-park-3d circle[fill="#398d38"]{
+    filter:none;
+  }
+  .game-app .ios-city-map .amenity-lamp-glow{
+    filter:none;
+  }
+  .game-app .map-shell.city-day::before,
+  .game-app .map-shell.city-night::before{
+    opacity:.55;
+  }
+  .game-app .map-shell .map-controls button,
+  .game-app .map-shell .player-walk-pad button{
+    min-width:42px;
+    min-height:42px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .game-app .map-shell .map-controls button,
+  .game-app .map-shell .map-world,
+  .game-app .ios-city-map .land-plot,
+  .game-app .ios-city-map .nexora-placed-lot>g{
+    transition:none!important;
+  }
+}
