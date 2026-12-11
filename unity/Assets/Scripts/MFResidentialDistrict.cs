@@ -23,6 +23,8 @@ public sealed class MFResidentialDistrict : MonoBehaviour
         Apartment(new Vector3(14,0,7),7,Mat(new Color(.79f,.72f,.61f)),9.5f);
         Townhouse(new Vector3(-14,0,-10));
         Villa(new Vector3(13,0,-10));
+        SkylineTower(new Vector3(-15,0,19),9,new Color(.77f,.72f,.64f),new Color(.17f,.28f,.40f));
+        SkylineTower(new Vector3(15,0,19),12,new Color(.66f,.61f,.54f),new Color(.12f,.23f,.35f));
         StreetTrees();
     }
     Material Mat(Color c,float metal=0,float smooth=.28f)
