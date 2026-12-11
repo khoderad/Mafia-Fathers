@@ -4393,3 +4393,66 @@
     will-change:auto;
   }
 }
+
+
+/* MF GRAPHICS STAGE 22 · animated container handling and conveyor logistics */
+.game-app .ios-city-map .mf-port-stage22{
+  shape-rendering:geometricPrecision;
+  stroke-linejoin:round;
+  stroke-linecap:round;
+}
+.game-app .ios-city-map .mf-port-mobile-gantry{
+  filter:drop-shadow(0 4px 4px rgba(2,11,14,.42));
+}
+.game-app .ios-city-map .mf-port-gantry-spreader{
+  transform-box:fill-box;
+  transform-origin:top center;
+  animation:mf-port-spreader-lift 6.8s ease-in-out infinite;
+}
+.game-app .ios-city-map .mf-port-conveyor{
+  filter:drop-shadow(0 3px 3px rgba(2,11,14,.35));
+}
+.game-app .ios-city-map .mf-port-conveyor-load{
+  animation:mf-port-conveyor-flow 8s linear infinite;
+}
+.game-app .ios-city-map .mf-port-cargo-stacks{
+  filter:drop-shadow(0 3px 3px rgba(2,11,14,.34));
+}
+.game-app .ios-city-map .mf-port-unload-markings circle{
+  filter:drop-shadow(0 0 3px rgba(255,221,137,.55));
+}
+.game-app .map-shell.city-night .ios-city-map .mf-port-stage22 .mf-port-mobile-gantry,
+.game-app .map-shell.city-night .ios-city-map .mf-port-stage22 .mf-port-conveyor,
+.game-app .map-shell.city-night .ios-city-map .mf-port-stage22 .mf-port-cargo-stacks{
+  filter:brightness(.82) drop-shadow(0 5px 5px rgba(0,0,0,.66));
+}
+.game-app .map-shell.city-night .ios-city-map .mf-port-unload-markings{
+  filter:drop-shadow(0 0 4px rgba(255,218,132,.65));
+}
+@keyframes mf-port-spreader-lift{
+  0%,100%{translate:0 0}
+  38%,58%{translate:0 11px}
+}
+@keyframes mf-port-conveyor-flow{
+  0%,100%{translate:0 0}
+  50%{translate:13px -4px}
+}
+@media(max-width:700px),(pointer:coarse){
+  .game-app .ios-city-map .mf-port-stage22 .mf-port-mobile-gantry,
+  .game-app .ios-city-map .mf-port-stage22 .mf-port-conveyor,
+  .game-app .ios-city-map .mf-port-stage22 .mf-port-cargo-stacks{
+    filter:none;
+  }
+  .game-app .ios-city-map .mf-port-conveyor-load{
+    animation-duration:12s;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .game-app .ios-city-map .mf-port-stage22 *,
+  .game-app .ios-city-map .mf-port-stage22{
+    animation:none!important;
+    transition:none!important;
+    translate:none!important;
+    will-change:auto;
+  }
+}
