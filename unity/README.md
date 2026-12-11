@@ -68,3 +68,21 @@ The build entry point is `Assets/Editor/MFAndroidBuild.cs`; it targets Android A
 
 ## Shared material system (stage 16)
 Procedural city generators now use `Assets/Scripts/MFMaterialPalette.cs` to reuse materials with matching color, metallic and smoothness settings. This reduces duplicate runtime Material instances across the city. The palette is runtime-generated and does not require manual asset setup. It has not yet been profiled in Unity; visual appearance and memory impact still require an Editor/device check.
+
+## Graphics stages 17-30 implementation notes
+- **17 Commercial district:** mall, supermarket, retail row and cafe/restaurant generated in the eastern city blocks.
+- **18 Civic buildings:** government hall and civic frontage.
+- **19 Healthcare:** hospital block with glass entrance, roof services and ambulance bay.
+- **20 Leisure/culture:** cultural center, public sculpture and arena.
+- **21 Street detail:** street lamps, benches, planters, signs, bus stop and park fountain.
+- **22 Skyline:** three landmark towers with podiums, facade fins, floor bands and roof crowns.
+- **23 Vehicles:** a small set of stylized parked/traffic display vehicles. No pedestrians are generated.
+- **24 Greenery:** additional trees, layered canopies, shrubs and planted medians.
+- **25 Port:** existing harbor/shoreline work is intentionally left unchanged; no new port assets were added in this pass.
+- **26 Lighting:** tri-light ambient environment and the existing directional daylight setup.
+- **27 Reflections:** one low-resolution (64 px) realtime reflection probe, refreshed by script at startup.
+- **28 Model optimization:** shared primitive/material helpers and far-distance silhouette LODs for major building groups.
+- **29 Mobile optimization:** shared materials enable GPU instancing; existing adaptive quality profile remains in place. Small mesh details do not cast shadows.
+- **30 Visual consistency:** all new districts use the shared MF material palette and the established warm stone / blue-glass city style.
+
+These stages are committed as procedural runtime geometry. They have not yet been compiled or visually inspected in Unity Editor, and frame-time/memory improvements are not measured. The LOD silhouettes and realtime probe need a real scene/device pass before final tuning.
