@@ -42,12 +42,7 @@ public sealed class MFBuildingKitPreview : MonoBehaviour
 
     private static Material Make(Color c, float metallic = 0f, float smooth = .28f)
     {
-        Shader s = Shader.Find("Universal Render Pipeline/Lit");
-        if (s == null) s = Shader.Find("Standard");
-        var m = new Material(s) { color = c };
-        if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metallic);
-        if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth);
-        return m;
+        return MFMaterialPalette.Get(c, metallic, smooth);
     }
 
     private Transform Root(string name, Vector3 p)
