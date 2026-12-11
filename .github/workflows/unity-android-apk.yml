@@ -18,9 +18,9 @@ concurrency:
 
 jobs:
   build-android:
-    name: Build Unity Android APK
+    name: Build and runtime-test Unity Android APK
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -42,7 +42,7 @@ jobs:
             fi
           done
           if [ "$missing" -ne 0 ]; then
-            echo "Add the three Unity Personal license secrets in Settings > Secrets and variables > Actions, then run this workflow again."
+            echo "Required Unity Personal license secrets are missing."
             exit 1
           fi
           echo "Required Unity secrets are present (values are not displayed)."
@@ -55,7 +55,7 @@ jobs:
           restore-keys: |
             mf-unity-library-${{ runner.os }}-
 
-      - name: Build with Unity
+      - name: Build release APK (ARM64)
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -68,14 +68,13 @@ jobs:
           buildMethod: MFAndroidBuild.Build
           allowDirtyBuild: true
 
-      - name: Verify APK output
+      - name: Verify release APK
         shell: bash
         run: |
           test -s unity/Build/Android/MafiaFathers.apk
-          echo "APK exists: unity/Build/Android/MafiaFathers.apk"
           ls -lh unity/Build/Android/MafiaFathers.apk
 
-      - name: Upload APK
+      - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
           name: Mafia-Fathers-Android-APK
@@ -83,4 +82,68 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-# CI trigger revision: built-in Unity modules enabled
+      - name: Build emulator validation APK (x86_64)
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          MF_ANDROID_TEST_X86_64: "1"
+        with:
+          projectPath: unity
+          unityVersion: 6000.3.0f1
+          targetPlatform: Android
+          buildMethod: MFAndroidBuild.Build
+          allowDirtyBuild: true
+
+      - name: Verify emulator APK
+        run: test -s unity/Build/Android/MafiaFathers-Emulator.apk
+
+      - name: Launch APK in Android emulator and capture evidence
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            mkdir -p test-results
+            adb logcat -c
+            adb install -r unity/Build/Android/MafiaFathers-Emulator.apk
+            adb shell monkey -p com.mafiafathers.city 1
+            sleep 45
+            adb shell dumpsys activity activities > test-results/activities.txt
+            adb logcat -d -v threadtime > test-results/logcat.txt
+            grep -q "com.mafiafathers.city" test-results/activities.txt
+            if grep -E "FATAL EXCEPTION|Fatal signal [0-9]+|SIGSEGV" test-results/logcat.txt; then
+              echo "Fatal runtime error detected in Android emulator."
+              exit 1
+            fi
+            adb shell screencap -p /sdcard/mf-runtime.png
+            adb pull /sdcard/mf-runtime.png test-results/mf-runtime.png
+            python3 -m pip install --quiet pillow
+            python3 - <<'PY'
+            from PIL import Image, ImageStat
+            image = Image.open("test-results/mf-runtime.png").convert("RGB")
+            width, height = image.size
+            crop = image.crop((int(width * .08), int(height * .08), int(width * .92), int(height * .92)))
+            stats = ImageStat.Stat(crop)
+            mean = sum(stats.mean) / 3
+            deviation = sum(stats.stddev) / 3
+            pixels = list(crop.getdata())
+            bright = sum(1 for r, g, b in pixels if max(r, g, b) > 35) / len(pixels)
+            print(f"Runtime screenshot: {width}x{height}; mean={mean:.1f}; stddev={deviation:.1f}; non-dark={bright:.1%}")
+            if mean < 12 or deviation < 8 or bright < .08:
+                raise SystemExit("Runtime screenshot appears blank/black; refusing to mark this build as validated.")
+            PY
+
+      - name: Upload runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mafia-Fathers-Runtime-Test-Evidence
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 30
