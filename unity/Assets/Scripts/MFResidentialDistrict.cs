@@ -16,9 +16,9 @@ public sealed class MFResidentialDistrict : MonoBehaviour
         trim=Mat(new Color(.83f,.68f,.45f),.35f,.45f); green=Mat(new Color(.18f,.39f,.20f));
         gold=Mat(new Color(.75f,.52f,.25f),.55f,.55f); road=Mat(new Color(.22f,.24f,.24f));
         planter=Mat(new Color(.52f,.48f,.39f));
-        Slab("Residential_Plot",new Vector3(0,-.15f,0),new Vector3(48,.3f,38),stone);
-        Slab("Front_Promenade",new Vector3(0,.02f,-15.8f),new Vector3(46,.12f,4),cream);
-        Slab("Internal_Drive",new Vector3(0,.03f,0),new Vector3(4,.12f,28),road);
+        Slab("Residential_Plot",new Vector3(0,-.15f,2),new Vector3(66,.3f,48),stone);
+        Slab("Front_Promenade",new Vector3(0,.02f,-18.8f),new Vector3(62,.12f,4),cream);
+        Slab("Internal_Drive",new Vector3(0,.03f,1),new Vector3(4,.12f,40),road);
         Apartment(new Vector3(-14,0,7),5,wall,8.2f);
         Apartment(new Vector3(14,0,7),7,Mat(new Color(.79f,.72f,.61f)),9.5f);
         Townhouse(new Vector3(-14,0,-10));
@@ -73,6 +73,51 @@ public sealed class MFResidentialDistrict : MonoBehaviour
         for(int i=0;i<3;i++) SlabAt(r,"Solar_Panel",new Vector3(-4+i*2,h+1.55f,2.4f),new Vector3(1.5f,.12f,1.15f),glass);
         PlanterAt(r,new Vector3(-5,.9f,-7.2f));PlanterAt(r,new Vector3(5,.9f,-7.2f));
     }
+    void SkylineTower(Vector3 p,int floors,Color facadeColor,Color glassColor)
+    {
+        var root=new GameObject("Residential_Skyline_Tower_"+floors+"_Floors").transform;
+        root.SetParent(transform,false);root.localPosition=p;
+        Material facade=Mat(facadeColor), towerGlass=Mat(glassColor,.38f,.78f);
+        Material balconyGlass=Mat(new Color(.28f,.55f,.66f),.48f,.82f);
+        Material accent=Mat(new Color(.82f,.69f,.49f),.42f,.5f);
+        float floorH=3.15f, height=floors*floorH;
+        SlabAt(root,"Tower_Podium",new Vector3(0,1.1f,0),new Vector3(15.5f,2.2f,12.5f),dark);
+        SlabAt(root,"Tower_Main_Volume",new Vector3(0,height*.5f+2.2f,0),new Vector3(11.8f,height,9.2f),facade);
+        SlabAt(root,"Tower_Roof_Cap",new Vector3(0,height+2.55f,0),new Vector3(12.8f,.65f,10.2f),accent);
+        SlabAt(root,"Tower_Rooftop",new Vector3(0,height+2.95f,0),new Vector3(11.9f,.18f,9.3f),roof);
+        for(int col=0;col<4;col++)
+        {
+            float x=-4.35f+col*2.9f;
+            SlabAt(root,"Full_Height_Glass_Bay",new Vector3(x,height*.5f+2.25f,-4.67f),new Vector3(1.95f,height-.35f,.13f),towerGlass);
+            SlabAt(root,"Vertical_Facade_Fin",new Vector3(x-1.12f,height*.5f+2.25f,-4.82f),new Vector3(.16f,height+.15f,.22f),accent);
+        }
+        for(int floor=0;floor<floors;floor++)
+        {
+            float y=3.65f+floor*floorH;
+            SlabAt(root,"Continuous_Floor_Band",new Vector3(0,y,-4.78f),new Vector3(11.9f,.11f,.2f),accent);
+            if(floor>0 && floor%2==0)
+            {
+                SlabAt(root,"Cantilever_Balcony",new Vector3(0,y+.42f,-5.35f),new Vector3(11.9f,.16f,1.15f),stone);
+                SlabAt(root,"Glass_Balcony_Rail",new Vector3(0,y+.9f,-5.9f),new Vector3(11.9f,.08f,.08f),balconyGlass);
+                for(int post=0;post<13;post++)
+                    SlabAt(root,"Balcony_Rail_Post",new Vector3(-5.7f+post*.95f,y+.65f,-5.9f),new Vector3(.055f,.48f,.06f),accent);
+            }
+        }
+        for(int floor=0;floor<floors;floor++)
+        for(int bay=0;bay<2;bay++)
+        {
+            float z=-2.2f+bay*4.4f, y=3.8f+floor*floorH;
+            SlabAt(root,"Side_Glass_Bay",new Vector3(5.98f,y,z),new Vector3(.13f,2.35f,2.15f),towerGlass);
+        }
+        SlabAt(root,"Grand_Entrance_Glass",new Vector3(0,2.15f,-4.72f),new Vector3(3.2f,3.6f,.16f),dark);
+        SlabAt(root,"Entrance_Canopy",new Vector3(0,4.05f,-5.55f),new Vector3(5.2f,.24f,1.7f),accent);
+        SlabAt(root,"Rooftop_Core",new Vector3(2.8f,height+3.8f,1.7f),new Vector3(2.5f,1.35f,2.2f),stone);
+        for(int panel=0;panel<3;panel++)
+            SlabAt(root,"Roof_Solar_Array",new Vector3(-3.7f+panel*2.1f,height+3.1f,2.2f),new Vector3(1.75f,.1f,1.25f),towerGlass);
+        PlanterAt(root,new Vector3(-5.9f,1.2f,-6.8f));
+        PlanterAt(root,new Vector3(5.9f,1.2f,-6.8f));
+    }
+
     void Townhouse(Vector3 p)
     {
         var r=new GameObject("Residential_Townhouse").transform;r.SetParent(transform,false);r.localPosition=p;
