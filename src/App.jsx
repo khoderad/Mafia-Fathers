@@ -963,7 +963,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
     if (pointers.current.size === 2) {
       const pts = [...pointers.current.values()];
-      pinch.current = { distance: Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y), zoom: view.zoom };
+      pinch.current = { distance: Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y), zoom: view.zoom, centerX:(pts[0].x+pts[1].x)/2, centerY:(pts[0].y+pts[1].y)/2, viewX:view.x, viewY:view.y };
       drag.current = null;
     } else {
       drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: view.x, oy: view.y, moved: false };
@@ -984,10 +984,21 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       if (pointers.current.size === 2 && pinch.current) {
         const pts = [...pointers.current.values()];
         const distance = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+        const pinchCenterX=(pts[0].x+pts[1].x)/2;
+        const pinchCenterY=(pts[0].y+pts[1].y)/2;
         setView(v => {
-          const zoom = clamp(pinch.current.zoom * distance / pinch.current.distance, 0.01, 0.65);
-          const max = limits(zoom);
-          return { zoom, x: clamp(v.x, -max.x, max.x), y: clamp(v.y, -max.y, max.y) };
+          const start=pinch.current;
+          const zoom = clamp(start.zoom * distance / Math.max(1,start.distance), 0.01, 0.65);
+          const ratio=zoom/start.zoom;
+          const rect=viewport.current?.getBoundingClientRect();
+          const baseX=start.centerX-(rect?.left||0)-(rect?.width||0)/2;
+          const baseY=start.centerY-(rect?.top||0)-(rect?.height||0)/2;
+          const nextCenterX=pinchCenterX-(rect?.left||0)-(rect?.width||0)/2;
+          const nextCenterY=pinchCenterY-(rect?.top||0)-(rect?.height||0)/2;
+          const x=nextCenterX-(baseX-start.viewX)*ratio;
+          const y=nextCenterY-(baseY-start.viewY)*ratio;
+          const max=limits(zoom);
+          return {zoom,x:clamp(x,-max.x,max.x),y:clamp(y,-max.y,max.y)};
         });
       } else if (drag.current?.id === next.id) {
         const dx = next.x-drag.current.x, dy = next.y-drag.current.y;
@@ -1049,9 +1060,10 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   }
   function zoomBy(amount) {
     setView(v => {
-      const zoom = clamp(v.zoom * amount, 0.01, 0.65);
-      const max = limits(zoom);
-      return { zoom, x: clamp(v.x, -max.x, max.x), y: clamp(v.y, -max.y, max.y) };
+      const zoom=clamp(v.zoom*amount,0.01,0.65);
+      const ratio=zoom/v.zoom;
+      const max=limits(zoom);
+      return {zoom,x:clamp(v.x*ratio,-max.x,max.x),y:clamp(v.y*ratio,-max.y,max.y)};
     });
   }
   function stepPlayer(dx,dy) {
