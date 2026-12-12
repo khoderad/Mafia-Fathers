@@ -2,12 +2,13 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Shared runtime material palette. Reuses identical materials across procedural
-/// city generators to reduce duplicate material instances and draw-state overhead.
+/// Shared runtime material palette. Uses a serialized Resources material so
+/// Unity keeps the URP/Lit shader in Android builds instead of stripping it.
 /// </summary>
 public static class MFMaterialPalette
 {
     private static readonly Dictionary<string, Material> Cache = new Dictionary<string, Material>();
+    private static Material template;
 
     public static Material Get(Color color, float metallic = 0f, float smoothness = 0.28f)
     {
@@ -18,20 +19,20 @@ public static class MFMaterialPalette
         if (Cache.TryGetValue(key, out Material cached) && cached != null)
             return cached;
 
-        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-        if (shader == null) shader = Shader.Find("Standard");
-        if (shader == null)
-        {
-            Debug.LogError("MFMaterialPalette: no compatible Lit or Standard shader was found.");
-            return null;
-        }
+        if (template == null)
+            template = Resources.Load<Material>("MF_URP_Lit");
 
-        var material = new Material(shader)
+        if (template == null || template.shader == null)
+            throw new System.InvalidOperationException(
+                "MFMaterialPalette: Resources/MF_URP_Lit.mat is missing. Refusing to create pink/black city materials.");
+
+        var material = new Material(template)
         {
             name = "MF_Shared_" + key,
             color = color,
             enableInstancing = true
         };
+
         if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
         if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
 
@@ -48,5 +49,6 @@ public static class MFMaterialPalette
             else Object.DestroyImmediate(pair.Value);
         }
         Cache.Clear();
+        template = null;
     }
 }
