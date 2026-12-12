@@ -9,6 +9,8 @@ public static class MFProjectSetup
     private const string SettingsFolder = "Assets/Settings";
     private const string PipelinePath = SettingsFolder + "/MF_UniversalRenderPipeline.asset";
     private const string ScenePath = "Assets/Scenes/Main.unity";
+    private const string ResourcesFolder = "Assets/Resources";
+    private const string LitMaterialPath = ResourcesFolder + "/MF_URP_Lit.mat";
 
     static MFProjectSetup()
     {
@@ -46,6 +48,8 @@ public static class MFProjectSetup
 
         if (pipeline == null)
             throw new System.InvalidOperationException("MF: Could not create or load a Universal Render Pipeline asset.");
+
+        EnsureRuntimeLitMaterial();
 
         // URP 17 keeps renderer references in serialized fields; the older
         // scriptableRendererData property is not part of this Unity version's API.
@@ -122,5 +126,33 @@ public static class MFProjectSetup
 
         AssetDatabase.SaveAssets();
         Debug.Log("MF: URP assigned to Graphics and Quality settings. Active pipeline: " + pipeline.name);
+    }
+
+    private static void EnsureRuntimeLitMaterial()
+    {
+        if (!AssetDatabase.IsValidFolder(ResourcesFolder))
+            AssetDatabase.CreateFolder("Assets", "Resources");
+
+        Shader litShader = Shader.Find("Universal Render Pipeline/Lit");
+        if (litShader == null)
+            throw new System.InvalidOperationException(
+                "MF: URP/Lit shader is unavailable in the Editor. The Android build is stopped to prevent pink materials.");
+
+        Material material = AssetDatabase.LoadAssetAtPath<Material>(LitMaterialPath);
+        if (material == null)
+        {
+            material = new Material(litShader);
+            material.name = "MF_URP_Lit";
+            AssetDatabase.CreateAsset(material, LitMaterialPath);
+        }
+        else if (material.shader != litShader)
+        {
+            material.shader = litShader;
+            EditorUtility.SetDirty(material);
+        }
+
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log("MF: Runtime URP/Lit material is pinned in Resources for Android shader inclusion.");
     }
 }
