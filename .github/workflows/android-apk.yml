@@ -3,8 +3,16 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
+      - 'src/**'
+      - 'public/**'
       - 'android-assets/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.env.production'
+      - 'index.html'
+      - 'vite.config.*'
       - '.github/workflows/android-apk.yml'
       - 'capacitor.config.ts'
 
@@ -53,9 +61,9 @@ jobs:
                        lambda m: re.sub(r'\sandroid:screenOrientation="[^"]+"', '', m.group(1)) + ' android:screenOrientation="landscape"' + m.group(2),
                        xml, count=1)
           manifest.write_text(xml)
-          java = Path("android/app/src/main/java/com/mafiafathers/game/MainActivity.java")
+          java = Path("android/app/src/main/java/com/nexoracity/game/MainActivity.java")
           java.parent.mkdir(parents=True, exist_ok=True)
-          java.write_text("""package com.mafiafathers.game;
+          java.write_text("""package com.nexoracity.game;
           import android.os.Bundle;
           import android.view.View;
           import com.getcapacitor.BridgeActivity;
