@@ -33,8 +33,17 @@ public static class MFAndroidBuild
 
         // Guarantee URP exists and is assigned before the player is built.
         MFProjectSetup.EnsureProjectSetup();
-        if (GraphicsSettings.defaultRenderPipeline == null)
-            throw new InvalidOperationException("URP pipeline was not assigned; refusing to build a pink-screen APK.");
+        if (!(GraphicsSettings.defaultRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset))
+            throw new InvalidOperationException("A valid URP asset is not assigned in Graphics settings.");
+
+        if (QualitySettings.renderPipeline != GraphicsSettings.defaultRenderPipeline)
+            throw new InvalidOperationException("Quality settings override the default URP asset.");
+
+        Material runtimeLit = AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/MF_URP_Lit.mat");
+        if (runtimeLit == null || runtimeLit.shader == null ||
+            runtimeLit.shader.name != "Universal Render Pipeline/Lit")
+            throw new InvalidOperationException(
+                "Resources/MF_URP_Lit.mat is missing or does not use URP/Lit; refusing to build a broken-renderer APK.");
 
         PlayerSettings.SetApplicationIdentifier(
             BuildTargetGroup.Android, "com.mafiafathers.city");
@@ -54,7 +63,7 @@ public static class MFAndroidBuild
             scenes = scenes,
             locationPathName = outputPath,
             target = BuildTarget.Android,
-            options = BuildOptions.None
+            options = BuildOptions.CompressWithLz4HC
         };
 
         BuildReport report = BuildPipeline.BuildPlayer(options);
