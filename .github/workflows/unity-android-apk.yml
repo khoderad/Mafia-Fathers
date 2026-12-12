@@ -119,8 +119,9 @@ jobs:
             sleep 45
             adb shell dumpsys activity activities > test-results/activities.txt
             adb logcat -d -v threadtime > test-results/logcat.txt
-            grep -q "com.mafiafathers.city" test-results/activities.txt
-            if grep -E "FATAL EXCEPTION|Fatal signal [0-9]+|SIGSEGV" test-results/logcat.txt; then
+            grep -E "mResumedActivity|topResumedActivity" test-results/activities.txt | grep -q "com.mafiafathers.city"
+            adb shell pidof com.mafiafathers.city
+            if grep -E "FATAL EXCEPTION|Fatal signal [0-9]+|SIGSEGV|Shader error in|failed to compile shader" test-results/logcat.txt; then
               echo "Fatal runtime error detected in Android emulator."
               exit 1
             fi
@@ -132,14 +133,16 @@ jobs:
             image = Image.open("test-results/mf-runtime.png").convert("RGB")
             width, height = image.size
             crop = image.crop((int(width * .08), int(height * .08), int(width * .92), int(height * .92)))
-            stats = ImageStat.Stat(crop)
+            sample = crop.resize((256, 256))
+            stats = ImageStat.Stat(sample)
             mean = sum(stats.mean) / 3
             deviation = sum(stats.stddev) / 3
-            pixels = list(crop.getdata())
-            bright = sum(1 for r, g, b in pixels if max(r, g, b) > 35) / len(pixels)
-            print(f"Runtime screenshot: {width}x{height}; mean={mean:.1f}; stddev={deviation:.1f}; non-dark={bright:.1%}")
-            if mean < 12 or deviation < 8 or bright < .08:
-                raise SystemExit("Runtime screenshot appears blank/black; refusing to mark this build as validated.")
+            pixels = list(sample.getdata())
+            dark = sum(1 for r, g, b in pixels if max(r, g, b) < 18) / len(pixels)
+            pink = sum(1 for r, g, b in pixels if r > 110 and b > 110 and g < 85 and abs(r-b) < 90) / len(pixels)
+            print(f"Runtime screenshot: {width}x{height}; mean={mean:.1f}; stddev={deviation:.1f}; dark={dark:.1%}; pink={pink:.1%}")
+            if mean < 12 or deviation < 8 or dark > .90 or pink > .05:
+                raise SystemExit("Runtime screenshot appears blank/black/pink; refusing to mark this build as validated.")
             PY
 
       - name: Upload runtime evidence
