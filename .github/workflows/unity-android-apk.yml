@@ -88,16 +88,18 @@ jobs:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          MF_ANDROID_TEST_X86_64: "1"
         with:
           projectPath: unity
           unityVersion: 6000.3.0f1
           targetPlatform: Android
           buildMethod: MFAndroidBuild.Build
-          customParameters: -mfAndroidTestX86_64
           allowDirtyBuild: true
 
       - name: Verify emulator APK
-        run: test -s unity/Build/Android/MafiaFathers-Emulator.apk
+        run: |
+          test -s unity/Build/Android/MafiaFathers-Emulator.apk
+          ls -lh unity/Build/Android/MafiaFathers-Emulator.apk
 
       - name: Launch APK in Android emulator and capture evidence
         uses: reactivecircus/android-emulator-runner@v2
