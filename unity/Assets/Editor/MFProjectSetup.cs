@@ -3,19 +3,14 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-[InitializeOnLoad]
 public static class MFProjectSetup
 {
     private const string SettingsFolder = "Assets/Settings";
     private const string PipelinePath = SettingsFolder + "/MF_UniversalRenderPipeline.asset";
+    private const string RendererPath = SettingsFolder + "/MF_UniversalRendererData.asset";
     private const string ScenePath = "Assets/Scenes/Main.unity";
     private const string ResourcesFolder = "Assets/Resources";
     private const string LitMaterialPath = ResourcesFolder + "/MF_URP_Lit.mat";
-
-    static MFProjectSetup()
-    {
-        EditorApplication.delayCall += EnsureProjectSetup;
-    }
 
     [MenuItem("MF/Initialize Android URP Project")]
     public static void EnsureProjectSetup()
@@ -70,15 +65,23 @@ public static class MFProjectSetup
 
         if (!hasValidDefaultRenderer)
         {
+            // Create a persistent Universal Renderer Data asset directly. The
+            // built-in factory queries the pipeline's default material before
+            // the renderer is assigned, which emits missing-renderer errors.
             ScriptableRendererData rendererData =
-                pipeline.LoadBuiltinRendererData(RendererType.UniversalRenderer);
+                AssetDatabase.LoadAssetAtPath<UniversalRendererData>(RendererPath);
+
+            if (rendererData == null)
+            {
+                var createdRenderer = ScriptableObject.CreateInstance<UniversalRendererData>();
+                createdRenderer.name = "MF_UniversalRendererData";
+                AssetDatabase.CreateAsset(createdRenderer, RendererPath);
+                rendererData = createdRenderer;
+            }
 
             if (rendererData == null)
                 throw new System.InvalidOperationException(
-                    "MF: URP could not create its built-in Universal Renderer Data.");
-
-            if (!AssetDatabase.Contains(rendererData))
-                AssetDatabase.AddObjectToAsset(rendererData, pipeline);
+                    "MF: Could not create a persistent Universal Renderer Data asset.");
 
             rendererList.arraySize = 1;
             rendererList.GetArrayElementAtIndex(0).objectReferenceValue = rendererData;
