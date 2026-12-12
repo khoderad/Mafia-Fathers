@@ -12,7 +12,9 @@ public static class MFAndroidBuild
     {
         const string outputDirectory = "Build/Android";
         bool emulatorValidationBuild =
-            Environment.GetEnvironmentVariable("MF_ANDROID_TEST_X86_64") == "1";
+            Environment.GetEnvironmentVariable("MF_ANDROID_TEST_X86_64") == "1" ||
+            Array.Exists(Environment.GetCommandLineArgs(),
+                arg => string.Equals(arg, "-mfAndroidTestX86_64", StringComparison.OrdinalIgnoreCase));
         string outputPath = outputDirectory + (emulatorValidationBuild
             ? "/MafiaFathers-Emulator.apk"
             : "/MafiaFathers.apk");
