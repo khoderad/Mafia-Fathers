@@ -113,6 +113,56 @@ jobs:
       - name: Name beta APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk Nexora-City-Beta.apk
 
+      - name: Launch APK in Android emulator and capture evidence
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            mkdir -p test-results
+            adb logcat -c
+            adb install -r Nexora-City-Beta.apk
+            adb shell monkey -p com.nexoracity.game 1
+            sleep 30
+            adb shell dumpsys activity activities > test-results/activities.txt
+            adb logcat -d -v threadtime > test-results/logcat.txt
+            grep -E "mResumedActivity|topResumedActivity" test-results/activities.txt | grep -q "com.nexoracity.game"
+            adb shell pidof com.nexoracity.game
+            if grep -E "FATAL EXCEPTION|Fatal signal [0-9]+|SIGSEGV|UnsatisfiedLinkError|Unable to instantiate activity|NoClassDefFoundError" test-results/logcat.txt; then
+              echo "Fatal Android runtime error detected."
+              exit 1
+            fi
+            adb shell screencap -p /sdcard/nexora-runtime.png
+            adb pull /sdcard/nexora-runtime.png test-results/nexora-runtime.png
+            python3 -m pip install --quiet pillow
+            python3 - <<'PY'
+            from PIL import Image, ImageStat
+            image = Image.open("test-results/nexora-runtime.png").convert("RGB")
+            width, height = image.size
+            sample = image.crop((int(width * .06), int(height * .06), int(width * .94), int(height * .94))).resize((256, 256))
+            stats = ImageStat.Stat(sample)
+            mean = sum(stats.mean) / 3
+            deviation = sum(stats.stddev) / 3
+            pixels = list(sample.getdata())
+            visible = sum(1 for r, g, b in pixels if max(r, g, b) > 24) / len(pixels)
+            print(f"Android runtime screenshot: {width}x{height}; mean={mean:.1f}; stddev={deviation:.1f}; visible={visible:.1%}")
+            if mean < 10 or deviation < 6 or visible < .08:
+                raise SystemExit("Android screenshot appears blank or black; refusing to validate this APK.")
+            PY
+
+      - name: Upload runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nexora-City-Android-Runtime-Evidence
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
