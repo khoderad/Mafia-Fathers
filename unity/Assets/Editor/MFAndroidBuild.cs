@@ -63,7 +63,7 @@ public static class MFAndroidBuild
             scenes = scenes,
             locationPathName = outputPath,
             target = BuildTarget.Android,
-            options = BuildOptions.CompressWithLz4HC
+            options = BuildOptions.None
         };
 
         BuildReport report = BuildPipeline.BuildPlayer(options);
