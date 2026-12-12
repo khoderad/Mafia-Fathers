@@ -94,6 +94,7 @@ jobs:
           unityVersion: 6000.3.0f1
           targetPlatform: Android
           buildMethod: MFAndroidBuild.Build
+          customParameters: -mfAndroidTestX86_64
           allowDirtyBuild: true
 
       - name: Verify emulator APK
