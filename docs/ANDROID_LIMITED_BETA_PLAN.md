@@ -7,8 +7,8 @@ Limited public beta (small invited tester group), not a general public launch.
 - React 19 + Vite frontend; Phaser 3.90 is installed.
 - Supabase client and email/password authentication are present in `src/supabaseClient.js` and `src/AuthGate.jsx`.
 - Capacitor 7 Android packaging is configured in `capacitor.config.ts`.
-- Android workflow is manual-only and currently builds a **debug APK** artifact.
-- The Capacitor config points to `https://mafia-fathers.pages.dev`; the APK is a remote-shell test build and requires internet plus a reachable Cloudflare deployment.
+- Android workflow builds an **unsigned debug APK** for internal QA; it supports manual dispatch and relevant source pushes.
+- Capacitor bundles the Vite `dist` output locally in the APK. The app shell can start without the website, but Supabase authentication, shared city data, chat and other online features still require internet and valid Supabase configuration.
 - The manifest requests landscape orientation and fullscreen display.
 - The graphics roadmap explicitly says device-level screenshot QA has not yet been completed.
 - The wallet cutover has been prepared in Supabase in earlier work, but the current app still needs real authenticated gameplay QA against the deployed backend before beta sign-off.
@@ -53,7 +53,7 @@ Limited public beta (small invited tester group), not a general public launch.
 ## Current blockers
 1. Latest isometric graphics and mobile camera work has not yet passed a confirmed build + on-device visual QA.
 2. The current Android workflow produces a debug APK, not a signed distributable release.
-3. The APK currently loads the remote Cloudflare site, so deployment and backend configuration are release dependencies.
+3. Online gameplay still depends on correct Supabase production configuration and a reachable backend; verify these in the bundled Android build.
 4. Authenticated end-to-end gameplay and two-account mobile tests remain outstanding.
 5. Privacy-policy URL, data-safety disclosures and tester support process are not confirmed.
 
@@ -67,5 +67,5 @@ Limited public beta (small invited tester group), not a general public launch.
 ## Explicit non-actions
 - Do not distribute the current debug APK as a public beta.
 - Do not expose Supabase service-role keys or Android signing credentials.
-- Do not claim the game is offline-capable: current Capacitor configuration loads the remote site.
+- Do not claim the online game is offline-capable: the web shell is bundled locally, but shared gameplay and Supabase-backed features require network access.
 - Do not call the beta production-ready until all P0 gates pass.
