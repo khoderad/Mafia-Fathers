@@ -485,7 +485,7 @@ const faTranslations = {
   "PLAYER VEHICLE": "خودروی بازیکن",
   "Condition": "وضعیت",
   "CANCEL YOUR LISTING": "لغو آگهی من",
-  "NOT ENOUGH CASH": "پول کافی نیست",
+  
   "BUY VEHICLE": "خرید خودرو",
   "To publish a property, use REAL ESTATE. To publish a vehicle, use CAR MARKET. Both appear here automatically.": "برای ثبت ملک از بخش املاک و برای ثبت خودرو از بازار خودرو استفاده کن؛ هر دو به‌صورت خودکار اینجا نمایش داده می‌شوند."
 };
