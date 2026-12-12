@@ -47,17 +47,39 @@ public static class MFProjectSetup
         if (pipeline == null)
             throw new System.InvalidOperationException("MF: Could not create or load a Universal Render Pipeline asset.");
 
-        // A pipeline asset without Renderer Data cannot render cameras. The previous
-        // setup created an empty URP asset, which produced "Default Renderer is missing"
-        // during the Android build and could leave the player with a black screen.
-        if (pipeline.scriptableRendererData == null)
+        // URP 17 keeps renderer references in serialized fields; the older
+        // scriptableRendererData property is not part of this Unity version's API.
+        var serializedPipeline = new SerializedObject(pipeline);
+        var rendererList = serializedPipeline.FindProperty("m_RendererDataList");
+        var defaultRendererIndex = serializedPipeline.FindProperty("m_DefaultRendererIndex");
+
+        if (rendererList == null || defaultRendererIndex == null)
+            throw new System.InvalidOperationException(
+                "MF: URP renderer settings were not found in the pipeline asset. " +
+                "Cannot safely configure a default renderer for this URP version.");
+
+        bool hasValidDefaultRenderer =
+            rendererList.arraySize > 0 &&
+            defaultRendererIndex.intValue >= 0 &&
+            defaultRendererIndex.intValue < rendererList.arraySize &&
+            rendererList.GetArrayElementAtIndex(defaultRendererIndex.intValue).objectReferenceValue != null;
+
+        if (!hasValidDefaultRenderer)
         {
-            ScriptableRendererData rendererData = pipeline.LoadBuiltinRendererData(RendererType.UniversalRenderer);
+            ScriptableRendererData rendererData =
+                pipeline.LoadBuiltinRendererData(RendererType.UniversalRenderer);
+
             if (rendererData == null)
-                throw new System.InvalidOperationException("MF: URP could not create its built-in Universal Renderer Data.");
+                throw new System.InvalidOperationException(
+                    "MF: URP could not create its built-in Universal Renderer Data.");
 
             if (!AssetDatabase.Contains(rendererData))
                 AssetDatabase.AddObjectToAsset(rendererData, pipeline);
+
+            rendererList.arraySize = 1;
+            rendererList.GetArrayElementAtIndex(0).objectReferenceValue = rendererData;
+            defaultRendererIndex.intValue = 0;
+            serializedPipeline.ApplyModifiedPropertiesWithoutUndo();
 
             EditorUtility.SetDirty(rendererData);
             EditorUtility.SetDirty(pipeline);
@@ -65,8 +87,16 @@ public static class MFProjectSetup
             AssetDatabase.Refresh();
         }
 
-        if (pipeline.scriptableRendererData == null)
-            throw new System.InvalidOperationException("MF: URP pipeline still has no default renderer after initialization.");
+        // Re-read and validate the serialized reference after saving.
+        serializedPipeline.Update();
+        rendererList = serializedPipeline.FindProperty("m_RendererDataList");
+        defaultRendererIndex = serializedPipeline.FindProperty("m_DefaultRendererIndex");
+        if (rendererList == null || defaultRendererIndex == null ||
+            rendererList.arraySize == 0 || defaultRendererIndex.intValue < 0 ||
+            defaultRendererIndex.intValue >= rendererList.arraySize ||
+            rendererList.GetArrayElementAtIndex(defaultRendererIndex.intValue).objectReferenceValue == null)
+            throw new System.InvalidOperationException(
+                "MF: URP pipeline still has no valid default renderer after initialization.");
 
         GraphicsSettings.defaultRenderPipeline = pipeline;
         QualitySettings.renderPipeline = pipeline;
