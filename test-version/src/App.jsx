@@ -657,7 +657,7 @@ function MissionScene({job,activeJob,jobNow}) {
   </section>;
 }
 
-const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot, cityStructures, residentialBuildings, onSelectResidentialBuilding, adminMode, onSelectCityLot, onVisitCityBuilding, session, profile }) {
+export const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot, cityStructures, residentialBuildings, onSelectResidentialBuilding, adminMode, onSelectCityLot, onVisitCityBuilding, session, profile }) {
   const host = useRef(null);
   const viewport = useRef(null);
   const [view, setView] = useState({ x: 0, y: 0, zoom: 0.1 });

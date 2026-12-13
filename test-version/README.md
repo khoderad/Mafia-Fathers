@@ -19,10 +19,14 @@ npm install
 npm run dev
 ```
 
+When Supabase variables are absent, this copy automatically opens a **visual-only landscape map preview**. It uses no account, backend, or production Supabase configuration. Set `VITE_LANDSCAPE_PREVIEW=true` to force this mode even when test credentials exist.
+
 Production build:
 ```bash
 npm run build
 ```
+
+The isolated Cloudflare Pages test deployment and its required test-only GitHub Actions secrets are documented in [docs/CLOUDFLARE_TEST_PREVIEW.md](docs/CLOUDFLARE_TEST_PREVIEW.md). It uses a separate Pages project and never deploys this copy to the production Pages project.
 
 ## Android test build
 The GitHub Actions workflow `.github/workflows/android-apk.yml` builds an **unsigned debug APK** for internal QA. It can be started manually and is also triggered by relevant source, dependency, asset, or Capacitor configuration changes on `main`.

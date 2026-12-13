@@ -5222,3 +5222,21 @@
     filter:none!important;
   }
 }
+
+/* TEST-ONLY · label the standalone visual map without adding an auth/backend dependency. */
+.landscape-preview-badge{
+  position:absolute;
+  z-index:40;
+  top:12px;
+  left:12px;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  padding:8px 10px;
+  border:1px solid #b39a6570;
+  background:#111710e8;
+  color:#f0e5cf;
+  pointer-events:none;
+}
+.landscape-preview-badge strong{font-size:9px;letter-spacing:1.2px;color:#e1c58d}
+.landscape-preview-badge span{font-size:7px;letter-spacing:.8px;color:#b1aa98}
