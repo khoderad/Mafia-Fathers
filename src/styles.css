@@ -4688,3 +4688,141 @@
   .game-app .game-nav{height:66px!important;min-height:66px!important}
   .game-app .game-nav button{min-width:76px!important}
 }
+
+
+/* Reference-matched MF city HUD: profile left, live resources top-center,
+   settings/feedback right, ranking left rail, compact centered bottom dock. */
+.game-app .map-full-panel{position:relative!important;overflow:visible!important}
+.game-app .mf-game-hud{
+  position:absolute!important;z-index:40!important;top:14px!important;left:14px!important;right:14px!important;
+  display:grid!important;grid-template-columns:minmax(205px,270px) minmax(360px,1fr) auto!important;
+  align-items:start!important;gap:14px!important;pointer-events:none!important;
+}
+.game-app .mf-game-hud>*{pointer-events:auto!important}
+.game-app .mf-player-card{
+  min-width:0!important;display:flex!important;align-items:center!important;gap:10px!important;
+  padding:8px 11px!important;text-align:left!important;color:#f5e8ca!important;
+  border:1px solid rgba(221,184,111,.85)!important;border-radius:12px!important;
+  background:linear-gradient(115deg,rgba(8,13,13,.97),rgba(27,29,25,.94))!important;
+  box-shadow:0 6px 22px #0009,inset 0 1px 0 #ffffff20!important;
+  backdrop-filter:blur(9px)!important;-webkit-backdrop-filter:blur(9px)!important;
+}
+.game-app .mf-player-avatar{
+  flex:0 0 48px!important;width:48px!important;height:48px!important;display:grid!important;place-items:center!important;
+  border:2px solid #d5b36c!important;border-radius:10px!important;
+  background:radial-gradient(circle at 35% 25%,#8d7447,#282419 68%,#101310)!important;
+  color:#ffdf9a!important;font-size:21px!important;font-weight:900!important;
+  box-shadow:0 2px 9px #0009,inset 0 1px 0 #fff4!important;
+}
+.game-app .mf-player-info{min-width:0!important;display:flex!important;flex:1!important;flex-direction:column!important;gap:3px!important}
+.game-app .mf-player-info>b{font-size:14px!important;line-height:1.15!important;letter-spacing:.6px!important;color:#fff4dc!important}
+.game-app .mf-player-info>small{font-size:8px!important;letter-spacing:1px!important;color:#c5ad7b!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.game-app .mf-level-line{display:grid!important;grid-template-columns:auto minmax(35px,1fr) auto!important;align-items:center!important;gap:6px!important}
+.game-app .mf-level-line strong,.game-app .mf-level-line small{font-size:8px!important;color:#f0d18b!important;white-space:nowrap!important}
+.game-app .mf-level-line i{height:6px!important;overflow:hidden!important;border-radius:10px!important;background:#050807!important;border:1px solid #8c7446!important}
+.game-app .mf-level-line i em{display:block!important;height:100%!important;border-radius:10px!important;background:linear-gradient(90deg,#d78b21,#ffe18a)!important;box-shadow:0 0 7px #f4bf4b99!important}
+.game-app .mf-resource-bar{display:flex!important;justify-content:center!important;align-items:center!important;gap:7px!important;min-width:0!important}
+.game-app .mf-resource{
+  min-width:118px!important;max-width:180px!important;min-height:43px!important;
+  display:grid!important;grid-template-columns:24px minmax(0,1fr) 22px!important;align-items:center!important;gap:5px!important;
+  padding:4px 6px!important;border:1px solid rgba(224,190,122,.48)!important;border-radius:9px!important;
+  background:linear-gradient(110deg,rgba(9,15,15,.97),rgba(32,34,28,.94))!important;
+  box-shadow:0 4px 12px #0008,inset 0 1px 0 #ffffff18!important;
+}
+.game-app .mf-resource-icon{font-size:18px!important;line-height:1!important;text-align:center!important;filter:drop-shadow(0 1px 2px #000)!important}
+.game-app .mf-resource>span:nth-child(2){min-width:0!important;display:flex!important;flex-direction:column!important;gap:2px!important}
+.game-app .mf-resource small{font-size:7px!important;font-weight:800!important;letter-spacing:1px!important;color:#b9b19c!important}
+.game-app .mf-resource b{font-size:10px!important;line-height:1.1!important;color:#fff0c8!important;white-space:nowrap!important}
+.game-app .mf-resource>button{
+  width:21px!important;height:21px!important;padding:0!important;display:grid!important;place-items:center!important;
+  border:1px solid #9cda64!important;border-radius:6px!important;background:linear-gradient(180deg,#73c93b,#278d24)!important;
+  color:white!important;font-size:18px!important;font-weight:900!important;line-height:1!important;
+  box-shadow:0 1px 4px #0009,inset 0 1px 0 #ffffff70!important;
+}
+.game-app .mf-resource.cash .mf-resource-icon{color:#69d98b}
+.game-app .mf-resource.respect .mf-resource-icon{color:#ffd35e}
+.game-app .mf-resource.power .mf-resource-icon{color:#66c9ff}
+.game-app .mf-resource.income .mf-resource-icon{color:#c6a5ff}
+.game-app .mf-hud-actions{display:flex!important;align-items:center!important;gap:7px!important}
+.game-app .mf-hud-actions>button{
+  width:39px!important;height:39px!important;display:grid!important;place-items:center!important;padding:0!important;
+  border:1px solid rgba(224,190,122,.75)!important;border-radius:9px!important;
+  background:linear-gradient(145deg,#292d29,#080b0a)!important;color:#f2d18a!important;
+  font-size:21px!important;box-shadow:0 4px 12px #0009,inset 0 1px 0 #ffffff20!important;
+}
+.game-app .mf-ranking-shortcut{
+  position:absolute!important;z-index:38!important;left:15px!important;top:50%!important;transform:translateY(-50%)!important;
+  width:58px!important;min-height:65px!important;display:flex!important;flex-direction:column!important;
+  justify-content:center!important;align-items:center!important;gap:3px!important;
+  border:1px solid rgba(222,185,112,.82)!important;border-radius:10px!important;
+  background:linear-gradient(145deg,rgba(34,32,24,.97),rgba(7,11,10,.97))!important;
+  color:#f3d17f!important;box-shadow:0 5px 16px #0009!important;
+}
+.game-app .mf-ranking-shortcut span{font-size:26px!important;line-height:1!important}
+.game-app .mf-ranking-shortcut small{font-size:7px!important;letter-spacing:1px!important;color:#e7d4a9!important}
+.game-app .game-nav{
+  position:fixed!important;z-index:60!important;left:50%!important;right:auto!important;bottom:10px!important;
+  transform:translateX(-50%)!important;width:min(760px,calc(100vw - 250px))!important;
+  height:62px!important;min-height:62px!important;padding:5px 8px!important;
+  display:flex!important;flex-direction:row!important;align-items:stretch!important;justify-content:center!important;
+  gap:6px!important;overflow:visible!important;
+  border:1px solid rgba(219,182,109,.68)!important;border-radius:13px!important;
+  background:linear-gradient(180deg,rgba(28,30,25,.96),rgba(5,8,7,.98))!important;
+  box-shadow:0 7px 25px #000b,inset 0 1px 0 #ffffff1a!important;
+  backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;
+}
+.game-app .game-nav button{
+  flex:1 1 0!important;min-width:0!important;max-width:100px!important;height:100%!important;
+  display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;
+  gap:2px!important;padding:2px 4px!important;border:1px solid transparent!important;border-radius:8px!important;
+  background:transparent!important;color:#bdb39b!important;font-size:19px!important;line-height:1!important;
+}
+.game-app .game-nav button span{width:auto!important;height:auto!important;display:block!important;background:none!important;font-size:21px!important;line-height:1!important;filter:drop-shadow(0 2px 2px #000)!important}
+.game-app .game-nav button small{font-size:7px!important;font-weight:900!important;letter-spacing:.8px!important;color:inherit!important}
+.game-app .game-nav button.active{border-color:#b99552!important;background:linear-gradient(180deg,#80602e55,#d0a85a18)!important;color:#ffe0a0!important;box-shadow:inset 0 1px 0 #ffffff20,0 0 12px #c79d4c25!important}
+.game-app .mf-chat-launcher{z-index:61!important;bottom:16px!important;left:14px!important}
+@media(max-width:900px){
+ .game-app .mf-game-hud{top:8px!important;left:8px!important;right:8px!important;grid-template-columns:minmax(145px,190px) minmax(0,1fr) auto!important;gap:6px!important}
+ .game-app .mf-player-card{padding:6px!important;gap:6px!important}
+ .game-app .mf-player-avatar{width:37px!important;height:37px!important;flex-basis:37px!important;font-size:17px!important}
+ .game-app .mf-player-info>b{font-size:11px!important}
+ .game-app .mf-player-info>small{font-size:6px!important}
+ .game-app .mf-level-line{gap:3px!important}
+ .game-app .mf-level-line strong,.game-app .mf-level-line small{font-size:6px!important}
+ .game-app .mf-resource-bar{gap:3px!important}
+ .game-app .mf-resource{min-width:0!important;flex:1 1 0!important;grid-template-columns:17px minmax(0,1fr) 17px!important;gap:3px!important;padding:3px!important;min-height:35px!important}
+ .game-app .mf-resource-icon{font-size:13px!important}
+ .game-app .mf-resource small{font-size:5px!important;letter-spacing:.4px!important}
+ .game-app .mf-resource b{font-size:7px!important}
+ .game-app .mf-resource>button{width:16px!important;height:16px!important;font-size:14px!important}
+ .game-app .mf-hud-actions{gap:3px!important}
+ .game-app .mf-hud-actions>button{width:30px!important;height:30px!important;font-size:16px!important}
+ .game-app .mf-ranking-shortcut{left:7px!important;width:43px!important;min-height:52px!important}
+ .game-app .mf-ranking-shortcut span{font-size:20px!important}
+ .game-app .game-nav{width:min(590px,calc(100vw - 112px))!important;height:53px!important;min-height:53px!important;bottom:7px!important;gap:2px!important;padding:3px!important}
+ .game-app .game-nav button span{font-size:17px!important}
+ .game-app .game-nav button small{font-size:6px!important;letter-spacing:.2px!important}
+}
+@media(max-width:560px){
+ .game-app .mf-game-hud{grid-template-columns:120px minmax(0,1fr) auto!important;gap:4px!important}
+ .game-app .mf-player-card{padding:5px!important}
+ .game-app .mf-player-avatar{width:30px!important;height:30px!important;flex-basis:30px!important;font-size:14px!important}
+ .game-app .mf-player-info>b{font-size:9px!important}
+ .game-app .mf-player-info>small{font-size:5px!important;letter-spacing:.2px!important}
+ .game-app .mf-level-line{grid-template-columns:auto 1fr!important}
+ .game-app .mf-level-line small{display:none!important}
+ .game-app .mf-resource{grid-template-columns:1fr!important;justify-items:center!important;gap:1px!important;min-height:36px!important}
+ .game-app .mf-resource>span:nth-child(2){align-items:center!important}
+ .game-app .mf-resource>button{position:absolute!important;width:13px!important;height:13px!important;font-size:11px!important;transform:translate(18px,-10px)!important}
+ .game-app .mf-resource-bar{gap:2px!important}
+ .game-app .mf-resource-icon{font-size:12px!important}
+ .game-app .mf-resource small{font-size:4px!important}
+ .game-app .mf-resource b{font-size:6px!important}
+ .game-app .mf-hud-actions{flex-direction:column!important}
+ .game-app .mf-hud-actions>button{width:25px!important;height:25px!important;font-size:13px!important}
+ .game-app .game-nav{width:calc(100vw - 12px)!important;left:6px!important;right:6px!important;transform:none!important;gap:0!important}
+ .game-app .game-nav button{padding:1px!important}
+ .game-app .game-nav button span{font-size:15px!important}
+ .game-app .game-nav button small{font-size:5px!important;letter-spacing:0!important}
+ .game-app .mf-ranking-shortcut{top:auto!important;bottom:70px!important;transform:none!important}
+}
