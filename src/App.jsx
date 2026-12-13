@@ -755,10 +755,10 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const worldHeight = 9600;
   // In landscape, widen the visible island composition while counter-scaling
   // architectural groups so individual buildings retain their natural proportions.
-  const landscapeMapScaleX = landscapeViewport ? 1.65 : 1;
+  const landscapeMapScaleX = landscapeViewport ? 2.5 : 1;
   // The SVG's portrait viewBox is letterboxed in the camera stage in portrait.
   // Landscape expands its visible width by the same factor as the SVG artwork.
-  const cameraWorldWidth = worldHeight * (2600 / 3800) * landscapeMapScaleX;
+  const cameraWorldWidth = landscapeViewport ? worldWidth * landscapeMapScaleX : worldHeight * (2600 / 3800);
   // Road centerlines mirror the actual SVG street network. The last value
   // is the protected half-width including a safe building/sidewalk margin.
   const cityRoadSegments = [
