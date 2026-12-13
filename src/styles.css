@@ -5346,3 +5346,40 @@
     bottom:max(60px,calc(env(safe-area-inset-bottom) + 56px))!important;
   }
 }
+
+
+/* MF LANDSCAPE CITY COMPOSITION · widen the island footprint, not the building artwork. */
+@media (orientation:landscape) and (max-width:1100px) {
+  .game-app .map-world .ios-city-map {
+    transform:scaleX(1.65)!important;
+    transform-origin:50% 50%!important;
+    overflow:visible!important;
+  }
+  /* Counter-scale architectural groups so houses and civic buildings remain upright
+     and keep their original width/height while streets and blocks gain horizontal room. */
+  .game-app .ios-city-map .residential-architecture,
+  .game-app .ios-city-map .city-store-3d,
+  .game-app .ios-city-map .gun-shop-3d-reference,
+  .game-app .ios-city-map .hospital-3d-reference,
+  .game-app .ios-city-map .police-building-3d,
+  .game-app .ios-city-map .city-bank-3d,
+  .game-app .ios-city-map .courthouse-classical-3d,
+  .game-app .ios-city-map .full-green-park-3d,
+  .game-app .ios-city-map .taxi-dispatch-office-3d,
+  .game-app .ios-city-map .realtor-office-3d,
+  .game-app .ios-city-map .factory-animated-visual,
+  .game-app .ios-city-map .nightclub-3d-reference,
+  .game-app .ios-city-map .casino-tower-3d,
+  .game-app .ios-city-map .mf-skyscraper-3d,
+  .game-app .ios-city-map .city-building-model,
+  .game-app .ios-city-map .home-model,
+  .game-app .ios-city-map .residential-map-building,
+  .game-app .ios-city-map .commercial-map-building,
+  .game-app .ios-city-map .civic-roof-garage,
+  .game-app .ios-city-map .civic-roof-warehouse,
+  .game-app .ios-city-map .civic-roof-office {
+    transform-box:fill-box!important;
+    transform-origin:center center!important;
+    scale:.606 1!important;
+  }
+}
