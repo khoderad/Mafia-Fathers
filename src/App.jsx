@@ -946,6 +946,12 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
   );
 
+  function minimumMapZoom() {
+    const rect = viewport.current?.getBoundingClientRect();
+    const width = rect?.width || 390;
+    const height = rect?.height || 700;
+    return Math.min(width / worldWidth, height / worldHeight) * 0.94;
+  }
   function limits(zoom) {
     const rect = viewport.current?.getBoundingClientRect();
     const width = rect?.width || 390;
@@ -988,7 +994,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
         const pinchCenterY=(pts[0].y+pts[1].y)/2;
         setView(v => {
           const start=pinch.current;
-          const zoom = clamp(start.zoom * distance / Math.max(1,start.distance), 0.01, 0.65);
+          const zoom = clamp(start.zoom * distance / Math.max(1,start.distance), minimumMapZoom(), 0.65);
           const ratio=zoom/start.zoom;
           const rect=viewport.current?.getBoundingClientRect();
           const baseX=start.centerX-(rect?.left||0)-(rect?.width||0)/2;
@@ -1043,7 +1049,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     if(!rect){zoomBy(amount);return;}
     const px=clientX-rect.left-rect.width/2,py=clientY-rect.top-rect.height/2;
     setView(v=>{
-      const zoom=clamp(v.zoom*amount,.01,.65),ratio=zoom/v.zoom;
+      const zoom=clamp(v.zoom*amount,minimumMapZoom(),.65),ratio=zoom/v.zoom;
       const max=limits(zoom);
       return {zoom,x:clamp(px-(px-v.x)*ratio,-max.x,max.x),y:clamp(py-(py-v.y)*ratio,-max.y,max.y)};
     });
@@ -1060,7 +1066,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   }
   function zoomBy(amount) {
     setView(v => {
-      const zoom=clamp(v.zoom*amount,0.01,0.65);
+      const zoom=clamp(v.zoom*amount,minimumMapZoom(),0.65);
       const ratio=zoom/v.zoom;
       const max=limits(zoom);
       return {zoom,x:clamp(v.x*ratio,-max.x,max.x),y:clamp(v.y*ratio,-max.y,max.y)};
@@ -1151,7 +1157,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       const rect = viewport.current?.getBoundingClientRect();
       if (!rect?.width || !rect?.height) return;
       const fitZoom = Math.min(rect.width / worldWidth, rect.height / worldHeight) * 0.94;
-      const zoom = clamp(fitZoom, 0.01, 0.5);
+      const zoom = clamp(fitZoom * 1.2, fitZoom, 0.65);
       const max = limits(zoom);
       setView(v => ({ ...v, x: 0, y: clamp(0, -max.y, max.y), zoom }));
     };
@@ -4433,7 +4439,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     </div>
     <div className="map-clock" aria-label="Iran local time"><span>IRAN</span><b>{iranClock.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</b></div>
     <div className="map-compass">N ↑</div>
-    <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(1.2)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(1/1.2)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => {const rect=viewport.current?.getBoundingClientRect();if(rect){const zoom=clamp(Math.min(rect.width/worldWidth,rect.height/worldHeight)*.96,.035,.65);setView({x:0,y:0,zoom});}}} aria-label="Fit island">⌖</button><button type="button" className={cameraMode==='follow'?'camera-active':''} onPointerDown={e=>e.stopPropagation()} onClick={()=>{const next=cameraMode==='follow'?'free':'follow';setCameraMode(next);if(next==='follow')centerPlayerAt(playerPosition);}} aria-label="Toggle follow camera">{cameraMode==='follow'?'◎':'◉'}</button></div>
+    <div className="map-controls"><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(1.2)} aria-label="Zoom in">+</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => zoomBy(1/1.2)} aria-label="Zoom out">−</button><button type="button" onPointerDown={e=>e.stopPropagation()} onClick={() => {const rect=viewport.current?.getBoundingClientRect();if(rect){const zoom=minimumMapZoom();setView({x:0,y:0,zoom});}}} aria-label="Fit island">⌖</button><button type="button" className={cameraMode==='follow'?'camera-active':''} onPointerDown={e=>e.stopPropagation()} onClick={()=>{const next=cameraMode==='follow'?'free':'follow';setCameraMode(next);if(next==='follow')centerPlayerAt(playerPosition);}} aria-label="Toggle follow camera">{cameraMode==='follow'?'◎':'◉'}</button></div>
     <div className="map-hint">{cameraMode==='follow'?'FOLLOW CAMERA · TAP A ROAD TO MOVE':'FREE CAMERA · TAP A ROAD TO MOVE'} <span className="desktop-move-hint">· WASD / ARROWS · SHIFT SPRINT</span></div>
     <div className="player-walk-pad" aria-label="Character movement controls">
       <button type="button" onPointerDown={e=>e.stopPropagation()} onClick={()=>stepPlayer(0,-95)} aria-label="Walk north">▲</button>
