@@ -5351,7 +5351,7 @@
 /* MF LANDSCAPE CITY COMPOSITION · widen the island footprint, not the building artwork. */
 @media (orientation:landscape) and (max-width:1100px) {
   .game-app .map-world .ios-city-map {
-    transform:scaleX(1.65)!important;
+    transform:scaleX(2.5)!important;
     transform-origin:50% 50%!important;
     overflow:visible!important;
   }
@@ -5380,6 +5380,6 @@
   .game-app .ios-city-map .civic-roof-office {
     transform-box:fill-box!important;
     transform-origin:center center!important;
-    scale:.606 1!important;
+    scale:.4 1!important;
   }
 }
