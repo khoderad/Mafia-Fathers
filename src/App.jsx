@@ -515,7 +515,7 @@ const supportedLanguages = [
   { code: 'pt-BR', label: '🇧🇷 Português (Brasil)' }
 ];
 
-const publicCityBuildingTypes = ['bank','police','hospital','city_hall','office','park','factory','garage','warehouse'];
+const publicCityBuildingTypes = ['bank','police','hospital','city_hall','office','park','factory','garage','warehouse','nightclub','jewelry','car_factory','fashion_brand','safehouse','tower','apartment','residential'];
 
 const careerOptions = [
   {id:'municipal',title:'Municipal Employee',icon:'🏛',salary:220,sideJobs:[],description:'Work for City Hall, keep public services running and receive a fixed hourly salary. This is a government career; criminal activity can cost you the job.'},
