@@ -4588,6 +4588,9 @@ export default function App() {
   const [taxiVehicles,setTaxiVehicles]=useState([]);
   const [taxiFleet,setTaxiFleet]=useState([]);
   const [taxiCompany,setTaxiCompany]=useState(false);
+  const [taxiCompanyName,setTaxiCompanyName]=useState('');
+  const [taxiCompanyNameDraft,setTaxiCompanyNameDraft]=useState('');
+  const [taxiPublicStats,setTaxiPublicStats]=useState(null);
   const [taxiModelDraft,setTaxiModelDraft]=useState('');
   const [taxiPlateDraft,setTaxiPlateDraft]=useState('');
   const [taxiBusy,setTaxiBusy]=useState(false);
@@ -4690,10 +4693,23 @@ export default function App() {
   const [interiorRoom, setInteriorRoom] = useState('main');
   const handleMapSelect = useCallback(id => { setSelected(id); setSelectedPlot(null); setSelectedResidentialBuilding(null); setSelectedCityStructure(null); setPropertyDetailsOpen(true); }, []);
   const handlePlotSelect = useCallback(id => { setSelected(null); setSelectedPlot(id); setSelectedResidentialBuilding(null); setSelectedCityStructure(null); setPropertyDetailsOpen(true); }, []);
-  const openSharedCityStructure = useCallback(building => {
+  const openSharedCityStructure = useCallback(async building => {
     setSelected(null); setSelectedPlot(null); setSelectedResidentialBuilding(null);
     setSelectedCityStructure(building); setPropertyDetailsOpen(true); setInsideBuilding(null);
-  }, []);
+    if (building?.building_type === 'garage') {
+      const {data:ownedOffice,error:officeError}=await supabase.from('player_commercial_offices')
+        .select('company_name').eq('user_id',session?.user?.id||'').eq('office_type','taxi').eq('status','active').maybeSingle();
+      if (!officeError && ownedOffice) {
+        setSelectedCityStructure(null); setPropertyDetailsOpen(false);
+        setTab('jobs'); setJobSubTab('taxi');
+        await loadTaxiDashboard();
+        return;
+      }
+      const {data:stats,error:statsError}=await supabase.rpc('get_public_taxi_stats_v1');
+      if (!statsError) setTaxiPublicStats(stats);
+      else setNotice('Could not load city taxi statistics: '+statsError.message);
+    }
+  }, [session?.user?.id]);
 
   useEffect(() => {
     let alive = true;
@@ -6215,7 +6231,7 @@ export default function App() {
     const [vehiclesResult,fleetResult,officeResult,contractsResult,companiesResult,ridesResult,driversResult,ledgerResult]=await Promise.all([
       supabase.from('player_vehicles').select('*').eq('owner_id',userId).order('created_at',{ascending:false}),
       supabase.from('taxi_fleet').select('*,vehicle:player_vehicles(*)').eq('company_id',userId).order('added_at',{ascending:false}),
-      supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',userId).eq('status','active').maybeSingle(),
+      supabase.from('player_commercial_offices').select('office_type,status,company_name').eq('user_id',userId).eq('status','active').maybeSingle(),
       supabase.from('taxi_rental_contracts').select('*,vehicle:player_vehicles(*)').or('vehicle_owner_id.eq.'+userId+',taxi_company_id.eq.'+userId).order('created_at',{ascending:false}).limit(100),
       supabase.from('player_commercial_offices').select('user_id').eq('office_type','taxi').eq('status','active'),
       supabase.from('taxi_ride_dispatch').select('*').or('company_id.eq.'+userId+',passenger_id.eq.'+userId+',driver_id.eq.'+userId).order('requested_at',{ascending:false}).limit(200),
@@ -6226,7 +6242,7 @@ export default function App() {
     if(loadError){setNotice('Could not load taxi company data: '+loadError.message);return;}
     const vehicles=vehiclesResult.data||[],fleet=fleetResult.data||[],office=officeResult.data;
     const contracts=contractsResult.data||[],companies=companiesResult.data||[],rides=ridesResult.data||[],drivers=driversResult.data||[],ledger=ledgerResult.data||[];
-    setTaxiVehicles(vehicles);setTaxiFleet(fleet);setTaxiCompany(office?.office_type==='taxi');setTaxiContracts(contracts);setTaxiCompanies(companies);setTaxiRideRows(rides);
+    setTaxiVehicles(vehicles);setTaxiFleet(fleet);setTaxiCompany(office?.office_type==='taxi');setTaxiCompanyName(office?.company_name||'');setTaxiCompanyNameDraft(office?.company_name||'');setTaxiContracts(contracts);setTaxiCompanies(companies);setTaxiRideRows(rides);
     setTaxiDrivers(drivers.filter(d=>d.company_id===userId&&d.status==='active'));
     setTaxiPendingDrivers(drivers.filter(d=>d.company_id===userId&&d.status==='invited'));
     setTaxiDriverMembership(drivers.filter(d=>d.driver_id===userId&&d.status==='active'));
@@ -6301,8 +6317,19 @@ export default function App() {
     setNotice('Profession debt recorded.');setBankDebtAmount('');await loadBankDashboard();
   }
   async function registerTaxiCompany(){
-    setTaxiBusy(true);const {error}=await supabase.rpc('register_taxi_company_v1');setTaxiBusy(false);
-    if(error){setNotice(error.message);return;}setNotice('Taxi company registered. Add five active vehicles to qualify for daily base revenue.');await loadTaxiDashboard();
+    const companyName=taxiCompanyNameDraft.trim();
+    if(companyName.length<2||companyName.length>40){setNotice('Company name must contain 2 to 40 characters.');return;}
+    setTaxiBusy(true);const {error}=await supabase.rpc('register_taxi_company_v1',{p_company_name:companyName});setTaxiBusy(false);
+    if(error){setNotice(error.message);return;}
+    setTaxiCompanyName(companyName);setNotice('Taxi company registered as '+companyName+'. Add five active vehicles to qualify for daily base revenue.');await loadTaxiDashboard();
+  }
+  async function retireTaxiVehicle(fleetId){
+    if(!fleetId||taxiBusy)return;
+    setTaxiBusy(true);
+    const {error}=await supabase.rpc('retire_taxi_fleet_vehicle_v1',{p_fleet_id:fleetId});
+    setTaxiBusy(false);
+    if(error){setNotice('Could not remove vehicle from fleet: '+error.message);return;}
+    setNotice('Vehicle removed from the active taxi fleet.');await loadTaxiDashboard();
   }
   async function addTaxiVehicle(){
     if(!taxiModelDraft.trim()||!taxiPlateDraft.trim())return;
@@ -6621,9 +6648,14 @@ export default function App() {
         </> : selectedCityStructure ? <>
           <button className="residential-back-button" onClick={()=>{setSelectedCityStructure(null);setPropertyDetailsOpen(false);}}>← BACK TO MAP</button>
           <div className="property-title"><div><p className="eyebrow">SHARED CITY FACILITY</p><h2>{selectedCityStructure.display_name}</h2><p className="muted">{selectedCityStructure.building_type.replaceAll('_',' ').toUpperCase()} · LITTLE ITALY</p></div><span className="district-tag">CITY</span></div>
-          <div className="detail-row"><span>FACILITY TYPE</span><b>{selectedCityStructure.building_type.replaceAll('_',' ').toUpperCase()}</b></div>
+          {selectedCityStructure.building_type==='garage'?<>
+            <p className="land-description">City-wide taxi network statistics. Every garage structure opens this same taxi service overview.</p>
+            <div className="taxi-summary taxi-public-summary"><div><span>ACTIVE TAXIS · CITYWIDE</span><b>{taxiPublicStats?.active_taxis??'—'}</b></div><div><span>TAXI COMPANIES · CITYWIDE</span><b>{taxiPublicStats?.taxi_companies??'—'}</b></div></div>
+            <button className="gold-button" onClick={async()=>{const {data,error}=await supabase.rpc('get_public_taxi_stats_v1');if(error)setNotice('Could not refresh taxi statistics: '+error.message);else setTaxiPublicStats(data);}}>REFRESH CITY STATISTICS ↻</button>
+          </>:null}
+          {selectedCityStructure.building_type!=='garage'&&<div className="detail-row"><span>FACILITY TYPE</span><b>{selectedCityStructure.building_type.replaceAll('_',' ').toUpperCase()}</b></div>}
           <p className="land-description">{({city_hall:'The municipal administration center. Public city services and civic administration.',police:'Police station responsible for public safety and law enforcement.',hospital:'Emergency care and medical services for city residents.',park:'Public recreation and green space.',bank:'Financial services and secure deposits.',office:'Commercial and administrative offices.',factory:'Industrial production and city employment.',garage:'Vehicle storage and maintenance facility.',warehouse:'Logistics and storage facility.',nightclub:'Nightlife and entertainment venue.',jewelry:'Luxury jewelry and valuables district.',car_factory:'Automotive industry and vehicle services.',fashion_brand:'Fashion and retail headquarters.',safehouse:'A secure location for private operations.',tower:'A major city landmark.',apartment:'Residential apartment building.',residential:'Residential housing.'})[selectedCityStructure.building_type]||'A shared public facility in Little Italy.'}</p>
-          {['bank','jewelry','car_factory','fashion_brand','nightclub','garage','warehouse','factory','office'].includes(selectedCityStructure.building_type)&&<button className="gold-button" onClick={()=>visitCityBuilding(selectedCityStructure)}>ENTER BUILDING ↗</button>}
+          {['bank','jewelry','car_factory','fashion_brand','nightclub','warehouse','factory','office'].includes(selectedCityStructure.building_type)&&<button className="gold-button" onClick={()=>visitCityBuilding(selectedCityStructure)}>ENTER BUILDING ↗</button>}
           <div className="notice">This facility is part of the shared city and is visible to every player.</div>
         </> : plot ? <><div className="property-title"><div><p className="eyebrow">DISTRICT EXPANSION</p><h2>Vacant Land</h2><p className="muted">Little Italy · Plot #{plot.id}</p></div><span className="district-tag">{plot.owned ? 'OWNED' : 'FOR SALE'}</span></div><button className="property-manage-toggle" onClick={()=>setPropertyDetailsOpen(v=>!v)}>{propertyDetailsOpen?"CLOSE DETAILS":"MANAGE LAND"} <span>{propertyDetailsOpen?"×":"↗"}</span></button>{!plot.owned ? <><p className="land-description">Residential property sales are currently limited to apartments in designated residential buildings. This plot is not available for purchase yet.</p><span className="district-tag">RESIDENTIAL UNITS ONLY</span></> : <><p className="land-description">Only residential apartments are available for purchase at this stage. Other property types will unlock in later game stages.</p></>}<div className="notice">{notice}</div></> : active ? <><div className="property-title"><div><p className="eyebrow">PROPERTY MANAGEMENT</p><h2>{active.name}</h2><p className="muted">{active.type} · Little Italy</p></div><span className="district-tag">LVL {active.level}</span></div><button className="property-manage-toggle" onClick={()=>setPropertyDetailsOpen(v=>!v)}>{propertyDetailsOpen?"CLOSE DETAILS":"MANAGE PROPERTY"} <span>{propertyDetailsOpen?"×":"↗"}</span></button>
         <div className="level-row"><span>BUILDING LEVEL</span><strong>LVL {active?.level}</strong></div><div className="level-track"><i style={{width:Math.min(100,active?.level*20)+'%'}}/></div>
@@ -6925,7 +6957,9 @@ export default function App() {
             <b>{r.pickup} → {r.destination}</b><span>{new Date(r.completed_at||r.requested_at).toLocaleString()}</span><small>FARE $ {Number(r.fare).toLocaleString('en-US')}</small>
           </div>)}
         </section>}
-        {!taxiCompany?<><div className="empty-crew">An active commercial office is required. Each player may operate only one commercial office.</div><button className="gold-button" disabled={taxiBusy} onClick={registerTaxiCompany}>REGISTER THIS OFFICE AS TAXI COMPANY</button></>:<>
+        {!taxiCompany?<><div className="empty-crew">An active commercial office is required. Each player may operate only one commercial office.</div><div className="taxi-company-registration"><label>YOUR TAXI COMPANY NAME</label><input value={taxiCompanyNameDraft} maxLength={40} onChange={e=>setTaxiCompanyNameDraft(e.target.value)} placeholder="Enter your company name"/><button className="gold-button" disabled={taxiBusy||taxiCompanyNameDraft.trim().length<2} onClick={registerTaxiCompany}>REGISTER THIS OFFICE AS TAXI COMPANY</button></div>:<>
+          <div className="taxi-company-heading"><p className="eyebrow">REGISTERED TAXI COMPANY</p><h3>{taxiCompanyName||'Taxi Company'}</h3></div>
+          <div className="taxi-company-level"><div className="level-row"><span>COMPANY LEVEL</span><strong>LVL 1</strong></div><div className="level-track"><i style={{width:'0%'}}/></div><small>Level progression is ready for the taxi XP rules; no unapproved XP balance is being fabricated.</small></div>
           <div className="taxi-summary">
             <div><span>ACTIVE FLEET</span><b>{taxiFleet.filter(v=>v.status==='active').length} / 5 MINIMUM</b></div>
             <div><span>OWNED VEHICLES</span><b>{taxiVehicles.length}</b></div>
@@ -6935,7 +6969,8 @@ export default function App() {
           <h3 className="family-section-title">COMPANY FINANCIAL REPORT</h3>
           <div className="taxi-summary">
             <div><span>COMPANY FARE SHARE</span><b>$ {taxiLedger.filter(x=>x.reference_type==='taxi_ride'&&Number(x.amount)>0).reduce((a,x)=>a+Number(x.amount||0),0).toLocaleString('en-US')}</b></div>
-            <div><span>DAILY BASE INCOME</span><b>$ {taxiLedger.filter(x=>x.reference_type==='taxi_daily_base').reduce((a,x)=>a+Math.max(0,Number(x.amount||0)),0).toLocaleString('en-US')}</b></div>
+            <div><span>FIXED COMPANY INCOME</span><b>$ {taxiLedger.filter(x=>x.reference_type==='taxi_daily_base').reduce((a,x)=>a+Math.max(0,Number(x.amount||0)),0).toLocaleString('en-US')}</b></div>
+            <div><span>TOTAL EARNED TO DATE</span><b>$ {taxiLedger.filter(x=>['taxi_ride','taxi_daily_base'].includes(x.reference_type)&&Number(x.amount)>0).reduce((a,x)=>a+Number(x.amount||0),0).toLocaleString('en-US')}</b></div>
             <div><span>RENT EXPENSES</span><b>$ {Math.abs(taxiLedger.filter(x=>x.reference_type==='taxi_rental').reduce((a,x)=>a+Math.min(0,Number(x.amount||0)),0)).toLocaleString('en-US')}</b></div>
             <div><span>NET COMPANY CASHFLOW</span><b>$ {(taxiLedger.filter(x=>x.reference_type==='taxi_ride'&&Number(x.amount)>0).reduce((a,x)=>a+Number(x.amount||0),0)+taxiLedger.filter(x=>x.reference_type==='taxi_daily_base').reduce((a,x)=>a+Math.max(0,Number(x.amount||0)),0)+taxiLedger.filter(x=>x.reference_type==='taxi_rental').reduce((a,x)=>a+Math.min(0,Number(x.amount||0)),0)).toLocaleString('en-US')}</b></div>
           </div>
@@ -6962,7 +6997,7 @@ export default function App() {
           {taxiDriverInvites.map(d=><div className="taxi-fleet-item" key={d.id}><b>DRIVER INVITATION</b><span>Company {d.company_id}</span><button className="gold-button" disabled={taxiBusy} onClick={()=>acceptTaxiDriverInvite(d.id)}>ACCEPT DRIVER ROLE</button></div>)}
           <h3 className="family-section-title">RIDE DISPATCH</h3>
           {taxiRideRows.filter(r=>r.company_id===session.user.id&&['requested','active'].includes(r.status)).map(r=><article className="taxi-fleet-item" key={r.id}><b>{r.status==='requested'?'NEW RIDE REQUEST':'RIDE IN PROGRESS'}</b><span>{r.pickup} → {r.destination}</span><small>FARE $ {Number(r.fare).toLocaleString('en-US')}</small>{r.status==='requested'?<div className="taxi-vehicle-form"><select id={'taxi-vehicle-'+r.id} defaultValue=""><option value="">Assign active taxi</option>{taxiFleet.filter(v=>v.status==='active').map(v=><option key={v.vehicle_id} value={v.vehicle_id}>{v.vehicle?.make_model} · {v.vehicle?.plate}</option>)}</select><select id={'taxi-driver-'+r.id} defaultValue={session.user.id}><option value={session.user.id}>Company owner drives</option>{taxiDrivers.map(d=><option key={d.driver_id} value={d.driver_id}>{d.driver_id.slice(0,8)}</option>)}</select><button className="gold-button" disabled={taxiBusy} onClick={()=>{const v=document.getElementById('taxi-vehicle-'+r.id);const d=document.getElementById('taxi-driver-'+r.id);if(v?.value&&d?.value)acceptTaxiRide(r.id,v.value,d.value);}}>ACCEPT & ASSIGN</button></div>:<button className="gold-button" disabled={taxiBusy||r.driver_id!==session.user.id} onClick={()=>completeTaxiRide(r.id)}>COMPLETE RIDE</button>}</article>)}
-          <h3 className="family-section-title">ACTIVE TAXI FLEET</h3>{taxiFleet.length===0?<div className="empty-crew">No vehicles in your fleet yet.</div>:<div className="taxi-fleet-list">{taxiFleet.map(item=><div className="taxi-fleet-item" key={item.id}><b>{item.vehicle?.make_model||'Vehicle'}</b><span>{item.vehicle?.plate||'—'} · {item.ownership_type==='rented'?'RENTED':'COMPANY OWNED'}</span><small>{item.status.toUpperCase()} · CONDITION {item.vehicle?.condition_percent??'—'}%</small>{item.ownership_type==='rented'&&<button className="gold-button" disabled={taxiBusy} onClick={()=>settleTaxiRent(item.rental_contract_id)}>PAY TODAY'S RENT</button>}</div>)}</div>}
+          <h3 className="family-section-title">ACTIVE TAXI FLEET</h3>{taxiFleet.length===0?<div className="empty-crew">No vehicles in your fleet yet.</div>:<div className="taxi-fleet-list">{taxiFleet.map(item=>{const vehicleIncome=taxiLedger.filter(tx=>tx.metadata?.vehicle_id===item.vehicle_id&&Number(tx.amount)>0).reduce((sum,tx)=>sum+Number(tx.amount||0),0);return <div className="taxi-fleet-item taxi-fleet-item-rich" key={item.id}><img className="taxi-vehicle-visual" src="/taxi-car.svg" alt="Taxi vehicle"/><div className="taxi-fleet-copy"><b>{item.vehicle?.make_model||'Vehicle'}</b><span>{item.vehicle?.plate||'—'} · {item.ownership_type==='rented'?'RENTED':'COMPANY OWNED'}</span><small>{item.status.toUpperCase()} · CONDITION {item.vehicle?.condition_percent??'—'}%</small><strong>VEHICLE INCOME · $ {vehicleIncome.toLocaleString('en-US')}</strong>{item.ownership_type==='rented'&&<button className="gold-button" disabled={taxiBusy} onClick={()=>settleTaxiRent(item.rental_contract_id)}>PAY TODAY'S RENT</button>}</div><button className="taxi-retire-button" disabled={taxiBusy||item.status!=='active'} onClick={()=>retireTaxiVehicle(item.id)}>REMOVE FROM FLEET</button></div>;})}</div>}
           <button className="gold-button" disabled={taxiBusy||taxiFleet.filter(v=>v.status==='active').length<5} onClick={claimTaxiBase}>CLAIM DAILY BASE REVENUE</button>
           <p className="muted">The server enforces fleet eligibility, one daily base claim, driver assignment and rental settlement. Completed trips and company wallet transactions are shown in the financial report above.</p>
         </>}
