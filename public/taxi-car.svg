@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" role="img" aria-label="Taxi vehicle illustration">
+<defs><linearGradient id="body" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#dcecf8"/><stop offset="1" stop-color="#6e9dbd"/></linearGradient><linearGradient id="glass" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#153957"/><stop offset="1" stop-color="#071b2e"/></linearGradient></defs>
+<ellipse cx="121" cy="99" rx="98" ry="9" fill="#020b14" opacity=".45"/>
+<path d="M34 77 44 53q3-8 13-10l26-5 18-22q4-5 12-5h42q8 0 13 7l19 22 17 5q8 2 10 11l5 21q1 7-6 10l-13 3H39q-9-2-5-13Z" fill="url(#body)" stroke="#d7efff" stroke-width="2"/>
+<path d="m91 40 15-19q2-3 8-3h39q5 0 8 4l16 18Z" fill="url(#glass)" stroke="#9bc7e5" stroke-width="2"/>
+<path d="M119 18v22" stroke="#9bc7e5" stroke-width="2"/><path d="M102 7h34l-4 9h-26Z" fill="#f3c75e" stroke="#fff0bd" stroke-width="2"/>
+<rect x="35" y="58" width="17" height="9" rx="3" fill="#f7e5a5"/><rect x="191" y="58" width="14" height="9" rx="3" fill="#ffb5a8"/>
+<path d="M57 77h127" stroke="#2b5b7d" stroke-width="3"/><circle cx="69" cy="88" r="15" fill="#07111b" stroke="#7ea5c2" stroke-width="4"/><circle cx="69" cy="88" r="6" fill="#bdd5e7"/><circle cx="179" cy="88" r="15" fill="#07111b" stroke="#7ea5c2" stroke-width="4"/><circle cx="179" cy="88" r="6" fill="#bdd5e7"/>
+<path d="M110 57h28v14h-28z" fill="#f1c65d" stroke="#fff0bd"/><text x="124" y="67" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" font-weight="700" fill="#10263a">TAXI</text>
+</svg>
