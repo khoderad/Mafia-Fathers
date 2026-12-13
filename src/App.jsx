@@ -2058,6 +2058,1690 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             </g>
           </g>
           <path d="M470 105 Q650 55 820 105 Q1010 50 1190 95 Q1380 45 1570 100 Q1770 55 1940 120 Q2290 170 2440 470 Q2500 650 2450 850 Q2510 1040 2455 1240 Q2510 1450 2450 1660 Q2500 1880 2440 2070 Q2500 2320 2350 2580 Q2240 2800 1980 2920 Q1780 3020 1570 2990 Q1350 3080 1160 3015 Q950 3090 770 3015 Q500 3060 290 2860 Q95 2670 145 2420 Q80 2200 140 1990 Q80 1780 140 1570 Q75 1360 135 1150 Q70 920 150 710 Q120 420 300 230 Q380 145 470 105Z" fill="none" stroke="#d9c18b" strokeWidth="76" strokeLinejoin="round" opacity=".98"/>
+          <path d="M470 105 Q650 55 820 105 Q1010 50 1190 95 Q1380 45 1570 100 Q1770 55 1940 120 Q2290 170 2440 470 Q2500 650 2450 850 Q2510 1040 2455 1240 Q2510 1450 2450 1660 Q2500 1880 2440 2070 Q2500 2320 2350 2580 Q2240 2800 1980 2920 Q1780 3020 1570 2990 Q1350 3080 1160 3015 Q950 3090 770 3015 Q500 3060 290 2860 Q95 2670 145 2420 Q80 2200 140 1990 Q80 1780 140 1570 Q75 1360 135 1150 Q70 920 150 710 Q120 420 300 230 Q380 145 470 105Z" fill="url(#nc-sand)" stroke="#f5e4b7" strokeWidth="28"/>
+          <path d="M470 145 Q650 95 820 145 Q1010 90 1190 135 Q1380 85 1570 140 Q1770 95 1940 160 Q2250 205 2400 480 Q2460 650 2410 850 Q2470 1040 2415 1240 Q2470 1450 2410 1660 Q2460 1880 2400 2070 Q2460 2320 2310 2560 Q2200 2760 1960 2880 Q1780 2980 1570 2950 Q1350 3040 1160 2965 Q950 3015 770 2965 Q520 3000 330 2820 Q145 2640 190 2420 Q135 2200 190 1990 Q135 1780 190 1570 Q130 1360 185 1150 Q125 920 200 710 Q175 440 330 270 Q400 185 470 145Z" fill="url(#nc-land)" stroke="#c6ad79" strokeWidth="9"/>
+          <g clipPath="url(#nc-island-clip)">
+            <rect x="120" y="80" width="2400" height="3000" fill="url(#nc-land)"/>
+            <path d="M260 280H2340V2920H260Z" fill="#6f8964" opacity=".38"/>
+            <rect x="260" y="280" width="2080" height="2640" rx="34" fill="#252d2a" stroke="#c9b783" strokeWidth="10"/>
+            <rect x="284" y="304" width="2032" height="2592" rx="23" fill="#3c4640" stroke="#9b987b" strokeWidth="5"/>
+            <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="300" y="320" width="2000" height="2560" rx="18" stroke="#171e1d" strokeWidth="54"/>
+              <rect x="300" y="320" width="2000" height="2560" rx="18" stroke="#515b54" strokeWidth="43"/>
+              <rect x="300" y="320" width="2000" height="2560" rx="18" fill="none" stroke="url(#nc-asphalt-grain)" strokeWidth="40" opacity=".72" pointerEvents="none"/>
+              <rect x="300" y="320" width="2000" height="2560" rx="18" stroke="#c5b990" strokeWidth="2.5" strokeDasharray="18 22" opacity=".72"/>
+            </g>
+            <g>
+              {Array.from({length:6},(_,i)=>{
+                const x=330+i*332, y=350;
+                return <g key={'nexora-main-column-'+i}>
+                  {i>0&&<g><rect x={x-32} y="320" width="32" height="2560" fill="#252d2a"/><path d={'M'+(x-16)+' 340V2860'} stroke="#c4b990" strokeWidth="2" strokeDasharray="15 22" opacity=".7"/></g>}
+                </g>;
+              })}
+              {Array.from({length:6},(_,r)=>Array.from({length:6},(_,c)=>{
+                const x=330+c*332,y=350+r*430,w=300,h=390;
+                return <g key={'nexora-block-'+(r*6+c+1)}>
+                  <rect x={x-7} y={y-7} width={w+14} height={h+14} rx="12" fill="#202725" stroke="#d0c39b" strokeWidth="3"/>
+                  <rect x={x} y={y} width={w} height={h} rx="8" fill="#7e9870" stroke="#b9b08d" strokeWidth="5"/>
+                  {r===0&&c===2?<g className="townhall-civic-plaza">
+                    <rect x={x+8} y={y+8} width={w-16} height={h-16} rx="14" fill="#668d59" stroke="#d7d0a8" strokeWidth="4"/>
+                    <path d={'M'+(x+24)+' '+(y+195)+'H'+(x+w-24)+' M'+(x+150)+' '+(y+24)+'V'+(y+h-24)} stroke="#d9c99c" strokeWidth="13" strokeLinecap="round" fill="none"/>
+                    <path d={'M'+(x+24)+' '+(y+195)+'H'+(x+w-24)+' M'+(x+150)+' '+(y+24)+'V'+(y+h-24)} stroke="#f0e5c4" strokeWidth="2" strokeDasharray="7 9" fill="none"/>
+                    {[[x+35,y+42],[x+265,y+42],[x+35,y+345],[x+265,y+345],[x+45,y+195],[x+255,y+195]].map(([tx,ty],i)=><g key={'plaza-tree-'+i}>
+                      <circle cx={tx} cy={ty+8} r="15" fill="#365b3d" opacity=".35"/>
+                      <circle cx={tx} cy={ty} r="14" fill={i%2?'#477b48':'#54864d'} stroke="#a9c77d" strokeWidth="2"/>
+                      <circle cx={tx-4} cy={ty-5} r="6" fill="#83a965" opacity=".8"/>
+                    </g>)}
+                    <rect x={x+18} y={y+18} width="264" height="354" rx="12" fill="none" stroke="#b6c98a" strokeWidth="2" strokeDasharray="5 8" opacity=".7"/>
+                  </g>:<g fill="#93a983" stroke="#e0d3ac" strokeWidth="3">
+                    <rect x={x+12} y={y+12} width="130" height="176" rx="8"/>
+                    <rect x={x+158} y={y+12} width="130" height="176" rx="8"/>
+                    <rect x={x+12} y={y+202} width="130" height="176" rx="8"/>
+                    <rect x={x+158} y={y+202} width="130" height="176" rx="8"/>
+                  </g>}
+                  <g className={'nexora-row-buildings row-'+(r+1)}>
+                    {(()=>{
+                      const plans=cityBuildingPlan;
+                      const labels={home:'HOME',shop:'SHOP',gunshop:'GUN SHOP',hospital:'HOSPITAL',bank:'BANK',court:'COURTHOUSE',largeHome:'LARGE RESIDENCE',police:'POLICE',townhall:'TOWN HALL',park:'PARK',club:'CLUB',casino:'CASINO',tower:'SKY TOWER',taxi:'TAXI',realtor:'REAL ESTATE',factory:'FACTORY',green:'GREEN SPACE'};
+                      return <g key={'nexora-placed-block-'+(c+1)} className={'nexora-placed-block block-'+(c+1)}>
+                        {plans[r][c].map((type,sector)=>({type,sector})).sort((a,b)=>(a.type==='townhall'?1:0)-(b.type==='townhall'?1:0)).map(({type,sector})=>{
+                          const isTownHall=type==='townhall';
+                          const px=isTownHall?x+75:x+12+(sector%2)*146;
+                          const py=isTownHall?y+89:y+12+Math.floor(sector/2)*190;
+                          if(type==='empty')return null;
+                          return <g key={'lot-'+sector} className={'nexora-placed-lot lot-'+type} transform={'translate('+px+' '+py+')'+(isTownHall?' scale(1.25)':'')}>
+                            <ellipse cx="65" cy="151" rx="54" ry="10" fill="#17231b" opacity=".32"/>
+                            {(()=>{const seed=(r*13+c*7+sector*3)%4;const carColors=['#e5a13c','#3e9bc0','#c85a54','#8b70b8'];return <g className={'lot-amenities amenity-seed-'+seed}>
+                              <g className="amenity-garden" transform={'translate('+(3+(seed*3)%10)+' 164)'}>
+                                <ellipse cx="9" cy="22" rx="10" ry="3" fill="#263c28" opacity=".35"/>
+                                <path d="M1 21L4 16H15L18 21Z" fill="#b68b61" stroke="#f1d5a5" strokeWidth="1.2"/>
+                                <path d="M3 17L6 13H14L17 17Z" fill="#5b9c49"/>
+                                <path d="M9 17V8" stroke="#795333" strokeWidth="2.2"/>
+                                <circle className="amenity-tree-canopy" cx="9" cy="7" r="7" fill="#398b42" stroke="#a9d77b" strokeWidth="1.2"/>
+                                <circle cx="6" cy="4" r="3.2" fill="#7dc957"/><circle cx="12" cy="5" r="3.4" fill="#58ad45"/>
+                                <circle cx="8" cy="2" r="2" fill="#b2df6c" opacity=".8"/>
+                              </g>
+                              <g className="amenity-parking" transform={'translate('+(26+(seed*5)%14)+' 170)'}>
+                                <path d="M0 1L25 1L25 15L0 15Z" fill="#d8d1b9" opacity=".65" stroke="#fff1d2" strokeWidth="1" strokeDasharray="3 2"/>
+                                <path d="M3 10L7 5H19L23 10V14H3Z" fill={carColors[seed]} stroke="#35434a" strokeWidth="1.1"/>
+                                <path d="M8 5L11 2H17L20 5Z" fill="#b9e0e7" stroke="#43575d" strokeWidth=".8"/>
+                                <path d="M11 3V6M17 3V6" stroke="#e9f4ed" strokeWidth=".7"/>
+                                <circle cx="8" cy="14" r="2" fill="#263139"/><circle cx="19" cy="14" r="2" fill="#263139"/>
+                                <path d="M5 10H21" stroke="#fff0cb" strokeWidth=".7" opacity=".8"/>
+                              </g>
+                              <g className="amenity-city-detail" transform={'translate('+(101-(seed*3)%9)+' 163)'}>
+                                <ellipse cx="8" cy="25" rx="7" ry="2.5" fill="#263c28" opacity=".35"/>
+                                <path d="M8 24V4" stroke="#4d5960" strokeWidth="2.2"/>
+                                <path d="M8 5L14 2" stroke="#4d5960" strokeWidth="1.8"/>
+                                <path d="M12 1Q17 -1 18 3L17 7H11Z" fill="#f3c86b" stroke="#fff0bc" strokeWidth="1"/>
+                                <path className="amenity-lamp-glow" d="M11 7Q18 9 20 17Q14 14 9 17Z" fill="#ffe49a" opacity=".32"/>
+                                <path d="M3 24H13" stroke="#b6a47e" strokeWidth="2"/>
+                              </g>
+                              <g className="amenity-leisure" transform={'translate('+(70+(seed*4)%12)+' 170)'}>
+                                <ellipse cx="12" cy="15" rx="12" ry="3.5" fill="#263c28" opacity=".3"/>
+                                <ellipse cx="12" cy="11" rx="10" ry="5.5" fill="#c6d6c5" stroke="#f6e8c8" strokeWidth="1.3"/>
+                                <ellipse cx="12" cy="10" rx="7.5" ry="3.7" fill="#36a9cf" stroke="#e3f5ef" strokeWidth=".9"/>
+                                <path className="amenity-water" d="M12 9Q9 4 12 1Q15 5 12 9Z" fill="#9cecff" stroke="#e5fbff" strokeWidth=".8"/>
+                                <path d="M12 9L9 5M12 9L15 5" stroke="#d7f8ff" strokeWidth=".8"/>
+                                <circle cx="12" cy="10" r="1.4" fill="#efffff"/>
+                              </g>
+                              <g className="amenity-bench" transform={'translate('+(45+(seed*7)%18)+' 179)'}>
+                                <path d="M0 2H17V6H0Z" fill="#a96c3e" stroke="#f0c58a" strokeWidth=".8"/>
+                                <path d="M2 6V10M15 6V10" stroke="#555b50" strokeWidth="1.2"/>
+                                <path d="M1 1L1 -1H16V1" fill="none" stroke="#e2b27a" strokeWidth="1"/>
+                              </g>
+                            </g>})()}
+
+                            {(type==='home'||type==='largeHome')&&<g className={'residential-3d residential-3d-v'+((r*7+c*3+sector)%4)} transform="translate(0 0)">
+                              {(()=>{
+                                const v=(r*7+c*3+sector)%4;
+                                const floors=type==='largeHome'?6:4;
+                                const p=[
+                                  {front:'#f1eee7',side:'#9ca7a7',trim:'#ffffff',accent:'#c98755',glass:'#3986a0',roof:'#4b5861',shadow:'#27343b'},
+                                  {front:'#e8e4d8',side:'#b9a47f',trim:'#fff1d8',accent:'#d7b477',glass:'#287f9e',roof:'#66727a',shadow:'#33424a'},
+                                  {front:'#d9c0a1',side:'#a87955',trim:'#f5dfbd',accent:'#e39a50',glass:'#347f9b',roof:'#57545a',shadow:'#392f2c'},
+                                  {front:'#eef0ed',side:'#7c8b91',trim:'#ffffff',accent:'#4d5964',glass:'#247c9f',roof:'#39434d',shadow:'#222d38'}
+                                ][v];
+                                const floorYs=Array.from({length:floors},(_,i)=>105-i*15);
+                                return <g className="residential-architecture">
+                                  <ellipse cx="65" cy="151" rx="60" ry="12" fill="#15231c" opacity=".32"/>
+                                  <path d="M1 139L29 119L128 119L99 164L1 164Z" fill="#b9aa89" stroke="#f6ead3" strokeWidth="2.2"/>
+                                  <path d="M5 139L29 122L124 122L97 158L5 158Z" fill="#6a9852" stroke="#d6e5ad" strokeWidth="1.5"/>
+                                  <path d="M8 138L29 124L119 124L96 153L8 153Z" fill="#8bbd61" opacity=".75"/>
+                                  <path d="M18 54L91 54L113 38L113 128L91 145L18 145Z" fill={p.side} stroke="#5d6665" strokeWidth="1.8"/>
+                                  <path d="M18 54L91 54L91 145L18 145Z" fill={p.front} stroke="#737b78" strokeWidth="1.8"/>
+                                  <path d="M91 54L113 38V128L91 145Z" fill={p.side} stroke="#5b6566" strokeWidth="1.8"/>
+                                  <path d="M14 54L40 30L119 37L91 61Z" fill={p.roof} stroke="#d6cbb9" strokeWidth="2"/>
+                                  <path d="M18 52L42 34L113 40L91 58Z" fill="#6d777b" stroke={p.trim} strokeWidth="1.5"/>
+                                  <path d="M18 54L91 54L91 61L18 61Z" fill={p.trim}/>
+                                  <path d="M91 54L113 38V45L91 61Z" fill="#e7e5dc"/>
+                                  {floorYs.map((fy,i)=><g key={'res-floor-detail-'+i}>
+                                    <path d={'M18 '+(fy+14)+'H91'} stroke={p.accent} strokeWidth="2.2"/>
+                                    <path d={'M91 '+(fy+14)+'L113 '+(fy-2)} stroke="#f4e7d2" strokeWidth="1.5"/>
+                                    {Array.from({length:3},(_,j)=><g key={'res-window-'+i+'-'+j}>
+                                      <rect x={24+j*21} y={fy} width="14" height="11" rx="1.2" fill={p.glass} stroke={p.trim} strokeWidth="1.8"/>
+                                      <path d={'M'+(31+j*21)+' '+fy+'v11'} stroke="#bce5e9" strokeWidth="1.2" opacity=".9"/>
+                                      <path d={'M'+(24+j*21)+' '+(fy+10)+'h14'} stroke={p.shadow} strokeWidth="1"/>
+                                      <path d={'M'+(94+j*5)+' '+(fy-1-j*3)+'l7 -5v10l-7 5z'} fill={p.glass} stroke={p.trim} strokeWidth="1"/>
+                                    </g>)}
+                                    <path d={'M20 '+(fy+13)+'H91'} stroke="#f7f0e5" strokeWidth="1.3"/>
+                                    {v!==1&&<g>
+                                      <path d={'M21 '+(fy+1)+'H43V'+(fy+5)+'H21Z'} fill="#d8e2df" stroke="#65777b" strokeWidth="1"/>
+                                      <path d={'M21 '+(fy+5)+'V'+(fy+9)+'M43 '+(fy+5)+'V'+(fy+9)+'M21 '+(fy+9)+'H43'} stroke={p.trim} strokeWidth="1.4"/>
+                                      <path d={'M25 '+(fy+3)+'h14'} stroke="#a9d8db" strokeWidth="1"/>
+                                      <path d={'M23 '+(fy+1)+'q8 -5 18 0'} fill="none" stroke="#f4f4e9" strokeWidth="1.4"/>
+                                      <path d={'M27 '+(fy+1)+'v-3h10v3'} fill="none" stroke="#5e7d62" strokeWidth="1"/>
+                                    </g>}
+                                  </g>)}
+                                  {v===1&&<g>
+                                    <path d="M17 58Q53 42 91 58V65Q53 49 17 65Z" fill="#d9e8e5" stroke="#7d9997" strokeWidth="1.5"/>
+                                    <path d="M18 73Q53 57 91 73V78Q53 62 18 78Z" fill="#d9e8e5" stroke="#7d9997" strokeWidth="1.5"/>
+                                    <path d="M18 88Q53 72 91 88V93Q53 77 18 93Z" fill="#d9e8e5" stroke="#7d9997" strokeWidth="1.5"/>
+                                    <path d="M18 103Q53 87 91 103V108Q53 92 18 108Z" fill="#d9e8e5" stroke="#7d9997" strokeWidth="1.5"/>
+                                  </g>}
+                                  {v!==1&&floorYs.slice(0,Math.min(floors,5)).map((fy,i)=><g key={'res-balcony-'+i}>
+                                    <path d={'M20 '+(fy+12)+'H46V'+(fy+17)+'H20Z'} fill="#e7e5dc" stroke="#87918c" strokeWidth="1"/>
+                                    <path d={'M20 '+(fy+12)+'v-5h26v5M25 '+(fy+7)+'v5M32 '+(fy+7)+'v5M39 '+(fy+7)+'v5'} fill="none" stroke="#f7f6ed" strokeWidth="1.3"/>
+                                    <path d={'M23 '+(fy+6)+'q5 -7 10 0'} fill="none" stroke="#5b9650" strokeWidth="2.5"/>
+                                    <circle cx="27" cy={fy+5} r="2.2" fill="#6db64d"/>
+                                  </g>)}
+                                  {v===0&&<g>
+                                    <path d="M48 30V17H76V30" fill="#c9824e" stroke="#f0d7b5" strokeWidth="2"/>
+                                    <path d="M44 18H80V23H44Z" fill="#f3e5d0"/>
+                                    <path d="M50 18V13H74V18" fill="none" stroke="#9e6843" strokeWidth="2"/>
+                                    <path d="M97 30l13 -9v7l-13 9Z" fill="#b5c3c0"/>
+                                  </g>}
+                                  {v===2&&<g>
+                                    <path d="M17 51L42 25L119 33L91 58Z" fill="#e4b77d" stroke="#fff0d6" strokeWidth="2"/>
+                                    <path d="M44 29L91 33L91 39L44 35Z" fill="#a96e42"/>
+                                    <path d="M49 29V45M58 30V46M67 31V47" stroke="#f6dfbd" strokeWidth="2"/>
+                                  </g>}
+                                  {v===3&&<g>
+                                    <path d="M29 36H76V48H29Z" fill="#3c4a56" stroke="#c7d0cf" strokeWidth="1.5"/>
+                                    <path d="M34 36V23H72V36" fill="none" stroke="#e6c58e" strokeWidth="3"/>
+                                    <path d="M35 23H71" stroke="#f7e3b8" strokeWidth="3"/>
+                                    <path d="M96 35L109 26V38L96 47Z" fill="#43525b"/>
+                                  </g>}
+                                  <path d="M45 145V123Q45 116 53 116H67Q75 116 75 123V145Z" fill="#4a6672" stroke="#f3e4cb" strokeWidth="2"/>
+                                  <path d="M52 121H68V145H52Z" fill="#8bc3cb" stroke="#dcebe3" strokeWidth="1.2"/>
+                                  <path d="M60 121V145" stroke="#d8eeee" strokeWidth="1.2"/>
+                                  <path d="M40 145H81" stroke="#f7ebd5" strokeWidth="3"/>
+                                  <path d="M17 146L92 146L114 130" fill="none" stroke="#f4e8d2" strokeWidth="2.5"/>
+                                  <path d="M18 149L91 149L107 137" fill="none" stroke="#8c9b8a" strokeWidth="1.5"/>
+                                  {[[12,133],[108,132],[24,153],[96,154],[9,91],[115,87]].map(([tx,ty],i)=><g key={'res-landscape-'+i}>
+                                    <ellipse cx={tx+2} cy={ty+5} rx="8" ry="3.5" fill="#28442c" opacity=".35"/>
+                                    <circle cx={tx} cy={ty} r={i<2?8:5.5} fill={i%2?'#3e8b42':'#62a94d'} stroke="#b8d78a" strokeWidth="1.3"/>
+                                    <circle cx={tx-2} cy={ty-2} r={i<2?3:2} fill="#8ecf5b"/>
+                                  </g>)}
+                                  <g transform="translate(7 143)">
+                                    <path d="M0 0L9 -7H27L34 0V8H0Z" fill={v===2?'#d9a14d':'#3e8bb2'} stroke="#35474b" strokeWidth="1"/>
+                                    <path d="M9 -7L14 -12H24L27 -7Z" fill="#b7dce5" stroke="#35474b" strokeWidth="1"/>
+                                    <circle cx="8" cy="8" r="3" fill="#273137"/><circle cx="27" cy="8" r="3" fill="#273137"/>
+                                  </g>
+                                  <g transform="translate(83 151)">
+                                    <rect x="0" y="-7" width="17" height="6" rx="2" fill="#e7d6b7" stroke="#8b806d" strokeWidth="1"/>
+                                    <path d="M3 -8V-12M14 -8V-12" stroke="#765c43" strokeWidth="1.2"/>
+                                  </g>
+                                  <path d="M13 136L13 123M117 129L117 116" stroke="#6c5844" strokeWidth="2"/>
+                                  <circle cx="13" cy="121" r="3.5" fill="#5c9b4a" stroke="#c1d99a" strokeWidth="1"/>
+                                  <circle cx="117" cy="114" r="3.5" fill="#5c9b4a" stroke="#c1d99a" strokeWidth="1"/>
+                                </g>;
+                              })()}
+                            </g>}{type==='shop'&&<g className="city-store-3d">
+                              <path d="M3 141L29 121H119L94 158H3Z" fill="#9b8c76" stroke="#e5d7c0" strokeWidth="2"/>
+                              <path d="M8 135L31 120H116L94 143H8Z" fill="#6d9858"/>
+                              <path d="M15 76H92V137H15Z" fill="#d9b995" stroke="#776657" strokeWidth="2"/>
+                              <path d="M92 76L115 59V121L92 137Z" fill="#a77c62" stroke="#776657" strokeWidth="2"/>
+                              <path d="M8 76L34 49H115L92 76Z" fill="#f0dfc8" stroke="#877565" strokeWidth="2"/>
+                              <path d="M15 87H92V94H15Z" fill="#287e9d"/>
+                              <path d="M15 115H92V122H15Z" fill="#bd7144"/>
+                              <path d="M92 87L115 70V78L92 94Z" fill="#246b8d"/>
+                              <path d="M92 115L115 98V106L92 122Z" fill="#a85f3a"/>
+                              {Array.from({length:3},(_,i)=><g key={'store-upper-window-'+i}>
+                                <rect x={22+i*22} y="98" width="15" height="14" fill="#73b9ca" stroke="#f4e6d3" strokeWidth="2"/>
+                                <path d={'M'+(29+i*22)+' 98V112'} stroke="#d9eeee" strokeWidth="1.5"/>
+                              </g>)}
+                              <path d="M98 97L111 87V112L98 122Z" fill="#70b6c8" stroke="#f1e4d1" strokeWidth="1.5"/>
+                              <path d="M19 76L34 57H96V76Z" fill="#e9d4b8" stroke="#9c8265" strokeWidth="2"/>
+                              <path d="M17 82H91L100 91V105H17Z" fill="#e9a43e" stroke="#986c3b" strokeWidth="2"/>
+                              {Array.from({length:6},(_,i)=><path key={'store-awning-stripe-'+i} d={'M'+(19+i*13)+' 83V104'} stroke={i%2?'#fff0d7':'#d94c37'} strokeWidth="7"/> )}
+                              <path d="M17 104H100" stroke="#f5e5c9" strokeWidth="3"/>
+                              <rect x="24" y="107" width="24" height="30" fill="#4d9eae" stroke="#f0e2ca" strokeWidth="2"/>
+                              <rect x="53" y="107" width="33" height="30" fill="#66b6c5" stroke="#f0e2ca" strokeWidth="2"/>
+                              <path d="M36 107V137M69 107V137" stroke="#d9eeee" strokeWidth="1.5"/>
+                              <path d="M53 107H86" stroke="#d9eeee" strokeWidth="1.5"/>
+                              <rect x="34" y="58" width="46" height="13" rx="2" fill="#276f98" stroke="#e9c16b" strokeWidth="1.5"/>
+                              <text x="57" y="67" textAnchor="middle" fontSize="7" fontWeight="bold" fill="#fff4d7">STORE</text>
+                              <path d="M99 100L111 91V119L99 128Z" fill="#347d9b" stroke="#e8ddca" strokeWidth="1.5"/>
+                              <rect x="102" y="106" width="7" height="15" fill="#d9b87b"/>
+                              <path d="M27 21L44 11H102L86 21Z" fill="#3c4650" stroke="#e8d9c2" strokeWidth="2"/>
+                              <path d="M29 20V43M88 20V43" stroke="#46525b" strokeWidth="2"/>
+                              <path d="M38 20L51 13L64 20L51 27Z" fill="#2b78b7" stroke="#d8e6e5" strokeWidth="1.5"/>
+                              <path d="M42 19L51 15L60 19L51 24Z" fill="#8fc8e1"/>
+                              <rect x="68" y="12" width="17" height="9" rx="2" fill="#737e83" stroke="#e4d9c8" strokeWidth="1.5"/>
+                              <circle cx="76.5" cy="16.5" r="3" fill="#3c474c"/>
+                              <path d="M8 143H98" stroke="#f2e7d2" strokeWidth="3"/>
+                              {[[12,125],[108,126],[20,145],[101,145],[8,94],[113,91]].map(([tx,ty],i)=><g key={'store-landscape-'+i}>
+                                <circle cx={tx} cy={ty+4} r={i<2?8:6} fill="#355b38" opacity=".35"/>
+                                <circle cx={tx} cy={ty} r={i<2?8:6} fill={i%2?'#4d8847':'#659b50'} stroke="#b1ce88" strokeWidth="1.3"/>
+                              </g>)}
+                              <g transform="translate(9 145) scale(.34)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#278ac2" stroke="#4c5a5d" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#b8dce2" stroke="#4c5a5d" strokeWidth="2"/>
+                                <circle cx="18" cy="17" r="7" fill="#30383b"/><circle cx="65" cy="17" r="7" fill="#30383b"/>
+                              </g>
+                              <g transform="translate(77 145) scale(.34)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#e5a044" stroke="#4c5a5d" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#b8dce2" stroke="#4c5a5d" strokeWidth="2"/>
+                                <circle cx="18" cy="17" r="7" fill="#30383b"/><circle cx="65" cy="17" r="7" fill="#30383b"/>
+                              </g>
+                            </g>}{type==='gunshop'&&<g className="gun-shop-3d-reference">
+                              <path d="M3 143L28 119L119 119L96 160L3 160Z" fill="#9aa78b" stroke="#e5d7bd" strokeWidth="2"/>
+                              <path d="M8 139L29 119L116 119L94 151L8 151Z" fill="#668b50"/>
+                              <path d="M14 137L33 119L112 119L93 143L14 143Z" fill="#414b54" stroke="#d8cbb2" strokeWidth="2"/>
+                              <path d="M21 76H91V139H21Z" fill="#d8d2c5" stroke="#746f69" strokeWidth="2"/>
+                              <path d="M91 76L113 61V124L91 139Z" fill="#858b91" stroke="#555f68" strokeWidth="2"/>
+                              <path d="M14 76L38 51H113L91 76Z" fill="#e9e2d4" stroke="#707981" strokeWidth="2"/>
+                              <path d="M21 82H91V89H21Z" fill="#c93437"/>
+                              <path d="M91 82L113 67V74L91 89Z" fill="#a92631"/>
+                              <path d="M21 103H91V108H21Z" fill="#c93437"/>
+                              <path d="M91 103L113 88V94L91 108Z" fill="#a92631"/>
+                              {Array.from({length:5},(_,i)=><g key={'gun-shop-window-'+i}>
+                                <rect x={27+i*13} y="91" width="10" height="10" rx="1" fill="#438ba5" stroke="#e5e5dc" strokeWidth="1.5"/>
+                                <path d={'M'+(32+i*13)+' 91V101'} stroke="#bce3e8" strokeWidth="1"/>
+                              </g>)}
+                              <path d="M95 91L107 82V101L95 110Z" fill="#4a8ba0" stroke="#dce4dc" strokeWidth="1.5"/>
+                              <path d="M34 111H78V139H34Z" fill="#28536a" stroke="#e8dfca" strokeWidth="2"/>
+                              <path d="M56 111V139M34 125H78" stroke="#8dc4d0" strokeWidth="1.5"/>
+                              <path d="M17 76L38 51H113V58H38L17 83Z" fill="#d8cdb8" stroke="#7d7770" strokeWidth="1.5"/>
+                              <path d="M27 67L45 49H103L91 67Z" fill="#333e4b" stroke="#b8c2c7" strokeWidth="2"/>
+                              <path d="M34 64L49 53H99L87 64Z" fill="#253544"/>
+                              <path d="M43 61L51 54H86L92 59L85 63H57L52 67L45 66Z" fill="#dce5e7" stroke="#83929a" strokeWidth="1.2"/>
+                              <path d="M58 56L66 56L69 60L64 63L58 61Z" fill="#a9b8bd"/>
+                              <circle cx="92" cy="58" r="6" fill="none" stroke="#dc4a3e" strokeWidth="2"/>
+                              <path d="M92 49V54M92 62V67M83 58H88M96 58H101" stroke="#dc4a3e" strokeWidth="1.5"/>
+                              <rect x="42" y="37" width="57" height="17" rx="2" fill="#263544" stroke="#bfc7c8" strokeWidth="2"/>
+                              <path d="M45 40H96V51H45Z" fill="#354a5b"/>
+                              <text x="70" y="49" textAnchor="middle" fontSize="8" fontWeight="900" fill="#fff3df">GUN SHOP</text>
+                              <path d="M29 79H96V85H29Z" fill="#f0e5d0"/>
+                              <path d="M31 85H94V92H31Z" fill="#c83437"/>
+                              {Array.from({length:6},(_,i)=><path key={'gun-awning-stripe-'+i} d={'M'+(32+i*10)+' 85v7'} stroke="#fff0d8" strokeWidth="4"/> )}
+                              <path d="M3 115L24 96L48 96L27 115Z" fill="#7e8a91" stroke="#d2d7d4" strokeWidth="2"/>
+                              <path d="M7 113L27 98L45 98L25 113Z" fill="#53616a"/>
+                              <path d="M5 116L5 143M47 100V129M5 143L47 129" fill="none" stroke="#303e49" strokeWidth="2"/>
+                              {[[12,121],[21,114],[34,112],[41,119]].map(([x,y],i)=><g key={'gun-yard-crate-'+i}>
+                                <rect x={x} y={y} width="8" height="7" rx="1" fill={i%2?'#687c58':'#8c9566'} stroke="#35463b" strokeWidth="1"/>
+                                <path d={'M'+x+' '+(y+3)+'h8'} stroke="#c5c39a" strokeWidth="1"/>
+                              </g>)}
+                              <rect x="97" y="124" width="12" height="9" rx="1" fill="#5c6b70" stroke="#c4c7bc" strokeWidth="1"/>
+                              <path d="M99 124V133M105 124V133" stroke="#d5d4c7" strokeWidth="1"/>
+                              {[[12,148],[109,143],[16,91],[115,99]].map(([x,y],i)=><g key={'gun-shop-shrub-'+i}>
+                                <ellipse cx={x} cy={y+4} rx="7" ry="3" fill="#263d2c" opacity=".35"/>
+                                <circle cx={x} cy={y} r="5" fill={i%2?'#4c8c42':'#65a34d'} stroke="#b6ce8b" strokeWidth="1"/>
+                              </g>)}
+                              <path d="M2 153H95" stroke="#eee3cc" strokeWidth="3"/>
+                              <path d="M8 158L24 146L30 149L15 161Z" fill="#d9c7a4"/>
+                              <path d="M80 145L96 134L102 137L87 150Z" fill="#d9c7a4"/>
+                            </g>}
+                            {type==='hospital'&&<g className="hospital-3d-reference">
+                              <path d="M3 139L29 119H119L94 158H3Z" fill="#9caa88" stroke="#d8d0b8" strokeWidth="2"/>
+                              <path d="M9 132L31 119H116L94 139Z" fill="#6f985d"/>
+                              <path d="M15 130L33 119L112 119L94 132Z" fill="#d8d5c9"/>
+                              <path d="M20 78H91V139H20Z" fill="#e9eeee" stroke="#8a9b9e" strokeWidth="2"/>
+                              <path d="M91 78L113 62V124L91 139Z" fill="#b9c9c9" stroke="#7f9699" strokeWidth="2"/>
+                              <path d="M13 78L37 53H113L91 78Z" fill="#f3f4ef" stroke="#87999b" strokeWidth="2"/>
+                              <path d="M20 89H91V98H20Z" fill="#53b9b8"/>
+                              <path d="M20 117H91V125H20Z" fill="#55b9b7"/>
+                              <path d="M91 89L113 73V82L91 98Z" fill="#3c9f9e"/>
+                              <path d="M91 117L113 101V109L91 125Z" fill="#3c9f9e"/>
+                              {Array.from({length:3},(_,i)=><g key={'hospital-front-window-'+i}>
+                                <rect x={27+i*21} y="101" width="14" height="13" rx="1" fill="#76b9c8" stroke="#f4f4ed" strokeWidth="2"/>
+                                <path d={'M'+(34+i*21)+' 101V114'} stroke="#d7e9e7" strokeWidth="1.5"/>
+                              </g>)}
+                              <path d="M96 94L108 85V113L96 122Z" fill="#6faebb" stroke="#e5eeea" strokeWidth="1.5"/>
+                              <path d="M35 126H77V139H35Z" fill="#5c7880" stroke="#f0f0e9" strokeWidth="2"/>
+                              <path d="M56 126V139" stroke="#d6e5df" strokeWidth="2"/>
+                              <path d="M35 53L55 34H96L113 53Z" fill="#dce4e1" stroke="#87999b" strokeWidth="2"/>
+                              <path d="M35 53H113V60H35Z" fill="#c73d3b"/>
+                              <path d="M35 60H113V65H35Z" fill="#f5f2e9"/>
+                              <rect x="52" y="38" width="20" height="27" rx="2" fill="#f7f5ee" stroke="#c8d0cb" strokeWidth="1.5"/>
+                              <path d="M60 42H65V49H72V54H65V61H60V54H53V49H60Z" fill="#d83f3c"/>
+                              <rect x="43" y="67" width="58" height="8" rx="2" fill="#f8f2e8" stroke="#b6c3be" strokeWidth="1"/>
+                              <text x="72" y="73" textAnchor="middle" fontSize="5.5" fontWeight="bold" fill="#bd3937">MEDICAL CENTER</text>
+                              <path d="M28 34L47 18H93L111 34Z" fill="#7b8587" stroke="#4d5b5e" strokeWidth="2"/>
+                              <path d="M33 31L49 20H90L105 31Z" fill="#374c4d"/>
+                              <path d="M39 30H98" stroke="#c7d0ca" strokeWidth="2"/>
+                              <path d="M44 17L52 11H89L98 17" fill="none" stroke="#677477" strokeWidth="2"/>
+                              <path d="M23 29L44 14H91L108 27" fill="none" stroke="#aab4ae" strokeWidth="2"/>
+                              <path d="M42 25L54 16H83L95 25Z" fill="#426d65" stroke="#dfe7df" strokeWidth="1.5"/>
+                              <circle cx="69" cy="21" r="8" fill="#f4f3e9" stroke="#d1d7cd" strokeWidth="1.5"/>
+                              <path d="M66 16H72V19H75V23H72V26H66V23H63V19H66Z" fill="#d8403c"/>
+                              <path d="M18 139H99" stroke="#e8e1ca" strokeWidth="3"/>
+                              <path d="M10 119L18 112L24 118L18 126Z" fill="#4d8050"/>
+                              <circle cx="17" cy="112" r="8" fill="#4e854a" stroke="#a8c77d" strokeWidth="1.5"/>
+                              <path d="M102 129L111 121L118 127L111 135Z" fill="#4d8050"/>
+                              <circle cx="110" cy="120" r="8" fill="#578c4e" stroke="#a8c77d" strokeWidth="1.5"/>
+                              <g transform="translate(82 137) scale(.43)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#f5f4ed" stroke="#718186" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#dce8e7" stroke="#718186" strokeWidth="2"/>
+                                <rect x="31" y="-20" width="18" height="8" fill="#7db5c2"/>
+                                <path d="M36 -18H41V-14H45V-10H41V-6H36V-10H32V-14H36Z" fill="#d93e3a"/>
+                                <circle cx="18" cy="17" r="7" fill="#354248"/><circle cx="65" cy="17" r="7" fill="#354248"/>
+                              </g>
+                            </g>}
+                            {type==='police'&&<g className="police-building-3d">
+                              <path d="M3 139L28 119H119L94 158H3Z" fill="#a8ad9b" stroke="#d8d0b8" strokeWidth="2"/>
+                              <path d="M9 132L31 119H115L94 141H9Z" fill="#6e925c"/>
+                              <path d="M14 128L31 117H111L94 132Z" fill="#d6d6ca"/>
+                              <path d="M17 76H92V137H17Z" fill="#d9dedb" stroke="#77858a" strokeWidth="2"/>
+                              <path d="M92 76L115 59V121L92 137Z" fill="#9eaaa9" stroke="#6d7d82" strokeWidth="2"/>
+                              <path d="M10 76L35 51H115L92 76Z" fill="#e6e8e1" stroke="#7b8889" strokeWidth="2"/>
+                              <path d="M17 87H92V94H17Z" fill="#326ca5"/>
+                              <path d="M17 117H92V124H17Z" fill="#326ca5"/>
+                              <path d="M92 87L115 70V78L92 94Z" fill="#285a91"/>
+                              <path d="M92 117L115 100V108L92 124Z" fill="#285a91"/>
+                              {Array.from({length:3},(_,i)=><g key={'police-wing-window-'+i}>
+                                <rect x={23+i*22} y="99" width="15" height="14" rx="1" fill="#6ca6bd" stroke="#f0eee5" strokeWidth="2"/>
+                                <path d={'M'+(30+i*22)+' 99V113'} stroke="#d9e9e7" strokeWidth="1.5"/>
+                              </g>)}
+                              <path d="M97 96L110 86V113L97 123Z" fill="#6da6b9" stroke="#e5eee7" strokeWidth="1.5"/>
+                              <path d="M17 76L43 48H84L92 76Z" fill="#f0f0e9" stroke="#7d898a" strokeWidth="2"/>
+                              <path d="M43 48H84V136H43Z" fill="#e6e8e3" stroke="#75858a" strokeWidth="2"/>
+                              <path d="M43 48H84V59H43Z" fill="#2f67a1"/>
+                              <rect x="47" y="69" width="33" height="24" rx="2" fill="#245b96" stroke="#e8e8df" strokeWidth="2"/>
+                              <path d="M61 73L64 78L70 79L66 84L67 90L61 87L56 90L57 84L53 79L59 78Z" fill="#f0cf69" stroke="#c49d42" strokeWidth="1"/>
+                              <text x="63.5" y="101" textAnchor="middle" fontSize="6.5" fontWeight="bold" fill="#244f7b">POLICE</text>
+                              <rect x="49" y="108" width="29" height="29" fill="#315c7b" stroke="#e4e9e1" strokeWidth="2"/>
+                              <path d="M63.5 108V137" stroke="#d4e4e3" strokeWidth="1.5"/>
+                              <path d="M34 51V32L65 32" fill="none" stroke="#7b8583" strokeWidth="3"/>
+                              <path d="M34 32V9" stroke="#6e7775" strokeWidth="2.5"/>
+                              <path d="M35 12L55 17L35 24Z" fill="#2865a3" stroke="#d9d6c6" strokeWidth="1"/>
+                              <path d="M104 58L104 25L111 18L118 25L118 56" fill="#7e8581" stroke="#4d5657" strokeWidth="2"/>
+                              <path d="M111 18V5M105 15H117M107 10H115" stroke="#a9b0a9" strokeWidth="2"/>
+                              <circle cx="111" cy="5" r="2" fill="#e5e3d6"/>
+                              <path d="M29 139H95" stroke="#f1e8d2" strokeWidth="3"/>
+                              <path d="M8 121L17 113L25 119L17 127Z" fill="#477a48"/>
+                              <circle cx="16" cy="113" r="8" fill="#4d8548" stroke="#a8c77d" strokeWidth="1.5"/>
+                              <path d="M101 132L111 124L119 130L111 138Z" fill="#477a48"/>
+                              <circle cx="111" cy="124" r="8" fill="#568b4e" stroke="#a8c77d" strokeWidth="1.5"/>
+                              <g transform="translate(7 143) scale(.38)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#e9ece8" stroke="#59666a" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#b9d1d6" stroke="#59666a" strokeWidth="2"/>
+                                <rect x="31" y="-20" width="18" height="8" fill="#7db5c2"/>
+                                <path d="M36 -18H41V-14H45V-10H41V-6H36V-10H32V-14H36Z" fill="#d93e3a"/>
+                                <path d="M36 -24H45" stroke="#d33d3b" strokeWidth="4"/>
+                                <circle cx="18" cy="17" r="7" fill="#354248"/><circle cx="65" cy="17" r="7" fill="#354248"/>
+                              </g>
+                              <g transform="translate(80 143) scale(.38)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#26394a" stroke="#59666a" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#a8c8d4" stroke="#59666a" strokeWidth="2"/>
+                                <rect x="31" y="-20" width="18" height="8" fill="#7db5c2"/>
+                                <path d="M36 -24H45" stroke="#e9eeee" strokeWidth="4"/>
+                                <circle cx="18" cy="17" r="7" fill="#222b30"/><circle cx="65" cy="17" r="7" fill="#222b30"/>
+                              </g>
+                            </g>}
+                            {type==='bank'&&<g className="city-bank-3d">
+                              <path d="M2 143L29 121H119L94 160H2Z" fill="#a8b47b" stroke="#e6d9bd" strokeWidth="2"/>
+                              <path d="M8 135L31 119H114L92 145H8Z" fill="#d9d0b9"/>
+                              <path d="M17 77H93V139H17Z" fill="#d7c6a9" stroke="#766b68" strokeWidth="2"/>
+                              <path d="M93 77L116 60V123L93 139Z" fill="#9d8b83" stroke="#665f65" strokeWidth="2"/>
+                              <path d="M8 77L35 49H116L93 77Z" fill="#f2e3c9" stroke="#86796e" strokeWidth="2"/>
+                              <path d="M12 72L35 47H117L95 73Z" fill="#293d59" stroke="#d6b36a" strokeWidth="4"/>
+                              <path d="M15 78H95V86H15Z" fill="#e3ae3f"/>
+                              <path d="M95 78L117 62V70L95 86Z" fill="#c58b32"/>
+                              <path d="M17 89H93V96H17Z" fill="#294968"/>
+                              <path d="M17 96H93V119H17Z" fill="#4d9db5" stroke="#f1e4ce" strokeWidth="2"/>
+                              {Array.from({length:3},(_,i)=><g key={'bank-window-'+i}>
+                                <path d={'M'+(23+i*22)+' 97V118'} stroke="#d7eef0" strokeWidth="2"/>
+                                <path d={'M'+(25+i*22)+' 99L'+(38+i*22)+' 99'} stroke="#a9d8e0" strokeWidth="1.5"/>
+                              </g>)}
+                              <path d="M93 96L116 80V103L93 119Z" fill="#315b78" stroke="#e6d8bf" strokeWidth="2"/>
+                              <path d="M24 79L35 63H95V79Z" fill="#d9c6a6"/>
+                              <path d="M17 82H96V93H17Z" fill="#d79b32" stroke="#775c36" strokeWidth="2"/>
+                              <rect x="21" y="83" width="70" height="19" rx="2" fill="#263e5c" stroke="#e9b64c" strokeWidth="3"/>
+                              <text x="56" y="97" textAnchor="middle" fontSize="13" fontWeight="bold" fill="#ffd66b">BANK</text>
+                              <path d="M27 104H36V137H27Z" fill="#e8d4b0" stroke="#9e8665" strokeWidth="1.5"/>
+                              <path d="M77 104H86V137H77Z" fill="#e8d4b0" stroke="#9e8665" strokeWidth="1.5"/>
+                              <path d="M24 103H39M74 103H89" stroke="#f5d99e" strokeWidth="4"/>
+                              <rect x="45" y="113" width="23" height="26" rx="10" fill="#5bb2c4" stroke="#f4e5ce" strokeWidth="3"/>
+                              <path d="M56.5 114V138" stroke="#d5f0ec" strokeWidth="1.5"/>
+                              <path d="M41 139L71 139L78 148H34Z" fill="#d8c6a9" stroke="#8e7c68" strokeWidth="2"/>
+                              <path d="M30 147H82" stroke="#f4e4c9" strokeWidth="3"/>
+                              <path d="M101 104L114 95V124L101 133Z" fill="#303e55" stroke="#d2b16a" strokeWidth="2"/>
+                              <circle cx="107.5" cy="113" r="8" fill="#182b42" stroke="#d4b36d" strokeWidth="2"/>
+                              <circle cx="107.5" cy="113" r="4" fill="none" stroke="#d4b36d" strokeWidth="1.5"/>
+                              <path d="M105 113H110M107.5 110V116" stroke="#d4b36d" strokeWidth="1.2"/>
+                              <circle cx="56" cy="43" r="17" fill="#d99a25" stroke="#ffe18a" strokeWidth="3"/>
+                              <circle cx="56" cy="43" r="12" fill="#f3bd42" stroke="#9b6821" strokeWidth="1.5"/>
+                              <text x="56" y="51" textAnchor="middle" fontSize="22" fontWeight="bold" fill="#80521b">$</text>
+                              <path d="M39 42L39 26M73 42V25" stroke="#d8b36b" strokeWidth="3"/>
+                              <path d="M39 26L28 21L39 16Z" fill="#315c91" stroke="#d9c38b" strokeWidth="1"/>
+                              <path d="M73 25L84 20L73 15Z" fill="#315c91" stroke="#d9c38b" strokeWidth="1"/>
+                              <path d="M25 21L37 26" stroke="#f2f0e5" strokeWidth="1.5"/>
+                              <rect x="18" y="121" width="12" height="19" rx="2" fill="#2778a0" stroke="#e4d5bb" strokeWidth="1.5"/>
+                              <rect x="20" y="124" width="8" height="6" fill="#9fd1d7"/>
+                              <path d="M21 133H27M21 136H27" stroke="#e5c76d" strokeWidth="1.5"/>
+                              <rect x="92" y="125" width="12" height="17" rx="2" fill="#2778a0" stroke="#e4d5bb" strokeWidth="1.5"/>
+                              <rect x="94" y="128" width="8" height="5" fill="#9fd1d7"/>
+                              {[[10,130],[111,132],[15,151],[103,151],[5,91],[119,91]].map(([tx,ty],i)=><g key={'bank-landscape-'+i}>
+                                <circle cx={tx} cy={ty+4} r={i<2?8:6} fill="#345a37" opacity=".35"/>
+                                <circle cx={tx} cy={ty} r={i<2?9:6} fill={i%2?'#4b8245':'#65964d'} stroke="#b3cb83" strokeWidth="1.3"/>
+                              </g>)}
+                            </g>}
+                            {type==='court'&&<g className="courthouse-classical-3d">
+                              <path d="M2 142L28 119H111L128 143L98 165H20Z" fill="#b9b1a0" stroke="#e8ddc8" strokeWidth="2"/>
+                              <path d="M9 140L31 123H108L120 141L96 158H25Z" fill="#d8cbb1" stroke="#9e927e" strokeWidth="1.5"/>
+                              <path d="M19 127L38 110H99L116 128L96 145H34Z" fill="#eee2c9" stroke="#b8a88d" strokeWidth="2"/>
+                              <path d="M29 79L91 79L108 65V121L91 137H29Z" fill="#d8c5a6" stroke="#8e806e" strokeWidth="2"/>
+                              <path d="M91 79L108 65V119L91 137Z" fill="#b39f83" stroke="#8e806e" strokeWidth="1.5"/>
+                              <path d="M19 81L59 53L101 81Z" fill="#e9d8b8" stroke="#9f8d72" strokeWidth="2"/>
+                              <path d="M24 78L59 56L96 78" fill="none" stroke="#fff0d4" strokeWidth="3"/>
+                              <path d="M28 80H91V88H28Z" fill="#b9a17f" stroke="#8f7a60" strokeWidth="1.5"/>
+                              <path d="M36 83H84L94 91H26Z" fill="#e7d5b3" stroke="#a18d6f" strokeWidth="1.5"/>
+                              <path d="M35 86L87 86L87 95L35 95Z" fill="#b99f7b"/>
+                              <path d="M29 94H92V132H29Z" fill="#ddc9a8" stroke="#a38f70" strokeWidth="1.5"/>
+                              {Array.from({length:5},(_,i)=><g key={'court-window-'+i}>
+                                <path d={'M'+(33+i*12)+' 99h7v17h-7z'} fill="#315b83" stroke="#f0dfc1" strokeWidth="1.4"/>
+                                <path d={'M'+(36.5+i*12)+' 99v17'} stroke="#a8d7e8" strokeWidth="1"/>
+                                <path d={'M'+(32+i*12)+' 98h9'} stroke="#f7e9d0" strokeWidth="2"/>
+                              </g>)}
+                              <path d="M22 79H98" stroke="#f8e9ca" strokeWidth="5"/>
+                              <path d="M27 89H96" stroke="#9f8a6c" strokeWidth="2"/>
+                              <path d="M24 94L100 94" stroke="#f6e8cd" strokeWidth="3"/>
+                              <path d="M32 91H39V133H32ZM47 91H54V133H47ZM63 91H70V133H63ZM78 91H85V133H78Z" fill="#f3e5c9" stroke="#9e8a6d" strokeWidth="1.5"/>
+                              {Array.from({length:4},(_,i)=><path key={'court-column-cap-'+i} d={'M'+(30+i*15)+' 91h11l-2 4h-7z'} fill="#fff0d4" stroke="#9e8a6d" strokeWidth="1"/>)}
+                              <path d="M54 109H65V137H54Z" fill="#5a4538" stroke="#e5d2b1" strokeWidth="2"/>
+                              <path d="M56 112H63V135H56Z" fill="#806047"/>
+                              <circle cx="61" cy="123" r="1" fill="#eacb78"/>
+                              <path d="M26 133H91V139H26ZM22 139H96V145H22ZM17 145H101V151H17Z" fill="#e8d9bd" stroke="#a9977d" strokeWidth="1.2"/>
+                              <path d="M36 71H83V77H36Z" fill="#24436b" stroke="#d7bd85" strokeWidth="1.5"/>
+                              <path d="M53 72L59 66L66 72L59 78Z" fill="none" stroke="#f2d36e" strokeWidth="2"/>
+                              <path d="M59 66V61M55 64H63" stroke="#f2d36e" strokeWidth="1.5"/>
+                              <path d="M43 52Q43 30 60 27Q77 30 77 52Z" fill="#244b80" stroke="#d6b982" strokeWidth="3"/>
+                              <path d="M48 50Q48 33 60 31Q72 33 72 50" fill="none" stroke="#7ea5d0" strokeWidth="2"/>
+                              <path d="M60 28V13" stroke="#d8c18d" strokeWidth="3"/>
+                              <path d="M60 13L74 17L60 22Z" fill="#315c91" stroke="#e5d1a2" strokeWidth="1"/>
+                              <path d="M42 54H78" stroke="#f0dfbd" strokeWidth="4"/>
+                              <path d="M45 55L40 61H80L75 55Z" fill="#c6ad83" stroke="#8f7c60" strokeWidth="1.5"/>
+                              <path d="M12 128L12 105M111 126L111 102" stroke="#76543c" strokeWidth="3"/>
+                              {[[12,104],[111,101]].map(([x,y],i)=><g key={'court-tree-'+i}>
+                                <circle cx={x} cy={y-5} r="10" fill="#347a40" stroke="#a7ca7b" strokeWidth="1.5"/>
+                                <circle cx={x-5} cy={y} r="7" fill="#4a9847"/>
+                                <circle cx={x+5} cy={y} r="7" fill="#5aa34a"/>
+                              </g>)}
+                              {[[19,151],[107,149],[29,157],[97,157]].map(([x,y],i)=><g key={'court-shrub-'+i}>
+                                <ellipse cx={x} cy={y} rx="6" ry="3.5" fill="#377b40"/>
+                                <circle cx={x-2} cy={y-2} r="3" fill="#6bad52"/>
+                                <circle cx={x+3} cy={y-2} r="3" fill="#4b9745"/>
+                              </g>)}
+                              <path d="M7 120V110M115 119V109" stroke="#4d4d52" strokeWidth="2"/>
+                              <circle cx="7" cy="108" r="3" fill="#ffe5a0" stroke="#ad8a4d" strokeWidth="1"/>
+                              <circle cx="115" cy="107" r="3" fill="#ffe5a0" stroke="#ad8a4d" strokeWidth="1"/>
+                              <path d="M7 156L20 148M101 157L116 147" stroke="#f4e7cd" strokeWidth="2"/>
+                            </g>}
+                            {type==='townhall'&&<g>
+                              <path d="M4 132L28 112H114L91 151H4Z" fill="#c5b58c"/>
+                              <path d="M23 77H92V139H23Z" fill="#e4d9bd" stroke="#8d8068" strokeWidth="2"/>
+                              <path d="M92 77L111 63V125L92 139Z" fill="#a9987d"/>
+                              <path d="M14 78L58 50L102 78Z" fill="#c8b58f" stroke="#87765e" strokeWidth="2"/>
+                              <path d="M43 53Q58 22 73 53Z" fill="#b8c9c1" stroke="#7b8d83" strokeWidth="2"/>
+                              <path d="M58 22V12" stroke="#e8d9b4" strokeWidth="3"/>
+                              {Array.from({length:4},(_,i)=><g key={'column-'+i}><rect x={31+i*16} y="86" width="6" height="49" fill="#f4ead3"/><path d={'M'+(28+i*16)+' 86h12'} stroke="#a99a7d" strokeWidth="4"/></g>)}
+                              <rect x="52" y="116" width="15" height="23" fill="#7d6548"/>
+                            </g>}
+                            {(type==='park'||type==='green')&&<g className="full-green-park-3d">
+                              {/* Raised park plinth: visible side faces create a stronger isometric footprint. */}
+                              <path d="M1 7L64 1L129 7V179L64 185L1 179Z" fill="#294d31" stroke="#1b3827" strokeWidth="2"/>
+                              <path d="M1 169L64 175L129 169V179L64 185L1 179Z" fill="#315d37"/>
+                              <path d="M129 7V169L121 174V12Z" fill="#397341" opacity=".9"/>
+                              <rect x="1" y="1" width="128" height="174" rx="7" fill="#4f9b42" stroke="#d7e5a5" strokeWidth="3"/>
+                              <path d="M5 88L64 42L125 88L64 166Z" fill="#75b957" opacity=".8"/>
+                              <path d="M8 88L64 43L121 88L64 163Z" fill="none" stroke="#e4d4b0" strokeWidth="12" strokeLinejoin="round"/>
+                              <path d="M8 88L64 43L121 88L64 163Z" fill="none" stroke="#f8edcf" strokeWidth="2" strokeLinejoin="round"/>
+                              {/* Fine stone joints and planted lawn islands. */}
+                              <path d="M64 45L64 161M10 88L64 129L119 88M36 65L64 86L92 65" fill="none" stroke="#c9b895" strokeWidth="1" strokeDasharray="2 5" opacity=".7"/>
+                              <path d="M5 87L18 77L31 87L18 97Z M98 110L111 101L123 110L111 119Z" fill="#4a963d" stroke="#a8cb78" strokeWidth="1"/>
+                              <path d="M5 87L18 77L31 87L18 97Z M98 110L111 101L123 110L111 119Z" fill="none" stroke="#d4e4a0" strokeWidth="1" strokeDasharray="2 2"/>
+
+                              <path d="M64 42L64 12M8 88L36 109M121 88L92 109M64 163L64 133" stroke="#e4d4b0" strokeWidth="8" strokeLinecap="round"/>
+                              <path d="M64 42L64 12M8 88L36 109M121 88L92 109M64 163L64 133" stroke="#f8edcf" strokeWidth="1.5" strokeDasharray="4 5"/>
+                              <ellipse cx="64" cy="88" rx="23" ry="17" fill="#c9b999" stroke="#8f8067" strokeWidth="2"/>
+                              <ellipse cx="64" cy="86" rx="16" ry="11" fill="#168fc0" stroke="#f4e8d0" strokeWidth="3"/>
+                              <ellipse cx="64" cy="86" rx="10" ry="6" fill="#42c4dd" stroke="#b5eced" strokeWidth="1.5"/>
+                              <path d="M64 83Q58 72 64 68Q70 73 64 83M64 82Q73 74 76 78Q73 85 64 82" fill="#f3fbf7" stroke="#b7e9e9" strokeWidth="1"/>
+                              <path d="M64 83V71" stroke="#f6ffff" strokeWidth="2"/>
+                              <path d="M64 68L61 75L67 75Z" fill="#e8ffff"/>
+                              <path d="M13 44L28 32L43 44L28 56Z" fill="#9b7049" stroke="#654b35" strokeWidth="2"/>
+                              <path d="M17 43L28 34L39 43V58H17Z" fill="#bd8952" stroke="#654b35" strokeWidth="1.5"/>
+                              <path d="M15 43L28 29L41 43" fill="#754b2d" stroke="#e2bb79" strokeWidth="2.5"/>
+                              <path d="M21 47V57M35 47V57" stroke="#f1d49b" strokeWidth="2"/>
+                              <path d="M89 28L111 28L120 42L98 42Z" fill="#d7a24a" stroke="#8a6138" strokeWidth="2"/>
+                              <path d="M94 26L115 26L123 39L102 39Z" fill="#e5bb62" stroke="#8a6138" strokeWidth="1.5"/>
+                              <path d="M98 39V58M108 39V58M119 39V58" stroke="#4776a0" strokeWidth="2.5"/>
+                              <path d="M96 48L119 48M98 54L120 54" stroke="#d84f3f" strokeWidth="2.5"/>
+                              <path d="M94 25L104 16L115 25Z" fill="#e74d3e" stroke="#a73a34" strokeWidth="1.5"/>
+                              <path d="M87 61L101 53L115 61L101 69Z" fill="#d5b27b" stroke="#9b7c51" strokeWidth="1.5"/>
+                              <path d="M11 126L24 118L37 126L24 134Z" fill="#a5c66c" stroke="#58804a" strokeWidth="1.5"/>
+                              <path d="M88 128L103 119L117 127L102 136Z" fill="#a5c66c" stroke="#58804a" strokeWidth="1.5"/>
+                              {[[14,21],[43,16],[91,18],[116,19],[15,153],[110,153],[28,69],[100,99],[34,137],[92,146],[49,29],[78,151]].map(([tx,ty],i)=><g key={'park-tree-3d-'+i}>
+                                <ellipse cx={tx+2} cy={ty+8} rx="9" ry="5" fill="#24442b" opacity=".35"/>
+                                <path d={'M'+tx+' '+(ty+2)+'v12'} stroke="#765039" strokeWidth="3"/>
+                                <path d={'M'+(tx-5)+' '+(ty+10)+'q5 -5 10 0'} fill="none" stroke="#173b25" strokeWidth="2" opacity=".55"/>
+                                <ellipse cx={tx+2} cy={ty+1} rx={i%3===0?11:8} ry={i%3===0?7:5.5} fill="#17472a" opacity=".34"/>
+                                <circle cx={tx} cy={ty-3} r={i%3===0?10:7} fill={i%2?'#236637':'#398d38'} stroke="#b8df86" strokeWidth="1.5"/>
+                                <ellipse cx={tx-2} cy={ty-7} rx={i%3===0?7:5} ry="4.5" fill={i%2?'#4b9d45':'#65b84b'} opacity=".95"/>
+                                <circle cx={tx-3} cy={ty-6} r="3" fill="#b0e477"/>
+                                <circle cx={tx+3} cy={ty-1} r="2.5" fill="#75c94c"/>
+                                <circle cx={tx+4} cy={ty-6} r="1.7" fill="#d0ed91" opacity=".9"/>
+                              </g>)}
+                              {[[43,75],[83,75],[44,111],[84,112],[21,95],[108,94]].map(([bx,by],i)=><g key={'park-flowerbed-'+i}>
+                                <ellipse cx={bx} cy={by} rx="9" ry="5" fill="#477a3e" stroke="#d5dca0" strokeWidth="1.2"/>
+                                <circle cx={bx-4} cy={by-1} r="2" fill={i%2?'#f18ab2':'#f6d05a'}/>
+                                <circle cx={bx+1} cy={by-2} r="2" fill="#fff0d0"/>
+                                <circle cx={bx+5} cy={by+1} r="2" fill="#e86b85"/>
+                              </g>)}
+                              {[[47,58],[80,116],[31,93],[97,91]].map(([bx,by],i)=><g key={'park-bench-3d-'+i}>
+                                <path d={'M'+(bx-5)+' '+by+'h10'} stroke="#744d31" strokeWidth="3.5" strokeLinecap="round"/>
+                                <path d={'M'+(bx-4)+' '+(by-2)+'v5M'+(bx+4)+' '+(by-2)+'v5'} stroke="#e2c99a" strokeWidth="1.5"/>
+                              </g>)}
+                              <path d="M3 9L3 166M127 9V166" stroke="#dce8c3" strokeWidth="1.5" opacity=".8"/>
+                              {Array.from({length:8},(_,i)=><g key={'park-lamp-'+i}>
+                                <path d={'M'+(8+i*16)+' '+(i%2?7:168)+'v-8'} stroke="#4a4b40" strokeWidth="1.5"/>
+                                <circle cx={8+i*16} cy={i%2?7:160} r="2.5" fill="#fff2b0" stroke="#786c50" strokeWidth="1"/>
+                              </g>)}
+                            </g>}
+                            {type==='taxi'&&<g className="taxi-dispatch-office-3d">
+                              <path d="M3 141L29 121H118L93 158H3Z" fill="#a5ad91" stroke="#d8d0b8" strokeWidth="2"/>
+                              <path d="M9 134L31 120H113L92 143H9Z" fill="#6c9659"/>
+                              <path d="M16 78H92V137H16Z" fill="#e4d4bd" stroke="#827467" strokeWidth="2"/>
+                              <path d="M92 78L115 61V122L92 137Z" fill="#c6ad90" stroke="#827467" strokeWidth="2"/>
+                              <path d="M9 78L34 52H115L92 78Z" fill="#f4e7d2" stroke="#92806d" strokeWidth="2"/>
+                              <path d="M16 87H92V94H16Z" fill="#43a7a5"/>
+                              <path d="M16 116H92V124H16Z" fill="#d2a35a"/>
+                              <path d="M92 87L115 70V78L92 94Z" fill="#318c91"/>
+                              <path d="M92 116L115 99V107L92 124Z" fill="#bd914f"/>
+                              {Array.from({length:3},(_,i)=><g key={'taxi-office-window-'+i}>
+                                <rect x={22+i*22} y="98" width="16" height="15" rx="1" fill="#78b8c5" stroke="#f4e9d8" strokeWidth="2"/>
+                                <path d={'M'+(30+i*22)+' 98V113'} stroke="#d9eeee" strokeWidth="1.5"/>
+                              </g>)}
+                              <path d="M98 97L111 87V114L98 124Z" fill="#76b7c1" stroke="#eee5d4" strokeWidth="1.5"/>
+                              <rect x="43" y="124" width="26" height="13" fill="#58757a" stroke="#f2e7d5" strokeWidth="2"/>
+                              <path d="M56 124V137" stroke="#e0e9df" strokeWidth="1.5"/>
+                              <path d="M14 78L34 54H93V78Z" fill="#eadac2" stroke="#a48d70" strokeWidth="2"/>
+                              <path d="M15 46L34 28H95V53H15Z" fill="#f0c044" stroke="#9e702e" strokeWidth="2"/>
+                              <rect x="20" y="32" width="68" height="18" rx="2" fill="#f2bd35" stroke="#986c2b" strokeWidth="1.5"/>
+                              <text x="54" y="44" textAnchor="middle" fontSize="8.5" fontWeight="bold" fill="#342b1d">اداره تاکسیرانی</text>
+                              <path d="M25 53H88" stroke="#f8e6b5" strokeWidth="3"/>
+                              <path d="M32 18V69" stroke="#776b50" strokeWidth="2"/>
+                              <path d="M34 20L52 26L34 33Z" fill="#fff" stroke="#b8b2a1" strokeWidth="1"/>
+                              <path d="M34 25H52" stroke="#23945a" strokeWidth="3"/>
+                              <path d="M34 31H52" stroke="#d34a43" strokeWidth="3"/>
+                              <path d="M32 20L32 32" stroke="#d6d1c5" strokeWidth="1"/>
+                              <rect x="35" y="12" width="24" height="10" rx="2" fill="#5f6b6d" stroke="#ded5c2" strokeWidth="1.5"/>
+                              <circle cx="47" cy="17" r="3" fill="#39484a"/>
+                              <path d="M72 18L85 11L98 18L85 25Z" fill="#2d78b5" stroke="#e0e8df" strokeWidth="1.5"/>
+                              <path d="M76 17L85 13L93 17L84 22Z" fill="#8bc5df"/>
+                              <path d="M5 145H97" stroke="#eee3ce" strokeWidth="3"/>
+                              {[[14,119],[108,126],[20,145],[101,145],[10,91],[112,91]].map(([tx,ty],i)=><g key={'taxi-landscape-'+i}>
+                                <circle cx={tx} cy={ty+5} r="7" fill="#365b37" opacity=".3"/>
+                                <circle cx={tx} cy={ty} r={i<2?9:6} fill={i%2?'#4b8548':'#61964e'} stroke="#b2cc87" strokeWidth="1.3"/>
+                                <circle cx={tx-2} cy={ty-3} r="2.5" fill="#91b96b"/>
+                              </g>)}
+                              <path d="M7 139L29 122H41L24 148Z" fill="#d7d0c0"/>
+                              <path d="M79 141L98 124H113L97 149Z" fill="#d7d0c0"/>
+                              <g transform="translate(14 145) scale(.43)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#f0bf35" stroke="#62543a" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#a8d1d8" stroke="#62543a" strokeWidth="2"/>
+                                <rect x="34" y="-25" width="13" height="5" rx="1" fill="#f7dc6d"/>
+                                <circle cx="18" cy="17" r="7" fill="#30383b"/><circle cx="65" cy="17" r="7" fill="#30383b"/>
+                              </g>
+                              <g transform="translate(72 145) scale(.43)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#e9b72e" stroke="#62543a" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#a8d1d8" stroke="#62543a" strokeWidth="2"/>
+                                <rect x="34" y="-25" width="13" height="5" rx="1" fill="#f7dc6d"/>
+                                <circle cx="18" cy="17" r="7" fill="#30383b"/><circle cx="65" cy="17" r="7" fill="#30383b"/>
+                              </g>
+                            </g>}
+                            {type==='realtor'&&<g className="realtor-office-3d">
+                              <path d="M5 140L30 121H116L92 157H5Z" fill="#b9a98d" stroke="#e5d7bd" strokeWidth="2"/>
+                              <path d="M10 133L31 120H113L92 141H10Z" fill="#d9d4c7"/>
+                              <path d="M17 76H91V137H17Z" fill="#d8c6ae" stroke="#776b61" strokeWidth="2"/>
+                              <path d="M91 76L113 60V122L91 137Z" fill="#b58a68" stroke="#776b61" strokeWidth="2"/>
+                              <path d="M10 76L34 51H113L91 76Z" fill="#f1e4d3" stroke="#88776b" strokeWidth="2"/>
+                              <path d="M17 85H91V93H17Z" fill="#236fa7"/>
+                              <path d="M17 115H91V123H17Z" fill="#df8741"/>
+                              <path d="M91 85L113 69V77L91 93Z" fill="#1e5c92"/>
+                              <path d="M91 115L113 99V107L91 123Z" fill="#c76f34"/>
+                              <rect x="24" y="98" width="16" height="15" fill="#75b9d0" stroke="#f3e7d4" strokeWidth="2"/>
+                              <rect x="46" y="98" width="16" height="15" fill="#75b9d0" stroke="#f3e7d4" strokeWidth="2"/>
+                              <rect x="68" y="98" width="16" height="15" fill="#75b9d0" stroke="#f3e7d4" strokeWidth="2"/>
+                              <path d="M32 98V113M54 98V113M76 98V113" stroke="#d7eef0" strokeWidth="1.5"/>
+                              <rect x="43" y="124" width="24" height="13" fill="#355d72" stroke="#f1e6d5" strokeWidth="2"/>
+                              <path d="M55 124V137" stroke="#dce8df" strokeWidth="1.5"/>
+                              <path d="M14 76L30 59H95V76Z" fill="#f5eee2" stroke="#a78b6c" strokeWidth="2"/>
+                              <path d="M20 78L20 53L38 35L58 53V78Z" fill="#2d78ad" stroke="#f2d18a" strokeWidth="3"/>
+                              <path d="M16 53L38 30L61 53" fill="none" stroke="#f1b94c" strokeWidth="6" strokeLinejoin="round"/>
+                              <rect x="24" y="56" width="29" height="19" rx="2" fill="#2373aa" stroke="#f7cf69" strokeWidth="3"/>
+                              <text x="38.5" y="70" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#fff4d5">املاک</text>
+                              <path d="M22 80H87" stroke="#f4bd4c" strokeWidth="5"/>
+                              <rect x="26" y="79" width="60" height="17" rx="2" fill="#2373aa" stroke="#f5d078" strokeWidth="2"/>
+                              <text x="56" y="86" textAnchor="middle" fontSize="5.8" fontWeight="bold" fill="#fff">مشاور املاک</text>
+                              <text x="56" y="93" textAnchor="middle" fontSize="4.7" fontWeight="bold" fill="#ffe18b">REAL ESTATE</text>
+                              <path d="M96 98L109 89V111L96 120Z" fill="#2773a5" stroke="#e8d9bf" strokeWidth="2"/>
+                              <path d="M99 103L104 99L109 103L104 107Z" fill="#f3c35b"/>
+                              <rect x="31" y="18" width="26" height="14" rx="2" fill="#6c7780" stroke="#e8dfd1" strokeWidth="2"/>
+                              <circle cx="44" cy="25" r="5" fill="#414b53" stroke="#d7d9d3" strokeWidth="1.5"/>
+                              <path d="M40 25H48M44 21V29" stroke="#b8c2c1" strokeWidth="1"/>
+                              <path d="M71 23L83 15L96 23L84 31Z" fill="#2d77b5" stroke="#dce8e7" strokeWidth="1.5"/>
+                              <path d="M75 22L83 17L90 22L82 27Z" fill="#8bc5df"/>
+                              <path d="M10 142H94" stroke="#f4ead8" strokeWidth="3"/>
+                              {[[15,119],[105,126],[20,145],[101,145]].map(([tx,ty],i)=><g key={'realtor-landscape-'+i}>
+                                <circle cx={tx} cy={ty+5} r="7" fill="#365b37" opacity=".3"/>
+                                <circle cx={tx} cy={ty} r="7" fill={i%2?'#4c8546':'#61944e'} stroke="#a8c77d" strokeWidth="1.3"/>
+                              </g>)}
+                              <g transform="translate(7 146) scale(.31)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#2889c5" stroke="#52636a" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#b8dce2" stroke="#52636a" strokeWidth="2"/>
+                                <circle cx="18" cy="17" r="7" fill="#30383b"/><circle cx="65" cy="17" r="7" fill="#30383b"/>
+                              </g>
+                              <g transform="translate(78 146) scale(.31)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#e7a5d1" stroke="#52636a" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#b8dce2" stroke="#52636a" strokeWidth="2"/>
+                                <circle cx="18" cy="17" r="7" fill="#30383b"/><circle cx="65" cy="17" r="7" fill="#30383b"/>
+                              </g>
+                              <path d="M5 148L17 140L27 148" fill="none" stroke="#e8dfcc" strokeWidth="2"/>
+                            </g>}
+                            {type==='factory'&&<g className="factory-animated-visual">
+                              <path d="M9 132L30 113H112L91 150H9Z" fill="#aeb49e"/>
+                              <path d="M24 80L48 62V79L70 62V79L91 62V139H24Z" fill="#8a9690" stroke="#d7d8c6" strokeWidth="3"/>
+                              <path d="M34 62V35H48V62M77 62V27H91V62" fill="#687c7a" stroke="#d7d8c6" strokeWidth="3"/>
+                              <g className="factory-smoke" fill="#d9dfd6" pointerEvents="none">
+                                <circle className="smoke-puff smoke-puff-one" cx="41" cy="31" r="5"/>
+                                <circle className="smoke-puff smoke-puff-two" cx="84" cy="23" r="4.5"/>
+                                <circle className="smoke-puff smoke-puff-three" cx="45" cy="25" r="3.5"/>
+                              </g>
+                              <rect x="37" y="98" width="17" height="22" fill="#385a61"/>
+                              <rect x="65" y="98" width="17" height="22" fill="#385a61"/>
+                              <path d="M24 83H91" stroke="#e0b85d" strokeWidth="4"/>
+                            </g>}
+                            {type==='club'&&<g className="nightclub-3d-reference">
+                              <path d="M1 143L26 119H119L96 160H1Z" fill="#343a48" stroke="#b8a9b5" strokeWidth="2"/>
+                              <path d="M7 139L29 119H113L91 151H7Z" fill="#343b43" stroke="#d4c7b7" strokeWidth="1.5"/>
+                              <path d="M14 135L35 115H108L88 146H14Z" fill="#303345" stroke="#c6a9c2" strokeWidth="2"/>
+                              <path d="M22 75Q22 52 43 48L85 48L101 61V126L83 139H27Q20 135 20 124Z" fill="#252c48" stroke="#e0b2d7" strokeWidth="2.5"/>
+                              <path d="M22 75Q22 55 42 51L63 51V125Q63 136 52 136H28Q20 132 20 122Z" fill="#203d59" stroke="#c77ce7" strokeWidth="2"/>
+                              <path d="M63 51H86L101 62V124L84 137H63Z" fill="#172944" stroke="#b87be2" strokeWidth="2"/>
+                              <path d="M27 81Q28 62 44 59H59V123Q59 131 51 131H31Q26 128 26 120Z" fill="#275b7b" stroke="#7ee5f2" strokeWidth="1.5"/>
+                              <path d="M31 83Q33 66 46 64H57V121Q57 127 50 127H34Z" fill="#326c8d"/>
+                              <path d="M64 59H83L96 68V119L82 130H64Z" fill="#263e61" stroke="#8fd7e9" strokeWidth="1.5"/>
+                              <path d="M29 91Q43 84 58 91M29 108Q43 101 58 108M66 91H94M66 109H94" stroke="#a8e7f2" strokeWidth="1.4" opacity=".8"/>
+                              {Array.from({length:6},(_,i)=><g key={'club-dancer-'+i}>
+                                <circle cx={33+i*9} cy={105+(i%2)*3} r="2.1" fill="#16182a"/>
+                                <path d={'M'+(33+i*9)+' '+(108+(i%2)*3)+'v9m0 -6l-3 4m3 -4l3 3m-3 3l-2 5m2 -5l3 5'} stroke="#17172a" strokeWidth="2" strokeLinecap="round"/>
+                              </g>)}
+                              <path d="M18 72Q18 47 43 43H84Q105 44 107 65" fill="none" stroke="#e94de9" strokeWidth="5"/>
+                              <path d="M18 72Q18 47 43 43H84Q105 44 107 65" fill="none" stroke="#ffb5ff" strokeWidth="1.4"/>
+                              <path d="M21 123H102" stroke="#ed4be9" strokeWidth="4"/>
+                              <path d="M29 48L47 31H94L106 45L91 60H45Z" fill="#202a45" stroke="#d6b1d5" strokeWidth="2"/>
+                              <path d="M42 43L53 33H91L100 44L88 54H48Z" fill="#252d4a"/>
+                              <path d="M54 31L61 21H94L104 32L94 43H58Z" fill="#293451" stroke="#a879c8" strokeWidth="1.5"/>
+                              <path d="M77 26H102L111 36L101 47H78Z" fill="#242b47" stroke="#e9b5e5" strokeWidth="2"/>
+                              <path d="M83 31H106L111 37L103 45H83Z" fill="#302b50"/>
+                              <path d="M84 34L94 30L101 34L94 40Z" fill="none" stroke="#f04bea" strokeWidth="2"/>
+                              <path d="M90 29L96 40L102 29" fill="none" stroke="#ff73f4" strokeWidth="2"/>
+                              <path d="M91 41H108" stroke="#f65cf0" strokeWidth="2"/>
+                              <text x="94" y="52" textAnchor="middle" fontSize="10" fontWeight="900" fill="#ff75f4" stroke="#8b329b" strokeWidth=".5">CLUB</text>
+                              <path d="M72 138H96V151H72Z" fill="#a62f49" stroke="#e9c3a0" strokeWidth="1.5"/>
+                              <path d="M77 138V151M84 138V151M91 138V151" stroke="#f2d6c5" strokeWidth="1"/>
+                              <path d="M75 137L85 127L96 137" fill="#f3d9b4" stroke="#c9a477" strokeWidth="1.5"/>
+                              <path d="M12 132L12 107M112 132L112 104" stroke="#74553c" strokeWidth="3"/>
+                              <path d="M12 108Q-1 99 4 91Q12 96 14 103Q17 91 26 91Q25 102 15 108Q26 105 29 113Q19 116 12 108" fill="#37935d" stroke="#21694b" strokeWidth="1"/>
+                              <path d="M112 105Q99 96 103 87Q112 93 114 100Q119 87 127 89Q125 100 115 106Q126 103 129 111Q119 114 112 105" fill="#37935d" stroke="#21694b" strokeWidth="1"/>
+                              {[[17,140],[106,139],[39,147],[59,146]].map(([x,y],i)=><g key={'club-shrub-'+i}>
+                                <circle cx={x} cy={y} r="5" fill="#34794a"/><circle cx={x-2} cy={y-2} r="3" fill="#69b65b"/>
+                              </g>)}
+                              {[[10,119],[108,120],[31,151],[101,151]].map(([x,y],i)=><g key={'club-lamp-'+i}>
+                                <path d={'M'+x+' '+y+'v-12'} stroke="#3b3e4c" strokeWidth="2"/>
+                                <circle cx={x} cy={y-13} r="2.8" fill="#fff0b0" stroke="#c8a86d" strokeWidth="1"/>
+                              </g>)}
+                            </g>}
+                            {type==='casino'&&<g className="casino-tower-3d">
+                              <path d="M1 146L28 119H119L96 163H1Z" fill="#39433d" stroke="#c6a45e" strokeWidth="2"/>
+                              <path d="M8 142L31 121H113L92 154H8Z" fill="#344c3c" stroke="#7d9a57" strokeWidth="2"/>
+                              <path d="M14 137L34 119H109L91 148H14Z" fill="#252c43" stroke="#e9b64d" strokeWidth="2"/>
+                              <path d="M34 47Q34 34 47 34H79Q93 34 93 48V121Q93 137 79 137H47Q33 137 33 121Z" fill="#17264b" stroke="#e6a936" strokeWidth="3"/>
+                              <path d="M93 48L109 37V115L93 130Z" fill="#151f3e" stroke="#b77c2c" strokeWidth="2"/>
+                              <path d="M39 49Q39 40 48 40H78Q87 40 87 49V122Q87 130 78 130H48Q39 130 39 122Z" fill="#243f70"/>
+                              <path d="M40 57H87M40 80H87M40 103H87M40 124H87" stroke="#e7ad3f" strokeWidth="3.5"/>
+                              {Array.from({length:5},(_,i)=><g key={'casino-window-column-'+i}>
+                                <path d={'M'+(44+i*9)+' 58V76M'+(44+i*9)+' 82V99M'+(44+i*9)+' 105V121'} stroke="#76c5e0" strokeWidth="4" opacity=".9"/>
+                                <path d={'M'+(45+i*9)+' 58V76M'+(45+i*9)+' 82V99M'+(45+i*9)+' 105V121'} stroke="#d7f0f3" strokeWidth="1" opacity=".8"/>
+                              </g>)}
+                              <path d="M28 66Q16 72 16 88V119Q16 132 30 136" fill="none" stroke="#eab545" strokeWidth="7"/>
+                              <path d="M28 66Q16 72 16 88V119Q16 132 30 136" fill="none" stroke="#fff0a0" strokeWidth="1.8"/>
+                              <path d="M88 66Q103 70 103 88V113" fill="none" stroke="#eab545" strokeWidth="6"/>
+                              <path d="M31 38Q31 27 44 27H82Q96 27 96 40V48H31Z" fill="#1d315d" stroke="#f0c04e" strokeWidth="3"/>
+                              <path d="M40 29H87V37H40Z" fill="#31518a"/>
+                              <circle cx="64" cy="33" r="10" fill="#dcae45" stroke="#fff0a2" strokeWidth="2"/>
+                              <text x="64" y="37" textAnchor="middle" fontSize="12" fontWeight="900" fill="#273455">♠</text>
+                              <path d="M57 27V10M64 27V3M71 27V13" stroke="#f6c64e" strokeWidth="2.5" strokeLinecap="round"/>
+                              <circle cx="64" cy="3" r="2" fill="#fff3ac"/>
+                              <path d="M23 118Q23 105 36 105H91Q105 105 105 119V139H23Z" fill="#272b4a" stroke="#edb642" strokeWidth="3"/>
+                              <path d="M27 117Q27 109 38 109H89Q101 109 101 119V124H27Z" fill="#4a2867" stroke="#f079d9" strokeWidth="2"/>
+                              <path d="M29 123H100" stroke="#ff9ce8" strokeWidth="2"/>
+                              <path d="M27 126H101V139H27Z" fill="#dca73c" stroke="#fff0a0" strokeWidth="2"/>
+                              <rect x="34" y="127" width="60" height="10" rx="3" fill="#35204f" stroke="#f18ee7" strokeWidth="1.5"/>
+                              <text x="64" y="135" textAnchor="middle" fontSize="8" fontWeight="900" fill="#ffe17b">CASINO</text>
+                              <path d="M39 109L46 99L54 108L62 97L70 108L78 99L88 109" fill="#fff0d6" stroke="#d9a83d" strokeWidth="1.5"/>
+                              <path d="M45 103L50 98L55 103L50 108Z" fill="#d94758"/><path d="M59 103L64 98L69 103L64 108Z" fill="#f3f0e5"/><path d="M73 103L78 98L83 103L78 108Z" fill="#25354e"/>
+                              <path d="M42 139H86V151H42Z" fill="#e7b44a" stroke="#fff0a0" strokeWidth="2"/>
+                              <path d="M47 140V151M56 140V151M65 140V151M74 140V151M83 140V151" stroke="#694a2d" strokeWidth="2"/>
+                              <path d="M53 151L64 160L75 151" fill="#b83242" stroke="#f5d477" strokeWidth="2"/>
+                              <path d="M27 50Q27 43 35 40L42 39" fill="none" stroke="#f4c85a" strokeWidth="4"/>
+                              <path d="M90 41L101 33" stroke="#f4c85a" strokeWidth="4"/>
+                              {[[15,129],[112,128],[20,148],[105,148]].map(([x,y],i)=><g key={'casino-palm-'+i}>
+                                <path d={'M'+x+' '+(y+10)+'l-1 -13'} stroke="#80613b" strokeWidth="3"/>
+                                <path d={'M'+(x-10)+' '+(y-2)+'q8 -12 12 0q8 -13 12 0q-10 -4 -12 5q-5 -7 -12 -5'} fill="#4d9b43" stroke="#2e6e3c" strokeWidth="1"/>
+                              </g>)}
+                              {[[10,136],[115,137]].map(([x,y],i)=><g key={'casino-fountain-'+i} className="casino-fountain-water">
+                                <ellipse cx={x} cy={y+5} rx="10" ry="5" fill="#6aa8c2" stroke="#e4d8ba" strokeWidth="2"/>
+                                <path d={'M'+x+' '+y+'q-4 -9 0 -12q4 5 0 12'} fill="none" stroke="#8be5fa" strokeWidth="2"/>
+                              </g>)}
+                              {[[28,153],[96,153],[13,115],[113,115]].map(([x,y],i)=><g key={'casino-light-'+i}>
+                                <path d={'M'+x+' '+y+'v-10'} stroke="#333b48" strokeWidth="2"/>
+                                <circle cx={x} cy={y-11} r="3" fill="#ffe58b" stroke="#fff4c4" strokeWidth="1"/>
+                              </g>)}
+                              <path d="M4 157H97" stroke="#eee0bf" strokeWidth="3"/>
+                            </g>}
+                            {type==='tower'&&<g className="mf-skyscraper-3d">
+                              {/* Deep podium and cast shadow */}
+                              <path d="M3 145L31 119H120L96 164H3Z" fill="#192b31" opacity=".55"/>
+                              <path d="M7 139L31 119H116L94 151H7Z" fill="#687c79" stroke="#d7d1b7" strokeWidth="2"/>
+                              <path d="M13 134L34 113H111L91 145H13Z" fill="#9ba99d" stroke="#e5ddc5" strokeWidth="2"/>
+                              <path d="M19 126L39 108H103L85 137H19Z" fill="#354d55" stroke="#c6d6d1" strokeWidth="2"/>
+                              {/* Main tower: front face, right side and roof */}
+                              <path d="M39 44L91 44L91 125L39 125Z" fill="#397b8a" stroke="#d8e6df" strokeWidth="2"/>
+                              <path d="M91 44L108 32L108 113L91 125Z" fill="#214d5c" stroke="#9bb9b8" strokeWidth="2"/>
+                              <path d="M29 44L48 25L108 25L91 44Z" fill="#b9d1c9" stroke="#e2ece2" strokeWidth="2"/>
+                              <path d="M48 25L108 25L108 32L48 32Z" fill="#6d9ba0"/>
+                              {/* Stepped crown and rooftop mechanical penthouse */}
+                              <path d="M47 25V15L57 7H83L92 15V25Z" fill="#477d89" stroke="#d8e6df" strokeWidth="2"/>
+                              <path d="M57 15H83V25H57Z" fill="#83b5b7"/>
+                              <path d="M67 7V-2M72 7V-8" stroke="#c8d8cf" strokeWidth="2"/>
+                              <circle cx="72" cy="-9" r="2" fill="#f3d48b"/>
+                              <path d="M39 48L91 48M39 64L91 64M39 80L91 80M39 96L91 96M39 112L91 112" stroke="#c4e0dc" strokeWidth="2" opacity=".85"/>
+                              <path d="M91 48L108 36M91 64L108 52M91 80L108 68M91 96L108 84M91 112L108 100" stroke="#86b4b8" strokeWidth="1.8"/>
+                              {/* Repeating glazed window bays */}
+                              {Array.from({length:5},(_,i)=><g key={'tower-floor-'+i}>
+                                <path d={'M'+(44+i*9)+' 51V61M'+(44+i*9)+' 67V77M'+(44+i*9)+' 83V93M'+(44+i*9)+' 99V109'} stroke="#a9dce2" strokeWidth="4"/>
+                                <path d={'M'+(45+i*9)+' 51V61M'+(45+i*9)+' 67V77M'+(45+i*9)+' 83V93M'+(45+i*9)+' 99V109'} stroke="#e3f3eb" strokeWidth="1" opacity=".8"/>
+                              </g>)}
+                              <path d="M39 44V125M91 44V125" stroke="#e1e9dd" strokeWidth="2"/>
+                              <path d="M98 41V119" stroke="#8ab7b9" strokeWidth="1.5" opacity=".8"/>
+                              {/* Illuminated crown band and corner highlights */}
+                              <path d="M38 43H92" stroke="#f0d58f" strokeWidth="3"/>
+                              <path d="M39 122H91L103 114" fill="none" stroke="#f0d58f" strokeWidth="3"/>
+                              {/* Podium glazing and grand entrance */}
+                              <path d="M27 126L43 110H91L78 132H27Z" fill="#254b58" stroke="#d6e0d2" strokeWidth="1.5"/>
+                              <path d="M34 124L45 113H55L47 126Z" fill="#9bd1d4"/>
+                              <path d="M58 126L67 113H78L70 126Z" fill="#8bc3cc"/>
+                              <path d="M79 126L87 113H94L87 126Z" fill="#6ba6b3"/>
+                              <path d="M51 127L61 115H73L65 130Z" fill="#172f3b" stroke="#e6d9b8" strokeWidth="1.5"/>
+                              <path d="M47 132L65 132L72 139H40Z" fill="#d9c9a8" stroke="#8d8d78" strokeWidth="1.5"/>
+                              <path d="M30 141H96" stroke="#f1e4c5" strokeWidth="3"/>
+                              {/* Architectural lighting */}
+                              <path d="M36 47V119M94 45L105 37V110" stroke="#f5d58b" strokeWidth="1.5" opacity=".8"/>
+                              <circle cx="45" cy="134" r="2" fill="#ffe5a0"/>
+                              <circle cx="84" cy="134" r="2" fill="#ffe5a0"/>
+                            </g>}
+                            <text x="65" y="169" textAnchor="middle" fontSize="10" fontWeight="bold" letterSpacing=".6" fill="#f5edda" stroke="#26352a" strokeWidth="2" paintOrder="stroke">{labels[type]}</text>
+                          </g>;
+                        })}
+                        <g transform={'translate('+(x+8)+' '+(y-25)+')'}>
+                          <rect width="100" height="22" rx="8" fill="#14251f" stroke="#dfc28c" strokeWidth="2"/>
+                          <text x="50" y="15" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#fff0cc">{c+1}-{r+1}</text>
+                        </g>
+                      </g>;
+                    })()}
+                  </g>
+                  {!(r===0&&c===2)&&<g className="block-internal-alleys">
+                    <path d={'M'+(x+150)+' '+(y+5)+'V'+(y+h-5)+' M'+(x+5)+' '+(y+195)+'H'+(x+w-5)} stroke="#303936" strokeWidth="14"/>
+                    <path d={'M'+(x+150)+' '+(y+5)+'V'+(y+h-5)+' M'+(x+5)+' '+(y+195)+'H'+(x+w-5)} stroke="url(#nc-asphalt-grain)" strokeWidth="10" opacity=".62" pointerEvents="none"/>
+                    <path d={'M'+(x+150)+' '+(y+5)+'V'+(y+h-5)+' M'+(x+5)+' '+(y+195)+'H'+(x+w-5)} stroke="#c9bd99" strokeWidth="1.8" strokeDasharray="9 10" opacity=".85"/>
+                  </g>}
+                </g>;
+              }))}
+              {Array.from({length:5},(_,i)=>{
+                const y=350+i*430+390;
+                return <g key={'nexora-cross-street-'+i}>
+                  <rect x="270" y={y} width="2060" height="40" fill="#252d2a"/>
+                  <rect x="270" y={y+1} width="2060" height="38" fill="url(#nc-asphalt-grain)" opacity=".76" pointerEvents="none"/>
+                  <path d={'M285 '+(y+20)+'H2315'} stroke="#c8bc98" strokeWidth="2" strokeDasharray="18 22" opacity=".7"/>
+                </g>;
+              })}
+              {Array.from({length:5},(_,i)=>{
+                const x=330+i*332+300;
+                return <g key={'nexora-side-street-'+i}>
+                  <rect x={x} y="300" width="32" height="2640" fill="#252d2a"/>
+                  <rect x={x+1} y="300" width="30" height="2640" fill="url(#nc-asphalt-grain)" opacity=".76" pointerEvents="none"/>
+                  <path d={'M'+(x+16)+' 310V2930'} stroke="#c8bc98" strokeWidth="2" strokeDasharray="18 22" opacity=".7"/>
+                </g>;
+              })}
+            </g>
+            <g className="city-curb-network" pointerEvents="none" opacity=".78">
+              {Array.from({length:7},(_,i)=>{
+                const x=300+i*332;
+                return <path key={'nexora-curb-v-'+i} d={'M'+x+' 320V2880'} stroke="#bdb28f" strokeWidth="3"/>;
+              })}
+              {Array.from({length:7},(_,i)=>{
+                const y=320+i*430;
+                return <path key={'nexora-curb-h-'+i} d={'M300 '+y+'H2300'} stroke="#bdb28f" strokeWidth="3"/>;
+              })}
+            </g>
+          </g>
+          <path d="M470 105 Q650 55 820 105 Q1010 50 1190 95 Q1380 45 1570 100 Q1770 55 1940 120 Q2290 170 2440 470 Q2500 650 2450 850 Q2510 1040 2455 1240 Q2510 1450 2450 1660 Q2500 1880 2440 2070 Q2500 2320 2350 2580 Q2240 2800 1980 2920 Q1780 3020 1570 2990 Q1350 3080 1160 3015 Q950 3090 770 3015 Q500 3060 290 2860 Q95 2670 145 2420 Q80 2200 140 1990 Q80 1780 140 1570 Q75 1360 135 1150 Q70 920 150 710 Q120 420 300 230 Q380 145 470 105Z" fill="none" stroke="#e8d5a6" strokeWidth="48" strokeLinejoin="round" opacity=".96" pointerEvents="none"/>
+          <path d="M470 105 Q650 55 820 105 Q1010 50 1190 95 Q1380 45 1570 100 Q1770 55 1940 120 Q2290 170 2440 470 Q2500 650 2450 850 Q2510 1040 2455 1240 Q2510 1450 2450 1660 Q2500 1880 2440 2070 Q2500 2320 2350 2580 Q2240 2800 1980 2920 Q1780 3020 1570 2990 Q1350 3080 1160 3015 Q950 3090 770 3015 Q500 3060 290 2860 Q95 2670 145 2420 Q80 2200 140 1990 Q80 1780 140 1570 Q75 1360 135 1150 Q70 920 150 710 Q120 420 300 230 Q380 145 470 105Z" fill="url(#nc-sand)" stroke="#f5e4b7" strokeWidth="28"/>
+          <path d="M470 145 Q650 95 820 145 Q1010 90 1190 135 Q1380 85 1570 140 Q1770 95 1940 160 Q2250 205 2400 480 Q2460 650 2410 850 Q2470 1040 2415 1240 Q2470 1450 2410 1660 Q2460 1880 2400 2070 Q2460 2320 2310 2560 Q2200 2760 1960 2880 Q1780 2980 1570 2950 Q1350 3040 1160 2965 Q950 3015 770 2965 Q520 3000 330 2820 Q145 2640 190 2420 Q135 2200 190 1990 Q135 1780 190 1570 Q130 1360 185 1150 Q125 920 200 710 Q175 440 330 270 Q400 185 470 145Z" fill="url(#nc-land)" stroke="#c6ad79" strokeWidth="9"/>
+          <g clipPath="url(#nc-island-clip)">
+            <rect x="120" y="80" width="2400" height="3000" fill="url(#nc-land)"/>
+            <path d="M260 280H2340V2920H260Z" fill="#6f8964" opacity=".38"/>
+            <rect x="260" y="280" width="2080" height="2640" rx="34" fill="#252d2a" stroke="#c9b783" strokeWidth="10"/>
+            <rect x="284" y="304" width="2032" height="2592" rx="23" fill="#3c4640" stroke="#9b987b" strokeWidth="5"/>
+            <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="300" y="320" width="2000" height="2560" rx="18" stroke="#171e1d" strokeWidth="54"/>
+              <rect x="300" y="320" width="2000" height="2560" rx="18" stroke="#515b54" strokeWidth="43"/>
+              <rect x="300" y="320" width="2000" height="2560" rx="18" fill="none" stroke="url(#nc-asphalt-grain)" strokeWidth="40" opacity=".72" pointerEvents="none"/>
+              <rect x="300" y="320" width="2000" height="2560" rx="18" stroke="#c5b990" strokeWidth="2.5" strokeDasharray="18 22" opacity=".72"/>
+            </g>
+            <g>
+              {Array.from({length:6},(_,i)=>{
+                const x=330+i*332, y=350;
+                return <g key={'nexora-main-column-'+i}>
+                  {i>0&&<g><rect x={x-32} y="320" width="32" height="2560" fill="#252d2a"/><path d={'M'+(x-16)+' 340V2860'} stroke="#c4b990" strokeWidth="2" strokeDasharray="15 22" opacity=".7"/></g>}
+                </g>;
+              })}
+              {Array.from({length:6},(_,r)=>Array.from({length:6},(_,c)=>{
+                const x=330+c*332,y=350+r*430,w=300,h=390;
+                return <g key={'nexora-block-'+(r*6+c+1)}>
+                  <rect x={x-7} y={y-7} width={w+14} height={h+14} rx="12" fill="#202725" stroke="#d0c39b" strokeWidth="3"/>
+                  <rect x={x} y={y} width={w} height={h} rx="8" fill="#7e9870" stroke="#b9b08d" strokeWidth="5"/>
+                  {r===0&&c===2?<g className="townhall-civic-plaza">
+                    <rect x={x+8} y={y+8} width={w-16} height={h-16} rx="14" fill="#668d59" stroke="#d7d0a8" strokeWidth="4"/>
+                    <path d={'M'+(x+24)+' '+(y+195)+'H'+(x+w-24)+' M'+(x+150)+' '+(y+24)+'V'+(y+h-24)} stroke="#d9c99c" strokeWidth="13" strokeLinecap="round" fill="none"/>
+                    <path d={'M'+(x+24)+' '+(y+195)+'H'+(x+w-24)+' M'+(x+150)+' '+(y+24)+'V'+(y+h-24)} stroke="#f0e5c4" strokeWidth="2" strokeDasharray="7 9" fill="none"/>
+                    {[[x+35,y+42],[x+265,y+42],[x+35,y+345],[x+265,y+345],[x+45,y+195],[x+255,y+195]].map(([tx,ty],i)=><g key={'plaza-tree-'+i}>
+                      <circle cx={tx} cy={ty+8} r="15" fill="#365b3d" opacity=".35"/>
+                      <circle cx={tx} cy={ty} r="14" fill={i%2?'#477b48':'#54864d'} stroke="#a9c77d" strokeWidth="2"/>
+                      <circle cx={tx-4} cy={ty-5} r="6" fill="#83a965" opacity=".8"/>
+                    </g>)}
+                    <rect x={x+18} y={y+18} width="264" height="354" rx="12" fill="none" stroke="#b6c98a" strokeWidth="2" strokeDasharray="5 8" opacity=".7"/>
+                  </g>:<g fill="#93a983" stroke="#e0d3ac" strokeWidth="3">
+                    <rect x={x+12} y={y+12} width="130" height="176" rx="8"/>
+                    <rect x={x+158} y={y+12} width="130" height="176" rx="8"/>
+                    <rect x={x+12} y={y+202} width="130" height="176" rx="8"/>
+                    <rect x={x+158} y={y+202} width="130" height="176" rx="8"/>
+                  </g>}
+                  <g className={'nexora-row-buildings row-'+(r+1)}>
+                    {(()=>{
+                      const plans=cityBuildingPlan;
+                      const labels={home:'HOME',shop:'SHOP',gunshop:'GUN SHOP',hospital:'HOSPITAL',bank:'BANK',court:'COURTHOUSE',largeHome:'LARGE RESIDENCE',police:'POLICE',townhall:'TOWN HALL',park:'PARK',club:'CLUB',casino:'CASINO',tower:'SKY TOWER',taxi:'TAXI',realtor:'REAL ESTATE',factory:'FACTORY',green:'GREEN SPACE'};
+                      return <g key={'nexora-placed-block-'+(c+1)} className={'nexora-placed-block block-'+(c+1)}>
+                        {plans[r][c].map((type,sector)=>({type,sector})).sort((a,b)=>(a.type==='townhall'?1:0)-(b.type==='townhall'?1:0)).map(({type,sector})=>{
+                          const isTownHall=type==='townhall';
+                          const px=isTownHall?x+75:x+12+(sector%2)*146;
+                          const py=isTownHall?y+89:y+12+Math.floor(sector/2)*190;
+                          if(type==='empty')return null;
+                          return <g key={'lot-'+sector} className={'nexora-placed-lot lot-'+type} transform={'translate('+px+' '+py+')'+(isTownHall?' scale(1.25)':'')}>
+                            <ellipse cx="65" cy="151" rx="54" ry="10" fill="#17231b" opacity=".32"/>
+                            {(()=>{const seed=(r*13+c*7+sector*3)%4;const carColors=['#e5a13c','#3e9bc0','#c85a54','#8b70b8'];return <g className={'lot-amenities amenity-seed-'+seed}>
+                              <g className="amenity-garden" transform={'translate('+(3+(seed*3)%10)+' 164)'}>
+                                <ellipse cx="9" cy="22" rx="10" ry="3" fill="#263c28" opacity=".35"/>
+                                <path d="M1 21L4 16H15L18 21Z" fill="#b68b61" stroke="#f1d5a5" strokeWidth="1.2"/>
+                                <path d="M3 17L6 13H14L17 17Z" fill="#5b9c49"/>
+                                <path d="M9 17V8" stroke="#795333" strokeWidth="2.2"/>
+                                <circle className="amenity-tree-canopy" cx="9" cy="7" r="7" fill="#398b42" stroke="#a9d77b" strokeWidth="1.2"/>
+                                <circle cx="6" cy="4" r="3.2" fill="#7dc957"/><circle cx="12" cy="5" r="3.4" fill="#58ad45"/>
+                                <circle cx="8" cy="2" r="2" fill="#b2df6c" opacity=".8"/>
+                              </g>
+                              <g className="amenity-parking" transform={'translate('+(26+(seed*5)%14)+' 170)'}>
+                                <path d="M0 1L25 1L25 15L0 15Z" fill="#d8d1b9" opacity=".65" stroke="#fff1d2" strokeWidth="1" strokeDasharray="3 2"/>
+                                <path d="M3 10L7 5H19L23 10V14H3Z" fill={carColors[seed]} stroke="#35434a" strokeWidth="1.1"/>
+                                <path d="M8 5L11 2H17L20 5Z" fill="#b9e0e7" stroke="#43575d" strokeWidth=".8"/>
+                                <path d="M11 3V6M17 3V6" stroke="#e9f4ed" strokeWidth=".7"/>
+                                <circle cx="8" cy="14" r="2" fill="#263139"/><circle cx="19" cy="14" r="2" fill="#263139"/>
+                                <path d="M5 10H21" stroke="#fff0cb" strokeWidth=".7" opacity=".8"/>
+                              </g>
+                              <g className="amenity-city-detail" transform={'translate('+(101-(seed*3)%9)+' 163)'}>
+                                <ellipse cx="8" cy="25" rx="7" ry="2.5" fill="#263c28" opacity=".35"/>
+                                <path d="M8 24V4" stroke="#4d5960" strokeWidth="2.2"/>
+                                <path d="M8 5L14 2" stroke="#4d5960" strokeWidth="1.8"/>
+                                <path d="M12 1Q17 -1 18 3L17 7H11Z" fill="#f3c86b" stroke="#fff0bc" strokeWidth="1"/>
+                                <path className="amenity-lamp-glow" d="M11 7Q18 9 20 17Q14 14 9 17Z" fill="#ffe49a" opacity=".32"/>
+                                <path d="M3 24H13" stroke="#b6a47e" strokeWidth="2"/>
+                              </g>
+                              <g className="amenity-leisure" transform={'translate('+(70+(seed*4)%12)+' 170)'}>
+                                <ellipse cx="12" cy="15" rx="12" ry="3.5" fill="#263c28" opacity=".3"/>
+                                <ellipse cx="12" cy="11" rx="10" ry="5.5" fill="#c6d6c5" stroke="#f6e8c8" strokeWidth="1.3"/>
+                                <ellipse cx="12" cy="10" rx="7.5" ry="3.7" fill="#36a9cf" stroke="#e3f5ef" strokeWidth=".9"/>
+                                <path className="amenity-water" d="M12 9Q9 4 12 1Q15 5 12 9Z" fill="#9cecff" stroke="#e5fbff" strokeWidth=".8"/>
+                                <path d="M12 9L9 5M12 9L15 5" stroke="#d7f8ff" strokeWidth=".8"/>
+                                <circle cx="12" cy="10" r="1.4" fill="#efffff"/>
+                              </g>
+                              <g className="amenity-bench" transform={'translate('+(45+(seed*7)%18)+' 179)'}>
+                                <path d="M0 2H17V6H0Z" fill="#a96c3e" stroke="#f0c58a" strokeWidth=".8"/>
+                                <path d="M2 6V10M15 6V10" stroke="#555b50" strokeWidth="1.2"/>
+                                <path d="M1 1L1 -1H16V1" fill="none" stroke="#e2b27a" strokeWidth="1"/>
+                              </g>
+                            </g>})()}
+
+                            {(type==='home'||type==='largeHome')&&<g className={'residential-3d residential-3d-v'+((r*7+c*3+sector)%4)} transform="translate(0 0)">
+                              {(()=>{
+                                const v=(r*7+c*3+sector)%4;
+                                const floors=type==='largeHome'?6:4;
+                                const p=[
+                                  {front:'#f1eee7',side:'#9ca7a7',trim:'#ffffff',accent:'#c98755',glass:'#3986a0',roof:'#4b5861',shadow:'#27343b'},
+                                  {front:'#e8e4d8',side:'#b9a47f',trim:'#fff1d8',accent:'#d7b477',glass:'#287f9e',roof:'#66727a',shadow:'#33424a'},
+                                  {front:'#d9c0a1',side:'#a87955',trim:'#f5dfbd',accent:'#e39a50',glass:'#347f9b',roof:'#57545a',shadow:'#392f2c'},
+                                  {front:'#eef0ed',side:'#7c8b91',trim:'#ffffff',accent:'#4d5964',glass:'#247c9f',roof:'#39434d',shadow:'#222d38'}
+                                ][v];
+                                const floorYs=Array.from({length:floors},(_,i)=>105-i*15);
+                                return <g className="residential-architecture">
+                                  <ellipse cx="65" cy="151" rx="60" ry="12" fill="#15231c" opacity=".32"/>
+                                  <path d="M1 139L29 119L128 119L99 164L1 164Z" fill="#b9aa89" stroke="#f6ead3" strokeWidth="2.2"/>
+                                  <path d="M5 139L29 122L124 122L97 158L5 158Z" fill="#6a9852" stroke="#d6e5ad" strokeWidth="1.5"/>
+                                  <path d="M8 138L29 124L119 124L96 153L8 153Z" fill="#8bbd61" opacity=".75"/>
+                                  <path d="M18 54L91 54L113 38L113 128L91 145L18 145Z" fill={p.side} stroke="#5d6665" strokeWidth="1.8"/>
+                                  <path d="M18 54L91 54L91 145L18 145Z" fill={p.front} stroke="#737b78" strokeWidth="1.8"/>
+                                  <path d="M91 54L113 38V128L91 145Z" fill={p.side} stroke="#5b6566" strokeWidth="1.8"/>
+                                  <path d="M14 54L40 30L119 37L91 61Z" fill={p.roof} stroke="#d6cbb9" strokeWidth="2"/>
+                                  <path d="M18 52L42 34L113 40L91 58Z" fill="#6d777b" stroke={p.trim} strokeWidth="1.5"/>
+                                  <path d="M18 54L91 54L91 61L18 61Z" fill={p.trim}/>
+                                  <path d="M91 54L113 38V45L91 61Z" fill="#e7e5dc"/>
+                                  {floorYs.map((fy,i)=><g key={'res-floor-detail-'+i}>
+                                    <path d={'M18 '+(fy+14)+'H91'} stroke={p.accent} strokeWidth="2.2"/>
+                                    <path d={'M91 '+(fy+14)+'L113 '+(fy-2)} stroke="#f4e7d2" strokeWidth="1.5"/>
+                                    {Array.from({length:3},(_,j)=><g key={'res-window-'+i+'-'+j}>
+                                      <rect x={24+j*21} y={fy} width="14" height="11" rx="1.2" fill={p.glass} stroke={p.trim} strokeWidth="1.8"/>
+                                      <path d={'M'+(31+j*21)+' '+fy+'v11'} stroke="#bce5e9" strokeWidth="1.2" opacity=".9"/>
+                                      <path d={'M'+(24+j*21)+' '+(fy+10)+'h14'} stroke={p.shadow} strokeWidth="1"/>
+                                      <path d={'M'+(94+j*5)+' '+(fy-1-j*3)+'l7 -5v10l-7 5z'} fill={p.glass} stroke={p.trim} strokeWidth="1"/>
+                                    </g>)}
+                                    <path d={'M20 '+(fy+13)+'H91'} stroke="#f7f0e5" strokeWidth="1.3"/>
+                                    {v!==1&&<g>
+                                      <path d={'M21 '+(fy+1)+'H43V'+(fy+5)+'H21Z'} fill="#d8e2df" stroke="#65777b" strokeWidth="1"/>
+                                      <path d={'M21 '+(fy+5)+'V'+(fy+9)+'M43 '+(fy+5)+'V'+(fy+9)+'M21 '+(fy+9)+'H43'} stroke={p.trim} strokeWidth="1.4"/>
+                                      <path d={'M25 '+(fy+3)+'h14'} stroke="#a9d8db" strokeWidth="1"/>
+                                      <path d={'M23 '+(fy+1)+'q8 -5 18 0'} fill="none" stroke="#f4f4e9" strokeWidth="1.4"/>
+                                      <path d={'M27 '+(fy+1)+'v-3h10v3'} fill="none" stroke="#5e7d62" strokeWidth="1"/>
+                                    </g>}
+                                  </g>)}
+                                  {v===1&&<g>
+                                    <path d="M17 58Q53 42 91 58V65Q53 49 17 65Z" fill="#d9e8e5" stroke="#7d9997" strokeWidth="1.5"/>
+                                    <path d="M18 73Q53 57 91 73V78Q53 62 18 78Z" fill="#d9e8e5" stroke="#7d9997" strokeWidth="1.5"/>
+                                    <path d="M18 88Q53 72 91 88V93Q53 77 18 93Z" fill="#d9e8e5" stroke="#7d9997" strokeWidth="1.5"/>
+                                    <path d="M18 103Q53 87 91 103V108Q53 92 18 108Z" fill="#d9e8e5" stroke="#7d9997" strokeWidth="1.5"/>
+                                  </g>}
+                                  {v!==1&&floorYs.slice(0,Math.min(floors,5)).map((fy,i)=><g key={'res-balcony-'+i}>
+                                    <path d={'M20 '+(fy+12)+'H46V'+(fy+17)+'H20Z'} fill="#e7e5dc" stroke="#87918c" strokeWidth="1"/>
+                                    <path d={'M20 '+(fy+12)+'v-5h26v5M25 '+(fy+7)+'v5M32 '+(fy+7)+'v5M39 '+(fy+7)+'v5'} fill="none" stroke="#f7f6ed" strokeWidth="1.3"/>
+                                    <path d={'M23 '+(fy+6)+'q5 -7 10 0'} fill="none" stroke="#5b9650" strokeWidth="2.5"/>
+                                    <circle cx="27" cy={fy+5} r="2.2" fill="#6db64d"/>
+                                  </g>)}
+                                  {v===0&&<g>
+                                    <path d="M48 30V17H76V30" fill="#c9824e" stroke="#f0d7b5" strokeWidth="2"/>
+                                    <path d="M44 18H80V23H44Z" fill="#f3e5d0"/>
+                                    <path d="M50 18V13H74V18" fill="none" stroke="#9e6843" strokeWidth="2"/>
+                                    <path d="M97 30l13 -9v7l-13 9Z" fill="#b5c3c0"/>
+                                  </g>}
+                                  {v===2&&<g>
+                                    <path d="M17 51L42 25L119 33L91 58Z" fill="#e4b77d" stroke="#fff0d6" strokeWidth="2"/>
+                                    <path d="M44 29L91 33L91 39L44 35Z" fill="#a96e42"/>
+                                    <path d="M49 29V45M58 30V46M67 31V47" stroke="#f6dfbd" strokeWidth="2"/>
+                                  </g>}
+                                  {v===3&&<g>
+                                    <path d="M29 36H76V48H29Z" fill="#3c4a56" stroke="#c7d0cf" strokeWidth="1.5"/>
+                                    <path d="M34 36V23H72V36" fill="none" stroke="#e6c58e" strokeWidth="3"/>
+                                    <path d="M35 23H71" stroke="#f7e3b8" strokeWidth="3"/>
+                                    <path d="M96 35L109 26V38L96 47Z" fill="#43525b"/>
+                                  </g>}
+                                  <path d="M45 145V123Q45 116 53 116H67Q75 116 75 123V145Z" fill="#4a6672" stroke="#f3e4cb" strokeWidth="2"/>
+                                  <path d="M52 121H68V145H52Z" fill="#8bc3cb" stroke="#dcebe3" strokeWidth="1.2"/>
+                                  <path d="M60 121V145" stroke="#d8eeee" strokeWidth="1.2"/>
+                                  <path d="M40 145H81" stroke="#f7ebd5" strokeWidth="3"/>
+                                  <path d="M17 146L92 146L114 130" fill="none" stroke="#f4e8d2" strokeWidth="2.5"/>
+                                  <path d="M18 149L91 149L107 137" fill="none" stroke="#8c9b8a" strokeWidth="1.5"/>
+                                  {[[12,133],[108,132],[24,153],[96,154],[9,91],[115,87]].map(([tx,ty],i)=><g key={'res-landscape-'+i}>
+                                    <ellipse cx={tx+2} cy={ty+5} rx="8" ry="3.5" fill="#28442c" opacity=".35"/>
+                                    <circle cx={tx} cy={ty} r={i<2?8:5.5} fill={i%2?'#3e8b42':'#62a94d'} stroke="#b8d78a" strokeWidth="1.3"/>
+                                    <circle cx={tx-2} cy={ty-2} r={i<2?3:2} fill="#8ecf5b"/>
+                                  </g>)}
+                                  <g transform="translate(7 143)">
+                                    <path d="M0 0L9 -7H27L34 0V8H0Z" fill={v===2?'#d9a14d':'#3e8bb2'} stroke="#35474b" strokeWidth="1"/>
+                                    <path d="M9 -7L14 -12H24L27 -7Z" fill="#b7dce5" stroke="#35474b" strokeWidth="1"/>
+                                    <circle cx="8" cy="8" r="3" fill="#273137"/><circle cx="27" cy="8" r="3" fill="#273137"/>
+                                  </g>
+                                  <g transform="translate(83 151)">
+                                    <rect x="0" y="-7" width="17" height="6" rx="2" fill="#e7d6b7" stroke="#8b806d" strokeWidth="1"/>
+                                    <path d="M3 -8V-12M14 -8V-12" stroke="#765c43" strokeWidth="1.2"/>
+                                  </g>
+                                  <path d="M13 136L13 123M117 129L117 116" stroke="#6c5844" strokeWidth="2"/>
+                                  <circle cx="13" cy="121" r="3.5" fill="#5c9b4a" stroke="#c1d99a" strokeWidth="1"/>
+                                  <circle cx="117" cy="114" r="3.5" fill="#5c9b4a" stroke="#c1d99a" strokeWidth="1"/>
+                                </g>;
+                              })()}
+                            </g>}{type==='shop'&&<g className="city-store-3d">
+                              <path d="M3 141L29 121H119L94 158H3Z" fill="#9b8c76" stroke="#e5d7c0" strokeWidth="2"/>
+                              <path d="M8 135L31 120H116L94 143H8Z" fill="#6d9858"/>
+                              <path d="M15 76H92V137H15Z" fill="#d9b995" stroke="#776657" strokeWidth="2"/>
+                              <path d="M92 76L115 59V121L92 137Z" fill="#a77c62" stroke="#776657" strokeWidth="2"/>
+                              <path d="M8 76L34 49H115L92 76Z" fill="#f0dfc8" stroke="#877565" strokeWidth="2"/>
+                              <path d="M15 87H92V94H15Z" fill="#287e9d"/>
+                              <path d="M15 115H92V122H15Z" fill="#bd7144"/>
+                              <path d="M92 87L115 70V78L92 94Z" fill="#246b8d"/>
+                              <path d="M92 115L115 98V106L92 122Z" fill="#a85f3a"/>
+                              {Array.from({length:3},(_,i)=><g key={'store-upper-window-'+i}>
+                                <rect x={22+i*22} y="98" width="15" height="14" fill="#73b9ca" stroke="#f4e6d3" strokeWidth="2"/>
+                                <path d={'M'+(29+i*22)+' 98V112'} stroke="#d9eeee" strokeWidth="1.5"/>
+                              </g>)}
+                              <path d="M98 97L111 87V112L98 122Z" fill="#70b6c8" stroke="#f1e4d1" strokeWidth="1.5"/>
+                              <path d="M19 76L34 57H96V76Z" fill="#e9d4b8" stroke="#9c8265" strokeWidth="2"/>
+                              <path d="M17 82H91L100 91V105H17Z" fill="#e9a43e" stroke="#986c3b" strokeWidth="2"/>
+                              {Array.from({length:6},(_,i)=><path key={'store-awning-stripe-'+i} d={'M'+(19+i*13)+' 83V104'} stroke={i%2?'#fff0d7':'#d94c37'} strokeWidth="7"/> )}
+                              <path d="M17 104H100" stroke="#f5e5c9" strokeWidth="3"/>
+                              <rect x="24" y="107" width="24" height="30" fill="#4d9eae" stroke="#f0e2ca" strokeWidth="2"/>
+                              <rect x="53" y="107" width="33" height="30" fill="#66b6c5" stroke="#f0e2ca" strokeWidth="2"/>
+                              <path d="M36 107V137M69 107V137" stroke="#d9eeee" strokeWidth="1.5"/>
+                              <path d="M53 107H86" stroke="#d9eeee" strokeWidth="1.5"/>
+                              <rect x="34" y="58" width="46" height="13" rx="2" fill="#276f98" stroke="#e9c16b" strokeWidth="1.5"/>
+                              <text x="57" y="67" textAnchor="middle" fontSize="7" fontWeight="bold" fill="#fff4d7">STORE</text>
+                              <path d="M99 100L111 91V119L99 128Z" fill="#347d9b" stroke="#e8ddca" strokeWidth="1.5"/>
+                              <rect x="102" y="106" width="7" height="15" fill="#d9b87b"/>
+                              <path d="M27 21L44 11H102L86 21Z" fill="#3c4650" stroke="#e8d9c2" strokeWidth="2"/>
+                              <path d="M29 20V43M88 20V43" stroke="#46525b" strokeWidth="2"/>
+                              <path d="M38 20L51 13L64 20L51 27Z" fill="#2b78b7" stroke="#d8e6e5" strokeWidth="1.5"/>
+                              <path d="M42 19L51 15L60 19L51 24Z" fill="#8fc8e1"/>
+                              <rect x="68" y="12" width="17" height="9" rx="2" fill="#737e83" stroke="#e4d9c8" strokeWidth="1.5"/>
+                              <circle cx="76.5" cy="16.5" r="3" fill="#3c474c"/>
+                              <path d="M8 143H98" stroke="#f2e7d2" strokeWidth="3"/>
+                              {[[12,125],[108,126],[20,145],[101,145],[8,94],[113,91]].map(([tx,ty],i)=><g key={'store-landscape-'+i}>
+                                <circle cx={tx} cy={ty+4} r={i<2?8:6} fill="#355b38" opacity=".35"/>
+                                <circle cx={tx} cy={ty} r={i<2?8:6} fill={i%2?'#4d8847':'#659b50'} stroke="#b1ce88" strokeWidth="1.3"/>
+                              </g>)}
+                              <g transform="translate(9 145) scale(.34)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#278ac2" stroke="#4c5a5d" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#b8dce2" stroke="#4c5a5d" strokeWidth="2"/>
+                                <circle cx="18" cy="17" r="7" fill="#30383b"/><circle cx="65" cy="17" r="7" fill="#30383b"/>
+                              </g>
+                              <g transform="translate(77 145) scale(.34)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#e5a044" stroke="#4c5a5d" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#b8dce2" stroke="#4c5a5d" strokeWidth="2"/>
+                                <circle cx="18" cy="17" r="7" fill="#30383b"/><circle cx="65" cy="17" r="7" fill="#30383b"/>
+                              </g>
+                            </g>}{type==='gunshop'&&<g className="gun-shop-3d-reference">
+                              <path d="M3 143L28 119L119 119L96 160L3 160Z" fill="#9aa78b" stroke="#e5d7bd" strokeWidth="2"/>
+                              <path d="M8 139L29 119L116 119L94 151L8 151Z" fill="#668b50"/>
+                              <path d="M14 137L33 119L112 119L93 143L14 143Z" fill="#414b54" stroke="#d8cbb2" strokeWidth="2"/>
+                              <path d="M21 76H91V139H21Z" fill="#d8d2c5" stroke="#746f69" strokeWidth="2"/>
+                              <path d="M91 76L113 61V124L91 139Z" fill="#858b91" stroke="#555f68" strokeWidth="2"/>
+                              <path d="M14 76L38 51H113L91 76Z" fill="#e9e2d4" stroke="#707981" strokeWidth="2"/>
+                              <path d="M21 82H91V89H21Z" fill="#c93437"/>
+                              <path d="M91 82L113 67V74L91 89Z" fill="#a92631"/>
+                              <path d="M21 103H91V108H21Z" fill="#c93437"/>
+                              <path d="M91 103L113 88V94L91 108Z" fill="#a92631"/>
+                              {Array.from({length:5},(_,i)=><g key={'gun-shop-window-'+i}>
+                                <rect x={27+i*13} y="91" width="10" height="10" rx="1" fill="#438ba5" stroke="#e5e5dc" strokeWidth="1.5"/>
+                                <path d={'M'+(32+i*13)+' 91V101'} stroke="#bce3e8" strokeWidth="1"/>
+                              </g>)}
+                              <path d="M95 91L107 82V101L95 110Z" fill="#4a8ba0" stroke="#dce4dc" strokeWidth="1.5"/>
+                              <path d="M34 111H78V139H34Z" fill="#28536a" stroke="#e8dfca" strokeWidth="2"/>
+                              <path d="M56 111V139M34 125H78" stroke="#8dc4d0" strokeWidth="1.5"/>
+                              <path d="M17 76L38 51H113V58H38L17 83Z" fill="#d8cdb8" stroke="#7d7770" strokeWidth="1.5"/>
+                              <path d="M27 67L45 49H103L91 67Z" fill="#333e4b" stroke="#b8c2c7" strokeWidth="2"/>
+                              <path d="M34 64L49 53H99L87 64Z" fill="#253544"/>
+                              <path d="M43 61L51 54H86L92 59L85 63H57L52 67L45 66Z" fill="#dce5e7" stroke="#83929a" strokeWidth="1.2"/>
+                              <path d="M58 56L66 56L69 60L64 63L58 61Z" fill="#a9b8bd"/>
+                              <circle cx="92" cy="58" r="6" fill="none" stroke="#dc4a3e" strokeWidth="2"/>
+                              <path d="M92 49V54M92 62V67M83 58H88M96 58H101" stroke="#dc4a3e" strokeWidth="1.5"/>
+                              <rect x="42" y="37" width="57" height="17" rx="2" fill="#263544" stroke="#bfc7c8" strokeWidth="2"/>
+                              <path d="M45 40H96V51H45Z" fill="#354a5b"/>
+                              <text x="70" y="49" textAnchor="middle" fontSize="8" fontWeight="900" fill="#fff3df">GUN SHOP</text>
+                              <path d="M29 79H96V85H29Z" fill="#f0e5d0"/>
+                              <path d="M31 85H94V92H31Z" fill="#c83437"/>
+                              {Array.from({length:6},(_,i)=><path key={'gun-awning-stripe-'+i} d={'M'+(32+i*10)+' 85v7'} stroke="#fff0d8" strokeWidth="4"/> )}
+                              <path d="M3 115L24 96L48 96L27 115Z" fill="#7e8a91" stroke="#d2d7d4" strokeWidth="2"/>
+                              <path d="M7 113L27 98L45 98L25 113Z" fill="#53616a"/>
+                              <path d="M5 116L5 143M47 100V129M5 143L47 129" fill="none" stroke="#303e49" strokeWidth="2"/>
+                              {[[12,121],[21,114],[34,112],[41,119]].map(([x,y],i)=><g key={'gun-yard-crate-'+i}>
+                                <rect x={x} y={y} width="8" height="7" rx="1" fill={i%2?'#687c58':'#8c9566'} stroke="#35463b" strokeWidth="1"/>
+                                <path d={'M'+x+' '+(y+3)+'h8'} stroke="#c5c39a" strokeWidth="1"/>
+                              </g>)}
+                              <rect x="97" y="124" width="12" height="9" rx="1" fill="#5c6b70" stroke="#c4c7bc" strokeWidth="1"/>
+                              <path d="M99 124V133M105 124V133" stroke="#d5d4c7" strokeWidth="1"/>
+                              {[[12,148],[109,143],[16,91],[115,99]].map(([x,y],i)=><g key={'gun-shop-shrub-'+i}>
+                                <ellipse cx={x} cy={y+4} rx="7" ry="3" fill="#263d2c" opacity=".35"/>
+                                <circle cx={x} cy={y} r="5" fill={i%2?'#4c8c42':'#65a34d'} stroke="#b6ce8b" strokeWidth="1"/>
+                              </g>)}
+                              <path d="M2 153H95" stroke="#eee3cc" strokeWidth="3"/>
+                              <path d="M8 158L24 146L30 149L15 161Z" fill="#d9c7a4"/>
+                              <path d="M80 145L96 134L102 137L87 150Z" fill="#d9c7a4"/>
+                            </g>}
+                            {type==='hospital'&&<g className="hospital-3d-reference">
+                              <path d="M3 139L29 119H119L94 158H3Z" fill="#9caa88" stroke="#d8d0b8" strokeWidth="2"/>
+                              <path d="M9 132L31 119H116L94 139Z" fill="#6f985d"/>
+                              <path d="M15 130L33 119L112 119L94 132Z" fill="#d8d5c9"/>
+                              <path d="M20 78H91V139H20Z" fill="#e9eeee" stroke="#8a9b9e" strokeWidth="2"/>
+                              <path d="M91 78L113 62V124L91 139Z" fill="#b9c9c9" stroke="#7f9699" strokeWidth="2"/>
+                              <path d="M13 78L37 53H113L91 78Z" fill="#f3f4ef" stroke="#87999b" strokeWidth="2"/>
+                              <path d="M20 89H91V98H20Z" fill="#53b9b8"/>
+                              <path d="M20 117H91V125H20Z" fill="#55b9b7"/>
+                              <path d="M91 89L113 73V82L91 98Z" fill="#3c9f9e"/>
+                              <path d="M91 117L113 101V109L91 125Z" fill="#3c9f9e"/>
+                              {Array.from({length:3},(_,i)=><g key={'hospital-front-window-'+i}>
+                                <rect x={27+i*21} y="101" width="14" height="13" rx="1" fill="#76b9c8" stroke="#f4f4ed" strokeWidth="2"/>
+                                <path d={'M'+(34+i*21)+' 101V114'} stroke="#d7e9e7" strokeWidth="1.5"/>
+                              </g>)}
+                              <path d="M96 94L108 85V113L96 122Z" fill="#6faebb" stroke="#e5eeea" strokeWidth="1.5"/>
+                              <path d="M35 126H77V139H35Z" fill="#5c7880" stroke="#f0f0e9" strokeWidth="2"/>
+                              <path d="M56 126V139" stroke="#d6e5df" strokeWidth="2"/>
+                              <path d="M35 53L55 34H96L113 53Z" fill="#dce4e1" stroke="#87999b" strokeWidth="2"/>
+                              <path d="M35 53H113V60H35Z" fill="#c73d3b"/>
+                              <path d="M35 60H113V65H35Z" fill="#f5f2e9"/>
+                              <rect x="52" y="38" width="20" height="27" rx="2" fill="#f7f5ee" stroke="#c8d0cb" strokeWidth="1.5"/>
+                              <path d="M60 42H65V49H72V54H65V61H60V54H53V49H60Z" fill="#d83f3c"/>
+                              <rect x="43" y="67" width="58" height="8" rx="2" fill="#f8f2e8" stroke="#b6c3be" strokeWidth="1"/>
+                              <text x="72" y="73" textAnchor="middle" fontSize="5.5" fontWeight="bold" fill="#bd3937">MEDICAL CENTER</text>
+                              <path d="M28 34L47 18H93L111 34Z" fill="#7b8587" stroke="#4d5b5e" strokeWidth="2"/>
+                              <path d="M33 31L49 20H90L105 31Z" fill="#374c4d"/>
+                              <path d="M39 30H98" stroke="#c7d0ca" strokeWidth="2"/>
+                              <path d="M44 17L52 11H89L98 17" fill="none" stroke="#677477" strokeWidth="2"/>
+                              <path d="M23 29L44 14H91L108 27" fill="none" stroke="#aab4ae" strokeWidth="2"/>
+                              <path d="M42 25L54 16H83L95 25Z" fill="#426d65" stroke="#dfe7df" strokeWidth="1.5"/>
+                              <circle cx="69" cy="21" r="8" fill="#f4f3e9" stroke="#d1d7cd" strokeWidth="1.5"/>
+                              <path d="M66 16H72V19H75V23H72V26H66V23H63V19H66Z" fill="#d8403c"/>
+                              <path d="M18 139H99" stroke="#e8e1ca" strokeWidth="3"/>
+                              <path d="M10 119L18 112L24 118L18 126Z" fill="#4d8050"/>
+                              <circle cx="17" cy="112" r="8" fill="#4e854a" stroke="#a8c77d" strokeWidth="1.5"/>
+                              <path d="M102 129L111 121L118 127L111 135Z" fill="#4d8050"/>
+                              <circle cx="110" cy="120" r="8" fill="#578c4e" stroke="#a8c77d" strokeWidth="1.5"/>
+                              <g transform="translate(82 137) scale(.43)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#f5f4ed" stroke="#718186" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#dce8e7" stroke="#718186" strokeWidth="2"/>
+                                <rect x="31" y="-20" width="18" height="8" fill="#7db5c2"/>
+                                <path d="M36 -18H41V-14H45V-10H41V-6H36V-10H32V-14H36Z" fill="#d93e3a"/>
+                                <circle cx="18" cy="17" r="7" fill="#354248"/><circle cx="65" cy="17" r="7" fill="#354248"/>
+                              </g>
+                            </g>}
+                            {type==='police'&&<g className="police-building-3d">
+                              <path d="M3 139L28 119H119L94 158H3Z" fill="#a8ad9b" stroke="#d8d0b8" strokeWidth="2"/>
+                              <path d="M9 132L31 119H115L94 141H9Z" fill="#6e925c"/>
+                              <path d="M14 128L31 117H111L94 132Z" fill="#d6d6ca"/>
+                              <path d="M17 76H92V137H17Z" fill="#d9dedb" stroke="#77858a" strokeWidth="2"/>
+                              <path d="M92 76L115 59V121L92 137Z" fill="#9eaaa9" stroke="#6d7d82" strokeWidth="2"/>
+                              <path d="M10 76L35 51H115L92 76Z" fill="#e6e8e1" stroke="#7b8889" strokeWidth="2"/>
+                              <path d="M17 87H92V94H17Z" fill="#326ca5"/>
+                              <path d="M17 117H92V124H17Z" fill="#326ca5"/>
+                              <path d="M92 87L115 70V78L92 94Z" fill="#285a91"/>
+                              <path d="M92 117L115 100V108L92 124Z" fill="#285a91"/>
+                              {Array.from({length:3},(_,i)=><g key={'police-wing-window-'+i}>
+                                <rect x={23+i*22} y="99" width="15" height="14" rx="1" fill="#6ca6bd" stroke="#f0eee5" strokeWidth="2"/>
+                                <path d={'M'+(30+i*22)+' 99V113'} stroke="#d9e9e7" strokeWidth="1.5"/>
+                              </g>)}
+                              <path d="M97 96L110 86V113L97 123Z" fill="#6da6b9" stroke="#e5eee7" strokeWidth="1.5"/>
+                              <path d="M17 76L43 48H84L92 76Z" fill="#f0f0e9" stroke="#7d898a" strokeWidth="2"/>
+                              <path d="M43 48H84V136H43Z" fill="#e6e8e3" stroke="#75858a" strokeWidth="2"/>
+                              <path d="M43 48H84V59H43Z" fill="#2f67a1"/>
+                              <rect x="47" y="69" width="33" height="24" rx="2" fill="#245b96" stroke="#e8e8df" strokeWidth="2"/>
+                              <path d="M61 73L64 78L70 79L66 84L67 90L61 87L56 90L57 84L53 79L59 78Z" fill="#f0cf69" stroke="#c49d42" strokeWidth="1"/>
+                              <text x="63.5" y="101" textAnchor="middle" fontSize="6.5" fontWeight="bold" fill="#244f7b">POLICE</text>
+                              <rect x="49" y="108" width="29" height="29" fill="#315c7b" stroke="#e4e9e1" strokeWidth="2"/>
+                              <path d="M63.5 108V137" stroke="#d4e4e3" strokeWidth="1.5"/>
+                              <path d="M34 51V32L65 32" fill="none" stroke="#7b8583" strokeWidth="3"/>
+                              <path d="M34 32V9" stroke="#6e7775" strokeWidth="2.5"/>
+                              <path d="M35 12L55 17L35 24Z" fill="#2865a3" stroke="#d9d6c6" strokeWidth="1"/>
+                              <path d="M104 58L104 25L111 18L118 25L118 56" fill="#7e8581" stroke="#4d5657" strokeWidth="2"/>
+                              <path d="M111 18V5M105 15H117M107 10H115" stroke="#a9b0a9" strokeWidth="2"/>
+                              <circle cx="111" cy="5" r="2" fill="#e5e3d6"/>
+                              <path d="M29 139H95" stroke="#f1e8d2" strokeWidth="3"/>
+                              <path d="M8 121L17 113L25 119L17 127Z" fill="#477a48"/>
+                              <circle cx="16" cy="113" r="8" fill="#4d8548" stroke="#a8c77d" strokeWidth="1.5"/>
+                              <path d="M101 132L111 124L119 130L111 138Z" fill="#477a48"/>
+                              <circle cx="111" cy="124" r="8" fill="#568b4e" stroke="#a8c77d" strokeWidth="1.5"/>
+                              <g transform="translate(7 143) scale(.38)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#e9ece8" stroke="#59666a" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#b9d1d6" stroke="#59666a" strokeWidth="2"/>
+                                <rect x="31" y="-20" width="18" height="8" fill="#7db5c2"/>
+                                <path d="M36 -18H41V-14H45V-10H41V-6H36V-10H32V-14H36Z" fill="#d93e3a"/>
+                                <path d="M36 -24H45" stroke="#d33d3b" strokeWidth="4"/>
+                                <circle cx="18" cy="17" r="7" fill="#354248"/><circle cx="65" cy="17" r="7" fill="#354248"/>
+                              </g>
+                              <g transform="translate(80 143) scale(.38)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#26394a" stroke="#59666a" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#a8c8d4" stroke="#59666a" strokeWidth="2"/>
+                                <rect x="31" y="-20" width="18" height="8" fill="#7db5c2"/>
+                                <path d="M36 -24H45" stroke="#e9eeee" strokeWidth="4"/>
+                                <circle cx="18" cy="17" r="7" fill="#222b30"/><circle cx="65" cy="17" r="7" fill="#222b30"/>
+                              </g>
+                            </g>}
+                            {type==='bank'&&<g className="city-bank-3d">
+                              <path d="M2 143L29 121H119L94 160H2Z" fill="#a8b47b" stroke="#e6d9bd" strokeWidth="2"/>
+                              <path d="M8 135L31 119H114L92 145H8Z" fill="#d9d0b9"/>
+                              <path d="M17 77H93V139H17Z" fill="#d7c6a9" stroke="#766b68" strokeWidth="2"/>
+                              <path d="M93 77L116 60V123L93 139Z" fill="#9d8b83" stroke="#665f65" strokeWidth="2"/>
+                              <path d="M8 77L35 49H116L93 77Z" fill="#f2e3c9" stroke="#86796e" strokeWidth="2"/>
+                              <path d="M12 72L35 47H117L95 73Z" fill="#293d59" stroke="#d6b36a" strokeWidth="4"/>
+                              <path d="M15 78H95V86H15Z" fill="#e3ae3f"/>
+                              <path d="M95 78L117 62V70L95 86Z" fill="#c58b32"/>
+                              <path d="M17 89H93V96H17Z" fill="#294968"/>
+                              <path d="M17 96H93V119H17Z" fill="#4d9db5" stroke="#f1e4ce" strokeWidth="2"/>
+                              {Array.from({length:3},(_,i)=><g key={'bank-window-'+i}>
+                                <path d={'M'+(23+i*22)+' 97V118'} stroke="#d7eef0" strokeWidth="2"/>
+                                <path d={'M'+(25+i*22)+' 99L'+(38+i*22)+' 99'} stroke="#a9d8e0" strokeWidth="1.5"/>
+                              </g>)}
+                              <path d="M93 96L116 80V103L93 119Z" fill="#315b78" stroke="#e6d8bf" strokeWidth="2"/>
+                              <path d="M24 79L35 63H95V79Z" fill="#d9c6a6"/>
+                              <path d="M17 82H96V93H17Z" fill="#d79b32" stroke="#775c36" strokeWidth="2"/>
+                              <rect x="21" y="83" width="70" height="19" rx="2" fill="#263e5c" stroke="#e9b64c" strokeWidth="3"/>
+                              <text x="56" y="97" textAnchor="middle" fontSize="13" fontWeight="bold" fill="#ffd66b">BANK</text>
+                              <path d="M27 104H36V137H27Z" fill="#e8d4b0" stroke="#9e8665" strokeWidth="1.5"/>
+                              <path d="M77 104H86V137H77Z" fill="#e8d4b0" stroke="#9e8665" strokeWidth="1.5"/>
+                              <path d="M24 103H39M74 103H89" stroke="#f5d99e" strokeWidth="4"/>
+                              <rect x="45" y="113" width="23" height="26" rx="10" fill="#5bb2c4" stroke="#f4e5ce" strokeWidth="3"/>
+                              <path d="M56.5 114V138" stroke="#d5f0ec" strokeWidth="1.5"/>
+                              <path d="M41 139L71 139L78 148H34Z" fill="#d8c6a9" stroke="#8e7c68" strokeWidth="2"/>
+                              <path d="M30 147H82" stroke="#f4e4c9" strokeWidth="3"/>
+                              <path d="M101 104L114 95V124L101 133Z" fill="#303e55" stroke="#d2b16a" strokeWidth="2"/>
+                              <circle cx="107.5" cy="113" r="8" fill="#182b42" stroke="#d4b36d" strokeWidth="2"/>
+                              <circle cx="107.5" cy="113" r="4" fill="none" stroke="#d4b36d" strokeWidth="1.5"/>
+                              <path d="M105 113H110M107.5 110V116" stroke="#d4b36d" strokeWidth="1.2"/>
+                              <circle cx="56" cy="43" r="17" fill="#d99a25" stroke="#ffe18a" strokeWidth="3"/>
+                              <circle cx="56" cy="43" r="12" fill="#f3bd42" stroke="#9b6821" strokeWidth="1.5"/>
+                              <text x="56" y="51" textAnchor="middle" fontSize="22" fontWeight="bold" fill="#80521b">$</text>
+                              <path d="M39 42L39 26M73 42V25" stroke="#d8b36b" strokeWidth="3"/>
+                              <path d="M39 26L28 21L39 16Z" fill="#315c91" stroke="#d9c38b" strokeWidth="1"/>
+                              <path d="M73 25L84 20L73 15Z" fill="#315c91" stroke="#d9c38b" strokeWidth="1"/>
+                              <path d="M25 21L37 26" stroke="#f2f0e5" strokeWidth="1.5"/>
+                              <rect x="18" y="121" width="12" height="19" rx="2" fill="#2778a0" stroke="#e4d5bb" strokeWidth="1.5"/>
+                              <rect x="20" y="124" width="8" height="6" fill="#9fd1d7"/>
+                              <path d="M21 133H27M21 136H27" stroke="#e5c76d" strokeWidth="1.5"/>
+                              <rect x="92" y="125" width="12" height="17" rx="2" fill="#2778a0" stroke="#e4d5bb" strokeWidth="1.5"/>
+                              <rect x="94" y="128" width="8" height="5" fill="#9fd1d7"/>
+                              {[[10,130],[111,132],[15,151],[103,151],[5,91],[119,91]].map(([tx,ty],i)=><g key={'bank-landscape-'+i}>
+                                <circle cx={tx} cy={ty+4} r={i<2?8:6} fill="#345a37" opacity=".35"/>
+                                <circle cx={tx} cy={ty} r={i<2?9:6} fill={i%2?'#4b8245':'#65964d'} stroke="#b3cb83" strokeWidth="1.3"/>
+                              </g>)}
+                            </g>}
+                            {type==='court'&&<g className="courthouse-classical-3d">
+                              <path d="M2 142L28 119H111L128 143L98 165H20Z" fill="#b9b1a0" stroke="#e8ddc8" strokeWidth="2"/>
+                              <path d="M9 140L31 123H108L120 141L96 158H25Z" fill="#d8cbb1" stroke="#9e927e" strokeWidth="1.5"/>
+                              <path d="M19 127L38 110H99L116 128L96 145H34Z" fill="#eee2c9" stroke="#b8a88d" strokeWidth="2"/>
+                              <path d="M29 79L91 79L108 65V121L91 137H29Z" fill="#d8c5a6" stroke="#8e806e" strokeWidth="2"/>
+                              <path d="M91 79L108 65V119L91 137Z" fill="#b39f83" stroke="#8e806e" strokeWidth="1.5"/>
+                              <path d="M19 81L59 53L101 81Z" fill="#e9d8b8" stroke="#9f8d72" strokeWidth="2"/>
+                              <path d="M24 78L59 56L96 78" fill="none" stroke="#fff0d4" strokeWidth="3"/>
+                              <path d="M28 80H91V88H28Z" fill="#b9a17f" stroke="#8f7a60" strokeWidth="1.5"/>
+                              <path d="M36 83H84L94 91H26Z" fill="#e7d5b3" stroke="#a18d6f" strokeWidth="1.5"/>
+                              <path d="M35 86L87 86L87 95L35 95Z" fill="#b99f7b"/>
+                              <path d="M29 94H92V132H29Z" fill="#ddc9a8" stroke="#a38f70" strokeWidth="1.5"/>
+                              {Array.from({length:5},(_,i)=><g key={'court-window-'+i}>
+                                <path d={'M'+(33+i*12)+' 99h7v17h-7z'} fill="#315b83" stroke="#f0dfc1" strokeWidth="1.4"/>
+                                <path d={'M'+(36.5+i*12)+' 99v17'} stroke="#a8d7e8" strokeWidth="1"/>
+                                <path d={'M'+(32+i*12)+' 98h9'} stroke="#f7e9d0" strokeWidth="2"/>
+                              </g>)}
+                              <path d="M22 79H98" stroke="#f8e9ca" strokeWidth="5"/>
+                              <path d="M27 89H96" stroke="#9f8a6c" strokeWidth="2"/>
+                              <path d="M24 94L100 94" stroke="#f6e8cd" strokeWidth="3"/>
+                              <path d="M32 91H39V133H32ZM47 91H54V133H47ZM63 91H70V133H63ZM78 91H85V133H78Z" fill="#f3e5c9" stroke="#9e8a6d" strokeWidth="1.5"/>
+                              {Array.from({length:4},(_,i)=><path key={'court-column-cap-'+i} d={'M'+(30+i*15)+' 91h11l-2 4h-7z'} fill="#fff0d4" stroke="#9e8a6d" strokeWidth="1"/>)}
+                              <path d="M54 109H65V137H54Z" fill="#5a4538" stroke="#e5d2b1" strokeWidth="2"/>
+                              <path d="M56 112H63V135H56Z" fill="#806047"/>
+                              <circle cx="61" cy="123" r="1" fill="#eacb78"/>
+                              <path d="M26 133H91V139H26ZM22 139H96V145H22ZM17 145H101V151H17Z" fill="#e8d9bd" stroke="#a9977d" strokeWidth="1.2"/>
+                              <path d="M36 71H83V77H36Z" fill="#24436b" stroke="#d7bd85" strokeWidth="1.5"/>
+                              <path d="M53 72L59 66L66 72L59 78Z" fill="none" stroke="#f2d36e" strokeWidth="2"/>
+                              <path d="M59 66V61M55 64H63" stroke="#f2d36e" strokeWidth="1.5"/>
+                              <path d="M43 52Q43 30 60 27Q77 30 77 52Z" fill="#244b80" stroke="#d6b982" strokeWidth="3"/>
+                              <path d="M48 50Q48 33 60 31Q72 33 72 50" fill="none" stroke="#7ea5d0" strokeWidth="2"/>
+                              <path d="M60 28V13" stroke="#d8c18d" strokeWidth="3"/>
+                              <path d="M60 13L74 17L60 22Z" fill="#315c91" stroke="#e5d1a2" strokeWidth="1"/>
+                              <path d="M42 54H78" stroke="#f0dfbd" strokeWidth="4"/>
+                              <path d="M45 55L40 61H80L75 55Z" fill="#c6ad83" stroke="#8f7c60" strokeWidth="1.5"/>
+                              <path d="M12 128L12 105M111 126L111 102" stroke="#76543c" strokeWidth="3"/>
+                              {[[12,104],[111,101]].map(([x,y],i)=><g key={'court-tree-'+i}>
+                                <circle cx={x} cy={y-5} r="10" fill="#347a40" stroke="#a7ca7b" strokeWidth="1.5"/>
+                                <circle cx={x-5} cy={y} r="7" fill="#4a9847"/>
+                                <circle cx={x+5} cy={y} r="7" fill="#5aa34a"/>
+                              </g>)}
+                              {[[19,151],[107,149],[29,157],[97,157]].map(([x,y],i)=><g key={'court-shrub-'+i}>
+                                <ellipse cx={x} cy={y} rx="6" ry="3.5" fill="#377b40"/>
+                                <circle cx={x-2} cy={y-2} r="3" fill="#6bad52"/>
+                                <circle cx={x+3} cy={y-2} r="3" fill="#4b9745"/>
+                              </g>)}
+                              <path d="M7 120V110M115 119V109" stroke="#4d4d52" strokeWidth="2"/>
+                              <circle cx="7" cy="108" r="3" fill="#ffe5a0" stroke="#ad8a4d" strokeWidth="1"/>
+                              <circle cx="115" cy="107" r="3" fill="#ffe5a0" stroke="#ad8a4d" strokeWidth="1"/>
+                              <path d="M7 156L20 148M101 157L116 147" stroke="#f4e7cd" strokeWidth="2"/>
+                            </g>}
+                            {type==='townhall'&&<g>
+                              <path d="M4 132L28 112H114L91 151H4Z" fill="#c5b58c"/>
+                              <path d="M23 77H92V139H23Z" fill="#e4d9bd" stroke="#8d8068" strokeWidth="2"/>
+                              <path d="M92 77L111 63V125L92 139Z" fill="#a9987d"/>
+                              <path d="M14 78L58 50L102 78Z" fill="#c8b58f" stroke="#87765e" strokeWidth="2"/>
+                              <path d="M43 53Q58 22 73 53Z" fill="#b8c9c1" stroke="#7b8d83" strokeWidth="2"/>
+                              <path d="M58 22V12" stroke="#e8d9b4" strokeWidth="3"/>
+                              {Array.from({length:4},(_,i)=><g key={'column-'+i}><rect x={31+i*16} y="86" width="6" height="49" fill="#f4ead3"/><path d={'M'+(28+i*16)+' 86h12'} stroke="#a99a7d" strokeWidth="4"/></g>)}
+                              <rect x="52" y="116" width="15" height="23" fill="#7d6548"/>
+                            </g>}
+                            {(type==='park'||type==='green')&&<g className="full-green-park-3d">
+                              {/* Raised park plinth: visible side faces create a stronger isometric footprint. */}
+                              <path d="M1 7L64 1L129 7V179L64 185L1 179Z" fill="#294d31" stroke="#1b3827" strokeWidth="2"/>
+                              <path d="M1 169L64 175L129 169V179L64 185L1 179Z" fill="#315d37"/>
+                              <path d="M129 7V169L121 174V12Z" fill="#397341" opacity=".9"/>
+                              <rect x="1" y="1" width="128" height="174" rx="7" fill="#4f9b42" stroke="#d7e5a5" strokeWidth="3"/>
+                              <path d="M5 88L64 42L125 88L64 166Z" fill="#75b957" opacity=".8"/>
+                              <path d="M8 88L64 43L121 88L64 163Z" fill="none" stroke="#e4d4b0" strokeWidth="12" strokeLinejoin="round"/>
+                              <path d="M8 88L64 43L121 88L64 163Z" fill="none" stroke="#f8edcf" strokeWidth="2" strokeLinejoin="round"/>
+                              {/* Fine stone joints and planted lawn islands. */}
+                              <path d="M64 45L64 161M10 88L64 129L119 88M36 65L64 86L92 65" fill="none" stroke="#c9b895" strokeWidth="1" strokeDasharray="2 5" opacity=".7"/>
+                              <path d="M5 87L18 77L31 87L18 97Z M98 110L111 101L123 110L111 119Z" fill="#4a963d" stroke="#a8cb78" strokeWidth="1"/>
+                              <path d="M5 87L18 77L31 87L18 97Z M98 110L111 101L123 110L111 119Z" fill="none" stroke="#d4e4a0" strokeWidth="1" strokeDasharray="2 2"/>
+
+                              <path d="M64 42L64 12M8 88L36 109M121 88L92 109M64 163L64 133" stroke="#e4d4b0" strokeWidth="8" strokeLinecap="round"/>
+                              <path d="M64 42L64 12M8 88L36 109M121 88L92 109M64 163L64 133" stroke="#f8edcf" strokeWidth="1.5" strokeDasharray="4 5"/>
+                              <ellipse cx="64" cy="88" rx="23" ry="17" fill="#c9b999" stroke="#8f8067" strokeWidth="2"/>
+                              <ellipse cx="64" cy="86" rx="16" ry="11" fill="#168fc0" stroke="#f4e8d0" strokeWidth="3"/>
+                              <ellipse cx="64" cy="86" rx="10" ry="6" fill="#42c4dd" stroke="#b5eced" strokeWidth="1.5"/>
+                              <path d="M64 83Q58 72 64 68Q70 73 64 83M64 82Q73 74 76 78Q73 85 64 82" fill="#f3fbf7" stroke="#b7e9e9" strokeWidth="1"/>
+                              <path d="M64 83V71" stroke="#f6ffff" strokeWidth="2"/>
+                              <path d="M64 68L61 75L67 75Z" fill="#e8ffff"/>
+                              <path d="M13 44L28 32L43 44L28 56Z" fill="#9b7049" stroke="#654b35" strokeWidth="2"/>
+                              <path d="M17 43L28 34L39 43V58H17Z" fill="#bd8952" stroke="#654b35" strokeWidth="1.5"/>
+                              <path d="M15 43L28 29L41 43" fill="#754b2d" stroke="#e2bb79" strokeWidth="2.5"/>
+                              <path d="M21 47V57M35 47V57" stroke="#f1d49b" strokeWidth="2"/>
+                              <path d="M89 28L111 28L120 42L98 42Z" fill="#d7a24a" stroke="#8a6138" strokeWidth="2"/>
+                              <path d="M94 26L115 26L123 39L102 39Z" fill="#e5bb62" stroke="#8a6138" strokeWidth="1.5"/>
+                              <path d="M98 39V58M108 39V58M119 39V58" stroke="#4776a0" strokeWidth="2.5"/>
+                              <path d="M96 48L119 48M98 54L120 54" stroke="#d84f3f" strokeWidth="2.5"/>
+                              <path d="M94 25L104 16L115 25Z" fill="#e74d3e" stroke="#a73a34" strokeWidth="1.5"/>
+                              <path d="M87 61L101 53L115 61L101 69Z" fill="#d5b27b" stroke="#9b7c51" strokeWidth="1.5"/>
+                              <path d="M11 126L24 118L37 126L24 134Z" fill="#a5c66c" stroke="#58804a" strokeWidth="1.5"/>
+                              <path d="M88 128L103 119L117 127L102 136Z" fill="#a5c66c" stroke="#58804a" strokeWidth="1.5"/>
+                              {[[14,21],[43,16],[91,18],[116,19],[15,153],[110,153],[28,69],[100,99],[34,137],[92,146],[49,29],[78,151]].map(([tx,ty],i)=><g key={'park-tree-3d-'+i}>
+                                <ellipse cx={tx+2} cy={ty+8} rx="9" ry="5" fill="#24442b" opacity=".35"/>
+                                <path d={'M'+tx+' '+(ty+2)+'v12'} stroke="#765039" strokeWidth="3"/>
+                                <path d={'M'+(tx-5)+' '+(ty+10)+'q5 -5 10 0'} fill="none" stroke="#173b25" strokeWidth="2" opacity=".55"/>
+                                <ellipse cx={tx+2} cy={ty+1} rx={i%3===0?11:8} ry={i%3===0?7:5.5} fill="#17472a" opacity=".34"/>
+                                <circle cx={tx} cy={ty-3} r={i%3===0?10:7} fill={i%2?'#236637':'#398d38'} stroke="#b8df86" strokeWidth="1.5"/>
+                                <ellipse cx={tx-2} cy={ty-7} rx={i%3===0?7:5} ry="4.5" fill={i%2?'#4b9d45':'#65b84b'} opacity=".95"/>
+                                <circle cx={tx-3} cy={ty-6} r="3" fill="#b0e477"/>
+                                <circle cx={tx+3} cy={ty-1} r="2.5" fill="#75c94c"/>
+                                <circle cx={tx+4} cy={ty-6} r="1.7" fill="#d0ed91" opacity=".9"/>
+                              </g>)}
+                              {[[43,75],[83,75],[44,111],[84,112],[21,95],[108,94]].map(([bx,by],i)=><g key={'park-flowerbed-'+i}>
+                                <ellipse cx={bx} cy={by} rx="9" ry="5" fill="#477a3e" stroke="#d5dca0" strokeWidth="1.2"/>
+                                <circle cx={bx-4} cy={by-1} r="2" fill={i%2?'#f18ab2':'#f6d05a'}/>
+                                <circle cx={bx+1} cy={by-2} r="2" fill="#fff0d0"/>
+                                <circle cx={bx+5} cy={by+1} r="2" fill="#e86b85"/>
+                              </g>)}
+                              {[[47,58],[80,116],[31,93],[97,91]].map(([bx,by],i)=><g key={'park-bench-3d-'+i}>
+                                <path d={'M'+(bx-5)+' '+by+'h10'} stroke="#744d31" strokeWidth="3.5" strokeLinecap="round"/>
+                                <path d={'M'+(bx-4)+' '+(by-2)+'v5M'+(bx+4)+' '+(by-2)+'v5'} stroke="#e2c99a" strokeWidth="1.5"/>
+                              </g>)}
+                              <path d="M3 9L3 166M127 9V166" stroke="#dce8c3" strokeWidth="1.5" opacity=".8"/>
+                              {Array.from({length:8},(_,i)=><g key={'park-lamp-'+i}>
+                                <path d={'M'+(8+i*16)+' '+(i%2?7:168)+'v-8'} stroke="#4a4b40" strokeWidth="1.5"/>
+                                <circle cx={8+i*16} cy={i%2?7:160} r="2.5" fill="#fff2b0" stroke="#786c50" strokeWidth="1"/>
+                              </g>)}
+                            </g>}
+                            {type==='taxi'&&<g className="taxi-dispatch-office-3d">
+                              <path d="M3 141L29 121H118L93 158H3Z" fill="#a5ad91" stroke="#d8d0b8" strokeWidth="2"/>
+                              <path d="M9 134L31 120H113L92 143H9Z" fill="#6c9659"/>
+                              <path d="M16 78H92V137H16Z" fill="#e4d4bd" stroke="#827467" strokeWidth="2"/>
+                              <path d="M92 78L115 61V122L92 137Z" fill="#c6ad90" stroke="#827467" strokeWidth="2"/>
+                              <path d="M9 78L34 52H115L92 78Z" fill="#f4e7d2" stroke="#92806d" strokeWidth="2"/>
+                              <path d="M16 87H92V94H16Z" fill="#43a7a5"/>
+                              <path d="M16 116H92V124H16Z" fill="#d2a35a"/>
+                              <path d="M92 87L115 70V78L92 94Z" fill="#318c91"/>
+                              <path d="M92 116L115 99V107L92 124Z" fill="#bd914f"/>
+                              {Array.from({length:3},(_,i)=><g key={'taxi-office-window-'+i}>
+                                <rect x={22+i*22} y="98" width="16" height="15" rx="1" fill="#78b8c5" stroke="#f4e9d8" strokeWidth="2"/>
+                                <path d={'M'+(30+i*22)+' 98V113'} stroke="#d9eeee" strokeWidth="1.5"/>
+                              </g>)}
+                              <path d="M98 97L111 87V114L98 124Z" fill="#76b7c1" stroke="#eee5d4" strokeWidth="1.5"/>
+                              <rect x="43" y="124" width="26" height="13" fill="#58757a" stroke="#f2e7d5" strokeWidth="2"/>
+                              <path d="M56 124V137" stroke="#e0e9df" strokeWidth="1.5"/>
+                              <path d="M14 78L34 54H93V78Z" fill="#eadac2" stroke="#a48d70" strokeWidth="2"/>
+                              <path d="M15 46L34 28H95V53H15Z" fill="#f0c044" stroke="#9e702e" strokeWidth="2"/>
+                              <rect x="20" y="32" width="68" height="18" rx="2" fill="#f2bd35" stroke="#986c2b" strokeWidth="1.5"/>
+                              <text x="54" y="44" textAnchor="middle" fontSize="8.5" fontWeight="bold" fill="#342b1d">اداره تاکسیرانی</text>
+                              <path d="M25 53H88" stroke="#f8e6b5" strokeWidth="3"/>
+                              <path d="M32 18V69" stroke="#776b50" strokeWidth="2"/>
+                              <path d="M34 20L52 26L34 33Z" fill="#fff" stroke="#b8b2a1" strokeWidth="1"/>
+                              <path d="M34 25H52" stroke="#23945a" strokeWidth="3"/>
+                              <path d="M34 31H52" stroke="#d34a43" strokeWidth="3"/>
+                              <path d="M32 20L32 32" stroke="#d6d1c5" strokeWidth="1"/>
+                              <rect x="35" y="12" width="24" height="10" rx="2" fill="#5f6b6d" stroke="#ded5c2" strokeWidth="1.5"/>
+                              <circle cx="47" cy="17" r="3" fill="#39484a"/>
+                              <path d="M72 18L85 11L98 18L85 25Z" fill="#2d78b5" stroke="#e0e8df" strokeWidth="1.5"/>
+                              <path d="M76 17L85 13L93 17L84 22Z" fill="#8bc5df"/>
+                              <path d="M5 145H97" stroke="#eee3ce" strokeWidth="3"/>
+                              {[[14,119],[108,126],[20,145],[101,145],[10,91],[112,91]].map(([tx,ty],i)=><g key={'taxi-landscape-'+i}>
+                                <circle cx={tx} cy={ty+5} r="7" fill="#365b37" opacity=".3"/>
+                                <circle cx={tx} cy={ty} r={i<2?9:6} fill={i%2?'#4b8548':'#61964e'} stroke="#b2cc87" strokeWidth="1.3"/>
+                                <circle cx={tx-2} cy={ty-3} r="2.5" fill="#91b96b"/>
+                              </g>)}
+                              <path d="M7 139L29 122H41L24 148Z" fill="#d7d0c0"/>
+                              <path d="M79 141L98 124H113L97 149Z" fill="#d7d0c0"/>
+                              <g transform="translate(14 145) scale(.43)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#f0bf35" stroke="#62543a" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#a8d1d8" stroke="#62543a" strokeWidth="2"/>
+                                <rect x="34" y="-25" width="13" height="5" rx="1" fill="#f7dc6d"/>
+                                <circle cx="18" cy="17" r="7" fill="#30383b"/><circle cx="65" cy="17" r="7" fill="#30383b"/>
+                              </g>
+                              <g transform="translate(72 145) scale(.43)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#e9b72e" stroke="#62543a" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#a8d1d8" stroke="#62543a" strokeWidth="2"/>
+                                <rect x="34" y="-25" width="13" height="5" rx="1" fill="#f7dc6d"/>
+                                <circle cx="18" cy="17" r="7" fill="#30383b"/><circle cx="65" cy="17" r="7" fill="#30383b"/>
+                              </g>
+                            </g>}
+                            {type==='realtor'&&<g className="realtor-office-3d">
+                              <path d="M5 140L30 121H116L92 157H5Z" fill="#b9a98d" stroke="#e5d7bd" strokeWidth="2"/>
+                              <path d="M10 133L31 120H113L92 141H10Z" fill="#d9d4c7"/>
+                              <path d="M17 76H91V137H17Z" fill="#d8c6ae" stroke="#776b61" strokeWidth="2"/>
+                              <path d="M91 76L113 60V122L91 137Z" fill="#b58a68" stroke="#776b61" strokeWidth="2"/>
+                              <path d="M10 76L34 51H113L91 76Z" fill="#f1e4d3" stroke="#88776b" strokeWidth="2"/>
+                              <path d="M17 85H91V93H17Z" fill="#236fa7"/>
+                              <path d="M17 115H91V123H17Z" fill="#df8741"/>
+                              <path d="M91 85L113 69V77L91 93Z" fill="#1e5c92"/>
+                              <path d="M91 115L113 99V107L91 123Z" fill="#c76f34"/>
+                              <rect x="24" y="98" width="16" height="15" fill="#75b9d0" stroke="#f3e7d4" strokeWidth="2"/>
+                              <rect x="46" y="98" width="16" height="15" fill="#75b9d0" stroke="#f3e7d4" strokeWidth="2"/>
+                              <rect x="68" y="98" width="16" height="15" fill="#75b9d0" stroke="#f3e7d4" strokeWidth="2"/>
+                              <path d="M32 98V113M54 98V113M76 98V113" stroke="#d7eef0" strokeWidth="1.5"/>
+                              <rect x="43" y="124" width="24" height="13" fill="#355d72" stroke="#f1e6d5" strokeWidth="2"/>
+                              <path d="M55 124V137" stroke="#dce8df" strokeWidth="1.5"/>
+                              <path d="M14 76L30 59H95V76Z" fill="#f5eee2" stroke="#a78b6c" strokeWidth="2"/>
+                              <path d="M20 78L20 53L38 35L58 53V78Z" fill="#2d78ad" stroke="#f2d18a" strokeWidth="3"/>
+                              <path d="M16 53L38 30L61 53" fill="none" stroke="#f1b94c" strokeWidth="6" strokeLinejoin="round"/>
+                              <rect x="24" y="56" width="29" height="19" rx="2" fill="#2373aa" stroke="#f7cf69" strokeWidth="3"/>
+                              <text x="38.5" y="70" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#fff4d5">املاک</text>
+                              <path d="M22 80H87" stroke="#f4bd4c" strokeWidth="5"/>
+                              <rect x="26" y="79" width="60" height="17" rx="2" fill="#2373aa" stroke="#f5d078" strokeWidth="2"/>
+                              <text x="56" y="86" textAnchor="middle" fontSize="5.8" fontWeight="bold" fill="#fff">مشاور املاک</text>
+                              <text x="56" y="93" textAnchor="middle" fontSize="4.7" fontWeight="bold" fill="#ffe18b">REAL ESTATE</text>
+                              <path d="M96 98L109 89V111L96 120Z" fill="#2773a5" stroke="#e8d9bf" strokeWidth="2"/>
+                              <path d="M99 103L104 99L109 103L104 107Z" fill="#f3c35b"/>
+                              <rect x="31" y="18" width="26" height="14" rx="2" fill="#6c7780" stroke="#e8dfd1" strokeWidth="2"/>
+                              <circle cx="44" cy="25" r="5" fill="#414b53" stroke="#d7d9d3" strokeWidth="1.5"/>
+                              <path d="M40 25H48M44 21V29" stroke="#b8c2c1" strokeWidth="1"/>
+                              <path d="M71 23L83 15L96 23L84 31Z" fill="#2d77b5" stroke="#dce8e7" strokeWidth="1.5"/>
+                              <path d="M75 22L83 17L90 22L82 27Z" fill="#8bc5df"/>
+                              <path d="M10 142H94" stroke="#f4ead8" strokeWidth="3"/>
+                              {[[15,119],[105,126],[20,145],[101,145]].map(([tx,ty],i)=><g key={'realtor-landscape-'+i}>
+                                <circle cx={tx} cy={ty+5} r="7" fill="#365b37" opacity=".3"/>
+                                <circle cx={tx} cy={ty} r="7" fill={i%2?'#4c8546':'#61944e'} stroke="#a8c77d" strokeWidth="1.3"/>
+                              </g>)}
+                              <g transform="translate(7 146) scale(.31)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#2889c5" stroke="#52636a" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#b8dce2" stroke="#52636a" strokeWidth="2"/>
+                                <circle cx="18" cy="17" r="7" fill="#30383b"/><circle cx="65" cy="17" r="7" fill="#30383b"/>
+                              </g>
+                              <g transform="translate(78 146) scale(.31)">
+                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#e7a5d1" stroke="#52636a" strokeWidth="2"/>
+                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#b8dce2" stroke="#52636a" strokeWidth="2"/>
+                                <circle cx="18" cy="17" r="7" fill="#30383b"/><circle cx="65" cy="17" r="7" fill="#30383b"/>
+                              </g>
+                              <path d="M5 148L17 140L27 148" fill="none" stroke="#e8dfcc" strokeWidth="2"/>
+                            </g>}
+                            {type==='factory'&&<g className="factory-animated-visual">
+                              <path d="M9 132L30 113H112L91 150H9Z" fill="#aeb49e"/>
+                              <path d="M24 80L48 62V79L70 62V79L91 62V139H24Z" fill="#8a9690" stroke="#d7d8c6" strokeWidth="3"/>
+                              <path d="M34 62V35H48V62M77 62V27H91V62" fill="#687c7a" stroke="#d7d8c6" strokeWidth="3"/>
+                              <g className="factory-smoke" fill="#d9dfd6" pointerEvents="none">
+                                <circle className="smoke-puff smoke-puff-one" cx="41" cy="31" r="5"/>
+                                <circle className="smoke-puff smoke-puff-two" cx="84" cy="23" r="4.5"/>
+                                <circle className="smoke-puff smoke-puff-three" cx="45" cy="25" r="3.5"/>
+                              </g>
+                              <rect x="37" y="98" width="17" height="22" fill="#385a61"/>
+                              <rect x="65" y="98" width="17" height="22" fill="#385a61"/>
+                              <path d="M24 83H91" stroke="#e0b85d" strokeWidth="4"/>
+                            </g>}
+                            {type==='club'&&<g className="nightclub-3d-reference">
+                              <path d="M1 143L26 119H119L96 160H1Z" fill="#343a48" stroke="#b8a9b5" strokeWidth="2"/>
+                              <path d="M7 139L29 119H113L91 151H7Z" fill="#343b43" stroke="#d4c7b7" strokeWidth="1.5"/>
+                              <path d="M14 135L35 115H108L88 146H14Z" fill="#303345" stroke="#c6a9c2" strokeWidth="2"/>
+                              <path d="M22 75Q22 52 43 48L85 48L101 61V126L83 139H27Q20 135 20 124Z" fill="#252c48" stroke="#e0b2d7" strokeWidth="2.5"/>
+                              <path d="M22 75Q22 55 42 51L63 51V125Q63 136 52 136H28Q20 132 20 122Z" fill="#203d59" stroke="#c77ce7" strokeWidth="2"/>
+                              <path d="M63 51H86L101 62V124L84 137H63Z" fill="#172944" stroke="#b87be2" strokeWidth="2"/>
+                              <path d="M27 81Q28 62 44 59H59V123Q59 131 51 131H31Q26 128 26 120Z" fill="#275b7b" stroke="#7ee5f2" strokeWidth="1.5"/>
+                              <path d="M31 83Q33 66 46 64H57V121Q57 127 50 127H34Z" fill="#326c8d"/>
+                              <path d="M64 59H83L96 68V119L82 130H64Z" fill="#263e61" stroke="#8fd7e9" strokeWidth="1.5"/>
+                              <path d="M29 91Q43 84 58 91M29 108Q43 101 58 108M66 91H94M66 109H94" stroke="#a8e7f2" strokeWidth="1.4" opacity=".8"/>
+                              {Array.from({length:6},(_,i)=><g key={'club-dancer-'+i}>
+                                <circle cx={33+i*9} cy={105+(i%2)*3} r="2.1" fill="#16182a"/>
+                                <path d={'M'+(33+i*9)+' '+(108+(i%2)*3)+'v9m0 -6l-3 4m3 -4l3 3m-3 3l-2 5m2 -5l3 5'} stroke="#17172a" strokeWidth="2" strokeLinecap="round"/>
+                              </g>)}
+                              <path d="M18 72Q18 47 43 43H84Q105 44 107 65" fill="none" stroke="#e94de9" strokeWidth="5"/>
+                              <path d="M18 72Q18 47 43 43H84Q105 44 107 65" fill="none" stroke="#ffb5ff" strokeWidth="1.4"/>
+                              <path d="M21 123H102" stroke="#ed4be9" strokeWidth="4"/>
+                              <path d="M29 48L47 31H94L106 45L91 60H45Z" fill="#202a45" stroke="#d6b1d5" strokeWidth="2"/>
+                              <path d="M42 43L53 33H91L100 44L88 54H48Z" fill="#252d4a"/>
+                              <path d="M54 31L61 21H94L104 32L94 43H58Z" fill="#293451" stroke="#a879c8" strokeWidth="1.5"/>
+                              <path d="M77 26H102L111 36L101 47H78Z" fill="#242b47" stroke="#e9b5e5" strokeWidth="2"/>
+                              <path d="M83 31H106L111 37L103 45H83Z" fill="#302b50"/>
+                              <path d="M84 34L94 30L101 34L94 40Z" fill="none" stroke="#f04bea" strokeWidth="2"/>
+                              <path d="M90 29L96 40L102 29" fill="none" stroke="#ff73f4" strokeWidth="2"/>
+                              <path d="M91 41H108" stroke="#f65cf0" strokeWidth="2"/>
+                              <text x="94" y="52" textAnchor="middle" fontSize="10" fontWeight="900" fill="#ff75f4" stroke="#8b329b" strokeWidth=".5">CLUB</text>
+                              <path d="M72 138H96V151H72Z" fill="#a62f49" stroke="#e9c3a0" strokeWidth="1.5"/>
+                              <path d="M77 138V151M84 138V151M91 138V151" stroke="#f2d6c5" strokeWidth="1"/>
+                              <path d="M75 137L85 127L96 137" fill="#f3d9b4" stroke="#c9a477" strokeWidth="1.5"/>
+                              <path d="M12 132L12 107M112 132L112 104" stroke="#74553c" strokeWidth="3"/>
+                              <path d="M12 108Q-1 99 4 91Q12 96 14 103Q17 91 26 91Q25 102 15 108Q26 105 29 113Q19 116 12 108" fill="#37935d" stroke="#21694b" strokeWidth="1"/>
+                              <path d="M112 105Q99 96 103 87Q112 93 114 100Q119 87 127 89Q125 100 115 106Q126 103 129 111Q119 114 112 105" fill="#37935d" stroke="#21694b" strokeWidth="1"/>
+                              {[[17,140],[106,139],[39,147],[59,146]].map(([x,y],i)=><g key={'club-shrub-'+i}>
+                                <circle cx={x} cy={y} r="5" fill="#34794a"/><circle cx={x-2} cy={y-2} r="3" fill="#69b65b"/>
+                              </g>)}
+                              {[[10,119],[108,120],[31,151],[101,151]].map(([x,y],i)=><g key={'club-lamp-'+i}>
+                                <path d={'M'+x+' '+y+'v-12'} stroke="#3b3e4c" strokeWidth="2"/>
+                                <circle cx={x} cy={y-13} r="2.8" fill="#fff0b0" stroke="#c8a86d" strokeWidth="1"/>
+                              </g>)}
+                            </g>}
+                            {type==='casino'&&<g className="casino-tower-3d">
+                              <path d="M1 146L28 119H119L96 163H1Z" fill="#39433d" stroke="#c6a45e" strokeWidth="2"/>
+                              <path d="M8 142L31 121H113L92 154H8Z" fill="#344c3c" stroke="#7d9a57" strokeWidth="2"/>
+                              <path d="M14 137L34 119H109L91 148H14Z" fill="#252c43" stroke="#e9b64d" strokeWidth="2"/>
+                              <path d="M34 47Q34 34 47 34H79Q93 34 93 48V121Q93 137 79 137H47Q33 137 33 121Z" fill="#17264b" stroke="#e6a936" strokeWidth="3"/>
+                              <path d="M93 48L109 37V115L93 130Z" fill="#151f3e" stroke="#b77c2c" strokeWidth="2"/>
+                              <path d="M39 49Q39 40 48 40H78Q87 40 87 49V122Q87 130 78 130H48Q39 130 39 122Z" fill="#243f70"/>
+                              <path d="M40 57H87M40 80H87M40 103H87M40 124H87" stroke="#e7ad3f" strokeWidth="3.5"/>
+                              {Array.from({length:5},(_,i)=><g key={'casino-window-column-'+i}>
+                                <path d={'M'+(44+i*9)+' 58V76M'+(44+i*9)+' 82V99M'+(44+i*9)+' 105V121'} stroke="#76c5e0" strokeWidth="4" opacity=".9"/>
+                                <path d={'M'+(45+i*9)+' 58V76M'+(45+i*9)+' 82V99M'+(45+i*9)+' 105V121'} stroke="#d7f0f3" strokeWidth="1" opacity=".8"/>
+                              </g>)}
+                              <path d="M28 66Q16 72 16 88V119Q16 132 30 136" fill="none" stroke="#eab545" strokeWidth="7"/>
+                              <path d="M28 66Q16 72 16 88V119Q16 132 30 136" fill="none" stroke="#fff0a0" strokeWidth="1.8"/>
+                              <path d="M88 66Q103 70 103 88V113" fill="none" stroke="#eab545" strokeWidth="6"/>
+                              <path d="M31 38Q31 27 44 27H82Q96 27 96 40V48H31Z" fill="#1d315d" stroke="#f0c04e" strokeWidth="3"/>
+                              <path d="M40 29H87V37H40Z" fill="#31518a"/>
+                              <circle cx="64" cy="33" r="10" fill="#dcae45" stroke="#fff0a2" strokeWidth="2"/>
+                              <text x="64" y="37" textAnchor="middle" fontSize="12" fontWeight="900" fill="#273455">♠</text>
+                              <path d="M57 27V10M64 27V3M71 27V13" stroke="#f6c64e" strokeWidth="2.5" strokeLinecap="round"/>
+                              <circle cx="64" cy="3" r="2" fill="#fff3ac"/>
+                              <path d="M23 118Q23 105 36 105H91Q105 105 105 119V139H23Z" fill="#272b4a" stroke="#edb642" strokeWidth="3"/>
+                              <path d="M27 117Q27 109 38 109H89Q101 109 101 119V124H27Z" fill="#4a2867" stroke="#f079d9" strokeWidth="2"/>
+                              <path d="M29 123H100" stroke="#ff9ce8" strokeWidth="2"/>
+                              <path d="M27 126H101V139H27Z" fill="#dca73c" stroke="#fff0a0" strokeWidth="2"/>
+                              <rect x="34" y="127" width="60" height="10" rx="3" fill="#35204f" stroke="#f18ee7" strokeWidth="1.5"/>
+                              <text x="64" y="135" textAnchor="middle" fontSize="8" fontWeight="900" fill="#ffe17b">CASINO</text>
+                              <path d="M39 109L46 99L54 108L62 97L70 108L78 99L88 109" fill="#fff0d6" stroke="#d9a83d" strokeWidth="1.5"/>
+                              <path d="M45 103L50 98L55 103L50 108Z" fill="#d94758"/><path d="M59 103L64 98L69 103L64 108Z" fill="#f3f0e5"/><path d="M73 103L78 98L83 103L78 108Z" fill="#25354e"/>
+                              <path d="M42 139H86V151H42Z" fill="#e7b44a" stroke="#fff0a0" strokeWidth="2"/>
+                              <path d="M47 140V151M56 140V151M65 140V151M74 140V151M83 140V151" stroke="#694a2d" strokeWidth="2"/>
+                              <path d="M53 151L64 160L75 151" fill="#b83242" stroke="#f5d477" strokeWidth="2"/>
+                              <path d="M27 50Q27 43 35 40L42 39" fill="none" stroke="#f4c85a" strokeWidth="4"/>
+                              <path d="M90 41L101 33" stroke="#f4c85a" strokeWidth="4"/>
+                              {[[15,129],[112,128],[20,148],[105,148]].map(([x,y],i)=><g key={'casino-palm-'+i}>
+                                <path d={'M'+x+' '+(y+10)+'l-1 -13'} stroke="#80613b" strokeWidth="3"/>
+                                <path d={'M'+(x-10)+' '+(y-2)+'q8 -12 12 0q8 -13 12 0q-10 -4 -12 5q-5 -7 -12 -5'} fill="#4d9b43" stroke="#2e6e3c" strokeWidth="1"/>
+                              </g>)}
+                              {[[10,136],[115,137]].map(([x,y],i)=><g key={'casino-fountain-'+i} className="casino-fountain-water">
+                                <ellipse cx={x} cy={y+5} rx="10" ry="5" fill="#6aa8c2" stroke="#e4d8ba" strokeWidth="2"/>
+                                <path d={'M'+x+' '+y+'q-4 -9 0 -12q4 5 0 12'} fill="none" stroke="#8be5fa" strokeWidth="2"/>
+                              </g>)}
+                              {[[28,153],[96,153],[13,115],[113,115]].map(([x,y],i)=><g key={'casino-light-'+i}>
+                                <path d={'M'+x+' '+y+'v-10'} stroke="#333b48" strokeWidth="2"/>
+                                <circle cx={x} cy={y-11} r="3" fill="#ffe58b" stroke="#fff4c4" strokeWidth="1"/>
+                              </g>)}
+                              <path d="M4 157H97" stroke="#eee0bf" strokeWidth="3"/>
+                            </g>}
+                            {type==='tower'&&<g className="mf-skyscraper-3d">
+                              {/* Deep podium and cast shadow */}
+                              <path d="M3 145L31 119H120L96 164H3Z" fill="#192b31" opacity=".55"/>
+                              <path d="M7 139L31 119H116L94 151H7Z" fill="#687c79" stroke="#d7d1b7" strokeWidth="2"/>
+                              <path d="M13 134L34 113H111L91 145H13Z" fill="#9ba99d" stroke="#e5ddc5" strokeWidth="2"/>
+                              <path d="M19 126L39 108H103L85 137H19Z" fill="#354d55" stroke="#c6d6d1" strokeWidth="2"/>
+                              {/* Main tower: front face, right side and roof */}
+                              <path d="M39 44L91 44L91 125L39 125Z" fill="#397b8a" stroke="#d8e6df" strokeWidth="2"/>
+                              <path d="M91 44L108 32L108 113L91 125Z" fill="#214d5c" stroke="#9bb9b8" strokeWidth="2"/>
+                              <path d="M29 44L48 25L108 25L91 44Z" fill="#b9d1c9" stroke="#e2ece2" strokeWidth="2"/>
+                              <path d="M48 25L108 25L108 32L48 32Z" fill="#6d9ba0"/>
+                              {/* Stepped crown and rooftop mechanical penthouse */}
+                              <path d="M47 25V15L57 7H83L92 15V25Z" fill="#477d89" stroke="#d8e6df" strokeWidth="2"/>
+                              <path d="M57 15H83V25H57Z" fill="#83b5b7"/>
+                              <path d="M67 7V-2M72 7V-8" stroke="#c8d8cf" strokeWidth="2"/>
+                              <circle cx="72" cy="-9" r="2" fill="#f3d48b"/>
+                              <path d="M39 48L91 48M39 64L91 64M39 80L91 80M39 96L91 96M39 112L91 112" stroke="#c4e0dc" strokeWidth="2" opacity=".85"/>
+                              <path d="M91 48L108 36M91 64L108 52M91 80L108 68M91 96L108 84M91 112L108 100" stroke="#86b4b8" strokeWidth="1.8"/>
+                              {/* Repeating glazed window bays */}
+                              {Array.from({length:5},(_,i)=><g key={'tower-floor-'+i}>
+                                <path d={'M'+(44+i*9)+' 51V61M'+(44+i*9)+' 67V77M'+(44+i*9)+' 83V93M'+(44+i*9)+' 99V109'} stroke="#a9dce2" strokeWidth="4"/>
+                                <path d={'M'+(45+i*9)+' 51V61M'+(45+i*9)+' 67V77M'+(45+i*9)+' 83V93M'+(45+i*9)+' 99V109'} stroke="#e3f3eb" strokeWidth="1" opacity=".8"/>
+                              </g>)}
+                              <path d="M39 44V125M91 44V125" stroke="#e1e9dd" strokeWidth="2"/>
+                              <path d="M98 41V119" stroke="#8ab7b9" strokeWidth="1.5" opacity=".8"/>
+                              {/* Illuminated crown band and corner highlights */}
+                              <path d="M38 43H92" stroke="#f0d58f" strokeWidth="3"/>
+                              <path d="M39 122H91L103 114" fill="none" stroke="#f0d58f" strokeWidth="3"/>
+                              {/* Podium glazing and grand entrance */}
+                              <path d="M27 126L43 110H91L78 132H27Z" fill="#254b58" stroke="#d6e0d2" strokeWidth="1.5"/>
+                              <path d="M34 124L45 113H55L47 126Z" fill="#9bd1d4"/>
+                              <path d="M58 126L67 113H78L70 126Z" fill="#8bc3cc"/>
+                              <path d="M79 126L87 113H94L87 126Z" fill="#6ba6b3"/>
+                              <path d="M51 127L61 115H73L65 130Z" fill="#172f3b" stroke="#e6d9b8" strokeWidth="1.5"/>
+                              <path d="M47 132L65 132L72 139H40Z" fill="#d9c9a8" stroke="#8d8d78" strokeWidth="1.5"/>
+                              <path d="M30 141H96" stroke="#f1e4c5" strokeWidth="3"/>
+                              {/* Architectural lighting */}
+                              <path d="M36 47V119M94 45L105 37V110" stroke="#f5d58b" strokeWidth="1.5" opacity=".8"/>
+                              <circle cx="45" cy="134" r="2" fill="#ffe5a0"/>
+                              <circle cx="84" cy="134" r="2" fill="#ffe5a0"/>
+                            </g>}
+                            <text x="65" y="169" textAnchor="middle" fontSize="10" fontWeight="bold" letterSpacing=".6" fill="#f5edda" stroke="#26352a" strokeWidth="2" paintOrder="stroke">{labels[type]}</text>
+                          </g>;
+                        })}
+                        <g transform={'translate('+(x+8)+' '+(y-25)+')'}>
+                          <rect width="100" height="22" rx="8" fill="#14251f" stroke="#dfc28c" strokeWidth="2"/>
+                          <text x="50" y="15" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#fff0cc">{c+1}-{r+1}</text>
+                        </g>
+                      </g>;
+                    })()}
+                  </g>
+                  {!(r===0&&c===2)&&<g className="block-internal-alleys">
+                    <path d={'M'+(x+150)+' '+(y+5)+'V'+(y+h-5)+' M'+(x+5)+' '+(y+195)+'H'+(x+w-5)} stroke="#303936" strokeWidth="14"/>
+                    <path d={'M'+(x+150)+' '+(y+5)+'V'+(y+h-5)+' M'+(x+5)+' '+(y+195)+'H'+(x+w-5)} stroke="url(#nc-asphalt-grain)" strokeWidth="10" opacity=".62" pointerEvents="none"/>
+                    <path d={'M'+(x+150)+' '+(y+5)+'V'+(y+h-5)+' M'+(x+5)+' '+(y+195)+'H'+(x+w-5)} stroke="#c9bd99" strokeWidth="1.8" strokeDasharray="9 10" opacity=".85"/>
+                  </g>}
+                </g>;
+              }))}
+              {Array.from({length:5},(_,i)=>{
+                const y=350+i*430+390;
+                return <g key={'nexora-cross-street-'+i}>
+                  <rect x="270" y={y} width="2060" height="40" fill="#252d2a"/>
+                  <rect x="270" y={y+1} width="2060" height="38" fill="url(#nc-asphalt-grain)" opacity=".76" pointerEvents="none"/>
+                  <path d={'M285 '+(y+20)+'H2315'} stroke="#c8bc98" strokeWidth="2" strokeDasharray="18 22" opacity=".7"/>
+                </g>;
+              })}
+              {Array.from({length:5},(_,i)=>{
+                const x=330+i*332+300;
+                return <g key={'nexora-side-street-'+i}>
+                  <rect x={x} y="300" width="32" height="2640" fill="#252d2a"/>
+                  <rect x={x+1} y="300" width="30" height="2640" fill="url(#nc-asphalt-grain)" opacity=".76" pointerEvents="none"/>
+                  <path d={'M'+(x+16)+' 310V2930'} stroke="#c8bc98" strokeWidth="2" strokeDasharray="18 22" opacity=".7"/>
+                </g>;
+              })}
+            </g>
+            <g className="city-curb-network" pointerEvents="none" opacity=".78">
+              {Array.from({length:7},(_,i)=>{
+                const x=300+i*332;
+                return <path key={'nexora-curb-v-'+i} d={'M'+x+' 320V2880'} stroke="#bdb28f" strokeWidth="3"/>;
+              })}
+              {Array.from({length:7},(_,i)=>{
+                const y=320+i*430;
+                return <path key={'nexora-curb-h-'+i} d={'M300 '+y+'H2300'} stroke="#bdb28f" strokeWidth="3"/>;
+              })}
+            </g>
+          </g>
+          <path d="M470 105 Q650 55 820 105 Q1010 50 1190 95 Q1380 45 1570 100 Q1770 55 1940 120 Q2290 170 2440 470 Q2500 650 2450 850 Q2510 1040 2455 1240 Q2510 1450 2450 1660 Q2500 1880 2440 2070 Q2500 2320 2350 2580 Q2240 2800 1980 2920 Q1780 3020 1570 2990 Q1350 3080 1160 3015 Q950 3090 770 3015 Q500 3060 290 2860 Q95 2670 145 2420 Q80 2200 140 1990 Q80 1780 140 1570 Q75 1360 135 1150 Q70 920 150 710 Q120 420 300 230 Q380 145 470 105Z" fill="none" stroke="#f3e7c6" strokeWidth="7" strokeLinejoin="round" opacity=".72" pointerEvents="none"/>
           <g fill="none" stroke="#d8eee4" strokeWidth="5" opacity=".35">
             <path d="M80 520q60 -38 120 0M2390 610q70 -40 130 0M70 2520q70 -42 140 0M2280 2860q80 -38 160 0"/>
           </g>
