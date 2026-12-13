@@ -5142,3 +5142,165 @@
  .game-app .game-nav button span{font-size:25px!important}
  .game-app .game-nav button small{font-size:6px!important}
 }
+
+
+/* MF TEST · portrait-first phone layout.
+   Based on main: remove the rotate-device gate and keep the complete game
+   usable in a normal upright phone viewport. This does not rotate the map. */
+@media (orientation:portrait) and (max-width:900px) {
+  .game-app {
+    position:fixed!important;
+    inset:0!important;
+    width:100vw!important;
+    height:100dvh!important;
+    min-height:0!important;
+    max-height:100dvh!important;
+    overflow:hidden!important;
+    padding:0!important;
+  }
+  .game-app .topbar {
+    display:none!important;
+  }
+  .game-app .city-screen {
+    position:absolute!important;
+    inset:0!important;
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+    display:block!important;
+    overflow:hidden!important;
+  }
+  .game-app .map-full-panel {
+    position:absolute!important;
+    inset:0!important;
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+    overflow:hidden!important;
+    background:#101a20!important;
+  }
+  .game-app .map-full-panel>.map-shell {
+    position:absolute!important;
+    inset:0 0 60px 0!important;
+    width:100%!important;
+    height:calc(100% - 60px)!important;
+    min-height:0!important;
+    aspect-ratio:auto!important;
+    overflow:hidden!important;
+    border:0!important;
+  }
+  .game-app .map-full-panel .map-world {
+    position:absolute!important;
+    left:50%!important;
+    top:50%!important;
+    right:auto!important;
+    bottom:auto!important;
+  }
+  .game-app .city-screen:before {
+    content:none!important;
+    display:none!important;
+    visibility:hidden!important;
+  }
+  .game-app .city-screen>* {
+    visibility:visible!important;
+  }
+  .game-app .mf-game-hud {
+    position:absolute!important;
+    z-index:50!important;
+    top:max(6px,env(safe-area-inset-top))!important;
+    left:6px!important;
+    right:6px!important;
+    display:grid!important;
+    grid-template-columns:minmax(104px, .9fr) minmax(0, 1.8fr) auto!important;
+    align-items:start!important;
+    gap:4px!important;
+    pointer-events:none!important;
+  }
+  .game-app .mf-game-hud>* {pointer-events:auto!important;min-width:0!important}
+  .game-app .mf-profile-hud-card {min-width:0!important;width:100%!important}
+  .game-app .mf-player-card {
+    min-width:0!important;
+    width:100%!important;
+    min-height:42px!important;
+    padding:4px!important;
+    gap:4px!important;
+    border-radius:10px!important;
+  }
+  .game-app .mf-player-avatar {
+    width:27px!important;height:27px!important;flex-basis:27px!important;
+    font-size:13px!important;
+  }
+  .game-app .mf-player-info {min-width:0!important;gap:2px!important}
+  .game-app .mf-player-info>b {font-size:8px!important;line-height:1.1!important}
+  .game-app .mf-player-info>small {font-size:4.5px!important;letter-spacing:0!important}
+  .game-app .mf-level-line {gap:2px!important}
+  .game-app .mf-level-line strong,.game-app .mf-level-line small {font-size:4px!important}
+  .game-app .mf-level-line i {min-width:18px!important}
+  .game-app .mf-resource-bar {
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:3px!important;
+    min-width:0!important;
+  }
+  .game-app .mf-resource {
+    min-width:0!important;
+    max-width:none!important;
+    min-height:20px!important;
+    padding:2px 3px!important;
+    grid-template-columns:11px minmax(0,1fr) 11px!important;
+    gap:2px!important;
+    border-radius:7px!important;
+  }
+  .game-app .mf-resource-icon {font-size:8px!important}
+  .game-app .mf-resource small {font-size:4px!important;line-height:1!important}
+  .game-app .mf-resource b {font-size:6px!important;line-height:1!important;white-space:nowrap!important}
+  .game-app .mf-resource>button {width:11px!important;height:11px!important;font-size:8px!important}
+  .game-app .mf-hud-actions {display:flex!important;gap:3px!important;align-items:flex-start!important}
+  .game-app .mf-hud-actions>button {
+    width:23px!important;height:23px!important;min-width:23px!important;min-height:23px!important;
+    padding:0!important;font-size:12px!important;border-radius:8px!important;
+  }
+  .game-app .map-heading {display:none!important}
+  .game-app .map-full-panel .map-legend {display:none!important}
+  .game-app .game-nav {
+    position:absolute!important;
+    z-index:60!important;
+    display:grid!important;
+    grid-template-columns:repeat(8,minmax(0,1fr))!important;
+    left:0!important;right:0!important;bottom:0!important;
+    width:100%!important;height:60px!important;min-height:60px!important;
+    margin:0!important;padding:2px max(3px,env(safe-area-inset-left)) max(2px,env(safe-area-inset-bottom)) max(3px,env(safe-area-inset-right))!important;
+    gap:0!important;overflow:hidden!important;justify-content:stretch!important;
+    border-radius:0!important;box-sizing:border-box!important;
+  }
+  .game-app .game-nav button {
+    display:flex!important;flex:initial!important;
+    width:100%!important;min-width:0!important;max-width:none!important;
+    height:100%!important;min-height:0!important;
+    flex-direction:column!important;justify-content:center!important;align-items:center!important;
+    gap:2px!important;padding:1px!important;margin:0!important;
+    white-space:nowrap!important;overflow:hidden!important;
+  }
+  .game-app .game-nav button span {font-size:17px!important;line-height:1!important}
+  .game-app .game-nav button small {font-size:5px!important;line-height:1!important;letter-spacing:0!important}
+  .game-app .map-full-panel .map-controls {
+    position:absolute!important;z-index:45!important;
+    right:8px!important;left:auto!important;bottom:70px!important;
+    display:flex!important;gap:5px!important;
+  }
+  .game-app .map-full-panel .map-controls button {
+    width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;
+    font-size:19px!important;border-radius:10px!important;
+  }
+  .game-app .map-full-panel .player-walk-pad {
+    bottom:68px!important;left:7px!important;transform:scale(.72)!important;
+    transform-origin:bottom left!important;
+  }
+  .game-app .map-full-panel .property-sheet {
+    z-index:48!important;
+    left:8px!important;right:8px!important;bottom:68px!important;
+    width:auto!important;max-height:34dvh!important;overflow:auto!important;
+  }
+  .game-app .mf-chat-launcher {z-index:55!important;bottom:68px!important;left:8px!important}
+  .game-app .map-compass {top:74px!important;right:8px!important}
+}
