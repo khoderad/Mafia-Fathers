@@ -4998,3 +4998,88 @@
   .game-app .mf-game-hud .mf-hud-actions > button { border-radius: 50% !important; }
   .game-app .game-nav { border: 0 !important; }
 }
+
+
+/* MF HUD refinement — compact translucent controls and balanced icon sizing. */
+.game-app .mf-game-hud .mf-player-card{
+  position:relative!important;
+  padding-right:42px!important;
+  background:rgba(9,16,15,.20)!important;
+  border:0!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:blur(9px) saturate(155%)!important;
+  backdrop-filter:blur(9px) saturate(155%)!important;
+}
+.game-app .mf-game-hud .mf-player-card:after{
+  content:"⚙";
+  position:absolute;right:7px;top:7px;
+  width:27px;height:27px;display:grid;place-items:center;
+  border-radius:50%;background:rgba(9,16,15,.24);
+  color:#f0d18b;font-size:16px;
+  -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
+  pointer-events:none;
+}
+/* Keep the existing profile click action; settings remains a separate accessible control. */
+.game-app .mf-game-hud .mf-hud-actions{gap:5px!important;align-items:center!important}
+.game-app .mf-game-hud .mf-hud-actions>button,
+.game-app .mf-game-hud .mf-ranking-shortcut{
+  width:32px!important;height:32px!important;min-height:32px!important;
+  padding:0!important;display:grid!important;place-items:center!important;
+  border:0!important;border-radius:50%!important;
+  background:rgba(8,15,14,.22)!important;color:#f1d38f!important;
+  box-shadow:none!important;font-size:17px!important;
+  -webkit-backdrop-filter:blur(10px) saturate(150%)!important;
+  backdrop-filter:blur(10px) saturate(150%)!important;
+}
+.game-app .mf-game-hud .mf-ranking-shortcut{position:static!important;transform:none!important;left:auto!important;top:auto!important}
+.game-app .mf-game-hud .mf-ranking-shortcut small{display:none!important}
+.game-app .mf-game-hud .mf-resource{
+  min-width:0!important;max-width:142px!important;min-height:30px!important;
+  padding:2px 4px!important;grid-template-columns:18px minmax(0,1fr) 15px!important;
+  gap:3px!important;border:0!important;border-radius:9px!important;
+  background:rgba(8,15,14,.20)!important;box-shadow:none!important;
+  -webkit-backdrop-filter:blur(8px) saturate(155%)!important;
+  backdrop-filter:blur(8px) saturate(155%)!important;
+}
+.game-app .mf-game-hud .mf-resource-icon{font-size:14px!important}
+.game-app .mf-game-hud .mf-resource small{font-size:5.5px!important;letter-spacing:.55px!important}
+.game-app .mf-game-hud .mf-resource b{font-size:8.5px!important}
+.game-app .mf-game-hud .mf-resource>button{width:14px!important;height:14px!important;font-size:11px!important;border:0!important;border-radius:50%!important}
+.game-app .mf-chat-launcher{
+  width:38px!important;height:38px!important;min-width:38px!important;
+  left:10px!important;bottom:12px!important;border:0!important;border-radius:13px!important;
+  background:rgba(8,15,14,.24)!important;box-shadow:none!important;
+  -webkit-backdrop-filter:blur(12px) saturate(150%)!important;
+  backdrop-filter:blur(12px) saturate(150%)!important;
+}
+.game-app .map-full-panel .map-controls{gap:7px!important}
+.game-app .map-full-panel .map-controls button{
+  width:39px!important;height:39px!important;border:0!important;border-radius:14px!important;
+  background:rgba(8,15,14,.24)!important;color:#f2d38c!important;
+  box-shadow:none!important;font-size:25px!important;
+  -webkit-backdrop-filter:blur(12px) saturate(150%)!important;
+  backdrop-filter:blur(12px) saturate(150%)!important;
+}
+.game-app .game-nav{
+  width:min(700px,calc(100vw - 270px))!important;height:53px!important;min-height:53px!important;
+  padding:3px 6px!important;gap:3px!important;border:0!important;border-radius:15px!important;
+  background:rgba(7,13,12,.26)!important;box-shadow:none!important;
+  -webkit-backdrop-filter:blur(12px) saturate(150%)!important;
+  backdrop-filter:blur(12px) saturate(150%)!important;
+}
+.game-app .game-nav button{gap:2px!important;padding:2px!important}
+.game-app .game-nav button span{font-size:21px!important;line-height:1!important}
+.game-app .game-nav button small{font-size:6px!important;letter-spacing:.35px!important}
+@media(max-width:900px){
+ .game-app .mf-game-hud .mf-player-card{padding-right:35px!important}
+ .game-app .mf-game-hud .mf-player-card:after{width:22px;height:22px;font-size:13px;right:5px;top:5px}
+ .game-app .mf-game-hud .mf-hud-actions>button,.game-app .mf-game-hud .mf-ranking-shortcut{width:27px!important;height:27px!important;min-height:27px!important;font-size:15px!important}
+ .game-app .mf-game-hud .mf-resource{min-height:27px!important;grid-template-columns:14px minmax(0,1fr) 12px!important}
+ .game-app .mf-game-hud .mf-resource-icon{font-size:12px!important}
+ .game-app .mf-game-hud .mf-resource small{font-size:4.5px!important}
+ .game-app .mf-game-hud .mf-resource b{font-size:7px!important}
+ .game-app .mf-game-hud .mf-resource>button{width:12px!important;height:12px!important;font-size:9px!important}
+ .game-app .map-full-panel .map-controls button{width:34px!important;height:34px!important;border-radius:12px!important;font-size:23px!important}
+ .game-app .game-nav{width:min(570px,calc(100vw - 24px))!important;height:48px!important;min-height:48px!important;bottom:6px!important}
+ .game-app .game-nav button span{font-size:19px!important}
+}
