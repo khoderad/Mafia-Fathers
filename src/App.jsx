@@ -4892,16 +4892,27 @@ export default function App() {
       <div className="season"><span>SEASON 01</span><strong>THE RISE</strong><small>NEW YORK · 1928</small></div>
     </section>}
 
-    <nav className="tabs game-nav">{[['city','🏠','CITY'],['empire','🏛️','EMPIRE'],['market','🏘️','HOUSING'],['territory','🚩','TERRITORY'],['family','♟️','FAMILY'],['wars','⚔️','WARS'],['jobs','💼','JOBS'],['rankings','👑','RANKINGS']].map(([id,icon,label])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}><span>{icon}</span>{label}</button>)}</nav>
+    <nav className="tabs game-nav">{[['city','🏠','CITY'],['empire','🏛️','EMPIRE'],['market','🏘️','HOUSING'],['territory','🚩','TERRITORY'],['family','♟️','FAMILY'],['wars','⚔️','WARS'],['jobs','💼','JOBS'],['rankings','🏆','RANKINGS']].map(([id,icon,label])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}><span>{icon}</span><small>{label}</small></button>)}</nav>
     {tab === 'city' && <section className="content-grid city-screen">
       <div className="city-panel map-full-panel">
-        <div className="player-island-hud">
-          <div className="player-island-profile">
-            <button type="button" className="player-island-identity profile-island-trigger" onClick={()=>{setProfileTab("profile");setProfileMessage("");setProfileOpen(true);}} aria-label="Open player profile"><div className="player-island-avatar">{(profile?.username||'D').slice(0,1).toUpperCase()}</div><div className="player-island-name"><b>{profile?.username||'PLAYER'}</b><small>DON</small><small className="player-family-name">{networkFamily?.name||profile?.family_name||'NO FAMILY'}</small></div></button>
-            {isCityAdmin&&<button className={'admin-profile-control '+(adminEditing?'is-active':'')} onClick={()=>adminEditing?setAdminEditing(false):setCityEditor({mode:'instructions'})}><span>⚙</span>{adminEditing?'EXIT ADMIN MODE':'CITY ADMIN CONTROL'}</button>}
+        <div className="mf-game-hud">
+          <button type="button" className="mf-player-card profile-island-trigger" onClick={()=>{setProfileTab("profile");setProfileMessage("");setProfileOpen(true);}} aria-label="Open player profile">
+            <span className="mf-player-avatar">{(profile?.username||'D').slice(0,1).toUpperCase()}</span>
+            <span className="mf-player-info"><b>{profile?.username||'PLAYER'}</b><small>{networkFamily?.name||profile?.family_name||'INDEPENDENT'} · DON</small><span className="mf-level-line"><strong>LV. {Math.max(1,Math.floor(respect/50)+1)}</strong><i><em style={{width:storyObjective.progress+'%'}}/></i><small>{storyObjective.progress}%</small></span></span>
+          </button>
+          <div className="mf-resource-bar">
+            <div className="mf-resource cash"><span className="mf-resource-icon">💵</span><span><small>CASH</small><b>$ {cash.toLocaleString('en-US')}</b></span><button aria-label="Cash options" onClick={()=>setTab('market')}>+</button></div>
+            <div className="mf-resource respect"><span className="mf-resource-icon">⭐</span><span><small>RESPECT</small><b>{respect.toLocaleString('en-US')}</b></span><button aria-label="Respect options" onClick={()=>setTab('jobs')}>+</button></div>
+            <div className="mf-resource power"><span className="mf-resource-icon">⚡</span><span><small>POWER</small><b>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')}</b></span><button aria-label="Power options" onClick={()=>setTab('empire')}>+</button></div>
+            <div className="mf-resource income"><span className="mf-resource-icon">📈</span><span><small>INCOME / H</small><b>$ {incomePerHour.toLocaleString('en-US')}</b></span><button aria-label="Income options" onClick={()=>setTab('empire')}>+</button></div>
           </div>
-          <div className="player-island-assets"><span>CASH <b>$ {cash.toLocaleString('en-US')}</b></span><span>RESPECT <b>{respect.toLocaleString('en-US')}</b></span><span>POWER <b>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')}</b></span><span>INCOME <b>$ {incomePerHour.toLocaleString('en-US')}/H</b></span></div>
+          <div className="mf-hud-actions">
+            <button aria-label="Settings" title="Settings" onClick={()=>{setProfileTab('profile');setProfileMessage('');setProfileOpen(true);}}>⚙</button>
+            <button aria-label="Feedback and chat" title="Feedback / Chat" onClick={()=>setChatOpen(true)}>✉</button>
+          </div>
+          {isCityAdmin&&<button className={'admin-profile-control '+(adminEditing?'is-active':'')} onClick={()=>adminEditing?setAdminEditing(false):setCityEditor({mode:'instructions'})}><span>⚙</span>{adminEditing?'EXIT ADMIN MODE':'CITY ADMIN CONTROL'}</button>}
         </div>
+        <button className="mf-ranking-shortcut" onClick={()=>setTab('rankings')} aria-label="Player rankings"><span>🏆</span><small>RANK</small></button>
         <div className="panel-heading map-heading"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Little Italy District</h2></div><span className="district-tag">{isCityAdmin&&adminEditing?'ADMIN EDIT MODE':'SHARED CITY'}</span></div>
         <CityMap buildings={buildings} selected={selected} onSelect={handleMapSelect} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={handlePlotSelect} cityStructures={cityStructures} residentialBuildings={residentialBuildings} onSelectResidentialBuilding={openResidentialBuilding} adminMode={isCityAdmin&&adminEditing} onSelectCityLot={openCityEditor} onVisitCityBuilding={openSharedCityStructure} session={session} profile={profile} />
         <div className="map-legend"><span><i className="legend-gold"/> STRUCTURES</span><span><i className="legend-home"/> HOMES</span><span><i className="legend-civic"/> CIVIC</span><span><i className="legend-park"/> PARKS</span><span><i className="legend-tree"/> TREES</span><span><i className="legend-people"/> PEOPLE</span><span><i className="legend-road"/> STREETS</span><span><i className="legend-alley"/> ALLEYS</span><span><i className="legend-vehicle"/> VEHICLES</span></div>
