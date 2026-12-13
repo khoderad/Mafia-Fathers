@@ -4562,6 +4562,7 @@ export default function App() {
   const [residentialBuildings, setResidentialBuildings] = useState([]);
   const [selectedResidentialBuilding, setSelectedResidentialBuilding] = useState(null);
   const [selectedCityStructure, setSelectedCityStructure] = useState(null);
+  const [pendingMapAction, setPendingMapAction] = useState(null);
   const [residentialUnits, setResidentialUnits] = useState([]);
   const [showResidentialOwners, setShowResidentialOwners] = useState(false);
   const [residentialBusy, setResidentialBusy] = useState(false);
@@ -4692,9 +4693,10 @@ export default function App() {
   const [incomeCollectedAt, setIncomeCollectedAt] = useState(Date.now());
   const [insideBuilding, setInsideBuilding] = useState(null);
   const [interiorRoom, setInteriorRoom] = useState('main');
-  const handleMapSelect = useCallback(id => { setSelected(id); setSelectedPlot(null); setSelectedResidentialBuilding(null); setSelectedCityStructure(null); setPropertyDetailsOpen(true); }, []);
-  const handlePlotSelect = useCallback(id => { setSelected(null); setSelectedPlot(id); setSelectedResidentialBuilding(null); setSelectedCityStructure(null); setPropertyDetailsOpen(true); }, []);
+  const handleMapSelect = useCallback(id => { setPendingMapAction({kind:'personal',id}); setSelected(null); setSelectedPlot(null); setSelectedResidentialBuilding(null); setSelectedCityStructure(null); setPropertyDetailsOpen(false); }, []);
+  const handlePlotSelect = useCallback(id => { setPendingMapAction(null); setSelected(null); setSelectedPlot(id); setSelectedResidentialBuilding(null); setSelectedCityStructure(null); setPropertyDetailsOpen(true); }, []);
   const openSharedCityStructure = useCallback(async building => {
+    setPendingMapAction(null);
     setSelected(null); setSelectedPlot(null); setSelectedResidentialBuilding(null);
     setSelectedCityStructure(building); setPropertyDetailsOpen(true); setInsideBuilding(null);
     if (building?.building_type === 'garage') {
@@ -4711,6 +4713,15 @@ export default function App() {
       else setNotice('Could not load city taxi statistics: '+statsError.message);
     }
   }, [session?.user?.id]);
+  const activatePendingMapAction = useCallback(() => {
+    if (!pendingMapAction) return;
+    const action = pendingMapAction;
+    setPendingMapAction(null);
+    if (action.kind === 'shared') { openSharedCityStructure(action.building); return; }
+    if (action.kind === 'personal') {
+      setSelected(action.id); setSelectedPlot(null); setSelectedResidentialBuilding(null); setSelectedCityStructure(null); setPropertyDetailsOpen(true);
+    }
+  }, [pendingMapAction,openSharedCityStructure]);
 
   useEffect(() => {
     let alive = true;
@@ -6632,7 +6643,8 @@ export default function App() {
           </div>
         </div>
         <div className="panel-heading map-heading"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Little Italy District</h2></div><span className="district-tag">{isCityAdmin&&adminEditing?'ADMIN EDIT MODE':'SHARED CITY'}</span></div>
-        <CityMap buildings={buildings} selected={selected} onSelect={handleMapSelect} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={handlePlotSelect} cityStructures={cityStructures} residentialBuildings={residentialBuildings} onSelectResidentialBuilding={openResidentialBuilding} adminMode={isCityAdmin&&adminEditing} onSelectCityLot={openCityEditor} onVisitCityBuilding={openSharedCityStructure} session={session} profile={profile} />
+        <CityMap buildings={buildings} selected={selected} onSelect={handleMapSelect} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={handlePlotSelect} cityStructures={cityStructures} residentialBuildings={residentialBuildings} onSelectResidentialBuilding={openResidentialBuilding} adminMode={isCityAdmin&&adminEditing} onSelectCityLot={openCityEditor} onVisitCityBuilding={building=>{if(building?.building_type==='park'){openSharedCityStructure(building);return;}setPendingMapAction({kind:'shared',building});setSelected(null);setSelectedPlot(null);setSelectedResidentialBuilding(null);setSelectedCityStructure(null);setPropertyDetailsOpen(false);}} session={session} profile={profile} />
+        {pendingMapAction&&<button type="button" className="map-structure-action" onClick={activatePendingMapAction} aria-label="Open selected structure panel"><span className="map-structure-action-icon">{pendingMapAction.kind==='personal'?(buildings.find(b=>b.id===pendingMapAction.id)?.icon||'⌂'):({bank:'＄',police:'★',hospital:'✚',city_hall:'🏛',office:'▤',factory:'⚙',garage:'🚕',warehouse:'▦',nightclub:'♫',jewelry:'◇',car_factory:'🚘',fashion_brand:'✂',safehouse:'◆',tower:'▥',apartment:'🏢',residential:'⌂'})[pendingMapAction.building?.building_type]||'⌂'}</span><small>{pendingMapAction.kind==='personal'?(buildings.find(b=>b.id===pendingMapAction.id)?.name||'PROPERTY'):pendingMapAction.building?.display_name||'OPEN STRUCTURE'}</small></button>}
         <div className="map-legend"><span><i className="legend-gold"/> STRUCTURES</span><span><i className="legend-home"/> HOMES</span><span><i className="legend-civic"/> CIVIC</span><span><i className="legend-park"/> PARKS</span><span><i className="legend-tree"/> TREES</span><span><i className="legend-people"/> PEOPLE</span><span><i className="legend-road"/> STREETS</span><span><i className="legend-alley"/> ALLEYS</span><span><i className="legend-vehicle"/> VEHICLES</span></div>
       </div>
       <aside className={"side-panel property-sheet "+(propertyDetailsOpen?"property-sheet-open":"property-sheet-compact")}><div className="sheet-grip"/>
