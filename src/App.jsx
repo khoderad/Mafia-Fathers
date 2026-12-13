@@ -739,6 +739,11 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const worldWidth = 7800;
   const worldHeight = 9600;
+  // The SVG uses a 2600×3800 viewBox and preserveAspectRatio's default "xMidYMid meet".
+  // Its real rendered width inside the 7800×9600 camera stage is therefore 6568.42px,
+  // centered horizontally. Camera fit and pan bounds must use that visible map width,
+  // while worldWidth remains the coordinate-space width used by player/map projection.
+  const cameraWorldWidth = worldHeight * (2600 / 3800);
   // Road centerlines mirror the actual SVG street network. The last value
   // is the protected half-width including a safe building/sidewalk margin.
   const cityRoadSegments = [
@@ -950,15 +955,16 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     const rect = viewport.current?.getBoundingClientRect();
     const width = rect?.width || 390;
     const height = rect?.height || 700;
-    return Math.min(width / worldWidth, height / worldHeight) * 0.94;
+    // 100% zoom-out means the complete visible SVG island fits in the viewport.
+    return Math.min(width / cameraWorldWidth, height / worldHeight);
   }
   function limits(zoom) {
     const rect = viewport.current?.getBoundingClientRect();
     const width = rect?.width || 390;
     const height = rect?.height || 700;
     return {
-      // Pan range is based on the rendered world size, not zoom relative to 1.
-      x: Math.max(0, (worldWidth * zoom - width) / 2),
+      // The SVG is letterboxed horizontally inside the larger projection stage.
+      x: Math.max(0, (cameraWorldWidth * zoom - width) / 2),
       y: Math.max(0, (worldHeight * zoom - height) / 2)
     };
   }
@@ -1156,7 +1162,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     const fitWholeIsland = () => {
       const rect = viewport.current?.getBoundingClientRect();
       if (!rect?.width || !rect?.height) return;
-      const fitZoom = Math.min(rect.width / worldWidth, rect.height / worldHeight) * 0.94;
+      const fitZoom = Math.min(rect.width / cameraWorldWidth, rect.height / worldHeight);
       const zoom = clamp(fitZoom * 1.2, fitZoom, 0.65);
       const max = limits(zoom);
       setView(v => ({ ...v, x: 0, y: clamp(0, -max.y, max.y), zoom }));
