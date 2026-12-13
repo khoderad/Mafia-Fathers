@@ -4826,3 +4826,89 @@
  .game-app .game-nav button small{font-size:5px!important;letter-spacing:0!important}
  .game-app .mf-ranking-shortcut{top:auto!important;bottom:70px!important;transform:none!important}
 }
+
+
+/* MF HUD cleanup pass: remove movement overlays and switch the HUD to glass. */
+.game-app .player-walk-pad,
+.game-app .map-hint,
+.game-app .map-compass,
+.game-app .map-legend {
+  display: none !important;
+}
+
+/* The map remains touch/pointer navigable; only the visual direction pad is hidden. */
+.game-app .player-island-hud,
+.game-app .player-island-identity,
+.game-app .mf-player-island-trigger,
+.game-app .mf-resource,
+.game-app .player-island-assets > span,
+.game-app .mf-hud-actions > button,
+.game-app .game-nav,
+.game-app .game-nav button {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: rgba(8, 15, 14, 0.34) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(145%) !important;
+  backdrop-filter: blur(14px) saturate(145%) !important;
+}
+.game-app .player-island-hud,
+.game-app .mf-resource,
+.game-app .game-nav {
+  border-radius: 13px !important;
+}
+.game-app .player-island-assets > span {
+  min-width: 0 !important;
+  padding: 4px 6px !important;
+  grid-template-columns: 14px auto 1fr !important;
+  column-gap: 4px !important;
+  font-size: 7px !important;
+}
+.game-app .player-island-assets > span b,
+.game-app .player-island-assets > span strong {
+  font-size: 9px !important;
+}
+.game-app .mf-resource {
+  min-width: 88px !important;
+  max-width: 132px !important;
+  min-height: 34px !important;
+  grid-template-columns: 16px minmax(0, 1fr) 16px !important;
+  gap: 3px !important;
+  padding: 3px 4px !important;
+}
+.game-app .mf-resource-icon { font-size: 12px !important; }
+.game-app .mf-resource small { font-size: 5px !important; letter-spacing: .65px !important; }
+.game-app .mf-resource b { font-size: 8px !important; }
+.game-app .mf-resource > button {
+  width: 15px !important;
+  height: 15px !important;
+  font-size: 12px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+}
+.game-app .mf-hud-actions > button {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 50% !important;
+}
+.game-app .game-nav {
+  border-radius: 16px !important;
+  padding: 4px 7px !important;
+  gap: 2px !important;
+}
+.game-app .game-nav button {
+  border-radius: 10px !important;
+}
+@media (max-width: 700px) {
+  .game-app .mf-resource {
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 29px !important;
+    padding: 2px 3px !important;
+  }
+  .game-app .mf-resource-icon { font-size: 10px !important; }
+  .game-app .mf-resource small { font-size: 4px !important; }
+  .game-app .mf-resource b { font-size: 6px !important; }
+  .game-app .mf-resource > button { width: 12px !important; height: 12px !important; font-size: 9px !important; }
+  .game-app .mf-hud-actions > button { width: 25px !important; height: 25px !important; font-size: 13px !important; }
+  .game-app .game-nav { border-radius: 13px !important; }
+}
