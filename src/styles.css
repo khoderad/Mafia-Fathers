@@ -5509,3 +5509,29 @@
     white-space:nowrap!important;
   }
 }
+
+
+/* MF LANDSCAPE MAP SHAPE FIX · portrait island inside the landscape game frame.
+   The island itself follows its 2600:3800 viewBox, rather than being stretched
+   into a 19500×9600 square-ish strip. */
+@media (orientation:landscape) and (max-height:600px) and (max-width:1100px) {
+  .game-app .map-world {
+    width:6568.42px!important;
+    height:9600px!important;
+    overflow:visible!important;
+    contain:layout paint!important;
+  }
+  .game-app .map-world .phaser-host {
+    width:6568.42px!important;
+    height:9600px!important;
+    overflow:visible!important;
+    background:transparent!important;
+  }
+  .game-app .map-world .ios-city-map {
+    width:6568.42px!important;
+    height:9600px!important;
+    max-width:none!important;
+    overflow:visible!important;
+    preserveAspectRatio:xMidYMid meet;
+  }
+}
