@@ -660,6 +660,20 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const host = useRef(null);
   const viewport = useRef(null);
   const [view, setView] = useState({ x: 0, y: 0, zoom: 0.1 });
+  const [landscapeViewport, setLandscapeViewport] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(orientation: landscape) and (max-width: 1100px)').matches
+  );
+  useEffect(() => {
+    const media = window.matchMedia('(orientation: landscape) and (max-width: 1100px)');
+    const update = () => setLandscapeViewport(media.matches);
+    update();
+    media.addEventListener?.('change', update);
+    window.addEventListener('resize', update);
+    return () => {
+      media.removeEventListener?.('change', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
   const [iranClock, setIranClock] = useState(() => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tehran' })));
   const isNight = iranClock.getHours() >= 19 || iranClock.getHours() < 6;
   const [cameraMode, setCameraMode] = useState('free');
@@ -739,11 +753,12 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const worldWidth = 7800;
   const worldHeight = 9600;
-  // The SVG uses a 2600×3800 viewBox and preserveAspectRatio's default "xMidYMid meet".
-  // Its real rendered width inside the 7800×9600 camera stage is therefore 6568.42px,
-  // centered horizontally. Camera fit and pan bounds must use that visible map width,
-  // while worldWidth remains the coordinate-space width used by player/map projection.
-  const cameraWorldWidth = worldHeight * (2600 / 3800);
+  // In landscape, widen the visible island composition while counter-scaling
+  // architectural groups so individual buildings retain their natural proportions.
+  const landscapeMapScaleX = landscapeViewport ? 1.65 : 1;
+  // The SVG's portrait viewBox is letterboxed in the camera stage in portrait.
+  // Landscape expands its visible width by the same factor as the SVG artwork.
+  const cameraWorldWidth = worldHeight * (2600 / 3800) * landscapeMapScaleX;
   // Road centerlines mirror the actual SVG street network. The last value
   // is the protected half-width including a safe building/sidewalk margin.
   const cityRoadSegments = [
@@ -1040,8 +1055,9 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       drag.current = null;
       if (wasTap && viewport.current) {
         const rect=viewport.current.getBoundingClientRect();
-        const projectedX=(e.clientX-rect.left-rect.width/2-view.x)/view.zoom+worldWidth/2;
+        let projectedX=(e.clientX-rect.left-rect.width/2-view.x)/view.zoom+worldWidth/2;
         const projectedY=(e.clientY-rect.top-rect.height/2-view.y)/view.zoom+worldHeight/2;
+        if (landscapeViewport) projectedX = worldWidth/2 + (projectedX-worldWidth/2)/landscapeMapScaleX;
         const u=(projectedX-4218)/1.06, v=(projectedY-3025)/0.612;
         const x=clamp((u+v)/2,120,2480);
         const y=clamp((v-u)/2,120,3080);
@@ -1179,7 +1195,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       window.removeEventListener('resize', fitWholeIsland);
       window.removeEventListener('orientationchange', fitWholeIsland);
     };
-  }, []);
+  }, [landscapeViewport]);
   useEffect(() => () => { if (moveFrame.current) cancelAnimationFrame(moveFrame.current); }, []);
 
   useEffect(() => {
@@ -1192,7 +1208,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onDoubleClick={handleMapDoubleClick} onWheel={handleMapWheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
     <div className="map-world" style={{transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+')' }}>
       <div className="phaser-host" ref={host}>
-        {<svg className="ios-city-map nexora-empty-grid" viewBox="0 0 2600 3800" role="img" aria-label="Nexora City 6 by 6 city map with 144 plot sections and assigned structures">
+        {<svg className="ios-city-map nexora-empty-grid" viewBox="0 0 2600 3800" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Nexora City 6 by 6 city map with 144 plot sections and assigned structures">
           <defs>
             <linearGradient id="nc-ocean" x1="0" y1="0" x2="0.9" y2="1"><stop stopColor="#397b8b"/><stop offset=".48" stopColor="#155267"/><stop offset="1" stopColor="#092b3c"/></linearGradient>
             <radialGradient id="nc-sea-glow" cx=".5" cy=".45" r=".72"><stop stopColor="#7fc0c5" stopOpacity=".3"/><stop offset="1" stopColor="#052331" stopOpacity=".18"/></radialGradient>
