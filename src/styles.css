@@ -5106,3 +5106,39 @@
  .game-app .mf-profile-settings{right:5px!important;top:5px!important;width:22px!important;height:22px!important;font-size:12px!important}
  .game-app .mf-chat-launcher{width:30px!important;height:30px!important;min-width:30px!important;border-radius:11px!important}
 }
+
+
+/* Final screenshot correction: eliminate the duplicate legacy admin/settings chip. */
+.game-app .admin-profile-control,
+.game-app .mf-game-hud .mf-player-card::after,
+.game-app .mf-game-hud .mf-player-card:after{
+  display:none!important;
+  content:none!important;
+  visibility:hidden!important;
+}
+
+/* Bottom dock: larger pictograms, labels clearly below, with proportional compact cells. */
+.game-app .game-nav{
+  height:58px!important;min-height:58px!important;
+  padding:4px 7px!important;gap:4px!important;
+}
+.game-app .game-nav button{
+  display:flex!important;flex:1 1 0!important;min-width:0!important;
+  flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:4px!important;padding:3px 1px!important;
+}
+.game-app .game-nav button span{
+  display:block!important;font-size:27px!important;line-height:1!important;
+  width:100%!important;text-align:center!important;
+}
+.game-app .game-nav button small{
+  display:block!important;margin-top:1px!important;
+  font-size:6.5px!important;line-height:1!important;letter-spacing:.4px!important;
+}
+.game-app .game-nav button.active{background:rgba(194,151,73,.16)!important}
+@media(max-width:900px){
+ .game-app .game-nav{height:56px!important;min-height:56px!important;padding:4px 5px!important;gap:2px!important}
+ .game-app .game-nav button{gap:4px!important}
+ .game-app .game-nav button span{font-size:25px!important}
+ .game-app .game-nav button small{font-size:6px!important}
+}
