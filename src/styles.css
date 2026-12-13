@@ -5083,3 +5083,26 @@
  .game-app .game-nav{width:min(570px,calc(100vw - 24px))!important;height:48px!important;min-height:48px!important;bottom:6px!important}
  .game-app .game-nav button span{font-size:19px!important}
 }
+
+
+/* Profile card wrapper: real, clickable settings control inside its upper-right corner. */
+.game-app .mf-profile-hud-card{position:relative!important;min-width:0!important;display:block!important;pointer-events:auto!important}
+.game-app .mf-profile-hud-card .mf-player-card{
+  width:100%!important;height:100%!important;padding-right:40px!important;
+  background:rgba(9,16,15,.20)!important;border:0!important;box-shadow:none!important;
+}
+.game-app .mf-profile-hud-card .mf-player-card:after{display:none!important;content:none!important}
+.game-app .mf-profile-settings{
+  position:absolute!important;z-index:3!important;right:7px!important;top:7px!important;
+  width:27px!important;height:27px!important;padding:0!important;display:grid!important;place-items:center!important;
+  border:0!important;border-radius:50%!important;background:rgba(9,16,15,.24)!important;
+  color:#f0d18b!important;font-size:15px!important;line-height:1!important;
+  -webkit-backdrop-filter:blur(10px) saturate(150%)!important;backdrop-filter:blur(10px) saturate(150%)!important;
+}
+.game-app .mf-game-hud .mf-hud-actions{grid-column:3!important}
+.game-app .mf-chat-launcher{width:34px!important;height:34px!important;min-width:34px!important;border-radius:12px!important}
+@media(max-width:900px){
+ .game-app .mf-profile-hud-card .mf-player-card{padding-right:32px!important}
+ .game-app .mf-profile-settings{right:5px!important;top:5px!important;width:22px!important;height:22px!important;font-size:12px!important}
+ .game-app .mf-chat-launcher{width:30px!important;height:30px!important;min-width:30px!important;border-radius:11px!important}
+}
