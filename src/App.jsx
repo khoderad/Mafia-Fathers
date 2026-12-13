@@ -753,12 +753,10 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const worldWidth = 7800;
   const worldHeight = 9600;
-  // In landscape, widen the visible island composition while counter-scaling
-  // architectural groups so individual buildings retain their natural proportions.
-  const landscapeMapScaleX = landscapeViewport ? 2.5 : 1;
-  // The SVG's portrait viewBox is letterboxed in the camera stage in portrait.
-  // Landscape expands its visible width by the same factor as the SVG artwork.
-  const cameraWorldWidth = landscapeViewport ? worldWidth * landscapeMapScaleX : worldHeight * (2600 / 3800);
+  // Keep the island's native portrait proportions in landscape too.
+  // A 2600×3800 viewBox must stay tall and narrow so the full city is visible.
+  const landscapeMapScaleX = 1;
+  const cameraWorldWidth = worldHeight * (2600 / 3800);
   // Road centerlines mirror the actual SVG street network. The last value
   // is the protected half-width including a safe building/sidewalk margin.
   const cityRoadSegments = [
@@ -1181,10 +1179,10 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       if (!rect?.width || !rect?.height) return;
       const minZoom = Math.min(rect.width / cameraWorldWidth, rect.height / worldHeight);
       const maxZoom = 0.65;
-      // The landscape island artwork occupies only the center of the wide SVG
-      // stage. Give it a larger initial presentation while retaining pan/zoom.
+      // Fit the complete portrait-shaped island inside the landscape viewport.
+      // Keep a small margin so the top and bottom coastline are not clipped.
       const zoom = landscapeViewport
-        ? Math.min(maxZoom, minZoom * 1.6)
+        ? minZoom * 0.95
         : minZoom + (maxZoom - minZoom) * 0.5;
       const max = limits(zoom);
       setView(v => ({ ...v, x: 0, y: clamp(0, -max.y, max.y), zoom }));
@@ -1211,9 +1209,9 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   }, []);
 
   return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onDoubleClick={handleMapDoubleClick} onWheel={handleMapWheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
-    <div className="map-world" style={{width:landscapeViewport?'19500px':'7800px',height:'9600px',transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+')' }}>
+    <div className="map-world" style={{width:landscapeViewport?'6568.42px':'7800px',height:'9600px',transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+')' }}>
       <div className="phaser-host" ref={host}>
-        {<svg className="ios-city-map nexora-empty-grid" viewBox="0 0 2600 3800" preserveAspectRatio={landscapeViewport?"none":"xMidYMid meet"} role="img" aria-label="Nexora City 6 by 6 city map with 144 plot sections and assigned structures">
+        {<svg className="ios-city-map nexora-empty-grid" viewBox="0 0 2600 3800" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Nexora City 6 by 6 city map with 144 plot sections and assigned structures">
           <defs>
             <linearGradient id="nc-ocean" x1="0" y1="0" x2="0.9" y2="1"><stop stopColor="#397b8b"/><stop offset=".48" stopColor="#155267"/><stop offset="1" stopColor="#092b3c"/></linearGradient>
             <radialGradient id="nc-sea-glow" cx=".5" cy=".45" r=".72"><stop stopColor="#7fc0c5" stopOpacity=".3"/><stop offset="1" stopColor="#052331" stopOpacity=".18"/></radialGradient>
