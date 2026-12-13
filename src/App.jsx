@@ -4591,6 +4591,7 @@ export default function App() {
   const [taxiCompanyName,setTaxiCompanyName]=useState('');
   const [taxiCompanyNameDraft,setTaxiCompanyNameDraft]=useState('');
   const [taxiPublicStats,setTaxiPublicStats]=useState(null);
+  const [taxiFinancialSummary,setTaxiFinancialSummary]=useState(null);
   const [taxiModelDraft,setTaxiModelDraft]=useState('');
   const [taxiPlateDraft,setTaxiPlateDraft]=useState('');
   const [taxiBusy,setTaxiBusy]=useState(false);
@@ -6243,6 +6244,11 @@ export default function App() {
     const vehicles=vehiclesResult.data||[],fleet=fleetResult.data||[],office=officeResult.data;
     const contracts=contractsResult.data||[],companies=companiesResult.data||[],rides=ridesResult.data||[],drivers=driversResult.data||[],ledger=ledgerResult.data||[];
     setTaxiVehicles(vehicles);setTaxiFleet(fleet);setTaxiCompany(office?.office_type==='taxi');setTaxiCompanyName(office?.company_name||'');setTaxiCompanyNameDraft(office?.company_name||'');setTaxiContracts(contracts);setTaxiCompanies(companies);setTaxiRideRows(rides);
+    if(office?.office_type==='taxi'){
+      const {data:financials,error:financialError}=await supabase.rpc('get_taxi_company_financials_v1');
+      if(financialError){setNotice('Could not load lifetime taxi income: '+financialError.message);return;}
+      setTaxiFinancialSummary(financials||null);
+    }else setTaxiFinancialSummary(null);
     setTaxiDrivers(drivers.filter(d=>d.company_id===userId&&d.status==='active'));
     setTaxiPendingDrivers(drivers.filter(d=>d.company_id===userId&&d.status==='invited'));
     setTaxiDriverMembership(drivers.filter(d=>d.driver_id===userId&&d.status==='active'));
@@ -6969,8 +6975,8 @@ export default function App() {
           <h3 className="family-section-title">COMPANY FINANCIAL REPORT</h3>
           <div className="taxi-summary">
             <div><span>COMPANY FARE SHARE</span><b>$ {taxiLedger.filter(x=>x.reference_type==='taxi_ride'&&Number(x.amount)>0).reduce((a,x)=>a+Number(x.amount||0),0).toLocaleString('en-US')}</b></div>
-            <div><span>FIXED COMPANY INCOME</span><b>$ {taxiLedger.filter(x=>x.reference_type==='taxi_daily_base').reduce((a,x)=>a+Math.max(0,Number(x.amount||0)),0).toLocaleString('en-US')}</b></div>
-            <div><span>TOTAL EARNED TO DATE</span><b>$ {taxiLedger.filter(x=>['taxi_ride','taxi_daily_base'].includes(x.reference_type)&&Number(x.amount)>0).reduce((a,x)=>a+Number(x.amount||0),0).toLocaleString('en-US')}</b></div>
+            <div><span>FIXED COMPANY INCOME</span><b>$ {Number(taxiFinancialSummary?.fixed_income??0).toLocaleString('en-US')}</b></div>
+            <div><span>TOTAL EARNED TO DATE</span><b>$ {Number(taxiFinancialSummary?.total_earned??0).toLocaleString('en-US')}</b></div>
             <div><span>RENT EXPENSES</span><b>$ {Math.abs(taxiLedger.filter(x=>x.reference_type==='taxi_rental').reduce((a,x)=>a+Math.min(0,Number(x.amount||0)),0)).toLocaleString('en-US')}</b></div>
             <div><span>NET COMPANY CASHFLOW</span><b>$ {(taxiLedger.filter(x=>x.reference_type==='taxi_ride'&&Number(x.amount)>0).reduce((a,x)=>a+Number(x.amount||0),0)+taxiLedger.filter(x=>x.reference_type==='taxi_daily_base').reduce((a,x)=>a+Math.max(0,Number(x.amount||0)),0)+taxiLedger.filter(x=>x.reference_type==='taxi_rental').reduce((a,x)=>a+Math.min(0,Number(x.amount||0)),0)).toLocaleString('en-US')}</b></div>
           </div>
@@ -6997,7 +7003,7 @@ export default function App() {
           {taxiDriverInvites.map(d=><div className="taxi-fleet-item" key={d.id}><b>DRIVER INVITATION</b><span>Company {d.company_id}</span><button className="gold-button" disabled={taxiBusy} onClick={()=>acceptTaxiDriverInvite(d.id)}>ACCEPT DRIVER ROLE</button></div>)}
           <h3 className="family-section-title">RIDE DISPATCH</h3>
           {taxiRideRows.filter(r=>r.company_id===session.user.id&&['requested','active'].includes(r.status)).map(r=><article className="taxi-fleet-item" key={r.id}><b>{r.status==='requested'?'NEW RIDE REQUEST':'RIDE IN PROGRESS'}</b><span>{r.pickup} → {r.destination}</span><small>FARE $ {Number(r.fare).toLocaleString('en-US')}</small>{r.status==='requested'?<div className="taxi-vehicle-form"><select id={'taxi-vehicle-'+r.id} defaultValue=""><option value="">Assign active taxi</option>{taxiFleet.filter(v=>v.status==='active').map(v=><option key={v.vehicle_id} value={v.vehicle_id}>{v.vehicle?.make_model} · {v.vehicle?.plate}</option>)}</select><select id={'taxi-driver-'+r.id} defaultValue={session.user.id}><option value={session.user.id}>Company owner drives</option>{taxiDrivers.map(d=><option key={d.driver_id} value={d.driver_id}>{d.driver_id.slice(0,8)}</option>)}</select><button className="gold-button" disabled={taxiBusy} onClick={()=>{const v=document.getElementById('taxi-vehicle-'+r.id);const d=document.getElementById('taxi-driver-'+r.id);if(v?.value&&d?.value)acceptTaxiRide(r.id,v.value,d.value);}}>ACCEPT & ASSIGN</button></div>:<button className="gold-button" disabled={taxiBusy||r.driver_id!==session.user.id} onClick={()=>completeTaxiRide(r.id)}>COMPLETE RIDE</button>}</article>)}
-          <h3 className="family-section-title">ACTIVE TAXI FLEET</h3>{taxiFleet.length===0?<div className="empty-crew">No vehicles in your fleet yet.</div>:<div className="taxi-fleet-list">{taxiFleet.map(item=>{const vehicleIncome=taxiLedger.filter(tx=>tx.metadata?.vehicle_id===item.vehicle_id&&Number(tx.amount)>0).reduce((sum,tx)=>sum+Number(tx.amount||0),0);return <div className="taxi-fleet-item taxi-fleet-item-rich" key={item.id}><img className="taxi-vehicle-visual" src="/taxi-car.svg" alt="Taxi vehicle"/><div className="taxi-fleet-copy"><b>{item.vehicle?.make_model||'Vehicle'}</b><span>{item.vehicle?.plate||'—'} · {item.ownership_type==='rented'?'RENTED':'COMPANY OWNED'}</span><small>{item.status.toUpperCase()} · CONDITION {item.vehicle?.condition_percent??'—'}%</small><strong>VEHICLE INCOME · $ {vehicleIncome.toLocaleString('en-US')}</strong>{item.ownership_type==='rented'&&<button className="gold-button" disabled={taxiBusy} onClick={()=>settleTaxiRent(item.rental_contract_id)}>PAY TODAY'S RENT</button>}</div><button className="taxi-retire-button" disabled={taxiBusy||item.status!=='active'} onClick={()=>retireTaxiVehicle(item.id)}>REMOVE FROM FLEET</button></div>;})}</div>}
+          <h3 className="family-section-title">ACTIVE TAXI FLEET</h3>{taxiFleet.filter(item=>item.status==='active').length===0?<div className="empty-crew">No active vehicles in your fleet yet.</div>:<div className="taxi-fleet-list">{taxiFleet.filter(item=>item.status==='active').map(item=>{const vehicleIncome=Number(taxiFinancialSummary?.vehicle_income?.find(v=>v.vehicle_id===item.vehicle_id)?.income??0);return <div className="taxi-fleet-item taxi-fleet-item-rich" key={item.id}><img className="taxi-vehicle-visual" src="/taxi-car.svg" alt="Taxi vehicle"/><div className="taxi-fleet-copy"><b>{item.vehicle?.make_model||'Vehicle'}</b><span>{item.vehicle?.plate||'—'} · {item.ownership_type==='rented'?'RENTED':'COMPANY OWNED'}</span><small>{item.status.toUpperCase()} · CONDITION {item.vehicle?.condition_percent??'—'}%</small><strong>VEHICLE INCOME · $ {vehicleIncome.toLocaleString('en-US')}</strong>{item.ownership_type==='rented'&&<button className="gold-button" disabled={taxiBusy} onClick={()=>settleTaxiRent(item.rental_contract_id)}>PAY TODAY'S RENT</button>}</div><button className="taxi-retire-button" disabled={taxiBusy} onClick={()=>retireTaxiVehicle(item.id)}>REMOVE FROM FLEET</button></div>;})}</div>}
           <button className="gold-button" disabled={taxiBusy||taxiFleet.filter(v=>v.status==='active').length<5} onClick={claimTaxiBase}>CLAIM DAILY BASE REVENUE</button>
           <p className="muted">The server enforces fleet eligibility, one daily base claim, driver assignment and rental settlement. Completed trips and company wallet transactions are shown in the financial report above.</p>
         </>}
