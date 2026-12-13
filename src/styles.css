@@ -5211,3 +5211,59 @@
   .game-app .taxi-fleet-copy {flex:1 1 calc(100% - 100px)}
   .game-app .taxi-retire-button {margin-left:auto}
 }
+
+
+/* Center-bottom glass action for selected map structures (parks are intentionally excluded). */
+.game-app .map-structure-action {
+  position:absolute;
+  z-index:40;
+  left:50%;
+  bottom:max(26px, env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  width:82px;
+  min-height:82px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  padding:9px 7px;
+  border:1px solid rgba(160,211,247,.46);
+  border-radius:19px;
+  color:#eaf6ff;
+  background:linear-gradient(145deg,rgba(24,75,116,.68),rgba(5,24,46,.72));
+  box-shadow:0 10px 32px rgba(0,8,22,.45),inset 0 1px 0 rgba(230,246,255,.2);
+  backdrop-filter:blur(18px) saturate(145%);
+  -webkit-backdrop-filter:blur(18px) saturate(145%);
+  cursor:pointer;
+  animation:mapActionRise .2s ease-out both;
+}
+.game-app .map-structure-action:active {transform:translateX(-50%) scale(.96)}
+.game-app .map-structure-action-icon {
+  width:39px;height:39px;
+  display:grid;place-items:center;
+  border-radius:12px;
+  background:rgba(127,190,235,.16);
+  border:1px solid rgba(160,211,247,.22);
+  color:#e6f5ff;
+  font-size:23px;
+  line-height:1;
+}
+.game-app .map-structure-action small {
+  display:block;
+  max-width:68px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:#c7e4f8;
+  font-size:8px;
+  font-weight:700;
+  letter-spacing:.45px;
+}
+@keyframes mapActionRise {
+  from {opacity:0;transform:translate(-50%,10px) scale(.94)}
+  to {opacity:1;transform:translate(-50%,0) scale(1)}
+}
+@media(max-width:700px) {
+  .game-app .map-structure-action {bottom:max(24px,env(safe-area-inset-bottom));width:76px;min-height:76px;border-radius:17px}
+}
