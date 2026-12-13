@@ -4909,10 +4909,9 @@ export default function App() {
           <div className="mf-hud-actions">
             <button aria-label="Settings" title="Settings" onClick={()=>{setProfileTab('profile');setProfileMessage('');setProfileOpen(true);}}>⚙</button>
             <button aria-label="Feedback and chat" title="Feedback / Chat" onClick={()=>setChatOpen(true)}>✉</button>
+            <button className="mf-ranking-shortcut" onClick={()=>setTab('rankings')} aria-label="Player rankings" title="Player rankings">🏆</button>
           </div>
-          {isCityAdmin&&<button className={'admin-profile-control '+(adminEditing?'is-active':'')} onClick={()=>adminEditing?setAdminEditing(false):setCityEditor({mode:'instructions'})}><span>⚙</span>{adminEditing?'EXIT ADMIN MODE':'CITY ADMIN CONTROL'}</button>}
         </div>
-        <button className="mf-ranking-shortcut" onClick={()=>setTab('rankings')} aria-label="Player rankings"><span>🏆</span><small>RANK</small></button>
         <div className="panel-heading map-heading"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Little Italy District</h2></div><span className="district-tag">{isCityAdmin&&adminEditing?'ADMIN EDIT MODE':'SHARED CITY'}</span></div>
         <CityMap buildings={buildings} selected={selected} onSelect={handleMapSelect} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={handlePlotSelect} cityStructures={cityStructures} residentialBuildings={residentialBuildings} onSelectResidentialBuilding={openResidentialBuilding} adminMode={isCityAdmin&&adminEditing} onSelectCityLot={openCityEditor} onVisitCityBuilding={openSharedCityStructure} session={session} profile={profile} />
         <div className="map-legend"><span><i className="legend-gold"/> STRUCTURES</span><span><i className="legend-home"/> HOMES</span><span><i className="legend-civic"/> CIVIC</span><span><i className="legend-park"/> PARKS</span><span><i className="legend-tree"/> TREES</span><span><i className="legend-people"/> PEOPLE</span><span><i className="legend-road"/> STREETS</span><span><i className="legend-alley"/> ALLEYS</span><span><i className="legend-vehicle"/> VEHICLES</span></div>
