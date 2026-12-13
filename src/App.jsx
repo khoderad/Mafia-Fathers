@@ -1181,7 +1181,11 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       if (!rect?.width || !rect?.height) return;
       const minZoom = Math.min(rect.width / cameraWorldWidth, rect.height / worldHeight);
       const maxZoom = 0.65;
-      const zoom = landscapeViewport ? minZoom : minZoom + (maxZoom - minZoom) * 0.5;
+      // The landscape island artwork occupies only the center of the wide SVG
+      // stage. Give it a larger initial presentation while retaining pan/zoom.
+      const zoom = landscapeViewport
+        ? Math.min(maxZoom, minZoom * 1.6)
+        : minZoom + (maxZoom - minZoom) * 0.5;
       const max = limits(zoom);
       setView(v => ({ ...v, x: 0, y: clamp(0, -max.y, max.y), zoom }));
     };
