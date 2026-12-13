@@ -4912,3 +4912,89 @@
   .game-app .mf-hud-actions > button { width: 25px !important; height: 25px !important; font-size: 13px !important; }
   .game-app .game-nav { border-radius: 13px !important; }
 }
+
+
+/* MF HUD FIX — target the actual rendered class names, not obsolete aliases. */
+.game-app .mf-game-hud .mf-player-card,
+.game-app .mf-game-hud .mf-hud-actions > button,
+.game-app .mf-ranking-shortcut,
+.game-app .game-nav,
+.game-app .game-nav button,
+.game-app .game-nav button.active {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: rgba(7, 14, 13, .32) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
+  backdrop-filter: blur(16px) saturate(150%) !important;
+}
+.game-app .mf-game-hud .mf-player-card {
+  border-radius: 15px !important;
+}
+.game-app .mf-game-hud .mf-hud-actions > button,
+.game-app .mf-ranking-shortcut {
+  border-radius: 50% !important;
+}
+.game-app .game-nav {
+  border-radius: 17px !important;
+  padding: 4px 8px !important;
+}
+.game-app .game-nav button,
+.game-app .game-nav button.active {
+  border-radius: 12px !important;
+}
+.game-app .game-nav button.active {
+  background: rgba(190, 150, 75, .18) !important;
+  color: #ffe0a0 !important;
+}
+
+/* Remove the directional D-pad, the keyboard/movement hint, and north compass. */
+.game-app .map-full-panel .player-walk-pad,
+.game-app .map-full-panel .map-hint,
+.game-app .map-full-panel .map-compass {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Compact the real resource cards while preserving their live values and + actions. */
+.game-app .mf-game-hud .mf-resource-bar { gap: 5px !important; }
+.game-app .mf-game-hud .mf-resource {
+  min-width: 0 !important;
+  max-width: 150px !important;
+  min-height: 34px !important;
+  padding: 3px 5px !important;
+  grid-template-columns: 17px minmax(0,1fr) 16px !important;
+  gap: 3px !important;
+  border: 0 !important;
+  border-radius: 11px !important;
+  background: rgba(7,14,13,.34) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
+  backdrop-filter: blur(16px) saturate(150%) !important;
+}
+.game-app .mf-game-hud .mf-resource-icon { font-size: 12px !important; }
+.game-app .mf-game-hud .mf-resource small { font-size: 5px !important; letter-spacing: .55px !important; }
+.game-app .mf-game-hud .mf-resource b { font-size: 8px !important; }
+.game-app .mf-game-hud .mf-resource > button {
+  width: 15px !important; height: 15px !important;
+  border: 0 !important; border-radius: 50% !important;
+  font-size: 11px !important;
+}
+.game-app .mf-game-hud .mf-player-card,
+.game-app .mf-game-hud .mf-hud-actions > button {
+  background: rgba(7,14,13,.34) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
+  backdrop-filter: blur(16px) saturate(150%) !important;
+}
+@media (max-width: 700px) {
+  .game-app .mf-game-hud { gap: 3px !important; }
+  .game-app .mf-game-hud .mf-resource { min-height: 27px !important; padding: 2px 3px !important; grid-template-columns: 12px minmax(0,1fr) 12px !important; }
+  .game-app .mf-game-hud .mf-resource-icon { font-size: 9px !important; }
+  .game-app .mf-game-hud .mf-resource small { font-size: 4px !important; }
+  .game-app .mf-game-hud .mf-resource b { font-size: 6px !important; }
+  .game-app .mf-game-hud .mf-resource > button { width: 12px !important; height: 12px !important; font-size: 9px !important; }
+  .game-app .mf-game-hud .mf-player-card { border-radius: 13px !important; }
+  .game-app .mf-game-hud .mf-hud-actions > button { border-radius: 50% !important; }
+  .game-app .game-nav { border: 0 !important; }
+}
