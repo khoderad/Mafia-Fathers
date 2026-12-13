@@ -5435,3 +5435,77 @@
     white-space:nowrap!important;
   }
 }
+
+
+/* MF LANDSCAPE REBUILD · real wide SVG coordinate plane and full-width navigation.
+   The former CSS-only scaleX was clipped by fixed 7800px overflow-hidden ancestors. */
+@media (orientation:landscape) and (max-height:600px) and (max-width:1100px) {
+  .game-app .map-world {
+    width:19500px!important;
+    height:9600px!important;
+    overflow:visible!important;
+  }
+  .game-app .map-world .phaser-host {
+    width:19500px!important;
+    height:9600px!important;
+    overflow:visible!important;
+    background:transparent!important;
+  }
+  .game-app .map-world .ios-city-map {
+    width:19500px!important;
+    height:9600px!important;
+    max-width:none!important;
+    overflow:visible!important;
+    transform:none!important;
+  }
+  /* Existing late rules forced flex + 76px minimum widths, leaving half the
+     destinations outside the visible phone viewport. This final rule wins. */
+  .game-app .tabs.game-nav {
+    position:absolute!important;
+    display:grid!important;
+    grid-template-columns:repeat(8,minmax(0,1fr))!important;
+    left:0!important;
+    right:0!important;
+    bottom:0!important;
+    width:100%!important;
+    height:52px!important;
+    min-height:52px!important;
+    margin:0!important;
+    padding:0 max(4px,env(safe-area-inset-left)) 0 max(4px,env(safe-area-inset-right))!important;
+    gap:0!important;
+    overflow:hidden!important;
+    justify-content:stretch!important;
+    align-items:stretch!important;
+    box-sizing:border-box!important;
+  }
+  .game-app .tabs.game-nav button {
+    display:flex!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:52px!important;
+    min-height:0!important;
+    flex:none!important;
+    flex-direction:column!important;
+    justify-content:center!important;
+    align-items:center!important;
+    gap:2px!important;
+    padding:2px 0!important;
+    margin:0!important;
+    overflow:hidden!important;
+    white-space:nowrap!important;
+  }
+  .game-app .tabs.game-nav button span {
+    display:block!important;
+    margin:0!important;
+    font-size:clamp(12px,2.2vw,18px)!important;
+    line-height:1!important;
+  }
+  .game-app .tabs.game-nav button small {
+    display:block!important;
+    font-size:clamp(5px,.82vw,8px)!important;
+    line-height:1!important;
+    letter-spacing:0!important;
+    white-space:nowrap!important;
+  }
+}
