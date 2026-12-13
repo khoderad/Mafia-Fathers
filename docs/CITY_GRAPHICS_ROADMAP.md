@@ -40,9 +40,9 @@ The current browser map is rendered as SVG on the iPhone/Safari path. This pass 
 - Final source commit: `3f6d7c268925f42a1bb9aeb52cf5810bd1926c86`.
 - GitHub Actions web build passed on run #16.
 
-## Next visual milestone: high-detail city asset pass
-1. Replace remaining generic procedural blocks with a larger catalog of distinct building silhouettes and architectural themes.
-2. Add richer facade elements: balconies, roof gardens, HVAC, signage, awnings, shopfronts and lit interiors.
+## Remaining visual milestones
+1. Add building-level upgrade progression, district-specific architecture and unlockable landmark variants.
+2. Expand facade variety with more roof gardens, HVAC details, shopfronts and lit interiors.
 3. Improve road realism with lane arrows, turning lanes, sidewalks, crosswalk islands, traffic behavior and vehicle variety.
 4. Add tree species, park furniture, waterfront promenades, piers, rocks, sand transitions and layered wave foam.
 5. Add ambient city life: pedestrians with varied silhouettes, crossing behavior, parked cars and moving traffic density.
@@ -58,3 +58,11 @@ Aim for a polished SimCity BuildIt-inspired isometric city-builder presentation 
 - Added premium depth/shadow treatment for park assets and building silhouettes.
 - The city remains a custom SVG/2.5D scene. This is **not yet a full 3D/isometric camera conversion**; that requires coordinated projection and input/player-coordinate changes and must be separately implemented and visually tested.
 - Device-level screenshot QA remains a required beta gate.
+
+## Implemented: Isometric architecture pass 5
+
+- Replaced the legacy flat-front building drawings with a reusable, original SVG isometric-building renderer for residential homes and apartments, shops, banks, City Hall, police, hospitals, courthouses, offices, towers, clubs, casinos, taxis and factories.
+- Buildings now have distinct roof silhouettes, two shaded wall planes, raised foundations, floor bands, lit window variation, balconies, entrances, rooftop equipment and civic/commercial signs. Day and night maps use different window lighting.
+- The renderer stays lightweight and works with the existing SVG camera, touch controls and map hit areas; public park landscaping remains on its existing renderer.
+- Art direction takes inspiration from the bright, readable isometric city-builder genre while keeping all building shapes, palettes and details original. No SimCity BuildIt models, textures or other proprietary assets are used.
+- This is stylized 2.5D/isometric vector art, not a real-time 3D mesh renderer or a full camera conversion. Device-level visual QA is still required.

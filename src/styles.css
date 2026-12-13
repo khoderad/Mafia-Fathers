@@ -5142,3 +5142,57 @@
  .game-app .game-nav button span{font-size:25px!important}
  .game-app .game-nav button small{font-size:6px!important}
 }
+
+
+/* GRAPHICS PASS 5 · SimCity BuildIt-inspired, original isometric architecture.
+   Retire the legacy flat facade artwork and show one raised-volume model pass;
+   public parks keep their existing landscaped 3D drawings. */
+.game-app .ios-city-map .nexora-placed-lot > :not(.city-building-isometric):not(.full-green-park-3d){
+  display:none!important;
+}
+.game-app .ios-city-map .nexora-placed-lot > .city-building-isometric{
+  display:inline!important;
+  pointer-events:none!important;
+  shape-rendering:geometricPrecision;
+  filter:drop-shadow(0 2px 1px rgba(255,246,213,.15)) drop-shadow(0 7px 5px rgba(6,14,14,.32)) drop-shadow(0 13px 9px rgba(4,9,10,.25));
+  transition:filter .22s ease;
+}
+.game-app .ios-city-map .city-building-isometric path,
+.game-app .ios-city-map .city-building-isometric text{
+  vector-effect:non-scaling-stroke;
+}
+.game-app .ios-city-map .city-building-isometric .isometric-lot-tree{
+  filter:drop-shadow(0 2px 1px rgba(12,25,12,.32));
+}
+.game-app .ios-city-map .city-building-isometric .city-building-window{
+  transition:fill .25s ease,filter .25s ease;
+}
+.game-app .map-shell.city-night .ios-city-map .city-building-isometric{
+  filter:brightness(.82) saturate(1.08) drop-shadow(0 3px 2px rgba(0,0,0,.52)) drop-shadow(0 12px 8px rgba(0,0,0,.4));
+}
+.game-app .map-shell.city-night .ios-city-map .city-building-isometric .city-building-window{
+  fill:#31515d;
+}
+.game-app .map-shell.city-night .ios-city-map .city-building-isometric .city-building-window.is-lit{
+  fill:#ffe09a;
+  stroke:#fff0bf;
+  filter:drop-shadow(0 0 2px rgba(255,205,111,.9));
+}
+.game-app .map-shell.city-night .ios-city-map .city-building-isometric .isometric-roof-emblem{
+  filter:drop-shadow(0 0 3px rgba(255,219,143,.35));
+}
+.game-app .ios-city-map .nexora-placed-lot:hover > .city-building-isometric{
+  filter:brightness(1.07) saturate(1.1) drop-shadow(0 3px 2px rgba(255,239,199,.2)) drop-shadow(0 12px 8px rgba(2,8,10,.38));
+}
+@media(max-width:700px),(pointer:coarse){
+  .game-app .ios-city-map .nexora-placed-lot > .city-building-isometric{
+    filter:drop-shadow(0 2px 1px rgba(7,14,12,.3)) drop-shadow(0 6px 4px rgba(4,9,10,.3));
+  }
+  .game-app .map-shell.city-night .ios-city-map .city-building-isometric{
+    filter:brightness(.84) saturate(1.04) drop-shadow(0 2px 2px rgba(0,0,0,.48)) drop-shadow(0 8px 5px rgba(0,0,0,.36));
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .game-app .ios-city-map .city-building-isometric,
+  .game-app .ios-city-map .city-building-isometric *{transition:none!important}
+}

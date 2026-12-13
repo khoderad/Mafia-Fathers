@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './supabaseClient';
+import CityBuilding3D from './CityBuilding3D';
 import AuthGate, { ResetPassword } from './AuthGate';
 
 const faTranslations = {
@@ -813,7 +814,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
       ['casino','home','home','home'],
       ['shop','home','home','home'],
       ['club','home','home','home'],
-      ['gunshop','home','home','home'],
+      ['gunshop','factory','home','home'],
       ['taxi','park','home','home']
     ]
   ];
@@ -2993,6 +2994,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                                 <path d="M1 1L1 -1H16V1" fill="none" stroke="#e2b27a" strokeWidth="1"/>
                               </g>
                             </g>})()}
+                            <CityBuilding3D type={type} seed={r*13+c*7+sector*3} />
 
                             {(type==='home'||type==='largeHome')&&<g className={'residential-3d residential-3d-v'+((r*7+c*3+sector)%4)} transform="translate(0 0)">
                               {(()=>{
