@@ -5383,3 +5383,55 @@
     scale:.4 1!important;
   }
 }
+
+
+/* MF LANDSCAPE FIX 2 · let the widened SVG island escape its portrait-sized stage.
+   The earlier scaleX(2.5) was clipped by overflow:hidden on both the map stage
+   and phaser host, so only the center strip could ever be visible. */
+@media (orientation:landscape) and (max-width:1100px) {
+  .game-app .map-world {
+    overflow:visible!important;
+  }
+  .game-app .map-world .phaser-host {
+    overflow:visible!important;
+  }
+  .game-app .map-world .ios-city-map {
+    overflow:visible!important;
+  }
+  /* Show every primary destination at once instead of a horizontally clipped
+     four-item segment of the eight-item navigation. */
+  .game-app .game-nav {
+    display:grid!important;
+    grid-template-columns:repeat(8,minmax(0,1fr))!important;
+    align-items:stretch!important;
+    justify-content:stretch!important;
+    gap:2px!important;
+    overflow:hidden!important;
+    padding-left:max(5px,env(safe-area-inset-left))!important;
+    padding-right:max(5px,env(safe-area-inset-right))!important;
+  }
+  .game-app .game-nav button {
+    display:flex!important;
+    flex:initial!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    padding:1px 2px!important;
+    gap:2px!important;
+    flex-direction:column!important;
+    justify-content:center!important;
+    align-items:center!important;
+    overflow:hidden!important;
+  }
+  .game-app .game-nav button span {
+    font-size:clamp(13px,2.1vw,18px)!important;
+    line-height:1!important;
+  }
+  .game-app .game-nav button small {
+    display:block!important;
+    font-size:clamp(5px,0.85vw,8px)!important;
+    line-height:1.1!important;
+    letter-spacing:0!important;
+    white-space:nowrap!important;
+  }
+}
