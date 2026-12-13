@@ -4898,7 +4898,7 @@ export default function App() {
         <div className="mf-game-hud">
           <button type="button" className="mf-player-card profile-island-trigger" onClick={()=>{setProfileTab("profile");setProfileMessage("");setProfileOpen(true);}} aria-label="Open player profile">
             <span className="mf-player-avatar">{(profile?.username||'D').slice(0,1).toUpperCase()}</span>
-            <span className="mf-player-info"><b>{profile?.username||'PLAYER'}</b><small>{networkFamily?.name||profile?.family_name||'INDEPENDENT'} · DON</small><span className="mf-level-line"><strong>LV. {Math.max(1,Math.floor(respect/50)+1)}</strong><i><em style={{width:storyObjective.progress+'%'}}/></i><small>{storyObjective.progress}%</small></span></span>
+            <span className="mf-player-info"><b>{profile?.username||'PLAYER'}</b><small>{networkFamily?.name||profile?.family_name||'INDEPENDENT'} · DON</small><span className="mf-level-line"><strong>PROGRESS</strong><i><em style={{width:storyObjective.progress+'%'}}/></i><small>{storyObjective.progress}%</small></span></span>
           </button>
           <div className="mf-resource-bar">
             <div className="mf-resource cash"><span className="mf-resource-icon">💵</span><span><small>CASH</small><b>$ {cash.toLocaleString('en-US')}</b></span><button aria-label="Cash options" onClick={()=>setTab('market')}>+</button></div>
