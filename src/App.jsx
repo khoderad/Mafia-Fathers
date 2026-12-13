@@ -1157,13 +1157,14 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
     });
   },[playerPosition.x,playerPosition.y,profile?.username,session?.user?.id]);
   useEffect(() => {
-    // Landscape-first camera: fill the playable width instead of shrinking the tall island
-    // to fit its full height. Players can pan vertically and pinch-zoom into districts.
+    // Start at the midpoint of the available zoom range: 50% between
+    // full-map fit and the maximum close-up. Users can then pinch or use +/-.
     const fitWholeIsland = () => {
       const rect = viewport.current?.getBoundingClientRect();
       if (!rect?.width || !rect?.height) return;
-      const fitZoom = Math.min(rect.width / cameraWorldWidth, rect.height / worldHeight);
-      const zoom = clamp(fitZoom * 1.2, fitZoom, 0.65);
+      const minZoom = Math.min(rect.width / cameraWorldWidth, rect.height / worldHeight);
+      const maxZoom = 0.65;
+      const zoom = minZoom + (maxZoom - minZoom) * 0.5;
       const max = limits(zoom);
       setView(v => ({ ...v, x: 0, y: clamp(0, -max.y, max.y), zoom }));
     };
