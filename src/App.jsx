@@ -1179,7 +1179,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onDoubleClick={handleMapDoubleClick} onWheel={handleMapWheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
     <div className="map-world" style={{transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+')' }}>
       <div className="phaser-host" ref={host}>
-        {<svg className="ios-city-map nexora-empty-grid" viewBox="0 0 2600 3400" role="img" aria-label="Nexora City 6 by 6 city map with 144 plot sections and assigned structures">
+        {<svg className="ios-city-map nexora-empty-grid" viewBox="0 0 2600 3800" role="img" aria-label="Nexora City 6 by 6 city map with 144 plot sections and assigned structures">
           <defs>
             <linearGradient id="nc-ocean" x1="0" y1="0" x2="0.9" y2="1"><stop stopColor="#397b8b"/><stop offset=".48" stopColor="#155267"/><stop offset="1" stopColor="#092b3c"/></linearGradient>
             <radialGradient id="nc-sea-glow" cx=".5" cy=".45" r=".72"><stop stopColor="#7fc0c5" stopOpacity=".3"/><stop offset="1" stopColor="#052331" stopOpacity=".18"/></radialGradient>
@@ -2057,7 +2057,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               })}
             </g>
           </g>
-          <path d="M470 105 Q650 55 820 105 Q1010 50 1190 95 Q1380 45 1570 100 Q1770 55 1940 120 Q2290 170 2440 470 Q2500 650 2450 850 Q2510 1040 2455 1240 Q2510 1450 2450 1660 Q2500 1880 2440 2070 Q2500 2320 2350 2580 Q2240 2800 1980 2920 Q1780 3020 1570 2990 Q1350 3080 1160 3015 Q950 3090 770 3015 Q500 3060 290 2860 Q95 2670 145 2420 Q80 2200 140 1990 Q80 1780 140 1570 Q75 1360 135 1150 Q70 920 150 710 Q120 420 300 230 Q380 145 470 105Z" fill="none" stroke="#f4dfad" strokeWidth="12" opacity=".85"/>
+          <path d="M470 105 Q650 55 820 105 Q1010 50 1190 95 Q1380 45 1570 100 Q1770 55 1940 120 Q2290 170 2440 470 Q2500 650 2450 850 Q2510 1040 2455 1240 Q2510 1450 2450 1660 Q2500 1880 2440 2070 Q2500 2320 2350 2580 Q2240 2800 1980 2920 Q1780 3020 1570 2990 Q1350 3080 1160 3015 Q950 3090 770 3015 Q500 3060 290 2860 Q95 2670 145 2420 Q80 2200 140 1990 Q80 1780 140 1570 Q75 1360 135 1150 Q70 920 150 710 Q120 420 300 230 Q380 145 470 105Z" fill="none" stroke="#d9c18b" strokeWidth="76" strokeLinejoin="round" opacity=".98"/>
           <g fill="none" stroke="#d8eee4" strokeWidth="5" opacity=".35">
             <path d="M80 520q60 -38 120 0M2390 610q70 -40 130 0M70 2520q70 -42 140 0M2280 2860q80 -38 160 0"/>
           </g>
@@ -2101,7 +2101,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
           </g>
 
           {/* MF GRAPHICS STAGE 17 · permanent south-coast harbor, piers and vessel fleet */}
-          <g className="mf-harbor" pointerEvents="none" transform="translate(0 175)">
+          <g className="mf-harbor" pointerEvents="none" transform="translate(0 350)">
             <g className="mf-harbor-water">
               <path d="M1040 3008q170 -42 310 8t300 -2q170 -36 340 12t250 -4" fill="none" stroke="#7fc2c5" strokeWidth="9" opacity=".24"/>
               <path d="M1080 3072q120 -28 240 5m410 -16q120 -26 240 8m-820 74q100 -20 190 4m570 -8q105 -25 200 2" fill="none" stroke="#c5e8df" strokeWidth="4" strokeLinecap="round" opacity=".34"/>
