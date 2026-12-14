@@ -5240,3 +5240,37 @@
 }
 .landscape-preview-badge strong{font-size:9px;letter-spacing:1.2px;color:#e1c58d}
 .landscape-preview-badge span{font-size:7px;letter-spacing:.8px;color:#b1aa98}
+
+
+/* TEST-ONLY FIX · give the isolated Three.js preview a real viewport-sized parent.
+   The shared game stylesheet changes .map-full-panel to position:relative;
+   because its children are absolutely positioned, that collapses its height to zero. */
+.landscape-preview-app .city-screen{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:100dvh!important;
+  display:block!important;
+}
+.landscape-preview-app .map-full-panel{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:100dvh!important;
+  overflow:hidden!important;
+  background:#397b8b!important;
+}
+.landscape-preview-app .map-full-panel > section{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:100%!important;
+}
+.landscape-preview-app .map-full-panel canvas{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+}
