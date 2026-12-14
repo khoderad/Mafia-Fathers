@@ -98,7 +98,7 @@ function addInstancedCity(scene) {
       const center=type==='townhall'?toWorld(1144,545):toWorld(x,y);
       const isPark=type==='park'||type==='green';
       dummy.position.set(center.x,0.58,center.z);
-      dummy.scale.set(blockWidth/2-0.45,1,blockDepth/2-0.45);
+      dummy.scale.set(type==='townhall'||type==='occupied'?blockWidth/2-0.45:blockWidth/2-0.45,1,blockDepth/2-0.45);
       dummy.updateMatrix();
       lots.setMatrixAt(lotIndex,dummy.matrix);
       lots.setColorAt(lotIndex,new THREE.Color(isPark?'#567f52':type==='empty'?'#657d5d':'#809b70'));
@@ -110,6 +110,49 @@ function addInstancedCity(scene) {
   lots.instanceMatrix.needsUpdate=true;
   if(lots.instanceColor)lots.instanceColor.needsUpdate=true;
   scene.add(lots);
+
+  // The canonical first-row, third-block civic plaza (App.jsx: cityBuildingPlan[0][2]).
+  // City Hall sits at the exact block centre; the entire surrounding block remains public green space.
+  const civicCenter=toWorld(1144,545);
+  const civicPlaza=new THREE.Mesh(
+    new THREE.BoxGeometry(390*scale,0.2,300*scale),
+    new THREE.MeshStandardMaterial({color:'#527d4e',roughness:1})
+  );
+  civicPlaza.position.set(civicCenter.x,0.52,civicCenter.z);
+  civicPlaza.receiveShadow=true;
+  scene.add(civicPlaza);
+  const civicPathMaterial=new THREE.MeshStandardMaterial({color:'#d9cfb4',roughness:1});
+  const civicPathA=new THREE.Mesh(new THREE.BoxGeometry(390*scale*0.88,0.045,1.05),civicPathMaterial);
+  civicPathA.position.set(civicCenter.x,0.68,civicCenter.z);
+  const civicPathB=new THREE.Mesh(new THREE.BoxGeometry(1.05,0.045,300*scale*0.86),civicPathMaterial);
+  civicPathB.position.set(civicCenter.x,0.69,civicCenter.z);
+  scene.add(civicPathA,civicPathB);
+  const civicFountain=new THREE.Mesh(
+    new THREE.CylinderGeometry(1.05,1.2,0.24,20),
+    new THREE.MeshStandardMaterial({color:'#76b9c5',roughness:0.25,metalness:0.12})
+  );
+  civicFountain.position.set(civicCenter.x,0.82,civicCenter.z);
+  scene.add(civicFountain);
+  const civicTreeTrunk=new THREE.MeshStandardMaterial({color:'#76553a'});
+  const civicTreeCanopy=new THREE.MeshStandardMaterial({color:'#477f49',roughness:1});
+  const civicTreePositions=[
+    [-5.8,-4.2],[-5.8,4.2],[5.8,-4.2],[5.8,4.2],
+    [-5.8,0],[5.8,0],[0,-4.2],[0,4.2]
+  ];
+  civicTreePositions.forEach(([dx,dz])=>{
+    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.18,0.95,7),civicTreeTrunk);
+    trunk.position.set(civicCenter.x+dx,1.0,civicCenter.z+dz);
+    const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(0.78,1),civicTreeCanopy);
+    crown.position.set(civicCenter.x+dx,1.85,civicCenter.z+dz);
+    crown.scale.set(1,1.12,1);
+    scene.add(trunk,crown);
+  });
+  const civicBenchMaterial=new THREE.MeshStandardMaterial({color:'#79543a',roughness:0.9});
+  [[-4.1,-1.7],[4.1,1.7]].forEach(([dx,dz])=>{
+    const bench=new THREE.Mesh(new THREE.BoxGeometry(1.15,0.13,0.34),civicBenchMaterial);
+    bench.position.set(civicCenter.x+dx,0.88,civicCenter.z+dz);
+    scene.add(bench);
+  });
 
   const buildingGeometry=new THREE.BoxGeometry(1,1,1);
   const buildingMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:0.84,metalness:0.02});
@@ -124,9 +167,9 @@ function addInstancedCity(scene) {
   let buildingIndex=0;
   buildingIndices.forEach(lotId=>{
     const lot=lotCenters[lotId],seed=lotId*17+11;
-    const width=lot.type==='townhall'?9.7:lot.type==='tower'?4.55:lot.type==='largeHome'?4.65:4.05+(seed%3)*0.22;
-    const depth=lot.type==='townhall'?12.8:lot.type==='tower'?4.55:4.0+(seed%4)*0.2;
-    const height=lot.type==='tower'?(seed%2?20:16):lot.type==='largeHome'?8.0+(seed%3)*0.65:lot.type==='home'?5.2+(seed%3)*0.55:lot.type==='townhall'?6.6:lot.type==='factory'?5.8:lot.type==='hospital'||lot.type==='police'||lot.type==='bank'?5.2:3.6+(seed%4)*0.58;
+    const width=lot.type==='townhall'?6.9:lot.type==='tower'?4.55:lot.type==='largeHome'?4.65:4.05+(seed%3)*0.22;
+    const depth=lot.type==='townhall'?7.6:lot.type==='tower'?4.55:4.0+(seed%4)*0.2;
+    const height=lot.type==='tower'?(seed%2?20:16):lot.type==='largeHome'?8.0+(seed%3)*0.65:lot.type==='home'?5.2+(seed%3)*0.55:lot.type==='townhall'?7.4:lot.type==='factory'?5.8:lot.type==='hospital'||lot.type==='police'||lot.type==='bank'?5.2:3.6+(seed%4)*0.58;
     const color=new THREE.Color(typeColors[lot.type]||palette[seed%palette.length]);
     buildingColors.push(color.clone());
     buildingSpecs.push({ lot, width, depth, height, type: lot.type, seed });
