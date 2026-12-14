@@ -98,7 +98,7 @@ function addInstancedCity(scene) {
       const center=type==='townhall'?toWorld(1144,545):toWorld(x,y);
       const isPark=type==='park'||type==='green';
       dummy.position.set(center.x,0.58,center.z);
-      dummy.scale.set(type==='townhall'||type==='occupied'?blockWidth/2-0.45:blockWidth/2-0.45,1,blockDepth/2-0.45);
+      dummy.scale.set(blockWidth/2-0.45,1,blockDepth/2-0.45);
       dummy.updateMatrix();
       lots.setMatrixAt(lotIndex,dummy.matrix);
       lots.setColorAt(lotIndex,new THREE.Color(isPark?'#567f52':type==='empty'?'#657d5d':'#809b70'));
