@@ -481,10 +481,10 @@ function addInstancedCity(scene) {
 
   // Permanent park footprints and civic green spaces from the source map.
   const fixedParkFootprints=[
-    {x:2213,y:573,rx:56,ry:56},{x:1549,y:767,rx:56,ry:56},
-    {x:553,y:1107,rx:56,ry:56},{x:1217,y:1787,rx:56,ry:56},
-    {x:2213,y:2127,rx:56,ry:56},{x:1217,y:427,rx:56,ry:56},
-    {x:1071,y:573,rx:56,ry:56},{x:1217,y:573,rx:56,ry:56}
+    {x:2213,y:573,rx:130,ry:165},{x:1549,y:767,rx:130,ry:165},
+    {x:553,y:1107,rx:130,ry:165},{x:1217,y:1787,rx:130,ry:165},
+    {x:2213,y:2127,rx:130,ry:165},{x:1217,y:427,rx:130,ry:165},
+    {x:1071,y:573,rx:130,ry:165},{x:1217,y:573,rx:130,ry:165}
   ];
   const parkLots=[
     ...lotCenters.filter(lot=>lot.isPark),
@@ -526,7 +526,7 @@ function addInstancedCity(scene) {
   const benchMaterial=new THREE.MeshStandardMaterial({color:'#79543a',roughness:0.9});
   const shrubMaterial=new THREE.MeshStandardMaterial({color:'#2f6d3d',roughness:1});
   parkLots.forEach((park,index)=>{
-    const r=park.radius||1.7;
+    const r=park.radius||5.2;
     const pathA=new THREE.Mesh(new THREE.BoxGeometry(r*1.65,0.035,0.22),parkPathMaterial);
     pathA.position.set(park.x,0.7,park.z);scene.add(pathA);
     const pathB=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.035,r*1.65),parkPathMaterial);
@@ -546,6 +546,33 @@ function addInstancedCity(scene) {
       bench.position.set(park.x+side*r*0.72,0.83,park.z-r*0.72);scene.add(bench);
       const seatLeg=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.34,0.08),benchMaterial);
       seatLeg.position.set(park.x+side*r*0.72,0.63,park.z-r*0.72);scene.add(seatLeg);
+    }
+    // Reference-style public garden details: gazebo, flower beds, path lights and play area.
+    if(index%3===0){
+      const gazeboX=park.x-r*0.42,gazeboZ=park.z+r*0.34;
+      const roofMat=new THREE.MeshStandardMaterial({color:'#9b6946',roughness:0.9});
+      for(let post=0;post<4;post++){
+        const px=gazeboX+(post%2?1:-1)*0.72,pz=gazeboZ+(post<2?1:-1)*0.72;
+        const pillar=new THREE.Mesh(new THREE.BoxGeometry(0.12,1.35,0.12),mats.trim);
+        pillar.position.set(px,1.35,pz);scene.add(pillar);
+      }
+      const roof=new THREE.Mesh(new THREE.ConeGeometry(1.25,0.62,4),roofMat);
+      roof.position.set(gazeboX,2.2,gazeboZ);roof.rotation.y=Math.PI/4;scene.add(roof);
+    }
+    for(let bed=0;bed<3;bed++){
+      const flowerBed=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.18,0.48),new THREE.MeshStandardMaterial({color:'#557b45',roughness:1}));
+      flowerBed.position.set(park.x+(bed-1)*r*0.48,0.78,park.z+r*0.62);scene.add(flowerBed);
+      for(let flower=0;flower<3;flower++){
+        const bloom=new THREE.Mesh(new THREE.IcosahedronGeometry(0.13,0),new THREE.MeshStandardMaterial({color:['#e58b9b','#f0c45e','#d7a4d8'][flower]}));
+        bloom.position.set(park.x+(bed-1)*r*0.48+(flower-1)*0.18,0.94,park.z+r*0.62);scene.add(bloom);
+      }
+    }
+    for(let lamp=0;lamp<2;lamp++){
+      const lx=park.x+(lamp?1:-1)*r*0.88,lz=park.z-r*0.2;
+      const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.07,1.55,7),mats.dark);
+      pole.position.set(lx,1.25,lz);scene.add(pole);
+      const glow=new THREE.Mesh(new THREE.SphereGeometry(0.16,8,8),new THREE.MeshStandardMaterial({color:'#ffe5a0',emissive:'#ffcf73',emissiveIntensity:0.7}));
+      glow.position.set(lx,2.08,lz);scene.add(glow);
     }
   });
   return {buildings,buildingColors,buildingCount:buildingIndices.length};
