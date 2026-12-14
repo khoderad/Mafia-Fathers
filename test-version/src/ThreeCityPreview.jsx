@@ -111,7 +111,7 @@ function addInstancedCity(scene) {
     const lot=lotCenters[lotId],seed=lotId*17+11;
     const width=lot.type==='tower'?4.55:lot.type==='largeHome'?4.65:4.05+(seed%3)*0.22;
     const depth=lot.type==='tower'?4.55:4.0+(seed%4)*0.2;
-    const height=lot.type==='tower'?12.5:lot.type==='townhall'?6.6:lot.type==='factory'?5.8:lot.type==='hospital'||lot.type==='police'||lot.type==='bank'?5.2:3.6+(seed%4)*0.58;
+    const height=lot.type==='tower'?12.5:lot.type==='largeHome'?8.0+(seed%3)*0.65:lot.type==='home'?5.2+(seed%3)*0.55:lot.type==='townhall'?6.6:lot.type==='factory'?5.8:lot.type==='hospital'||lot.type==='police'||lot.type==='bank'?5.2:3.6+(seed%4)*0.58;
     const color=new THREE.Color(typeColors[lot.type]||palette[seed%palette.length]);
     buildingColors.push(color.clone());
     buildingSpecs.push({ lot, width, depth, height, type: lot.type, seed });
@@ -133,6 +133,12 @@ function addInstancedCity(scene) {
   // Every detail is instanced to keep the mobile WebGL draw-call count low.
   const windowMatrices=[];
   const windowColors=[];
+  const balconySlabMatrices=[];
+  const balconyRailMatrices=[];
+  const balconyPostMatrices=[];
+  const facadeBandMatrices=[];
+  const roofGardenMatrices=[];
+  const roofPergolaMatrices=[];
   const doorMatrices=[];
   const trimMatrices=[];
   const roofDetailMatrices=[];
@@ -143,11 +149,58 @@ function addInstancedCity(scene) {
   buildingSpecs.forEach((spec,index)=>{
     const {lot,width,depth,height,type,seed}=spec;
     const base=0.72;
-    const floors=type==='tower'?8:type==='casino'?5:type==='largeHome'?3:type==='realtor'?4:type==='hospital'||type==='police'||type==='bank'?3:type==='club'||type==='taxi'?3:type==='factory'?2:2;
+    const floors=type==='tower'?8:type==='casino'?5:type==='largeHome'?5+(seed%2):type==='home'?3+(seed%2):type==='realtor'?4:type==='hospital'||type==='police'||type==='bank'?3:type==='club'||type==='taxi'?3:type==='factory'?2:2;
     const rows=Math.min(floors,7);
     const cols=type==='tower'?3:2;
     const floorH=height/rows;
     const glass=new THREE.Color(glassColors[Math.abs(seed)%glassColors.length]);
+    const residential=type==='home'||type==='largeHome';
+    // Residential architecture: stepped floor plates, projecting balconies,
+    // slim railings, facade bands and landscaped roof terraces.
+    if(residential){
+      const floorsForModel=rows;
+      const balconyCount=type==='largeHome'?2:1;
+      for(let floor=1;floor<floorsForModel;floor++){
+        const level=base+floor*floorH;
+        detailDummy.position.set(lot.x,level,lot.z);
+        detailDummy.scale.set(width*1.04,0.12,depth*1.04);
+        detailDummy.updateMatrix();facadeBandMatrices.push(detailDummy.matrix.clone());
+        for(let balcony=0;balcony<balconyCount;balcony++){
+          const bx=lot.x+(balconyCount===1?0:(balcony===0?-width*0.24:width*0.24));
+          const bw=balconyCount===1?width*0.54:width*0.42;
+          const bz=lot.z+depth/2+0.38;
+          detailDummy.position.set(bx,level-0.1,bz);
+          detailDummy.scale.set(bw,0.14,0.82);
+          detailDummy.updateMatrix();balconySlabMatrices.push(detailDummy.matrix.clone());
+          detailDummy.position.set(bx,level+0.34,bz+0.36);
+          detailDummy.scale.set(bw,0.075,0.075);
+          detailDummy.updateMatrix();balconyRailMatrices.push(detailDummy.matrix.clone());
+          for(const side of [-1,1]){
+            detailDummy.position.set(bx+side*(bw/2-0.04),level+0.34,bz+0.04);
+            detailDummy.scale.set(0.07,0.62,0.62);
+            detailDummy.updateMatrix();balconyPostMatrices.push(detailDummy.matrix.clone());
+          }
+          for(let post=1;post<4;post++){
+            detailDummy.position.set(bx-bw/2+bw*post/4,level+0.34,bz+0.36);
+            detailDummy.scale.set(0.045,0.62,0.045);
+            detailDummy.updateMatrix();balconyPostMatrices.push(detailDummy.matrix.clone());
+          }
+        }
+      }
+      // Green roof planters and a light pergola make each home silhouette distinct.
+      for(let side=-1;side<=1;side+=2){
+        detailDummy.position.set(lot.x+side*width*0.32,base+height+0.22,lot.z-depth*0.22);
+        detailDummy.scale.set(0.48,0.38,0.72);
+        detailDummy.updateMatrix();roofGardenMatrices.push(detailDummy.matrix.clone());
+      }
+      if(seed%2===0){
+        for(let beam=0;beam<3;beam++){
+          detailDummy.position.set(lot.x-width*0.28+beam*width*0.28,base+height+0.62,lot.z-depth*0.2);
+          detailDummy.scale.set(0.09,0.08,depth*0.55);
+          detailDummy.updateMatrix();roofPergolaMatrices.push(detailDummy.matrix.clone());
+        }
+      }
+    }
     // Two visible facades, with a warm lit-window variation.
     for(let row=0;row<rows;row++){
       for(let col=0;col<cols;col++){
@@ -202,6 +255,12 @@ function addInstancedCity(scene) {
     scene.add(mesh);return mesh;
   };
   makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#ffffff',roughness:0.3,metalness:0.08}),windowMatrices,windowColors);
+  makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#d8d0c0',roughness:0.82}),facadeBandMatrices);
+  makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#b8a58d',roughness:0.88}),balconySlabMatrices);
+  makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#dce4df',roughness:0.36,metalness:0.18}),balconyRailMatrices);
+  makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#dce4df',roughness:0.36,metalness:0.18}),balconyPostMatrices);
+  makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#6e9860',roughness:1}),roofGardenMatrices);
+  makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#9b7952',roughness:0.7}),roofPergolaMatrices);
   makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#594638',roughness:0.8}),doorMatrices);
   makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#d7c49b',roughness:0.8}),trimMatrices);
   makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#8a9890',roughness:0.75}),roofDetailMatrices);
