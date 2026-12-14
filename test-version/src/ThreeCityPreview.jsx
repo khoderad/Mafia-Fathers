@@ -833,6 +833,7 @@ export default function ThreeCityPreview({ onSelect }) {
     scene.add(land);
 
     // Long Town Hall beach: cover one quarter of the island perimeter, centered on the civic waterfront.
+    const townHallWorld = {x:(1350-545)*0.04,z:(1144-1300)*0.04};
     let coveIndex=0, coveDistance=Infinity;
     smoothShore.forEach((point,index)=>{
       const d=point.distanceTo(new THREE.Vector2(townHallWorld.x,townHallWorld.z));
