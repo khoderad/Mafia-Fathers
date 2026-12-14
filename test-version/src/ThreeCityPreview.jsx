@@ -704,24 +704,39 @@ export default function ThreeCityPreview({ onSelect }) {
       }
       current=end;
     }
-    const islandShape = new THREE.Shape(islandPoints);
+    // Give the shoreline a subtle, natural irregularity instead of a uniform rounded bevel.
+    const islandCenter = islandPoints.reduce((sum,p)=>sum.add(p),new THREE.Vector2()).multiplyScalar(1/islandPoints.length);
+    const organicShorePoints = islandPoints.map(point=>{
+      const dx=point.x-islandCenter.x,dz=point.y-islandCenter.y;
+      const angle=Math.atan2(dz,dx),radius=Math.hypot(dx,dz);
+      const ripple=0.34*Math.sin(angle*7+0.6)+0.20*Math.sin(angle*13-1.1)+0.10*Math.sin(angle*21+0.4);
+      return new THREE.Vector2(islandCenter.x+Math.cos(angle)*(radius+ripple),islandCenter.y+Math.sin(angle)*(radius+ripple));
+    });
+    const islandShape = new THREE.Shape(organicShorePoints);
+    // Flat-sided extrusion avoids the chunky, scalloped cream-colored bevel.
     const beachGeometry = new THREE.ExtrudeGeometry(islandShape, {
-      depth: 2.3, bevelEnabled: true, bevelSegments: 3, steps: 1,
-      bevelSize: 1.1, bevelThickness: 0.65, curveSegments: 8
+      depth: 1.55, bevelEnabled: false, curveSegments: 12
     });
     beachGeometry.rotateX(-Math.PI / 2);
-    const beach = new THREE.Mesh(beachGeometry, new THREE.MeshStandardMaterial({ color: '#d8c18c', roughness: 1 }));
+    const beach = new THREE.Mesh(beachGeometry, new THREE.MeshStandardMaterial({ color: '#cbb58a', roughness: 1 }));
     beach.position.y = -1.7;
+    beach.receiveShadow = true;
     scene.add(beach);
 
-    const innerIslandPoints = islandPoints.map(point=>point.clone().multiplyScalar(0.965));
+    // A narrow, slightly uneven sandy shoreline: land follows the same organic contour.
+    const innerIslandPoints = organicShorePoints.map(point=>{
+      const dx=point.x-islandCenter.x,dz=point.y-islandCenter.y;
+      const radius=Math.hypot(dx,dz),angle=Math.atan2(dz,dx);
+      const inset=1.35+0.22*Math.sin(angle*9+0.8)+0.12*Math.sin(angle*17);
+      return new THREE.Vector2(islandCenter.x+Math.cos(angle)*(radius-inset),islandCenter.y+Math.sin(angle)*(radius-inset));
+    });
     const landGeometry = new THREE.ExtrudeGeometry(new THREE.Shape(innerIslandPoints), {
-      depth: 1.2, bevelEnabled: true, bevelSegments: 2, steps: 1,
-      bevelSize: 0.45, bevelThickness: 0.35, curveSegments: 8
+      depth: 1.2, bevelEnabled: false, curveSegments: 12
     });
     landGeometry.rotateX(-Math.PI / 2);
     const land = new THREE.Mesh(landGeometry, new THREE.MeshStandardMaterial({ color: '#6f8b61', roughness: 1 }));
     land.position.y = -1.15;
+    land.receiveShadow = true;
     scene.add(land);
 
     const city = addInstancedCity(scene);
