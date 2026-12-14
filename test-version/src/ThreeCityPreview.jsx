@@ -240,7 +240,7 @@ function addInstancedCity(scene) {
   }));
   lots.instanceMatrix.needsUpdate=true;
   if(lots.instanceColor)lots.instanceColor.needsUpdate=true;
-  scene.add(lots);
+  // Plot pads intentionally stay out of the render: the island itself is one continuous grass surface.
 
   // Build actual landscaped 3D parks on every plot marked "park" in the canonical plan.
   const parkMaterials = {
@@ -799,7 +799,7 @@ export default function ThreeCityPreview({ onSelect }) {
       depth: 1.2, bevelEnabled: false, curveSegments: 12
     });
     landGeometry.rotateX(-Math.PI / 2);
-    const land = new THREE.Mesh(landGeometry, new THREE.MeshStandardMaterial({ color: '#6f8b61', roughness: 1 }));
+    const land = new THREE.Mesh(landGeometry, new THREE.MeshStandardMaterial({ color: '#78965f', roughness: 1 }));
     land.position.y = -1.15;
     land.receiveShadow = true;
     scene.add(land);
