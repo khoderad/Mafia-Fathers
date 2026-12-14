@@ -28,168 +28,130 @@ function addFlatPlane(scene, width, depth, y, material) {
 }
 
 function addInstancedCity(scene) {
-  const columns = 6;
-  const rows = 6;
-  const blockWidth = 9.6;
-  const blockDepth = 11.2;
-  const road = 2.6;
-  const worldWidth = columns * blockWidth + (columns + 1) * road;
-  const worldDepth = rows * blockDepth + (rows + 1) * road;
-  const firstX = -worldWidth / 2 + road + blockWidth / 2;
-  const firstZ = -worldDepth / 2 + road + blockDepth / 2;
-
+  // Match the canonical Mafia Fathers city plan in App.jsx:
+  // 6 x 6 blocks, 144 quarter-block plots, and the same street centerlines.
+  // Source map coordinates are scaled into Three.js world units.
+  const scale = 0.04;
+  const mapCenterX = 1310;
+  const mapCenterY = 1350;
+  const toWorld = (x, y) => ({
+    x: (x - mapCenterX) * scale,
+    z: (y - mapCenterY) * scale
+  });
+  const columns = [[330,630],[662,962],[994,1294],[1326,1626],[1658,1958],[1990,2290]];
+  const rows = [[350,650],[690,990],[1030,1330],[1370,1670],[1710,2010],[2050,2350]];
+  const plan = [
+    [['home','home','home','home'],['home','shop','police','home'],['townhall','green','green','green'],['home','home','home','home'],['home','home','home','shop'],['club','casino','tower','park']],
+    [['shop','home','home','home'],['home','home','hospital','bank'],['largeHome','largeHome','largeHome','largeHome'],['gunshop','park','court','home'],['home','home','home','home'],['home','home','home','home']],
+    [['home','park','home','home'],['club','home','home','home'],['casino','home','home','home'],['police','home','home','home'],['gunshop','taxi','home','home'],['shop','home','home','home']],
+    [['gunshop','home','home','home'],['home','home','home','home'],['home','shop','home','home'],['bank','hospital','home','home'],['realtor','home','home','home'],['realtor','home','home','home']],
+    [['home','realtor','home','home'],['shop','home','home','home'],['taxi','park','home','home'],['home','shop','home','home'],['realtor','home','home','home'],['taxi','home','home','home']],
+    [['bank','home','home','home'],['casino','home','home','home'],['shop','home','home','home'],['club','home','home','home'],['gunshop','factory','home','home'],['taxi','park','home','home']]
+  ];
+  const blockWidth = 300 * scale;
+  const blockDepth = 300 * scale;
+  const roadWidth = 32 * scale;
+  const worldWidth = 1960 * scale + roadWidth * 5;
+  const worldDepth = 2000 * scale + roadWidth * 5;
   const roadMaterial = new THREE.MeshStandardMaterial({ color: '#343a38', roughness: 0.96 });
-  for (let c = 0; c <= columns; c += 1) {
-    const x = -worldWidth / 2 + road / 2 + c * (blockWidth + road);
-    addFlatPlane(scene, road, worldDepth, 0.42, roadMaterial).position.x = x;
-  }
-  for (let r = 0; r <= rows; r += 1) {
-    const z = -worldDepth / 2 + road / 2 + r * (blockDepth + road);
-    addFlatPlane(scene, worldWidth, road, 0.43, roadMaterial).position.z = z;
-  }
+  const addRoad = (x1,y1,x2,y2,width) => {
+    const a=toWorld(x1,y1), b=toWorld(x2,y2);
+    const length=Math.hypot(b.x-a.x,b.z-a.z);
+    const mesh=new THREE.Mesh(new THREE.BoxGeometry(width,0.12,length),roadMaterial);
+    mesh.position.set((a.x+b.x)/2,0.43,(a.z+b.z)/2);
+    mesh.rotation.y=-Math.atan2(b.x-a.x,b.z-a.z);
+    mesh.receiveShadow=true;
+    scene.add(mesh);
+  };
+  [650,990,1330,1670,2010].forEach(y=>addRoad(120,y,2480,y,roadWidth));
+  [630,962,1294,1626,1958].forEach(x=>addRoad(x,120,x,3070,roadWidth));
 
-  const dashMaterial = new THREE.MeshStandardMaterial({ color: '#d9c99c', roughness: 1 });
-  const verticalDashCount = (columns + 1) * Math.ceil((worldDepth - 3) / 3.2);
-  const verticalDashes = new THREE.InstancedMesh(new THREE.BoxGeometry(0.09, 0.025, 0.72), dashMaterial, verticalDashCount);
-  const horizontalDashCount = (rows + 1) * Math.ceil((worldWidth - 3) / 3.2);
-  const horizontalDashes = new THREE.InstancedMesh(new THREE.BoxGeometry(0.72, 0.025, 0.09), dashMaterial, horizontalDashCount);
-  const dashDummy = new THREE.Object3D();
-  let verticalIndex = 0;
-  let horizontalIndex = 0;
-  for (let c = 0; c <= columns; c += 1) {
-    const x = -worldWidth / 2 + road / 2 + c * (blockWidth + road);
-    for (let z = -worldDepth / 2 + 2; z < worldDepth / 2 - 1; z += 3.2) {
-      dashDummy.position.set(x, 0.47, z);
-      dashDummy.updateMatrix();
-      verticalDashes.setMatrixAt(verticalIndex++, dashDummy.matrix);
-    }
-  }
-  for (let r = 0; r <= rows; r += 1) {
-    const z = -worldDepth / 2 + road / 2 + r * (blockDepth + road);
-    for (let x = -worldWidth / 2 + 2; x < worldWidth / 2 - 1; x += 3.2) {
-      dashDummy.position.set(x, 0.48, z);
-      dashDummy.updateMatrix();
-      horizontalDashes.setMatrixAt(horizontalIndex++, dashDummy.matrix);
-    }
-  }
-  verticalDashes.count = verticalIndex;
-  horizontalDashes.count = horizontalIndex;
-  verticalDashes.instanceMatrix.needsUpdate = true;
-  horizontalDashes.instanceMatrix.needsUpdate = true;
-  scene.add(verticalDashes, horizontalDashes);
-
-  const lotGeometry = new THREE.BoxGeometry(1, 0.18, 1);
-  const lotMaterial = new THREE.MeshStandardMaterial({ color: '#719064', roughness: 1 });
-  const lots = new THREE.InstancedMesh(lotGeometry, lotMaterial, 144);
+  const lotGeometry = new THREE.BoxGeometry(1,0.18,1);
+  const lotMaterial = new THREE.MeshStandardMaterial({color:'#719064',roughness:1});
+  const lots = new THREE.InstancedMesh(lotGeometry,lotMaterial,144);
   const dummy = new THREE.Object3D();
-  const lotCenters = [];
-  let lotIndex = 0;
-
-  for (let row = 0; row < rows; row += 1) {
-    for (let col = 0; col < columns; col += 1) {
-      const blockX = firstX + col * (blockWidth + road);
-      const blockZ = firstZ + row * (blockDepth + road);
-      for (let subRow = 0; subRow < 2; subRow += 1) {
-        for (let subCol = 0; subCol < 2; subCol += 1) {
-          const x = blockX + (subCol - 0.5) * (blockWidth / 2);
-          const z = blockZ + (subRow - 0.5) * (blockDepth / 2);
-          const lotWidth = blockWidth / 2 - 0.28;
-          const lotDepth = blockDepth / 2 - 0.28;
-          const isPark = lotIndex % 19 === 4 || lotIndex % 23 === 8;
-          dummy.position.set(x, 0.58, z);
-          dummy.scale.set(lotWidth, 1, lotDepth);
-          dummy.updateMatrix();
-          lots.setMatrixAt(lotIndex, dummy.matrix);
-          lots.setColorAt(lotIndex, new THREE.Color(isPark ? '#567f52' : lotIndex % 3 ? '#809b70' : '#8aa477'));
-          lotCenters.push({ x, z, lotWidth, lotDepth, isPark, index: lotIndex });
-          lotIndex += 1;
-        }
-      }
+  const lotCenters=[];
+  const structureTypes=[];
+  let lotIndex=0;
+  rows.forEach(([y1,y2],ri)=>columns.forEach(([x1,x2],ci)=>{
+    const block=plan[ri][ci];
+    for(let sector=0;sector<4;sector++){
+      const col=sector%2, row=Math.floor(sector/2);
+      const x=x1+4+(x2-x1-8)*col/2+(x2-x1-8)/4;
+      const y=y1+4+(y2-y1-8)*row/2+(y2-y1-8)/4;
+      const center=toWorld(x,y);
+      const type=block[sector];
+      const isPark=type==='park'||type==='green';
+      dummy.position.set(center.x,0.58,center.z);
+      dummy.scale.set(blockWidth/2-0.45,1,blockDepth/2-0.45);
+      dummy.updateMatrix();
+      lots.setMatrixAt(lotIndex,dummy.matrix);
+      lots.setColorAt(lotIndex,new THREE.Color(isPark?'#567f52':type==='empty'?'#657d5d':'#809b70'));
+      lotCenters.push({x:center.x,z:center.z,isPark,index:lotIndex,type});
+      structureTypes.push(type);
+      lotIndex++;
     }
-  }
-  lots.instanceMatrix.needsUpdate = true;
-  if (lots.instanceColor) lots.instanceColor.needsUpdate = true;
+  }));
+  lots.instanceMatrix.needsUpdate=true;
+  if(lots.instanceColor)lots.instanceColor.needsUpdate=true;
   scene.add(lots);
 
-  const buildingGeometry = new THREE.BoxGeometry(1, 1, 1);
-  const buildingMaterial = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.84, metalness: 0.02 });
-  const roofGeometry = new THREE.BoxGeometry(1, 1, 1);
-  const roofMaterial = new THREE.MeshStandardMaterial({ color: '#46514d', roughness: 0.9 });
-  const buildingCount = lotCenters.filter(lot => !lot.isPark && lot.index % 5 !== 0).length;
-  const buildings = new THREE.InstancedMesh(buildingGeometry, buildingMaterial, buildingCount);
-  const roofs = new THREE.InstancedMesh(roofGeometry, roofMaterial, buildingCount);
-  const buildingColors = [];
-  let buildingIndex = 0;
-
-  lotCenters.forEach(lot => {
-    if (lot.isPark || lot.index % 5 === 0) return;
-    const seed = lot.index * 17 + 11;
-    const width = 1.45 + (seed % 5) * 0.25;
-    const depth = 1.65 + (seed % 4) * 0.28;
-    const height = 2.2 + (seed % 7) * 0.72;
-    const x = lot.x + ((seed % 3) - 1) * 0.22;
-    const z = lot.z + (((seed >> 2) % 3) - 1) * 0.22;
-    const color = new THREE.Color(palette[seed % palette.length]);
+  const buildingGeometry=new THREE.BoxGeometry(1,1,1);
+  const buildingMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:0.84,metalness:0.02});
+  const roofGeometry=new THREE.BoxGeometry(1,1,1);
+  const roofMaterial=new THREE.MeshStandardMaterial({color:'#46514d',roughness:0.9});
+  const buildingIndices=lotCenters.filter(lot=>!['park','green','empty'].includes(lot.type)).map(lot=>lot.index);
+  const buildings=new THREE.InstancedMesh(buildingGeometry,buildingMaterial,buildingIndices.length);
+  const roofs=new THREE.InstancedMesh(roofGeometry,roofMaterial,buildingIndices.length);
+  const buildingColors=[];
+  const typeColors={home:'#c9a17c',largeHome:'#d2b58b',shop:'#b98c65',police:'#8faeb5',hospital:'#d5c8a7',bank:'#c5a16b',townhall:'#d7b889',club:'#a88d9f',casino:'#b6a0c6',tower:'#8faeb5',gunshop:'#a8b8b2',court:'#b6b0a0',taxi:'#d5c56a',realtor:'#c98e69',factory:'#8c9995'};
+  let buildingIndex=0;
+  buildingIndices.forEach(lotId=>{
+    const lot=lotCenters[lotId],seed=lotId*17+11;
+    const width=lot.type==='tower'?2.8:lot.type==='largeHome'?2.5:1.9+(seed%3)*0.18;
+    const depth=lot.type==='tower'?2.8:1.9+(seed%4)*0.16;
+    const height=lot.type==='tower'?9.5:lot.type==='townhall'?5.2:lot.type==='factory'?4.8:2.6+(seed%5)*0.58;
+    const color=new THREE.Color(typeColors[lot.type]||palette[seed%palette.length]);
     buildingColors.push(color.clone());
-
-    dummy.position.set(x, 0.72 + height / 2, z);
-    dummy.scale.set(width, height, depth);
-    dummy.rotation.set(0, (seed % 4) * Math.PI / 2, 0);
+    dummy.position.set(lot.x,0.72+height/2,lot.z);
+    dummy.scale.set(width,height,depth);
+    dummy.rotation.set(0,(seed%4)*Math.PI/2,0);
     dummy.updateMatrix();
-    buildings.setMatrixAt(buildingIndex, dummy.matrix);
-    buildings.setColorAt(buildingIndex, color);
-
-    dummy.position.set(x, 0.72 + height + 0.09, z);
-    dummy.scale.set(width * 1.08, 0.18, depth * 1.08);
-    dummy.rotation.set(0, 0, 0);
+    buildings.setMatrixAt(buildingIndex,dummy.matrix);
+    buildings.setColorAt(buildingIndex,color);
+    dummy.position.set(lot.x,0.72+height+0.09,lot.z);
+    dummy.scale.set(width*1.08,0.18,depth*1.08);
+    dummy.rotation.set(0,0,0);
     dummy.updateMatrix();
-    roofs.setMatrixAt(buildingIndex, dummy.matrix);
-    roofs.setColorAt(buildingIndex, new THREE.Color(seed % 4 === 0 ? '#334e55' : seed % 3 === 0 ? '#6d4d43' : '#46514d'));
-    buildingIndex += 1;
+    roofs.setMatrixAt(buildingIndex,dummy.matrix);
+    roofs.setColorAt(buildingIndex,new THREE.Color(seed%3===0?'#6d4d43':'#46514d'));
+    buildingIndex++;
   });
+  buildings.instanceMatrix.needsUpdate=true;
+  roofs.instanceMatrix.needsUpdate=true;
+  if(buildings.instanceColor)buildings.instanceColor.needsUpdate=true;
+  if(roofs.instanceColor)roofs.instanceColor.needsUpdate=true;
+  buildings.userData.baseColors=buildingColors;
+  scene.add(buildings,roofs);
 
-  buildings.instanceMatrix.needsUpdate = true;
-  roofs.instanceMatrix.needsUpdate = true;
-  if (buildings.instanceColor) buildings.instanceColor.needsUpdate = true;
-  if (roofs.instanceColor) roofs.instanceColor.needsUpdate = true;
-  buildings.userData.baseColors = buildingColors;
-  scene.add(buildings, roofs);
-
-  const treeTrunk = new THREE.InstancedMesh(
-    new THREE.CylinderGeometry(0.12, 0.18, 0.9, 6),
-    new THREE.MeshStandardMaterial({ color: '#76553a' }),
-    30
-  );
-  const treeCanopy = new THREE.InstancedMesh(
-    new THREE.IcosahedronGeometry(0.72, 1),
-    new THREE.MeshStandardMaterial({ color: '#477a4a', roughness: 1 }),
-    30
-  );
-  let treeIndex = 0;
-  lotCenters.filter(lot => lot.isPark).forEach(lot => {
-    for (let i = 0; i < 2 && treeIndex < 30; i += 1) {
-      const x = lot.x + (i ? 1 : -1);
-      const z = lot.z + (i ? -0.8 : 0.8);
-      dummy.position.set(x, 1.1, z);
-      dummy.scale.set(1, 1, 1);
-      dummy.updateMatrix();
-      treeTrunk.setMatrixAt(treeIndex, dummy.matrix);
-      dummy.position.set(x, 1.9, z);
-      dummy.scale.set(1, 1.15, 1);
-      dummy.updateMatrix();
-      treeCanopy.setMatrixAt(treeIndex, dummy.matrix);
-      treeCanopy.setColorAt(treeIndex, new THREE.Color(i ? '#5d9650' : '#3f7546'));
-      treeIndex += 1;
+  const parkLots=lotCenters.filter(lot=>lot.isPark);
+  const treeTrunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12,0.18,0.9,6),new THREE.MeshStandardMaterial({color:'#76553a'}),Math.max(1,parkLots.length*2));
+  const treeCanopy=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.72,1),new THREE.MeshStandardMaterial({color:'#477a4a',roughness:1}),Math.max(1,parkLots.length*2));
+  let treeIndex=0;
+  parkLots.forEach(lot=>{
+    for(let i=0;i<2;i++){
+      const x=lot.x+(i?1:-1),z=lot.z+(i?-0.8:0.8);
+      dummy.position.set(x,1.1,z);dummy.scale.set(1,1,1);dummy.updateMatrix();treeTrunk.setMatrixAt(treeIndex,dummy.matrix);
+      dummy.position.set(x,1.9,z);dummy.scale.set(1,1.15,1);dummy.updateMatrix();treeCanopy.setMatrixAt(treeIndex,dummy.matrix);
+      treeCanopy.setColorAt(treeIndex,new THREE.Color(i?'#5d9650':'#3f7546'));
+      treeIndex++;
     }
   });
-  treeTrunk.count = treeIndex;
-  treeCanopy.count = treeIndex;
-  treeTrunk.instanceMatrix.needsUpdate = true;
-  treeCanopy.instanceMatrix.needsUpdate = true;
-  if (treeCanopy.instanceColor) treeCanopy.instanceColor.needsUpdate = true;
-  scene.add(treeTrunk, treeCanopy);
-
-  return { buildings, buildingColors, buildingCount };
+  treeTrunk.count=treeIndex;treeCanopy.count=treeIndex;
+  treeTrunk.instanceMatrix.needsUpdate=true;treeCanopy.instanceMatrix.needsUpdate=true;
+  if(treeCanopy.instanceColor)treeCanopy.instanceColor.needsUpdate=true;
+  scene.add(treeTrunk,treeCanopy);
+  return {buildings,buildingColors,buildingCount:buildingIndices.length};
 }
 
 export default function ThreeCityPreview({ onSelect }) {
