@@ -330,14 +330,15 @@ function addInstancedCity(scene) {
     const color=new THREE.Color(typeColors[lot.type]||palette[seed%palette.length]);
     buildingColors.push(color.clone());
     buildingSpecs.push({ lot, width, depth, height, type: lot.type, seed });
+    const isResidential = lot.type==='home'||lot.type==='largeHome';
     dummy.position.set(lot.x,0.72+height/2,lot.z);
-    dummy.scale.set(width,height,depth);
+    dummy.scale.set(isResidential?0:width,height,depth);
     dummy.rotation.set(0,(seed%4)*Math.PI/2,0);
     dummy.updateMatrix();
     buildings.setMatrixAt(buildingIndex,dummy.matrix);
     buildings.setColorAt(buildingIndex,color);
     dummy.position.set(lot.x,0.72+height+0.09,lot.z);
-    dummy.scale.set(width*1.08,0.18,depth*1.08);
+    dummy.scale.set(isResidential?0:width*1.08,0.18,depth*1.08);
     dummy.rotation.set(0,0,0);
     dummy.updateMatrix();
     roofs.setMatrixAt(buildingIndex,dummy.matrix);
@@ -522,6 +523,46 @@ function addInstancedCity(scene) {
   buildings.userData.baseColors=buildingColors;
   scene.add(buildings,roofs);
 
+  // Residential buildings use a single clean extruded architectural silhouette,
+  // not stacked cubes: stepped upper floors, varied rooflines and recessed terraces.
+  const residentialMeshes=[];
+  buildingSpecs.forEach((spec,index)=>{
+    const {lot,width,depth,height,type,seed}=spec;
+    if(type!=='home'&&type!=='largeHome') return;
+    const floors=type==='largeHome'?5+(seed%2):4+(seed%2);
+    const floorH=height/floors;
+    const profile=new THREE.Shape();
+    const left=-width/2, right=width/2;
+    const setback=width*(type==='largeHome'?0.105:0.075);
+    const roofStyle=seed%4;
+    const roofLift=roofStyle===0?0.34:roofStyle===1?0.18:0.26;
+    const points=[
+      [left,0],[right,0],[right,height-floorH*0.72],
+      [right-setback,height-floorH*0.72],[right-setback,height-floorH*0.18],
+      [right-setback*1.25,height-floorH*0.18],
+      [right-setback*1.25,height]
+    ];
+    if(roofStyle===0){
+      points.push([0,height+roofLift],[left+setback*1.25,height]);
+    } else if(roofStyle===1){
+      points.push([left+setback*1.25,height],[left+setback*1.25,height-floorH*0.18]);
+    } else if(roofStyle===2){
+      points.push([left+setback*1.25,height+roofLift],[left+setback*1.25,height]);
+    } else {
+      points.push([left+setback*1.25,height],[left+setback*1.25,height-floorH*0.18]);
+    }
+    points.forEach(([x,y],i)=>i===0?profile.moveTo(x,y):profile.lineTo(x,y));
+    profile.closePath();
+    const geometry=new THREE.ExtrudeGeometry(profile,{depth:depth,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:0.045,bevelThickness:0.045,curveSegments:2});
+    const material=new THREE.MeshStandardMaterial({color:typeColors[type],roughness:0.86,metalness:0.015});
+    const mesh=new THREE.Mesh(geometry,material);
+    mesh.position.set(lot.x,0.72,lot.z-depth/2);
+    mesh.rotation.y=(seed%4)*Math.PI/2;
+    mesh.castShadow=true;mesh.receiveShadow=true;
+    mesh.userData.buildingIndex=index;
+    scene.add(mesh);residentialMeshes.push(mesh);
+  });
+
   addLandmarkArchitecture(scene, buildingSpecs);
 
   // Permanent park footprints and civic green spaces from the source map.
@@ -620,7 +661,7 @@ function addInstancedCity(scene) {
       glow.position.set(lx,2.08,lz);scene.add(glow);
     }
   });
-  return {buildings,buildingColors,buildingCount:buildingIndices.length};
+  return {buildings,buildingColors,residentialMeshes,buildingCount:buildingIndices.length};
 }
 
 export default function ThreeCityPreview({ onSelect }) {
@@ -770,12 +811,20 @@ export default function ThreeCityPreview({ onSelect }) {
       pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hit = raycaster.intersectObject(city.buildings, false)[0];
-      if (!hit || hit.instanceId === undefined) return;
+      const buildingHit = raycaster.intersectObject(city.buildings, false)[0];
+      const residentialHit = raycaster.intersectObjects(city.residentialMeshes, false)[0];
+      const hit = residentialHit && (!buildingHit || residentialHit.distance < buildingHit.distance) ? residentialHit : buildingHit;
+      if (!hit) return;
       if (selectedIndex !== null) city.buildings.setColorAt(selectedIndex, city.buildingColors[selectedIndex]);
-      selectedIndex = hit.instanceId;
-      city.buildings.setColorAt(selectedIndex, new THREE.Color('#ffe1a0'));
-      city.buildings.instanceColor.needsUpdate = true;
+      selectedIndex = hit.object.userData.buildingIndex ?? hit.instanceId;
+      if (selectedIndex === undefined) return;
+      if (hit.object === city.buildings) {
+        city.buildings.setColorAt(hit.instanceId, new THREE.Color('#ffe1a0'));
+        city.buildings.instanceColor.needsUpdate = true;
+      } else {
+        hit.object.material.emissive.set('#6b5425');
+        hit.object.material.emissiveIntensity = 0.45;
+      }
       setSelected(selectedIndex + 1);
       onSelect?.(selectedIndex + 1);
     };
