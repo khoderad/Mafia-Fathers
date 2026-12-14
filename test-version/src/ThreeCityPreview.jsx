@@ -205,7 +205,7 @@ function addInstancedCity(scene) {
   // layer 2 above the island/plot surfaces so the asphalt is visibly seated on top.
   const streetLayer2 = streetLayer1.clone(true);
   streetLayer2.name = 'street-layer-2-visible';
-  streetLayer2.position.y = 1.15;
+  streetLayer2.position.y = 0;
   streetLayer1.clear();
   streetLayer1.removeFromParent();
   scene.add(streetLayer2);
