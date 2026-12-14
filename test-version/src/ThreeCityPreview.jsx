@@ -139,7 +139,7 @@ function addLandmarkArchitecture(scene, specs) {
   });
 }
 
-function addInstancedCity(scene) {
+function addInstancedCity(scene, isNight = false) {
   // Match the canonical Mafia Fathers city plan in App.jsx:
   // 6 x 6 blocks, 144 quarter-block plots, and the same street centerlines.
   // Source map coordinates are scaled into Three.js world units.
@@ -209,6 +209,52 @@ function addInstancedCity(scene) {
   streetLayer1.clear();
   streetLayer1.removeFromParent();
   scene.add(streetLayer2);
+
+  // Street lighting follows every main road and the complete perimeter boulevard.
+  // Instanced geometry keeps the night scene efficient on mobile devices.
+  const lampLocations=[];
+  const addLampRun=(x1,y1,x2,y2)=>{
+    const a=toWorld(x1,y1),b=toWorld(x2,y2);
+    const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1;
+    const nx=-dz/len,nz=dx/len;
+    const steps=Math.max(2,Math.floor(len/10.5));
+    for(let i=1;i<steps;i++){
+      const t=i/steps;
+      const centerX=a.x+dx*t,centerZ=a.z+dz*t;
+      for(const side of [-1,1]) lampLocations.push({x:centerX+nx*side*1.12,z:centerZ+nz*side*1.12,angle:Math.atan2(-nx*side,nz*side)});
+    }
+  };
+  horizontalRoads.forEach(y=>addLampRun(roadEdgeX1,y,roadEdgeX2,y));
+  verticalRoads.forEach(x=>addLampRun(x,roadEdgeY1,x,roadEdgeY2));
+  addLampRun(roadEdgeX1,roadEdgeY1,roadEdgeX2,roadEdgeY1);
+  addLampRun(roadEdgeX2,roadEdgeY1,roadEdgeX2,roadEdgeY2);
+  addLampRun(roadEdgeX2,roadEdgeY2,roadEdgeX1,roadEdgeY2);
+  addLampRun(roadEdgeX1,roadEdgeY2,roadEdgeX1,roadEdgeY1);
+  const lampPoleMaterial=new THREE.MeshStandardMaterial({color:'#39434a',roughness:0.72,metalness:0.45});
+  const lampArmMaterial=new THREE.MeshStandardMaterial({color:'#48545a',roughness:0.65,metalness:0.5});
+  const lampGlowMaterial=new THREE.MeshStandardMaterial({
+    color:isNight?'#fff0bd':'#87908b',
+    emissive:isNight?'#ffd36a':'#000000',
+    emissiveIntensity:isNight?2.1:0,
+    roughness:0.28
+  });
+  const lampPoleMesh=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.055,0.09,3.8,7),lampPoleMaterial,lampLocations.length);
+  const lampArmMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(0.9,0.075,0.09),lampArmMaterial,lampLocations.length);
+  const lampHeadMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(0.62,0.16,0.38),lampGlowMaterial,lampLocations.length);
+  const lampDummy=new THREE.Object3D();
+  lampLocations.forEach((lamp,i)=>{
+    lampDummy.position.set(lamp.x,2.82,lamp.z);lampDummy.rotation.set(0,0,0);lampDummy.scale.set(1,1,1);lampDummy.updateMatrix();lampPoleMesh.setMatrixAt(i,lampDummy.matrix);
+    lampDummy.position.set(lamp.x,4.68,lamp.z);lampDummy.rotation.set(0,lamp.angle,0);lampDummy.scale.set(1,1,1);lampDummy.updateMatrix();lampArmMesh.setMatrixAt(i,lampDummy.matrix);
+    lampDummy.position.set(lamp.x,4.61,lamp.z);lampDummy.rotation.set(0,lamp.angle,0);lampDummy.scale.set(1,1,1);lampDummy.updateMatrix();lampHeadMesh.setMatrixAt(i,lampDummy.matrix);
+  });
+  lampPoleMesh.instanceMatrix.needsUpdate=true;lampArmMesh.instanceMatrix.needsUpdate=true;lampHeadMesh.instanceMatrix.needsUpdate=true;
+  const lampPoolMaterial=new THREE.MeshBasicMaterial({color:'#ffd98a',transparent:true,opacity:isNight?0.12:0,depthWrite:false,side:THREE.DoubleSide});
+  const lampPoolMesh=new THREE.InstancedMesh(new THREE.CircleGeometry(1.35,16),lampPoolMaterial,lampLocations.length);
+  lampLocations.forEach((lamp,i)=>{
+    lampDummy.position.set(lamp.x,1.025,lamp.z);lampDummy.rotation.set(-Math.PI/2,0,0);lampDummy.scale.set(1,1,1);lampDummy.updateMatrix();lampPoolMesh.setMatrixAt(i,lampDummy.matrix);
+  });
+  lampPoolMesh.instanceMatrix.needsUpdate=true;
+  scene.add(lampPoleMesh,lampArmMesh,lampHeadMesh,lampPoolMesh);
 
   const lotGeometry = new THREE.BoxGeometry(1,0.18,1);
   const lotMaterial = new THREE.MeshStandardMaterial({color:'#719064',roughness:1});
@@ -468,7 +514,7 @@ function addInstancedCity(scene) {
         detailDummy.scale.set(windowWidth,windowHeight,0.09);
         detailDummy.rotation.set(0,0,0);detailDummy.updateMatrix();
         windowMatrices.push(detailDummy.matrix.clone());
-        windowColors.push((seed+row+col)%6===0?new THREE.Color('#f5d58b'):glass);
+        windowColors.push(isNight?new THREE.Color('#fff0c2'):((seed+row+col)%6===0?new THREE.Color('#f5d58b'):glass));
         // Recessed-looking pale stone surround and a projecting sill add depth to each opening.
         detailDummy.position.set(frontX,y,frontZ-0.055);
         detailDummy.scale.set(windowWidth+0.18,windowHeight+0.16,0.07);
@@ -482,7 +528,7 @@ function addInstancedCity(scene) {
         detailDummy.scale.set(0.09,windowHeight,windowWidth);
         detailDummy.rotation.set(0,0,0);detailDummy.updateMatrix();
         windowMatrices.push(detailDummy.matrix.clone());
-        windowColors.push((seed+row+col+2)%7===0?new THREE.Color('#f5d58b'):glass);
+        windowColors.push(isNight?new THREE.Color('#fff0c2'):((seed+row+col+2)%7===0?new THREE.Color('#f5d58b'):glass));
         detailDummy.position.set(sideX-0.055,y,sideZ);
         detailDummy.scale.set(0.07,windowHeight+0.16,windowWidth+0.18);
         detailDummy.updateMatrix();windowFrameMatrices.push(detailDummy.matrix.clone());
@@ -524,7 +570,8 @@ function addInstancedCity(scene) {
     mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
     scene.add(mesh);return mesh;
   };
-  makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#ffffff',roughness:0.3,metalness:0.08}),windowMatrices,windowColors);
+  const windowMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:0.3,metalness:0.08,emissive:isNight?'#ffbf58':'#000000',emissiveIntensity:isNight?0.72:0});
+  makeDetails(new THREE.BoxGeometry(1,1,1),windowMaterial,windowMatrices,windowColors);
   makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#e4ddce',roughness:0.82}),windowFrameMatrices);
   makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#b8ad99',roughness:0.88}),windowSillMatrices);
   makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#d8d0c0',roughness:0.82}),facadeBandMatrices);
@@ -690,7 +737,7 @@ function addInstancedCity(scene) {
       const lx=park.x+(lamp?1:-1)*r*0.88,lz=park.z-r*0.2;
       const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.07,1.55,7),roadMaterial);
       pole.position.set(lx,1.25,lz);scene.add(pole);
-      const glow=new THREE.Mesh(new THREE.SphereGeometry(0.16,8,8),new THREE.MeshStandardMaterial({color:'#ffe5a0',emissive:'#ffcf73',emissiveIntensity:0.7}));
+      const glow=new THREE.Mesh(new THREE.SphereGeometry(0.16,8,8),new THREE.MeshStandardMaterial({color:isNight?'#fff0b0':'#b0a77e',emissive:isNight?'#ffd36a':'#000000',emissiveIntensity:isNight?1.8:0}));
       glow.position.set(lx,2.08,lz);scene.add(glow);
     }
   });
@@ -700,14 +747,15 @@ function addInstancedCity(scene) {
 export default function ThreeCityPreview({ onSelect }) {
   const hostRef = useRef(null);
   const [selected, setSelected] = useState(null);
+  const [isNight,setIsNight] = useState(false);
 
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return undefined;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#8eb6bd');
-    scene.fog = new THREE.Fog('#8eb6bd', 115, 245);
+    scene.background = new THREE.Color(isNight?'#101b31':'#8eb6bd');
+    scene.fog = new THREE.Fog(isNight?'#101b31':'#8eb6bd', isNight?105:115, isNight?225:245);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -717,7 +765,7 @@ export default function ThreeCityPreview({ onSelect }) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = isNight?0.82:1.05;
     renderer.setSize(host.clientWidth || 800, host.clientHeight || 600);
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
@@ -752,17 +800,15 @@ export default function ThreeCityPreview({ onSelect }) {
     controls.screenSpacePanning = true;
     controls.update();
 
-    scene.add(new THREE.HemisphereLight('#e5f1ee', '#455343', 2.1));
-    const sun = new THREE.DirectionalLight('#fff0d4', 2.4);
-    sun.position.set(-48, 85, 55);
-    scene.add(sun);
-    const fill = new THREE.DirectionalLight('#a9d2dc', 0.8);
-    fill.position.set(55, 35, -45);
-    scene.add(fill);
+    scene.add(new THREE.HemisphereLight(isNight?'#263957':'#e5f1ee',isNight?'#101522':'#455343',isNight?0.52:2.1));
+    const sun = new THREE.DirectionalLight(isNight?'#53698d':'#fff0d4',isNight?0.28:2.4);
+    sun.position.set(-48,85,55);scene.add(sun);
+    const fill = new THREE.DirectionalLight(isNight?'#30466c':'#a9d2dc',isNight?0.16:0.8);
+    fill.position.set(55,35,-45);scene.add(fill);
 
     const ocean = new THREE.Mesh(
       new THREE.PlaneGeometry(360, 360),
-      new THREE.MeshStandardMaterial({ color: '#397b8b', roughness: 0.78, metalness: 0.08 })
+      new THREE.MeshStandardMaterial({ color: isNight?'#102b46':'#397b8b', roughness: 0.78, metalness: 0.08, emissive:isNight?'#071626':'#000000',emissiveIntensity:isNight?0.32:0 })
     );
     ocean.rotation.x = -Math.PI / 2;
     ocean.position.y = -2.35;
@@ -953,7 +999,7 @@ export default function ThreeCityPreview({ onSelect }) {
       });
     };
 
-    const city = addInstancedCity(scene);
+    const city = addInstancedCity(scene,isNight);
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let pointerStart = null;
@@ -1035,11 +1081,12 @@ export default function ThreeCityPreview({ onSelect }) {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [onSelect]);
+  }, [onSelect,isNight]);
 
   return (
-    <section style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#8eb6bd' }}>
+    <section style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: isNight?'#101b31':'#8eb6bd' }}>
       <div ref={hostRef} aria-label="Interactive Three.js isometric city map" style={{ position: 'absolute', inset: 0 }} />
+      <button type="button" onClick={()=>setIsNight(value=>!value)} aria-pressed={isNight} style={{position:'absolute',top:116,right:14,zIndex:8,padding:'10px 14px',borderRadius:22,border:'1px solid #d5bd85aa',background:isNight?'#e7d6a9':'#172334eF',color:isNight?'#263044':'#fff0cf',fontWeight:700,fontSize:12,letterSpacing:0.3,boxShadow:'0 4px 16px #0005',cursor:'pointer'}}>{isNight?'☀ حالت روز':'☾ حالت شب'}</button>
       <div style={{ position: 'absolute', top: 118, left: 14, zIndex: 5, padding: '9px 12px', color: '#f0e5cf', background: '#151914dd', border: '1px solid #b89a6555', pointerEvents: 'none', fontSize: 10, letterSpacing: 1.2 }}>
         <strong>THREE.JS RENDERER · 3D TEST</strong>
         <div style={{ marginTop: 4, color: '#c3b38f', fontSize: 8 }}>144 PLOTS · 6 × 6 BLOCKS · LIVE CAMERA</div>
