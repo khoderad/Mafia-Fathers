@@ -5274,3 +5274,42 @@
   width:100%!important;
   height:100%!important;
 }
+
+
+/* GRAPHICS LAB STAGE 1 · keep both renderers inside one identical viewport */
+.landscape-preview-app .landscape-renderer-viewport{
+  position:absolute!important;
+  inset:0!important;
+  z-index:1!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:100%!important;
+  overflow:hidden!important;
+  isolation:isolate;
+}
+.landscape-preview-app .landscape-renderer-viewport > .map-shell{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:100%!important;
+  aspect-ratio:auto!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.landscape-preview-app .landscape-renderer-viewport > section{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:100%!important;
+}
+.landscape-preview-app .panel-heading.map-heading{
+  z-index:100!important;
+  pointer-events:auto!important;
+}
+.landscape-preview-app .panel-heading.map-heading button{
+  position:relative!important;
+  z-index:101!important;
+  pointer-events:auto!important;
+}
