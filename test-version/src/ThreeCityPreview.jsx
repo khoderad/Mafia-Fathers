@@ -39,17 +39,59 @@ function addInstancedCity(scene) {
     z: (x - 1300) * scale
   });
   const columns = [[330,630],[662,962],[994,1294],[1326,1626],[1658,1958],[1990,2290]];
-  const rows = [[350,650],[690,990],[1030,1330],[1370,1670],[1710,2010],[2050,2350]];
+  const rows = [[350,740],[780,1170],[1210,1600],[1640,2030],[2070,2460],[2500,2890]];
   const plan = [
-    [['home','home','home','home'],['home','shop','police','home'],['townhall','green','green','green'],['home','home','home','home'],['home','home','home','shop'],['club','casino','tower','park']],
-    [['shop','home','home','home'],['home','home','hospital','bank'],['largeHome','largeHome','largeHome','largeHome'],['gunshop','park','court','home'],['home','home','home','home'],['home','home','home','home']],
-    [['home','park','home','home'],['club','home','home','home'],['casino','home','home','home'],['police','home','home','home'],['gunshop','taxi','home','home'],['shop','home','home','home']],
-    [['gunshop','home','home','home'],['home','home','home','home'],['home','shop','home','home'],['bank','hospital','home','home'],['realtor','home','home','home'],['realtor','home','home','home']],
-    [['home','realtor','home','home'],['shop','home','home','home'],['taxi','park','home','home'],['home','shop','home','home'],['realtor','home','home','home'],['taxi','home','home','home']],
-    [['bank','home','home','home'],['casino','home','home','home'],['shop','home','home','home'],['club','home','home','home'],['gunshop','factory','home','home'],['taxi','park','home','home']]
+    [
+      ['home','home','home','home'],
+      ['home','shop','police','home'],
+      ['townhall','green','green','green'],
+      ['home','home','home','home'],
+      ['home','home','home','shop'],
+      ['club','casino','tower','park']
+    ],
+    [
+      ['shop','home','home','home'],
+      ['home','home','hospital','bank'],
+      ['largeHome','largeHome','largeHome','largeHome'],
+      ['gunshop','park','court','home'],
+      ['home','home','home','home'],
+      ['home','home','home','home']
+    ],
+    [
+      ['home','park','home','home'],
+      ['club','home','home','home'],
+      ['casino','home','home','home'],
+      ['police','home','home','home'],
+      ['gunshop','taxi','home','home'],
+      ['shop','home','home','home']
+    ],
+    [
+      ['gunshop','home','home','home'],
+      ['home','home','home','home'],
+      ['home','shop','home','home'],
+      ['bank','hospital','home','home'],
+      ['realtor','home','home','home'],
+      ['realtor','home','home','home']
+    ],
+    [
+      ['home','realtor','home','home'],
+      ['shop','home','home','home'],
+      ['taxi','park','home','home'],
+      ['home','shop','home','home'],
+      ['realtor','home','home','home'],
+      ['taxi','home','home','home']
+    ],
+    [
+      ['bank','home','home','home'],
+      ['casino','home','home','home'],
+      ['shop','home','home','home'],
+      ['club','home','home','home'],
+      ['gunshop','factory','home','home'],
+      ['taxi','park','home','home']
+    ]
   ];
   const blockWidth = 300 * scale;
-  const blockDepth = 300 * scale;
+  const blockDepth = 390 * scale;
   const roadWidth = 32 * scale;
   const worldWidth = 1960 * scale + roadWidth * 5;
   const worldDepth = 2000 * scale + roadWidth * 5;
@@ -64,7 +106,7 @@ function addInstancedCity(scene) {
     scene.add(mesh);
   };
   // Canonical road centerlines copied from the original CityMap layout.
-  [650,990,1330,1670,2010].forEach(y=>addRoad(120,y,2480,y,roadWidth));
+  [740,1170,1600,2030,2460].forEach(y=>addRoad(120,y,2480,y,roadWidth));
   [630,962,1294,1626,1958].forEach(x=>addRoad(x,120,x,3070,roadWidth));
 
   const lotGeometry = new THREE.BoxGeometry(1,0.18,1);
@@ -83,7 +125,7 @@ function addInstancedCity(scene) {
       const type=block[sector];
       // The Town Hall is anchored to the original landscaped civic plaza,
       // not to its nominal quarter-block center.
-      const center=type==='townhall'?toWorld(1144,500):toWorld(x,y);
+      const center=type==='townhall'?toWorld(1144,545):toWorld(x,y);
       const isPark=type==='park'||type==='green';
       dummy.position.set(center.x,0.58,center.z);
       dummy.scale.set(blockWidth/2-0.45,1,blockDepth/2-0.45);
@@ -391,7 +433,30 @@ export default function ThreeCityPreview({ onSelect }) {
     ocean.position.y = -2.35;
     scene.add(ocean);
 
-    const beachGeometry = new THREE.ExtrudeGeometry(roundedIsland(122, 90, 13), {
+    const islandScale = 0.04;
+    const islandPath = [
+      [470,105],[650,55,820,105],[1010,50,1190,95],[1380,45,1570,100],
+      [1770,55,1940,120],[2290,170,2440,470],[2500,650,2450,850],
+      [2510,1040,2455,1240],[2510,1450,2450,1660],[2500,1880,2440,2070],
+      [2500,2320,2350,2580],[2240,2800,1980,2920],[1780,3020,1570,2990],
+      [1350,3080,1160,3015],[950,3090,770,3015],[500,3060,290,2860],
+      [95,2670,145,2420],[80,2200,140,1990],[80,1780,140,1570],
+      [75,1360,135,1150],[70,920,150,710],[120,420,300,230],[380,145,470,105]
+    ];
+    const islandPoints = [];
+    const mapPoint = (x,y) => new THREE.Vector2((1350-y)*islandScale,(x-1300)*islandScale);
+    islandPoints.push(mapPoint(470,105));
+    let current=[470,105];
+    for(let i=1;i<islandPath.length;i++){
+      const seg=islandPath[i], control=[seg[0],seg[1]], end=[seg[2],seg[3]];
+      for(let step=1;step<=12;step++){
+        const t=step/12,mt=1-t;
+        islandPoints.push(mapPoint(mt*mt*current[0]+2*mt*t*control[0]+t*t*end[0],mt*mt*current[1]+2*mt*t*control[1]+t*t*end[1]));
+      }
+      current=end;
+    }
+    const islandShape = new THREE.Shape(islandPoints);
+    const beachGeometry = new THREE.ExtrudeGeometry(islandShape, {
       depth: 2.3, bevelEnabled: true, bevelSegments: 3, steps: 1,
       bevelSize: 1.1, bevelThickness: 0.65, curveSegments: 8
     });
@@ -400,7 +465,8 @@ export default function ThreeCityPreview({ onSelect }) {
     beach.position.y = -1.7;
     scene.add(beach);
 
-    const landGeometry = new THREE.ExtrudeGeometry(roundedIsland(117, 85, 12), {
+    const innerIslandPoints = islandPoints.map(point=>point.clone().multiplyScalar(0.965));
+    const landGeometry = new THREE.ExtrudeGeometry(new THREE.Shape(innerIslandPoints), {
       depth: 1.2, bevelEnabled: true, bevelSegments: 2, steps: 1,
       bevelSize: 0.45, bevelThickness: 0.35, curveSegments: 8
     });
