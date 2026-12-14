@@ -273,6 +273,12 @@ export default function ThreeCityPreview({ onSelect }) {
     controls.enableRotate = true;
     controls.enablePan = true;
     controls.enableZoom = true;
+    // Touch: one finger pans the map; two fingers pinch-zoom and twist to rotate.
+    // Desktop: left-drag pans, right-drag rotates, wheel zooms.
+    controls.touches.ONE = THREE.TOUCH.PAN;
+    controls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE;
+    controls.mouseButtons.LEFT = THREE.MOUSE.PAN;
+    controls.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
     controls.minPolarAngle = Math.PI / 5.2;
     controls.maxPolarAngle = Math.PI / 2.15;
     controls.minZoom = 0.62;
@@ -400,7 +406,7 @@ export default function ThreeCityPreview({ onSelect }) {
         <div style={{ marginTop: 4, color: '#c3b38f', fontSize: 8 }}>144 PLOTS · 6 × 6 BLOCKS · LIVE CAMERA</div>
       </div>
       <div style={{ position: 'absolute', left: 14, bottom: 76, zIndex: 5, color: '#f0e5cf', background: '#151914d9', border: '1px solid #b89a6555', padding: '8px 10px', fontSize: 9, pointerEvents: 'none' }}>
-        Drag: rotate · Two fingers: zoom / pan · Tap a building: select
+        One finger: move map · Pinch: zoom · Two-finger twist: rotate · Tap: select
       </div>
       <div style={{ position: 'absolute', right: 14, bottom: 76, zIndex: 5, color: '#f0e5cf', background: '#151914d9', border: '1px solid #b89a6555', padding: '8px 10px', fontSize: 9, pointerEvents: 'none' }}>
         {selected ? 'Selected building #' + selected : 'Three.js preview · no live game data'}
