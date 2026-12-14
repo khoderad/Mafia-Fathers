@@ -63,8 +63,8 @@ function addInstancedCity(scene) {
     mesh.receiveShadow=true;
     scene.add(mesh);
   };
-  [650,990,1330,1670,2010].forEach(y=>addRoad(120,y,2480,y,roadWidth));
-  [630,962,1294,1626,1958].forEach(x=>addRoad(x,120,x,3070,roadWidth));
+  [650,990,1330,1670,2010].forEach(y=>addRoad(275,y,2345,y,roadWidth));
+  [630,962,1294,1626,1958].forEach(x=>addRoad(x,160,x,2540,roadWidth));
 
   const lotGeometry = new THREE.BoxGeometry(1,0.18,1);
   const lotMaterial = new THREE.MeshStandardMaterial({color:'#719064',roughness:1});
@@ -109,9 +109,9 @@ function addInstancedCity(scene) {
   let buildingIndex=0;
   buildingIndices.forEach(lotId=>{
     const lot=lotCenters[lotId],seed=lotId*17+11;
-    const width=lot.type==='tower'?2.8:lot.type==='largeHome'?2.5:1.9+(seed%3)*0.18;
-    const depth=lot.type==='tower'?2.8:1.9+(seed%4)*0.16;
-    const height=lot.type==='tower'?9.5:lot.type==='townhall'?5.2:lot.type==='factory'?4.8:2.6+(seed%5)*0.58;
+    const width=lot.type==='tower'?4.55:lot.type==='largeHome'?4.65:4.05+(seed%3)*0.22;
+    const depth=lot.type==='tower'?4.55:4.0+(seed%4)*0.2;
+    const height=lot.type==='tower'?12.5:lot.type==='townhall'?6.6:lot.type==='factory'?5.8:lot.type==='hospital'||lot.type==='police'||lot.type==='bank'?5.2:3.6+(seed%4)*0.58;
     const color=new THREE.Color(typeColors[lot.type]||palette[seed%palette.length]);
     buildingColors.push(color.clone());
     buildingSpecs.push({ lot, width, depth, height, type, seed });
@@ -143,7 +143,7 @@ function addInstancedCity(scene) {
   buildingSpecs.forEach((spec,index)=>{
     const {lot,width,depth,height,type,seed}=spec;
     const base=0.72;
-    const floors=type==='tower'?8:type==='casino'?7:type==='largeHome'||type==='realtor'?6:type==='hospital'||type==='police'||type==='bank'?4:type==='club'||type==='taxi'?3:type==='factory'?2:2;
+    const floors=type==='tower'?8:type==='casino'?5:type==='largeHome'?3:type==='realtor'?4:type==='hospital'||type==='police'||type==='bank'?3:type==='club'||type==='taxi'?3:type==='factory'?2:2;
     const rows=Math.min(floors,7);
     const cols=type==='tower'?3:2;
     const floorH=height/rows;
@@ -155,14 +155,14 @@ function addInstancedCity(scene) {
         const frontX=lot.x+(col-(cols-1)/2)*(width/(cols+0.55));
         const frontZ=lot.z+depth/2+0.012;
         detailDummy.position.set(frontX,y,frontZ);
-        detailDummy.scale.set(type==='tower'?0.34:0.38,Math.min(0.48,floorH*0.38),0.055);
+        detailDummy.scale.set(type==='tower'?0.58:0.64,Math.min(0.9,floorH*0.52),0.09);
         detailDummy.rotation.set(0,0,0);detailDummy.updateMatrix();
         windowMatrices.push(detailDummy.matrix.clone());
         windowColors.push((seed+row+col)%6===0?new THREE.Color('#f5d58b'):glass);
         const sideX=lot.x+width/2+0.012;
         const sideZ=lot.z+(col-(cols-1)/2)*(depth/(cols+0.55));
         detailDummy.position.set(sideX,y,sideZ);
-        detailDummy.scale.set(0.055,Math.min(0.48,floorH*0.38),type==='tower'?0.34:0.38);
+        detailDummy.scale.set(0.09,Math.min(0.9,floorH*0.52),type==='tower'?0.58:0.64);
         detailDummy.rotation.set(0,0,0);detailDummy.updateMatrix();
         windowMatrices.push(detailDummy.matrix.clone());
         windowColors.push((seed+row+col+2)%7===0?new THREE.Color('#f5d58b'):glass);
@@ -170,25 +170,25 @@ function addInstancedCity(scene) {
     }
     // Ground-floor entrance and lintel.
     detailDummy.position.set(lot.x,base+Math.min(0.72,floorH*0.52),lot.z+depth/2+0.045);
-    detailDummy.scale.set(0.48,Math.min(1.15,floorH*0.72),0.08);
+    detailDummy.scale.set(0.78,Math.min(1.55,floorH*0.78),0.12);
     detailDummy.updateMatrix();doorMatrices.push(detailDummy.matrix.clone());
     detailDummy.position.set(lot.x,base+0.08,lot.z+depth/2+0.08);
-    detailDummy.scale.set(width*0.72,0.12,0.16);
+    detailDummy.scale.set(width*0.82,0.18,0.22);
     detailDummy.updateMatrix();trimMatrices.push(detailDummy.matrix.clone());
     // Rooftop parapet/plant equipment gives each silhouette a finished top.
     if(type==='factory'){
       for(let n=0;n<2;n++){
         detailDummy.position.set(lot.x+(n?0.48:-0.48),base+height+0.42,lot.z-0.15);
-        detailDummy.scale.set(0.32,0.84,0.32);detailDummy.updateMatrix();roofDetailMatrices.push(detailDummy.matrix.clone());
+        detailDummy.scale.set(0.48,1.25,0.48);detailDummy.updateMatrix();roofDetailMatrices.push(detailDummy.matrix.clone());
       }
     }else if(['tower','casino','club','bank','hospital','police','townhall'].includes(type)){
       detailDummy.position.set(lot.x,base+height+0.35,lot.z);
-      detailDummy.scale.set(type==='tower'?0.65:0.48,0.7,type==='tower'?0.65:0.48);
+      detailDummy.scale.set(type==='tower'?0.9:0.72,0.9,type==='tower'?0.9:0.72);
       detailDummy.updateMatrix();roofDetailMatrices.push(detailDummy.matrix.clone());
     }
     if(['police','hospital','bank','townhall','casino','club','gunshop','factory'].includes(type)){
       detailDummy.position.set(lot.x,base+Math.min(1.7,height*0.35),lot.z+depth/2+0.095);
-      detailDummy.scale.set(type==='hospital'?0.78:0.68,0.2,0.075);
+      detailDummy.scale.set(type==='hospital'?1.15:1.0,0.32,0.12);
       detailDummy.updateMatrix();signMatrices.push(detailDummy.matrix.clone());
       const signMap={police:'#3e77a4',hospital:'#d34d4d',bank:'#d7b14f',townhall:'#b68b51',casino:'#b84b87',club:'#76549a',gunshop:'#a84d42',factory:'#8c6b4c'};
       signColors.push(new THREE.Color(signMap[type]));
@@ -314,7 +314,7 @@ export default function ThreeCityPreview({ onSelect }) {
     });
     landGeometry.rotateX(-Math.PI / 2);
     const land = new THREE.Mesh(landGeometry, new THREE.MeshStandardMaterial({ color: '#6f8b61', roughness: 1 }));
-    land.position.y = -0.15;
+    land.position.y = -1.15;
     scene.add(land);
 
     const city = addInstancedCity(scene);
@@ -352,7 +352,7 @@ export default function ThreeCityPreview({ onSelect }) {
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
       const aspect = width / height;
-      const frustumHeight = 96;
+      const frustumHeight = 88;
       camera.left = -frustumHeight * aspect / 2;
       camera.right = frustumHeight * aspect / 2;
       camera.top = frustumHeight / 2;
