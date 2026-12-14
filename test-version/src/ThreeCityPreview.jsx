@@ -799,7 +799,35 @@ export default function ThreeCityPreview({ onSelect }) {
       depth: 1.2, bevelEnabled: false, curveSegments: 12
     });
     landGeometry.rotateX(-Math.PI / 2);
-    const land = new THREE.Mesh(landGeometry, new THREE.MeshStandardMaterial({ color: '#78965f', roughness: 1 }));
+    // Procedural grass skin: a repeating, subtle turf texture instead of a flat green fill.
+    const grassSize = 128;
+    const grassPixels = new Uint8Array(grassSize * grassSize * 4);
+    for (let gy = 0; gy < grassSize; gy++) {
+      for (let gx = 0; gx < grassSize; gx++) {
+        const i = (gy * grassSize + gx) * 4;
+        const noise = Math.sin(gx * 1.71 + gy * 0.83) * 5 +
+          Math.sin(gx * 0.37 - gy * 1.19) * 4 +
+          Math.sin((gx + gy) * 2.43) * 3;
+        const blade = ((gx * 13 + gy * 7) % 17 < 3) ? 7 : 0;
+        grassPixels[i] = Math.max(0, Math.min(255, 104 + noise + blade));
+        grassPixels[i + 1] = Math.max(0, Math.min(255, 137 + noise * 1.25 + blade));
+        grassPixels[i + 2] = Math.max(0, Math.min(255, 77 + noise * 0.7));
+        grassPixels[i + 3] = 255;
+      }
+    }
+    const grassTexture = new THREE.DataTexture(grassPixels, grassSize, grassSize, THREE.RGBAFormat);
+    grassTexture.wrapS = THREE.RepeatWrapping;
+    grassTexture.wrapT = THREE.RepeatWrapping;
+    grassTexture.repeat.set(0.24, 0.24);
+    grassTexture.colorSpace = THREE.SRGBColorSpace;
+    grassTexture.magFilter = THREE.LinearFilter;
+    grassTexture.minFilter = THREE.LinearMipmapLinearFilter;
+    grassTexture.generateMipmaps = true;
+    grassTexture.needsUpdate = true;
+    const landMaterial = new THREE.MeshStandardMaterial({
+      map: grassTexture, color: '#ffffff', roughness: 1
+    });
+    const land = new THREE.Mesh(landGeometry, landMaterial);
     land.position.y = -1.15;
     land.receiveShadow = true;
     scene.add(land);
