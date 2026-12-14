@@ -804,53 +804,79 @@ export default function ThreeCityPreview({ onSelect }) {
     land.receiveShadow = true;
     scene.add(land);
 
-    // A dedicated sandy cove on the shoreline closest to the Town Hall.
-    // The cove is generated from the real shoreline curve, so it follows the island contour.
+    // Broad sandy beach in front of Town Hall: spans a much longer stretch of shoreline
+    // and extends farther out toward the sea with a gently irregular outer edge.
     const townHallWorld = {x:(1350-545)*0.04,z:(1144-1300)*0.04};
     let coveIndex=0, coveDistance=Infinity;
     smoothShore.forEach((point,index)=>{
       const d=point.distanceTo(new THREE.Vector2(townHallWorld.x,townHallWorld.z));
       if(d<coveDistance){coveDistance=d;coveIndex=index;}
     });
-    const shoreCenter=smoothShore[coveIndex];
-    const coveSamples=30;
-    const coveStart=coveIndex-coveSamples,coveEnd=coveIndex+coveSamples;
+    const coveSamples=58;
     const coveBoundary=[],coveOuter=[];
-    for(let i=coveStart;i<=coveEnd;i++){
-      const p=smoothShore[(i+smoothShore.length)%smoothShore.length];
+    for(let i=-coveSamples;i<=coveSamples;i++){
+      const p=smoothShore[(coveIndex+i+smoothShore.length)%smoothShore.length];
       const dx=p.x-islandCenter.x,dz=p.y-islandCenter.y,len=Math.hypot(dx,dz)||1;
       const nx=dx/len,nz=dz/len;
       coveBoundary.push(new THREE.Vector2(p.x,p.y));
-      coveOuter.push(new THREE.Vector2(p.x+nx*5.2,p.y+nz*5.2));
+      const irregular=0.42*Math.sin(i*0.17)+0.22*Math.sin(i*0.39);
+      coveOuter.push(new THREE.Vector2(p.x+nx*(12.5+irregular),p.y+nz*(12.5+irregular)));
     }
     const coveShape=new THREE.Shape();
     coveBoundary.forEach((p,i)=>i===0?coveShape.moveTo(p.x,p.y):coveShape.lineTo(p.x,p.y));
     [...coveOuter].reverse().forEach(p=>coveShape.lineTo(p.x,p.y));
     coveShape.closePath();
-    const coveSandGeometry=new THREE.ShapeGeometry(coveShape,12);
+    const coveSandGeometry=new THREE.ShapeGeometry(coveShape,16);
     coveSandGeometry.rotateX(-Math.PI/2);
     const coveSand=new THREE.Mesh(coveSandGeometry,new THREE.MeshStandardMaterial({color:'#e4c995',roughness:1,side:THREE.DoubleSide}));
-    coveSand.position.y=-0.02;coveSand.receiveShadow=true;scene.add(coveSand);
+    coveSand.position.y=-0.015;coveSand.receiveShadow=true;scene.add(coveSand);
 
-    // Three shallow, curved sea-wave/foam ribbons just beyond the sandy cove.
-    const makeWaveRibbon=(offset,width,material)=>{
-      const vertices=[],indices=[];
-      for(let i=0;i<coveBoundary.length;i++){
-        const p=coveBoundary[i];
-        const dx=p.x-islandCenter.x,dz=p.y-islandCenter.y,len=Math.hypot(dx,dz)||1;
-        const nx=dx/len,nz=dz/len;
-        const ripple=Math.sin(i*0.34+offset)*0.22+Math.sin(i*0.13)*0.16;
-        const cx=p.x+nx*(offset+ripple),cz=p.y+nz*(offset+ripple);
-        vertices.push(cx-nx*width/2,-0.01,cz-nz*width/2,cx+nx*width/2,-0.01,cz+nz*width/2);
-        if(i<coveBoundary.length-1){const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2);}
+    // Soft, broken foam bands roll slowly from open water toward the sand.
+    // Their vertices are updated every frame; no rigid, static geometric stripes.
+    const waveBands=[
+      {start:10.8,width:0.72,speed:0.34,phase:0.0,opacity:0.44,color:'#d9efdf'},
+      {start:8.2,width:0.52,speed:0.29,phase:1.9,opacity:0.58,color:'#eaf4e8'},
+      {start:5.7,width:0.34,speed:0.24,phase:3.7,opacity:0.68,color:'#f5f2df'}
+    ].map(band=>{
+      const positions=new Float32Array(coveBoundary.length*2*3);
+      const indices=[];
+      for(let i=0;i<coveBoundary.length-1;i++){
+        const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2);
       }
-      const g=new THREE.BufferGeometry();
-      g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();
-      const mesh=new THREE.Mesh(g,material);mesh.position.y=0.02;scene.add(mesh);
+      const geometry=new THREE.BufferGeometry();
+      geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
+      geometry.setIndex(indices);
+      const material=new THREE.MeshStandardMaterial({color:band.color,roughness:0.9,transparent:true,opacity:band.opacity,side:THREE.DoubleSide,depthWrite:false});
+      const mesh=new THREE.Mesh(geometry,material);
+      mesh.position.y=0.025;scene.add(mesh);
+      return {...band,mesh,positions};
+    });
+    const updateShoreWaves=time=>{
+      waveBands.forEach((band,bandIndex)=>{
+        const travel=(time*band.speed+band.phase)%(7.2);
+        const centerOffset=11.2-travel;
+        for(let i=0;i<coveBoundary.length;i++){
+          const p=coveBoundary[i];
+          const dx=p.x-islandCenter.x,dz=p.y-islandCenter.y,len=Math.hypot(dx,dz)||1;
+          const nx=dx/len,nz=dz/len;
+          const along=i/(coveBoundary.length-1);
+          const broken=(Math.sin(along*19+time*0.48+band.phase)*0.22+
+                        Math.sin(along*37-time*0.31+band.phase)*0.10);
+          const drift=0.18*Math.sin(along*10+time*0.22+bandIndex);
+          const center=centerOffset+broken+drift;
+          const half=band.width*(0.68+0.32*Math.sin(along*23+time*0.35+band.phase));
+          const left=(i*2)*3,right=(i*2+1)*3;
+          band.positions[left]=p.x+nx*(center-half);
+          band.positions[left+1]=0;
+          band.positions[left+2]=p.y+nz*(center-half);
+          band.positions[right]=p.x+nx*(center+half);
+          band.positions[right+1]=0;
+          band.positions[right+2]=p.y+nz*(center+half);
+        }
+        band.mesh.geometry.attributes.position.needsUpdate=true;
+        band.mesh.geometry.computeVertexNormals();
+      });
     };
-    makeWaveRibbon(6.3,0.42,new THREE.MeshStandardMaterial({color:'#b9e8e7',roughness:0.35,transparent:true,opacity:0.88,side:THREE.DoubleSide}));
-    makeWaveRibbon(7.7,0.25,new THREE.MeshStandardMaterial({color:'#f0f7ee',roughness:0.3,transparent:true,opacity:0.9,side:THREE.DoubleSide}));
-    makeWaveRibbon(9.0,0.34,new THREE.MeshStandardMaterial({color:'#d4f0e9',roughness:0.3,transparent:true,opacity:0.82,side:THREE.DoubleSide}));
 
     const city = addInstancedCity(scene);
     const raycaster = new THREE.Raycaster();
@@ -912,6 +938,7 @@ export default function ThreeCityPreview({ onSelect }) {
     const animate = () => {
       frame = window.requestAnimationFrame(animate);
       controls.update();
+      updateShoreWaves(performance.now() * 0.001);
       renderer.render(scene, camera);
     };
     animate();
