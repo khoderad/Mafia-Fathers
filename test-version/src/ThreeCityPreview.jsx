@@ -114,7 +114,7 @@ function addInstancedCity(scene) {
     const height=lot.type==='tower'?12.5:lot.type==='townhall'?6.6:lot.type==='factory'?5.8:lot.type==='hospital'||lot.type==='police'||lot.type==='bank'?5.2:3.6+(seed%4)*0.58;
     const color=new THREE.Color(typeColors[lot.type]||palette[seed%palette.length]);
     buildingColors.push(color.clone());
-    buildingSpecs.push({ lot, width, depth, height, type, seed });
+    buildingSpecs.push({ lot, width, depth, height, type: lot.type, seed });
     dummy.position.set(lot.x,0.72+height/2,lot.z);
     dummy.scale.set(width,height,depth);
     dummy.rotation.set(0,(seed%4)*Math.PI/2,0);
