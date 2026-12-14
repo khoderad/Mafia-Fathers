@@ -37,58 +37,11 @@ function addInstancedCity(scene) {
     x: (1350 - y) * scale,
     z: (x - 1300) * scale
   });
+  // Exact 12 × 12 plot order transcribed from the supplied Nexora City reference.
+  // Every 2 × 2 group is one block; town hall occupies the four central plots in block 3 / row 1.
   const columns = [[330,630],[662,962],[994,1294],[1326,1626],[1658,1958],[1990,2290]];
   const rows = [[350,740],[780,1170],[1210,1600],[1640,2030],[2070,2460],[2500,2890]];
-  const plan = [
-    [
-      ['home','home','home','home'],
-      ['home','shop','police','home'],
-      ['townhall','green','green','green'],
-      ['home','home','home','home'],
-      ['home','home','home','shop'],
-      ['club','casino','tower','park']
-    ],
-    [
-      ['shop','home','home','home'],
-      ['home','home','hospital','bank'],
-      ['largeHome','largeHome','largeHome','largeHome'],
-      ['gunshop','park','court','home'],
-      ['home','home','home','home'],
-      ['home','home','home','home']
-    ],
-    [
-      ['home','park','home','home'],
-      ['club','home','home','home'],
-      ['casino','home','home','home'],
-      ['police','home','home','home'],
-      ['gunshop','taxi','home','home'],
-      ['shop','home','home','home']
-    ],
-    [
-      ['gunshop','home','home','home'],
-      ['home','home','home','home'],
-      ['home','shop','home','home'],
-      ['bank','hospital','home','home'],
-      ['realtor','home','home','home'],
-      ['realtor','home','home','home']
-    ],
-    [
-      ['home','realtor','home','home'],
-      ['shop','home','home','home'],
-      ['taxi','park','home','home'],
-      ['home','shop','home','home'],
-      ['realtor','home','home','home'],
-      ['taxi','home','home','home']
-    ],
-    [
-      ['bank','home','home','home'],
-      ['casino','home','home','home'],
-      ['shop','home','home','home'],
-      ['club','home','home','home'],
-      ['gunshop','factory','home','home'],
-      ['taxi','park','home','home']
-    ]
-  ];
+  const plan = [["home","home","home","home","townhall","occupied","home","home","taxi","bank","club","casino"],["home","home","home","home","occupied","occupied","home","home","home","home","shop","park"],["shop","home","home","home","factory","factory","gunshop","park","home","home","hospital","home"],["home","park","club","home","home","casino","home","police","home","home","gunshop","shop"],["gunshop","home","home","home","shop","park","home","bank","casino","home","home","realtor"],["home","realtor","shop","home","home","taxi","home","police","home","shop","shop","home"],["bank","home","casino","home","home","shop","club","home","gunshop","home","park","home"],["home","home","home","home","home","home","home","home","home","home","home","home"],["home","home","home","home","home","home","home","home","home","home","home","home"],["home","home","home","home","home","home","home","home","home","home","home","home"],["home","home","home","home","home","home","home","home","home","home","home","home"],["home","home","home","home","home","home","home","home","home","home","home","home"]];
   const blockWidth = 300 * scale;
   const blockDepth = 390 * scale;
   const roadWidth = 32 * scale;
@@ -105,8 +58,8 @@ function addInstancedCity(scene) {
     scene.add(mesh);
   };
   // Canonical road centerlines copied from the original CityMap layout.
-  [740,1170,1600,2030,2460].forEach(y=>addRoad(120,y,2480,y,roadWidth));
-  [630,962,1294,1626,1958].forEach(x=>addRoad(x,120,x,3070,roadWidth));
+  [760,1190,1620,2035,2480].forEach(y=>addRoad(120,y,2480,y,roadWidth));
+  [646,978,1310,1642,1974].forEach(x=>addRoad(x,120,x,3070,roadWidth));
 
   const lotGeometry = new THREE.BoxGeometry(1,0.18,1);
   const lotMaterial = new THREE.MeshStandardMaterial({color:'#719064',roughness:1});
@@ -115,13 +68,13 @@ function addInstancedCity(scene) {
   const lotCenters=[];
   const structureTypes=[];
   let lotIndex=0;
-  rows.forEach(([y1,y2],ri)=>columns.forEach(([x1,x2],ci)=>{
-    const block=plan[ri][ci];
+  rows.forEach(([y1,y2],blockRow)=>columns.forEach(([x1,x2],blockCol)=>{
     for(let sector=0;sector<4;sector++){
       const col=sector%2, row=Math.floor(sector/2);
+      const gridRow=blockRow*2+row, gridCol=blockCol*2+col;
       const x=x1+77+col*146;
       const y=y1+107+row*190;
-      const type=block[sector];
+      const type=plan[gridRow][gridCol];
       // The Town Hall is anchored to the original landscaped civic plaza,
       // not to its nominal quarter-block center.
       const center=type==='townhall'?toWorld(1144,545):toWorld(x,y);
@@ -153,8 +106,8 @@ function addInstancedCity(scene) {
   let buildingIndex=0;
   buildingIndices.forEach(lotId=>{
     const lot=lotCenters[lotId],seed=lotId*17+11;
-    const width=lot.type==='tower'?4.55:lot.type==='largeHome'?4.65:4.05+(seed%3)*0.22;
-    const depth=lot.type==='tower'?4.55:4.0+(seed%4)*0.2;
+    const width=lot.type==='townhall'?9.7:lot.type==='tower'?4.55:lot.type==='largeHome'?4.65:4.05+(seed%3)*0.22;
+    const depth=lot.type==='townhall'?12.8:lot.type==='tower'?4.55:4.0+(seed%4)*0.2;
     const height=lot.type==='tower'?12.5:lot.type==='largeHome'?8.0+(seed%3)*0.65:lot.type==='home'?5.2+(seed%3)*0.55:lot.type==='townhall'?6.6:lot.type==='factory'?5.8:lot.type==='hospital'||lot.type==='police'||lot.type==='bank'?5.2:3.6+(seed%4)*0.58;
     const color=new THREE.Color(typeColors[lot.type]||palette[seed%palette.length]);
     buildingColors.push(color.clone());
