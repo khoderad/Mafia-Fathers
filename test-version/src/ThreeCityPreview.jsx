@@ -177,18 +177,18 @@ function addInstancedCity(scene) {
   const horizontalRoads=[760,1190,1620,2035,2480];
   const verticalRoads=[646,978,1310,1642,1974];
   horizontalRoads.forEach(y=>{
-    addRoad(120,y,2480,y,roadWidth+0.42,sidewalkMaterial,0.34,0.16);
-    addRoad(120,y,2480,y,roadWidth,roadMaterial,0.45,0.13);
-    addRoad(120,y-roadWidth*0.43,2480,y-roadWidth*0.43,0.045*scale/0.04,curbMaterial,0.54,0.045);
-    addRoad(120,y+roadWidth*0.43,2480,y+roadWidth*0.43,0.045*scale/0.04,curbMaterial,0.54,0.045);
-    for(let x=170;x<2440;x+=150) addRoad(x,y,x+62,y,0.055*scale/0.04,lanePaint,0.535,0.025);
+    addRoad(120,y,2480,y,roadWidth+0.42,sidewalkMaterial,0.70,0.16);
+    addRoad(120,y,2480,y,roadWidth,roadMaterial,0.79,0.13);
+    addRoad(120,y-roadWidth*0.43,2480,y-roadWidth*0.43,0.045*scale/0.04,curbMaterial,0.88,0.045);
+    addRoad(120,y+roadWidth*0.43,2480,y+roadWidth*0.43,0.045*scale/0.04,curbMaterial,0.88,0.045);
+    for(let x=170;x<2440;x+=150) addRoad(x,y,x+62,y,0.055*scale/0.04,lanePaint,0.875,0.025);
   });
   verticalRoads.forEach(x=>{
-    addRoad(x,120,x,3070,roadWidth+0.42,sidewalkMaterial,0.34,0.16);
-    addRoad(x,120,x,3070,roadWidth,roadMaterial,0.45,0.13);
-    addRoad(x-roadWidth*0.43,120,x-roadWidth*0.43,3070,0.045*scale/0.04,curbMaterial,0.54,0.045);
-    addRoad(x+roadWidth*0.43,120,x+roadWidth*0.43,3070,0.045*scale/0.04,curbMaterial,0.54,0.045);
-    for(let y=180;y<3000;y+=150) addRoad(x,y,x,y+62,0.055*scale/0.04,lanePaint,0.535,0.025);
+    addRoad(x,120,x,3070,roadWidth+0.42,sidewalkMaterial,0.70,0.16);
+    addRoad(x,120,x,3070,roadWidth,roadMaterial,0.79,0.13);
+    addRoad(x-roadWidth*0.43,120,x-roadWidth*0.43,3070,0.045*scale/0.04,curbMaterial,0.88,0.045);
+    addRoad(x+roadWidth*0.43,120,x+roadWidth*0.43,3070,0.045*scale/0.04,curbMaterial,0.88,0.045);
+    for(let y=180;y<3000;y+=150) addRoad(x,y,x,y+62,0.055*scale/0.04,lanePaint,0.875,0.025);
   });
 
   const lotGeometry = new THREE.BoxGeometry(1,0.18,1);
