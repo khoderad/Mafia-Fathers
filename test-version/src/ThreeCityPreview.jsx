@@ -391,7 +391,7 @@ export default function ThreeCityPreview({ onSelect }) {
     ocean.position.y = -2.35;
     scene.add(ocean);
 
-    const beachGeometry = new THREE.ExtrudeGeometry(roundedIsland(88, 100, 13), {
+    const beachGeometry = new THREE.ExtrudeGeometry(roundedIsland(122, 90, 13), {
       depth: 2.3, bevelEnabled: true, bevelSegments: 3, steps: 1,
       bevelSize: 1.1, bevelThickness: 0.65, curveSegments: 8
     });
@@ -400,7 +400,7 @@ export default function ThreeCityPreview({ onSelect }) {
     beach.position.y = -1.7;
     scene.add(beach);
 
-    const landGeometry = new THREE.ExtrudeGeometry(roundedIsland(83, 95, 12), {
+    const landGeometry = new THREE.ExtrudeGeometry(roundedIsland(117, 85, 12), {
       depth: 1.2, bevelEnabled: true, bevelSegments: 2, steps: 1,
       bevelSize: 0.45, bevelThickness: 0.35, curveSegments: 8
     });
@@ -444,7 +444,7 @@ export default function ThreeCityPreview({ onSelect }) {
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
       const aspect = width / height;
-      const frustumHeight = 88;
+      const frustumHeight = 100;
       camera.left = -frustumHeight * aspect / 2;
       camera.right = frustumHeight * aspect / 2;
       camera.top = frustumHeight / 2;
