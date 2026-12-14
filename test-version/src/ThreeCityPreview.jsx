@@ -832,32 +832,52 @@ export default function ThreeCityPreview({ onSelect }) {
     land.receiveShadow = true;
     scene.add(land);
 
-    // Broad sandy beach in front of Town Hall: spans a much longer stretch of shoreline
-    // and extends farther out toward the sea with a gently irregular outer edge.
-    const townHallWorld = {x:(1350-545)*0.04,z:(1144-1300)*0.04};
+    // Long Town Hall beach: cover one quarter of the island perimeter, centered on the civic waterfront.
     let coveIndex=0, coveDistance=Infinity;
     smoothShore.forEach((point,index)=>{
       const d=point.distanceTo(new THREE.Vector2(townHallWorld.x,townHallWorld.z));
       if(d<coveDistance){coveDistance=d;coveIndex=index;}
     });
-    const coveSamples=58;
-    const coveBoundary=[],coveOuter=[];
-    for(let i=-coveSamples;i<=coveSamples;i++){
-      const p=smoothShore[(coveIndex+i+smoothShore.length)%smoothShore.length];
+    const coveHalfSamples=Math.floor(smoothShore.length/8);
+    const coveBoundary=[];
+    const covePositions=[];
+    const coveIndices=[];
+    const crossShoreRows=6;
+    const beachReach=13.8;
+    const beachY=[-0.025,-0.035,-0.12,-0.42,-1.25,-2.62];
+    for(let i=0;i<=coveHalfSamples*2;i++){
+      const offset=i-coveHalfSamples;
+      const p=smoothShore[(coveIndex+offset+smoothShore.length)%smoothShore.length];
       const dx=p.x-islandCenter.x,dz=p.y-islandCenter.y,len=Math.hypot(dx,dz)||1;
       const nx=dx/len,nz=dz/len;
+      const along=i/(coveHalfSamples*2);
+      const endFade=THREE.MathUtils.smoothstep(Math.min(along,1-along),0,0.14);
       coveBoundary.push(new THREE.Vector2(p.x,p.y));
-      const irregular=0.42*Math.sin(i*0.17)+0.22*Math.sin(i*0.39);
-      coveOuter.push(new THREE.Vector2(p.x+nx*(12.5+irregular),p.y+nz*(12.5+irregular)));
+      const irregular=0.48*Math.sin(offset*0.17)+0.24*Math.sin(offset*0.39);
+      for(let row=0;row<crossShoreRows;row++){
+        const t=row/(crossShoreRows-1);
+        const naturalWidth=(beachReach+irregular)*endFade;
+        const distance=naturalWidth*t;
+        // The beach gently sinks below the ocean surface at both ends and along its outer edge.
+        const endSink=(1-endFade)*2.58;
+        const y=beachY[row]-endSink;
+        covePositions.push(p.x+nx*distance,y,p.y+nz*distance);
+      }
     }
-    const coveShape=new THREE.Shape();
-    coveBoundary.forEach((p,i)=>i===0?coveShape.moveTo(p.x,p.y):coveShape.lineTo(p.x,p.y));
-    [...coveOuter].reverse().forEach(p=>coveShape.lineTo(p.x,p.y));
-    coveShape.closePath();
-    const coveSandGeometry=new THREE.ShapeGeometry(coveShape,16);
-    coveSandGeometry.rotateX(-Math.PI/2);
-    const coveSand=new THREE.Mesh(coveSandGeometry,new THREE.MeshStandardMaterial({color:'#e4c995',roughness:1,side:THREE.DoubleSide}));
-    coveSand.position.y=-0.015;coveSand.receiveShadow=true;scene.add(coveSand);
+    for(let i=0;i<coveHalfSamples*2;i++){
+      for(let row=0;row<crossShoreRows-1;row++){
+        const a=i*crossShoreRows+row,b=a+crossShoreRows;
+        coveIndices.push(a,b,a+1,b,b+1,a+1);
+      }
+    }
+    const coveSandGeometry=new THREE.BufferGeometry();
+    coveSandGeometry.setAttribute('position',new THREE.Float32BufferAttribute(covePositions,3));
+    coveSandGeometry.setIndex(coveIndices);
+    coveSandGeometry.computeVertexNormals();
+    const coveSand=new THREE.Mesh(coveSandGeometry,new THREE.MeshStandardMaterial({
+      color:'#e4c995',roughness:1,side:THREE.DoubleSide
+    }));
+    coveSand.receiveShadow=true;scene.add(coveSand);
 
     // Soft, broken foam bands roll slowly from open water toward the sand.
     // Their vertices are updated every frame; no rigid, static geometric stripes.
