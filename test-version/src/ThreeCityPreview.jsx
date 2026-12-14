@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 
 const palette = ['#d7b889', '#c98e69', '#a8b8b2', '#d5c8a7', '#8faeb5', '#b6a0c6', '#c5a16b'];
 
@@ -1000,6 +1001,70 @@ export default function ThreeCityPreview({ onSelect }) {
     };
 
     const city = addInstancedCity(scene,isNight);
+
+    // Load the uploaded low-poly vehicle asset and populate the city streets.
+    let carsDisposed = false;
+    const carLoader = new FBXLoader();
+    carLoader.load('/models/LowPoly_Cars_01_fbx.FBX', (carAsset) => {
+      if (carsDisposed) return;
+      carAsset.updateMatrixWorld(true);
+      const sourceBounds = new THREE.Box3().setFromObject(carAsset);
+      const sourceSize = sourceBounds.getSize(new THREE.Vector3());
+      const horizontalLength = Math.max(sourceSize.x, sourceSize.z) || 1;
+      const scaleToCity = 3.65 / horizontalLength;
+      const sourceCenter = sourceBounds.getCenter(new THREE.Vector3());
+      const template = carAsset.clone(true);
+      template.scale.setScalar(scaleToCity);
+      template.position.set(-sourceCenter.x * scaleToCity, -sourceBounds.min.y * scaleToCity, -sourceCenter.z * scaleToCity);
+      template.traverse((node) => {
+        if (node.isMesh) {
+          node.castShadow = true;
+          node.receiveShadow = true;
+          if (node.material) {
+            const mats = Array.isArray(node.material) ? node.material : [node.material];
+            mats.forEach((mat) => { mat.side = THREE.DoubleSide; });
+          }
+        }
+      });
+      const carBounds = new THREE.Box3().setFromObject(template);
+      const carSize = carBounds.getSize(new THREE.Vector3());
+      const longAxisIsX = sourceSize.x >= sourceSize.z;
+      const placements = [];
+      const addTraffic = (x1,y1,x2,y2,count,laneSide) => {
+        for (let i=0;i<count;i++) {
+          const t=(i+0.5)/count;
+          const mapX=x1+(x2-x1)*t, mapY=y1+(y2-y1)*t;
+          const world=toWorld(mapX,mapY);
+          const dx=toWorld(x2,y2).x-toWorld(x1,y1).x;
+          const dz=toWorld(x2,y2).z-toWorld(x1,y1).z;
+          const len=Math.hypot(dx,dz)||1;
+          const nx=-dz/len,nz=dx/len;
+          placements.push({x:world.x+nx*laneSide*0.43,z:world.z+nz*laneSide*0.43,angle:Math.atan2(dx,dz)});
+        }
+      };
+      // Vehicles stay inside the asphalt lanes and follow the street direction.
+      [760,1190,1620,2035,2480].forEach(y=>{
+        addTraffic(520,y,2100,y,5,1);
+        addTraffic(2100,y,520,y,5,-1);
+      });
+      [646,978,1310,1642,1974].forEach(x=>{
+        addTraffic(x,620,x,2580,4,1);
+        addTraffic(x,2580,x,620,4,-1);
+      });
+      const axisCorrection = longAxisIsX ? Math.PI/2 : 0;
+      placements.forEach((spot,index)=>{
+        const vehicle=template.clone(true);
+        vehicle.position.x += spot.x;
+        vehicle.position.z += spot.z;
+        vehicle.rotation.y = spot.angle + axisCorrection;
+        vehicle.position.y = 1.03;
+        vehicle.userData.isTrafficVehicle = true;
+        vehicle.userData.trafficIndex = index;
+        scene.add(vehicle);
+      });
+    }, undefined, (error) => {
+      console.error('Could not load Mafia Fathers traffic vehicle model:', error);
+    });
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let pointerStart = null;
@@ -1065,6 +1130,7 @@ export default function ThreeCityPreview({ onSelect }) {
     animate();
 
     return () => {
+      carsDisposed = true;
       window.cancelAnimationFrame(frame);
       observer?.disconnect();
       window.removeEventListener('resize', resize);
