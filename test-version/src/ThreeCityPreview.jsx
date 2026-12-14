@@ -177,15 +177,15 @@ function addInstancedCity(scene) {
   const horizontalRoads=[760,1190,1620,2035,2480];
   const verticalRoads=[646,978,1310,1642,1974];
   horizontalRoads.forEach(y=>{
-    addRoad(120,y,2480,y,roadWidth+0.42,sidewalkMaterial,0.70,0.16);
-    addRoad(120,y,2480,y,roadWidth,roadMaterial,0.79,0.13);
-    addRoad(120,y-roadWidth*0.43,2480,y-roadWidth*0.43,0.045*scale/0.04,curbMaterial,0.88,0.045);
+    addRoad(120,y,2480,y,roadWidth+0.42,sidewalkMaterial,0.78,0.16);
+    addRoad(120,y,2480,y,roadWidth,roadMaterial,0.91,0.18);
+    addRoad(120,y-roadWidth*0.43,2480,y-roadWidth*0.43,0.045*scale/0.04,curbMaterial,0.99,0.045);
     addRoad(120,y+roadWidth*0.43,2480,y+roadWidth*0.43,0.045*scale/0.04,curbMaterial,0.88,0.045);
-    for(let x=170;x<2440;x+=150) addRoad(x,y,x+62,y,0.055*scale/0.04,lanePaint,0.875,0.025);
+    for(let x=170;x<2440;x+=150) addRoad(x,y,x+62,y,0.055*scale/0.04,lanePaint,1.005,0.025);
   });
   verticalRoads.forEach(x=>{
-    addRoad(x,120,x,3070,roadWidth+0.42,sidewalkMaterial,0.70,0.16);
-    addRoad(x,120,x,3070,roadWidth,roadMaterial,0.79,0.13);
+    addRoad(x,120,x,3070,roadWidth+0.42,sidewalkMaterial,0.78,0.16);
+    addRoad(x,120,x,3070,roadWidth,roadMaterial,0.91,0.18);
     addRoad(x-roadWidth*0.43,120,x-roadWidth*0.43,3070,0.045*scale/0.04,curbMaterial,0.88,0.045);
     addRoad(x+roadWidth*0.43,120,x+roadWidth*0.43,3070,0.045*scale/0.04,curbMaterial,0.88,0.045);
     for(let y=180;y<3000;y+=150) addRoad(x,y,x,y+62,0.055*scale/0.04,lanePaint,0.875,0.025);
@@ -209,7 +209,7 @@ function addInstancedCity(scene) {
       // not to its nominal quarter-block center.
       const center=type==='townhall'?toWorld(1144,545):toWorld(x,y);
       const isPark=type==='park'||type==='green';
-      dummy.position.set(center.x,0.58,center.z);
+      dummy.position.set(center.x,0.40,center.z);
       dummy.scale.set(blockWidth/2-0.45,1,blockDepth/2-0.45);
       dummy.updateMatrix();
       lots.setMatrixAt(lotIndex,dummy.matrix);
@@ -223,6 +223,39 @@ function addInstancedCity(scene) {
   if(lots.instanceColor)lots.instanceColor.needsUpdate=true;
   scene.add(lots);
 
+  // Build actual landscaped 3D parks on every plot marked "park" in the canonical plan.
+  const parkMaterials = {
+    grass: new THREE.MeshStandardMaterial({color:'#4f8a4d',roughness:1}),
+    path: new THREE.MeshStandardMaterial({color:'#d8cfb9',roughness:1}),
+    hedge: new THREE.MeshStandardMaterial({color:'#2f6d3b',roughness:1}),
+    trunk: new THREE.MeshStandardMaterial({color:'#76543a',roughness:1}),
+    canopy: new THREE.MeshStandardMaterial({color:'#4d914b',roughness:1}),
+    flower: new THREE.MeshStandardMaterial({color:'#e6a5bd',roughness:0.8}),
+    water: new THREE.MeshStandardMaterial({color:'#62b9cf',roughness:0.22,metalness:0.1})
+  };
+  lotCenters.filter(lot=>lot.isPark).forEach((lot,parkIndex)=>{
+    const pw=blockDepth/2-0.8, pd=blockWidth/2-0.8, y=0.56;
+    const garden=new THREE.Mesh(new THREE.BoxGeometry(pw,0.16,pd),parkMaterials.grass);
+    garden.position.set(lot.x,y,lot.z);garden.receiveShadow=true;scene.add(garden);
+    const walkX=new THREE.Mesh(new THREE.BoxGeometry(pw*0.82,0.055,0.62),parkMaterials.path);
+    const walkZ=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.06,pd*0.82),parkMaterials.path);
+    walkX.position.set(lot.x,y+0.11,lot.z);walkZ.position.set(lot.x,y+0.12,lot.z);scene.add(walkX,walkZ);
+    const fountain=new THREE.Mesh(new THREE.CylinderGeometry(0.58,0.68,0.18,18),parkMaterials.water);
+    fountain.position.set(lot.x,y+0.25,lot.z);scene.add(fountain);
+    [[-pw*.34,-pd*.30],[pw*.34,-pd*.30],[-pw*.34,pd*.30],[pw*.34,pd*.30]].forEach(([dx,dz])=>{
+      const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.10,0.14,0.82,7),parkMaterials.trunk);
+      trunk.position.set(lot.x+dx,y+0.56,lot.z+dz);
+      const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(0.62,1),parkMaterials.canopy);
+      crown.position.set(lot.x+dx,y+1.25,lot.z+dz);crown.scale.set(1,1.15,1);
+      scene.add(trunk,crown);
+    });
+    for(let i=0;i<6;i++){
+      const shrub=new THREE.Mesh(new THREE.IcosahedronGeometry(0.22,1),i%2?parkMaterials.hedge:parkMaterials.flower);
+      shrub.position.set(lot.x-pw*.35+i*pw*.14,y+0.34,lot.z+pd*.40);
+      shrub.scale.set(1,0.7,1);scene.add(shrub);
+    }
+  });
+
   // The canonical first-row, third-block civic plaza (App.jsx: cityBuildingPlan[0][2]).
   // City Hall sits at the exact block centre; the entire surrounding block remains public green space.
   const civicCenter=toWorld(1144,545);
@@ -230,20 +263,20 @@ function addInstancedCity(scene) {
     new THREE.BoxGeometry(390*scale,0.2,300*scale),
     new THREE.MeshStandardMaterial({color:'#527d4e',roughness:1})
   );
-  civicPlaza.position.set(civicCenter.x,0.52,civicCenter.z);
+  civicPlaza.position.set(civicCenter.x,0.60,civicCenter.z);
   civicPlaza.receiveShadow=true;
   scene.add(civicPlaza);
   const civicPathMaterial=new THREE.MeshStandardMaterial({color:'#d9cfb4',roughness:1});
   const civicPathA=new THREE.Mesh(new THREE.BoxGeometry(390*scale*0.88,0.045,1.05),civicPathMaterial);
-  civicPathA.position.set(civicCenter.x,0.68,civicCenter.z);
+  civicPathA.position.set(civicCenter.x,0.84,civicCenter.z);
   const civicPathB=new THREE.Mesh(new THREE.BoxGeometry(1.05,0.045,300*scale*0.86),civicPathMaterial);
-  civicPathB.position.set(civicCenter.x,0.69,civicCenter.z);
+  civicPathB.position.set(civicCenter.x,0.85,civicCenter.z);
   scene.add(civicPathA,civicPathB);
   const civicFountain=new THREE.Mesh(
     new THREE.CylinderGeometry(1.05,1.2,0.24,20),
     new THREE.MeshStandardMaterial({color:'#76b9c5',roughness:0.25,metalness:0.12})
   );
-  civicFountain.position.set(civicCenter.x,0.82,civicCenter.z);
+  civicFountain.position.set(civicCenter.x,1.00,civicCenter.z);
   scene.add(civicFountain);
   const civicTreeTrunk=new THREE.MeshStandardMaterial({color:'#76553a'});
   const civicTreeCanopy=new THREE.MeshStandardMaterial({color:'#477f49',roughness:1});
@@ -253,16 +286,16 @@ function addInstancedCity(scene) {
   ];
   civicTreePositions.forEach(([dx,dz])=>{
     const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.18,0.95,7),civicTreeTrunk);
-    trunk.position.set(civicCenter.x+dx,1.0,civicCenter.z+dz);
+    trunk.position.set(civicCenter.x+dx,1.15,civicCenter.z+dz);
     const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(0.78,1),civicTreeCanopy);
-    crown.position.set(civicCenter.x+dx,1.85,civicCenter.z+dz);
+    crown.position.set(civicCenter.x+dx,2.0,civicCenter.z+dz);
     crown.scale.set(1,1.12,1);
     scene.add(trunk,crown);
   });
   const civicBenchMaterial=new THREE.MeshStandardMaterial({color:'#79543a',roughness:0.9});
   [[-4.1,-1.7],[4.1,1.7]].forEach(([dx,dz])=>{
     const bench=new THREE.Mesh(new THREE.BoxGeometry(1.15,0.13,0.34),civicBenchMaterial);
-    bench.position.set(civicCenter.x+dx,0.88,civicCenter.z+dz);
+    bench.position.set(civicCenter.x+dx,1.02,civicCenter.z+dz);
     scene.add(bench);
   });
 
