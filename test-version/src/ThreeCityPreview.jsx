@@ -327,7 +327,7 @@ function addInstancedCity(scene) {
   const roofs=new THREE.InstancedMesh(roofGeometry,roofMaterial,buildingIndices.length);
   const buildingColors=[];
   const buildingSpecs=[];
-  const typeColors={home:'#c9a17c',largeHome:'#d2b58b',shop:'#b98c65',police:'#8faeb5',hospital:'#d5c8a7',bank:'#c5a16b',townhall:'#d7b889',club:'#a88d9f',casino:'#b6a0c6',tower:'#8faeb5',gunshop:'#a8b8b2',court:'#b6b0a0',taxi:'#d5c56a',realtor:'#c98e69',factory:'#8c9995'};
+  const typeColors={home:'#c8c0aa',largeHome:'#b9b29f',shop:'#b9a58a',police:'#8faeb5',hospital:'#d5c8a7',bank:'#c5a16b',townhall:'#d7c6a5',club:'#766b7d',casino:'#9b8b70',tower:'#8faeb5',gunshop:'#a8b8b2',court:'#b6b0a0',taxi:'#c6b36f',realtor:'#a9957e',factory:'#8c9995'};
   let buildingIndex=0;
   buildingIndices.forEach(lotId=>{
     const lot=lotCenters[lotId],seed=lotId*17+11;
@@ -533,6 +533,10 @@ function addInstancedCity(scene) {
   // Residential buildings use a single clean extruded architectural silhouette,
   // not stacked cubes: stepped upper floors, varied rooflines and recessed terraces.
   const residentialMeshes=[];
+  // A varied, restrained real-city palette: limestone, ivory, sand, muted sage,
+  // pale concrete and occasional dusty blue. Avoid repeating one salmon/pink tone.
+  const residentialFacadePalette=['#d8d0bd','#c7c1b2','#b9b7a9','#d5c7aa','#b7c3b4','#aebdc0','#c9b9a1','#ded8ca','#a9b0aa','#c3b9a9','#b5c5c2','#cfc4b4'];
+  const residentialMeshes=[];
   buildingSpecs.forEach((spec,index)=>{
     const {lot,width,depth,height,type,seed}=spec;
     if(type!=='home'&&type!=='largeHome') return;
@@ -541,8 +545,8 @@ function addInstancedCity(scene) {
     const profile=new THREE.Shape();
     const left=-width/2, right=width/2;
     const setback=width*(type==='largeHome'?0.105:0.075);
-    const roofStyle=seed%4;
-    const roofLift=roofStyle===0?0.34:roofStyle===1?0.18:0.26;
+    const roofStyle=seed%5;
+    const roofLift=roofStyle===0?0.34:roofStyle===1?0.18:roofStyle===2?0.26:0.12;
     const points=[
       [left,0],[right,0],[right,height-floorH*0.72],
       [right-setback,height-floorH*0.72],[right-setback,height-floorH*0.18],
@@ -555,13 +559,16 @@ function addInstancedCity(scene) {
       points.push([left+setback*1.25,height],[left+setback*1.25,height-floorH*0.18]);
     } else if(roofStyle===2){
       points.push([left+setback*1.25,height+roofLift],[left+setback*1.25,height]);
-    } else {
+    } else if(roofStyle===3){
       points.push([left+setback*1.25,height],[left+setback*1.25,height-floorH*0.18]);
+    } else {
+      points.push([left+setback*1.25,height+0.22],[left+setback*0.45,height+0.22],[left+setback*0.45,height]);
     }
     points.forEach(([x,y],i)=>i===0?profile.moveTo(x,y):profile.lineTo(x,y));
     profile.closePath();
     const geometry=new THREE.ExtrudeGeometry(profile,{depth:depth,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:0.045,bevelThickness:0.045,curveSegments:2});
-    const material=new THREE.MeshStandardMaterial({color:typeColors[type],roughness:0.86,metalness:0.015});
+    const facadeColor=residentialFacadePalette[(seed*7+Math.floor(seed/5))%residentialFacadePalette.length];
+    const material=new THREE.MeshStandardMaterial({color:facadeColor,roughness:0.9,metalness:0.005});
     const mesh=new THREE.Mesh(geometry,material);
     mesh.position.set(lot.x,0.72,lot.z-depth/2);
     mesh.rotation.y=(seed%4)*Math.PI/2;
