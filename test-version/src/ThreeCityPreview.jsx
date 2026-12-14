@@ -97,7 +97,7 @@ function addInstancedCity(scene) {
   const buildingMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:0.84,metalness:0.02});
   const roofGeometry=new THREE.BoxGeometry(1,1,1);
   const roofMaterial=new THREE.MeshStandardMaterial({color:'#46514d',roughness:0.9});
-  const buildingIndices=lotCenters.filter(lot=>!['park','green','empty'].includes(lot.type)).map(lot=>lot.index);
+  const buildingIndices=lotCenters.filter(lot=>!['park','green','empty','occupied'].includes(lot.type)).map(lot=>lot.index);
   const buildings=new THREE.InstancedMesh(buildingGeometry,buildingMaterial,buildingIndices.length);
   const roofs=new THREE.InstancedMesh(roofGeometry,roofMaterial,buildingIndices.length);
   const buildingColors=[];
