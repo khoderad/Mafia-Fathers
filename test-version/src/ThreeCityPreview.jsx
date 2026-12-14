@@ -361,6 +361,8 @@ function addInstancedCity(scene) {
   // Every detail is instanced to keep the mobile WebGL draw-call count low.
   const windowMatrices=[];
   const windowColors=[];
+  const windowFrameMatrices=[];
+  const windowSillMatrices=[];
   const balconySlabMatrices=[];
   const residentialColumnMatrices=[];
   const entranceCanopyMatrices=[];
@@ -461,17 +463,32 @@ function addInstancedCity(scene) {
         const frontX=lot.x+(col-(cols-1)/2)*(width/(cols+0.55));
         const frontZ=lot.z+depth/2+0.012;
         detailDummy.position.set(frontX,y,frontZ);
-        detailDummy.scale.set(type==='tower'?0.58:0.64,Math.min(0.9,floorH*0.52),0.09);
+        const windowHeight=Math.min(0.9,floorH*0.52);
+        const windowWidth=type==='tower'?0.58:0.64;
+        detailDummy.scale.set(windowWidth,windowHeight,0.09);
         detailDummy.rotation.set(0,0,0);detailDummy.updateMatrix();
         windowMatrices.push(detailDummy.matrix.clone());
         windowColors.push((seed+row+col)%6===0?new THREE.Color('#f5d58b'):glass);
+        // Recessed-looking pale stone surround and a projecting sill add depth to each opening.
+        detailDummy.position.set(frontX,y,frontZ-0.055);
+        detailDummy.scale.set(windowWidth+0.18,windowHeight+0.16,0.07);
+        detailDummy.updateMatrix();windowFrameMatrices.push(detailDummy.matrix.clone());
+        detailDummy.position.set(frontX,y-windowHeight*0.58,frontZ+0.075);
+        detailDummy.scale.set(windowWidth+0.24,0.09,0.22);
+        detailDummy.updateMatrix();windowSillMatrices.push(detailDummy.matrix.clone());
         const sideX=lot.x+width/2+0.012;
         const sideZ=lot.z+(col-(cols-1)/2)*(depth/(cols+0.55));
         detailDummy.position.set(sideX,y,sideZ);
-        detailDummy.scale.set(0.09,Math.min(0.9,floorH*0.52),type==='tower'?0.58:0.64);
+        detailDummy.scale.set(0.09,windowHeight,windowWidth);
         detailDummy.rotation.set(0,0,0);detailDummy.updateMatrix();
         windowMatrices.push(detailDummy.matrix.clone());
         windowColors.push((seed+row+col+2)%7===0?new THREE.Color('#f5d58b'):glass);
+        detailDummy.position.set(sideX-0.055,y,sideZ);
+        detailDummy.scale.set(0.07,windowHeight+0.16,windowWidth+0.18);
+        detailDummy.updateMatrix();windowFrameMatrices.push(detailDummy.matrix.clone());
+        detailDummy.position.set(sideX+0.075,y-windowHeight*0.58,sideZ);
+        detailDummy.scale.set(0.22,0.09,windowWidth+0.24);
+        detailDummy.updateMatrix();windowSillMatrices.push(detailDummy.matrix.clone());
       }
     }
     // Ground-floor entrance and lintel.
@@ -508,6 +525,8 @@ function addInstancedCity(scene) {
     scene.add(mesh);return mesh;
   };
   makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#ffffff',roughness:0.3,metalness:0.08}),windowMatrices,windowColors);
+  makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#e4ddce',roughness:0.82}),windowFrameMatrices);
+  makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#b8ad99',roughness:0.88}),windowSillMatrices);
   makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#d8d0c0',roughness:0.82}),facadeBandMatrices);
   makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#b8a58d',roughness:0.88}),balconySlabMatrices);
   makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#d7c6a9',roughness:0.82}),residentialColumnMatrices);
