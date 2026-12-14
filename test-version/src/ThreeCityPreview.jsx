@@ -27,6 +27,118 @@ function addFlatPlane(scene, width, depth, y, material) {
   return mesh;
 }
 
+
+function addLandmarkArchitecture(scene, specs) {
+  const mats = {
+    stone: new THREE.MeshStandardMaterial({color:'#d9c5a5',roughness:0.86}),
+    trim: new THREE.MeshStandardMaterial({color:'#f0dfc2',roughness:0.72}),
+    brick: new THREE.MeshStandardMaterial({color:'#b86e4e',roughness:0.9}),
+    blue: new THREE.MeshStandardMaterial({color:'#315b91',roughness:0.5,metalness:0.12}),
+    glass: new THREE.MeshStandardMaterial({color:'#75bac7',roughness:0.28,metalness:0.12}),
+    dark: new THREE.MeshStandardMaterial({color:'#39434a',roughness:0.8}),
+    gold: new THREE.MeshStandardMaterial({color:'#d7a63d',roughness:0.38,metalness:0.55}),
+    green: new THREE.MeshStandardMaterial({color:'#477d49',roughness:1}),
+    neon: new THREE.MeshStandardMaterial({color:'#e84bd8',emissive:'#c21caa',emissiveIntensity:1.6,roughness:0.25}),
+    red: new THREE.MeshStandardMaterial({color:'#b94d48',roughness:0.75}),
+    concrete: new THREE.MeshStandardMaterial({color:'#aaa99d',roughness:0.95})
+  };
+  const add=(geo,mat,x,y,z,sx=1,sy=1,sz=1,ry=0)=>{
+    const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.y=ry;m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
+  };
+  const box=(mat,x,y,z,sx,sy,sz,ry=0)=>add(new THREE.BoxGeometry(1,1,1),mat,x,y,z,sx,sy,sz,ry);
+  const cylinder=(mat,x,y,z,rt,rb,h,segments=12)=>add(new THREE.CylinderGeometry(rt,rb,h,segments),mat,x,y,z);
+  const sphere=(mat,x,y,z,r)=>add(new THREE.IcosahedronGeometry(r,1),mat,x,y,z,1,1.15,1);
+  specs.forEach(({lot,width,depth,height,type,seed})=>{
+    const x=lot.x,z=lot.z,base=0.82,front=z+depth/2;
+    const w=width,d=depth,h=height;
+    if(type==='townhall'){
+      // Neoclassical civic courthouse: raised steps, portico, columns, pediment and blue dome.
+      box(mats.stone,x,base+0.18,z,w*1.12,0.36,d*1.08);
+      for(let k=0;k<4;k++)box(mats.trim,x,base+0.12+k*0.13,front+0.7+k*0.12,w*0.62,0.12,0.3);
+      box(mats.trim,x,base+h*0.72,front+0.38,w*0.9,0.34,0.55);
+      for(let i=-2;i<=2;i++){
+        const cx=x+i*w*0.17;
+        cylinder(mats.trim,cx,base+h*0.39,front+0.46,0.17,0.2,h*0.62,10);
+        cylinder(mats.gold,cx,base+h*0.71,front+0.46,0.2,0.2,0.1,10);
+      }
+      const ped=add(new THREE.ConeGeometry(w*0.55,1.55,4),mats.stone,x,base+h*0.83,front+0.45,1,1,0.22,Math.PI/4);
+      cylinder(mats.blue,x,base+h+0.65,z,1.32,1.48,1.15,20);
+      add(new THREE.SphereGeometry(1,20,12,0,Math.PI*2,0,Math.PI/2),mats.blue,x,base+h+1.18,z,1.42,1.25,1.42);
+      cylinder(mats.gold,x,base+h+2.55,z,0.08,0.08,0.8,8);
+      sphere(mats.gold,x,base+h+3.0,z,0.16);
+      box(mats.gold,x,base+h*0.92,front+0.72,1.0,0.52,0.12);
+    } else if(type==='factory'){
+      // Brick industrial workshop with blue arched roof, striped loading bay, chimneys and pipework.
+      box(mats.brick,x,base+h*0.48,z,w*1.02,h*0.9,d*0.98);
+      box(mats.blue,x,base+h+0.12,z,w*1.12,0.42,d*1.05);
+      for(let i=-1;i<=1;i++)cylinder(mats.red,x+i*1.25,base+h+1.35,z-d*0.2,0.32,0.38,2.2,12);
+      for(let i=-1;i<=1;i++)box(mats.trim,x+i*1.25,base+h+1.35,z-d*0.2,0.66,0.18,0.7);
+      box(mats.dark,x,base+1.25,front+0.06,w*0.43,2.25,0.16);
+      box(mats.gold,x,base+2.5,front+0.15,w*0.48,0.22,0.2);
+      for(let i=0;i<7;i++)box(i%2?mats.dark:mats.gold,x-w*0.22+i*w*0.073,base+2.5,front+0.27,0.11,0.2,0.08);
+      cylinder(mats.concrete,x-w*0.35,base+1.4,front+0.45,0.28,0.32,2.8,10);
+      box(mats.dark,x+w*0.36,base+1.0,front+0.4,0.9,0.8,0.6);
+    } else if(type==='club'){
+      // Curved glass nightlife frontage, magenta neon rings and entry canopy.
+      cylinder(mats.dark,x,base+h*0.48,z,Math.min(w,d)*0.49,Math.min(w,d)*0.49,h*0.88,24);
+      cylinder(mats.glass,x,base+h*0.5,z,Math.min(w,d)*0.46,Math.min(w,d)*0.46,h*0.72,24);
+      cylinder(mats.neon,x,base+h*0.78,z,Math.min(w,d)*0.51,Math.min(w,d)*0.51,0.16,24);
+      cylinder(mats.neon,x,base+0.8,z,Math.min(w,d)*0.51,Math.min(w,d)*0.51,0.12,24);
+      box(mats.dark,x,base+h+0.35,z,w*0.72,0.55,d*0.55);
+      box(mats.neon,x,base+h+0.72,front+0.15,w*0.66,0.16,0.18);
+      box(mats.gold,x,base+0.5,front+0.55,w*0.3,0.18,0.2);
+    } else if(type==='casino'||type==='tower'){
+      // Tall casino hotel with paired towers, gold crown bands and illuminated podium.
+      const towerCount=type==='casino'?2:1;
+      for(let t=0;t<towerCount;t++){
+        const tx=x+(t-(towerCount-1)/2)*w*0.42;
+        cylinder(mats.blue,tx,base+h*0.58,z,1.08,1.22,h*1.08,16);
+        for(let band=0;band<5;band++)cylinder(mats.gold,tx,base+0.6+band*h*0.22,z,1.13,1.13,0.13,16);
+        cylinder(mats.gold,tx,base+h+0.9,z,1.18,1.18,0.22,16);
+        for(let a=0;a<8;a++){
+          const ang=a*Math.PI/4;
+          box(mats.glass,tx+Math.cos(ang)*1.02,base+h*0.55,z+Math.sin(ang)*1.02,0.18,h*0.62,0.12,ang);
+        }
+      }
+      box(mats.dark,x,base+1.15,front+0.15,w*1.05,1.9,d*0.5);
+      box(mats.gold,x,base+2.1,front+0.43,w*0.7,0.42,0.18);
+      box(mats.neon,x,base+1.75,front+0.56,w*0.62,0.12,0.12);
+    } else if(type==='bank'){
+      // Bank frontage with monumental columns, broad cornice and coin medallion.
+      box(mats.stone,x,base+0.2,z,w*1.08,0.4,d*1.05);
+      box(mats.gold,x,base+h*0.82,front+0.16,w*1.05,0.38,0.35);
+      for(let i=-1;i<=1;i++)cylinder(mats.trim,x+i*w*0.28,base+h*0.38,front+0.32,0.2,0.24,h*0.65,12);
+      cylinder(mats.gold,x,base+h*0.92,front+0.43,0.62,0.62,0.16,20);
+      box(mats.gold,x,base+h*0.92,front+0.55,0.9,0.08,0.08);
+    } else if(type==='hospital'){
+      box(mats.trim,x,base+h+0.2,z,w*0.34,0.35,d*0.34);
+      box(mats.red,x,base+h+0.45,z,0.18,0.75,0.18);
+      box(mats.red,x,base+h+0.45,z,0.75,0.18,0.18);
+      cylinder(mats.green,x,base+h+0.12,z,1.35,1.35,0.14,20);
+      box(mats.trim,x,base+h+0.28,z,0.2,0.06,1.2);
+    } else if(type==='shop'||type==='realtor'||type==='gunshop'||type==='taxi'){
+      // Commercial storefront: deep glazing, sign fascia, striped awning and pavement planters.
+      box(mats.glass,x,base+1.2,front+0.08,w*0.76,1.35,0.12);
+      box(mats.gold,x,base+2.25,front+0.16,w*0.94,0.36,0.24);
+      for(let a=0;a<6;a++)box(a%2?mats.red:mats.trim,x-w*0.44+a*w*0.176,base+1.95,front+0.38,w*0.15,0.22,0.48);
+      for(let side of [-1,1]){
+        box(mats.green,x+side*w*0.42,base+0.42,front+0.8,0.55,0.35,0.55);
+        sphere(mats.green,x+side*w*0.42,base+0.85,front+0.8,0.42);
+      }
+    } else if(type==='police'){
+      box(mats.blue,x,base+h+0.25,z,w*0.45,0.3,d*0.45);
+      box(mats.gold,x,base+h+0.48,z,0.18,0.5,0.18);
+    } else if(type==='home'||type==='largeHome'){
+      // Distinct residential roof silhouette, terracotta tiled pitched roof and balcony accents.
+      const roofW=w*1.1,roofD=d*1.08;
+      const roof=add(new THREE.ConeGeometry(Math.max(roofW,roofD)*0.78,1.25,4),seed%3===0?mats.red:mats.brick,x,base+h+0.62,z,1,1,roofD/roofW,Math.PI/4);
+      for(let side of [-1,1]){
+        box(mats.trim,x+side*w*0.44,base+1.05,front+0.3,0.16,0.12,0.9);
+      }
+    }
+  });
+}
+
 function addInstancedCity(scene) {
   // Match the canonical Mafia Fathers city plan in App.jsx:
   // 6 x 6 blocks, 144 quarter-block plots, and the same street centerlines.
@@ -364,6 +476,8 @@ function addInstancedCity(scene) {
   if(roofs.instanceColor)roofs.instanceColor.needsUpdate=true;
   buildings.userData.baseColors=buildingColors;
   scene.add(buildings,roofs);
+
+  addLandmarkArchitecture(scene, buildingSpecs);
 
   // Permanent park footprints and civic green spaces from the source map.
   const fixedParkFootprints=[
