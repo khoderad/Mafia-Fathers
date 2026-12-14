@@ -603,7 +603,7 @@ function addInstancedCity(scene, isNight = false) {
   // A varied, restrained real-city palette: limestone, ivory, sand, muted sage,
   // pale concrete and occasional dusty blue. Avoid repeating one salmon/pink tone.
   const residentialFacadePalette=['#d8d0bd','#c7c1b2','#b9b7a9','#d5c7aa','#b7c3b4','#aebdc0','#c9b9a1','#ded8ca','#a9b0aa','#c3b9a9','#b5c5c2','#cfc4b4'];
-  const residentialMeshes=[];
+
   buildingSpecs.forEach((spec,index)=>{
     const {lot,width,depth,height,type,seed}=spec;
     if(type!=='home'&&type!=='largeHome') return;
