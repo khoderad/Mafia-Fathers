@@ -104,6 +104,7 @@ function addInstancedCity(scene) {
   const buildings=new THREE.InstancedMesh(buildingGeometry,buildingMaterial,buildingIndices.length);
   const roofs=new THREE.InstancedMesh(roofGeometry,roofMaterial,buildingIndices.length);
   const buildingColors=[];
+  const buildingSpecs=[];
   const typeColors={home:'#c9a17c',largeHome:'#d2b58b',shop:'#b98c65',police:'#8faeb5',hospital:'#d5c8a7',bank:'#c5a16b',townhall:'#d7b889',club:'#a88d9f',casino:'#b6a0c6',tower:'#8faeb5',gunshop:'#a8b8b2',court:'#b6b0a0',taxi:'#d5c56a',realtor:'#c98e69',factory:'#8c9995'};
   let buildingIndex=0;
   buildingIndices.forEach(lotId=>{
@@ -113,6 +114,7 @@ function addInstancedCity(scene) {
     const height=lot.type==='tower'?9.5:lot.type==='townhall'?5.2:lot.type==='factory'?4.8:2.6+(seed%5)*0.58;
     const color=new THREE.Color(typeColors[lot.type]||palette[seed%palette.length]);
     buildingColors.push(color.clone());
+    buildingSpecs.push({ lot, width, depth, height, type, seed });
     dummy.position.set(lot.x,0.72+height/2,lot.z);
     dummy.scale.set(width,height,depth);
     dummy.rotation.set(0,(seed%4)*Math.PI/2,0);
@@ -127,6 +129,84 @@ function addInstancedCity(scene) {
     roofs.setColorAt(buildingIndex,new THREE.Color(seed%3===0?'#6d4d43':'#46514d'));
     buildingIndex++;
   });
+  // Architectural detail pass: windows, doors, roof equipment and civic identity.
+  // Every detail is instanced to keep the mobile WebGL draw-call count low.
+  const windowMatrices=[];
+  const windowColors=[];
+  const doorMatrices=[];
+  const trimMatrices=[];
+  const roofDetailMatrices=[];
+  const signMatrices=[];
+  const signColors=[];
+  const detailDummy=new THREE.Object3D();
+  const glassColors=['#9bcbd0','#6fa7b5','#d8c18d','#82b8bd'];
+  buildingSpecs.forEach((spec,index)=>{
+    const {lot,width,depth,height,type,seed}=spec;
+    const base=0.72;
+    const floors=type==='tower'?8:type==='casino'?7:type==='largeHome'||type==='realtor'?6:type==='hospital'||type==='police'||type==='bank'?4:type==='club'||type==='taxi'?3:type==='factory'?2:2;
+    const rows=Math.min(floors,7);
+    const cols=type==='tower'?3:2;
+    const floorH=height/rows;
+    const glass=new THREE.Color(glassColors[Math.abs(seed)%glassColors.length]);
+    // Two visible facades, with a warm lit-window variation.
+    for(let row=0;row<rows;row++){
+      for(let col=0;col<cols;col++){
+        const y=base+floorH*(row+0.52);
+        const frontX=lot.x+(col-(cols-1)/2)*(width/(cols+0.55));
+        const frontZ=lot.z+depth/2+0.012;
+        detailDummy.position.set(frontX,y,frontZ);
+        detailDummy.scale.set(type==='tower'?0.34:0.38,Math.min(0.48,floorH*0.38),0.055);
+        detailDummy.rotation.set(0,0,0);detailDummy.updateMatrix();
+        windowMatrices.push(detailDummy.matrix.clone());
+        windowColors.push((seed+row+col)%6===0?new THREE.Color('#f5d58b'):glass);
+        const sideX=lot.x+width/2+0.012;
+        const sideZ=lot.z+(col-(cols-1)/2)*(depth/(cols+0.55));
+        detailDummy.position.set(sideX,y,sideZ);
+        detailDummy.scale.set(0.055,Math.min(0.48,floorH*0.38),type==='tower'?0.34:0.38);
+        detailDummy.rotation.set(0,0,0);detailDummy.updateMatrix();
+        windowMatrices.push(detailDummy.matrix.clone());
+        windowColors.push((seed+row+col+2)%7===0?new THREE.Color('#f5d58b'):glass);
+      }
+    }
+    // Ground-floor entrance and lintel.
+    detailDummy.position.set(lot.x,base+Math.min(0.72,floorH*0.52),lot.z+depth/2+0.045);
+    detailDummy.scale.set(0.48,Math.min(1.15,floorH*0.72),0.08);
+    detailDummy.updateMatrix();doorMatrices.push(detailDummy.matrix.clone());
+    detailDummy.position.set(lot.x,base+0.08,lot.z+depth/2+0.08);
+    detailDummy.scale.set(width*0.72,0.12,0.16);
+    detailDummy.updateMatrix();trimMatrices.push(detailDummy.matrix.clone());
+    // Rooftop parapet/plant equipment gives each silhouette a finished top.
+    if(type==='factory'){
+      for(let n=0;n<2;n++){
+        detailDummy.position.set(lot.x+(n?0.48:-0.48),base+height+0.42,lot.z-0.15);
+        detailDummy.scale.set(0.32,0.84,0.32);detailDummy.updateMatrix();roofDetailMatrices.push(detailDummy.matrix.clone());
+      }
+    }else if(['tower','casino','club','bank','hospital','police','townhall'].includes(type)){
+      detailDummy.position.set(lot.x,base+height+0.35,lot.z);
+      detailDummy.scale.set(type==='tower'?0.65:0.48,0.7,type==='tower'?0.65:0.48);
+      detailDummy.updateMatrix();roofDetailMatrices.push(detailDummy.matrix.clone());
+    }
+    if(['police','hospital','bank','townhall','casino','club','gunshop','factory'].includes(type)){
+      detailDummy.position.set(lot.x,base+Math.min(1.7,height*0.35),lot.z+depth/2+0.095);
+      detailDummy.scale.set(type==='hospital'?0.78:0.68,0.2,0.075);
+      detailDummy.updateMatrix();signMatrices.push(detailDummy.matrix.clone());
+      const signMap={police:'#3e77a4',hospital:'#d34d4d',bank:'#d7b14f',townhall:'#b68b51',casino:'#b84b87',club:'#76549a',gunshop:'#a84d42',factory:'#8c6b4c'};
+      signColors.push(new THREE.Color(signMap[type]));
+    }
+  });
+  const makeDetails=(geometry,material,matrices,colors)=>{
+    if(!matrices.length)return null;
+    const mesh=new THREE.InstancedMesh(geometry,material,matrices.length);
+    matrices.forEach((matrix,i)=>{mesh.setMatrixAt(i,matrix);if(colors)mesh.setColorAt(i,colors[i]);});
+    mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+    scene.add(mesh);return mesh;
+  };
+  makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#ffffff',roughness:0.3,metalness:0.08}),windowMatrices,windowColors);
+  makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#594638',roughness:0.8}),doorMatrices);
+  makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#d7c49b',roughness:0.8}),trimMatrices);
+  makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#8a9890',roughness:0.75}),roofDetailMatrices);
+  makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#ffffff',roughness:0.5,metalness:0.12}),signMatrices,signColors);
+
   buildings.instanceMatrix.needsUpdate=true;
   roofs.instanceMatrix.needsUpdate=true;
   if(buildings.instanceColor)buildings.instanceColor.needsUpdate=true;
