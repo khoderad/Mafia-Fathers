@@ -167,12 +167,15 @@ function addInstancedCity(scene) {
     mesh.position.set((a.x+b.x)/2,height,(a.z+b.z)/2);
     mesh.rotation.y=-Math.atan2(b.x-a.x,b.z-a.z);
     mesh.receiveShadow=true;
-    scene.add(mesh);
+    streetLayer1.add(mesh);
     return mesh;
   };
   const sidewalkMaterial=new THREE.MeshStandardMaterial({color:'#b8b6a7',roughness:1});
   const lanePaint=new THREE.MeshStandardMaterial({color:'#e8d9a8',roughness:0.9});
   const curbMaterial=new THREE.MeshStandardMaterial({color:'#ded8c5',roughness:1});
+  // Layer 1 is the original lower street assembly; it is retained only as a source for cloning.
+  const streetLayer1 = new THREE.Group();
+  streetLayer1.name = 'street-layer-1-source';
   // Full street treatment: raised sidewalks, curb edges, asphalt and dashed center lines.
   const horizontalRoads=[760,1190,1620,2035,2480];
   const verticalRoads=[646,978,1310,1642,1974];
@@ -190,6 +193,15 @@ function addInstancedCity(scene) {
     addRoad(x+roadWidth*0.43,120,x+roadWidth*0.43,3070,0.045*scale/0.04,curbMaterial,0.88,0.045);
     for(let y=180;y<3000;y+=150) addRoad(x,y,x,y+62,0.055*scale/0.04,lanePaint,0.875,0.025);
   });
+
+  // Clone the complete road assembly into layer 2, discard layer 1, and lift
+  // layer 2 above the island/plot surfaces so the asphalt is visibly seated on top.
+  const streetLayer2 = streetLayer1.clone(true);
+  streetLayer2.name = 'street-layer-2-visible';
+  streetLayer2.position.y = 1.15;
+  streetLayer1.clear();
+  streetLayer1.removeFromParent();
+  scene.add(streetLayer2);
 
   const lotGeometry = new THREE.BoxGeometry(1,0.18,1);
   const lotMaterial = new THREE.MeshStandardMaterial({color:'#719064',roughness:1});
