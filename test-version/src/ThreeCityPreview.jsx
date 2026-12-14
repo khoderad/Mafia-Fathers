@@ -553,7 +553,7 @@ function addInstancedCity(scene) {
       const roofMat=new THREE.MeshStandardMaterial({color:'#9b6946',roughness:0.9});
       for(let post=0;post<4;post++){
         const px=gazeboX+(post%2?1:-1)*0.72,pz=gazeboZ+(post<2?1:-1)*0.72;
-        const pillar=new THREE.Mesh(new THREE.BoxGeometry(0.12,1.35,0.12),mats.trim);
+        const pillar=new THREE.Mesh(new THREE.BoxGeometry(0.12,1.35,0.12),curbMaterial);
         pillar.position.set(px,1.35,pz);scene.add(pillar);
       }
       const roof=new THREE.Mesh(new THREE.ConeGeometry(1.25,0.62,4),roofMat);
@@ -569,7 +569,7 @@ function addInstancedCity(scene) {
     }
     for(let lamp=0;lamp<2;lamp++){
       const lx=park.x+(lamp?1:-1)*r*0.88,lz=park.z-r*0.2;
-      const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.07,1.55,7),mats.dark);
+      const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.07,1.55,7),roadMaterial);
       pole.position.set(lx,1.25,lz);scene.add(pole);
       const glow=new THREE.Mesh(new THREE.SphereGeometry(0.16,8,8),new THREE.MeshStandardMaterial({color:'#ffe5a0',emissive:'#ffcf73',emissiveIntensity:0.7}));
       glow.position.set(lx,2.08,lz);scene.add(glow);
