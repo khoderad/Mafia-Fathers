@@ -33,19 +33,25 @@ try {
   }
 
   await page.locator('.landscape-preview-badge').waitFor({ state: 'visible', timeout: 30_000 });
-  await page.locator('.map-shell').waitFor({ state: 'visible', timeout: 30_000 });
-  await page.locator('.ios-city-map').waitFor({ state: 'visible', timeout: 30_000 });
+  const viewport = page.locator('.landscape-renderer-viewport');
+  await viewport.waitFor({ state: 'visible', timeout: 30_000 });
+  const canvas = viewport.locator('canvas');
+  await canvas.waitFor({ state: 'visible', timeout: 30_000 });
 
-  const mapBox = await page.locator('.map-shell').boundingBox();
+  const mapBox = await viewport.boundingBox();
+  const canvasBox = await canvas.boundingBox();
   if (!mapBox || mapBox.width < 300 || mapBox.height < 180) {
     throw new Error(`Map is not usefully visible on the mobile landscape viewport: ${JSON.stringify(mapBox)}.`);
+  }
+  if (!canvasBox || canvasBox.width < 300 || canvasBox.height < 180) {
+    throw new Error(`Three.js canvas is not usefully visible: ${JSON.stringify(canvasBox)}.`);
   }
   if (pageErrors.length) {
     throw new Error(`Mobile preview JavaScript errors: ${pageErrors.join(' | ')}`);
   }
 
   await page.screenshot({ path: 'landscape-preview-mobile.png' });
-  console.log(`Mobile landscape smoke test passed: ${previewUrl} (${Math.round(mapBox.width)}×${Math.round(mapBox.height)} map viewport).`);
+  console.log(`Mobile landscape Three.js smoke test passed: ${previewUrl} (${Math.round(canvasBox.width)}×${Math.round(canvasBox.height)} canvas).`);
   await context.close();
 } finally {
   await browser.close();
