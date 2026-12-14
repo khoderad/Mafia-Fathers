@@ -1,44 +1,52 @@
 import { useState } from 'react';
 import { CityMap } from './App.jsx';
+import ThreeCityPreview from './ThreeCityPreview.jsx';
 
 const noAction = () => {};
 
-/** Visual-only map harness: no account, Supabase connection, or saved game data. */
 export default function LandscapePreview() {
   const [selected, setSelected] = useState(null);
   const [selectedPlot, setSelectedPlot] = useState(null);
+  const [renderer, setRenderer] = useState('three');
 
   return (
     <main className="app game-app landscape-preview-app">
       <section className="content-grid city-screen">
         <div className="city-panel map-full-panel">
           <div className="landscape-preview-badge" role="status">
-            <strong>LANDSCAPE MAP TEST</strong>
-            <span>VISUAL PREVIEW · NO GAME DATA</span>
+            <strong>MAFIA FATHERS · GRAPHICS LAB</strong>
+            <span>ISOLATED VISUAL TEST · NO LIVE GAME DATA</span>
           </div>
           <div className="panel-heading map-heading">
             <div>
-              <p className="eyebrow">STANDALONE TEST BUILD</p>
+              <p className="eyebrow">RENDERER COMPARISON</p>
               <h2>Little Italy District</h2>
             </div>
-            <span className="district-tag">PAN · ZOOM · WALK</span>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <button type="button" className={renderer === 'three' ? 'gold-button' : 'muted-action'} onClick={() => setRenderer('three')}>THREE.JS 3D</button>
+              <button type="button" className={renderer === 'svg' ? 'gold-button' : 'muted-action'} onClick={() => setRenderer('svg')}>CURRENT SVG</button>
+            </div>
           </div>
-          <CityMap
-            buildings={[]}
-            selected={selected}
-            onSelect={setSelected}
-            plots={[]}
-            selectedPlot={selectedPlot}
-            onSelectPlot={setSelectedPlot}
-            cityStructures={[]}
-            residentialBuildings={[]}
-            onSelectResidentialBuilding={noAction}
-            adminMode={false}
-            onSelectCityLot={noAction}
-            onVisitCityBuilding={noAction}
-            session={null}
-            profile={{ username: 'PREVIEW' }}
-          />
+          {renderer === 'three' ? (
+            <ThreeCityPreview onSelect={setSelected} />
+          ) : (
+            <CityMap
+              buildings={[]}
+              selected={selected}
+              onSelect={setSelected}
+              plots={[]}
+              selectedPlot={selectedPlot}
+              onSelectPlot={setSelectedPlot}
+              cityStructures={[]}
+              residentialBuildings={[]}
+              onSelectResidentialBuilding={noAction}
+              adminMode={false}
+              onSelectCityLot={noAction}
+              onVisitCityBuilding={noAction}
+              session={null}
+              profile={{ username: 'PREVIEW' }}
+            />
+          )}
         </div>
       </section>
     </main>
