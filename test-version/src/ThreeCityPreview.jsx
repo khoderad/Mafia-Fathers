@@ -179,20 +179,27 @@ function addInstancedCity(scene) {
   // Full street treatment: raised sidewalks, curb edges, asphalt and dashed center lines.
   const horizontalRoads=[760,1190,1620,2035,2480];
   const verticalRoads=[646,978,1310,1642,1974];
-  horizontalRoads.forEach(y=>{
-    addRoad(120,y,2480,y,roadWidth+0.42,sidewalkMaterial,0.78,0.16);
-    addRoad(120,y,2480,y,roadWidth,roadMaterial,0.91,0.18);
-    addRoad(120,y-roadWidth*0.43,2480,y-roadWidth*0.43,0.045*scale/0.04,curbMaterial,0.99,0.045);
-    addRoad(120,y+roadWidth*0.43,2480,y+roadWidth*0.43,0.045*scale/0.04,curbMaterial,0.88,0.045);
-    for(let x=170;x<2440;x+=150) addRoad(x,y,x+62,y,0.055*scale/0.04,lanePaint,1.005,0.025);
-  });
-  verticalRoads.forEach(x=>{
-    addRoad(x,120,x,3070,roadWidth+0.42,sidewalkMaterial,0.78,0.16);
-    addRoad(x,120,x,3070,roadWidth,roadMaterial,0.91,0.18);
-    addRoad(x-roadWidth*0.43,120,x-roadWidth*0.43,3070,0.045*scale/0.04,curbMaterial,0.88,0.045);
-    addRoad(x+roadWidth*0.43,120,x+roadWidth*0.43,3070,0.045*scale/0.04,curbMaterial,0.88,0.045);
-    for(let y=180;y<3000;y+=150) addRoad(x,y,x,y+62,0.055*scale/0.04,lanePaint,0.875,0.025);
-  });
+  // Main streets stop at an inner perimeter boulevard instead of running into the sea.
+  const roadEdgeX1=430,roadEdgeX2=2190,roadEdgeY1=500,roadEdgeY2=2700;
+  const drawStreet=(x1,y1,x2,y2)=>{
+    addRoad(x1,y1,x2,y2,roadWidth+0.42,sidewalkMaterial,0.78,0.16);
+    addRoad(x1,y1,x2,y2,roadWidth,roadMaterial,0.91,0.18);
+    const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),nx=-dy/len*roadWidth*0.43,ny=dx/len*roadWidth*0.43;
+    addRoad(x1+nx,y1+ny,x2+nx,y2+ny,0.045*scale/0.04,curbMaterial,0.99,0.045);
+    addRoad(x1-nx,y1-ny,x2-nx,y2-ny,0.045*scale/0.04,curbMaterial,0.88,0.045);
+    const steps=Math.max(1,Math.floor(len/150));
+    for(let i=0;i<steps;i++){
+      const t=i/steps, t2=Math.min(1,t+62/len);
+      addRoad(x1+dx*t,y1+dy*t,x1+dx*t2,y1+dy*t2,0.055*scale/0.04,lanePaint,1.005,0.025);
+    }
+  };
+  horizontalRoads.forEach(y=>drawStreet(roadEdgeX1,y,roadEdgeX2,y));
+  verticalRoads.forEach(x=>drawStreet(x,roadEdgeY1,x,roadEdgeY2));
+  // Continuous closed perimeter loop: every cross-street joins this boulevard.
+  drawStreet(roadEdgeX1,roadEdgeY1,roadEdgeX2,roadEdgeY1);
+  drawStreet(roadEdgeX2,roadEdgeY1,roadEdgeX2,roadEdgeY2);
+  drawStreet(roadEdgeX2,roadEdgeY2,roadEdgeX1,roadEdgeY2);
+  drawStreet(roadEdgeX1,roadEdgeY2,roadEdgeX1,roadEdgeY1);
 
   // Clone the complete road assembly into layer 2, discard layer 1, and lift
   // layer 2 above the island/plot surfaces so the asphalt is visibly seated on top.
@@ -765,7 +772,12 @@ export default function ThreeCityPreview({ onSelect }) {
       const ripple=0.34*Math.sin(angle*7+0.6)+0.20*Math.sin(angle*13-1.1)+0.10*Math.sin(angle*21+0.4);
       return new THREE.Vector2(islandCenter.x+Math.cos(angle)*(radius+ripple),islandCenter.y+Math.sin(angle)*(radius+ripple));
     });
-    const islandShape = new THREE.Shape(organicShorePoints);
+    // Smooth the island perimeter with a closed Catmull-Rom contour before extrusion.
+    const shorelineCurve = new THREE.CatmullRomCurve3(
+      organicShorePoints.map(p=>new THREE.Vector3(p.x,0,p.y)), true, 'catmullrom', 0.18
+    );
+    const smoothShore = shorelineCurve.getPoints(Math.max(240,organicShorePoints.length*3)).map(p=>new THREE.Vector2(p.x,p.z));
+    const islandShape = new THREE.Shape(smoothShore);
     // Flat-sided extrusion avoids the chunky, scalloped cream-colored bevel.
     const beachGeometry = new THREE.ExtrudeGeometry(islandShape, {
       depth: 1.55, bevelEnabled: false, curveSegments: 12
@@ -777,7 +789,7 @@ export default function ThreeCityPreview({ onSelect }) {
     scene.add(beach);
 
     // A narrow, slightly uneven sandy shoreline: land follows the same organic contour.
-    const innerIslandPoints = organicShorePoints.map(point=>{
+    const innerIslandPoints = smoothShore.map(point=>{
       const dx=point.x-islandCenter.x,dz=point.y-islandCenter.y;
       const radius=Math.hypot(dx,dz),angle=Math.atan2(dz,dx);
       const inset=1.35+0.22*Math.sin(angle*9+0.8)+0.12*Math.sin(angle*17);
