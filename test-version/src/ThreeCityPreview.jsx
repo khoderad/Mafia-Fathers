@@ -49,24 +49,34 @@ function addInstancedCity(scene) {
   }
 
   const dashMaterial = new THREE.MeshStandardMaterial({ color: '#d9c99c', roughness: 1 });
-  const dashGeometry = new THREE.BoxGeometry(0.09, 0.025, 0.72);
+  const verticalDashCount = (columns + 1) * Math.ceil((worldDepth - 3) / 3.2);
+  const verticalDashes = new THREE.InstancedMesh(new THREE.BoxGeometry(0.09, 0.025, 0.72), dashMaterial, verticalDashCount);
+  const horizontalDashCount = (rows + 1) * Math.ceil((worldWidth - 3) / 3.2);
+  const horizontalDashes = new THREE.InstancedMesh(new THREE.BoxGeometry(0.72, 0.025, 0.09), dashMaterial, horizontalDashCount);
+  const dashDummy = new THREE.Object3D();
+  let verticalIndex = 0;
+  let horizontalIndex = 0;
   for (let c = 0; c <= columns; c += 1) {
     const x = -worldWidth / 2 + road / 2 + c * (blockWidth + road);
     for (let z = -worldDepth / 2 + 2; z < worldDepth / 2 - 1; z += 3.2) {
-      const dash = new THREE.Mesh(dashGeometry, dashMaterial);
-      dash.position.set(x, 0.47, z);
-      scene.add(dash);
+      dashDummy.position.set(x, 0.47, z);
+      dashDummy.updateMatrix();
+      verticalDashes.setMatrixAt(verticalIndex++, dashDummy.matrix);
     }
   }
-  const crossDashGeometry = new THREE.BoxGeometry(0.72, 0.025, 0.09);
   for (let r = 0; r <= rows; r += 1) {
     const z = -worldDepth / 2 + road / 2 + r * (blockDepth + road);
     for (let x = -worldWidth / 2 + 2; x < worldWidth / 2 - 1; x += 3.2) {
-      const dash = new THREE.Mesh(crossDashGeometry, dashMaterial);
-      dash.position.set(x, 0.48, z);
-      scene.add(dash);
+      dashDummy.position.set(x, 0.48, z);
+      dashDummy.updateMatrix();
+      horizontalDashes.setMatrixAt(horizontalIndex++, dashDummy.matrix);
     }
   }
+  verticalDashes.count = verticalIndex;
+  horizontalDashes.count = horizontalIndex;
+  verticalDashes.instanceMatrix.needsUpdate = true;
+  horizontalDashes.instanceMatrix.needsUpdate = true;
+  scene.add(verticalDashes, horizontalDashes);
 
   const lotGeometry = new THREE.BoxGeometry(1, 0.18, 1);
   const lotMaterial = new THREE.MeshStandardMaterial({ color: '#719064', roughness: 1 });
