@@ -17,7 +17,7 @@ export default function LandscapePreview() {
             <strong>MAFIA FATHERS · GRAPHICS LAB</strong>
             <span>ISOLATED VISUAL TEST · NO LIVE GAME DATA</span>
           </div>
-          <div className="panel-heading map-heading">
+          <div className="panel-heading map-heading" style={{ position: 'relative', zIndex: 20, pointerEvents: 'auto' }}>
             <div>
               <p className="eyebrow">RENDERER COMPARISON</p>
               <h2>Little Italy District</h2>
