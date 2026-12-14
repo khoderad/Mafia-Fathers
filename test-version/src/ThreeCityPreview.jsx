@@ -1057,7 +1057,7 @@ export default function ThreeCityPreview({ onSelect }) {
         vehicle.position.x += spot.x;
         vehicle.position.z += spot.z;
         vehicle.rotation.y = spot.angle + axisCorrection;
-        vehicle.position.y = 1.03;
+        vehicle.position.y += 1.03;
         vehicle.userData.isTrafficVehicle = true;
         vehicle.userData.trafficIndex = index;
         scene.add(vehicle);
