@@ -32,8 +32,7 @@ function addInstancedCity(scene) {
   // 6 x 6 blocks, 144 quarter-block plots, and the same street centerlines.
   // Source map coordinates are scaled into Three.js world units.
   const scale = 0.04;
-  // Use the exact source-map transform from CityMap.mapPositionStyle:
-  // screen X = 3500 - source Y, screen Y = source X.
+  // Rotate the canonical SVG map into landscape orientation without changing its coordinates.
   const toWorld = (x, y) => ({
     x: (1350 - y) * scale,
     z: (x - 1300) * scale
@@ -120,8 +119,8 @@ function addInstancedCity(scene) {
     const block=plan[ri][ci];
     for(let sector=0;sector<4;sector++){
       const col=sector%2, row=Math.floor(sector/2);
-      const x=x1+4+(x2-x1-8)*col/2+(x2-x1-8)/4;
-      const y=y1+4+(y2-y1-8)*row/2+(y2-y1-8)/4;
+      const x=x1+77+col*146;
+      const y=y1+107+row*190;
       const type=block[sector];
       // The Town Hall is anchored to the original landscaped civic plaza,
       // not to its nominal quarter-block center.
