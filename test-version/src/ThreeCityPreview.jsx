@@ -32,11 +32,11 @@ function addInstancedCity(scene) {
   // 6 x 6 blocks, 144 quarter-block plots, and the same street centerlines.
   // Source map coordinates are scaled into Three.js world units.
   const scale = 0.04;
-  const mapCenterX = 1310;
-  const mapCenterY = 1350;
+  // Use the exact source-map transform from CityMap.mapPositionStyle:
+  // screen X = 3500 - source Y, screen Y = source X.
   const toWorld = (x, y) => ({
-    x: (x - mapCenterX) * scale,
-    z: (y - mapCenterY) * scale
+    x: (1350 - y) * scale,
+    z: (x - 1300) * scale
   });
   const columns = [[330,630],[662,962],[994,1294],[1326,1626],[1658,1958],[1990,2290]];
   const rows = [[350,650],[690,990],[1030,1330],[1370,1670],[1710,2010],[2050,2350]];
@@ -63,8 +63,9 @@ function addInstancedCity(scene) {
     mesh.receiveShadow=true;
     scene.add(mesh);
   };
-  [650,990,1330,1670,2010].forEach(y=>addRoad(275,y,2345,y,roadWidth));
-  [630,962,1294,1626,1958].forEach(x=>addRoad(x,160,x,2540,roadWidth));
+  // Canonical road centerlines copied from the original CityMap layout.
+  [650,990,1330,1670,2010].forEach(y=>addRoad(120,y,2480,y,roadWidth));
+  [630,962,1294,1626,1958].forEach(x=>addRoad(x,120,x,3070,roadWidth));
 
   const lotGeometry = new THREE.BoxGeometry(1,0.18,1);
   const lotMaterial = new THREE.MeshStandardMaterial({color:'#719064',roughness:1});
@@ -79,8 +80,10 @@ function addInstancedCity(scene) {
       const col=sector%2, row=Math.floor(sector/2);
       const x=x1+4+(x2-x1-8)*col/2+(x2-x1-8)/4;
       const y=y1+4+(y2-y1-8)*row/2+(y2-y1-8)/4;
-      const center=toWorld(x,y);
       const type=block[sector];
+      // The Town Hall is anchored to the original landscaped civic plaza,
+      // not to its nominal quarter-block center.
+      const center=type==='townhall'?toWorld(1144,500):toWorld(x,y);
       const isPark=type==='park'||type==='green';
       dummy.position.set(center.x,0.58,center.z);
       dummy.scale.set(blockWidth/2-0.45,1,blockDepth/2-0.45);
@@ -273,7 +276,31 @@ function addInstancedCity(scene) {
   buildings.userData.baseColors=buildingColors;
   scene.add(buildings,roofs);
 
-  const parkLots=lotCenters.filter(lot=>lot.isPark);
+  // Permanent park footprints and civic green spaces from the source map.
+  const fixedParkFootprints=[
+    {x:2213,y:573,rx:56,ry:56},{x:1549,y:767,rx:56,ry:56},
+    {x:553,y:1107,rx:56,ry:56},{x:1217,y:1787,rx:56,ry:56},
+    {x:2213,y:2127,rx:56,ry:56},{x:1217,y:427,rx:56,ry:56},
+    {x:1071,y:573,rx:56,ry:56},{x:1217,y:573,rx:56,ry:56}
+  ];
+  const parkLots=[
+    ...lotCenters.filter(lot=>lot.isPark),
+    ...fixedParkFootprints.map((park,index)=>({...toWorld(park.x,park.y),isPark:true,index:-1-index,type:'park',radius:park.rx*scale}))
+  ];
+  const parkPads=new THREE.InstancedMesh(
+    new THREE.BoxGeometry(1,0.18,1),
+    new THREE.MeshStandardMaterial({color:'#567f52',roughness:1}),
+    fixedParkFootprints.length
+  );
+  fixedParkFootprints.forEach((park,index)=>{
+    const p=toWorld(park.x,park.y);
+    dummy.position.set(p.x,0.58,p.z);
+    dummy.scale.set(park.rx*2*scale,1,park.ry*2*scale);
+    dummy.updateMatrix();
+    parkPads.setMatrixAt(index,dummy.matrix);
+  });
+  parkPads.instanceMatrix.needsUpdate=true;
+  scene.add(parkPads);
   const treeTrunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12,0.18,0.9,6),new THREE.MeshStandardMaterial({color:'#76553a'}),Math.max(1,parkLots.length*2));
   const treeCanopy=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.72,1),new THREE.MeshStandardMaterial({color:'#477a4a',roughness:1}),Math.max(1,parkLots.length*2));
   let treeIndex=0;
