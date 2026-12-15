@@ -39,10 +39,12 @@ function addLandmarkArchitecture(scene, specs, isNight = false) {
     dark: new THREE.MeshStandardMaterial({color:'#39434a',roughness:0.8}),
     gold: new THREE.MeshStandardMaterial({color:'#d7a63d',roughness:0.38,metalness:0.55}),
     green: new THREE.MeshStandardMaterial({color:'#477d49',roughness:1}),
-    neon: new THREE.MeshStandardMaterial({color:'#e84bd8',emissive:'#c21caa',emissiveIntensity:isNight?3.4:1.6,roughness:0.25}),
+    neon: new THREE.MeshStandardMaterial({color:'#a64cff',emissive:'#8b32ff',emissiveIntensity:isNight?3.4:0.12,roughness:0.25}),
+    neonBlue: new THREE.MeshStandardMaterial({color:'#39d7ff',emissive:'#16a9ff',emissiveIntensity:isNight?3.1:0.08,roughness:0.24}),
     red: new THREE.MeshStandardMaterial({color:'#b94d48',roughness:0.75}),
     concrete: new THREE.MeshStandardMaterial({color:'#aaa99d',roughness:0.95})
   };
+  mats.neon.name='mf-neon-purple';mats.neonBlue.name='mf-neon-blue';
   const add=(geo,mat,x,y,z,sx=1,sy=1,sz=1,ry=0)=>{
     const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.y=ry;m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
   };
@@ -52,13 +54,14 @@ function addLandmarkArchitecture(scene, specs, isNight = false) {
   specs.forEach(({lot,width,depth,height,type,seed})=>{
     const x=lot.x,z=lot.z,base=0.82,front=z+depth/2;
     const w=width,d=depth,h=height;
-    if(isNight && (type==='club'||type==='casino')){
-      const nightlifeLight=new THREE.PointLight(type==='club'?'#ed4bd8':'#ffd36a',type==='club'?18:15,26,2);
-      nightlifeLight.position.set(x,base+h*0.68,front+1.2);
-      scene.add(nightlifeLight);
-      const entranceLight=new THREE.PointLight(type==='club'?'#9c62ff':'#ffb84d',10,14,2);
-      entranceLight.position.set(x,base+1.8,front+2.2);
-      scene.add(entranceLight);
+    if(type==='club'||type==='casino'){
+      const nightlifeColor=type==='club'?'#a64cff':'#39cfff';
+      const nightlifeLight=new THREE.PointLight(nightlifeColor,0,26,2);
+      nightlifeLight.name='mf-nightlife-point-light';nightlifeLight.userData.nightIntensity=type==='club'?18:15;
+      nightlifeLight.position.set(x,base+h*0.68,front+1.2);scene.add(nightlifeLight);
+      const entranceLight=new THREE.PointLight(type==='club'?'#9c62ff':'#318dff',0,14,2);
+      entranceLight.name='mf-nightlife-entrance-light';entranceLight.userData.nightIntensity=10;
+      entranceLight.position.set(x,base+1.8,front+2.2);scene.add(entranceLight);
     }
     if(type==='townhall'){
       // Detailed neoclassical Town Hall, modeled from the supplied multi-view reference.
@@ -181,6 +184,7 @@ function addLandmarkArchitecture(scene, specs, isNight = false) {
       cylinder(mats.neon,x,base+0.8,z,Math.min(w,d)*0.51,Math.min(w,d)*0.51,0.12,24);
       box(mats.dark,x,base+h+0.35,z,w*0.72,0.55,d*0.55);
       box(mats.neon,x,base+h+0.72,front+0.15,w*0.66,0.16,0.18);
+      box(mats.neonBlue,x,base+h+0.94,front+0.17,w*0.58,0.075,0.12);
       box(mats.gold,x,base+0.5,front+0.55,w*0.3,0.18,0.2);
     } else if(type==='casino'||type==='tower'){
       // Tall casino hotel with paired towers, gold crown bands and illuminated podium.
@@ -198,6 +202,7 @@ function addLandmarkArchitecture(scene, specs, isNight = false) {
       box(mats.dark,x,base+1.15,front+0.15,w*1.05,1.9,d*0.5);
       box(mats.gold,x,base+2.1,front+0.43,w*0.7,0.42,0.18);
       box(mats.neon,x,base+1.75,front+0.56,w*0.62,0.12,0.12);
+      box(mats.neonBlue,x,base+2.0,front+0.58,w*0.7,0.075,0.12);
     } else if(type==='bank'){
       // Bank frontage with monumental columns, broad cornice and coin medallion.
       box(mats.stone,x,base+0.2,z,w*1.08,0.4,d*1.05);
@@ -333,6 +338,7 @@ function addInstancedCity(scene, isNight = false) {
     emissiveIntensity:isNight?3.2:0.16,
     roughness:0.28
   });
+  lampGlowMaterial.name='mf-street-lamp';
   const lampPoleMesh=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.055,0.09,3.8,7),lampPoleMaterial,lampLocations.length);
   const lampArmMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(0.9,0.075,0.09),lampArmMaterial,lampLocations.length);
   const lampHeadMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(0.62,0.16,0.38),lampGlowMaterial,lampLocations.length);
@@ -344,6 +350,7 @@ function addInstancedCity(scene, isNight = false) {
   });
   lampPoleMesh.instanceMatrix.needsUpdate=true;lampArmMesh.instanceMatrix.needsUpdate=true;lampHeadMesh.instanceMatrix.needsUpdate=true;
   const lampPoolMaterial=new THREE.MeshBasicMaterial({color:'#ffd98a',transparent:true,opacity:isNight?0.28:0,depthWrite:false,side:THREE.DoubleSide});
+  lampPoolMaterial.name='mf-street-light-pool';
   const lampPoolMesh=new THREE.InstancedMesh(new THREE.CircleGeometry(1.35,16),lampPoolMaterial,lampLocations.length);
   lampLocations.forEach((lamp,i)=>{
     lampDummy.position.set(lamp.x,1.025,lamp.z);lampDummy.rotation.set(-Math.PI/2,0,0);lampDummy.scale.set(1,1,1);lampDummy.updateMatrix();lampPoolMesh.setMatrixAt(i,lampDummy.matrix);
@@ -718,6 +725,7 @@ function addInstancedCity(scene, isNight = false) {
     scene.add(mesh);return mesh;
   };
   const windowMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:0.3,metalness:0.08,emissive:isNight?'#ffbf58':'#000000',emissiveIntensity:isNight?0.95:0});
+  windowMaterial.name='mf-apartment-windows';
   makeDetails(new THREE.BoxGeometry(1,1,1),windowMaterial,windowMatrices,windowColors);
   makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#e4ddce',roughness:0.82}),windowFrameMatrices);
   makeDetails(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#b8ad99',roughness:0.88}),windowSillMatrices);
@@ -895,7 +903,9 @@ function addInstancedCity(scene, isNight = false) {
       const lx=park.x+(lamp?1:-1)*r*0.88,lz=park.z-r*0.2;
       const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.07,1.55,7),roadMaterial);
       pole.position.set(lx,1.25,lz);scene.add(pole);
-      const glow=new THREE.Mesh(new THREE.SphereGeometry(0.16,8,8),new THREE.MeshStandardMaterial({color:isNight?'#fff0b0':'#b0a77e',emissive:isNight?'#ffd36a':'#000000',emissiveIntensity:isNight?1.8:0}));
+      const parkLampMaterial=new THREE.MeshStandardMaterial({color:isNight?'#fff0b0':'#b0a77e',emissive:isNight?'#ffd36a':'#000000',emissiveIntensity:isNight?1.8:0});
+      parkLampMaterial.name='mf-park-lamp';
+      const glow=new THREE.Mesh(new THREE.SphereGeometry(0.16,8,8),parkLampMaterial);
       glow.position.set(lx,2.08,lz);scene.add(glow);
     }
   });
@@ -915,12 +925,14 @@ function addOilTanker(scene, isNight = false) {
   const white = new THREE.MeshStandardMaterial({color:'#e8e8df',roughness:0.78});
   const whiteShade = new THREE.MeshStandardMaterial({color:'#c9d0ce',roughness:0.82});
   const windowMat = new THREE.MeshStandardMaterial({color:'#233d4a',roughness:0.28,metalness:0.12,emissive:isNight?'#6da4b8':'#07131a',emissiveIntensity:isNight?0.65:0.04});
+  windowMat.name='mf-ship-windows';
   const yellow = new THREE.MeshStandardMaterial({color:'#e5b72d',roughness:0.48,metalness:0.24});
   const blue = new THREE.MeshStandardMaterial({color:'#214d79',roughness:0.52,metalness:0.2});
   const red = new THREE.MeshStandardMaterial({color:'#bd392f',roughness:0.62});
   const dark = new THREE.MeshStandardMaterial({color:'#333b3d',roughness:0.86,metalness:0.25});
   const gold = new THREE.MeshStandardMaterial({color:'#b8a05b',roughness:0.45,metalness:0.58});
   const lampMat = new THREE.MeshStandardMaterial({color:isNight?'#fff0c1':'#d7d2bd',emissive:isNight?'#ffd477':'#000000',emissiveIntensity:isNight?2.8:0});
+  lampMat.name='mf-ship-lamps';
   const box=(mat,x,y,z,sx,sy,sz,ry=0)=>{
     const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat);
     m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=true;m.receiveShadow=true;ship.add(m);return m;
@@ -1090,6 +1102,15 @@ function addOilTanker(scene, isNight = false) {
       sphere(lampMat,side*2.62,1.88,z,0.09);
     }
   }
+  const beaconPivot=new THREE.Group();
+  beaconPivot.name='mf-ship-rotating-beacon';
+  beaconPivot.position.set(0,8.72,13.65);
+  const beaconBase=new THREE.Mesh(new THREE.CylinderGeometry(0.20,0.24,0.16,12),whiteShade);beaconBase.position.y=0.12;beaconPivot.add(beaconBase);
+  const beaconLens=new THREE.Mesh(new THREE.SphereGeometry(0.16,12,8),new THREE.MeshBasicMaterial({color:'#fff2bd'}));beaconLens.position.y=0.32;beaconPivot.add(beaconLens);
+  const beaconBeamMaterial=new THREE.MeshBasicMaterial({color:'#dff5ff',transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});beaconBeamMaterial.name='mf-ship-beacon-beam';
+  const beaconBeam=new THREE.Mesh(new THREE.ConeGeometry(0.52,4.2,12,1,true),beaconBeamMaterial);beaconBeam.rotation.z=-Math.PI/2;beaconBeam.position.set(2.05,0.30,0);beaconPivot.add(beaconBeam);ship.add(beaconPivot);
+  const beaconLight=new THREE.PointLight('#dff5ff',0,22,2);beaconLight.name='mf-ship-beacon-light';beaconLight.userData.nightIntensity=8;beaconLight.position.set(0,9.05,13.65);ship.add(beaconLight);
+  ship.userData.beaconPivot=beaconPivot;
   // Five narrow, gently wavering foam trails fan out behind the stern,
   // matching the separated curved wake lines in the supplied screenshot.
   const wakeBands=[];
@@ -1129,14 +1150,16 @@ export default function ThreeCityPreview({ onSelect }) {
   const compassNeedleRef = useRef(null);
   const [selected, setSelected] = useState(null);
   const [isNight,setIsNight] = useState(false);
+  const nightRef = useRef(false);
+  useEffect(() => { nightRef.current = isNight; }, [isNight]);
 
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return undefined;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(isNight?'#101b31':'#8eb6bd');
-    scene.fog = new THREE.Fog(isNight?'#101b31':'#8eb6bd', isNight?105:115, isNight?225:245);
+    scene.background = new THREE.Color('#8eb6bd');
+    scene.fog = new THREE.Fog('#8eb6bd', 115, 245);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -1146,7 +1169,7 @@ export default function ThreeCityPreview({ onSelect }) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = isNight?0.92:1.05;
+    renderer.toneMappingExposure = 1.05;
     renderer.setSize(host.clientWidth || 800, host.clientHeight || 600);
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
@@ -1181,16 +1204,14 @@ export default function ThreeCityPreview({ onSelect }) {
     controls.screenSpacePanning = true;
     controls.update();
 
-    scene.add(new THREE.HemisphereLight(isNight?'#263957':'#e5f1ee',isNight?'#101522':'#455343',isNight?0.72:2.1));
-    const sun = new THREE.DirectionalLight(isNight?'#53698d':'#fff0d4',isNight?0.42:2.4);
+    const hemi = new THREE.HemisphereLight('#e5f1ee','#455343',2.1);scene.add(hemi);
+    const sun = new THREE.DirectionalLight('#fff0d4',2.4);
     sun.position.set(-48,85,55);scene.add(sun);
-    const fill = new THREE.DirectionalLight(isNight?'#30466c':'#a9d2dc',isNight?0.24:0.8);
+    const fill = new THREE.DirectionalLight('#a9d2dc',0.8);
     fill.position.set(55,35,-45);scene.add(fill);
 
-    const ocean = new THREE.Mesh(
-      new THREE.PlaneGeometry(360, 360),
-      new THREE.MeshStandardMaterial({ color: isNight?'#102b46':'#397b8b', roughness: 0.78, metalness: 0.08, emissive:isNight?'#071626':'#000000',emissiveIntensity:isNight?0.32:0 })
-    );
+    const oceanMaterial = new THREE.MeshStandardMaterial({ color:'#397b8b', roughness:0.78, metalness:0.08, emissive:'#000000', emissiveIntensity:0 });
+    const ocean = new THREE.Mesh(new THREE.PlaneGeometry(360,360),oceanMaterial);
     ocean.rotation.x = -Math.PI / 2;
     ocean.position.y = -2.35;
     scene.add(ocean);
@@ -1817,9 +1838,9 @@ export default function ThreeCityPreview({ onSelect }) {
       });
     };
 
-    const tanker = addOilTanker(scene,isNight);
+    const tanker = addOilTanker(scene,false);
 
-    const city = addInstancedCity(scene,isNight);
+    const city = addInstancedCity(scene,false);
 
     // Randomized, animated street traffic. Vehicles follow real street axes
     // and wrap around their route so the city never looks like a static grid.
@@ -1902,9 +1923,11 @@ export default function ThreeCityPreview({ onSelect }) {
       {color:'#d27b38',emissive:'#623412'},
       {color:'#a9b5c2',emissive:'#46505c'}
     ];
-    const glassMaterial = new THREE.MeshStandardMaterial({color:'#526b78',emissive:'#203746',emissiveIntensity:isNight?0.55:0.08,roughness:0.22,metalness:0.12});
+    const glassMaterial = new THREE.MeshStandardMaterial({color:'#526b78',emissive:'#203746',emissiveIntensity:0.08,roughness:0.22,metalness:0.12});
+    glassMaterial.name='mf-car-glass';
     const tireMaterial = new THREE.MeshStandardMaterial({color:'#25282b',roughness:0.95});
-    const headlampMaterial = new THREE.MeshBasicMaterial({color:isNight?'#fff2bd':'#fff0c4'});
+    const headlampMaterial = new THREE.MeshBasicMaterial({color:'#fff0c4',transparent:true,opacity:0.12});
+    headlampMaterial.name='mf-car-headlamp';
     const taillampMaterial = new THREE.MeshBasicMaterial({color:'#ff3028'});
 
     for (const [routeIndex,definition] of routeDefinitions.entries()) {
@@ -1951,9 +1974,10 @@ export default function ThreeCityPreview({ onSelect }) {
         const paint=carPalette[Math.floor(random()*carPalette.length)];
         const bodyMaterial=new THREE.MeshStandardMaterial({
           color:paint.color,emissive:paint.emissive,
-          emissiveIntensity:isNight?1.05:0.12,
+          emissiveIntensity:0.12,
           roughness:0.52,metalness:0.08
         });
+        bodyMaterial.name='mf-car-paint';
         const body=new THREE.Mesh(new THREE.BoxGeometry(2.55,0.68,1.22),bodyMaterial);
         body.position.y=0.62;body.castShadow=true;body.receiveShadow=true;car.add(body);
         const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.34,0.58,1.02),glassMaterial);
@@ -2044,6 +2068,36 @@ export default function ThreeCityPreview({ onSelect }) {
     observer?.observe(host);
     window.addEventListener('resize', resize);
 
+    const applyNightMode = enabled => {
+      const sky=enabled?'#101b31':'#8eb6bd';scene.background.set(sky);scene.fog.color.set(sky);
+      scene.fog.near=enabled?105:115;scene.fog.far=enabled?225:245;renderer.toneMappingExposure=enabled?0.92:1.05;
+      hemi.color.set(enabled?'#263957':'#e5f1ee');hemi.groundColor.set(enabled?'#101522':'#455343');hemi.intensity=enabled?0.72:2.1;
+      sun.color.set(enabled?'#53698d':'#fff0d4');sun.intensity=enabled?0.42:2.4;
+      fill.color.set(enabled?'#30466c':'#a9d2dc');fill.intensity=enabled?0.24:0.8;
+      oceanMaterial.color.set(enabled?'#102b46':'#397b8b');oceanMaterial.emissive.set(enabled?'#071626':'#000000');oceanMaterial.emissiveIntensity=enabled?0.32:0;
+      scene.traverse(object=>{
+        const materials=object.material?(Array.isArray(object.material)?object.material:[object.material]):[];
+        materials.forEach(material=>{switch(material.name){
+          case 'mf-street-lamp':material.color.set(enabled?'#fff0bd':'#e6d7ae');material.emissive.set(enabled?'#ffd36a':'#6d6249');material.emissiveIntensity=enabled?3.2:0.16;break;
+          case 'mf-street-light-pool':material.opacity=enabled?0.28:0;break;
+          case 'mf-apartment-windows':material.emissive.set(enabled?'#ffbf58':'#000000');material.emissiveIntensity=enabled?0.95:0;break;
+          case 'mf-park-lamp':material.color.set(enabled?'#fff0b0':'#b0a77e');material.emissive.set(enabled?'#ffd36a':'#000000');material.emissiveIntensity=enabled?1.8:0;break;
+          case 'mf-ship-windows':material.emissive.set(enabled?'#6da4b8':'#07131a');material.emissiveIntensity=enabled?0.65:0.04;break;
+          case 'mf-ship-lamps':material.color.set(enabled?'#fff0c1':'#d7d2bd');material.emissive.set(enabled?'#ffd477':'#000000');material.emissiveIntensity=enabled?2.8:0;break;
+          case 'mf-car-glass':material.emissiveIntensity=enabled?0.55:0.08;break;
+          case 'mf-car-headlamp':material.color.set(enabled?'#fff2bd':'#fff0c4');material.opacity=enabled?1:0.12;break;
+          case 'mf-car-paint':material.emissiveIntensity=enabled?1.05:0.12;break;
+          case 'mf-neon-purple':material.emissiveIntensity=enabled?3.4:0.12;break;
+          case 'mf-neon-blue':material.emissiveIntensity=enabled?3.1:0.08;break;
+          case 'mf-ship-beacon-beam':material.opacity=enabled?0.34:0;break;
+        }});
+        if(object.isPointLight&&object.userData.nightIntensity!==undefined)object.intensity=enabled?object.userData.nightIntensity:0;
+        if(object.name==='mf-ship-beacon-light')object.intensity=enabled?8:0;
+      });
+    };
+    applyNightMode(nightRef.current);
+    let lastNightApplied=nightRef.current;
+
     let frame = 0;
     const trafficClock = new THREE.Clock();
     const animate = () => {
@@ -2051,6 +2105,8 @@ export default function ThreeCityPreview({ onSelect }) {
       const delta=Math.min(trafficClock.getDelta(),0.05);
       if(trafficVehicles.length>0 && trafficClock.getElapsedTime()>0.05) renderer.domElement.setAttribute('data-traffic-moving','true');
       const elapsed=trafficClock.getElapsedTime();
+      if(lastNightApplied!==nightRef.current){applyNightMode(nightRef.current);lastNightApplied=nightRef.current;}
+      if(tanker.userData.beaconPivot)tanker.userData.beaconPivot.rotation.y=elapsed*1.35;
       // A continuous offshore racetrack: depart beside the mountain range,
       // travel to the far open sea, make a broad moving U-turn, then return.
       // The route stays clear of the island, beach and mountain footprint.
@@ -2154,7 +2210,7 @@ export default function ThreeCityPreview({ onSelect }) {
         const paintBulbs=(bulbs,state)=>{
           Object.entries(bulbs).forEach(([name,bulb])=>{
             const active=name===state;
-            bulb.material.emissiveIntensity=active?(isNight?3.4:2.1):0.06;
+            bulb.material.emissiveIntensity=active?(nightRef.current?3.4:2.1):0.06;
             bulb.material.color.set(active?(name==='red'?'#ff3328':name==='yellow'?'#ffd33d':'#39f58a'):'#292d30');
           });
         };
@@ -2252,7 +2308,7 @@ export default function ThreeCityPreview({ onSelect }) {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [onSelect,isNight]);
+  }, [onSelect]);
 
   return (
     <section style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: isNight?'#101b31':'#8eb6bd' }}>
