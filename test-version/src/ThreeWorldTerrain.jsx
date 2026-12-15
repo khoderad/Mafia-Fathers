@@ -136,34 +136,34 @@ export default function ThreeWorldTerrain() {
       return mesh;
     };
 
-    const horizontalRoads = [650, 990, 1330, 1670, 2010];
-    const verticalRoads = [630, 962, 1294, 1626, 1958];
-    const roadWidth = 48;
-    const sidewalkWidth = 10;
-    const curbWidth = 2.4;
+    const horizontalRoads = [670, 1010, 1350, 1690, 2030];
+    const verticalRoads = [646, 978, 1310, 1642, 1974];
+    const roadWidth = 22;
+    const sidewalkWidth = 4.5;
+    const curbWidth = 1.4;
 
     horizontalRoads.forEach(y => {
-      addRoadStrip(285, y, 2315, y, roadWidth, roadMaterial, 1.8);
+      addRoadStrip(300, y, 2300, y, roadWidth, roadMaterial, 1.8);
       [-1, 1].forEach(side => {
         const offset = roadWidth / 2 + sidewalkWidth / 2;
-        addRoadStrip(285, y + side * offset, 2315, y + side * offset, sidewalkWidth, sidewalkMaterial, 1.2, 1.1);
-        addRoadStrip(285, y + side * (roadWidth / 2), 2315, y + side * (roadWidth / 2), curbWidth, curbMaterial, 1.4, 1.35);
+        addRoadStrip(300, y + side * offset, 2300, y + side * offset, sidewalkWidth, sidewalkMaterial, 1.2, 1.1);
+        addRoadStrip(300, y + side * (roadWidth / 2), 2300, y + side * (roadWidth / 2), curbWidth, curbMaterial, 1.4, 1.35);
       });
       // Broken center guide, deliberately subtle for the low-rise city scale.
       for (let x = 315; x < 2290; x += 74) {
-        addRoadStrip(x, y, x + 34, y, 1.5, markingMaterial, 0.35, 1.15);
+        addRoadStrip(x, y, x + 34, y, 1.1, markingMaterial, 0.35, 1.15);
       }
     });
 
     verticalRoads.forEach(x => {
-      addRoadStrip(x, 285, x, 2915, roadWidth, roadMaterial, 1.8);
+      addRoadStrip(x, 300, x, 2900, roadWidth, roadMaterial, 1.8);
       [-1, 1].forEach(side => {
         const offset = roadWidth / 2 + sidewalkWidth / 2;
-        addRoadStrip(x + side * offset, 285, x + side * offset, 2915, sidewalkWidth, sidewalkMaterial, 1.2, 1.1);
-        addRoadStrip(x + side * (roadWidth / 2), 285, x + side * (roadWidth / 2), 2915, curbWidth, curbMaterial, 1.4, 1.35);
+        addRoadStrip(x + side * offset, 300, x + side * offset, 2900, sidewalkWidth, sidewalkMaterial, 1.2, 1.1);
+        addRoadStrip(x + side * (roadWidth / 2), 300, x + side * (roadWidth / 2), 2900, curbWidth, curbMaterial, 1.4, 1.35);
       });
       for (let y = 315; y < 2890; y += 74) {
-        addRoadStrip(x, y, x, y + 34, 1.5, markingMaterial, 0.35, 1.15);
+        addRoadStrip(x, y, x, y + 34, 1.1, markingMaterial, 0.35, 1.15);
       }
     });
 
@@ -188,24 +188,24 @@ export default function ThreeWorldTerrain() {
     // Flattened junction pads make every crossing read as one connected surface.
     verticalRoads.forEach(x => horizontalRoads.forEach(y => {
       const junction = new THREE.Mesh(
-        new THREE.BoxGeometry(roadWidth + 2, 1.9, roadWidth + 2),
+        new THREE.BoxGeometry(roadWidth + 1, 1.9, roadWidth + 1),
         roadMaterial
       );
       junction.position.set(x, roadY + 0.05, -y);
       roads.add(junction);
       // Crosswalk bars on the two approaches, kept away from the junction center.
-      for (let i = -3; i <= 3; i += 1) {
-        const barA = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.45, 5), markingMaterial);
-        barA.position.set(x + i * 5, roadY + 1.18, -(y - 31));
+      for (let i = -2; i <= 2; i += 1) {
+        const barA = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.45, 3.5), markingMaterial);
+        barA.position.set(x + i * 4, roadY + 1.18, -(y - 18));
         roads.add(barA);
         const barB = barA.clone();
-        barB.position.z = -(y + 31);
+        barB.position.z = -(y + 18);
         roads.add(barB);
-        const barC = new THREE.Mesh(new THREE.BoxGeometry(5, 0.45, 2.2), markingMaterial);
-        barC.position.set(x - 31, roadY + 1.18, -(y + i * 5));
+        const barC = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.45, 1.6), markingMaterial);
+        barC.position.set(x - 18, roadY + 1.18, -(y + i * 5));
         roads.add(barC);
         const barD = barC.clone();
-        barD.position.x = x + 31;
+        barD.position.x = x + 18;
         roads.add(barD);
       }
     }));
