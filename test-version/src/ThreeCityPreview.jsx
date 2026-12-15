@@ -413,9 +413,49 @@ function addInstancedCity(scene, isNight = false) {
     path: new THREE.MeshStandardMaterial({color:'#d8cfb9',roughness:1}),
     hedge: new THREE.MeshStandardMaterial({color:'#2f6d3b',roughness:1}),
     trunk: new THREE.MeshStandardMaterial({color:'#76543a',roughness:1}),
-    canopy: new THREE.MeshStandardMaterial({color:'#4d914b',roughness:1}),
+    branch: new THREE.MeshStandardMaterial({color:'#60452f',roughness:1}),
+    leaves: ['#285f35','#347641','#438b43','#5b9c4a','#79ad54'].map(color=>new THREE.MeshStandardMaterial({color,roughness:0.96})),
     flower: new THREE.MeshStandardMaterial({color:'#e6a5bd',roughness:0.8}),
     water: new THREE.MeshStandardMaterial({color:'#62b9cf',roughness:0.22,metalness:0.1})
+  };
+  // Layered deciduous tree: visible trunk, branching limbs and many irregular leaf clusters.
+  // Shared geometries/materials keep the more natural canopy light enough for mobile.
+  const treeTrunkGeo=new THREE.CylinderGeometry(0.075,0.14,1.35,7);
+  const treeBranchGeo=new THREE.CylinderGeometry(0.025,0.065,1,6);
+  const treeLeafGeo=new THREE.IcosahedronGeometry(0.34,1);
+  const makeParkTree=(x,z,groundY,size=1,seed=0)=>{
+    const tree=new THREE.Group();
+    tree.position.set(x,groundY,z);
+    tree.scale.setScalar(size);
+    const trunk=new THREE.Mesh(treeTrunkGeo,parkMaterials.trunk);
+    trunk.position.y=0.68;trunk.castShadow=true;tree.add(trunk);
+    const branchEnds=[
+      [-0.48,1.32,-0.12], [0.46,1.42,0.12], [-0.18,1.72,0.38],
+      [0.24,1.82,-0.36], [0.02,2.02,0.08]
+    ];
+    branchEnds.forEach(([bx,by,bz])=>{
+      const end=new THREE.Vector3(bx,by,bz),start=new THREE.Vector3(0,0.78,0);
+      const dir=end.clone().sub(start),branch=new THREE.Mesh(treeBranchGeo,parkMaterials.branch);
+      branch.position.copy(start).add(end).multiplyScalar(0.5);
+      branch.scale.set(1,dir.length(),1);branch.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
+      branch.castShadow=true;tree.add(branch);
+    });
+    const clusters=[
+      [-0.48,1.30,-0.12,0.92], [0.45,1.40,0.10,0.96], [-0.20,1.66,0.38,0.88],
+      [0.22,1.78,-0.35,0.92], [0.02,2.02,0.06,0.94], [-0.66,1.62,0.22,0.72],
+      [0.66,1.72,-0.18,0.76], [-0.34,2.02,-0.32,0.70], [0.38,2.12,0.30,0.72],
+      [-0.04,1.34,0.54,0.70], [0.05,1.55,-0.58,0.72], [-0.28,2.30,0.04,0.66],
+      [0.30,2.34,-0.08,0.66], [-0.72,1.94,-0.18,0.62], [0.72,1.98,0.18,0.64]
+    ];
+    clusters.forEach(([cx,cy,cz,r,i])=>{
+      const leaf=new THREE.Mesh(treeLeafGeo,parkMaterials.leaves[(seed+(i||0))%parkMaterials.leaves.length]);
+      leaf.position.set(cx,cy,cz);
+      leaf.scale.set(r*(0.88+((seed*7+clusters.indexOf(clusters.find(c=>c[0]===cx&&c[1]===cy))%4)*0.035)),r*0.88,r);
+      leaf.rotation.set(cx*0.45,cz*0.4,cy*0.08);
+      leaf.castShadow=true;leaf.receiveShadow=true;tree.add(leaf);
+    });
+    scene.add(tree);
+    return tree;
   };
   lotCenters.filter(lot=>lot.isPark).forEach((lot,parkIndex)=>{
     const pw=blockDepth/2-0.8, pd=blockWidth/2-0.8, y=0.56;
@@ -426,12 +466,8 @@ function addInstancedCity(scene, isNight = false) {
     walkX.position.set(lot.x,y+0.11,lot.z);walkZ.position.set(lot.x,y+0.12,lot.z);scene.add(walkX,walkZ);
     const fountain=new THREE.Mesh(new THREE.CylinderGeometry(0.58,0.68,0.18,18),parkMaterials.water);
     fountain.position.set(lot.x,y+0.25,lot.z);scene.add(fountain);
-    [[-pw*.34,-pd*.30],[pw*.34,-pd*.30],[-pw*.34,pd*.30],[pw*.34,pd*.30]].forEach(([dx,dz])=>{
-      const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.10,0.14,0.82,7),parkMaterials.trunk);
-      trunk.position.set(lot.x+dx,y+0.56,lot.z+dz);
-      const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(0.62,1),parkMaterials.canopy);
-      crown.position.set(lot.x+dx,y+1.25,lot.z+dz);crown.scale.set(1,1.15,1);
-      scene.add(trunk,crown);
+    [[-pw*.34,-pd*.30],[pw*.34,-pd*.30],[-pw*.34,pd*.30],[pw*.34,pd*.30]].forEach(([dx,dz],treeIndex)=>{
+      makeParkTree(lot.x+dx,lot.z+dz,y+0.16,0.78+(treeIndex%2)*0.12,parkIndex*5+treeIndex);
     });
     for(let i=0;i<6;i++){
       const shrub=new THREE.Mesh(new THREE.IcosahedronGeometry(0.22,1),i%2?parkMaterials.hedge:parkMaterials.flower);
@@ -462,19 +498,12 @@ function addInstancedCity(scene, isNight = false) {
   );
   civicFountain.position.set(civicCenter.x,1.00,civicCenter.z);
   scene.add(civicFountain);
-  const civicTreeTrunk=new THREE.MeshStandardMaterial({color:'#76553a'});
-  const civicTreeCanopy=new THREE.MeshStandardMaterial({color:'#477f49',roughness:1});
   const civicTreePositions=[
     [-5.8,-4.2],[-5.8,4.2],[5.8,-4.2],[5.8,4.2],
     [-5.8,0],[5.8,0],[0,-4.2],[0,4.2]
   ];
-  civicTreePositions.forEach(([dx,dz])=>{
-    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.18,0.95,7),civicTreeTrunk);
-    trunk.position.set(civicCenter.x+dx,1.15,civicCenter.z+dz);
-    const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(0.78,1),civicTreeCanopy);
-    crown.position.set(civicCenter.x+dx,2.0,civicCenter.z+dz);
-    crown.scale.set(1,1.12,1);
-    scene.add(trunk,crown);
+  civicTreePositions.forEach(([dx,dz],treeIndex)=>{
+    makeParkTree(civicCenter.x+dx,civicCenter.z+dz,0.78,0.96+(treeIndex%3)*0.08,30+treeIndex);
   });
   const civicBenchMaterial=new THREE.MeshStandardMaterial({color:'#79543a',roughness:0.9});
   [[-4.1,-1.7],[4.1,1.7]].forEach(([dx,dz])=>{
