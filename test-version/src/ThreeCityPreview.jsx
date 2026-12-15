@@ -1027,7 +1027,7 @@ function addOilTanker(scene, isNight = false) {
       sphere(lampMat,side*2.62,1.88,z,0.09);
     }
   }
-  ship.position.set(61.5,-2.35,-1.5);
+  ship.position.set(153,-2.35,-12);
   ship.rotation.y=0;
   ship.userData.isFloatingTanker=true;
   scene.add(ship);
