@@ -667,6 +667,7 @@ export const CityMap = memo(function CityMap({ buildings, selected, onSelect, pl
   const minimumVisibleMapArea = 0.70;
   const [iranClock, setIranClock] = useState(() => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tehran' })));
   const isNight = iranClock.getHours() >= 19 || iranClock.getHours() < 6;
+  const useThreeWorld = typeof window !== 'undefined' && ['terrain','full'].includes(new URLSearchParams(window.location.search).get('threeWorld'));
   const [cameraMode, setCameraMode] = useState('free');
   const [playerPosition, setPlayerPosition] = useState({x:1300,y:1600});
   const [playerTarget, setPlayerTarget] = useState(null);
@@ -1212,8 +1213,8 @@ export const CityMap = memo(function CityMap({ buildings, selected, onSelect, pl
     <GameAudio isNight={isNight} />
     <div className="map-world" style={{transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+')' }}>
       <div className="phaser-host" ref={host}>
-        {typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('threeWorld') === 'terrain' && <ThreeWorldTerrain isNight={isNight} />}
-        {(typeof window === 'undefined' || new URLSearchParams(window.location.search).get('threeWorld') !== 'terrain') && <svg className="ios-city-map nexora-empty-grid" viewBox="0 0 3500 2600" role="img" aria-label="Nexora City landscape map with 36 square blocks and 144 square plot sections">
+        {useThreeWorld && <ThreeWorldTerrain isNight={isNight} />}
+        {!useThreeWorld && <svg className="ios-city-map nexora-empty-grid" viewBox="0 0 3500 2600" role="img" aria-label="Nexora City landscape map with 36 square blocks and 144 square plot sections">
           <defs>
             <linearGradient id="nc-ocean" x1="0" y1="0" x2="0.9" y2="1"><stop stopColor="#397b8b"/><stop offset=".48" stopColor="#155267"/><stop offset="1" stopColor="#092b3c"/></linearGradient>
             <radialGradient id="nc-sea-glow" cx=".5" cy=".45" r=".72"><stop stopColor="#7fc0c5" stopOpacity=".3"/><stop offset="1" stopColor="#052331" stopOpacity=".18"/></radialGradient>
