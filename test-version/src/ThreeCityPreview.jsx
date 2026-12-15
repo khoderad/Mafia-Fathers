@@ -1096,7 +1096,7 @@ export default function ThreeCityPreview({ onSelect }) {
     const headlampMaterial = new THREE.MeshBasicMaterial({color:isNight?'#fff2bd':'#fff0c4'});
     const taillampMaterial = new THREE.MeshBasicMaterial({color:'#ff3028'});
 
-    routeDefinitions.forEach((definition,routeIndex)=>{
+    for (const [routeIndex,definition] of routeDefinitions.entries()) {
       const {x1,y1,x2,y2,laneSide}=definition;
       const a=city.toWorld(x1,y1), b=city.toWorld(x2,y2);
       const dx=b.x-a.x,dz=b.z-a.z;
@@ -1173,7 +1173,7 @@ export default function ThreeCityPreview({ onSelect }) {
         fallbackTraffic.add(car);
         trafficVehicles.push({car,route,progress,speed:2.4+random()*1.8,wheels,direction:1,routeIndex,stopped:false});
       }
-    });
+    }
     scene.add(fallbackTraffic);
     renderer.domElement.dataset.trafficVehicles = String(trafficVehicles.length);
     renderer.domElement.setAttribute('data-traffic-moving','pending');
