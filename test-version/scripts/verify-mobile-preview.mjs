@@ -32,7 +32,7 @@ try {
     throw new Error(`Preview did not return HTTP 2xx: ${lastNavigationError?.message ?? 'unknown error'}`);
   }
 
-  await page.locator('.landscape-preview-badge').waitFor({ state: 'visible', timeout: 30_000 });
+  // The graphics-lab badge was intentionally removed; do not require it in the smoke test.
   const viewport = page.locator('.landscape-renderer-viewport');
   await viewport.waitFor({ state: 'visible', timeout: 30_000 });
   const canvas = viewport.locator('canvas');
