@@ -5381,3 +5381,11 @@
   .game-app .mf-audio-panel{max-height:calc(100dvh - 72px);padding:11px}
   .game-app .mf-audio-sliders{gap:9px}
 }
+
+
+/* MF Developer Mode: stable IDs for map-linked buildings */
+.map-controls button.developer-active{background:#b7965e;color:#17140f;border-color:#f0d39a;box-shadow:0 0 0 2px #d6b77a55,0 0 14px #d6b77a66}
+.mf-debug-id{display:block;max-width:180px;margin-top:3px;padding:3px 5px;border:1px solid #e6bd68;border-radius:3px;background:#17140ff2;color:#ffd98b;font:700 8px/1.2 'DM Sans',sans-serif;letter-spacing:.35px;white-space:nowrap;pointer-events:none;text-shadow:none;box-shadow:0 2px 8px #000b}
+.shared-city-building .mf-debug-id{position:relative;z-index:4}
+.building .mf-debug-id{font-size:7px;letter-spacing:0}
+@media(max-width:520px){.mf-debug-id{max-width:128px;font-size:7px;padding:2px 3px}.building .mf-debug-id{font-size:6px}}
