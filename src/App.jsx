@@ -3945,29 +3945,102 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               <path d="M10 -12L20 -15L31 -11L21 -8Z" fill="#a7d0d4"/>
               <g className="mf-truck-wheels"><ellipse cx="-25" cy="20" rx="7" ry="5.5" fill="#11191b" stroke="#9aa19a" strokeWidth="2"/><ellipse cx="22" cy="5" rx="7" ry="5.5" fill="#11191b" stroke="#9aa19a" strokeWidth="2"/></g>
             </g>
-            <g className="mf-harbor-cargo-ship" transform="rotate(-4 2075 3070)">
-              <path className="mf-vessel-wake mf-cargo-wake" d="M1890 3108q-85 20 -150 2M2245 3100q65 18 125 -5" fill="none" stroke="#d9eee5" strokeWidth="5" strokeLinecap="round" opacity=".42"/>
-              <ellipse cx="2075" cy="3112" rx="190" ry="19" fill="#061d27" opacity=".36"/>
-              <path d="M1885 3030L2255 3030L2210 3100Q2185 3125 2110 3128H1970Q1925 3117 1908 3084Z" fill="#253c46" stroke="#101e25" strokeWidth="8"/>
-              <path d="M1905 3042L2235 3042L2202 3085H1930Z" fill="#a84637" stroke="#e0a07b" strokeWidth="3"/>
-              <path d="M1930 3085H2202L2180 3107H1970Q1945 3100 1930 3085Z" fill="#263a43"/>
-              <path d="M1915 3038H2238" stroke="#e7d8b5" strokeWidth="5"/>
-              <g className="mf-cargo-containers" stroke="#273a43" strokeWidth="3">
-                <rect x="1940" y="2978" width="68" height="58" rx="3" fill="#c65b43"/><path d="M1952 2982V3032M1965 2982V3032M1978 2982V3032M1991 2982V3032" stroke="#e99a72" strokeWidth="2"/>
-                <rect x="2012" y="2970" width="70" height="66" rx="3" fill="#d4a34f"/><path d="M2025 2974V3032M2038 2974V3032M2051 2974V3032M2064 2974V3032" stroke="#f0d08b" strokeWidth="2"/>
-                <rect x="2086" y="2982" width="68" height="54" rx="3" fill="#3e8290"/><path d="M2098 2986V3032M2111 2986V3032M2124 2986V3032M2137 2986V3032" stroke="#8fc6c9" strokeWidth="2"/>
-                <rect x="2158" y="2990" width="54" height="46" rx="3" fill="#b94b3f"/><path d="M2170 2994V3032M2183 2994V3032M2196 2994V3032" stroke="#e99179" strokeWidth="2"/>
+            
+            {/* MF TANKER FLEET · TEN / SPYROS K reference vessel */}
+            <g id="mf-ten-tanker-master" className="mf-ten-tanker-master" transform="translate(2075 3070) rotate(-4)">
+              <path className="mf-vessel-wake mf-ten-tanker-wake" d="M-250 43Q-320 62 -354 42M-230 55Q-292 83 -338 68M240 34Q310 56 352 31M230 48Q292 75 337 59" fill="none" stroke="#d9eee5" strokeWidth="5" strokeLinecap="round" opacity=".58"/>
+              <ellipse cx="0" cy="67" rx="252" ry="25" fill="#061b24" opacity=".42"/>
+              {/* red lower hull and black upper belt */}
+              <path d="M-250 -12Q-263 2 -249 24L-218 53Q-188 69 -135 71H172Q220 66 244 38L258 8L242 -12Z" fill="#812f2c" stroke="#171e22" strokeWidth="7"/>
+              <path d="M-250 -12L-225 -31L224 -31L258 8L244 23Q213 40 170 41H-174Q-222 35 -250 -12Z" fill="#101a20" stroke="#080f13" strokeWidth="6"/>
+              <path d="M-247 -10Q-220 15 -174 19H171Q217 17 251 -4L244 22Q211 43 171 43H-174Q-218 37 -250 8Z" fill="#9b3b35" opacity=".9"/>
+              <path d="M-238 -18L-220 -27H221L247 -7" fill="none" stroke="#d8d6c9" strokeWidth="4"/>
+              {/* broad grey cargo deck */}
+              <path d="M-220 -28L-188 -53L191 -53L231 -27L207 -5H-198Z" fill="#747e80" stroke="#303b40" strokeWidth="5"/>
+              <path d="M-205 -29L-183 -47L187 -47L216 -27L198 -12H-190Z" fill="#9aa1a0" stroke="#596466" strokeWidth="2"/>
+              <path d="M-190 -43L190 -43M-184 -35L199 -35M-178 -27L205 -27" stroke="#596569" strokeWidth="2" opacity=".8"/>
+              {/* deck plating seams and cargo pipe runs */}
+              <g fill="none" stroke="#d0d0c4" strokeWidth="2" opacity=".82">
+                <path d="M-180 -44V-16M-145 -45V-13M-110 -45V-12M-75 -45V-12M-40 -45V-12M-5 -45V-12M30 -45V-12M65 -45V-12M100 -45V-12M135 -45V-12M170 -44V-17"/>
+                <path d="M-190 -20H195M-175 -12H180M-150 -48H150"/>
               </g>
-              <g className="mf-cargo-bridge">
-                <path d="M2200 3028V2985H2240V3040Z" fill="#e2e2d2" stroke="#34464a" strokeWidth="4"/>
-                <rect x="2208" y="2992" width="25" height="13" rx="2" fill="#8fc3ce" stroke="#4b6870" strokeWidth="2"/>
-                <path d="M2220 2984V2964M2210 2966H2230" stroke="#d9e1d7" strokeWidth="4"/>
-                <path d="M2222 3010V3027" stroke="#d74b3d" strokeWidth="5"/>
+              <g fill="none" stroke="#343f42" strokeWidth="4">
+                <path d="M-184 -39V-3H-160V-17H-135V-4H-112V-17H-86V-4H-62V-17H-37V-4H-12V-17H13V-4H38V-17H63V-4H88V-17H113V-4H138V-17H163V-4H188"/>
+                <path d="M-180 -48V-56H178V-48"/>
               </g>
-              <path d="M1920 3050L2218 3050" stroke="#f2d8b5" strokeWidth="3" opacity=".65"/>
-              <g fill="#ffe8ad"><circle cx="2210" cy="3038" r="4"/><circle cx="2227" cy="3035" r="4"/></g>
+              {/* tanker loading arms and manifolds */}
+              <g stroke="#d8ddd5" strokeWidth="4" fill="#b9c1bc">
+                <path d="M-85 -45V-77H-72V-45M-89 -77H-68L-63 -69H-94Z"/>
+                <path d="M-79 -77V-93L-65 -101L-59 -96L-72 -87V-77"/>
+                <path d="M54 -45V-75H68V-45M49 -75H73L78 -67H44Z"/>
+                <path d="M61 -75V-91L76 -99L82 -94L68 -85V-75"/>
+                <path d="M-15 -44V-60H-2V-44M-20 -60H4" />
+              </g>
+              <g fill="#4a5557" stroke="#242f32" strokeWidth="2">
+                <rect x="-102" y="-25" width="17" height="10" rx="2"/><rect x="-7" y="-25" width="17" height="10" rx="2"/><rect x="88" y="-25" width="17" height="10" rx="2"/>
+                <circle cx="-132" cy="-32" r="5"/><circle cx="128" cy="-32" r="5"/>
+              </g>
+              {/* mooring bollards, rails, safety markings */}
+              <g stroke="#252f31" strokeWidth="3" fill="none">
+                <path d="M-205 -30L-214 -42M-180 -44L-180 -55M-145 -45L-145 -55M-110 -45L-110 -55M-75 -45L-75 -55M-40 -45L-40 -55M-5 -45L-5 -55M30 -45L30 -55M65 -45L65 -55M100 -45L100 -55M135 -45L135 -55M170 -43L170 -55M210 -25L220 -39"/>
+                <path d="M-214 -55H-180M-180 -55H-145M-145 -55H-110M-110 -55H-75M-75 -55H-40M-40 -55H-5M-5 -55H30M30 -55H65M65 -55H100M100 -55H135M135 -55H170M170 -55H208"/>
+              </g>
+              <g fill="#d9b85e" stroke="#4b4534" strokeWidth="2">
+                <rect x="-200" y="-36" width="8" height="7" rx="1"/><rect x="-154" y="-48" width="8" height="7" rx="1"/><rect x="-20" y="-48" width="8" height="7" rx="1"/><rect x="116" y="-48" width="8" height="7" rx="1"/><rect x="203" y="-33" width="8" height="7" rx="1"/>
+              </g>
+              {/* helipad */}
+              <ellipse cx="-150" cy="-31" rx="27" ry="11" fill="#657174" stroke="#e4d7a8" strokeWidth="2"/>
+              <text x="-150" y="-27" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#f3e7b9">H</text>
+              {/* stern accommodation block, bridge and funnel */}
+              <path d="M145 -48V-88L164 -108H220L238 -88V-26H190V-42Z" fill="#e2e1d5" stroke="#5c6664" strokeWidth="4"/>
+              <path d="M158 -88L174 -103H215L228 -88Z" fill="#f1eee1" stroke="#727b76" strokeWidth="2"/>
+              <path d="M169 -98H215V-91H169Z" fill="#a9c5c7"/>
+              <path d="M174 -89V-48M194 -89V-48M214 -89V-48" stroke="#6b7775" strokeWidth="2"/>
+              <g fill="#8bbbc4" stroke="#566a6c" strokeWidth="2">
+                <rect x="164" y="-82" width="9" height="8"/><rect x="181" y="-82" width="9" height="8"/><rect x="198" y="-82" width="9" height="8"/><rect x="215" y="-82" width="9" height="8"/>
+                <rect x="164" y="-65" width="9" height="8"/><rect x="181" y="-65" width="9" height="8"/><rect x="198" y="-65" width="9" height="8"/><rect x="215" y="-65" width="9" height="8"/>
+              </g>
+              <path d="M185 -108V-130H219V-108Z" fill="#eee9d9" stroke="#5b6561" strokeWidth="3"/>
+              <path d="M189 -130V-150H215V-130Z" fill="#e6e3d6" stroke="#5b6561" strokeWidth="3"/>
+              <path d="M185 -150H219" stroke="#27343a" strokeWidth="5"/>
+              <path d="M191 -150V-160H213V-150Z" fill="#18252b"/>
+              <path d="M201 -160V-174M194 -171H208" stroke="#d7d9cf" strokeWidth="3"/>
+              <path d="M220 -103L230 -116L240 -103" fill="none" stroke="#626e6b" strokeWidth="3"/>
+              <path d="M229 -117V-137M223 -132H235" stroke="#66736e" strokeWidth="3"/>
+              {/* TEN marked funnel */}
+              <path d="M158 -111L166 -139H202L211 -111Z" fill="#e9e5d6" stroke="#545f5e" strokeWidth="3"/>
+              <path d="M162 -132H207V-126H162Z" fill="#17334b"/>
+              <path d="M165 -120H208" stroke="#d8ad4c" strokeWidth="4"/>
+              <text x="184" y="-116" textAnchor="middle" fontSize="20" fontWeight="900" fill="#b33b32">T</text>
+              <path d="M165 -139L171 -148H198L204 -139Z" fill="#18252b" stroke="#5a6260" strokeWidth="2"/>
+              {/* lifeboats, stern deck winches and navigation mast */}
+              <g fill="#d94b37" stroke="#6e342e" strokeWidth="2">
+                <path d="M143 -83Q154 -96 168 -84L166 -73H146Z"/><path d="M220 -76Q232 -89 243 -76L241 -66H222Z"/>
+              </g>
+              <g fill="#48575a" stroke="#202d31" strokeWidth="2">
+                <circle cx="152" cy="-14" r="8"/><circle cx="178" cy="-12" r="8"/><rect x="145" y="-23" width="41" height="7" rx="2"/>
+              </g>
+              <path d="M236 -42V-90M231 -84H242M236 -90L244 -98" stroke="#d8ded5" strokeWidth="3"/>
+              <path d="M236 -98L248 -91L236 -84Z" fill="#d94d3d"/>
+              {/* hull name and TEN branding */}
+              <text x="-175" y="12" fontSize="15" fontWeight="bold" fill="#eee9d9" letterSpacing="2">SPYROS K</text>
+              <text x="10" y="9" fontSize="27" textAnchor="middle" fontWeight="bold" fill="#f1eee4" letterSpacing="8">TEN</text>
+              <path d="M-245 4L-225 4L-217 10L-240 10Z" fill="#d6d2c2" opacity=".8"/>
+              {/* bow anchor */}
+              <path d="M-235 -5V19M-247 7H-223M-247 7Q-244 22 -235 22Q-226 22 -223 7" fill="none" stroke="#242c30" strokeWidth="5"/>
+              {/* propeller and rudder at stern */}
+              <path d="M244 25L263 52L253 59L235 31Z" fill="#5b302c" stroke="#20292c" strokeWidth="3"/>
+              <circle cx="264" cy="56" r="7" fill="#c6a65b" stroke="#51472e" strokeWidth="2"/>
+              <g transform="translate(268 59)" fill="#bda45c" stroke="#51452e" strokeWidth="2">
+                <path d="M0 0Q-25 -22 -12 -30Q2 -23 4 -4Z"/><path d="M0 0Q24 -22 14 -30Q0 -22 -4 -4Z"/><path d="M0 0Q24 22 14 30Q0 22 -4 4Z"/><path d="M0 0Q-24 22 -14 30Q0 22 4 4Z"/>
+                <circle r="5" fill="#d4bd78"/>
+              </g>
+              <path d="M-250 8Q-278 17 -269 34" fill="none" stroke="#e6eee6" strokeWidth="4" opacity=".65"/>
             </g>
-            <g className="mf-harbor-yacht" transform="rotate(7 1315 3090)">
+            {/* two smaller sister tankers, independently scaled and positioned in navigable water */}
+            <use href="#mf-ten-tanker-master" transform="translate(-720 115) scale(.72) rotate(7 2075 3070)" opacity=".98"/>
+            <use href="#mf-ten-tanker-master" transform="translate(-300 355) scale(.62) rotate(-9 2075 3070)" opacity=".96"/>
+<g className="mf-harbor-yacht" transform="rotate(7 1315 3090)">
               <path className="mf-vessel-wake mf-yacht-wake" d="M1205 3114q-58 20 -108 5M1408 3110q48 14 92 -8" fill="none" stroke="#d9eee5" strokeWidth="4" strokeLinecap="round" opacity=".45"/>
               <ellipse cx="1315" cy="3125" rx="132" ry="13" fill="#061c26" opacity=".35"/>
               <path d="M1198 3077L1430 3077L1395 3114Q1368 3134 1290 3134Q1230 3128 1210 3107Z" fill="#f0e9d6" stroke="#283d43" strokeWidth="6"/>
