@@ -939,12 +939,12 @@ export default function ThreeCityPreview({ onSelect }) {
       const footprint=1-smoothMountain(0.82,1.08,radial);
       const shore=smoothMountain(-32,-13,z);
       const baseY=-2.52+shore*2.62;
-      const backbone=7.2*Math.exp(-((z-1)/15)**2)*Math.exp(-Math.pow(x/36,8));
+      const backbone=7.2*Math.exp(-Math.pow((z-1)/15,2))*Math.exp(-Math.pow(x/36,8));
       let peaks=0;
       mountainPeaks.forEach(p=>{
         peaks+=p.height*Math.exp(-(((x-p.x)/p.width)**2)-(((z-p.z)/p.depth)**2));
       });
-      const broadFoothill=3.2*Math.exp(-((z-2)/23)**2)*Math.exp(-Math.pow(x/40,6));
+      const broadFoothill=3.2*Math.exp(-Math.pow((z-2)/23,2))*Math.exp(-Math.pow(x/40,6));
       const rough=(Math.sin(x*0.83+z*0.41)*0.58+Math.sin(x*1.71-z*0.93)*0.34+Math.cos(z*1.37+x*0.22)*0.28);
       const relief=backbone+broadFoothill+peaks+rough*(0.25+Math.min(1,(backbone+peaks)/24)*1.25);
       return baseY+Math.max(0,relief)*footprint;
