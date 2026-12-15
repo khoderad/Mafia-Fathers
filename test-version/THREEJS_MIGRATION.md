@@ -64,4 +64,4 @@ A stage is not complete until:
 
 ## Current status
 
-Stage 1 audit and branch isolation are complete. Stage 2 terrain renderer has been added as an opt-in preview (`?threeWorld=terrain`): it builds the island from the existing SVG shoreline coordinates, adds a sand shelf, grass surface and ocean/water lines, and disposes WebGL resources on unmount. The normal SVG map remains the default. Build and live visual verification are still pending.
+Stage 1 audit and branch isolation are complete. Stage 2 terrain renderer is available as an opt-in preview (`?threeWorld=terrain`): island, sand shelf, grass surface and ocean/water lines. Stage 3 initial road network is now added to that renderer: ten canonical grid corridors, an outer boulevard, raised sidewalks/curbs, subtle lane guides and 25 junction pads with crosswalk bars. All geometry uses the existing map coordinate space and the shared 90-degree orientation transform. The default map remains SVG; the new renderer is still opt-in. The latest build and mobile visual verification are pending.
