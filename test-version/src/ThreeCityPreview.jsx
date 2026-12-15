@@ -154,9 +154,10 @@ function addInstancedCity(scene, isNight = false) {
   // Source map coordinates are scaled into Three.js world units.
   const scale = 0.04;
   // Rotate the canonical SVG map into landscape orientation without changing its coordinates.
+  // Rotate the whole city plan so the existing beach/coastline faces true map north (-Z).
   const toWorld = (x, y) => ({
-    x: (1350 - y) * scale,
-    z: (x - 1300) * scale
+    x: (x - 1300) * scale,
+    z: (y - 1350) * scale
   });
   // Exact 12 × 12 plot order transcribed from the supplied Nexora City reference.
   // Every 2 × 2 group is one block; town hall occupies the four central plots in block 3 / row 1.
@@ -835,7 +836,8 @@ export default function ThreeCityPreview({ onSelect }) {
       [75,1360,135,1150],[70,920,150,710],[120,420,300,230],[380,145,470,105]
     ];
     const islandPoints = [];
-    const mapPoint = (x,y) => new THREE.Vector2((1350-y)*islandScale,(x-1300)*islandScale);
+    // Keep island shoreline, beach, land and city on the same north-up orientation.
+    const mapPoint = (x,y) => new THREE.Vector2((x-1300)*islandScale,(y-1350)*islandScale);
     islandPoints.push(mapPoint(470,105));
     let current=[470,105];
     for(let i=1;i<islandPath.length;i++){
