@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - arena/f717dac8-mafia-fathers
+      - migration/threejs-world
     paths:
       - 'test-version/**'
       - '.github/workflows/test-version-cloudflare-preview.yml'
@@ -22,7 +23,7 @@ jobs:
     timeout-minutes: 30
     env:
       CF_PAGES_PROJECT: mafia-fathers-landscape-test
-      CF_PAGES_BRANCH: landscape-test
+      CF_PAGES_BRANCH: threejs-migration-preview
       PREVIEW_URL: https://landscape-test.mafia-fathers-landscape-test.pages.dev
     steps:
       - name: Check out test branch
