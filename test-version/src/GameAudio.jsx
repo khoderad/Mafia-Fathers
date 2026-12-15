@@ -280,29 +280,51 @@ export default function GameAudio({ isNight = false }) {
   const updateVolume = (key, value) => setVolumes(current => ({ ...current, [key]: value / 100 }));
 
   return (
-    <div style={{ position: 'absolute', top: 160, right: 14, zIndex: 12, fontFamily: 'inherit', color: '#fff3d4' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-        <button type="button" onClick={toggleAudio} aria-pressed={enabled} style={{ border: '1px solid rgba(255,255,255,.3)', borderRadius: 22, padding: '9px 13px', background: 'linear-gradient(145deg,rgba(255,255,255,.22),rgba(17,31,47,.88))', color: '#fff3d4', backdropFilter: 'blur(12px)', boxShadow: '0 4px 16px #0005', fontSize: 12, fontWeight: 800, cursor: 'pointer' }}>
-          {enabled ? '♫ صدا خاموش' : '♫ فعال‌سازی صدا'}
+    <div className="mf-audio-hud" onPointerDown={event => event.stopPropagation()}>
+      <div className="mf-audio-actions">
+        <button
+          type="button"
+          className={'mf-audio-toggle ' + (enabled ? 'is-enabled' : '')}
+          onClick={toggleAudio}
+          aria-pressed={enabled}
+        >
+          <span className="mf-audio-icon" aria-hidden="true">{enabled ? '♫' : '♪'}</span>
+          {enabled ? 'قطع صدا' : 'فعال‌سازی صدا'}
         </button>
-        <button type="button" onClick={() => setPanelOpen(value => !value)} aria-label="تنظیمات صدا" title="تنظیمات صدا" style={{ width: 36, height: 36, border: '1px solid rgba(255,255,255,.3)', borderRadius: 13, background: 'rgba(17,31,47,.78)', color: '#fff3d4', backdropFilter: 'blur(12px)', fontSize: 16, cursor: 'pointer' }}>⚙</button>
+        <button
+          type="button"
+          className={'mf-audio-settings-trigger ' + (panelOpen ? 'is-open' : '')}
+          onClick={() => setPanelOpen(value => !value)}
+          aria-label="تنظیمات صدا"
+          aria-expanded={panelOpen}
+          aria-controls="mf-audio-settings-panel"
+          title="تنظیمات صدا"
+        >⚙</button>
       </div>
       {panelOpen && (
-        <div style={{ width: 224, marginTop: 8, padding: 13, borderRadius: 16, border: '1px solid rgba(255,255,255,.24)', background: 'rgba(13,25,39,.9)', backdropFilter: 'blur(16px)', boxShadow: '0 8px 26px #0007' }}>
-          <div style={{ fontSize: 11, fontWeight: 900, letterSpacing: 1, marginBottom: 10 }}>تنظیمات صدا</div>
-          {[
-            ['master', 'صدای کلی'],
-            ['ambience', 'محیط شهر و دریا'],
-            ['music', 'موسیقی شب'],
-            ['effects', 'افکت‌ها']
-          ].map(([key, label]) => (
-            <label key={key} style={{ display: 'block', marginBottom: 9, fontSize: 10 }}>
-              <span style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}><span>{label}</span><b>{Math.round(volumes[key] * 100)}٪</b></span>
-              <input aria-label={label} type="range" min="0" max="100" value={Math.round(volumes[key] * 100)} onChange={event => updateVolume(key, Number(event.target.value))} style={{ width: '100%', accentColor: '#d8b66e' }} />
-            </label>
-          ))}
-          <div style={{ fontSize: 9, color: 'rgba(255,243,212,.65)', lineHeight: 1.6 }}>برای شروع صدا، یک‌بار دکمه فعال‌سازی را لمس کن.</div>
-        </div>
+        <section className="mf-audio-panel" id="mf-audio-settings-panel" aria-label="تنظیمات صدا">
+          <header className="mf-audio-panel-header">
+            <div>
+              <strong>تنظیمات صدا</strong>
+              <small>{enabled ? 'صدا فعال است' : 'صدا غیرفعال است'}</small>
+            </div>
+            <button type="button" className="mf-audio-panel-close" onClick={() => setPanelOpen(false)} aria-label="بستن تنظیمات">×</button>
+          </header>
+          <div className="mf-audio-sliders">
+            {[
+              ['master', 'صدای کلی'],
+              ['ambience', 'محیط شهر و دریا'],
+              ['music', 'موسیقی شب'],
+              ['effects', 'افکت‌ها']
+            ].map(([key, label]) => (
+              <label className="mf-audio-slider-row" key={key}>
+                <span className="mf-audio-slider-label"><span>{label}</span><b>{Math.round(volumes[key] * 100)}٪</b></span>
+                <input aria-label={label} type="range" min="0" max="100" value={Math.round(volumes[key] * 100)} onChange={event => updateVolume(key, Number(event.target.value))} />
+              </label>
+            ))}
+          </div>
+          <p className="mf-audio-hint">برای شنیدن صدا، دکمه فعال‌سازی را لمس کن.</p>
+        </section>
       )}
     </div>
   );
