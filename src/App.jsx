@@ -1891,7 +1891,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <rect x="65" y="98" width="17" height="22" fill="#385a61"/>
                               <path d="M24 83H91" stroke="#e0b85d" strokeWidth="4"/>
                             </g>}
-                            {type==='club'&&<g className="nightclub-3d-reference">
+                            {type==='club'&&<g className="nightclub-3d-reference" transform="translate(0 -25) scale(1 1.17)">
                               <path d="M1 143L26 119H119L96 160H1Z" fill="#343a48" stroke="#b8a9b5" strokeWidth="2"/>
                               <path d="M7 139L29 119H113L91 151H7Z" fill="#343b43" stroke="#d4c7b7" strokeWidth="1.5"/>
                               <path d="M14 135L35 115H108L88 146H14Z" fill="#303345" stroke="#c6a9c2" strokeWidth="2"/>
@@ -1931,8 +1931,19 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                                 <path d={'M'+x+' '+y+'v-12'} stroke="#3b3e4c" strokeWidth="2"/>
                                 <circle cx={x} cy={y-13} r="2.8" fill="#fff0b0" stroke="#c8a86d" strokeWidth="1"/>
                               </g>)}
+                              {/* Added upper storey bands and layered violet/blue neon trim. */}
+                              <path d="M24 78H99M24 98H99M24 118H99" stroke="#8c4cff" strokeWidth="2.8" opacity=".92"/>
+                              <path d="M25 79H98M25 99H98M25 119H98" stroke="#4bdcff" strokeWidth="1.1" opacity=".95"/>
+                              <path d="M20 74Q20 50 43 46H84Q103 47 105 67" fill="none" stroke="#a34dff" strokeWidth="3.5" opacity=".95"/>
+                              <path d="M22 135H101" stroke="#36cfff" strokeWidth="3.2" opacity=".95"/>
+                              {Array.from({length:4},(_,i)=><g key={'club-extra-floor-'+i}>
+                                <rect x={31+i*16} y={65+(i%2)*2} width="8" height="9" rx="1" fill="#80dfff" opacity=".9"/>
+                                <rect x={31+i*16} y={86+(i%2)*2} width="8" height="9" rx="1" fill="#a77aff" opacity=".92"/>
+                              </g>)}
+                              <path d="M20 70L14 76V126M102 68L109 74V122" fill="none" stroke="#35cfff" strokeWidth="2.5" opacity=".9"/>
+                              <path d="M24 143H98" stroke="#bd5cff" strokeWidth="3" opacity=".95"/>
                             </g>}
-                            {type==='casino'&&<g className="casino-tower-3d">
+                            {type==='casino'&&<g className="casino-tower-3d" transform="translate(0 -24) scale(1 1.16)">
                               <path d="M1 146L28 119H119L96 163H1Z" fill="#39433d" stroke="#c6a45e" strokeWidth="2"/>
                               <path d="M8 142L31 121H113L92 154H8Z" fill="#344c3c" stroke="#7d9a57" strokeWidth="2"/>
                               <path d="M14 137L34 119H109L91 148H14Z" fill="#252c43" stroke="#e9b64d" strokeWidth="2"/>
@@ -1979,6 +1990,17 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                                 <circle cx={x} cy={y-11} r="3" fill="#ffe58b" stroke="#fff4c4" strokeWidth="1"/>
                               </g>)}
                               <path d="M4 157H97" stroke="#eee0bf" strokeWidth="3"/>
+                              {/* Two additional illuminated casino levels and neon edge lighting. */}
+                              <path d="M36 64H91M36 84H91M36 105H91" stroke="#8e4cff" strokeWidth="2.8" opacity=".95"/>
+                              <path d="M37 66H90M37 86H90M37 107H90" stroke="#39cfff" strokeWidth="1.2" opacity=".98"/>
+                              {Array.from({length:5},(_,i)=><g key={'casino-neon-window-'+i}>
+                                <rect x={43+i*9} y="67" width="4" height="11" rx="1" fill="#7ce7ff"/>
+                                <rect x={43+i*9} y="88" width="4" height="11" rx="1" fill="#c17aff"/>
+                              </g>)}
+                              <path d="M29 52Q25 55 25 68V119Q25 132 34 137M96 51Q105 57 105 70V117" fill="none" stroke="#a44dff" strokeWidth="3" opacity=".95"/>
+                              <path d="M20 116H108" stroke="#38d7ff" strokeWidth="3" opacity=".95"/>
+                              <path d="M23 145H101" stroke="#b65cff" strokeWidth="3.5" opacity=".95"/>
+                              <path d="M31 39H96" stroke="#43dfff" strokeWidth="2.5" opacity=".9"/>
                             </g>}
                             {type==='tower'&&<g className="mf-skyscraper-3d">
                               {/* Deep podium and cast shadow */}
@@ -2717,7 +2739,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <rect x="65" y="98" width="17" height="22" fill="#385a61"/>
                               <path d="M24 83H91" stroke="#e0b85d" strokeWidth="4"/>
                             </g>}
-                            {type==='club'&&<g className="nightclub-3d-reference">
+                            {type==='club'&&<g className="nightclub-3d-reference" transform="translate(0 -25) scale(1 1.17)">
                               <path d="M1 143L26 119H119L96 160H1Z" fill="#343a48" stroke="#b8a9b5" strokeWidth="2"/>
                               <path d="M7 139L29 119H113L91 151H7Z" fill="#343b43" stroke="#d4c7b7" strokeWidth="1.5"/>
                               <path d="M14 135L35 115H108L88 146H14Z" fill="#303345" stroke="#c6a9c2" strokeWidth="2"/>
@@ -2757,8 +2779,19 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                                 <path d={'M'+x+' '+y+'v-12'} stroke="#3b3e4c" strokeWidth="2"/>
                                 <circle cx={x} cy={y-13} r="2.8" fill="#fff0b0" stroke="#c8a86d" strokeWidth="1"/>
                               </g>)}
+                              {/* Added upper storey bands and layered violet/blue neon trim. */}
+                              <path d="M24 78H99M24 98H99M24 118H99" stroke="#8c4cff" strokeWidth="2.8" opacity=".92"/>
+                              <path d="M25 79H98M25 99H98M25 119H98" stroke="#4bdcff" strokeWidth="1.1" opacity=".95"/>
+                              <path d="M20 74Q20 50 43 46H84Q103 47 105 67" fill="none" stroke="#a34dff" strokeWidth="3.5" opacity=".95"/>
+                              <path d="M22 135H101" stroke="#36cfff" strokeWidth="3.2" opacity=".95"/>
+                              {Array.from({length:4},(_,i)=><g key={'club-extra-floor-'+i}>
+                                <rect x={31+i*16} y={65+(i%2)*2} width="8" height="9" rx="1" fill="#80dfff" opacity=".9"/>
+                                <rect x={31+i*16} y={86+(i%2)*2} width="8" height="9" rx="1" fill="#a77aff" opacity=".92"/>
+                              </g>)}
+                              <path d="M20 70L14 76V126M102 68L109 74V122" fill="none" stroke="#35cfff" strokeWidth="2.5" opacity=".9"/>
+                              <path d="M24 143H98" stroke="#bd5cff" strokeWidth="3" opacity=".95"/>
                             </g>}
-                            {type==='casino'&&<g className="casino-tower-3d">
+                            {type==='casino'&&<g className="casino-tower-3d" transform="translate(0 -24) scale(1 1.16)">
                               <path d="M1 146L28 119H119L96 163H1Z" fill="#39433d" stroke="#c6a45e" strokeWidth="2"/>
                               <path d="M8 142L31 121H113L92 154H8Z" fill="#344c3c" stroke="#7d9a57" strokeWidth="2"/>
                               <path d="M14 137L34 119H109L91 148H14Z" fill="#252c43" stroke="#e9b64d" strokeWidth="2"/>
@@ -2805,6 +2838,17 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                                 <circle cx={x} cy={y-11} r="3" fill="#ffe58b" stroke="#fff4c4" strokeWidth="1"/>
                               </g>)}
                               <path d="M4 157H97" stroke="#eee0bf" strokeWidth="3"/>
+                              {/* Two additional illuminated casino levels and neon edge lighting. */}
+                              <path d="M36 64H91M36 84H91M36 105H91" stroke="#8e4cff" strokeWidth="2.8" opacity=".95"/>
+                              <path d="M37 66H90M37 86H90M37 107H90" stroke="#39cfff" strokeWidth="1.2" opacity=".98"/>
+                              {Array.from({length:5},(_,i)=><g key={'casino-neon-window-'+i}>
+                                <rect x={43+i*9} y="67" width="4" height="11" rx="1" fill="#7ce7ff"/>
+                                <rect x={43+i*9} y="88" width="4" height="11" rx="1" fill="#c17aff"/>
+                              </g>)}
+                              <path d="M29 52Q25 55 25 68V119Q25 132 34 137M96 51Q105 57 105 70V117" fill="none" stroke="#a44dff" strokeWidth="3" opacity=".95"/>
+                              <path d="M20 116H108" stroke="#38d7ff" strokeWidth="3" opacity=".95"/>
+                              <path d="M23 145H101" stroke="#b65cff" strokeWidth="3.5" opacity=".95"/>
+                              <path d="M31 39H96" stroke="#43dfff" strokeWidth="2.5" opacity=".9"/>
                             </g>}
                             {type==='tower'&&<g className="mf-skyscraper-3d">
                               {/* Deep podium and cast shadow */}
@@ -3543,7 +3587,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <rect x="65" y="98" width="17" height="22" fill="#385a61"/>
                               <path d="M24 83H91" stroke="#e0b85d" strokeWidth="4"/>
                             </g>}
-                            {type==='club'&&<g className="nightclub-3d-reference">
+                            {type==='club'&&<g className="nightclub-3d-reference" transform="translate(0 -25) scale(1 1.17)">
                               <path d="M1 143L26 119H119L96 160H1Z" fill="#343a48" stroke="#b8a9b5" strokeWidth="2"/>
                               <path d="M7 139L29 119H113L91 151H7Z" fill="#343b43" stroke="#d4c7b7" strokeWidth="1.5"/>
                               <path d="M14 135L35 115H108L88 146H14Z" fill="#303345" stroke="#c6a9c2" strokeWidth="2"/>
@@ -3583,8 +3627,19 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                                 <path d={'M'+x+' '+y+'v-12'} stroke="#3b3e4c" strokeWidth="2"/>
                                 <circle cx={x} cy={y-13} r="2.8" fill="#fff0b0" stroke="#c8a86d" strokeWidth="1"/>
                               </g>)}
+                              {/* Added upper storey bands and layered violet/blue neon trim. */}
+                              <path d="M24 78H99M24 98H99M24 118H99" stroke="#8c4cff" strokeWidth="2.8" opacity=".92"/>
+                              <path d="M25 79H98M25 99H98M25 119H98" stroke="#4bdcff" strokeWidth="1.1" opacity=".95"/>
+                              <path d="M20 74Q20 50 43 46H84Q103 47 105 67" fill="none" stroke="#a34dff" strokeWidth="3.5" opacity=".95"/>
+                              <path d="M22 135H101" stroke="#36cfff" strokeWidth="3.2" opacity=".95"/>
+                              {Array.from({length:4},(_,i)=><g key={'club-extra-floor-'+i}>
+                                <rect x={31+i*16} y={65+(i%2)*2} width="8" height="9" rx="1" fill="#80dfff" opacity=".9"/>
+                                <rect x={31+i*16} y={86+(i%2)*2} width="8" height="9" rx="1" fill="#a77aff" opacity=".92"/>
+                              </g>)}
+                              <path d="M20 70L14 76V126M102 68L109 74V122" fill="none" stroke="#35cfff" strokeWidth="2.5" opacity=".9"/>
+                              <path d="M24 143H98" stroke="#bd5cff" strokeWidth="3" opacity=".95"/>
                             </g>}
-                            {type==='casino'&&<g className="casino-tower-3d">
+                            {type==='casino'&&<g className="casino-tower-3d" transform="translate(0 -24) scale(1 1.16)">
                               <path d="M1 146L28 119H119L96 163H1Z" fill="#39433d" stroke="#c6a45e" strokeWidth="2"/>
                               <path d="M8 142L31 121H113L92 154H8Z" fill="#344c3c" stroke="#7d9a57" strokeWidth="2"/>
                               <path d="M14 137L34 119H109L91 148H14Z" fill="#252c43" stroke="#e9b64d" strokeWidth="2"/>
@@ -3631,6 +3686,17 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                                 <circle cx={x} cy={y-11} r="3" fill="#ffe58b" stroke="#fff4c4" strokeWidth="1"/>
                               </g>)}
                               <path d="M4 157H97" stroke="#eee0bf" strokeWidth="3"/>
+                              {/* Two additional illuminated casino levels and neon edge lighting. */}
+                              <path d="M36 64H91M36 84H91M36 105H91" stroke="#8e4cff" strokeWidth="2.8" opacity=".95"/>
+                              <path d="M37 66H90M37 86H90M37 107H90" stroke="#39cfff" strokeWidth="1.2" opacity=".98"/>
+                              {Array.from({length:5},(_,i)=><g key={'casino-neon-window-'+i}>
+                                <rect x={43+i*9} y="67" width="4" height="11" rx="1" fill="#7ce7ff"/>
+                                <rect x={43+i*9} y="88" width="4" height="11" rx="1" fill="#c17aff"/>
+                              </g>)}
+                              <path d="M29 52Q25 55 25 68V119Q25 132 34 137M96 51Q105 57 105 70V117" fill="none" stroke="#a44dff" strokeWidth="3" opacity=".95"/>
+                              <path d="M20 116H108" stroke="#38d7ff" strokeWidth="3" opacity=".95"/>
+                              <path d="M23 145H101" stroke="#b65cff" strokeWidth="3.5" opacity=".95"/>
+                              <path d="M31 39H96" stroke="#43dfff" strokeWidth="2.5" opacity=".9"/>
                             </g>}
                             {type==='tower'&&<g className="mf-skyscraper-3d">
                               {/* Deep podium and cast shadow */}
