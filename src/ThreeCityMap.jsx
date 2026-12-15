@@ -75,7 +75,7 @@ export default function ThreeCityMap({ isNight = false }) {
     island.bezierCurveTo(75, -1360, 135, -1150, 135, -710);
     island.bezierCurveTo(120, -420, 300, -230, 470, -105);
     const islandGeo = new THREE.ExtrudeGeometry(island, { depth: 34, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 10, bevelThickness: 8 });
-    islandGeo.rotateX(-Math.PI / 2);
+    islandGeo.rotateX(Math.PI / 2);
     const land = new THREE.Mesh(islandGeo, new THREE.MeshStandardMaterial({ color: 0x748c61, roughness: 0.96 }));
     land.position.y = 0;
     land.receiveShadow = true;
