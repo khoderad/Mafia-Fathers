@@ -1027,7 +1027,33 @@ function addOilTanker(scene, isNight = false) {
       sphere(lampMat,side*2.62,1.88,z,0.09);
     }
   }
-  ship.position.set(0,-2.35,-72.4);
+  // Broad, clearly visible foam wake behind the stern. The ribbons are
+  // attached to the vessel and continuously undulate as it moves through water.
+  const wakeBands=[];
+  [
+    {side:-1,width:0.46,opacity:0.82,phase:0.4},
+    {side:1,width:0.46,opacity:0.82,phase:2.1},
+    {side:0,width:0.24,opacity:0.58,phase:4.2}
+  ].forEach((spec,index)=>{
+    const segments=32,positions=new Float32Array((segments+1)*2*3),indices=[];
+    for(let i=0;i<segments;i++){
+      const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2);
+    }
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
+    geometry.setIndex(indices);
+    const material=new THREE.MeshBasicMaterial({
+      color:index===2?'#ffffff':'#eaf8f8',
+      transparent:true,opacity:spec.opacity,side:THREE.DoubleSide,
+      depthWrite:false
+    });
+    const ribbon=new THREE.Mesh(geometry,material);
+    ribbon.frustumCulled=false;
+    ship.add(ribbon);
+    wakeBands.push({ribbon,positions,segments,...spec});
+  });
+  ship.userData.wakeBands=wakeBands;
+  ship.position.set(25,-2.35,-70);
   ship.rotation.y=Math.PI/2;
   ship.userData.isFloatingTanker=true;
   scene.add(ship);
@@ -1961,17 +1987,55 @@ export default function ThreeCityPreview({ onSelect }) {
       const delta=Math.min(trafficClock.getDelta(),0.05);
       if(trafficVehicles.length>0 && trafficClock.getElapsedTime()>0.05) renderer.domElement.setAttribute('data-traffic-moving','true');
       const elapsed=trafficClock.getElapsedTime();
-      // Offshore shipping lane: entirely beyond the north-west beach edge,
-      // well clear of the island, the mining peninsula and every mountain peak.
-      // A broad, visible back-and-forth voyage keeps the tanker in the default view.
-      const tankerPhase=elapsed*0.12;
-      tanker.position.x=10*Math.sin(tankerPhase);
-      tanker.position.z=-72.4;
-      // Rotate continuously while the ship slows at each end and turns back.
-      tanker.rotation.y=Math.PI/2+(Math.PI/2)*(1-Math.cos(tankerPhase));
-      tanker.position.y=-2.35+Math.sin(elapsed*0.72)*0.045;
-      tanker.rotation.z=Math.sin(elapsed*0.53)*0.0025;
-      tanker.rotation.x=Math.sin(elapsed*0.61+0.8)*0.0018;
+      // A continuous offshore racetrack: depart beside the mountain range,
+      // travel to the far open sea, make a broad moving U-turn, then return.
+      // The route stays clear of the island, beach and mountain footprint.
+      if(!tanker.userData.voyageRoute){
+        tanker.userData.voyageRoute=new THREE.CatmullRomCurve3([
+          new THREE.Vector3(25,-2.35,-70),
+          new THREE.Vector3(0,-2.35,-70),
+          new THREE.Vector3(-42,-2.35,-70),
+          new THREE.Vector3(-76,-2.35,-70),
+          new THREE.Vector3(-87,-2.35,-76),
+          new THREE.Vector3(-87,-2.35,-84),
+          new THREE.Vector3(-76,-2.35,-90),
+          new THREE.Vector3(-42,-2.35,-90),
+          new THREE.Vector3(0,-2.35,-90),
+          new THREE.Vector3(25,-2.35,-90),
+          new THREE.Vector3(36,-2.35,-84),
+          new THREE.Vector3(36,-2.35,-76)
+        ],true,'centripetal',0.35);
+        tanker.userData.voyageLength=tanker.userData.voyageRoute.getLength();
+      }
+      const voyage=tanker.userData.voyageRoute;
+      const voyageProgress=(elapsed*1.55/tanker.userData.voyageLength)%1;
+      const voyagePoint=voyage.getPointAt(voyageProgress);
+      const voyageTangent=voyage.getTangentAt(voyageProgress);
+      tanker.position.copy(voyagePoint);
+      // Keep the bow aligned with the actual travel direction; it turns only
+      // while following the wide U-shaped bends, never spins in place.
+      tanker.rotation.y=Math.atan2(-voyageTangent.x,-voyageTangent.z);
+      tanker.position.y+=Math.sin(elapsed*0.72)*0.035;
+      tanker.rotation.z=Math.sin(elapsed*0.53)*0.0012;
+      tanker.rotation.x=Math.sin(elapsed*0.61+0.8)*0.001;
+      tanker.userData.wakeBands?.forEach((band,bandIndex)=>{
+        const {positions,segments,side,width,phase}=band;
+        for(let i=0;i<=segments;i++){
+          const t=i/segments;
+          const z=18.6+t*25;
+          const envelope=0.25+0.75*t;
+          const ripple=Math.sin(t*18-elapsed*2.1+phase)*0.34+
+                       Math.sin(t*31+elapsed*1.4+phase)*0.14;
+          const center=side*envelope*(0.55+t*1.1)+ripple*0.34;
+          const half=width*envelope*(0.55+0.45*Math.sin(t*14+elapsed*1.8+phase)**2);
+          const y=1.16+0.035*Math.sin(t*22-elapsed*2.4+phase);
+          const left=i*6,right=left+3;
+          positions[left]=center-half;positions[left+1]=y;positions[left+2]=z;
+          positions[right]=center+half;positions[right+1]=y;positions[right+2]=z;
+        }
+        band.ribbon.geometry.attributes.position.needsUpdate=true;
+        band.ribbon.geometry.computeVertexNormals();
+      });
       // Dispatch one ore wagon at a time so the shared junction and downhill line never collide.
       const dispatch=mineDispatch;
       const activeCart=mineOreCarts[dispatch.active];
