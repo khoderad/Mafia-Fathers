@@ -1022,7 +1022,7 @@ export default function ThreeCityPreview({ onSelect }) {
         const a=city.toWorld(x1,y1), b=city.toWorld(x2,y2);
         const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1;
         const nx=-dz/len,nz=dx/len;
-        trafficPlacements.push({x:world.x+nx*laneSide*0.24,z:world.z+nz*laneSide*0.24,angle:Math.atan2(-dz,dx)});
+        trafficPlacements.push({x:world.x+nx*laneSide*0.08,z:world.z+nz*laneSide*0.08,angle:Math.atan2(-dz,dx)});
       }
     };
     [760,1190,1620,2035,2480].forEach(y=>{
@@ -1059,8 +1059,8 @@ export default function ThreeCityPreview({ onSelect }) {
         const headlight=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.13,0.16),fallbackMaterials.lamp);
         headlight.position.set(1.29,0.66,z); car.add(headlight);
       });
-      car.scale.set(0.66,0.9,0.66);
-      car.position.set(spot.x,1.42,spot.z);
+      car.scale.set(0.9,1.05,0.88);
+      car.position.set(spot.x,1.62,spot.z);
       car.rotation.y=spot.angle;
       car.userData.isTrafficVehicle=true;
       car.userData.trafficIndex=index;
