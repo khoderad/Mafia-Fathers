@@ -1356,16 +1356,16 @@ export default function ThreeCityPreview({ onSelect }) {
   return (
     <section style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: isNight?'#101b31':'#8eb6bd' }}>
       <div ref={hostRef} aria-label="Interactive Three.js isometric city map" style={{ position: 'absolute', inset: 0 }} />
-      <div aria-label="قطب‌نما" title="جهت شمال؛ با چرخش نقشه هماهنگ می‌شود" style={{position:'absolute',top:14,right:14,zIndex:9,width:70,height:76,borderRadius:20,border:'1px solid rgba(255,255,255,0.38)',background:'linear-gradient(145deg, rgba(255,255,255,0.25), rgba(20,34,48,0.56))',backdropFilter:'blur(16px) saturate(155%)',WebkitBackdropFilter:'blur(16px) saturate(155%)',boxShadow:'0 8px 26px rgba(0,0,0,0.24), inset 0 1px 0 rgba(255,255,255,0.3)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:2,pointerEvents:'none',color:'#fff4d6',fontFamily:'inherit'}}>
-        <span style={{fontSize:10,fontWeight:900,letterSpacing:1.6,lineHeight:1,textShadow:'0 1px 4px #0008'}}>N</span>
-        <div style={{width:34,height:34,borderRadius:'50%',border:'1px solid rgba(255,255,255,0.45)',background:'rgba(8,20,32,0.32)',display:'flex',alignItems:'center',justifyContent:'center',position:'relative',boxShadow:'inset 0 1px 6px #0005'}}>
+      <div aria-label="قطب‌نما" title="جهت شمال؛ با چرخش نقشه هماهنگ می‌شود" style={{position:'absolute',top:14,right:14,zIndex:9,width:46,height:50,borderRadius:14,border:'1px solid rgba(255,255,255,0.38)',background:'linear-gradient(145deg, rgba(255,255,255,0.25), rgba(20,34,48,0.56))',backdropFilter:'blur(12px) saturate(150%)',WebkitBackdropFilter:'blur(12px) saturate(150%)',boxShadow:'0 5px 16px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.3)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:1,pointerEvents:'none',color:'#fff4d6',fontFamily:'inherit'}}>
+        <span style={{fontSize:7,fontWeight:900,letterSpacing:1.1,lineHeight:1,textShadow:'0 1px 3px #0008'}}>N</span>
+        <div style={{width:24,height:24,borderRadius:'50%',border:'1px solid rgba(255,255,255,0.45)',background:'rgba(8,20,32,0.32)',display:'flex',alignItems:'center',justifyContent:'center',position:'relative',boxShadow:'inset 0 1px 4px #0005'}}>
           <div ref={compassNeedleRef} style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',transition:'transform 90ms linear'}}>
-            <div style={{position:'absolute',top:3,width:0,height:0,borderLeft:'6px solid transparent',borderRight:'6px solid transparent',borderBottom:'13px solid #ff665f',filter:'drop-shadow(0 1px 2px #0008)'}} />
-            <div style={{position:'absolute',bottom:3,width:0,height:0,borderLeft:'6px solid transparent',borderRight:'6px solid transparent',borderTop:'13px solid #f4e8c9',filter:'drop-shadow(0 1px 2px #0008)'}} />
-            <div style={{width:5,height:5,borderRadius:'50%',background:'#fff5dc',border:'1px solid #253548',zIndex:1}} />
+            <div style={{position:'absolute',top:2,width:0,height:0,borderLeft:'4px solid transparent',borderRight:'4px solid transparent',borderBottom:'9px solid #ff665f',filter:'drop-shadow(0 1px 2px #0008)'}} />
+            <div style={{position:'absolute',bottom:2,width:0,height:0,borderLeft:'4px solid transparent',borderRight:'4px solid transparent',borderTop:'9px solid #f4e8c9',filter:'drop-shadow(0 1px 2px #0008)'}} />
+            <div style={{width:4,height:4,borderRadius:'50%',background:'#fff5dc',border:'1px solid #253548',zIndex:1}} />
           </div>
         </div>
-        <span style={{fontSize:8,fontWeight:800,letterSpacing:1.2,lineHeight:1,opacity:0.88}}>S</span>
+        <span style={{fontSize:6,fontWeight:800,letterSpacing:0.9,lineHeight:1,opacity:0.88}}>S</span>
       </div>
       <button type="button" onClick={()=>setIsNight(value=>!value)} aria-pressed={isNight} style={{position:'absolute',top:116,right:14,zIndex:8,padding:'10px 14px',borderRadius:22,border:'1px solid #d5bd85aa',background:isNight?'#e7d6a9':'#172334eF',color:isNight?'#263044':'#fff0cf',fontWeight:700,fontSize:12,letterSpacing:0.3,boxShadow:'0 4px 16px #0005',cursor:'pointer'}}>{isNight?'☀ حالت روز':'☾ حالت شب'}</button>
     </section>
