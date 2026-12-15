@@ -4038,8 +4038,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               <path d="M-250 8Q-278 17 -269 34" fill="none" stroke="#e6eee6" strokeWidth="4" opacity=".65"/>
             </g>
             {/* two smaller sister tankers, independently scaled and positioned in navigable water */}
-            <use href="#mf-ten-tanker-master" transform="translate(-720 115) scale(.72) rotate(7 2075 3070)" opacity=".98"/>
-            <use href="#mf-ten-tanker-master" transform="translate(-300 355) scale(.62) rotate(-9 2075 3070)" opacity=".96"/>
+            <use href="#mf-ten-tanker-master" transform="translate(1450 3195) rotate(7) scale(.72) translate(-2075 -3070)" opacity=".98"/>
+            <use href="#mf-ten-tanker-master" transform="translate(1910 3260) rotate(-9) scale(.62) translate(-2075 -3070)" opacity=".96"/>
 <g className="mf-harbor-yacht" transform="rotate(7 1315 3090)">
               <path className="mf-vessel-wake mf-yacht-wake" d="M1205 3114q-58 20 -108 5M1408 3110q48 14 92 -8" fill="none" stroke="#d9eee5" strokeWidth="4" strokeLinecap="round" opacity=".45"/>
               <ellipse cx="1315" cy="3125" rx="132" ry="13" fill="#061c26" opacity=".35"/>
