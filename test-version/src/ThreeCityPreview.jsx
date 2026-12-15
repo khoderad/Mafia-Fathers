@@ -1027,15 +1027,17 @@ function addOilTanker(scene, isNight = false) {
       sphere(lampMat,side*2.62,1.88,z,0.09);
     }
   }
-  // Broad, clearly visible foam wake behind the stern. The ribbons are
-  // attached to the vessel and continuously undulate as it moves through water.
+  // Five narrow, gently wavering foam trails fan out behind the stern,
+  // matching the separated curved wake lines in the supplied screenshot.
   const wakeBands=[];
   [
-    {side:-1,width:0.78,opacity:0.96,phase:0.4},
-    {side:1,width:0.78,opacity:0.96,phase:2.1},
-    {side:0,width:0.42,opacity:0.82,phase:4.2}
-  ].forEach((spec,index)=>{
-    const segments=32,positions=new Float32Array((segments+1)*2*3),indices=[];
+    {start:-0.22,end:-5.2,width:0.105,phase:0.25,length:15.5},
+    {start:-0.12,end:-3.1,width:0.115,phase:1.55,length:14.2},
+    {start:0.00,end:0.0,width:0.095,phase:2.7,length:12.8},
+    {start:0.12,end:3.1,width:0.115,phase:3.8,length:14.2},
+    {start:0.22,end:5.2,width:0.105,phase:5.1,length:15.5}
+  ].forEach(spec=>{
+    const segments=48,positions=new Float32Array((segments+1)*2*3),indices=[];
     for(let i=0;i<segments;i++){
       const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2);
     }
@@ -1043,9 +1045,8 @@ function addOilTanker(scene, isNight = false) {
     geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
     geometry.setIndex(indices);
     const material=new THREE.MeshBasicMaterial({
-      color:index===2?'#ffffff':'#eaf8f8',
-      transparent:true,opacity:spec.opacity,side:THREE.DoubleSide,
-      depthWrite:false
+      color:'#dff5fb',transparent:true,opacity:0.9,
+      side:THREE.DoubleSide,depthWrite:false
     });
     const ribbon=new THREE.Mesh(geometry,material);
     ribbon.frustumCulled=false;
@@ -2018,17 +2019,17 @@ export default function ThreeCityPreview({ onSelect }) {
       tanker.position.y+=Math.sin(elapsed*0.72)*0.035;
       tanker.rotation.z=Math.sin(elapsed*0.53)*0.0012;
       tanker.rotation.x=Math.sin(elapsed*0.61+0.8)*0.001;
-      tanker.userData.wakeBands?.forEach((band,bandIndex)=>{
-        const {positions,segments,side,width,phase}=band;
+      tanker.userData.wakeBands?.forEach(band=>{
+        const {positions,segments,start,end,width,phase,length}=band;
         for(let i=0;i<=segments;i++){
           const t=i/segments;
-          const z=18.6+t*29;
-          const envelope=0.25+0.75*t;
-          const ripple=Math.sin(t*18-elapsed*2.1+phase)*0.34+
-                       Math.sin(t*31+elapsed*1.4+phase)*0.14;
-          const center=side*envelope*(0.55+t*1.1)+ripple*0.34;
-          const half=width*envelope*(0.55+0.45*Math.sin(t*14+elapsed*1.8+phase)**2);
-          const y=1.16+0.035*Math.sin(t*22-elapsed*2.4+phase);
+          const z=18.75+t*length;
+          const fan=start+(end-start)*t;
+          const ripple=Math.sin(t*17-elapsed*1.15+phase)*0.22+
+                       Math.sin(t*29+elapsed*0.82+phase)*0.085;
+          const center=fan+ripple*Math.sin(Math.PI*(0.12+t*0.88));
+          const half=width*(0.82+0.18*Math.sin(t*13-elapsed*1.3+phase)**2);
+          const y=1.13+0.018*Math.sin(t*19-elapsed*1.25+phase);
           const left=i*6,right=left+3;
           positions[left]=center-half;positions[left+1]=y;positions[left+2]=z;
           positions[right]=center+half;positions[right+1]=y;positions[right+2]=z;
