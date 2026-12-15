@@ -41,6 +41,10 @@ try {
   if (Number(trafficCount) !== 90) {
     throw new Error(`Expected 90 visible traffic vehicles in the scene, got ${trafficCount ?? 'none'}.`);
   }
+  const signalCount = await canvas.getAttribute('data-traffic-signals');
+  if (Number(signalCount) !== 25) {
+    throw new Error(`Expected 25 signalized intersections, got ${signalCount ?? 'none'}.`);
+  }
   await page.waitForFunction(() => {
     const activeCanvas = document.querySelector('.landscape-renderer-viewport canvas');
     return activeCanvas?.getAttribute('data-traffic-moving') === 'true';
@@ -50,6 +54,14 @@ try {
   const progressAfter = await canvas.getAttribute('data-traffic-progress');
   if (!progressBefore || !progressAfter || progressBefore === progressAfter) {
     throw new Error(`Traffic vehicles are present but their positions are not changing over time (${progressBefore} -> ${progressAfter}).`);
+  }
+  const signalPhase = await canvas.getAttribute('data-signal-phase');
+  if (!['green','yellow','red'].includes(signalPhase ?? '')) {
+    throw new Error(`Traffic signal controller did not expose a valid phase: ${signalPhase ?? 'none'}.`);
+  }
+  const stoppedCount = await canvas.getAttribute('data-traffic-stopped');
+  if (stoppedCount === null || !Number.isFinite(Number(stoppedCount))) {
+    throw new Error('Traffic controller did not expose vehicle stop/queue state.');
   }
 
   const mapBox = await viewport.boundingBox();
