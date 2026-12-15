@@ -1102,7 +1102,7 @@ export default function ThreeCityPreview({ onSelect }) {
     });
     scene.add(fallbackTraffic);
     renderer.domElement.dataset.trafficVehicles = String(trafficVehicles.length);
-    renderer.domElement.dataset.trafficMoving = 'true';
+    renderer.domElement.setAttribute('data-traffic-moving','pending');
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -1164,6 +1164,7 @@ export default function ThreeCityPreview({ onSelect }) {
     const animate = () => {
       frame = window.requestAnimationFrame(animate);
       const delta=Math.min(trafficClock.getDelta(),0.05);
+      if(trafficVehicles.length>0 && trafficClock.getElapsedTime()>0.05) renderer.domElement.setAttribute('data-traffic-moving','true');
       trafficVehicles.forEach(vehicle=>{
         const {car,route,wheels}=vehicle;
         vehicle.progress=(vehicle.progress+(vehicle.speed*delta/route.length))%1;
