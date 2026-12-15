@@ -35,6 +35,9 @@ The APK bundles the Vite `dist` output and starts locally in the Capacitor WebVi
 
 Do not distribute the debug APK as a public beta. A signed release APK or AAB, signing secrets, real-device QA, privacy policy and beta distribution setup are still required.
 
+## 3D traffic preview
+- The isolated Three.js landscape preview loads the supplied `LowPoly_Cars_01_fbx.FBX` asset and places 90 vehicle instances on the street lanes. This is a visual test scene only; it is not merged into the production SVG map.
+
 ## Graphics status
 The live game map is currently a custom SVG/2.5D scene. The separate `unity-android` branch is a native 3D rendering prototype and is not yet integrated with the live game's player data, economy, businesses, authentication, or 144-plot city state. Do not treat its APK as the complete game.
 
