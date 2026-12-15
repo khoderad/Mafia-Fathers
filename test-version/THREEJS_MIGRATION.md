@@ -45,7 +45,7 @@
 
 - Stage 1 — baseline audit, backup, branch isolation, coordinate and interaction contract. (This document records the audit.)
 - Stage 2 — Three.js terrain, island/coast/beach and ocean, initially as a non-interactive renderer layer.
-- Stage 3 — road surfaces, intersections, sidewalks and parks.
+- Stage 3 — road surfaces, intersections, sidewalks and parks. Initial Three.js roads and four neighborhood park prototypes are implemented in the opt-in terrain renderer.
 - Stage 4 — buildings and lot identity/picking.
 - Stage 5 — vehicles and pedestrians.
 - Stage 6 — unified camera, touch gestures and portrait mobile behavior.
@@ -64,4 +64,4 @@ A stage is not complete until:
 
 ## Current status
 
-Stage 1 audit and branch isolation are complete. Stage 2 terrain renderer is available as an opt-in preview (`?threeWorld=terrain`): island, sand shelf, grass surface and ocean/water lines. Stage 3 initial road network is now added to that renderer: ten canonical grid corridors, an outer boulevard, raised sidewalks/curbs, subtle lane guides and 25 junction pads with crosswalk bars. All geometry uses the existing map coordinate space and the shared 90-degree orientation transform. The default map remains SVG; the new renderer is still opt-in. The latest build and mobile visual verification are pending.
+Stage 1 audit and branch isolation are complete. Stage 2 terrain renderer is available as an opt-in preview (`?threeWorld=terrain`): island, sand shelf, grass surface and ocean/water lines. Stage 3 now includes ten grid road corridors, an outer boulevard, raised sidewalks/curbs, lane guides, 25 junction pads with crosswalk bars, and four low-poly neighborhood park prototypes with paths, planting beds, trees and benches. Geometry uses the existing map coordinate space and shared 90-degree orientation transform. The audio HUD has also been mounted as a sibling overlay to the zoomable map world, with responsive sizing, safe-area spacing and a scrollable settings panel. The default renderer remains SVG; Three.js remains opt-in pending build and mobile visual verification.
