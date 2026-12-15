@@ -43,15 +43,27 @@
 
 ## Ordered implementation stages
 
-- Stage 1 — baseline audit, backup, branch isolation, coordinate and interaction contract. (This document records the audit.)
-- Stage 2 — Three.js terrain, island/coast/beach and ocean, initially as a non-interactive renderer layer.
-- Stage 3 — road surfaces, intersections, sidewalks and parks. Initial Three.js roads and four neighborhood park prototypes are implemented in the opt-in terrain renderer.
-- Stage 4 — buildings and lot identity/picking.
-- Stage 5 — vehicles and pedestrians.
-- Stage 6 — unified camera, touch gestures and portrait mobile behavior.
-- Stage 7 — connect existing building interactions, admin tools, player/presence and game state.
-- Stage 8 — night/day lighting, audio integration, performance profiling and staged SVG retirement.
+- Stage 1 — baseline audit, backup, branch isolation, coordinate and interaction contract.
+- Stage 2 — Three.js terrain, island/coast/beach and ocean.
+- Stage 3 — road surfaces, intersections, sidewalks and parks.
+- Stage 4 — native Three.js building meshes on the canonical 36-block / 144-sector plan.
+- Stage 5 — establish the shared Three.js world scene and preserve the SVG gameplay coordinate contract.
+- Stage 6 — align Three.js road centerlines and park footprints with the exact canonical CityMap coordinates.
+- Stage 7 — add native 3D street lamps and connect emissive lamp state to the existing day/night clock.
+- Stage 8 — add animated 3D traffic using the same 4×4 block-loop concept as the existing traffic system.
+- Stage 9 — add low-poly pedestrian agents following paths within the five canonical parks. React player/presence markers remain UI overlays.
+- Stage 10 — mount the full Three.js preview inside the existing map shell so pan, zoom, touch gestures, audio and React interaction overlays continue to use the existing camera and state.
+- Stage 11 — cap mobile pixel ratio and animation rate, run production build and mobile preview checks, compare against the SVG baseline, then seek approval before any default-renderer cutover.
 
+## Acceptance gates
+
+A stage is not complete until:
+- Vite production build succeeds.
+- The migration branch preview loads without console/runtime errors.
+- Existing map controls and gameplay data remain functional.
+- Mobile portrait layout is checked.
+- The visual result is compared against the preserved SVG baseline.
+- The user approves the stage before removing or hiding its SVG equivalent.
 ## Acceptance gates
 
 A stage is not complete until:
@@ -64,4 +76,6 @@ A stage is not complete until:
 
 ## Current status
 
-Stage 1 audit and branch isolation are complete. Stage 2 terrain renderer is available as an opt-in preview (`?threeWorld=terrain`): island, sand shelf, grass surface and ocean/water lines. Stage 3 now includes ten grid road corridors, an outer boulevard, raised sidewalks/curbs, lane guides, 25 junction pads with crosswalk bars, and four low-poly neighborhood park prototypes with paths, planting beds, trees and benches. Stage 4 initial building meshes have now been added: 36-block/four-sector canonical plan, exact Town Hall anchor, differentiated residential/commercial/civic/industrial silhouettes, floor-by-floor facade windows, roof parapets, storefront bands, civic domes/pediments, factory chimneys and tower/casino crowns. The camera has a modest oblique angle to expose building volume while retaining the same map coordinate transform. Geometry uses the existing map coordinate space and shared 90-degree orientation transform. The audio HUD has also been mounted as a sibling overlay to the zoomable map world, with responsive sizing, safe-area spacing and a scrollable settings panel. The default renderer remains SVG; Three.js remains opt-in pending build and mobile visual verification.
+Stages 1–5 have their baseline, terrain, roads/parks prototypes and initial building meshes in the opt-in renderer. Stage 6 now uses the canonical road centerlines from `App.jsx` and the five park sectors from the canonical city plan. Stage 7 adds native street lamps whose emissive heads follow the existing night/day state. Stage 8 adds animated low-poly vehicles following block-loop routes; Stage 9 adds pedestrian agents on paths inside the five parks. Stage 10 exposes this combined renderer as `?threeWorld=full` inside the existing `.map-shell > .map-world > .phaser-host` hierarchy; the React camera and interaction overlays remain in place. Stage 11 caps the renderer pixel ratio on coarse-pointer devices and the animated world at 30 FPS.
+
+**Important:** these are implementation changes, not yet a visually approved migration. The regular game still uses the original SVG renderer by default. The Three.js world remains opt-in until the latest CI build, mobile screenshot, visual alignment and gameplay interaction checks pass. Production/default branch remains untouched.
