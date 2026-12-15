@@ -750,7 +750,7 @@ function addInstancedCity(scene, isNight = false) {
       glow.position.set(lx,2.08,lz);scene.add(glow);
     }
   });
-  return {buildings,buildingColors,residentialMeshes,buildingCount:buildingIndices.length};
+  return {buildings,buildingColors,residentialMeshes,buildingCount:buildingIndices.length,toWorld};
 }
 
 export default function ThreeCityPreview({ onSelect }) {
@@ -1059,9 +1059,9 @@ export default function ThreeCityPreview({ onSelect }) {
         for (let i=0;i<count;i++) {
           const t=(i+0.5)/count;
           const mapX=x1+(x2-x1)*t, mapY=y1+(y2-y1)*t;
-          const world=toWorld(mapX,mapY);
-          const dx=toWorld(x2,y2).x-toWorld(x1,y1).x;
-          const dz=toWorld(x2,y2).z-toWorld(x1,y1).z;
+          const world=city.toWorld(mapX,mapY);
+          const dx=city.toWorld(x2,y2).x-city.toWorld(x1,y1).x;
+          const dz=city.toWorld(x2,y2).z-city.toWorld(x1,y1).z;
           const len=Math.hypot(dx,dz)||1;
           const nx=-dz/len,nz=dx/len;
           placements.push({x:world.x+nx*laneSide*0.43,z:world.z+nz*laneSide*0.43,angle:Math.atan2(dx,dz)});
@@ -1099,7 +1099,7 @@ export default function ThreeCityPreview({ onSelect }) {
       const addTraffic = (x1,y1,x2,y2,count,laneSide) => {
         for(let i=0;i<count;i++){
           const t=(i+0.5)/count, mapX=x1+(x2-x1)*t, mapY=y1+(y2-y1)*t;
-          const world=toWorld(mapX,mapY), a=toWorld(x1,y1), b=toWorld(x2,y2);
+          const world=city.toWorld(mapX,mapY), a=city.toWorld(x1,y1), b=city.toWorld(x2,y2);
           const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1,nx=-dz/len,nz=dx/len;
           placements.push({x:world.x+nx*laneSide*0.34,z:world.z+nz*laneSide*0.34,angle:Math.atan2(dx,dz)});
         }
