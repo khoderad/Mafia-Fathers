@@ -1027,7 +1027,7 @@ function addOilTanker(scene, isNight = false) {
       sphere(lampMat,side*2.62,1.88,z,0.09);
     }
   }
-  ship.position.set(153,-2.35,-12);
+  ship.position.set(75,-2.35,3);
   ship.rotation.y=0;
   ship.userData.isFloatingTanker=true;
   scene.add(ship);
@@ -1961,6 +1961,17 @@ export default function ThreeCityPreview({ onSelect }) {
       const delta=Math.min(trafficClock.getDelta(),0.05);
       if(trafficVehicles.length>0 && trafficClock.getElapsedTime()>0.05) renderer.domElement.setAttribute('data-traffic-moving','true');
       const elapsed=trafficClock.getElapsedTime();
+      // Keep the tanker fully offshore in a compact elliptical shipping lane.
+      // Its centre stays east of the island/beach/mountain footprint; the loop is
+      // sized to remain inside the default landscape camera view.
+      const tankerPhase=elapsed*0.045;
+      const tankerRadiusX=0.8;
+      const tankerRadiusZ=8.5;
+      tanker.position.x=75+Math.cos(tankerPhase)*tankerRadiusX;
+      tanker.position.z=3+Math.sin(tankerPhase)*tankerRadiusZ;
+      const tankerVelocityX=-Math.sin(tankerPhase)*tankerRadiusX*0.045;
+      const tankerVelocityZ=Math.cos(tankerPhase)*tankerRadiusZ*0.045;
+      tanker.rotation.y=Math.atan2(-tankerVelocityX,-tankerVelocityZ);
       tanker.position.y=-2.35+Math.sin(elapsed*0.72)*0.045;
       tanker.rotation.z=Math.sin(elapsed*0.53)*0.0025;
       tanker.rotation.x=Math.sin(elapsed*0.61+0.8)*0.0018;
