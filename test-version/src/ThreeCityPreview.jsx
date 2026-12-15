@@ -447,10 +447,10 @@ function addInstancedCity(scene, isNight = false) {
       [-0.04,1.34,0.54,0.70], [0.05,1.55,-0.58,0.72], [-0.28,2.30,0.04,0.66],
       [0.30,2.34,-0.08,0.66], [-0.72,1.94,-0.18,0.62], [0.72,1.98,0.18,0.64]
     ];
-    clusters.forEach(([cx,cy,cz,r,i])=>{
-      const leaf=new THREE.Mesh(treeLeafGeo,parkMaterials.leaves[(seed+(i||0))%parkMaterials.leaves.length]);
+    clusters.forEach(([cx,cy,cz,r],clusterIndex)=>{
+      const leaf=new THREE.Mesh(treeLeafGeo,parkMaterials.leaves[(seed+clusterIndex)%parkMaterials.leaves.length]);
       leaf.position.set(cx,cy,cz);
-      leaf.scale.set(r*(0.88+((seed*7+clusters.indexOf(clusters.find(c=>c[0]===cx&&c[1]===cy))%4)*0.035)),r*0.88,r);
+      leaf.scale.set(r*(0.88+(clusterIndex%4)*0.045),r*0.88,r*(0.9+(clusterIndex%3)*0.05));
       leaf.rotation.set(cx*0.45,cz*0.4,cy*0.08);
       leaf.castShadow=true;leaf.receiveShadow=true;tree.add(leaf);
     });
