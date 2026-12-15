@@ -1022,7 +1022,7 @@ export default function ThreeCityPreview({ onSelect }) {
         const a=city.toWorld(x1,y1), b=city.toWorld(x2,y2);
         const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1;
         const nx=-dz/len,nz=dx/len;
-        trafficPlacements.push({x:world.x+nx*laneSide*0.30,z:world.z+nz*laneSide*0.30,angle:Math.atan2(-dz,dx)});
+        trafficPlacements.push({x:world.x+nx*laneSide*0.24,z:world.z+nz*laneSide*0.24,angle:Math.atan2(-dz,dx)});
       }
     };
     [760,1190,1620,2035,2480].forEach(y=>{
@@ -1037,9 +1037,9 @@ export default function ThreeCityPreview({ onSelect }) {
     const fallbackTraffic = new THREE.Group();
     fallbackTraffic.name = 'visible-traffic-fallback';
     const fallbackMaterials = {
-      body: new THREE.MeshStandardMaterial({color:'#d8d1c2',roughness:0.72,metalness:0.12}),
-      dark: new THREE.MeshStandardMaterial({color:'#31516a',roughness:0.68,metalness:0.14}),
-      red: new THREE.MeshStandardMaterial({color:'#a84d3e',roughness:0.72,metalness:0.1}),
+      body: new THREE.MeshStandardMaterial({color:'#f0c94b',emissive:'#5a3210',emissiveIntensity:0.12,roughness:0.62,metalness:0.08}),
+      dark: new THREE.MeshStandardMaterial({color:'#2678c9',emissive:'#08284b',emissiveIntensity:0.12,roughness:0.62,metalness:0.08}),
+      red: new THREE.MeshStandardMaterial({color:'#e84b3c',emissive:'#4b100b',emissiveIntensity:0.12,roughness:0.62,metalness:0.08}),
       glass: new THREE.MeshStandardMaterial({color:'#253d4b',roughness:0.28,metalness:0.18}),
       tire: new THREE.MeshStandardMaterial({color:'#202326',roughness:0.95}),
       lamp: new THREE.MeshStandardMaterial({color:'#f4d58a',emissive:'#d49b3b',emissiveIntensity:0.45,roughness:0.35})
@@ -1059,11 +1059,12 @@ export default function ThreeCityPreview({ onSelect }) {
         const headlight=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.13,0.16),fallbackMaterials.lamp);
         headlight.position.set(1.29,0.66,z); car.add(headlight);
       });
-      car.scale.set(0.55,0.82,0.55);
-      car.position.set(spot.x,1.08,spot.z);
+      car.scale.set(0.66,0.9,0.66);
+      car.position.set(spot.x,1.42,spot.z);
       car.rotation.y=spot.angle;
       car.userData.isTrafficVehicle=true;
       car.userData.trafficIndex=index;
+      car.traverse(part=>{part.renderOrder=10;});
       fallbackTraffic.add(car);
     });
     scene.add(fallbackTraffic);
