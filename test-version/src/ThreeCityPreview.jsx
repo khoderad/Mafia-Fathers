@@ -1130,6 +1130,7 @@ export default function ThreeCityPreview({ onSelect }) {
       const cartZ=point.y+1.85;
       const cartY=portalBase+0.72;
       const oreCartGroup=new THREE.Group();
+      const oreLumps=[];
       const chassis=new THREE.Mesh(new THREE.BoxGeometry(1.82,0.2,2.1),mineCartMetal);
       chassis.position.set(point.x,cartY,cartZ);
       chassis.castShadow=true;
@@ -1173,10 +1174,14 @@ export default function ThreeCityPreview({ onSelect }) {
         lump.rotation.set(0.2*ore,0.43*ore,0.17*ore);
         lump.castShadow=true;
         oreCartGroup.add(lump);
+        oreLumps.push(lump);
       }
 
+      const cartOrigin=new THREE.Vector3(point.x,cartY,cartZ);
+      oreCartGroup.children.forEach(child=>child.position.sub(cartOrigin));
+      oreCartGroup.position.copy(cartOrigin);
       scene.add(oreCartGroup);
-      mineOreCarts.push({group:oreCartGroup,phase:index*2.1});
+      mineOreCarts.push({group:oreCartGroup,phase:index*2.1,index,start:cartOrigin.clone(),oreLumps});
       
       // Small spoil piles beside the cave mouth.
       for(const side of [-1,1]){
@@ -1221,6 +1226,101 @@ export default function ThreeCityPreview({ onSelect }) {
       tie.castShadow=true;
       scene.add(tie);
     }
+
+    
+    // One descending ore line leaves the shared three-mine collector and reaches the loading yard.
+    const mineExitLocalPoints=[
+      [0,mineRailZ],[0,14.5],[0,18.5],[0,22.5],[0,26.5]
+    ];
+    const mineExitCurve=new THREE.CatmullRomCurve3(
+      mineExitLocalPoints.map(([x,z])=>{
+        const p=mountainPoint(x,z);
+        return new THREE.Vector3(p.x,mountainHeightAt(x,z)+0.42,p.y);
+      }),false,'centripetal',0.12
+    );
+    const exitSamples=mineExitCurve.getPoints(90);
+    const exitLeft=[],exitRight=[];
+    exitSamples.forEach((p,i)=>{
+      const before=exitSamples[Math.max(0,i-1)],after=exitSamples[Math.min(exitSamples.length-1,i+1)];
+      const tangent=new THREE.Vector2(after.x-before.x,after.z-before.z).normalize();
+      exitLeft.push(new THREE.Vector3(p.x-tangent.y*0.62,p.y,p.z+tangent.x*0.62));
+      exitRight.push(new THREE.Vector3(p.x+tangent.y*0.62,p.y,p.z-tangent.x*0.62));
+    });
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(exitLeft),100,0.11,8,false),mineRail));
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(exitRight),100,0.11,8,false),mineRail));
+    for(let i=3;i<exitSamples.length-2;i+=5){
+      const p=exitSamples[i],before=exitSamples[i-1],after=exitSamples[i+1];
+      const angle=Math.atan2(after.x-before.x,after.z-before.z);
+      const sleeper=new THREE.Mesh(new THREE.BoxGeometry(1.85,0.13,0.25),mineSleeper);
+      sleeper.position.set(p.x,p.y-0.13,p.z);
+      sleeper.rotation.y=angle;
+      sleeper.castShadow=true;
+      scene.add(sleeper);
+    }
+
+    // Ore unloading platform at the foot of the descending line.
+    const depotLocal=mountainPoint(0,27.2);
+    const depotY=mountainHeightAt(0,27.2);
+    const depotPlatform=new THREE.Mesh(
+      new THREE.BoxGeometry(13,0.55,9),
+      new THREE.MeshStandardMaterial({color:'#77796f',roughness:0.94})
+    );
+    depotPlatform.position.set(depotLocal.x,depotY-0.38,depotLocal.y+2.2);
+    depotPlatform.receiveShadow=true;
+    depotPlatform.castShadow=true;
+    scene.add(depotPlatform);
+    const hopperMaterial=new THREE.MeshStandardMaterial({color:'#555d5d',metalness:0.35,roughness:0.78});
+    const hopper=new THREE.Mesh(new THREE.BoxGeometry(4.4,1.8,3.8),hopperMaterial);
+    hopper.position.set(depotLocal.x+3.6,depotY+0.75,depotLocal.y+2.2);
+    hopper.castShadow=true;
+    scene.add(hopper);
+    const hopperMouth=new THREE.Mesh(
+      new THREE.BoxGeometry(3.1,0.12,2.7),
+      new THREE.MeshStandardMaterial({color:'#171d1d',roughness:1})
+    );
+    hopperMouth.position.set(depotLocal.x+3.6,depotY+1.68,depotLocal.y+2.2);
+    scene.add(hopperMouth);
+    const unloadingOre=[];
+    for(let i=0;i<12;i++){
+      const rock=new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.34+(i%3)*0.08,1),
+        mineOreMaterial
+      );
+      const angle=i*2.399;
+      const radius=0.45+0.34*Math.sqrt(i);
+      rock.position.set(
+        depotLocal.x+3.6+Math.cos(angle)*radius,
+        depotY+0.7+(i%4)*0.17,
+        depotLocal.y+2.2+Math.sin(angle)*radius
+      );
+      rock.scale.setScalar(0.001);
+      rock.castShadow=true;
+      scene.add(rock);
+      unloadingOre.push(rock);
+    }
+
+    // Each mine has its own branch; all three branches merge on the collector,
+    // then share the single downhill line to the unloading platform.
+    const mineHaulRoutes=mineOreCarts.map(cart=>{
+      const peak=mountainPeaks[cart.index];
+      const entranceZ=peak.z+10.8+1.85;
+      const localRoute=[
+        [peak.x,entranceZ],
+        [peak.x,11.2],
+        [peak.x*0.72,11.2],
+        [peak.x*0.35,11.2],
+        [0,11.2],
+        [0,14.5],[0,18.5],[0,22.5],[0,26.5]
+      ];
+      const points=localRoute.map(([x,z])=>{
+        const p=mountainPoint(x,z);
+        return new THREE.Vector3(p.x,mountainHeightAt(x,z)+0.72,p.y);
+      });
+      // Keep the first point exactly at the wagon's current home position.
+      points[0].copy(cart.start);
+      return new THREE.CatmullRomCurve3(points,false,'centripetal',0.08);
+    });
+    const mineDispatch={active:0,progress:0,mode:'outbound',unload:0,wait:0};
 
     // Long Town Hall beach: cover one quarter of the island perimeter, centered on the civic waterfront.
     const townHallWorld = {x:(1350-545)*0.04,z:(1144-1300)*0.04};
@@ -1549,10 +1649,48 @@ export default function ThreeCityPreview({ onSelect }) {
       const delta=Math.min(trafficClock.getDelta(),0.05);
       if(trafficVehicles.length>0 && trafficClock.getElapsedTime()>0.05) renderer.domElement.setAttribute('data-traffic-moving','true');
       const elapsed=trafficClock.getElapsedTime();
-      // Ore wagons travel back and forth through each cave on the narrow-gauge rails.
-      mineOreCarts.forEach(cart=>{
-        cart.group.position.z=Math.sin(elapsed*0.48+cart.phase)*2.15;
-      });
+      // Dispatch one ore wagon at a time so the shared junction and downhill line never collide.
+      const dispatch=mineDispatch;
+      const activeCart=mineOreCarts[dispatch.active];
+      const activeRoute=mineHaulRoutes[dispatch.active];
+      if(activeCart && activeRoute){
+        const haulSpeed=0.075;
+        if(dispatch.mode==='outbound'){
+          dispatch.progress=Math.min(1,dispatch.progress+delta*haulSpeed);
+          const point=activeRoute.getPointAt(dispatch.progress);
+          const tangent=activeRoute.getTangentAt(Math.min(0.999,dispatch.progress));
+          activeCart.group.position.copy(point);
+          activeCart.group.rotation.y=Math.atan2(tangent.x,tangent.z);
+          if(dispatch.progress>=1){dispatch.mode='unloading';dispatch.unload=0;}
+        }else if(dispatch.mode==='unloading'){
+          dispatch.unload=Math.min(1,dispatch.unload+delta*0.42);
+          activeCart.group.rotation.z=-0.48*dispatch.unload;
+          activeCart.oreLumps.forEach((rock,i)=>{
+            const fade=Math.max(0,1-dispatch.unload*1.35);
+            rock.scale.setScalar((0.8+(i%3)*0.12)*fade);
+          });
+          unloadingOre.forEach((rock,i)=>{
+            const reveal=Math.min(1,Math.max(0,(dispatch.unload-(i/12)*0.55)*2.2));
+            const scale=0.72+((i%3)*0.12);
+            rock.scale.set(scale*reveal,scale*reveal,scale*reveal);
+          });
+          if(dispatch.unload>=1){dispatch.mode='returning';dispatch.progress=1;activeCart.group.rotation.z=0;}
+        }else if(dispatch.mode==='returning'){
+          dispatch.progress=Math.max(0,dispatch.progress-delta*haulSpeed);
+          const point=activeRoute.getPointAt(dispatch.progress);
+          const tangent=activeRoute.getTangentAt(Math.max(0.001,dispatch.progress));
+          activeCart.group.position.copy(point);
+          activeCart.group.rotation.y=Math.atan2(-tangent.x,-tangent.z);
+          if(dispatch.progress<=0){
+            activeCart.group.position.copy(activeCart.start);
+            activeCart.group.rotation.set(0,0,0);
+            activeCart.oreLumps.forEach((rock,i)=>rock.scale.setScalar(0.8+(i%3)*0.12));
+            dispatch.active=(dispatch.active+1)%mineOreCarts.length;
+            dispatch.progress=0;
+            dispatch.mode='outbound';
+          }
+        }
+      }
       const cycleLength=24;
       const signalState=(axis,index)=>{
         const phase=(elapsed+(index%5)*1.35+Math.floor(index/5)*0.85)%cycleLength;
