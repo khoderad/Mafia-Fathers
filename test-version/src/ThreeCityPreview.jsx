@@ -1067,10 +1067,15 @@ export default function ThreeCityPreview({ onSelect }) {
       fallbackTraffic.add(car);
     });
     scene.add(fallbackTraffic);
+    renderer.domElement.dataset.trafficVehicles = String(trafficPlacements.length);
 
     const carLoader = new FBXLoader();
     carLoader.load('/models/LowPoly_Cars_01_fbx.FBX', (carAsset) => {
+      // Keep the validated visible low-poly traffic in place. The FBX pack's
+      // hierarchy has not yet been visually validated, so it must not replace
+      // the working street vehicles and make them disappear.
       if (carsDisposed) return;
+      return;
       try {
         carAsset.updateMatrixWorld(true);
         // Select the largest complete vehicle mesh/group from the FBX pack.
