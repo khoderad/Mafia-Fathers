@@ -5142,3 +5142,9 @@
  .game-app .game-nav button span{font-size:25px!important}
  .game-app .game-nav button small{font-size:6px!important}
 }
+
+
+/* Native WebGL city renderer (Three.js migration preview). */
+.three-city-map-host{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#17617a;pointer-events:none;}
+.three-city-canvas{display:block;width:100%;height:100%;outline:0;}
+.three-map-error{display:grid;place-items:center;width:100%;height:100%;color:#f3dfb2;background:#182b31;font:600 22px sans-serif;}
