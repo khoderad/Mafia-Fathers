@@ -1174,7 +1174,7 @@ export default function ThreeCityPreview({ onSelect }) {
         car.position.z=route.startZ+(route.endZ-route.startZ)*t;
         wheels.forEach(wheel=>{wheel.rotation.z-=vehicle.speed*delta*1.7;});
       });
-      renderer.domElement.setAttribute('data-traffic-progress',trafficVehicles[0]?.progress.toFixed(5) ?? '');
+      renderer.domElement.setAttribute('data-traffic-progress',trafficVehicles[0] ? `${trafficVehicles[0].car.position.x.toFixed(3)},${trafficVehicles[0].car.position.z.toFixed(3)}` : '');
       controls.update();
       updateShoreWaves(performance.now() * 0.001);
       renderer.render(scene, camera);
