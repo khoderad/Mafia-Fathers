@@ -379,12 +379,30 @@ function addInstancedCity(scene, isNight = false) {
       lotIndex++;
     }
   }));
-  // Upgrade six homes nearest the civic landmark into a compact residential skyline.
+  // Keep the six landmark-adjacent towers, then randomly distribute enough
+  // additional towers to make exactly half of all residential plots skyscrapers.
   const townHallAnchor=toWorld(1144,545);
-  const skylineLots=lotCenters.filter(lot=>lot.type==='home')
+  const residentialLots=lotCenters.filter(lot=>lot.type==='home'||lot.type==='largeHome');
+  const landmarkTowers=residentialLots
     .map(lot=>({...lot,distance:Math.hypot(lot.x-townHallAnchor.x,lot.z-townHallAnchor.z)}))
     .sort((a,b)=>a.distance-b.distance).slice(0,6);
-  skylineLots.forEach(lot=>{lotCenters[lot.index].type='skylineHome';structureTypes[lot.index]='skylineHome';});
+  const stableRandom=lot=>{
+    const value=Math.sin((lot.index+1)*127.1+311.7)*43758.5453123;
+    return value-Math.floor(value);
+  };
+  const targetTowerCount=Math.ceil(residentialLots.length*0.5);
+  const selectedIds=new Set(landmarkTowers.map(lot=>lot.index));
+  const randomCandidates=residentialLots
+    .filter(lot=>!selectedIds.has(lot.index))
+    .sort((a,b)=>stableRandom(a)-stableRandom(b));
+  for(const lot of randomCandidates){
+    if(selectedIds.size>=targetTowerCount)break;
+    selectedIds.add(lot.index);
+  }
+  selectedIds.forEach(index=>{
+    lotCenters[index].type='skylineHome';
+    structureTypes[index]='skylineHome';
+  });
   lots.instanceMatrix.needsUpdate=true;
   if(lots.instanceColor)lots.instanceColor.needsUpdate=true;
   // Plot pads intentionally stay out of the render: the island itself is one continuous grass surface.
@@ -498,7 +516,7 @@ function addInstancedCity(scene, isNight = false) {
     roofs.setMatrixAt(buildingIndex,dummy.matrix);
     const residentialRoof=['#b85f43','#c77a4e','#9b6650','#d0a36f','#6f8278','#8e7770'];
     const civicRoof=['#8c7770','#a58b69','#6f8278','#b38b62'];
-    const roofColor=(lot.type==='home'||lot.type==='largeHome')
+    const roofColor=(lot.type==='home'||lot.type==='largeHome'||lot.type==='skylineHome')
       ? residentialRoof[(seed+Math.floor(seed/7))%residentialRoof.length]
       : civicRoof[seed%civicRoof.length];
     roofs.setColorAt(buildingIndex,new THREE.Color(roofColor));
