@@ -583,10 +583,10 @@ export default function ThreeWorldTerrain({ isNight = false }) {
     const personHeadGeometry = new THREE.SphereGeometry(3.1, 7, 6);
     const personLegGeometry = new THREE.CylinderGeometry(1.05, 1.2, 7, 5);
     for (let index = 0; index < 20; index += 1) {
-      const cx = 420 + (index % 5) * 430;
-      const cy = 420 + Math.floor(index / 5) * 650;
+      const [cx, cy] = parkCenters[Math.floor(index / 4)];
       const route = [
-        [cx, cy], [cx + 58, cy], [cx + 58, cy + 74], [cx, cy + 74]
+        [cx - 43, cy - 43], [cx + 43, cy - 43],
+        [cx + 43, cy + 43], [cx - 43, cy + 43]
       ];
       const person = new THREE.Group();
       const clothing = mat(pedestrianMaterials[index % pedestrianMaterials.length]);
