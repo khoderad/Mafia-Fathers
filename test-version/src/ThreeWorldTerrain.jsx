@@ -44,7 +44,7 @@ export default function ThreeWorldTerrain() {
     scene.background = new THREE.Color('#123d4c');
 
     const camera = new THREE.OrthographicCamera(-1750, 1750, 1300, -1300, 0.1, 9000);
-    camera.position.set(1750, 4200, -1300);
+    camera.position.set(1750, 4200, 0);
     camera.up.set(0, 0, 1);
     camera.lookAt(1750, 0, -1300);
 
@@ -387,6 +387,10 @@ export default function ThreeWorldTerrain() {
       if (spec.roof === 'gable') {
         const ridge = box(group, spec.w * 0.72, 2.5, 5, mat('#d7c4a0'), 0, 17 + height, 0);
         ridge.rotation.z = 0;
+        const roofSlopeA = box(group, spec.w * 0.52, 2, spec.d * 0.62, mat(roofColor), -spec.w * 0.22, 15 + height, 0);
+        roofSlopeA.rotation.z = -0.42;
+        const roofSlopeB = box(group, spec.w * 0.52, 2, spec.d * 0.62, mat(roofColor), spec.w * 0.22, 15 + height, 0);
+        roofSlopeB.rotation.z = 0.42;
       } else {
         const parapetMat = mat('#d8d0bd');
         box(group, spec.w + 3, 3, 2, parapetMat, 0, 15 + height, -spec.d / 2);
