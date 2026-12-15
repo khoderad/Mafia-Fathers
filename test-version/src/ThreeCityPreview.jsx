@@ -1021,6 +1021,16 @@ export default function ThreeCityPreview({ onSelect }) {
     const horizontalRoads=[760,1190,1620,2035,2480];
     const verticalRoads=[646,978,1310,1642,1974];
     const routeDefinitions = [];
+    // Hard traffic boundary: cars may only occupy the actual island land polygon.
+    const isInsideIsland=(x,z)=>{
+      let inside=false;
+      for(let i=0,j=innerIslandPoints.length-1;i<innerIslandPoints.length;j=i++){
+        const a=innerIslandPoints[i],b=innerIslandPoints[j];
+        const crosses=((a.y>z)!==(b.y>z))&&(x<(b.x-a.x)*(z-a.y)/(b.y-a.y+1e-9)+a.x);
+        if(crosses)inside=!inside;
+      }
+      return inside;
+    };
     horizontalRoads.forEach((y,row)=>{
       routeDefinitions.push({x1:520,y1:y,x2:2100,y2:y,laneSide:1,axis:'mainA',row});
       routeDefinitions.push({x1:2100,y1:y,x2:520,y2:y,laneSide:1,axis:'mainA',row});
@@ -1097,8 +1107,21 @@ export default function ThreeCityPreview({ onSelect }) {
         startX:a.x+nx*laneOffset,startZ:a.z+nz*laneOffset,
         endX:b.x+nx*laneOffset,endZ:b.z+nz*laneOffset,
         length,angle:Math.atan2(-dz,dx),axis:definition.axis,
-        crossings:[]
+        crossings:[],safeStart:0,safeEnd:1
       };
+      // Sample the entire street segment against the island shoreline. Trim
+      // any part that reaches water; vehicles are never allowed beyond land.
+      const safeSamples=[];
+      for(let sample=0;sample<=200;sample++){
+        const t=sample/200;
+        const px=route.startX+(route.endX-route.startX)*t;
+        const pz=route.startZ+(route.endZ-route.startZ)*t;
+        if(isInsideIsland(px,pz))safeSamples.push(t);
+      }
+      if(safeSamples.length<20)continue;
+      route.safeStart=Math.max(0,safeSamples[0]+0.006);
+      route.safeEnd=Math.min(1,safeSamples[safeSamples.length-1]-0.006);
+      if(route.safeEnd-route.safeStart<0.2)continue;
       if(definition.axis==='mainA'){
         verticalRoads.forEach((crossX,col)=>{
           const t=(crossX-definition.x1)/(definition.x2-definition.x1);
@@ -1136,8 +1159,8 @@ export default function ThreeCityPreview({ onSelect }) {
           rearLamp.position.set(-1.29,0.66,z);car.add(rearLamp);
         });
         car.scale.set(0.78,0.9,0.72);
-        const progress=random();
-        const lateralJitter=(random()-0.5)*0.16;
+        const progress=route.safeStart+random()*(route.safeEnd-route.safeStart);
+        const lateralJitter=(random()-0.5)*0.08;
         car.position.set(
           route.startX+(route.endX-route.startX)*progress+nx*lateralJitter,
           0.94,
@@ -1242,6 +1265,7 @@ export default function ThreeCityPreview({ onSelect }) {
       trafficVehicles.forEach(vehicle=>{
         const {car,route,wheels}=vehicle;
         let nextProgress=vehicle.progress+(vehicle.speed*delta/route.length);
+        if(nextProgress>route.safeEnd)nextProgress=route.safeStart;
         let stopAt=null;
         for(const crossing of route.crossings){
           if(crossing.t>=vehicle.progress-0.002){
@@ -1275,7 +1299,7 @@ export default function ThreeCityPreview({ onSelect }) {
         for(let pass=0;pass<2;pass++){
           for(let i=group.length-1;i>0;i--){
             const front=group[i],behind=group[i-1];
-            if(front.progress-behind.progress<gap) behind.progress=Math.max(0,front.progress-gap);
+            if(front.progress-behind.progress<gap) behind.progress=Math.max(group[0].route.safeStart,front.progress-gap);
           }
         }
         // Do not let the leading car wrap into a car that is still near route start.
