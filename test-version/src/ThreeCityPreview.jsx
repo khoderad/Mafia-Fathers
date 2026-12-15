@@ -722,7 +722,9 @@ function addInstancedCity(scene, isNight = false) {
       [right-setback*1.25,height-floorH*0.18],
       [right-setback*1.25,height]
     ];
-    if(roofStyle===0){
+    if(type==='skylineHome'){
+      // Flat stepped crown; the upper setback forms a clean modern roof terrace.
+    } else if(roofStyle===0){
       points.push([0,height+roofLift],[left+setback*1.25,height]);
     } else if(roofStyle===1){
       points.push([left+setback*1.25,height],[left+setback*1.25,height-floorH*0.18]);
