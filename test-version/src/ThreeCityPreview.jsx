@@ -953,13 +953,13 @@ export default function ThreeCityPreview({ onSelect }) {
     ];
     const snowMaterial=new THREE.MeshStandardMaterial({color:'#e4e6df',roughness:0.95});
     const mountainPeaks=[
-      // Keep the original ridge and remove only the westernmost peaks that intrude into the houses.
-      [-3,-21,14,7],[9,-18,20,10],[20,-13,12,7],
-      [-6,-8,15,8],[5,-7,25,11],[16,-3,17,9],[25,2,13,7],
-      [-4,10,14,7],[7,11,21,10],[18,14,15,8],
-      [-7,23,16,8],[5,23,12,7],[15,24,18,9],
-      [-1,-1,19,9],[11,2,13,7],[26,-5,10,6],
-      [-9,-14,12,7],[3,16,17,8],[22,9,11,6]
+      // One dominant future mining mountain, plus at most four smaller peaks in a clean linear ridge.
+      // No mine entrance, mining equipment, rail line, or second island is added in this phase.
+      [0,0,38,17],
+      [-25,-10,19,10],
+      [-13,-5,16,8],
+      [14,6,18,9],
+      [27,11,15,8]
     ];
     mountainPeaks.forEach(([ox,oz,height,radius],index)=>{
       const position=new THREE.Vector2(
