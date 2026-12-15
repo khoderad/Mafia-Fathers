@@ -1043,10 +1043,10 @@ export default function ThreeCityPreview({ onSelect }) {
       {color:'#d27b38',emissive:'#623412'},
       {color:'#a9b5c2',emissive:'#46505c'}
     ];
-    const glassMaterial = new THREE.MeshStandardMaterial({color:'#344c5a',emissive:'#14232d',emissiveIntensity:isNight?0.34:0.03,roughness:0.25,metalness:0.18});
+    const glassMaterial = new THREE.MeshStandardMaterial({color:'#526b78',emissive:'#203746',emissiveIntensity:isNight?0.55:0.08,roughness:0.22,metalness:0.12});
     const tireMaterial = new THREE.MeshStandardMaterial({color:'#25282b',roughness:0.95});
-    const headlampMaterial = new THREE.MeshStandardMaterial({color:'#fff1bf',emissive:'#ffcf69',emissiveIntensity:isNight?3.2:0.35,roughness:0.25});
-    const taillampMaterial = new THREE.MeshStandardMaterial({color:'#ff5148',emissive:'#ff1710',emissiveIntensity:isNight?2.6:0.22,roughness:0.25});
+    const headlampMaterial = new THREE.MeshBasicMaterial({color:isNight?'#fff2bd':'#fff0c4'});
+    const taillampMaterial = new THREE.MeshBasicMaterial({color:'#ff3028'});
 
     routeDefinitions.forEach((definition,routeIndex)=>{
       const {x1,y1,x2,y2,laneSide}=definition;
@@ -1054,7 +1054,7 @@ export default function ThreeCityPreview({ onSelect }) {
       const dx=b.x-a.x,dz=b.z-a.z;
       const length=Math.hypot(dx,dz)||1;
       const nx=-dz/length,nz=dx/length;
-      const laneOffset=laneSide*0.42;
+      const laneOffset=laneSide*0.22;
       const route={
         startX:a.x+nx*laneOffset,startZ:a.z+nz*laneOffset,
         endX:b.x+nx*laneOffset,endZ:b.z+nz*laneOffset,
@@ -1066,8 +1066,8 @@ export default function ThreeCityPreview({ onSelect }) {
         const paint=carPalette[Math.floor(random()*carPalette.length)];
         const bodyMaterial=new THREE.MeshStandardMaterial({
           color:paint.color,emissive:paint.emissive,
-          emissiveIntensity:isNight?0.72:0.07,
-          roughness:0.58,metalness:0.1
+          emissiveIntensity:isNight?1.05:0.12,
+          roughness:0.52,metalness:0.08
         });
         const body=new THREE.Mesh(new THREE.BoxGeometry(2.55,0.68,1.22),bodyMaterial);
         body.position.y=0.62;body.castShadow=true;body.receiveShadow=true;car.add(body);
@@ -1084,12 +1084,12 @@ export default function ThreeCityPreview({ onSelect }) {
           const rearLamp=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.13,0.16),taillampMaterial);
           rearLamp.position.set(-1.29,0.66,z);car.add(rearLamp);
         });
-        car.scale.set(0.9,1.05,0.88);
+        car.scale.set(0.78,0.9,0.72);
         const progress=random();
         const lateralJitter=(random()-0.5)*0.16;
         car.position.set(
           route.startX+(route.endX-route.startX)*progress+nx*lateralJitter,
-          1.62,
+          0.94,
           route.startZ+(route.endZ-route.startZ)*progress+nz*lateralJitter
         );
         car.rotation.y=route.angle;
@@ -1170,6 +1170,7 @@ export default function ThreeCityPreview({ onSelect }) {
         vehicle.progress=(vehicle.progress+(vehicle.speed*delta/route.length))%1;
         const t=vehicle.progress;
         car.position.x=route.startX+(route.endX-route.startX)*t;
+        car.position.y=0.94;
         car.position.z=route.startZ+(route.endZ-route.startZ)*t;
         wheels.forEach(wheel=>{wheel.rotation.z-=vehicle.speed*delta*1.7;});
       });
