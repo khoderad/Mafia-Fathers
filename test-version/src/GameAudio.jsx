@@ -211,7 +211,7 @@ function startSoundscape() {
       if (beat % 2 === 0) playHat(at + 0.29);
       beat = (beat + 1) % 16;
     }, 300);
-    music.gain.setTargetAtTime(0.42, context.currentTime, 0.8);
+    music.gain.setTargetAtTime((nodes.musicLevel ?? 0.48) * 0.52, context.currentTime, 0.8);
   };
   const stopNightMusic = () => {
     if (nodes.nightTimer) window.clearInterval(nodes.nightTimer);
