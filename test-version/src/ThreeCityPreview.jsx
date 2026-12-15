@@ -239,12 +239,12 @@ function addInstancedCity(scene, isNight = false) {
   addLampRun(roadEdgeX2,roadEdgeY1,roadEdgeX2,roadEdgeY2);
   addLampRun(roadEdgeX2,roadEdgeY2,roadEdgeX1,roadEdgeY2);
   addLampRun(roadEdgeX1,roadEdgeY2,roadEdgeX1,roadEdgeY1);
-  const lampPoleMaterial=new THREE.MeshStandardMaterial({color:'#39434a',roughness:0.72,metalness:0.45});
-  const lampArmMaterial=new THREE.MeshStandardMaterial({color:'#48545a',roughness:0.65,metalness:0.5});
+  const lampPoleMaterial=new THREE.MeshStandardMaterial({color:'#66736f',roughness:0.72,metalness:0.35});
+  const lampArmMaterial=new THREE.MeshStandardMaterial({color:'#89918a',roughness:0.65,metalness:0.38});
   const lampGlowMaterial=new THREE.MeshStandardMaterial({
-    color:isNight?'#fff0bd':'#87908b',
-    emissive:isNight?'#ffd36a':'#000000',
-    emissiveIntensity:isNight?3.2:0,
+    color:isNight?'#fff0bd':'#e6d7ae',
+    emissive:isNight?'#ffd36a':'#6d6249',
+    emissiveIntensity:isNight?3.2:0.16,
     roughness:0.28
   });
   const lampPoleMesh=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.055,0.09,3.8,7),lampPoleMaterial,lampLocations.length);
