@@ -1010,147 +1010,100 @@ export default function ThreeCityPreview({ onSelect }) {
 
     const city = addInstancedCity(scene,isNight);
 
-    // Keep clearly visible traffic on the streets immediately. The FBX model
-    // replaces these cars only after it has loaded and passed geometry checks.
-    let carsDisposed = false;
-    const trafficPlacements = [];
-    const addTraffic = (x1,y1,x2,y2,count,laneSide) => {
-      for(let i=0;i<count;i++){
-        const t=(i+0.5)/count;
-        const mapX=x1+(x2-x1)*t, mapY=y1+(y2-y1)*t;
-        const world=city.toWorld(mapX,mapY);
-        const a=city.toWorld(x1,y1), b=city.toWorld(x2,y2);
-        const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1;
-        const nx=-dz/len,nz=dx/len;
-        trafficPlacements.push({x:world.x+nx*laneSide*0.08,z:world.z+nz*laneSide*0.08,angle:Math.atan2(-dz,dx)});
-      }
+    // Randomized, animated street traffic. Vehicles follow real street axes
+    // and wrap around their route so the city never looks like a static grid.
+    const trafficVehicles = [];
+    let randomSeed = 20261215;
+    const random = () => {
+      randomSeed = (randomSeed * 1664525 + 1013904223) >>> 0;
+      return randomSeed / 4294967296;
     };
+    const routeDefinitions = [];
     [760,1190,1620,2035,2480].forEach(y=>{
-      addTraffic(520,y,2100,y,5,1);
-      addTraffic(2100,y,520,y,5,-1);
+      routeDefinitions.push({x1:520,y1:y,x2:2100,y2:y,laneSide:1});
+      routeDefinitions.push({x1:2100,y1:y,x2:520,y2:y,laneSide:1});
     });
     [646,978,1310,1642,1974].forEach(x=>{
-      addTraffic(x,620,x,2580,4,1);
-      addTraffic(x,2580,x,620,4,-1);
+      routeDefinitions.push({x1:x,y1:620,x2:x,y2:2580,laneSide:1});
+      routeDefinitions.push({x1:x,y1:2580,x2:x,y2:620,laneSide:1});
     });
+    for(let i=routeDefinitions.length-1;i>0;i--){
+      const j=Math.floor(random()*(i+1));
+      [routeDefinitions[i],routeDefinitions[j]]=[routeDefinitions[j],routeDefinitions[i]];
+    }
 
     const fallbackTraffic = new THREE.Group();
-    fallbackTraffic.name = 'visible-traffic-fallback';
-    const fallbackMaterials = {
-      body: new THREE.MeshStandardMaterial({color:'#f0c94b',emissive:'#5a3210',emissiveIntensity:0.12,roughness:0.62,metalness:0.08}),
-      dark: new THREE.MeshStandardMaterial({color:'#2678c9',emissive:'#08284b',emissiveIntensity:0.12,roughness:0.62,metalness:0.08}),
-      red: new THREE.MeshStandardMaterial({color:'#e84b3c',emissive:'#4b100b',emissiveIntensity:0.12,roughness:0.62,metalness:0.08}),
-      glass: new THREE.MeshStandardMaterial({color:'#253d4b',roughness:0.28,metalness:0.18}),
-      tire: new THREE.MeshStandardMaterial({color:'#202326',roughness:0.95}),
-      lamp: new THREE.MeshStandardMaterial({color:'#f4d58a',emissive:'#d49b3b',emissiveIntensity:0.45,roughness:0.35})
-    };
-    trafficPlacements.forEach((spot,index)=>{
-      const car=new THREE.Group();
-      const bodyMat=index%5===0?fallbackMaterials.red:index%3===0?fallbackMaterials.dark:fallbackMaterials.body;
-      const body=new THREE.Mesh(new THREE.BoxGeometry(2.55,0.68,1.22),bodyMat);
-      body.position.y=0.62; body.castShadow=true; body.receiveShadow=true; car.add(body);
-      const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.34,0.58,1.02),fallbackMaterials.glass);
-      cabin.position.set(-0.08,1.19,0); cabin.castShadow=true; car.add(cabin);
-      [-0.78,0.78].forEach(x=>[-0.55,0.55].forEach(z=>{
-        const wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.25,0.25,0.18,10),fallbackMaterials.tire);
-        wheel.rotation.x=Math.PI/2; wheel.position.set(x,0.32,z); car.add(wheel);
-      }));
-      [-0.43,0.43].forEach(z=>{
-        const headlight=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.13,0.16),fallbackMaterials.lamp);
-        headlight.position.set(1.29,0.66,z); car.add(headlight);
-      });
-      car.scale.set(0.9,1.05,0.88);
-      car.position.set(spot.x,1.62,spot.z);
-      car.rotation.y=spot.angle;
-      car.userData.isTrafficVehicle=true;
-      car.userData.trafficIndex=index;
-      car.traverse(part=>{part.renderOrder=10;});
-      fallbackTraffic.add(car);
+    fallbackTraffic.name = 'animated-visible-traffic';
+    const carPalette = [
+      {color:'#f0c94b',emissive:'#6b4a12'},
+      {color:'#2678c9',emissive:'#123d69'},
+      {color:'#e84b3c',emissive:'#641c16'},
+      {color:'#e7e0d1',emissive:'#625b4b'},
+      {color:'#3c9b68',emissive:'#174a2d'},
+      {color:'#d27b38',emissive:'#623412'},
+      {color:'#a9b5c2',emissive:'#46505c'}
+    ];
+    const glassMaterial = new THREE.MeshStandardMaterial({color:'#344c5a',emissive:'#14232d',emissiveIntensity:isNight?0.34:0.03,roughness:0.25,metalness:0.18});
+    const tireMaterial = new THREE.MeshStandardMaterial({color:'#25282b',roughness:0.95});
+    const headlampMaterial = new THREE.MeshStandardMaterial({color:'#fff1bf',emissive:'#ffcf69',emissiveIntensity:isNight?3.2:0.35,roughness:0.25});
+    const taillampMaterial = new THREE.MeshStandardMaterial({color:'#ff5148',emissive:'#ff1710',emissiveIntensity:isNight?2.6:0.22,roughness:0.25});
+
+    routeDefinitions.forEach((definition,routeIndex)=>{
+      const {x1,y1,x2,y2,laneSide}=definition;
+      const a=city.toWorld(x1,y1), b=city.toWorld(x2,y2);
+      const dx=b.x-a.x,dz=b.z-a.z;
+      const length=Math.hypot(dx,dz)||1;
+      const nx=-dz/length,nz=dx/length;
+      const laneOffset=laneSide*0.42;
+      const route={
+        startX:a.x+nx*laneOffset,startZ:a.z+nz*laneOffset,
+        endX:b.x+nx*laneOffset,endZ:b.z+nz*laneOffset,
+        length,angle:Math.atan2(-dz,dx)
+      };
+      const count=routeIndex<10?5:4;
+      for(let i=0;i<count;i++){
+        const car=new THREE.Group();
+        const paint=carPalette[Math.floor(random()*carPalette.length)];
+        const bodyMaterial=new THREE.MeshStandardMaterial({
+          color:paint.color,emissive:paint.emissive,
+          emissiveIntensity:isNight?0.72:0.07,
+          roughness:0.58,metalness:0.1
+        });
+        const body=new THREE.Mesh(new THREE.BoxGeometry(2.55,0.68,1.22),bodyMaterial);
+        body.position.y=0.62;body.castShadow=true;body.receiveShadow=true;car.add(body);
+        const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.34,0.58,1.02),glassMaterial);
+        cabin.position.set(-0.08,1.19,0);cabin.castShadow=true;car.add(cabin);
+        const wheels=[];
+        [-0.78,0.78].forEach(x=>[-0.55,0.55].forEach(z=>{
+          const wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.25,0.25,0.18,10),tireMaterial);
+          wheel.rotation.x=Math.PI/2;wheel.position.set(x,0.32,z);car.add(wheel);wheels.push(wheel);
+        }));
+        [-0.43,0.43].forEach(z=>{
+          const frontLamp=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.13,0.16),headlampMaterial);
+          frontLamp.position.set(1.29,0.66,z);car.add(frontLamp);
+          const rearLamp=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.13,0.16),taillampMaterial);
+          rearLamp.position.set(-1.29,0.66,z);car.add(rearLamp);
+        });
+        car.scale.set(0.9,1.05,0.88);
+        const progress=random();
+        const lateralJitter=(random()-0.5)*0.16;
+        car.position.set(
+          route.startX+(route.endX-route.startX)*progress+nx*lateralJitter,
+          1.62,
+          route.startZ+(route.endZ-route.startZ)*progress+nz*lateralJitter
+        );
+        car.rotation.y=route.angle;
+        car.userData.isTrafficVehicle=true;
+        car.userData.trafficIndex=trafficVehicles.length;
+        car.traverse(part=>{part.renderOrder=10;});
+        fallbackTraffic.add(car);
+        trafficVehicles.push({car,route,progress,speed:2.4+random()*1.8,wheels,direction:1});
+      }
     });
     scene.add(fallbackTraffic);
-    renderer.domElement.dataset.trafficVehicles = String(trafficPlacements.length);
+    renderer.domElement.dataset.trafficVehicles = String(trafficVehicles.length);
+    renderer.domElement.dataset.trafficMoving = 'true';
 
-    const carLoader = new FBXLoader();
-    carLoader.load('/models/LowPoly_Cars_01_fbx.FBX', (carAsset) => {
-      // Keep the validated visible low-poly traffic in place. The FBX pack's
-      // hierarchy has not yet been visually validated, so it must not replace
-      // the working street vehicles and make them disappear.
-      if (carsDisposed) return;
-      return;
-      try {
-        carAsset.updateMatrixWorld(true);
-        // Select the largest complete vehicle mesh/group from the FBX pack.
-        let vehicleSource = carAsset;
-        let bestVehicleScore = 0;
-        carAsset.traverse((node) => {
-          if (!node.isMesh) return;
-          node.updateMatrixWorld(true);
-          const bounds = new THREE.Box3().setFromObject(node);
-          const size = bounds.getSize(new THREE.Vector3());
-          const length = Math.max(size.x,size.z);
-          const width = Math.min(size.x,size.z);
-          const score = length*width*Math.max(size.y,0.1);
-          if(length>0.2 && width>0.08 && score>bestVehicleScore){
-            bestVehicleScore=score;
-            vehicleSource=node;
-          }
-        });
-        // Prefer a top-level group when it contains the chosen mesh, preserving
-        // the vehicle's wheels/body hierarchy instead of cloning one component.
-        let parent=vehicleSource;
-        while(parent.parent && parent.parent!==carAsset) parent=parent.parent;
-        if(parent.parent===carAsset) vehicleSource=parent;
-        vehicleSource.updateMatrixWorld(true);
-        const sourceBounds=new THREE.Box3().setFromObject(vehicleSource);
-        const sourceSize=sourceBounds.getSize(new THREE.Vector3());
-        const horizontalLength=Math.max(sourceSize.x,sourceSize.z);
-        if(!Number.isFinite(horizontalLength)||horizontalLength<0.2||bestVehicleScore<=0) throw new Error('FBX contains no measurable vehicle mesh');
-        const scaleToCity=2.65/horizontalLength;
-        const sourceCenter=sourceBounds.getCenter(new THREE.Vector3());
-        const template=vehicleSource.clone(true);
-        template.scale.setScalar(scaleToCity);
-        template.position.set(-sourceCenter.x*scaleToCity,-sourceBounds.min.y*scaleToCity,-sourceCenter.z*scaleToCity);
-        template.traverse(node=>{
-          if(node.isMesh){
-            node.castShadow=true;
-            node.receiveShadow=true;
-            if(node.material){
-              const materials=Array.isArray(node.material)?node.material:[node.material];
-              materials.forEach(mat=>{mat.side=THREE.DoubleSide;});
-            }
-          }
-        });
-        template.updateMatrixWorld(true);
-        const normalizedBounds=new THREE.Box3().setFromObject(template);
-        const normalizedSize=normalizedBounds.getSize(new THREE.Vector3());
-        if(!Number.isFinite(normalizedSize.x)||normalizedSize.x<0.2||normalizedSize.z<0.2) throw new Error('Normalized FBX vehicle has invalid dimensions');
-        const longAxisIsX=sourceSize.x>=sourceSize.z;
-        const axisCorrection=longAxisIsX?Math.PI/2:0;
-        const modelTraffic=new THREE.Group();
-        modelTraffic.name='fbx-traffic-vehicles';
-        trafficPlacements.forEach((spot,index)=>{
-          const vehicle=template.clone(true);
-          vehicle.position.x+=spot.x;
-          vehicle.position.z+=spot.z;
-          vehicle.rotation.y=spot.angle+axisCorrection;
-          vehicle.scale.multiplyScalar(0.62);
-          vehicle.position.y+=1.04;
-          vehicle.userData.isTrafficVehicle=true;
-          vehicle.userData.trafficIndex=index;
-          modelTraffic.add(vehicle);
-        });
-        scene.add(modelTraffic);
-        scene.remove(fallbackTraffic);
-        fallbackTraffic.traverse(node=>{
-          if(node.geometry) node.geometry.dispose();
-          if(node.material && !Array.isArray(node.material)) node.material.dispose();
-        });
-      } catch(error) {
-        console.error('FBX vehicle validation failed; keeping visible fallback traffic:',error);
-      }
-    }, undefined, (error) => {
-      console.error('Could not load Mafia Fathers traffic vehicle model; keeping visible fallback traffic:',error);
-    });
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let pointerStart = null;
@@ -1207,8 +1160,18 @@ export default function ThreeCityPreview({ onSelect }) {
     window.addEventListener('resize', resize);
 
     let frame = 0;
+    const trafficClock = new THREE.Clock();
     const animate = () => {
       frame = window.requestAnimationFrame(animate);
+      const delta=Math.min(trafficClock.getDelta(),0.05);
+      trafficVehicles.forEach(vehicle=>{
+        const {car,route,wheels}=vehicle;
+        vehicle.progress=(vehicle.progress+(vehicle.speed*delta/route.length))%1;
+        const t=vehicle.progress;
+        car.position.x=route.startX+(route.endX-route.startX)*t;
+        car.position.z=route.startZ+(route.endZ-route.startZ)*t;
+        wheels.forEach(wheel=>{wheel.rotation.z-=vehicle.speed*delta*1.7;});
+      });
       controls.update();
       updateShoreWaves(performance.now() * 0.001);
       renderer.render(scene, camera);
