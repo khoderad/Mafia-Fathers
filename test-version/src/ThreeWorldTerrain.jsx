@@ -136,41 +136,43 @@ export default function ThreeWorldTerrain() {
       return mesh;
     };
 
-    const horizontalRoads = [670, 1010, 1350, 1690, 2030];
-    const verticalRoads = [646, 978, 1310, 1642, 1974];
+    // Exact centerlines from CityMap.cityRoadSegments in App.jsx.
+    const horizontalRoads = [650, 990, 1330, 1670, 2010];
+    const verticalRoads = [630, 962, 1294, 1626, 1958];
     const roadWidth = 22;
     const sidewalkWidth = 4.5;
     const curbWidth = 1.4;
 
     horizontalRoads.forEach(y => {
-      addRoadStrip(300, y, 2300, y, roadWidth, roadMaterial, 1.8);
+      addRoadStrip(120, y, 2480, y, roadWidth, roadMaterial, 1.8);
       [-1, 1].forEach(side => {
         const offset = roadWidth / 2 + sidewalkWidth / 2;
-        addRoadStrip(300, y + side * offset, 2300, y + side * offset, sidewalkWidth, sidewalkMaterial, 1.2, 1.1);
-        addRoadStrip(300, y + side * (roadWidth / 2), 2300, y + side * (roadWidth / 2), curbWidth, curbMaterial, 1.4, 1.35);
+        addRoadStrip(120, y + side * offset, 2480, y + side * offset, sidewalkWidth, sidewalkMaterial, 1.2, 1.1);
+        addRoadStrip(120, y + side * (roadWidth / 2), 2480, y + side * (roadWidth / 2), curbWidth, curbMaterial, 1.4, 1.35);
       });
       // Broken center guide, deliberately subtle for the low-rise city scale.
-      for (let x = 315; x < 2290; x += 74) {
+      for (let x = 135; x < 2440; x += 74) {
         addRoadStrip(x, y, x + 34, y, 1.1, markingMaterial, 0.35, 1.15);
       }
     });
 
     verticalRoads.forEach(x => {
-      addRoadStrip(x, 300, x, 2900, roadWidth, roadMaterial, 1.8);
+      addRoadStrip(x, 120, x, 3070, roadWidth, roadMaterial, 1.8);
       [-1, 1].forEach(side => {
         const offset = roadWidth / 2 + sidewalkWidth / 2;
-        addRoadStrip(x + side * offset, 300, x + side * offset, 2900, sidewalkWidth, sidewalkMaterial, 1.2, 1.1);
-        addRoadStrip(x + side * (roadWidth / 2), 300, x + side * (roadWidth / 2), 2900, curbWidth, curbMaterial, 1.4, 1.35);
+        addRoadStrip(x + side * offset, 120, x + side * offset, 3070, sidewalkWidth, sidewalkMaterial, 1.2, 1.1);
+        addRoadStrip(x + side * (roadWidth / 2), 120, x + side * (roadWidth / 2), 3070, curbWidth, curbMaterial, 1.4, 1.35);
       });
-      for (let y = 315; y < 2890; y += 74) {
+      for (let y = 135; y < 3040; y += 74) {
         addRoadStrip(x, y, x, y + 34, 1.1, markingMaterial, 0.35, 1.15);
       }
     });
 
     // A continuous outer boulevard frames the 6x6 block district.
+    // Match the paved city perimeter in the SVG map (x=300..2300, y=320..2880).
     const boulevard = [
-      [285, 285, 2315, 285], [2315, 285, 2315, 2915],
-      [2315, 2915, 285, 2915], [285, 2915, 285, 285]
+      [300, 320, 2300, 320], [2300, 320, 2300, 2880],
+      [2300, 2880, 300, 2880], [300, 2880, 300, 320]
     ];
     boulevard.forEach(([x1, y1, x2, y2]) => {
       addRoadStrip(x1, y1, x2, y2, 42, roadMaterial, 1.8);
@@ -226,15 +228,16 @@ export default function ThreeWorldTerrain() {
       new THREE.MeshStandardMaterial({ color: '#668b50', roughness: 1 })
     ];
     const benchMaterial = new THREE.MeshStandardMaterial({ color: '#76583e', roughness: 0.9 });
-    const lawnGeometry = new THREE.BoxGeometry(190, 1.2, 194);
-    const pathLongGeometry = new THREE.BoxGeometry(12, 0.8, 178);
-    const pathCrossGeometry = new THREE.BoxGeometry(174, 0.8, 12);
-    const treeTrunkGeometry = new THREE.CylinderGeometry(2.1, 3.1, 17, 6);
-    const treeCrownGeometry = new THREE.ConeGeometry(12, 25, 7);
-    const treeCrownSmallGeometry = new THREE.ConeGeometry(9, 19, 7);
+    const lawnGeometry = new THREE.BoxGeometry(118, 1.2, 118);
+    const pathLongGeometry = new THREE.BoxGeometry(9, 0.8, 108);
+    const pathCrossGeometry = new THREE.BoxGeometry(108, 0.8, 9);
+    const treeTrunkGeometry = new THREE.CylinderGeometry(1.6, 2.3, 13, 6);
+    const treeCrownGeometry = new THREE.ConeGeometry(8, 18, 7);
+    const treeCrownSmallGeometry = new THREE.ConeGeometry(6, 13, 7);
     const benchSeatGeometry = new THREE.BoxGeometry(18, 2.2, 5);
     const benchLegGeometry = new THREE.BoxGeometry(2, 5, 2);
-    const parkCenters = [[812,1180],[1476,840],[1808,1520],[1144,1860]];
+    // Five permanent parks derived from the exact park sectors in cityBuildingPlan.
+    const parkCenters = [[2213,573],[1549,767],[553,1107],[1217,1787],[2213,2127]];
 
     parkCenters.forEach(([cx, cy], parkIndex) => {
       const park = new THREE.Group();
@@ -252,20 +255,20 @@ export default function ThreeWorldTerrain() {
 
       // Small circular planting beds and low-poly trees around the paths.
       const treeSpots = [
-        [-67,-69], [67,-69], [-67,69], [67,69], [-70,0], [70,0]
+        [-42,-42], [42,-42], [-42,42], [42,42]
       ];
       treeSpots.forEach(([tx,tz], treeIndex) => {
-        const bed = new THREE.Mesh(new THREE.CylinderGeometry(9,9,1.4,10), soilMaterial);
+        const bed = new THREE.Mesh(new THREE.CylinderGeometry(6,6,1.4,10), soilMaterial);
         bed.position.set(tx, 10.0, tz);
         park.add(bed);
         const trunk = new THREE.Mesh(treeTrunkGeometry, trunkMaterial);
-        trunk.position.set(tx, 18.5, tz);
+        trunk.position.set(tx, 16.5, tz);
         park.add(trunk);
         const crown = new THREE.Mesh(treeCrownGeometry, leafMaterials[(treeIndex + parkIndex) % leafMaterials.length]);
-        crown.position.set(tx, 37, tz);
+        crown.position.set(tx, 30, tz);
         park.add(crown);
         const crownTop = new THREE.Mesh(treeCrownSmallGeometry, leafMaterials[(treeIndex + parkIndex + 1) % leafMaterials.length]);
-        crownTop.position.set(tx, 48, tz);
+        crownTop.position.set(tx, 39, tz);
         park.add(crownTop);
       });
 
