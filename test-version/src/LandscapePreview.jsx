@@ -13,10 +13,6 @@ export default function LandscapePreview() {
     <main className="app game-app landscape-preview-app">
       <section className="content-grid city-screen">
         <div className="city-panel map-full-panel">
-          <div className="landscape-preview-badge" role="status">
-            <strong>MAFIA FATHERS · GRAPHICS LAB</strong>
-            <span>ISOLATED VISUAL TEST · NO LIVE GAME DATA</span>
-          </div>
           <div className="panel-heading map-heading" style={{ position: 'absolute', zIndex: 100, pointerEvents: 'auto' }}>
             <div>
               <p className="eyebrow">RENDERER COMPARISON</p>
