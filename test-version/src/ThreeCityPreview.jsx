@@ -1051,7 +1051,7 @@ export default function ThreeCityPreview({ onSelect }) {
     const mineCartMetal=new THREE.MeshStandardMaterial({color:'#493d31',metalness:0.32,roughness:0.82});
     const mineOreMaterial=new THREE.MeshStandardMaterial({color:'#77766d',roughness:1});
     const mineLampMaterial=new THREE.MeshStandardMaterial({color:'#ffd27a',emissive:'#ff9d32',emissiveIntensity:0.85});
-    const mineRailZ=11.2;
+    const mineRailZ=17;
     const minePortals=[];
     const mineOreCarts=[];
     mountainPeaks.forEach((peak,index)=>{
@@ -1115,20 +1115,35 @@ export default function ThreeCityPreview({ onSelect }) {
       }
 
       // Twin rails run from deep inside the cave out to the shared mine railway.
-      for(const side of [-1,1]){
-        const rail=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.1,10.8),mineRail);
-        rail.position.set(point.x+side*0.62,portalBase+0.12,point.y+1.25);
-        scene.add(rail);
+      // Sloped twin-rail branch from this cave down to the shared collector line.
+      const branchPoints=[];
+      for(let step=0;step<=20;step++){
+        const t=step/20;
+        const z=localZ+(mineRailZ-localZ)*t;
+        const blend=t*t*(3-2*t);
+        const railY=THREE.MathUtils.lerp(portalBase+0.12,mountainHeightAt(localX,z)+0.28,blend);
+        const p=mountainPoint(localX,z);
+        branchPoints.push(new THREE.Vector3(p.x,railY,p.y));
       }
-      for(let sleeper=0;sleeper<12;sleeper++){
+      for(const side of [-1,1]){
+        const railPoints=branchPoints.map(p=>new THREE.Vector3(p.x+side*0.62,p.y,p.z));
+        const railCurve=new THREE.CatmullRomCurve3(railPoints,false,'centripetal',0.08);
+        scene.add(new THREE.Mesh(new THREE.TubeGeometry(railCurve,48,0.105,8,false),mineRail));
+      }
+      for(let i=1;i<branchPoints.length-1;i+=2){
+        const p=branchPoints[i];
         const tie=new THREE.Mesh(new THREE.BoxGeometry(1.72,0.12,0.24),mineSleeper);
-        tie.position.set(point.x,portalBase+0.06,point.y-3.5+sleeper*0.88);
+        tie.position.set(p.x,p.y-0.13,p.z);
+        tie.castShadow=true;
         scene.add(tie);
       }
 
       // Open-top ore wagon: visible container, four steel wheels and a load of raw rock.
       const cartZ=point.y+1.85;
-      const cartY=portalBase+0.72;
+      const cartT=THREE.MathUtils.clamp((cartZ-localZ)/(mineRailZ-localZ),0,1);
+      const cartBlend=cartT*cartT*(3-2*cartT);
+      const cartRailY=THREE.MathUtils.lerp(portalBase+0.12,mountainHeightAt(localX,cartZ)+0.28,cartBlend);
+      const cartY=cartRailY+0.42;
       const oreCartGroup=new THREE.Group();
       const oreLumps=[];
       const chassis=new THREE.Mesh(new THREE.BoxGeometry(1.82,0.2,2.1),mineCartMetal);
@@ -1230,7 +1245,7 @@ export default function ThreeCityPreview({ onSelect }) {
     
     // One descending ore line leaves the shared three-mine collector and reaches the loading yard.
     const mineExitLocalPoints=[
-      [0,mineRailZ],[0,14.5],[0,18.5],[0,22.5],[0,26.5]
+      [0,mineRailZ],[0,19.5],[0,22.5],[0,25],[0,26.5]
     ];
     const mineExitCurve=new THREE.CatmullRomCurve3(
       mineExitLocalPoints.map(([x,z])=>{
@@ -1306,11 +1321,11 @@ export default function ThreeCityPreview({ onSelect }) {
       const entranceZ=peak.z+10.8+1.85;
       const localRoute=[
         [peak.x,entranceZ],
-        [peak.x,11.2],
-        [peak.x*0.72,11.2],
-        [peak.x*0.35,11.2],
-        [0,11.2],
-        [0,14.5],[0,18.5],[0,22.5],[0,26.5]
+        [peak.x,mineRailZ],
+        [peak.x*0.72,mineRailZ],
+        [peak.x*0.35,mineRailZ],
+        [0,mineRailZ],
+        [0,19.5],[0,22.5],[0,25],[0,26.5]
       ];
       const points=localRoute.map(([x,z])=>{
         const p=mountainPoint(x,z);
