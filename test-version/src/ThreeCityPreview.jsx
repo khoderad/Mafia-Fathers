@@ -943,6 +943,12 @@ export default function ThreeCityPreview({ onSelect }) {
       {x:0,z:-1.0,height:43,width:8.8,depth:13.5},
       {x:18,z:1.8,height:36,width:8.0,depth:12.0}
     ];
+    // Three smaller foothill ridges create a broad, supported descent for the ore railway.
+    const oreFoothills = [
+      {x:-8,z:24,height:8.5,width:8,depth:8},
+      {x:0,z:32,height:6.0,width:9,depth:9},
+      {x:8,z:41,height:3.8,width:9,depth:9}
+    ];
     const smoothMountain = (a,b,v) => {
       const t=THREE.MathUtils.clamp((v-a)/(b-a),0,1);
       return t*t*(3-2*t);
@@ -952,7 +958,7 @@ export default function ThreeCityPreview({ onSelect }) {
       mountainCenter.y + mountainAxis.y*x + mountainSide.y*z
     );
     const mountainHeightAt = (x,z) => {
-      const radial=Math.sqrt((x/31)**2+(z/27)**2);
+      const radial=Math.sqrt((x/31)**2+(z/60)**2);
       const footprint=1-smoothMountain(0.82,1.08,radial);
       const shore=smoothMountain(-27,-9,z);
       const baseY=-2.52+shore*2.62;
@@ -965,14 +971,20 @@ export default function ThreeCityPreview({ onSelect }) {
         const subsidiaryRidge=0.16*Math.exp(-Math.pow((x-p.x- (index-1)*3.2)/4.2,2)-Math.pow((z-p.z+7)/8,2));
         peaks+=p.height*(sharpPeak+subsidiaryRidge);
       });
+      let oreRidges=0;
+      oreFoothills.forEach(hill=>{
+        const dx=(x-hill.x)/hill.width;
+        const dz=(z-hill.z)/hill.depth;
+        oreRidges+=hill.height*Math.exp(-Math.pow(Math.abs(dx),1.65)-Math.pow(Math.abs(dz),1.7));
+      });
       const foothill=2.8*Math.exp(-Math.pow((z-2)/20,2))*Math.exp(-Math.pow(x/33,6));
       const rockRidges=1.0*Math.sin(x*1.16+z*0.52)+0.62*Math.sin(x*2.05-z*1.13)+0.34*Math.cos(z*1.82+x*0.31);
-      const relief=backbone+foothill+peaks+rockRidges*(0.35+Math.min(1,(backbone+peaks)/22)*1.5);
+      const relief=backbone+foothill+peaks+oreRidges+rockRidges*(0.35+Math.min(1,(backbone+peaks+oreRidges)/22)*1.5);
       return baseY+Math.max(0,relief)*footprint;
     };
 
     const mountainColumns=128;
-    const mountainRows=112;
+    const mountainRows=184;
     const mountainPositions=[];
     const mountainColors=[];
     const mountainIndices=[];
@@ -985,11 +997,11 @@ export default function ThreeCityPreview({ onSelect }) {
     const sandColor=new THREE.Color('#c0b38c');
     const vertexHeight=[];
     for(let row=0;row<mountainRows;row++){
-      const z=-30+(row/(mountainRows-1))*60;
+      const z=-30+(row/(mountainRows-1))*92;
       for(let col=0;col<mountainColumns;col++){
         const x=-34+(col/(mountainColumns-1))*68;
         const world=mountainPoint(x,z);
-        const radial=Math.sqrt((x/31)**2+(z/27)**2);
+        const radial=Math.sqrt((x/31)**2+(z/60)**2);
         const rawY=mountainHeightAt(x,z);
         const edgeFade=1-smoothMountain(0.88,1.12,radial);
         const y=THREE.MathUtils.lerp(-2.39,rawY,edgeFade);
@@ -1036,7 +1048,7 @@ export default function ThreeCityPreview({ onSelect }) {
       vertexColors:true,roughness:0.96,metalness:0.01,side:THREE.DoubleSide
     });
     const mountainRange=new THREE.Mesh(mountainGeometry,mountainMaterial);
-    mountainRange.name='three-distinct-connected-limestone-peaks';
+    mountainRange.name='three-connected-limestone-peaks-with-three-ore-foothills';
     mountainRange.castShadow=true;
     mountainRange.receiveShadow=true;
     scene.add(mountainRange);
@@ -1244,8 +1256,10 @@ export default function ThreeCityPreview({ onSelect }) {
 
     
     // One descending ore line leaves the shared three-mine collector and reaches the loading yard.
+    // A long, gently descending switchback runs over three lower foothills.
+    // The resulting grade stays comfortably below the requested 150-degree obtuse reference.
     const mineExitLocalPoints=[
-      [0,mineRailZ],[0,19.5],[0,22.5],[0,25],[0,26.5]
+      [0,mineRailZ],[-8,24],[0,32],[8,41],[0,50]
     ];
     const mineExitCurve=new THREE.CatmullRomCurve3(
       mineExitLocalPoints.map(([x,z])=>{
@@ -1274,8 +1288,8 @@ export default function ThreeCityPreview({ onSelect }) {
     }
 
     // Ore unloading platform at the foot of the descending line.
-    const depotLocal=mountainPoint(0,27.2);
-    const depotY=mountainHeightAt(0,27.2);
+    const depotLocal=mountainPoint(0,52.2);
+    const depotY=mountainHeightAt(0,52.2);
     const depotPlatform=new THREE.Mesh(
       new THREE.BoxGeometry(13,0.55,9),
       new THREE.MeshStandardMaterial({color:'#77796f',roughness:0.94})
@@ -1325,11 +1339,11 @@ export default function ThreeCityPreview({ onSelect }) {
         [peak.x*0.72,mineRailZ],
         [peak.x*0.35,mineRailZ],
         [0,mineRailZ],
-        [0,19.5],[0,22.5],[0,25],[0,26.5]
+        [-8,24],[0,32],[8,41],[0,50]
       ];
       const points=localRoute.map(([x,z])=>{
         const p=mountainPoint(x,z);
-        return new THREE.Vector3(p.x,mountainHeightAt(x,z)+0.72,p.y);
+        return new THREE.Vector3(p.x,mountainHeightAt(x,z)+0.42,p.y);
       });
       // Keep the first point exactly at the wagon's current home position.
       points[0].copy(cart.start);
