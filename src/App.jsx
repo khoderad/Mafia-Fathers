@@ -2,6 +2,29 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './supabaseClient';
 import AuthGate, { ResetPassword } from './AuthGate';
 
+/* Three reusable, layered 2.5D deciduous tree models for the city SVG map.
+   Variant 0: slim young tree; 1: medium rounded crown; 2: broad mature crown. */
+function MapTree({x=0,y=0,variant=0,scale=1}) {
+  const v=((variant%3)+3)%3;
+  const crowns=[{w:12},{w:16},{w:21}];
+  const p=crowns[v];
+  const leaves=v===0
+    ? [[-5,2,6,7],[-2,-5,7,9],[4,-9,6,8],[0,-14,5,7],[6,-3,6,7],[-6,-8,5,7]]
+    : v===1
+    ? [[-9,1,8,8],[0,2,9,9],[9,0,8,8],[-7,-8,9,9],[3,-10,10,10],[11,-8,7,8],[-1,-17,8,8],[-12,-14,6,7],[9,-18,7,8]]
+    : [[-12,2,10,9],[0,4,12,10],[13,1,10,9],[-18,-7,8,9],[-7,-9,11,10],[7,-9,12,11],[19,-8,8,9],[-13,-19,10,10],[1,-21,12,11],[15,-19,10,10],[-2,-30,8,9]];
+  return <g className={'map-tree-model map-tree-variant-'+v} transform={'translate('+x+' '+y+') scale('+scale+')'}>
+    <ellipse cx="1" cy="5" rx={p.w*1.08} ry="4.2" fill="#152d1d" opacity=".27"/>
+    <path d="M0 5Q-1 -5 -1 -16M0 -4L-7 -13M-1 -8L7 -17M0 -12L-3 -22M0 -8L12 -12M-1 -2L-11 -7" fill="none" stroke="#573c29" strokeWidth={v===2?3.2:2.5} strokeLinecap="round"/>
+    <path d="M0 4L-4 8M0 4L4 8M0 4L0 9" fill="none" stroke="#745039" strokeWidth="1.5" strokeLinecap="round"/>
+    {leaves.map(([lx,ly,rx,ry],i)=><ellipse key={'leaf-shadow-'+i} cx={lx+1.5} cy={ly+2} rx={rx} ry={ry} fill={i%2?'#174b2b':'#1c542e'} opacity=".9"/>)}
+    {leaves.map(([lx,ly,rx,ry],i)=><ellipse key={'leaf-mid-'+i} cx={lx} cy={ly} rx={rx*.9} ry={ry*.88} fill={['#28733a','#398b3e','#236535'][i%3]} stroke="#1b5b31" strokeWidth=".55"/>)}
+    {leaves.filter((_,i)=>i%2===0).map(([lx,ly,rx,ry],i)=><ellipse key={'leaf-light-'+i} cx={lx-rx*.2} cy={ly-ry*.25} rx={rx*.58} ry={ry*.48} fill={i%2?'#9acb59':'#78b94b'} opacity=".9"/>)}
+    {leaves.filter((_,i)=>i%3===1).map(([lx,ly,rx,ry],i)=><circle key={'leaf-glint-'+i} cx={lx-rx*.35} cy={ly-ry*.48} r={Math.max(1.1,rx*.18)} fill="#c0df79" opacity=".88"/>)}
+  </g>;
+}
+
+
 const faTranslations = {
   "CITY": "شهر",
   "EMPIRE": "امپراتوری",
@@ -1245,11 +1268,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                     <rect x={x+8} y={y+8} width={w-16} height={h-16} rx="14" fill="#668d59" stroke="#d7d0a8" strokeWidth="4"/>
                     <path d={'M'+(x+24)+' '+(y+195)+'H'+(x+w-24)+' M'+(x+150)+' '+(y+24)+'V'+(y+h-24)} stroke="#d9c99c" strokeWidth="13" strokeLinecap="round" fill="none"/>
                     <path d={'M'+(x+24)+' '+(y+195)+'H'+(x+w-24)+' M'+(x+150)+' '+(y+24)+'V'+(y+h-24)} stroke="#f0e5c4" strokeWidth="2" strokeDasharray="7 9" fill="none"/>
-                    {[[x+35,y+42],[x+265,y+42],[x+35,y+345],[x+265,y+345],[x+45,y+195],[x+255,y+195]].map(([tx,ty],i)=><g key={'plaza-tree-'+i}>
-                      <circle cx={tx} cy={ty+8} r="15" fill="#365b3d" opacity=".35"/>
-                      <circle cx={tx} cy={ty} r="14" fill={i%2?'#477b48':'#54864d'} stroke="#a9c77d" strokeWidth="2"/>
-                      <circle cx={tx-4} cy={ty-5} r="6" fill="#83a965" opacity=".8"/>
-                    </g>)}
+                    {[[x+35,y+42],[x+265,y+42],[x+35,y+345],[x+265,y+345],[x+45,y+195],[x+255,y+195]].map(([tx,ty],i)=><MapTree key={'plaza-tree-'+i} x={tx} y={ty} variant={i%3} scale={0.88}/>)}
                     <rect x={x+18} y={y+18} width="264" height="354" rx="12" fill="none" stroke="#b6c98a" strokeWidth="2" strokeDasharray="5 8" opacity=".7"/>
                   </g>:<g fill="#93a983" stroke="#e0d3ac" strokeWidth="3">
                     <rect x={x+12} y={y+12} width="130" height="176" rx="8"/>
@@ -1275,9 +1294,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                                 <path d="M1 21L4 16H15L18 21Z" fill="#b68b61" stroke="#f1d5a5" strokeWidth="1.2"/>
                                 <path d="M3 17L6 13H14L17 17Z" fill="#5b9c49"/>
                                 <path d="M9 17V8" stroke="#795333" strokeWidth="2.2"/>
-                                <circle className="amenity-tree-canopy" cx="9" cy="7" r="7" fill="#398b42" stroke="#a9d77b" strokeWidth="1.2"/>
-                                <circle cx="6" cy="4" r="3.2" fill="#7dc957"/><circle cx="12" cy="5" r="3.4" fill="#58ad45"/>
-                                <circle cx="8" cy="2" r="2" fill="#b2df6c" opacity=".8"/>
+                                <MapTree x={9} y={7} variant={seed%3} scale={0.34}/>
                               </g>
                               <g className="amenity-parking" transform={'translate('+(26+(seed*5)%14)+' 170)'}>
                                 <path d="M0 1L25 1L25 15L0 15Z" fill="#d8d1b9" opacity=".65" stroke="#fff1d2" strokeWidth="1" strokeDasharray="3 2"/>
@@ -1683,9 +1700,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <path d="M45 55L40 61H80L75 55Z" fill="#c6ad83" stroke="#8f7c60" strokeWidth="1.5"/>
                               <path d="M12 128L12 105M111 126L111 102" stroke="#76543c" strokeWidth="3"/>
                               {[[12,104],[111,101]].map(([x,y],i)=><g key={'court-tree-'+i}>
-                                <circle cx={x} cy={y-5} r="10" fill="#347a40" stroke="#a7ca7b" strokeWidth="1.5"/>
-                                <circle cx={x-5} cy={y} r="7" fill="#4a9847"/>
-                                <circle cx={x+5} cy={y} r="7" fill="#5aa34a"/>
+                                <MapTree x={x} y={y-5} variant={i%3} scale={0.78}/>
                               </g>)}
                               {[[19,151],[107,149],[29,157],[97,157]].map(([x,y],i)=><g key={'court-shrub-'+i}>
                                 <ellipse cx={x} cy={y} rx="6" ry="3.5" fill="#377b40"/>
@@ -1742,15 +1757,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <path d="M11 126L24 118L37 126L24 134Z" fill="#a5c66c" stroke="#58804a" strokeWidth="1.5"/>
                               <path d="M88 128L103 119L117 127L102 136Z" fill="#a5c66c" stroke="#58804a" strokeWidth="1.5"/>
                               {[[14,21],[43,16],[91,18],[116,19],[15,153],[110,153],[28,69],[100,99],[34,137],[92,146],[49,29],[78,151]].map(([tx,ty],i)=><g key={'park-tree-3d-'+i}>
-                                <ellipse cx={tx+2} cy={ty+8} rx="9" ry="5" fill="#24442b" opacity=".35"/>
-                                <path d={'M'+tx+' '+(ty+2)+'v12'} stroke="#765039" strokeWidth="3"/>
-                                <path d={'M'+(tx-5)+' '+(ty+10)+'q5 -5 10 0'} fill="none" stroke="#173b25" strokeWidth="2" opacity=".55"/>
-                                <ellipse cx={tx+2} cy={ty+1} rx={i%3===0?11:8} ry={i%3===0?7:5.5} fill="#17472a" opacity=".34"/>
-                                <circle cx={tx} cy={ty-3} r={i%3===0?10:7} fill={i%2?'#236637':'#398d38'} stroke="#b8df86" strokeWidth="1.5"/>
-                                <ellipse cx={tx-2} cy={ty-7} rx={i%3===0?7:5} ry="4.5" fill={i%2?'#4b9d45':'#65b84b'} opacity=".95"/>
-                                <circle cx={tx-3} cy={ty-6} r="3" fill="#b0e477"/>
-                                <circle cx={tx+3} cy={ty-1} r="2.5" fill="#75c94c"/>
-                                <circle cx={tx+4} cy={ty-6} r="1.7" fill="#d0ed91" opacity=".9"/>
+                                <MapTree x={tx} y={ty-3} variant={i%3} scale={0.62}/>
                               </g>)}
                               {[[43,75],[83,75],[44,111],[84,112],[21,95],[108,94]].map(([bx,by],i)=><g key={'park-flowerbed-'+i}>
                                 <ellipse cx={bx} cy={by} rx="9" ry="5" fill="#477a3e" stroke="#d5dca0" strokeWidth="1.2"/>
@@ -2087,11 +2094,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                     <rect x={x+8} y={y+8} width={w-16} height={h-16} rx="14" fill="#668d59" stroke="#d7d0a8" strokeWidth="4"/>
                     <path d={'M'+(x+24)+' '+(y+195)+'H'+(x+w-24)+' M'+(x+150)+' '+(y+24)+'V'+(y+h-24)} stroke="#d9c99c" strokeWidth="13" strokeLinecap="round" fill="none"/>
                     <path d={'M'+(x+24)+' '+(y+195)+'H'+(x+w-24)+' M'+(x+150)+' '+(y+24)+'V'+(y+h-24)} stroke="#f0e5c4" strokeWidth="2" strokeDasharray="7 9" fill="none"/>
-                    {[[x+35,y+42],[x+265,y+42],[x+35,y+345],[x+265,y+345],[x+45,y+195],[x+255,y+195]].map(([tx,ty],i)=><g key={'plaza-tree-'+i}>
-                      <circle cx={tx} cy={ty+8} r="15" fill="#365b3d" opacity=".35"/>
-                      <circle cx={tx} cy={ty} r="14" fill={i%2?'#477b48':'#54864d'} stroke="#a9c77d" strokeWidth="2"/>
-                      <circle cx={tx-4} cy={ty-5} r="6" fill="#83a965" opacity=".8"/>
-                    </g>)}
+                    {[[x+35,y+42],[x+265,y+42],[x+35,y+345],[x+265,y+345],[x+45,y+195],[x+255,y+195]].map(([tx,ty],i)=><MapTree key={'plaza-tree-'+i} x={tx} y={ty} variant={i%3} scale={0.88}/>)}
                     <rect x={x+18} y={y+18} width="264" height="354" rx="12" fill="none" stroke="#b6c98a" strokeWidth="2" strokeDasharray="5 8" opacity=".7"/>
                   </g>:<g fill="#93a983" stroke="#e0d3ac" strokeWidth="3">
                     <rect x={x+12} y={y+12} width="130" height="176" rx="8"/>
@@ -2117,9 +2120,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                                 <path d="M1 21L4 16H15L18 21Z" fill="#b68b61" stroke="#f1d5a5" strokeWidth="1.2"/>
                                 <path d="M3 17L6 13H14L17 17Z" fill="#5b9c49"/>
                                 <path d="M9 17V8" stroke="#795333" strokeWidth="2.2"/>
-                                <circle className="amenity-tree-canopy" cx="9" cy="7" r="7" fill="#398b42" stroke="#a9d77b" strokeWidth="1.2"/>
-                                <circle cx="6" cy="4" r="3.2" fill="#7dc957"/><circle cx="12" cy="5" r="3.4" fill="#58ad45"/>
-                                <circle cx="8" cy="2" r="2" fill="#b2df6c" opacity=".8"/>
+                                <MapTree x={9} y={7} variant={seed%3} scale={0.34}/>
                               </g>
                               <g className="amenity-parking" transform={'translate('+(26+(seed*5)%14)+' 170)'}>
                                 <path d="M0 1L25 1L25 15L0 15Z" fill="#d8d1b9" opacity=".65" stroke="#fff1d2" strokeWidth="1" strokeDasharray="3 2"/>
@@ -2525,9 +2526,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <path d="M45 55L40 61H80L75 55Z" fill="#c6ad83" stroke="#8f7c60" strokeWidth="1.5"/>
                               <path d="M12 128L12 105M111 126L111 102" stroke="#76543c" strokeWidth="3"/>
                               {[[12,104],[111,101]].map(([x,y],i)=><g key={'court-tree-'+i}>
-                                <circle cx={x} cy={y-5} r="10" fill="#347a40" stroke="#a7ca7b" strokeWidth="1.5"/>
-                                <circle cx={x-5} cy={y} r="7" fill="#4a9847"/>
-                                <circle cx={x+5} cy={y} r="7" fill="#5aa34a"/>
+                                <MapTree x={x} y={y-5} variant={i%3} scale={0.78}/>
                               </g>)}
                               {[[19,151],[107,149],[29,157],[97,157]].map(([x,y],i)=><g key={'court-shrub-'+i}>
                                 <ellipse cx={x} cy={y} rx="6" ry="3.5" fill="#377b40"/>
@@ -2584,15 +2583,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <path d="M11 126L24 118L37 126L24 134Z" fill="#a5c66c" stroke="#58804a" strokeWidth="1.5"/>
                               <path d="M88 128L103 119L117 127L102 136Z" fill="#a5c66c" stroke="#58804a" strokeWidth="1.5"/>
                               {[[14,21],[43,16],[91,18],[116,19],[15,153],[110,153],[28,69],[100,99],[34,137],[92,146],[49,29],[78,151]].map(([tx,ty],i)=><g key={'park-tree-3d-'+i}>
-                                <ellipse cx={tx+2} cy={ty+8} rx="9" ry="5" fill="#24442b" opacity=".35"/>
-                                <path d={'M'+tx+' '+(ty+2)+'v12'} stroke="#765039" strokeWidth="3"/>
-                                <path d={'M'+(tx-5)+' '+(ty+10)+'q5 -5 10 0'} fill="none" stroke="#173b25" strokeWidth="2" opacity=".55"/>
-                                <ellipse cx={tx+2} cy={ty+1} rx={i%3===0?11:8} ry={i%3===0?7:5.5} fill="#17472a" opacity=".34"/>
-                                <circle cx={tx} cy={ty-3} r={i%3===0?10:7} fill={i%2?'#236637':'#398d38'} stroke="#b8df86" strokeWidth="1.5"/>
-                                <ellipse cx={tx-2} cy={ty-7} rx={i%3===0?7:5} ry="4.5" fill={i%2?'#4b9d45':'#65b84b'} opacity=".95"/>
-                                <circle cx={tx-3} cy={ty-6} r="3" fill="#b0e477"/>
-                                <circle cx={tx+3} cy={ty-1} r="2.5" fill="#75c94c"/>
-                                <circle cx={tx+4} cy={ty-6} r="1.7" fill="#d0ed91" opacity=".9"/>
+                                <MapTree x={tx} y={ty-3} variant={i%3} scale={0.62}/>
                               </g>)}
                               {[[43,75],[83,75],[44,111],[84,112],[21,95],[108,94]].map(([bx,by],i)=><g key={'park-flowerbed-'+i}>
                                 <ellipse cx={bx} cy={by} rx="9" ry="5" fill="#477a3e" stroke="#d5dca0" strokeWidth="1.2"/>
@@ -2929,11 +2920,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                     <rect x={x+8} y={y+8} width={w-16} height={h-16} rx="14" fill="#668d59" stroke="#d7d0a8" strokeWidth="4"/>
                     <path d={'M'+(x+24)+' '+(y+195)+'H'+(x+w-24)+' M'+(x+150)+' '+(y+24)+'V'+(y+h-24)} stroke="#d9c99c" strokeWidth="13" strokeLinecap="round" fill="none"/>
                     <path d={'M'+(x+24)+' '+(y+195)+'H'+(x+w-24)+' M'+(x+150)+' '+(y+24)+'V'+(y+h-24)} stroke="#f0e5c4" strokeWidth="2" strokeDasharray="7 9" fill="none"/>
-                    {[[x+35,y+42],[x+265,y+42],[x+35,y+345],[x+265,y+345],[x+45,y+195],[x+255,y+195]].map(([tx,ty],i)=><g key={'plaza-tree-'+i}>
-                      <circle cx={tx} cy={ty+8} r="15" fill="#365b3d" opacity=".35"/>
-                      <circle cx={tx} cy={ty} r="14" fill={i%2?'#477b48':'#54864d'} stroke="#a9c77d" strokeWidth="2"/>
-                      <circle cx={tx-4} cy={ty-5} r="6" fill="#83a965" opacity=".8"/>
-                    </g>)}
+                    {[[x+35,y+42],[x+265,y+42],[x+35,y+345],[x+265,y+345],[x+45,y+195],[x+255,y+195]].map(([tx,ty],i)=><MapTree key={'plaza-tree-'+i} x={tx} y={ty} variant={i%3} scale={0.88}/>)}
                     <rect x={x+18} y={y+18} width="264" height="354" rx="12" fill="none" stroke="#b6c98a" strokeWidth="2" strokeDasharray="5 8" opacity=".7"/>
                   </g>:<g fill="#93a983" stroke="#e0d3ac" strokeWidth="3">
                     <rect x={x+12} y={y+12} width="130" height="176" rx="8"/>
@@ -2959,9 +2946,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                                 <path d="M1 21L4 16H15L18 21Z" fill="#b68b61" stroke="#f1d5a5" strokeWidth="1.2"/>
                                 <path d="M3 17L6 13H14L17 17Z" fill="#5b9c49"/>
                                 <path d="M9 17V8" stroke="#795333" strokeWidth="2.2"/>
-                                <circle className="amenity-tree-canopy" cx="9" cy="7" r="7" fill="#398b42" stroke="#a9d77b" strokeWidth="1.2"/>
-                                <circle cx="6" cy="4" r="3.2" fill="#7dc957"/><circle cx="12" cy="5" r="3.4" fill="#58ad45"/>
-                                <circle cx="8" cy="2" r="2" fill="#b2df6c" opacity=".8"/>
+                                <MapTree x={9} y={7} variant={seed%3} scale={0.34}/>
                               </g>
                               <g className="amenity-parking" transform={'translate('+(26+(seed*5)%14)+' 170)'}>
                                 <path d="M0 1L25 1L25 15L0 15Z" fill="#d8d1b9" opacity=".65" stroke="#fff1d2" strokeWidth="1" strokeDasharray="3 2"/>
@@ -3367,9 +3352,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <path d="M45 55L40 61H80L75 55Z" fill="#c6ad83" stroke="#8f7c60" strokeWidth="1.5"/>
                               <path d="M12 128L12 105M111 126L111 102" stroke="#76543c" strokeWidth="3"/>
                               {[[12,104],[111,101]].map(([x,y],i)=><g key={'court-tree-'+i}>
-                                <circle cx={x} cy={y-5} r="10" fill="#347a40" stroke="#a7ca7b" strokeWidth="1.5"/>
-                                <circle cx={x-5} cy={y} r="7" fill="#4a9847"/>
-                                <circle cx={x+5} cy={y} r="7" fill="#5aa34a"/>
+                                <MapTree x={x} y={y-5} variant={i%3} scale={0.78}/>
                               </g>)}
                               {[[19,151],[107,149],[29,157],[97,157]].map(([x,y],i)=><g key={'court-shrub-'+i}>
                                 <ellipse cx={x} cy={y} rx="6" ry="3.5" fill="#377b40"/>
@@ -3426,15 +3409,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
                               <path d="M11 126L24 118L37 126L24 134Z" fill="#a5c66c" stroke="#58804a" strokeWidth="1.5"/>
                               <path d="M88 128L103 119L117 127L102 136Z" fill="#a5c66c" stroke="#58804a" strokeWidth="1.5"/>
                               {[[14,21],[43,16],[91,18],[116,19],[15,153],[110,153],[28,69],[100,99],[34,137],[92,146],[49,29],[78,151]].map(([tx,ty],i)=><g key={'park-tree-3d-'+i}>
-                                <ellipse cx={tx+2} cy={ty+8} rx="9" ry="5" fill="#24442b" opacity=".35"/>
-                                <path d={'M'+tx+' '+(ty+2)+'v12'} stroke="#765039" strokeWidth="3"/>
-                                <path d={'M'+(tx-5)+' '+(ty+10)+'q5 -5 10 0'} fill="none" stroke="#173b25" strokeWidth="2" opacity=".55"/>
-                                <ellipse cx={tx+2} cy={ty+1} rx={i%3===0?11:8} ry={i%3===0?7:5.5} fill="#17472a" opacity=".34"/>
-                                <circle cx={tx} cy={ty-3} r={i%3===0?10:7} fill={i%2?'#236637':'#398d38'} stroke="#b8df86" strokeWidth="1.5"/>
-                                <ellipse cx={tx-2} cy={ty-7} rx={i%3===0?7:5} ry="4.5" fill={i%2?'#4b9d45':'#65b84b'} opacity=".95"/>
-                                <circle cx={tx-3} cy={ty-6} r="3" fill="#b0e477"/>
-                                <circle cx={tx+3} cy={ty-1} r="2.5" fill="#75c94c"/>
-                                <circle cx={tx+4} cy={ty-6} r="1.7" fill="#d0ed91" opacity=".9"/>
+                                <MapTree x={tx} y={ty-3} variant={i%3} scale={0.62}/>
                               </g>)}
                               {[[43,75],[83,75],[44,111],[84,112],[21,95],[108,94]].map(([bx,by],i)=><g key={'park-flowerbed-'+i}>
                                 <ellipse cx={bx} cy={by} rx="9" ry="5" fill="#477a3e" stroke="#d5dca0" strokeWidth="1.2"/>
