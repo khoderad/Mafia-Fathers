@@ -49,7 +49,8 @@ export default function ThreeWorldTerrain({ isNight = false }) {
     camera.lookAt(1750, 0, -1300);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'low-power' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    const coarsePointer = window.matchMedia?.('(pointer: coarse)').matches;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarsePointer ? 1 : 1.2));
     renderer.setSize(1400, 1040, false);
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
@@ -609,9 +610,16 @@ export default function ThreeWorldTerrain({ isNight = false }) {
     scene.add(islandGroup);
     let animationFrame = 0;
     let previousFrameTime = 0;
+    let lastRenderTime = 0;
     const animateWorld = (time) => {
+      // Cap the animated world at 30 FPS to protect mobile thermals and battery.
+      if (time - lastRenderTime < 33) {
+        animationFrame = requestAnimationFrame(animateWorld);
+        return;
+      }
       const delta = Math.min(0.05, previousFrameTime ? (time - previousFrameTime) / 1000 : 0);
       previousFrameTime = time;
+      lastRenderTime = time;
       trafficAgents.forEach(agent => {
         agent.progress = (agent.progress + agent.speed * delta) % agent.route.total;
         let distance = agent.progress;
