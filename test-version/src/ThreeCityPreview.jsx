@@ -1053,6 +1053,7 @@ export default function ThreeCityPreview({ onSelect }) {
     const mineLampMaterial=new THREE.MeshStandardMaterial({color:'#ffd27a',emissive:'#ff9d32',emissiveIntensity:0.85});
     const mineRailZ=11.2;
     const minePortals=[];
+    const mineOreCarts=[];
     mountainPeaks.forEach((peak,index)=>{
       const localX=peak.x;
       const localZ=peak.z+10.8;
@@ -1128,28 +1129,29 @@ export default function ThreeCityPreview({ onSelect }) {
       // Open-top ore wagon: visible container, four steel wheels and a load of raw rock.
       const cartZ=point.y+1.85;
       const cartY=portalBase+0.72;
+      const oreCartGroup=new THREE.Group();
       const chassis=new THREE.Mesh(new THREE.BoxGeometry(1.82,0.2,2.1),mineCartMetal);
       chassis.position.set(point.x,cartY,cartZ);
       chassis.castShadow=true;
-      scene.add(chassis);
+      oreCartGroup.add(chassis);
       const cartFloor=new THREE.Mesh(new THREE.BoxGeometry(1.68,0.12,1.92),mineStoneShadow);
       cartFloor.position.set(point.x,cartY+0.17,cartZ);
-      scene.add(cartFloor);
+      oreCartGroup.add(cartFloor);
       for(const side of [-1,1]){
         const wall=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.82,2.05),mineCartMetal);
         wall.position.set(point.x+side*0.82,cartY+0.52,cartZ);
         wall.castShadow=true;
-        scene.add(wall);
+        oreCartGroup.add(wall);
         const axle=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,1.95,10),mineRail);
         axle.rotation.z=Math.PI/2;
         axle.position.set(point.x,cartY-0.04,cartZ+side*0.66);
-        scene.add(axle);
+        oreCartGroup.add(axle);
       }
       for(const end of [-1,1]){
         const wall=new THREE.Mesh(new THREE.BoxGeometry(1.72,0.82,0.14),mineCartMetal);
         wall.position.set(point.x,cartY+0.52,cartZ+end*0.96);
         wall.castShadow=true;
-        scene.add(wall);
+        oreCartGroup.add(wall);
       }
       for(const wheelX of [-0.68,0.68]){
         for(const wheelZ of [-0.67,0.67]){
@@ -1157,7 +1159,7 @@ export default function ThreeCityPreview({ onSelect }) {
           wheel.rotation.z=Math.PI/2;
           wheel.position.set(point.x+wheelX,cartY-0.14,cartZ+wheelZ);
           wheel.castShadow=true;
-          scene.add(wheel);
+          oreCartGroup.add(wheel);
         }
       }
       for(let ore=0;ore<8;ore++){
@@ -1170,9 +1172,12 @@ export default function ThreeCityPreview({ onSelect }) {
         lump.scale.set(1.1,0.8,0.95);
         lump.rotation.set(0.2*ore,0.43*ore,0.17*ore);
         lump.castShadow=true;
-        scene.add(lump);
+        oreCartGroup.add(lump);
       }
 
+      scene.add(oreCartGroup);
+      mineOreCarts.push({group:oreCartGroup,phase:index*2.1});
+      
       // Small spoil piles beside the cave mouth.
       for(const side of [-1,1]){
         const heap=new THREE.Mesh(
@@ -1544,6 +1549,10 @@ export default function ThreeCityPreview({ onSelect }) {
       const delta=Math.min(trafficClock.getDelta(),0.05);
       if(trafficVehicles.length>0 && trafficClock.getElapsedTime()>0.05) renderer.domElement.setAttribute('data-traffic-moving','true');
       const elapsed=trafficClock.getElapsedTime();
+      // Ore wagons travel back and forth through each cave on the narrow-gauge rails.
+      mineOreCarts.forEach(cart=>{
+        cart.group.position.z=Math.sin(elapsed*0.48+cart.phase)*2.15;
+      });
       const cycleLength=24;
       const signalState=(axis,index)=>{
         const phase=(elapsed+(index%5)*1.35+Math.floor(index/5)*0.85)%cycleLength;
