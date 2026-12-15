@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './supabaseClient';
 import CityBuilding3D from './CityBuilding3D';
+import ThreeWorldTerrain from './ThreeWorldTerrain';
 import AuthGate, { ResetPassword } from './AuthGate';
 
 const faTranslations = {
@@ -1209,7 +1210,8 @@ export const CityMap = memo(function CityMap({ buildings, selected, onSelect, pl
   return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onDoubleClick={handleMapDoubleClick} onWheel={handleMapWheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
     <div className="map-world" style={{transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+')' }}>
       <div className="phaser-host" ref={host}>
-        {<svg className="ios-city-map nexora-empty-grid" viewBox="0 0 3500 2600" role="img" aria-label="Nexora City landscape map with 36 square blocks and 144 square plot sections">
+        {typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('threeWorld') === 'terrain' && <ThreeWorldTerrain />}
+        {(typeof window === 'undefined' || new URLSearchParams(window.location.search).get('threeWorld') !== 'terrain') && <svg className="ios-city-map nexora-empty-grid" viewBox="0 0 3500 2600" role="img" aria-label="Nexora City landscape map with 36 square blocks and 144 square plot sections">
           <defs>
             <linearGradient id="nc-ocean" x1="0" y1="0" x2="0.9" y2="1"><stop stopColor="#397b8b"/><stop offset=".48" stopColor="#155267"/><stop offset="1" stopColor="#092b3c"/></linearGradient>
             <radialGradient id="nc-sea-glow" cx=".5" cy=".45" r=".72"><stop stopColor="#7fc0c5" stopOpacity=".3"/><stop offset="1" stopColor="#052331" stopOpacity=".18"/></radialGradient>

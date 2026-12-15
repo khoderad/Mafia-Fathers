@@ -5313,3 +5313,8 @@
   z-index:101!important;
   pointer-events:auto!important;
 }
+
+
+/* Three.js world migration · Stage 2 terrain preview (opt-in via ?threeWorld=terrain). */
+.mf-three-terrain{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:1}
+.mf-three-terrain canvas{display:block;width:100%!important;height:100%!important;max-width:none;max-height:none}
