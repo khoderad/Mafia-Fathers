@@ -1027,8 +1027,8 @@ function addOilTanker(scene, isNight = false) {
       sphere(lampMat,side*2.62,1.88,z,0.09);
     }
   }
-  ship.position.set(75,-2.35,3);
-  ship.rotation.y=0;
+  ship.position.set(-15,-2.35,-72.4);
+  ship.rotation.y=Math.PI/2;
   ship.userData.isFloatingTanker=true;
   scene.add(ship);
   return ship;
@@ -1961,17 +1961,19 @@ export default function ThreeCityPreview({ onSelect }) {
       const delta=Math.min(trafficClock.getDelta(),0.05);
       if(trafficVehicles.length>0 && trafficClock.getElapsedTime()>0.05) renderer.domElement.setAttribute('data-traffic-moving','true');
       const elapsed=trafficClock.getElapsedTime();
-      // Keep the tanker fully offshore in a compact elliptical shipping lane.
-      // Its centre stays east of the island/beach/mountain footprint; the loop is
-      // sized to remain inside the default landscape camera view.
-      const tankerPhase=elapsed*0.045;
-      const tankerRadiusX=0.8;
-      const tankerRadiusZ=8.5;
-      tanker.position.x=75+Math.cos(tankerPhase)*tankerRadiusX;
-      tanker.position.z=3+Math.sin(tankerPhase)*tankerRadiusZ;
-      const tankerVelocityX=-Math.sin(tankerPhase)*tankerRadiusX*0.045;
-      const tankerVelocityZ=Math.cos(tankerPhase)*tankerRadiusZ*0.045;
-      tanker.rotation.y=Math.atan2(-tankerVelocityX,-tankerVelocityZ);
+      // Offshore shipping lane: entirely beyond the north-west beach edge,
+      // well clear of the island, the mining peninsula and every mountain peak.
+      // A broad, visible back-and-forth voyage keeps the tanker in the default view.
+      const tankerPhase=elapsed*0.12;
+      const tankerVelocityX=12*0.12*Math.cos(tankerPhase);
+      tanker.position.x=-15+12*Math.sin(tankerPhase);
+      tanker.position.z=-72.4+0.42*Math.sin(tankerPhase*0.5);
+      // The tanker travels along the X axis; turn around smoothly at each endpoint.
+      const turnBlend=THREE.MathUtils.smoothstep(Math.abs(Math.cos(tankerPhase)),0,0.22);
+      const travelYaw=tankerVelocityX>=0?Math.PI/2:-Math.PI/2;
+      const reverseYaw=tankerVelocityX>=0?-Math.PI/2:Math.PI/2;
+      const yawDelta=THREE.MathUtils.euclideanModulo(reverseYaw-travelYaw+Math.PI,Math.PI*2)-Math.PI;
+      tanker.rotation.y=travelYaw+yawDelta*(1-turnBlend);
       tanker.position.y=-2.35+Math.sin(elapsed*0.72)*0.045;
       tanker.rotation.z=Math.sin(elapsed*0.53)*0.0025;
       tanker.rotation.x=Math.sin(elapsed*0.61+0.8)*0.0018;
