@@ -1031,9 +1031,9 @@ function addOilTanker(scene, isNight = false) {
   // attached to the vessel and continuously undulate as it moves through water.
   const wakeBands=[];
   [
-    {side:-1,width:0.46,opacity:0.82,phase:0.4},
-    {side:1,width:0.46,opacity:0.82,phase:2.1},
-    {side:0,width:0.24,opacity:0.58,phase:4.2}
+    {side:-1,width:0.78,opacity:0.96,phase:0.4},
+    {side:1,width:0.78,opacity:0.96,phase:2.1},
+    {side:0,width:0.42,opacity:0.82,phase:4.2}
   ].forEach((spec,index)=>{
     const segments=32,positions=new Float32Array((segments+1)*2*3),indices=[];
     for(let i=0;i<segments;i++){
@@ -2022,7 +2022,7 @@ export default function ThreeCityPreview({ onSelect }) {
         const {positions,segments,side,width,phase}=band;
         for(let i=0;i<=segments;i++){
           const t=i/segments;
-          const z=18.6+t*25;
+          const z=18.6+t*29;
           const envelope=0.25+0.75*t;
           const ripple=Math.sin(t*18-elapsed*2.1+phase)*0.34+
                        Math.sin(t*31+elapsed*1.4+phase)*0.14;
