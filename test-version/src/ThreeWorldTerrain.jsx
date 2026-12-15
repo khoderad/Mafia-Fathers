@@ -283,7 +283,182 @@ export default function ThreeWorldTerrain() {
 
       parks.add(park);
     });
+
     islandGroup.add(parks);
+
+    // Stage 5: native Three.js building models.
+    // These placements intentionally mirror App.jsx's canonical 6x6 city plan:
+    // same block origins, quarter-lot offsets, sector order and Town Hall anchor.
+    const buildingRoot = new THREE.Group();
+    const buildingMaterials = {
+      plaster: ['#e7d8bd','#c7b18f','#d9c8a9','#b9c9bd'],
+      brick: ['#b96f50','#8d5544','#c47c5b','#9d6651'],
+      roof: ['#536574','#8a5545','#3c5264','#6c6254'],
+      glass: ['#76b9c8','#5e9fb5','#8acbd2'],
+      trim: '#eadfc8',
+      dark: '#34434a',
+      concrete: '#b7aa91',
+      gold: '#d8b46b'
+    };
+    const matCache = new Map();
+    const mat = (color, roughness = 0.88, metalness = 0) => {
+      const key = color + ':' + roughness + ':' + metalness;
+      if (!matCache.has(key)) matCache.set(key, new THREE.MeshStandardMaterial({ color, roughness, metalness }));
+      return matCache.get(key);
+    };
+    const box = (parent, w, h, d, material, x, y, z, bevel = false) => {
+      const geometry = new THREE.BoxGeometry(w, h, d);
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    };
+    const buildingPlan = [
+      ['home','home','home','home'], ['home','shop','police','home'],
+      ['townhall','green','green','green'], ['home','home','home','home'],
+      ['home','home','home','shop'], ['club','casino','tower','park'],
+      ['shop','home','home','home'], ['home','home','hospital','bank'],
+      ['largeHome','largeHome','largeHome','largeHome'], ['gunshop','park','court','home'],
+      ['home','home','home','home'], ['home','home','home','home'],
+      ['home','park','home','home'], ['club','home','home','home'],
+      ['casino','home','home','home'], ['police','home','home','home'],
+      ['gunshop','taxi','home','home'], ['shop','home','home','home'],
+      ['gunshop','home','home','home'], ['home','home','home','home'],
+      ['home','shop','home','home'], ['bank','hospital','home','home'],
+      ['realtor','home','home','home'], ['realtor','home','home','home'],
+      ['home','realtor','home','home'], ['shop','home','home','home'],
+      ['taxi','park','home','home'], ['home','shop','home','home'],
+      ['realtor','home','home','home'], ['taxi','home','home','home'],
+      ['bank','home','home','home'], ['casino','home','home','home'],
+      ['shop','home','home','home'], ['club','home','home','home'],
+      ['gunshop','factory','home','home'], ['taxi','park','home','home']
+    ];
+    const paletteByType = {
+      home: ['#ead8b8','#b97855','#8c5544'],
+      largeHome: ['#e8e2d2','#9d9a8b','#536574'],
+      shop: ['#f0d2a0','#b77a4e','#566d75'],
+      gunshop: ['#c5c6bb','#69777b','#3e4c57'],
+      hospital: ['#e7eee5','#91b2b8','#d6e6dc'],
+      police: ['#dce5e4','#718b9b','#355573'],
+      bank: ['#e8d8b6','#b18a51','#355466'],
+      court: ['#e9dcc4','#a99778','#586572'],
+      townhall: ['#ead7b4','#b48350','#536d80'],
+      realtor: ['#b9d1cf','#5b7d83','#365564'],
+      tower: ['#83bbc4','#326d80','#294f65'],
+      factory: ['#bcb8a7','#707970','#555e59'],
+      taxi: ['#eee0bd','#b59a61','#46676a'],
+      club: ['#77799b','#414565','#292f4b'],
+      casino: ['#efdbb5','#b7834b','#344e73']
+    };
+    const typeSpec = {
+      home: { w: 42, d: 32, floors: 1 + 0, fh: 13, roof: 'gable' },
+      largeHome: { w: 50, d: 38, floors: 5, fh: 13, roof: 'flat' },
+      shop: { w: 48, d: 34, floors: 2, fh: 14, roof: 'flat' },
+      gunshop: { w: 48, d: 34, floors: 2, fh: 14, roof: 'flat' },
+      hospital: { w: 54, d: 38, floors: 4, fh: 14, roof: 'flat' },
+      police: { w: 50, d: 36, floors: 4, fh: 14, roof: 'flat' },
+      bank: { w: 52, d: 38, floors: 4, fh: 14, roof: 'flat' },
+      court: { w: 58, d: 40, floors: 3, fh: 15, roof: 'pediment' },
+      townhall: { w: 72, d: 52, floors: 3, fh: 16, roof: 'dome' },
+      realtor: { w: 48, d: 34, floors: 6, fh: 14, roof: 'flat' },
+      tower: { w: 50, d: 38, floors: 9, fh: 14, roof: 'crown' },
+      factory: { w: 58, d: 42, floors: 2, fh: 15, roof: 'industrial' },
+      taxi: { w: 46, d: 34, floors: 3, fh: 14, roof: 'flat' },
+      club: { w: 50, d: 36, floors: 3, fh: 15, roof: 'flat' },
+      casino: { w: 56, d: 40, floors: 7, fh: 14, roof: 'crown' }
+    };
+    const createBuilding = (type, x, z, seed) => {
+      const spec = typeSpec[type] || typeSpec.home;
+      const palette = paletteByType[type] || paletteByType.home;
+      const [frontColor, sideColor, roofColor] = palette;
+      const height = spec.floors * spec.fh;
+      const group = new THREE.Group();
+      group.position.set(x, 0, z);
+      const lot = new THREE.Mesh(new THREE.BoxGeometry(spec.w + 16, 2.2, spec.d + 16), mat('#7f9e63'));
+      lot.position.y = 10.8;
+      group.add(lot);
+      // Main shell and a darker side return create readable volume at the oblique camera angle.
+      box(group, spec.w, height, spec.d, mat(frontColor), 0, 12 + height / 2, 0);
+      box(group, 2.2, height + 1, spec.d + 1, mat(sideColor), spec.w / 2 - 0.7, 12 + height / 2, 0);
+      // Roof slab, parapet and service details.
+      box(group, spec.w + 3, 3, spec.d + 3, mat(roofColor), 0, 13 + height, 0);
+      if (spec.roof === 'gable') {
+        const ridge = box(group, spec.w * 0.72, 2.5, 5, mat('#d7c4a0'), 0, 17 + height, 0);
+        ridge.rotation.z = 0;
+      } else {
+        const parapetMat = mat('#d8d0bd');
+        box(group, spec.w + 3, 3, 2, parapetMat, 0, 15 + height, -spec.d / 2);
+        box(group, spec.w + 3, 3, 2, parapetMat, 0, 15 + height, spec.d / 2);
+        box(group, 2, 3, spec.d, parapetMat, -spec.w / 2, 15 + height, 0);
+        box(group, 2, 3, spec.d, parapetMat, spec.w / 2, 15 + height, 0);
+      }
+      // Recessed windows and continuous floor bands on the visible front facade.
+      const windowRows = spec.floors;
+      const columns = type === 'home' ? 2 : 3;
+      for (let row = 0; row < windowRows; row += 1) {
+        const y = 15 + row * spec.fh;
+        for (let col = 0; col < columns; col += 1) {
+          const wx = -spec.w / 2 + (col + 1) * spec.w / (columns + 1);
+          box(group, Math.max(4.5, spec.w / 8), Math.min(7.5, spec.fh * 0.52), 0.9,
+            mat(buildingMaterials.glass[(seed + row + col) % buildingMaterials.glass.length], 0.32, 0.08),
+            wx, y + spec.fh * 0.48, spec.d / 2 + 0.55);
+          box(group, 1, Math.min(8, spec.fh * 0.58), 0.7, mat(buildingMaterials.trim), wx, y + spec.fh * 0.48, spec.d / 2 + 1.05);
+        }
+        if (row > 0) box(group, spec.w + 1, 1.2, 0.8, mat('#e6d9c0'), 0, 12 + row * spec.fh, spec.d / 2 + 0.55);
+      }
+      // Ground-floor entrance, stoop and storefront glazing.
+      box(group, type === 'home' ? 7 : 10, Math.min(12, spec.fh * 0.85), 1.2, mat('#4c4037'), spec.w * 0.24, 17, spec.d / 2 + 0.9);
+      if (['shop','gunshop','hospital','police','bank','club','casino','taxi'].includes(type)) {
+        box(group, spec.w * 0.62, 5, 1.1, mat(type === 'club' || type === 'casino' ? '#d34f91' : '#d8b66e', 0.55, 0.05), -spec.w * 0.04, 25, spec.d / 2 + 1.2);
+      }
+      if (type === 'townhall') {
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(12, 10, 7, 0, Math.PI * 2, 0, Math.PI / 2), mat('#80adb0', 0.48, 0.1));
+        dome.position.set(0, 16 + height, 0);
+        group.add(dome);
+        box(group, spec.w * 0.56, 4, 3, mat('#d6c49c'), 0, 14 + height, spec.d / 2 + 1);
+      }
+      if (type === 'court') {
+        const pediment = new THREE.Mesh(new THREE.ConeGeometry(spec.w * 0.34, 12, 3), mat('#d8c49c'));
+        pediment.rotation.y = Math.PI;
+        pediment.position.set(0, 17 + height, spec.d / 2);
+        group.add(pediment);
+      }
+      if (type === 'factory') {
+        [-1,1].forEach(side => {
+          const chimney = new THREE.Mesh(new THREE.CylinderGeometry(3, 4, 17, 7), mat('#985d49'));
+          chimney.position.set(side * spec.w * 0.28, 22 + height, -spec.d * 0.18);
+          group.add(chimney);
+        });
+      }
+      if (type === 'tower' || type === 'casino') {
+        const crown = new THREE.Mesh(new THREE.BoxGeometry(spec.w * 0.55, 5, spec.d * 0.55), mat('#d8b66e', 0.5, 0.12));
+        crown.position.y = 17 + height;
+        group.add(crown);
+      }
+      if (type === 'home' && seed % 2 === 0) {
+        box(group, 15, 2, 9, mat('#e7dfca'), spec.w * 0.18, 19, spec.d / 2 + 5);
+        box(group, 15, 1, 1.2, mat('#e7dfca'), spec.w * 0.18, 21, spec.d / 2 + 9);
+      }
+      return group;
+    };
+    buildingPlan.forEach((row, index) => {
+      const ri = Math.floor(index / 6);
+      const ci = index % 6;
+      row.forEach((type, sector) => {
+        if (type === 'green' || type === 'park') return;
+        const isTownHall = type === 'townhall';
+        const blockX = 330 + ci * 332;
+        const blockY = 350 + ri * 340;
+        const px = isTownHall ? 1144 : blockX + 12 + (sector % 2) * 146 + 65;
+        const py = isTownHall ? 500 : blockY + 12 + Math.floor(sector / 2) * 146 + 65;
+        const seed = ri * 13 + ci * 7 + sector * 3;
+        const building = createBuilding(type, px, -py, seed);
+        buildingRoot.add(building);
+      });
+    });
+    islandGroup.add(buildingRoot);
 
     scene.add(islandGroup);
     renderer.render(scene, camera);
