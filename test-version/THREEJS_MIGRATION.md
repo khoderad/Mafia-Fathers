@@ -64,4 +64,4 @@ A stage is not complete until:
 
 ## Current status
 
-Stage 1 audit and branch isolation are complete. No live map code has been replaced yet. Stage 2 has not started.
+Stage 1 audit and branch isolation are complete. Stage 2 terrain renderer has been added as an opt-in preview (`?threeWorld=terrain`): it builds the island from the existing SVG shoreline coordinates, adds a sand shelf, grass surface and ocean/water lines, and disposes WebGL resources on unmount. The normal SVG map remains the default. Build and live visual verification are still pending.
