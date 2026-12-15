@@ -915,6 +915,69 @@ export default function ThreeCityPreview({ onSelect }) {
     land.receiveShadow = true;
     scene.add(land);
 
+    // Separate mountain district outside the city island, on its left-hand side.
+    // Its footprint is approximately one quarter of the main island's mapped area.
+    const mountainCenter = new THREE.Vector2(-64.8,82.6);
+    const mountainAxis = new THREE.Vector2(-0.617,0.787);
+    const mountainSide = new THREE.Vector2(0.787,0.617);
+    const mountainRadii = [28,24];
+    const mountainOutline = [];
+    for(let i=0;i<20;i++){
+      const a=(i/20)*Math.PI*2;
+      const irregular=1+0.055*Math.sin(a*3+0.4)+0.035*Math.cos(a*5-0.7);
+      const along= Math.cos(a)*mountainRadii[0]*irregular;
+      const across=Math.sin(a)*mountainRadii[1]*irregular;
+      mountainOutline.push(new THREE.Vector2(
+        mountainCenter.x+mountainAxis.x*along+mountainSide.x*across,
+        mountainCenter.y+mountainAxis.y*along+mountainSide.y*across
+      ));
+    }
+    const mountainGroundGeometry=new THREE.ExtrudeGeometry(new THREE.Shape(mountainOutline),{
+      depth:1.35,bevelEnabled:false,curveSegments:8
+    });
+    mountainGroundGeometry.rotateX(-Math.PI/2);
+    const mountainGround=new THREE.Mesh(mountainGroundGeometry,new THREE.MeshStandardMaterial({
+      color:'#77836b',roughness:1
+    }));
+    mountainGround.position.y=-1.12;
+    mountainGround.receiveShadow=true;
+    scene.add(mountainGround);
+
+    const mountainMaterials=[
+      new THREE.MeshStandardMaterial({color:'#66736f',roughness:1}),
+      new THREE.MeshStandardMaterial({color:'#78817a',roughness:1}),
+      new THREE.MeshStandardMaterial({color:'#596963',roughness:1}),
+      new THREE.MeshStandardMaterial({color:'#8a8b7c',roughness:1})
+    ];
+    const snowMaterial=new THREE.MeshStandardMaterial({color:'#e4e6df',roughness:0.95});
+    const mountainPeaks=[
+      [-13,-7,15,9],[-3,-13,19,10],[9,-7,13,8],[16,5,11,7],
+      [3,8,17,9],[-12,10,12,7],[-1,0,23,11],[12,13,10,6],
+      [-19,1,9,6]
+    ];
+    mountainPeaks.forEach(([ox,oz,height,radius],index)=>{
+      const position=new THREE.Vector2(
+        mountainCenter.x+mountainAxis.x*ox+mountainSide.x*oz,
+        mountainCenter.y+mountainAxis.y*ox+mountainSide.y*oz
+      );
+      const peak=new THREE.Mesh(
+        new THREE.ConeGeometry(radius,height,5,1),
+        mountainMaterials[index%mountainMaterials.length]
+      );
+      peak.position.set(position.x,-0.45+height*0.48,position.y);
+      peak.rotation.y=(index*1.73)%Math.PI;
+      peak.castShadow=true;
+      peak.receiveShadow=true;
+      scene.add(peak);
+      if(height>=15){
+        const cap=new THREE.Mesh(new THREE.ConeGeometry(radius*0.34,height*0.25,5,1),snowMaterial);
+        cap.position.set(position.x,-0.45+height*0.84,position.y);
+        cap.rotation.y=peak.rotation.y;
+        cap.castShadow=true;
+        scene.add(cap);
+      }
+    });
+
     // Long Town Hall beach: cover one quarter of the island perimeter, centered on the civic waterfront.
     const townHallWorld = {x:(1350-545)*0.04,z:(1144-1300)*0.04};
     let coveIndex=0, coveDistance=Infinity;
