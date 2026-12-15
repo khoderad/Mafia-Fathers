@@ -915,10 +915,10 @@ export default function ThreeCityPreview({ onSelect }) {
     land.receiveShadow = true;
     scene.add(land);
 
-    // Mountain district starts exactly at the western end of the north-facing beach.
-    // The solid land footprint touches and slightly overlaps the island shoreline, so no ocean gap remains.
-    // Its footprint is approximately one quarter of the main island area.
-    const mountainCenter = new THREE.Vector2(-62,-62);
+    // Mountain district is placed in the user-marked zone on the right-hand side of the island.
+    // Coordinates are world X/Z; its land base deliberately overlaps the island edge to avoid any water gap.
+    // The footprint remains approximately one quarter of the main island area.
+    const mountainCenter = new THREE.Vector2(58,-46);
     const mountainAxis = new THREE.Vector2(1,0);
     const mountainSide = new THREE.Vector2(0,1);
     const mountainRadii = [31,26];
@@ -928,10 +928,11 @@ export default function ThreeCityPreview({ onSelect }) {
       const irregular=1+0.045*Math.sin(a*3+0.4)+0.03*Math.cos(a*5-0.7)+0.018*Math.sin(a*9);
       const along=Math.cos(a)*mountainRadii[0]*irregular;
       const across=Math.sin(a)*mountainRadii[1]*irregular;
-      mountainOutline.push(new THREE.Vector2(
-        mountainCenter.x+mountainAxis.x*along+mountainSide.x*across,
-        mountainCenter.y+mountainAxis.y*along+mountainSide.y*across
-      ));
+      const worldX=mountainCenter.x+mountainAxis.x*along+mountainSide.x*across;
+      const worldZ=mountainCenter.y+mountainAxis.y*along+mountainSide.y*across;
+      // ExtrudeGeometry is rotated onto the ground with Z inverted; negate here so the land pad
+      // lands directly underneath the peaks in the same world-space X/Z coordinates.
+      mountainOutline.push(new THREE.Vector2(worldX,-worldZ));
     }
     const mountainGroundGeometry=new THREE.ExtrudeGeometry(new THREE.Shape(mountainOutline),{
       depth:1.35,bevelEnabled:false,curveSegments:8
