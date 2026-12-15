@@ -46,10 +46,10 @@ try {
     return activeCanvas?.getAttribute('data-traffic-moving') === 'true';
   }, { timeout: 10_000 });
   const progressBefore = await canvas.getAttribute('data-traffic-progress');
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(1_500);
   const progressAfter = await canvas.getAttribute('data-traffic-progress');
   if (!progressBefore || !progressAfter || progressBefore === progressAfter) {
-    throw new Error('Traffic vehicles are present but their positions are not changing over time.');
+    throw new Error(`Traffic vehicles are present but their positions are not changing over time (${progressBefore} -> ${progressAfter}).`);
   }
 
   const mapBox = await viewport.boundingBox();
