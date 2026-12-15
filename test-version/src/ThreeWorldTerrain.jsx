@@ -33,7 +33,7 @@ function makeMapGroup() {
   return group;
 }
 
-export default function ThreeWorldTerrain() {
+export default function ThreeWorldTerrain({ isNight = false }) {
   const mountRef = useRef(null);
 
   useEffect(() => {
@@ -215,7 +215,49 @@ export default function ThreeWorldTerrain() {
 
     islandGroup.add(roads);
 
-    // Stage 4: four neighborhood parks placed inside existing city blocks.
+    // Stage 7: native 3D street lamps, positioned beside the canonical roads.
+    // The lamps use emissive heads at night and remain subdued during daytime.
+    const streetLights = new THREE.Group();
+    const poleGeometry = new THREE.CylinderGeometry(1.05, 1.55, 43, 7);
+    const armGeometry = new THREE.BoxGeometry(13, 1.5, 2.4);
+    const headGeometry = new THREE.BoxGeometry(8, 2.2, 4.2);
+    const poleMaterial = new THREE.MeshStandardMaterial({ color: '#35433d', roughness: 0.82, metalness: 0.28 });
+    const headMaterial = new THREE.MeshStandardMaterial({
+      color: isNight ? '#fff0bd' : '#9a9c8b',
+      emissive: '#ffd879',
+      emissiveIntensity: isNight ? 3.1 : 0.06,
+      roughness: 0.35
+    });
+    const addStreetLight = (x, y, rotate = false) => {
+      const lamp = new THREE.Group();
+      lamp.position.set(x, 0, -y);
+      const pole = new THREE.Mesh(poleGeometry, poleMaterial);
+      pole.position.y = 32.5;
+      lamp.add(pole);
+      const arm = new THREE.Mesh(armGeometry, poleMaterial);
+      arm.position.set(rotate ? 0 : 5.2, 54, 0);
+      if (rotate) arm.rotation.y = Math.PI / 2;
+      lamp.add(arm);
+      const head = new THREE.Mesh(headGeometry, headMaterial);
+      head.position.set(rotate ? 0 : 10.1, 53.1, rotate ? -5.2 : 0);
+      lamp.add(head);
+      streetLights.add(lamp);
+    };
+    horizontalRoads.forEach(y => {
+      for (let x = 245; x < 2420; x += 270) {
+        addStreetLight(x, y - 27);
+        addStreetLight(x, y + 27);
+      }
+    });
+    verticalRoads.forEach(x => {
+      for (let y = 235; y < 3000; y += 270) {
+        addStreetLight(x - 27, y, true);
+        addStreetLight(x + 27, y, true);
+      }
+    });
+    islandGroup.add(streetLights);
+
+    // Stage 4: five neighborhood parks placed inside existing city blocks.
     // Shared geometries/materials keep the mobile draw-call and memory cost low.
     const parks = new THREE.Group();
     const lawnMaterial = new THREE.MeshStandardMaterial({ color: '#527b4c', roughness: 1 });
