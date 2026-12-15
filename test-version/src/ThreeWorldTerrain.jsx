@@ -113,6 +113,105 @@ export default function ThreeWorldTerrain() {
 
 
 
+
+    // Stage 3: convert the canonical street grid into Three.js road meshes.
+    // Coordinates stay in the SVG map's original 3500x2600 space; the shared
+    // map group applies the existing 90-degree orientation exactly once.
+    const roads = new THREE.Group();
+    const roadMaterial = new THREE.MeshStandardMaterial({ color: '#303936', roughness: 0.96 });
+    const sidewalkMaterial = new THREE.MeshStandardMaterial({ color: '#b8ad91', roughness: 1 });
+    const curbMaterial = new THREE.MeshStandardMaterial({ color: '#d7c9a7', roughness: 0.92 });
+    const markingMaterial = new THREE.MeshStandardMaterial({ color: '#e6d9ad', roughness: 0.9 });
+    const roadY = 10.4;
+
+    const addRoadStrip = (x1, y1, x2, y2, width, material, height, lift = 0) => {
+      const horizontal = Math.abs(y2 - y1) < Math.abs(x2 - x1);
+      const length = Math.hypot(x2 - x1, y2 - y1);
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(horizontal ? length : width, height, horizontal ? width : length),
+        material
+      );
+      mesh.position.set((x1 + x2) / 2, roadY + lift, -((y1 + y2) / 2));
+      roads.add(mesh);
+      return mesh;
+    };
+
+    const horizontalRoads = [650, 990, 1330, 1670, 2010];
+    const verticalRoads = [630, 962, 1294, 1626, 1958];
+    const roadWidth = 48;
+    const sidewalkWidth = 10;
+    const curbWidth = 2.4;
+
+    horizontalRoads.forEach(y => {
+      addRoadStrip(285, y, 2315, y, roadWidth, roadMaterial, 1.8);
+      [-1, 1].forEach(side => {
+        const offset = roadWidth / 2 + sidewalkWidth / 2;
+        addRoadStrip(285, y + side * offset, 2315, y + side * offset, sidewalkWidth, sidewalkMaterial, 1.2, 1.1);
+        addRoadStrip(285, y + side * (roadWidth / 2), 2315, y + side * (roadWidth / 2), curbWidth, curbMaterial, 1.4, 1.35);
+      });
+      // Broken center guide, deliberately subtle for the low-rise city scale.
+      for (let x = 315; x < 2290; x += 74) {
+        addRoadStrip(x, y, x + 34, y, 1.5, markingMaterial, 0.35, 1.15);
+      }
+    });
+
+    verticalRoads.forEach(x => {
+      addRoadStrip(x, 285, x, 2915, roadWidth, roadMaterial, 1.8);
+      [-1, 1].forEach(side => {
+        const offset = roadWidth / 2 + sidewalkWidth / 2;
+        addRoadStrip(x + side * offset, 285, x + side * offset, 2915, sidewalkWidth, sidewalkMaterial, 1.2, 1.1);
+        addRoadStrip(x + side * (roadWidth / 2), 285, x + side * (roadWidth / 2), 2915, curbWidth, curbMaterial, 1.4, 1.35);
+      });
+      for (let y = 315; y < 2890; y += 74) {
+        addRoadStrip(x, y, x, y + 34, 1.5, markingMaterial, 0.35, 1.15);
+      }
+    });
+
+    // A continuous outer boulevard frames the 6x6 block district.
+    const boulevard = [
+      [285, 285, 2315, 285], [2315, 285, 2315, 2915],
+      [2315, 2915, 285, 2915], [285, 2915, 285, 285]
+    ];
+    boulevard.forEach(([x1, y1, x2, y2]) => {
+      addRoadStrip(x1, y1, x2, y2, 42, roadMaterial, 1.8);
+      const horizontal = y1 === y2;
+      [-1, 1].forEach(side => {
+        const offset = 21 + sidewalkWidth / 2;
+        if (horizontal) {
+          addRoadStrip(x1, y1 + side * offset, x2, y2 + side * offset, sidewalkWidth, sidewalkMaterial, 1.2, 1.1);
+        } else {
+          addRoadStrip(x1 + side * offset, y1, x2 + side * offset, y2, sidewalkWidth, sidewalkMaterial, 1.2, 1.1);
+        }
+      });
+    });
+
+    // Flattened junction pads make every crossing read as one connected surface.
+    verticalRoads.forEach(x => horizontalRoads.forEach(y => {
+      const junction = new THREE.Mesh(
+        new THREE.BoxGeometry(roadWidth + 2, 1.9, roadWidth + 2),
+        roadMaterial
+      );
+      junction.position.set(x, roadY + 0.05, -y);
+      roads.add(junction);
+      // Crosswalk bars on the two approaches, kept away from the junction center.
+      for (let i = -3; i <= 3; i += 1) {
+        const barA = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.45, 5), markingMaterial);
+        barA.position.set(x + i * 5, roadY + 1.18, -(y - 31));
+        roads.add(barA);
+        const barB = barA.clone();
+        barB.position.z = -(y + 31);
+        roads.add(barB);
+        const barC = new THREE.Mesh(new THREE.BoxGeometry(5, 0.45, 2.2), markingMaterial);
+        barC.position.set(x - 31, roadY + 1.18, -(y + i * 5));
+        roads.add(barC);
+        const barD = barC.clone();
+        barD.position.x = x + 31;
+        roads.add(barD);
+      }
+    }));
+
+    islandGroup.add(roads);
+
     scene.add(islandGroup);
     renderer.render(scene, camera);
 
