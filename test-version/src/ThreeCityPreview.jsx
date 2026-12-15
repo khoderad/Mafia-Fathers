@@ -915,58 +915,35 @@ export default function ThreeCityPreview({ onSelect }) {
     land.receiveShadow = true;
     scene.add(land);
 
-    // Elevated foothill transition on the coastal edge, outside all residential plots.
-    // The outer ring meets the island edge; terrain rises gradually toward the mountain ridge.
-    const mountainCenter = new THREE.Vector2(68,-57);
+    // Mountain district is placed in the user-marked zone on the right-hand side of the island.
+    // Coordinates are world X/Z; its land base deliberately overlaps the island edge to avoid any water gap.
+    // The footprint remains approximately one quarter of the main island area.
+    const mountainCenter = new THREE.Vector2(58,-46);
     const mountainAxis = new THREE.Vector2(1,0);
     const mountainSide = new THREE.Vector2(0,1);
-    const foothillRings = [
-      {scale:1.00,height:0.03},
-      {scale:0.82,height:0.32},
-      {scale:0.60,height:0.95},
-      {scale:0.34,height:1.65},
-      {scale:0.12,height:2.05}
-    ];
-    const foothillSegments=64;
-    const foothillVertices=[];
-    const foothillIndices=[];
-    for(let ring=0;ring<foothillRings.length;ring++){
-      const layer=foothillRings[ring];
-      for(let i=0;i<foothillSegments;i++){
-        const a=(i/foothillSegments)*Math.PI*2;
-        const irregular=1+0.035*Math.sin(a*3+0.4)+0.022*Math.cos(a*5-0.7)+0.014*Math.sin(a*9);
-        const along=Math.cos(a)*38*layer.scale*irregular;
-        const across=Math.sin(a)*31*layer.scale*irregular;
-        const x=mountainCenter.x+mountainAxis.x*along+mountainSide.x*across;
-        const z=mountainCenter.y+mountainAxis.y*along+mountainSide.y*across;
-        foothillVertices.push(x,layer.height,z);
-      }
+    const mountainRadii = [31,26];
+    const mountainOutline = [];
+    for(let i=0;i<32;i++){
+      const a=(i/32)*Math.PI*2;
+      const irregular=1+0.045*Math.sin(a*3+0.4)+0.03*Math.cos(a*5-0.7)+0.018*Math.sin(a*9);
+      const along=Math.cos(a)*mountainRadii[0]*irregular;
+      const across=Math.sin(a)*mountainRadii[1]*irregular;
+      const worldX=mountainCenter.x+mountainAxis.x*along+mountainSide.x*across;
+      const worldZ=mountainCenter.y+mountainAxis.y*along+mountainSide.y*across;
+      // ExtrudeGeometry is rotated onto the ground with Z inverted; negate here so the land pad
+      // lands directly underneath the peaks in the same world-space X/Z coordinates.
+      mountainOutline.push(new THREE.Vector2(worldX,-worldZ));
     }
-    for(let ring=0;ring<foothillRings.length-1;ring++){
-      for(let i=0;i<foothillSegments;i++){
-        const a=ring*foothillSegments+i;
-        const b=ring*foothillSegments+(i+1)%foothillSegments;
-        const c=(ring+1)*foothillSegments+(i+1)%foothillSegments;
-        const d=(ring+1)*foothillSegments+i;
-        foothillIndices.push(a,d,b,b,d,c);
-      }
-    }
-    const foothillCenterIndex=foothillVertices.length/3;
-    foothillVertices.push(mountainCenter.x,2.25,mountainCenter.y);
-    const lastRing=(foothillRings.length-1)*foothillSegments;
-    for(let i=0;i<foothillSegments;i++){
-      foothillIndices.push(lastRing+i,foothillCenterIndex,lastRing+(i+1)%foothillSegments);
-    }
-    const foothillGeometry=new THREE.BufferGeometry();
-    foothillGeometry.setAttribute('position',new THREE.Float32BufferAttribute(foothillVertices,3));
-    foothillGeometry.setIndex(foothillIndices);
-    foothillGeometry.computeVertexNormals();
-    const foothill=new THREE.Mesh(foothillGeometry,new THREE.MeshStandardMaterial({
-      color:'#829875',roughness:1,side:THREE.DoubleSide
+    const mountainGroundGeometry=new THREE.ExtrudeGeometry(new THREE.Shape(mountainOutline),{
+      depth:1.35,bevelEnabled:false,curveSegments:8
+    });
+    mountainGroundGeometry.rotateX(-Math.PI/2);
+    const mountainGround=new THREE.Mesh(mountainGroundGeometry,new THREE.MeshStandardMaterial({
+      color:'#77836b',roughness:1
     }));
-    foothill.receiveShadow=true;
-    foothill.castShadow=true;
-    scene.add(foothill);
+    mountainGround.position.y=-1.12;
+    mountainGround.receiveShadow=true;
+    scene.add(mountainGround);
 
     const mountainMaterials=[
       new THREE.MeshStandardMaterial({color:'#66736f',roughness:1}),
@@ -976,31 +953,31 @@ export default function ThreeCityPreview({ onSelect }) {
     ];
     const snowMaterial=new THREE.MeshStandardMaterial({color:'#e4e6df',roughness:0.95});
     const mountainPeaks=[
-      [-22,-13,13,7],[-13,-19,17,9],[-3,-21,14,7],[9,-18,20,10],[20,-13,12,7],
-      [-25,-2,16,8],[-16,-5,22,10],[-6,-8,15,8],[5,-7,25,11],[16,-3,17,9],[25,2,13,7],
-      [-23,11,12,7],[-14,12,18,9],[-4,10,14,7],[7,11,21,10],[18,14,15,8],
-      [-18,22,11,6],[-7,23,16,8],[5,23,12,7],[15,24,18,9],
-      [-28,5,9,6],[-1,-1,19,9],[11,2,13,7],[26,-5,10,6],
+      // Keep the original ridge and remove only the westernmost peaks that intrude into the houses.
+      [-3,-21,14,7],[9,-18,20,10],[20,-13,12,7],
+      [-6,-8,15,8],[5,-7,25,11],[16,-3,17,9],[25,2,13,7],
+      [-4,10,14,7],[7,11,21,10],[18,14,15,8],
+      [-7,23,16,8],[5,23,12,7],[15,24,18,9],
+      [-1,-1,19,9],[11,2,13,7],[26,-5,10,6],
       [-9,-14,12,7],[3,16,17,8],[22,9,11,6]
     ];
     mountainPeaks.forEach(([ox,oz,height,radius],index)=>{
-      // Keep every summit on the raised outer ridge, clear of houses and streets.
       const position=new THREE.Vector2(
-        mountainCenter.x+9+mountainAxis.x*ox*0.62+mountainSide.x*oz*0.62,
-        mountainCenter.y-8+mountainAxis.y*ox*0.62+mountainSide.y*oz*0.62
+        mountainCenter.x+mountainAxis.x*ox+mountainSide.x*oz,
+        mountainCenter.y+mountainAxis.y*ox+mountainSide.y*oz
       );
       const peak=new THREE.Mesh(
         new THREE.ConeGeometry(radius,height,5,1),
         mountainMaterials[index%mountainMaterials.length]
       );
-      peak.position.set(position.x,2.05+height*0.48,position.y);
+      peak.position.set(position.x,-0.45+height*0.48,position.y);
       peak.rotation.y=(index*1.73)%Math.PI;
       peak.castShadow=true;
       peak.receiveShadow=true;
       scene.add(peak);
       if(height>=15){
         const cap=new THREE.Mesh(new THREE.ConeGeometry(radius*0.34,height*0.25,5,1),snowMaterial);
-        cap.position.set(position.x,2.05+height*0.84,position.y);
+        cap.position.set(position.x,-0.45+height*0.84,position.y);
         cap.rotation.y=peak.rotation.y;
         cap.castShadow=true;
         scene.add(cap);
