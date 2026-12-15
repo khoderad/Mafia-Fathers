@@ -37,6 +37,10 @@ try {
   await viewport.waitFor({ state: 'visible', timeout: 30_000 });
   const canvas = viewport.locator('canvas');
   await canvas.waitFor({ state: 'visible', timeout: 30_000 });
+  const trafficCount = await canvas.getAttribute('data-traffic-vehicles');
+  if (Number(trafficCount) !== 90) {
+    throw new Error(`Expected 90 visible traffic vehicles in the scene, got ${trafficCount ?? 'none'}.`);
+  }
 
   const mapBox = await viewport.boundingBox();
   const canvasBox = await canvas.boundingBox();
