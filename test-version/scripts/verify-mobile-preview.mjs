@@ -41,6 +41,9 @@ try {
   if (Number(trafficCount) !== 90) {
     throw new Error(`Expected 90 visible traffic vehicles in the scene, got ${trafficCount ?? 'none'}.`);
   }
+  if (await canvas.getAttribute('data-traffic-moving') !== 'true') {
+    throw new Error('Street traffic animation is not enabled.');
+  }
 
   const mapBox = await viewport.boundingBox();
   const canvasBox = await canvas.boundingBox();
