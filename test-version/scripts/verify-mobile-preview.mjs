@@ -41,9 +41,10 @@ try {
   if (Number(trafficCount) !== 90) {
     throw new Error(`Expected 90 visible traffic vehicles in the scene, got ${trafficCount ?? 'none'}.`);
   }
-  if (await canvas.getAttribute('data-traffic-moving') !== 'true') {
-    throw new Error('Street traffic animation is not enabled.');
-  }
+  await page.waitForFunction(() => {
+    const activeCanvas = document.querySelector('.landscape-renderer-viewport canvas');
+    return activeCanvas?.getAttribute('data-traffic-moving') === 'true';
+  }, { timeout: 10_000 });
 
   const mapBox = await viewport.boundingBox();
   const canvasBox = await canvas.boundingBox();
