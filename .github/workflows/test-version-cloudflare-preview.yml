@@ -24,7 +24,7 @@ jobs:
     env:
       CF_PAGES_PROJECT: mafia-fathers-landscape-test
       CF_PAGES_BRANCH: threejs-migration-preview
-      PREVIEW_URL: https://landscape-test.mafia-fathers-landscape-test.pages.dev
+      PREVIEW_URL: https://threejs-migration-preview.mafia-fathers-landscape-test.pages.dev
     steps:
       - name: Check out test branch
         uses: actions/checkout@v4
