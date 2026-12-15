@@ -1,0 +1,98 @@
+name: Test Version Cloudflare Pages Preview
+
+on:
+  push:
+    branches:
+      - arena/f717dac8-mafia-fathers
+    paths:
+      - 'test-version/**'
+      - '.github/workflows/test-version-cloudflare-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-version-cloudflare-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CF_PAGES_PROJECT: mafia-fathers-landscape-test
+      CF_PAGES_BRANCH: landscape-test
+      PREVIEW_URL: https://landscape-test.mafia-fathers-landscape-test.pages.dev
+    steps:
+      - name: Check out test branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install test-version dependencies
+        run: npm install --no-audit --no-fund
+        working-directory: test-version
+
+      - name: Build backend-free landscape preview
+        run: npm run build
+        working-directory: test-version
+        env:
+          VITE_LANDSCAPE_PREVIEW: 'true'
+
+      - name: Check for dedicated test-only Cloudflare credentials
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo '::error::Add TEST_CLOUDFLARE_API_TOKEN and TEST_CLOUDFLARE_ACCOUNT_ID as GitHub Actions secrets. Do not use production deployment variables.'
+            exit 1
+          fi
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.TEST_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.TEST_CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Install Playwright for mobile verification
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+        working-directory: test-version
+
+      - name: Create the isolated Pages project if needed
+        run: |
+          npx --yes wrangler@4 pages project create "$CF_PAGES_PROJECT" --production-branch=main || \
+            echo 'Project may already exist; the deployment step will confirm access.'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.TEST_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.TEST_CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Deploy only the test-version build as a preview branch
+        run: npx --yes wrangler@4 pages deploy test-version/dist --project-name "$CF_PAGES_PROJECT" --branch "$CF_PAGES_BRANCH"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.TEST_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.TEST_CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Verify the public preview in mobile landscape Chromium
+        run: node scripts/verify-mobile-preview.mjs
+        working-directory: test-version
+        env:
+          PREVIEW_URL: ${{ env.PREVIEW_URL }}
+
+      - name: Save mobile screenshot for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: landscape-map-mobile-preview
+          path: test-version/landscape-preview-mobile.png
+          if-no-files-found: ignore
+
+      - name: Publish preview URL
+        run: |
+          {
+            echo '### Test-version preview deployed'
+            echo
+            echo "[$PREVIEW_URL]($PREVIEW_URL)"
+            echo
+            echo 'This is an isolated Pages project. Production Pages settings and Supabase configuration were not changed.'
+          } >> "$GITHUB_STEP_SUMMARY"
