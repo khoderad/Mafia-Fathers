@@ -509,8 +509,148 @@ export default function ThreeWorldTerrain({ isNight = false }) {
     });
     islandGroup.add(buildingRoot);
 
+    // Stage 8: native 3D traffic follows the same 4x4 block loops as CityMap.
+    const trafficRoot = new THREE.Group();
+    const carBodyGeometry = new THREE.BoxGeometry(34, 7, 17);
+    const carCabinGeometry = new THREE.BoxGeometry(18, 6, 14);
+    const carWheelGeometry = new THREE.CylinderGeometry(3.2, 3.2, 2.4, 8);
+    const carGlassMaterial = mat('#8fc6d1', 0.28, 0.12);
+    const tireMaterial = mat('#20272a', 0.95);
+    const headlampMaterial = new THREE.MeshStandardMaterial({
+      color: '#fff3c2', emissive: '#fff0b0', emissiveIntensity: isNight ? 2.4 : 0.16
+    });
+    const tailLampMaterial = new THREE.MeshStandardMaterial({
+      color: '#e64b43', emissive: '#d52e28', emissiveIntensity: isNight ? 1.1 : 0.08
+    });
+    const trafficRoutes = [];
+    const trafficVerticals = [630, 962, 1294, 1626, 1958];
+    const trafficHorizontals = [650, 990, 1330, 1670, 2010];
+    for (let row = 0; row < 4; row += 1) {
+      for (let col = 0; col < 4; col += 1) {
+        const left = trafficVerticals[col] + 24;
+        const right = trafficVerticals[col + 1] + 8;
+        const top = trafficHorizontals[row] + 28;
+        const bottom = trafficHorizontals[row + 1] + 12;
+        const points = [[left, top], [right, top], [right, bottom], [left, bottom]];
+        const lengths = points.map((point, index) => {
+          const next = points[(index + 1) % points.length];
+          return Math.hypot(next[0] - point[0], next[1] - point[1]);
+        });
+        const total = lengths.reduce((sum, length) => sum + length, 0);
+        trafficRoutes.push({ points, lengths, total });
+      }
+    }
+    const trafficAgents = [];
+    const carColors = ['#d84e45','#328bc0','#e3ad42','#e7e5d9','#3b9b70','#8d6cc1','#d67a38','#4daeb0'];
+    for (let index = 0; index < 32; index += 1) {
+      const routeIndex = index % trafficRoutes.length;
+      const route = trafficRoutes[routeIndex];
+      const car = new THREE.Group();
+      const body = new THREE.Mesh(carBodyGeometry, mat(carColors[index % carColors.length]));
+      body.position.y = 18.5;
+      car.add(body);
+      const cabin = new THREE.Mesh(carCabinGeometry, carGlassMaterial);
+      cabin.position.set(-1, 24.5, 0);
+      car.add(cabin);
+      for (const side of [-1, 1]) {
+        for (const axle of [-1, 1]) {
+          const wheel = new THREE.Mesh(carWheelGeometry, tireMaterial);
+          wheel.rotation.z = Math.PI / 2;
+          wheel.position.set(axle * 10, 15.5, side * 8.2);
+          car.add(wheel);
+        }
+      }
+      for (const side of [-1, 1]) {
+        const front = new THREE.Mesh(new THREE.BoxGeometry(2, 2.2, 3.6), headlampMaterial);
+        front.position.set(17.2, 19, side * 5.2);
+        car.add(front);
+        const rear = new THREE.Mesh(new THREE.BoxGeometry(2, 2.2, 3.6), tailLampMaterial);
+        rear.position.set(-17.2, 19, side * 5.2);
+        car.add(rear);
+      }
+      const progress = route.total * (Math.floor(index / trafficRoutes.length) / 2 + (routeIndex / trafficRoutes.length)) % route.total;
+      trafficRoot.add(car);
+      trafficAgents.push({ mesh: car, route, progress, speed: 43 + (index % 5) * 5 });
+    }
+    islandGroup.add(trafficRoot);
+
+    // Stage 9: lightweight low-poly pedestrians circulate around park paths
+    // and along sidewalk edges; the player and online markers remain React UI.
+    const pedestrianRoot = new THREE.Group();
+    const pedestrianMaterials = ['#c7a06b','#547e9a','#9b6b61','#66865d','#d0c7ae'];
+    const pedestrianAgents = [];
+    const personBodyGeometry = new THREE.CylinderGeometry(2.6, 3.2, 10, 6);
+    const personHeadGeometry = new THREE.SphereGeometry(3.1, 7, 6);
+    const personLegGeometry = new THREE.CylinderGeometry(1.05, 1.2, 7, 5);
+    for (let index = 0; index < 20; index += 1) {
+      const cx = 420 + (index % 5) * 430;
+      const cy = 420 + Math.floor(index / 5) * 650;
+      const route = [
+        [cx, cy], [cx + 58, cy], [cx + 58, cy + 74], [cx, cy + 74]
+      ];
+      const person = new THREE.Group();
+      const clothing = mat(pedestrianMaterials[index % pedestrianMaterials.length]);
+      const torso = new THREE.Mesh(personBodyGeometry, clothing);
+      torso.position.y = 20;
+      person.add(torso);
+      const head = new THREE.Mesh(personHeadGeometry, mat('#c99d78'));
+      head.position.y = 27;
+      person.add(head);
+      for (const side of [-1, 1]) {
+        const leg = new THREE.Mesh(personLegGeometry, tireMaterial);
+        leg.position.set(side * 1.4, 11.5, 0);
+        person.add(leg);
+      }
+      pedestrianRoot.add(person);
+      pedestrianAgents.push({ mesh: person, route, progress: index * 19, speed: 7 + (index % 4) * 1.5 });
+    }
+    islandGroup.add(pedestrianRoot);
+
     scene.add(islandGroup);
-    renderer.render(scene, camera);
+    let animationFrame = 0;
+    let previousFrameTime = 0;
+    const animateWorld = (time) => {
+      const delta = Math.min(0.05, previousFrameTime ? (time - previousFrameTime) / 1000 : 0);
+      previousFrameTime = time;
+      trafficAgents.forEach(agent => {
+        agent.progress = (agent.progress + agent.speed * delta) % agent.route.total;
+        let distance = agent.progress;
+        let segment = 0;
+        while (segment < agent.route.lengths.length - 1 && distance >= agent.route.lengths[segment]) {
+          distance -= agent.route.lengths[segment];
+          segment += 1;
+        }
+        const start = agent.route.points[segment];
+        const end = agent.route.points[(segment + 1) % agent.route.points.length];
+        const t = distance / (agent.route.lengths[segment] || 1);
+        const x = start[0] + (end[0] - start[0]) * t;
+        const y = start[1] + (end[1] - start[1]) * t;
+        agent.mesh.position.set(x, 0, -y);
+        agent.mesh.rotation.y = Math.atan2(end[1] - start[1], end[0] - start[0]);
+      });
+      pedestrianAgents.forEach(agent => {
+        const sideLengths = agent.route.map((point, index) => {
+          const next = agent.route[(index + 1) % agent.route.length];
+          return Math.hypot(next[0] - point[0], next[1] - point[1]);
+        });
+        const total = sideLengths.reduce((sum, length) => sum + length, 0);
+        agent.progress = (agent.progress + agent.speed * delta) % total;
+        let distance = agent.progress;
+        let segment = 0;
+        while (segment < sideLengths.length - 1 && distance >= sideLengths[segment]) {
+          distance -= sideLengths[segment];
+          segment += 1;
+        }
+        const start = agent.route[segment];
+        const end = agent.route[(segment + 1) % agent.route.length];
+        const t = distance / (sideLengths[segment] || 1);
+        agent.mesh.position.set(start[0] + (end[0] - start[0]) * t, 0, -(start[1] + (end[1] - start[1]) * t));
+        agent.mesh.rotation.y = Math.atan2(end[1] - start[1], end[0] - start[0]);
+      });
+      renderer.render(scene, camera);
+      animationFrame = requestAnimationFrame(animateWorld);
+    };
+    animationFrame = requestAnimationFrame(animateWorld);
 
     return () => {
       scene.traverse(object => {
@@ -520,6 +660,7 @@ export default function ThreeWorldTerrain({ isNight = false }) {
           materials.forEach(material => material.dispose());
         }
       });
+      cancelAnimationFrame(animationFrame);
       renderer.dispose();
       renderer.domElement.remove();
     };
