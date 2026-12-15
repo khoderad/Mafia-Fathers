@@ -61,21 +61,107 @@ function addLandmarkArchitecture(scene, specs, isNight = false) {
       scene.add(entranceLight);
     }
     if(type==='townhall'){
-      // Neoclassical civic courthouse: raised steps, portico, columns, pediment and blue dome.
-      box(mats.stone,x,base+0.18,z,w*1.12,0.36,d*1.08);
-      for(let k=0;k<4;k++)box(mats.trim,x,base+0.12+k*0.13,front+0.7+k*0.12,w*0.62,0.12,0.3);
-      box(mats.trim,x,base+h*0.72,front+0.38,w*0.9,0.34,0.55);
-      for(let i=-2;i<=2;i++){
-        const cx=x+i*w*0.17;
-        cylinder(mats.trim,cx,base+h*0.39,front+0.46,0.17,0.2,h*0.62,10);
-        cylinder(mats.gold,cx,base+h*0.71,front+0.46,0.2,0.2,0.1,10);
+      // Detailed neoclassical Town Hall, modeled from the supplied multi-view reference.
+      // Main sandstone body and raised plinth.
+      box(mats.concrete,x,base+0.12,z,6.65,0.24,7.25);
+      box(mats.stone,x,base+1.62,z-0.05,5.75,2.95,4.55);
+      box(mats.trim,x,base+3.12,z-0.05,5.95,0.22,4.72);
+      box(mats.trim,x,base+0.28,z+0.12,6.05,0.22,4.9);
+
+      // Front and side sandstone pilasters.
+      for(let side of [-1,1]){
+        for(let j=0;j<3;j++){
+          const px=x+side*2.58;
+          const pz=z-1.42+j*1.35;
+          box(mats.trim,px,base+1.7,pz,0.22,2.55,0.24);
+          box(mats.stone,px,base+2.98,pz,0.34,0.13,0.34);
+          box(mats.stone,px,base+0.42,pz,0.34,0.13,0.34);
+        }
       }
-      const ped=add(new THREE.ConeGeometry(w*0.55,1.55,4),mats.stone,x,base+h*0.83,front+0.45,1,1,0.22,Math.PI/4);
-      cylinder(mats.blue,x,base+h+0.65,z,1.32,1.48,1.15,20);
-      add(new THREE.SphereGeometry(1,20,12,0,Math.PI*2,0,Math.PI/2),mats.blue,x,base+h+1.18,z,1.42,1.25,1.42);
-      cylinder(mats.gold,x,base+h+2.55,z,0.08,0.08,0.8,8);
-      sphere(mats.gold,x,base+h+3.0,z,0.16);
-      box(mats.gold,x,base+h*0.92,front+0.72,1.0,0.52,0.12);
+
+      // Tall arched blue windows with sandstone surrounds, symmetrical on the facade.
+      for(let side of [-1,1]){
+        for(let j=0;j<2;j++){
+          const wx=x+side*(1.15+j*0.92);
+          const wz=z+2.245;
+          box(mats.trim,wx,base+1.95,wz,0.64,1.42,0.12);
+          box(mats.glass,wx,base+1.98,wz+0.075,0.43,1.16,0.045);
+          box(mats.gold,wx,base+1.98,wz+0.11,0.045,1.17,0.035);
+          box(mats.gold,wx,base+1.98,wz+0.12,0.43,0.045,0.035);
+          box(mats.trim,wx,base+2.68,wz+0.08,0.7,0.12,0.12);
+        }
+      }
+      // Central entrance and its framed glazed doors.
+      box(mats.trim,x,base+1.38,z+2.34,1.38,2.08,0.18);
+      box(mats.dark,x,base+1.36,z+2.455,0.92,1.72,0.07);
+      box(mats.glass,x-0.22,base+1.38,z+2.50,0.36,1.52,0.035);
+      box(mats.glass,x+0.22,base+1.38,z+2.50,0.36,1.52,0.035);
+      cylinder(mats.gold,x,base+0.52,z+2.56,0.055,0.055,0.12,10);
+
+      // Grand front staircase.
+      for(let k=0;k<5;k++){
+        box(mats.trim,x,base+0.12+k*0.16,z+2.82+k*0.22,3.55-k*0.18,0.16,0.48);
+      }
+      // Four classical columns supporting the portico.
+      for(let i=-1.5;i<=1.5;i+=1){
+        const cx=x+i*0.92;
+        box(mats.trim,cx,base+1.63,z+2.05,0.22,2.55,0.22);
+        cylinder(mats.trim,cx,base+1.68,z+2.05,0.16,0.16,2.35,16);
+        cylinder(mats.trim,cx,base+0.49,z+2.05,0.24,0.24,0.2,16);
+        box(mats.trim,cx,base+2.92,z+2.05,0.48,0.18,0.42);
+        box(mats.gold,cx,base+2.80,z+2.05,0.28,0.055,0.3);
+      }
+      box(mats.trim,x,base+3.12,z+2.04,4.15,0.32,0.55);
+
+      // Triangular pediment with inset face and gold justice scales.
+      const pedShape=new THREE.Shape();
+      pedShape.moveTo(-2.0,0);pedShape.lineTo(2.0,0);pedShape.lineTo(0,1.22);pedShape.closePath();
+      const pedGeo=new THREE.ExtrudeGeometry(pedShape,{depth:0.16,bevelEnabled:false});
+      add(pedGeo,mats.stone,x,base+3.28,z+2.22,1,1,1,0);
+      box(mats.trim,x,base+3.31,z+2.41,3.55,0.10,0.06);
+      // Scales emblem: upright, crossbar, chains and two pans.
+      box(mats.gold,x,base+3.88,z+2.43,0.075,0.82,0.075);
+      box(mats.gold,x,base+4.18,z+2.43,0.95,0.07,0.07);
+      sphere(mats.gold,x,base+4.24,z+2.43,0.10);
+      for(let side of [-1,1]){
+        box(mats.gold,x+side*0.34,base+3.98,z+2.46,0.035,0.35,0.035);
+        cylinder(mats.gold,x+side*0.34,base+3.80,z+2.48,0.23,0.23,0.045,16);
+      }
+
+      // Blue tiled hip roofs over both wings, with pale raised ridges.
+      for(let side of [-1,1]){
+        const roof=box(mats.blue,x+side*1.88,base+3.43,z-0.12,2.05,0.16,4.72,side*0.16);
+        roof.rotation.z=side*0.16;
+        box(mats.trim,x+side*1.88,base+3.60,z-0.12,2.12,0.10,0.12);
+      }
+      box(mats.blue,x,base+3.48,z-1.82,2.05,0.16,1.15);
+      box(mats.trim,x,base+3.60,z-1.82,2.16,0.10,0.12);
+
+      // Raised central drum and segmented blue half-dome with gold ribs.
+      cylinder(mats.trim,x,base+4.08,z-0.28,1.28,1.28,0.92,32);
+      cylinder(mats.gold,x,base+4.55,z-0.28,1.32,1.32,0.10,32);
+      add(new THREE.SphereGeometry(1.22,32,20,0,Math.PI*2,0,Math.PI/2),mats.blue,x,base+4.60,z-0.28,1,1.18,1);
+      const domeBase=base+4.60,domeR=1.22;
+      for(let a=0;a<8;a++){
+        const angle=a*Math.PI/4;
+        const pts=[];
+        for(let j=0;j<=16;j++){
+          const phi=(j/16)*Math.PI/2;
+          pts.push(new THREE.Vector3(
+            x+domeR*Math.sin(phi)*Math.cos(angle),
+            domeBase+domeR*1.18*Math.cos(phi),
+            z-0.28+domeR*Math.sin(phi)*Math.sin(angle)
+          ));
+        }
+        const curve=new THREE.CatmullRomCurve3(pts);
+        add(new THREE.TubeGeometry(curve,24,0.025,6,false),mats.gold,0,0,0);
+      }
+      cylinder(mats.gold,x,base+5.88,z-0.28,0.055,0.055,0.34,10);
+      sphere(mats.gold,x,base+6.08,z-0.28,0.10);
+      // Small blue-and-gold justice flag above the dome.
+      box(mats.gold,x,base+6.35,z-0.28,0.055,0.52,0.055);
+      box(mats.blue,x+0.30,base+6.49,z-0.28,0.58,0.30,0.045);
+      box(mats.gold,x+0.30,base+6.49,z-0.245,0.22,0.035,0.025);
     } else if(type==='factory'){
       // Brick industrial workshop with blue arched roof, striped loading bay, chimneys and pipework.
       box(mats.brick,x,base+h*0.48,z,w*1.02,h*0.9,d*0.98);
