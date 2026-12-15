@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './supabaseClient';
 import CityBuilding3D from './CityBuilding3D';
 import ThreeWorldTerrain from './ThreeWorldTerrain';
+import GameAudio from './GameAudio';
 import AuthGate, { ResetPassword } from './AuthGate';
 
 const faTranslations = {
@@ -1208,6 +1209,7 @@ export const CityMap = memo(function CityMap({ buildings, selected, onSelect, pl
   }, []);
 
   return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onDoubleClick={handleMapDoubleClick} onWheel={handleMapWheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
+    <GameAudio isNight={isNight} />
     <div className="map-world" style={{transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+')' }}>
       <div className="phaser-host" ref={host}>
         {typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('threeWorld') === 'terrain' && <ThreeWorldTerrain />}
