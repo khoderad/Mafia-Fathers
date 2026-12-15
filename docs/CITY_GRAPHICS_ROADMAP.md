@@ -58,3 +58,11 @@ Aim for a polished SimCity BuildIt-inspired isometric city-builder presentation 
 - Added premium depth/shadow treatment for park assets and building silhouettes.
 - The city remains a custom SVG/2.5D scene. This is **not yet a full 3D/isometric camera conversion**; that requires coordinated projection and input/player-coordinate changes and must be separately implemented and visually tested.
 - Device-level screenshot QA remains a required beta gate.
+
+
+## Three.js migration — foundation milestone
+- Added Three.js as a runtime dependency and introduced `src/ThreeCityMap.jsx`, a native WebGL renderer using an orthographic isometric camera.
+- The renderer includes an island mesh, surrounding water, boulevard/avenue geometry, park lawns and paths, procedural building masses, three InstancedMesh deciduous-tree families, port cranes and three tanker meshes.
+- A separate preview route is available at `?renderer=three`; the established SVG map remains the default production renderer while asset parity and interaction migration are completed.
+- This is the first 3D foundation, **not completion of the full map conversion**. Remaining work: migrate exact existing parcel/building coordinates and architecture, roads/markings, shoreline/beach/harbor assets, traffic, pedestrians, labels, selection hit-testing, player movement and night lighting into Three.js; then remove the SVG renderer after device QA.
+- Preserve the existing map data and business interactions during migration. Do not delete the SVG fallback until the Three.js scene passes visual and interaction parity checks on iPhone and desktop.
