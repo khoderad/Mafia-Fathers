@@ -210,7 +210,80 @@ export default function ThreeWorldTerrain() {
       }
     }));
 
+
     islandGroup.add(roads);
+
+    // Stage 4: four neighborhood parks placed inside existing city blocks.
+    // Shared geometries/materials keep the mobile draw-call and memory cost low.
+    const parks = new THREE.Group();
+    const lawnMaterial = new THREE.MeshStandardMaterial({ color: '#527b4c', roughness: 1 });
+    const pathMaterial = new THREE.MeshStandardMaterial({ color: '#c9bd9b', roughness: 1 });
+    const soilMaterial = new THREE.MeshStandardMaterial({ color: '#6a5139', roughness: 1 });
+    const trunkMaterial = new THREE.MeshStandardMaterial({ color: '#765238', roughness: 1 });
+    const leafMaterials = [
+      new THREE.MeshStandardMaterial({ color: '#315f3b', roughness: 1 }),
+      new THREE.MeshStandardMaterial({ color: '#477849', roughness: 1 }),
+      new THREE.MeshStandardMaterial({ color: '#668b50', roughness: 1 })
+    ];
+    const benchMaterial = new THREE.MeshStandardMaterial({ color: '#76583e', roughness: 0.9 });
+    const lawnGeometry = new THREE.BoxGeometry(190, 1.2, 194);
+    const pathLongGeometry = new THREE.BoxGeometry(12, 0.8, 178);
+    const pathCrossGeometry = new THREE.BoxGeometry(174, 0.8, 12);
+    const treeTrunkGeometry = new THREE.CylinderGeometry(2.1, 3.1, 17, 6);
+    const treeCrownGeometry = new THREE.ConeGeometry(12, 25, 7);
+    const treeCrownSmallGeometry = new THREE.ConeGeometry(9, 19, 7);
+    const benchSeatGeometry = new THREE.BoxGeometry(18, 2.2, 5);
+    const benchLegGeometry = new THREE.BoxGeometry(2, 5, 2);
+    const parkCenters = [[812,1180],[1476,840],[1808,1520],[1144,1860]];
+
+    parkCenters.forEach(([cx, cy], parkIndex) => {
+      const park = new THREE.Group();
+      park.position.set(cx, 0, -cy);
+      const lawn = new THREE.Mesh(lawnGeometry, lawnMaterial);
+      lawn.position.y = 9.1;
+      park.add(lawn);
+
+      const longPath = new THREE.Mesh(pathLongGeometry, pathMaterial);
+      longPath.position.set(0, 10.0, 0);
+      park.add(longPath);
+      const crossPath = new THREE.Mesh(pathCrossGeometry, pathMaterial);
+      crossPath.position.set(0, 10.0, 0);
+      park.add(crossPath);
+
+      // Small circular planting beds and low-poly trees around the paths.
+      const treeSpots = [
+        [-67,-69], [67,-69], [-67,69], [67,69], [-70,0], [70,0]
+      ];
+      treeSpots.forEach(([tx,tz], treeIndex) => {
+        const bed = new THREE.Mesh(new THREE.CylinderGeometry(9,9,1.4,10), soilMaterial);
+        bed.position.set(tx, 10.0, tz);
+        park.add(bed);
+        const trunk = new THREE.Mesh(treeTrunkGeometry, trunkMaterial);
+        trunk.position.set(tx, 18.5, tz);
+        park.add(trunk);
+        const crown = new THREE.Mesh(treeCrownGeometry, leafMaterials[(treeIndex + parkIndex) % leafMaterials.length]);
+        crown.position.set(tx, 37, tz);
+        park.add(crown);
+        const crownTop = new THREE.Mesh(treeCrownSmallGeometry, leafMaterials[(treeIndex + parkIndex + 1) % leafMaterials.length]);
+        crownTop.position.set(tx, 48, tz);
+        park.add(crownTop);
+      });
+
+      // Two compact benches face the central cross path.
+      [-1,1].forEach(side => {
+        const seat = new THREE.Mesh(benchSeatGeometry, benchMaterial);
+        seat.position.set(side * 36, 11.4, side * 27);
+        park.add(seat);
+        [-1,1].forEach(offset => {
+          const leg = new THREE.Mesh(benchLegGeometry, trunkMaterial);
+          leg.position.set(side * 36 + offset * 6, 8.8, side * 27);
+          park.add(leg);
+        });
+      });
+
+      parks.add(park);
+    });
+    islandGroup.add(parks);
 
     scene.add(islandGroup);
     renderer.render(scene, camera);
