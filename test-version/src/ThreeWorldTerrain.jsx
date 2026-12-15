@@ -43,7 +43,7 @@ export default function ThreeWorldTerrain() {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#123d4c');
 
-    const camera = new THREE.OrthographicCamera(0, 3500, 0, 2600, 0.1, 9000);
+    const camera = new THREE.OrthographicCamera(-1750, 1750, 1300, -1300, 0.1, 9000);
     camera.position.set(1750, 4200, -1300);
     camera.up.set(0, 0, 1);
     camera.lookAt(1750, 0, -1300);
@@ -111,14 +111,7 @@ export default function ThreeWorldTerrain() {
     );
     islandGroup.add(shoreline);
 
-    // A restrained inner grass tint adds a natural transition from beach to land.
-    const innerShape = islandShape.clone();
-    const innerGeometry = new THREE.ShapeGeometry(innerShape, 10);
-    innerGeometry.rotateX(-Math.PI / 2);
-    const innerLand = new THREE.Mesh(innerGeometry, new THREE.MeshStandardMaterial({ color: '#78966a', roughness: 1 }));
-    innerLand.scale.set(0.985, 1, 0.985);
-    innerLand.position.y = 9;
-    islandGroup.add(innerLand);
+
 
     scene.add(islandGroup);
     renderer.render(scene, camera);
