@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './supabaseClient';
 import AuthGate, { ResetPassword } from './AuthGate';
+import ThreeCityMap from './ThreeCityMap.jsx';
 
 /* Three reusable, layered 2.5D deciduous tree models for the city SVG map.
    Variant 0: slim young tree; 1: medium rounded crown; 2: broad mature crown. */
@@ -685,6 +686,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   const [view, setView] = useState({ x: 0, y: 0, zoom: 0.1 });
   const [iranClock, setIranClock] = useState(() => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tehran' })));
   const isNight = iranClock.getHours() >= 19 || iranClock.getHours() < 6;
+  const isThreePreview = new URLSearchParams(window.location.search).get('renderer') === 'three';
   const [cameraMode, setCameraMode] = useState('free');
   const [playerPosition, setPlayerPosition] = useState({x:1300,y:1600});
   const [playerTarget, setPlayerTarget] = useState(null);
@@ -1202,7 +1204,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
   return <div ref={viewport} className={'map-shell '+(isNight?'city-night':'city-day')} onDoubleClick={handleMapDoubleClick} onWheel={handleMapWheel} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
     <div className="map-world" style={{transform: 'translate(calc(-50% + '+view.x+'px), calc(-50% + '+view.y+'px)) scale('+view.zoom+')' }}>
       <div className="phaser-host" ref={host}>
-        {<svg className="ios-city-map nexora-empty-grid" viewBox="0 0 2600 3800" role="img" aria-label="Nexora City 6 by 6 city map with 144 plot sections and assigned structures">
+        {isThreePreview ? <ThreeCityMap isNight={isNight}/> : <svg className="ios-city-map nexora-empty-grid" viewBox="0 0 2600 3800" role="img" aria-label="Nexora City 6 by 6 city map with 144 plot sections and assigned structures">
           <defs>
             <linearGradient id="nc-ocean" x1="0" y1="0" x2="0.9" y2="1"><stop stopColor="#397b8b"/><stop offset=".48" stopColor="#155267"/><stop offset="1" stopColor="#092b3c"/></linearGradient>
             <radialGradient id="nc-sea-glow" cx=".5" cy=".45" r=".72"><stop stopColor="#7fc0c5" stopOpacity=".3"/><stop offset="1" stopColor="#052331" stopOpacity=".18"/></radialGradient>
