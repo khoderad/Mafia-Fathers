@@ -1282,6 +1282,9 @@ export default function ThreeCityPreview({ onSelect }) {
         const first=group[0],last=group[group.length-1];
         if(first.progress+1-last.progress<gap) last.progress=Math.max(first.progress,last.progress-gap);
       });
+      trafficVehicles.forEach(vehicle=>{
+        if(vehicle.progress<vehicle.nextProgress-0.00001)vehicle.stopped=true;
+      });
       let stoppedCount=0;
       trafficVehicles.forEach(vehicle=>{
         const {car,route,wheels}=vehicle;
