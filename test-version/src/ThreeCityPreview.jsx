@@ -1965,15 +1965,10 @@ export default function ThreeCityPreview({ onSelect }) {
       // well clear of the island, the mining peninsula and every mountain peak.
       // A broad, visible back-and-forth voyage keeps the tanker in the default view.
       const tankerPhase=elapsed*0.12;
-      const tankerVelocityX=12*0.12*Math.cos(tankerPhase);
       tanker.position.x=-15+12*Math.sin(tankerPhase);
-      tanker.position.z=-72.4+0.42*Math.sin(tankerPhase*0.5);
-      // The tanker travels along the X axis; turn around smoothly at each endpoint.
-      const turnBlend=THREE.MathUtils.smoothstep(Math.abs(Math.cos(tankerPhase)),0,0.22);
-      const travelYaw=tankerVelocityX>=0?Math.PI/2:-Math.PI/2;
-      const reverseYaw=tankerVelocityX>=0?-Math.PI/2:Math.PI/2;
-      const yawDelta=THREE.MathUtils.euclideanModulo(reverseYaw-travelYaw+Math.PI,Math.PI*2)-Math.PI;
-      tanker.rotation.y=travelYaw+yawDelta*(1-turnBlend);
+      tanker.position.z=-72.4;
+      // Rotate continuously while the ship slows at each end and turns back.
+      tanker.rotation.y=Math.PI/2+(Math.PI/2)*(1-Math.cos(tankerPhase));
       tanker.position.y=-2.35+Math.sin(elapsed*0.72)*0.045;
       tanker.rotation.z=Math.sin(elapsed*0.53)*0.0025;
       tanker.rotation.x=Math.sin(elapsed*0.61+0.8)*0.0018;
