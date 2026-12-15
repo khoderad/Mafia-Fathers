@@ -1027,7 +1027,7 @@ function addOilTanker(scene, isNight = false) {
       sphere(lampMat,side*2.62,1.88,z,0.09);
     }
   }
-  ship.position.set(-15,-2.35,-72.4);
+  ship.position.set(0,-2.35,-72.4);
   ship.rotation.y=Math.PI/2;
   ship.userData.isFloatingTanker=true;
   scene.add(ship);
@@ -1965,7 +1965,7 @@ export default function ThreeCityPreview({ onSelect }) {
       // well clear of the island, the mining peninsula and every mountain peak.
       // A broad, visible back-and-forth voyage keeps the tanker in the default view.
       const tankerPhase=elapsed*0.12;
-      tanker.position.x=-15+12*Math.sin(tankerPhase);
+      tanker.position.x=10*Math.sin(tankerPhase);
       tanker.position.z=-72.4;
       // Rotate continuously while the ship slows at each end and turns back.
       tanker.rotation.y=Math.PI/2+(Math.PI/2)*(1-Math.cos(tankerPhase));
