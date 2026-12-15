@@ -45,6 +45,12 @@ try {
     const activeCanvas = document.querySelector('.landscape-renderer-viewport canvas');
     return activeCanvas?.getAttribute('data-traffic-moving') === 'true';
   }, { timeout: 10_000 });
+  const progressBefore = await canvas.getAttribute('data-traffic-progress');
+  await page.waitForTimeout(700);
+  const progressAfter = await canvas.getAttribute('data-traffic-progress');
+  if (!progressBefore || !progressAfter || progressBefore === progressAfter) {
+    throw new Error('Traffic vehicles are present but their positions are not changing over time.');
+  }
 
   const mapBox = await viewport.boundingBox();
   const canvasBox = await canvas.boundingBox();
