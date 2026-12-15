@@ -915,17 +915,18 @@ export default function ThreeCityPreview({ onSelect }) {
     land.receiveShadow = true;
     scene.add(land);
 
-    // Separate mountain district outside the city island, on its left-hand side.
-    // Its footprint is approximately one quarter of the main island's mapped area.
-    const mountainCenter = new THREE.Vector2(-64.8,82.6);
-    const mountainAxis = new THREE.Vector2(-0.617,0.787);
-    const mountainSide = new THREE.Vector2(0.787,0.617);
-    const mountainRadii = [28,24];
+    // Mountain district starts exactly at the western end of the north-facing beach.
+    // The solid land footprint touches and slightly overlaps the island shoreline, so no ocean gap remains.
+    // Its footprint is approximately one quarter of the main island area.
+    const mountainCenter = new THREE.Vector2(-62,-62);
+    const mountainAxis = new THREE.Vector2(1,0);
+    const mountainSide = new THREE.Vector2(0,1);
+    const mountainRadii = [31,26];
     const mountainOutline = [];
-    for(let i=0;i<20;i++){
-      const a=(i/20)*Math.PI*2;
-      const irregular=1+0.055*Math.sin(a*3+0.4)+0.035*Math.cos(a*5-0.7);
-      const along= Math.cos(a)*mountainRadii[0]*irregular;
+    for(let i=0;i<32;i++){
+      const a=(i/32)*Math.PI*2;
+      const irregular=1+0.045*Math.sin(a*3+0.4)+0.03*Math.cos(a*5-0.7)+0.018*Math.sin(a*9);
+      const along=Math.cos(a)*mountainRadii[0]*irregular;
       const across=Math.sin(a)*mountainRadii[1]*irregular;
       mountainOutline.push(new THREE.Vector2(
         mountainCenter.x+mountainAxis.x*along+mountainSide.x*across,
@@ -951,9 +952,12 @@ export default function ThreeCityPreview({ onSelect }) {
     ];
     const snowMaterial=new THREE.MeshStandardMaterial({color:'#e4e6df',roughness:0.95});
     const mountainPeaks=[
-      [-13,-7,15,9],[-3,-13,19,10],[9,-7,13,8],[16,5,11,7],
-      [3,8,17,9],[-12,10,12,7],[-1,0,23,11],[12,13,10,6],
-      [-19,1,9,6]
+      [-22,-13,13,7],[-13,-19,17,9],[-3,-21,14,7],[9,-18,20,10],[20,-13,12,7],
+      [-25,-2,16,8],[-16,-5,22,10],[-6,-8,15,8],[5,-7,25,11],[16,-3,17,9],[25,2,13,7],
+      [-23,11,12,7],[-14,12,18,9],[-4,10,14,7],[7,11,21,10],[18,14,15,8],
+      [-18,22,11,6],[-7,23,16,8],[5,23,12,7],[15,24,18,9],
+      [-28,5,9,6],[-1,-1,19,9],[11,2,13,7],[26,-5,10,6],
+      [-9,-14,12,7],[3,16,17,8],[22,9,11,6]
     ];
     mountainPeaks.forEach(([ox,oz,height,radius],index)=>{
       const position=new THREE.Vector2(
