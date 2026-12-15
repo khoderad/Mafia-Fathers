@@ -379,6 +379,12 @@ function addInstancedCity(scene, isNight = false) {
       lotIndex++;
     }
   }));
+  // Upgrade six homes nearest the civic landmark into a compact residential skyline.
+  const townHallAnchor=toWorld(1144,545);
+  const skylineLots=lotCenters.filter(lot=>lot.type==='home')
+    .map(lot=>({...lot,distance:Math.hypot(lot.x-townHallAnchor.x,lot.z-townHallAnchor.z)}))
+    .sort((a,b)=>a.distance-b.distance).slice(0,6);
+  skylineLots.forEach(lot=>{lotCenters[lot.index].type='skylineHome';structureTypes[lot.index]='skylineHome';});
   lots.instanceMatrix.needsUpdate=true;
   if(lots.instanceColor)lots.instanceColor.needsUpdate=true;
   // Plot pads intentionally stay out of the render: the island itself is one continuous grass surface.
@@ -468,17 +474,17 @@ function addInstancedCity(scene, isNight = false) {
   const roofs=new THREE.InstancedMesh(roofGeometry,roofMaterial,buildingIndices.length);
   const buildingColors=[];
   const buildingSpecs=[];
-  const typeColors={home:'#c8c0aa',largeHome:'#b9b29f',shop:'#b9a58a',police:'#8faeb5',hospital:'#d5c8a7',bank:'#c5a16b',townhall:'#d7c6a5',club:'#766b7d',casino:'#9b8b70',tower:'#8faeb5',gunshop:'#a8b8b2',court:'#b6b0a0',taxi:'#c6b36f',realtor:'#a9957e',factory:'#8c9995'};
+  const typeColors={home:'#c8c0aa',largeHome:'#b9b29f',skylineHome:'#789ba8',shop:'#b9a58a',police:'#8faeb5',hospital:'#d5c8a7',bank:'#c5a16b',townhall:'#d7c6a5',club:'#766b7d',casino:'#9b8b70',tower:'#8faeb5',gunshop:'#a8b8b2',court:'#b6b0a0',taxi:'#c6b36f',realtor:'#a9957e',factory:'#8c9995'};
   let buildingIndex=0;
   buildingIndices.forEach(lotId=>{
     const lot=lotCenters[lotId],seed=lotId*17+11;
-    const width=lot.type==='townhall'?6.9:lot.type==='tower'?4.55:lot.type==='largeHome'?4.65:4.05+(seed%3)*0.22;
-    const depth=lot.type==='townhall'?7.6:lot.type==='tower'?4.55:4.0+(seed%4)*0.2;
-    const height=lot.type==='tower'?(seed%2?20:16):lot.type==='largeHome'?8.0+(seed%3)*0.65:lot.type==='home'?5.2+(seed%3)*0.55:lot.type==='townhall'?7.4:lot.type==='factory'?5.8:lot.type==='hospital'||lot.type==='police'||lot.type==='bank'?5.2:3.6+(seed%4)*0.58;
+    const width=lot.type==='townhall'?6.9:lot.type==='tower'?4.55:lot.type==='skylineHome'?5.15:lot.type==='largeHome'?4.65:4.05+(seed%3)*0.22;
+    const depth=lot.type==='townhall'?7.6:lot.type==='tower'?4.55:lot.type==='skylineHome'?4.95:4.0+(seed%4)*0.2;
+    const height=lot.type==='tower'?(seed%2?20:16):lot.type==='skylineHome'?14.8+(seed%4)*0.9:lot.type==='largeHome'?8.0+(seed%3)*0.65:lot.type==='home'?5.2+(seed%3)*0.55:lot.type==='townhall'?7.4:lot.type==='factory'?5.8:lot.type==='hospital'||lot.type==='police'||lot.type==='bank'?5.2:3.6+(seed%4)*0.58;
     const color=new THREE.Color(typeColors[lot.type]||palette[seed%palette.length]);
     buildingColors.push(color.clone());
     buildingSpecs.push({ lot, width, depth, height, type: lot.type, seed });
-    const isResidential = lot.type==='home'||lot.type==='largeHome';
+    const isResidential = lot.type==='home'||lot.type==='largeHome'||lot.type==='skylineHome';
     dummy.position.set(lot.x,0.72+height/2,lot.z);
     dummy.scale.set(isResidential?0:width,height,depth);
     dummy.rotation.set(0,(seed%4)*Math.PI/2,0);
@@ -524,17 +530,17 @@ function addInstancedCity(scene, isNight = false) {
   buildingSpecs.forEach((spec,index)=>{
     const {lot,width,depth,height,type,seed}=spec;
     const base=0.72;
-    const floors=type==='tower'?(seed%2?12:9):type==='casino'?5:type==='largeHome'?5+(seed%2):type==='home'?4+(seed%2):type==='realtor'?4:type==='hospital'||type==='police'||type==='bank'?3:type==='club'||type==='taxi'?3:type==='factory'?2:2;
-    const rows=Math.min(floors,7);
-    const cols=type==='tower'?3:2;
+    const floors=type==='tower'?(seed%2?12:9):type==='skylineHome'?13+(seed%4):type==='casino'?5:type==='largeHome'?5+(seed%2):type==='home'?4+(seed%2):type==='realtor'?4:type==='hospital'||type==='police'||type==='bank'?3:type==='club'||type==='taxi'?3:type==='factory'?2:2;
+    const rows=type==='skylineHome'?floors:Math.min(floors,7);
+    const cols=(type==='tower'||type==='skylineHome')?3:2;
     const floorH=height/rows;
     const glass=new THREE.Color(glassColors[Math.abs(seed)%glassColors.length]);
-    const residential=type==='home'||type==='largeHome';
+    const residential=type==='home'||type==='largeHome'||type==='skylineHome';
     // Residential architecture: stepped floor plates, projecting balconies,
     // slim railings, facade bands and landscaped roof terraces.
     if(residential){
       const floorsForModel=rows;
-      const balconyCount=type==='largeHome'?2:1;
+      const balconyCount=(type==='largeHome'||type==='skylineHome')?2:1;
       for(let floor=1;floor<floorsForModel;floor++){
         const level=base+floor*floorH;
         detailDummy.position.set(lot.x,level,lot.z);
@@ -605,7 +611,7 @@ function addInstancedCity(scene, isNight = false) {
         const frontZ=lot.z+depth/2+0.012;
         detailDummy.position.set(frontX,y,frontZ);
         const windowHeight=Math.min(0.9,floorH*0.52);
-        const windowWidth=type==='tower'?0.58:0.64;
+        const windowWidth=(type==='tower'||type==='skylineHome')?0.68:0.64;
         detailDummy.scale.set(windowWidth,windowHeight,0.09);
         detailDummy.rotation.set(0,0,0);detailDummy.updateMatrix();
         windowMatrices.push(detailDummy.matrix.clone());
@@ -645,7 +651,7 @@ function addInstancedCity(scene, isNight = false) {
         detailDummy.position.set(lot.x+(n?0.48:-0.48),base+height+0.42,lot.z-0.15);
         detailDummy.scale.set(0.48,1.25,0.48);detailDummy.updateMatrix();roofDetailMatrices.push(detailDummy.matrix.clone());
       }
-    }else if(['tower','casino','club','bank','hospital','police','townhall'].includes(type)){
+    }else if(['tower','skylineHome','casino','club','bank','hospital','police','townhall'].includes(type)){
       detailDummy.position.set(lot.x,base+height+0.35,lot.z);
       detailDummy.scale.set(type==='tower'?0.9:0.72,0.9,type==='tower'?0.9:0.72);
       detailDummy.updateMatrix();roofDetailMatrices.push(detailDummy.matrix.clone());
@@ -700,15 +706,17 @@ function addInstancedCity(scene, isNight = false) {
 
   buildingSpecs.forEach((spec,index)=>{
     const {lot,width,depth,height,type,seed}=spec;
-    if(type!=='home'&&type!=='largeHome') return;
-    const floors=type==='largeHome'?5+(seed%2):4+(seed%2);
+    if(type!=='home'&&type!=='largeHome'&&type!=='skylineHome') return;
+    const floors=type==='skylineHome'?13+(seed%4):type==='largeHome'?5+(seed%2):4+(seed%2);
     const floorH=height/floors;
     const profile=new THREE.Shape();
     const left=-width/2, right=width/2;
-    const setback=width*(type==='largeHome'?0.105:0.075);
-    const roofStyle=seed%5;
+    const setback=width*(type==='skylineHome'?0.12:type==='largeHome'?0.105:0.075);
+    const roofStyle=type==='skylineHome'?4:seed%5;
     const roofLift=roofStyle===0?0.34:roofStyle===1?0.18:roofStyle===2?0.26:0.12;
-    const points=[
+    const points=type==='skylineHome'
+      ? [[left,0],[right,0],[right,height-floorH*1.35],[right-setback,height-floorH*1.35],[right-setback,height],[left+setback,height],[left+setback,height-floorH*1.35],[left,height-floorH*1.35]]
+      : [
       [left,0],[right,0],[right,height-floorH*0.72],
       [right-setback,height-floorH*0.72],[right-setback,height-floorH*0.18],
       [right-setback*1.25,height-floorH*0.18],
@@ -728,7 +736,7 @@ function addInstancedCity(scene, isNight = false) {
     points.forEach(([x,y],i)=>i===0?profile.moveTo(x,y):profile.lineTo(x,y));
     profile.closePath();
     const geometry=new THREE.ExtrudeGeometry(profile,{depth:depth,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:0.045,bevelThickness:0.045,curveSegments:2});
-    const facadeColor=residentialFacadePalette[(seed*7+Math.floor(seed/5))%residentialFacadePalette.length];
+    const facadeColor=type==='skylineHome'?['#8faeb8','#9db8c0','#a8b8ba','#7898a8','#b4c2bd','#879eaa'][seed%6]:residentialFacadePalette[(seed*7+Math.floor(seed/5))%residentialFacadePalette.length];
     const material=new THREE.MeshStandardMaterial({color:facadeColor,roughness:0.9,metalness:0.005});
     const mesh=new THREE.Mesh(geometry,material);
     mesh.position.set(lot.x,0.72,lot.z-depth/2);
