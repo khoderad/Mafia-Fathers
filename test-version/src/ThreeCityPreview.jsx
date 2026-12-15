@@ -379,8 +379,7 @@ function addInstancedCity(scene, isNight = false) {
       lotIndex++;
     }
   }));
-  // Keep the six landmark-adjacent towers, then randomly distribute enough
-  // additional towers to make exactly half of all residential plots skyscrapers.
+  // Keep six landmark-adjacent towers and reduce the citywide skyline share to one quarter.
   const townHallAnchor=toWorld(1144,545);
   const residentialLots=lotCenters.filter(lot=>lot.type==='home'||lot.type==='largeHome');
   const landmarkTowers=residentialLots
@@ -390,7 +389,7 @@ function addInstancedCity(scene, isNight = false) {
     const value=Math.sin((lot.index+1)*127.1+311.7)*43758.5453123;
     return value-Math.floor(value);
   };
-  const targetTowerCount=Math.ceil(residentialLots.length*0.5);
+  const targetTowerCount=Math.max(landmarkTowers.length,Math.ceil(residentialLots.length*0.25));
   const selectedIds=new Set(landmarkTowers.map(lot=>lot.index));
   const randomCandidates=residentialLots
     .filter(lot=>!selectedIds.has(lot.index))
@@ -754,16 +753,23 @@ function addInstancedCity(scene, isNight = false) {
   buildingSpecs.forEach((spec,index)=>{
     const {lot,width,depth,height,type,seed}=spec;
     if(type!=='home'&&type!=='largeHome'&&type!=='skylineHome') return;
-    const floors=type==='skylineHome'?13+(seed%4):type==='largeHome'?5+(seed%2):4+(seed%2);
+    const floors=type==='skylineHome'?10+(seed%6):type==='largeHome'?5+(seed%2):4+(seed%2);
     const floorH=height/floors;
     const profile=new THREE.Shape();
     const left=-width/2, right=width/2;
     const setback=width*(type==='skylineHome'?0.12:type==='largeHome'?0.105:0.075);
-    const roofStyle=type==='skylineHome'?4:seed%5;
-    const roofLift=roofStyle===0?0.34:roofStyle===1?0.18:roofStyle===2?0.26:0.12;
-    const points=type==='skylineHome'
-      ? [[left,0],[right,0],[right,height-floorH*1.35],[right-setback,height-floorH*1.35],[right-setback,height],[left+setback,height],[left+setback,height-floorH*1.35],[left,height-floorH*1.35]]
-      : [
+    const roofStyle=type==='skylineHome'?seed%5:seed%5;
+    const roofLift=roofStyle===0?0.34:roofStyle===1?0.18:roofStyle===2?0.42:0.12;
+    let points;
+    if(type==='skylineHome'){
+      const shoulder=height-floorH*(1.15+(seed%3)*0.18);
+      const narrow=width*(0.24+(seed%3)*0.035);
+      if(roofStyle===0) points=[[left,0],[right,0],[right,shoulder],[right-setback,shoulder],[right-setback,height-floorH*0.35],[left+setback,height-floorH*0.35],[left+setback,shoulder],[left,shoulder]];
+      else if(roofStyle===1) points=[[left,0],[right,0],[right-setback*0.35,shoulder],[right-setback*1.5,height],[left+setback*1.5,height],[left+setback*0.35,shoulder]];
+      else if(roofStyle===2) points=[[left,0],[right,0],[right,shoulder],[right-setback,shoulder],[right-setback,height-floorH*0.65],[narrow,height-floorH*0.65],[narrow,height+roofLift],[-narrow,height+roofLift],[-narrow,height-floorH*0.65],[left+setback,height-floorH*0.65],[left+setback,shoulder],[left,shoulder]];
+      else if(roofStyle===3) points=[[left,0],[right,0],[right,shoulder],[right-setback*0.7,shoulder],[right-setback*0.7,height],[left+setback*1.7,height],[left+setback*1.7,height-floorH*0.45],[left,height-floorH*0.45]];
+      else points=[[left,0],[right,0],[right,shoulder],[right-setback,shoulder],[right-setback,height],[left+setback*0.55,height],[left+setback*0.55,shoulder],[left,shoulder]];
+    } else points=[
       [left,0],[right,0],[right,height-floorH*0.72],
       [right-setback,height-floorH*0.72],[right-setback,height-floorH*0.18],
       [right-setback*1.25,height-floorH*0.18],
@@ -785,7 +791,7 @@ function addInstancedCity(scene, isNight = false) {
     points.forEach(([x,y],i)=>i===0?profile.moveTo(x,y):profile.lineTo(x,y));
     profile.closePath();
     const geometry=new THREE.ExtrudeGeometry(profile,{depth:depth,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:0.045,bevelThickness:0.045,curveSegments:2});
-    const facadeColor=type==='skylineHome'?['#8faeb8','#9db8c0','#a8b8ba','#7898a8','#b4c2bd','#879eaa'][seed%6]:residentialFacadePalette[(seed*7+Math.floor(seed/5))%residentialFacadePalette.length];
+    const facadeColor=type==='skylineHome'?['#7f9eaa','#b7a58d','#879d91','#9cabb8','#c0b9ad','#718b9b','#b6a08b','#8b929b','#c4c0b5'][seed%9]:residentialFacadePalette[(seed*7+Math.floor(seed/5))%residentialFacadePalette.length];
     const material=new THREE.MeshStandardMaterial({color:facadeColor,roughness:0.9,metalness:0.005});
     const mesh=new THREE.Mesh(geometry,material);
     mesh.position.set(lot.x,0.72,lot.z-depth/2);
