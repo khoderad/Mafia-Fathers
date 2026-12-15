@@ -280,10 +280,10 @@ export default function GameAudio({ isNight = false }) {
   const updateVolume = (key, value) => setVolumes(current => ({ ...current, [key]: value / 100 }));
 
   return (
-    <div style={{ position: 'absolute', left: 14, bottom: 14, zIndex: 12, fontFamily: 'inherit', color: '#fff3d4' }}>
+    <div style={{ position: 'absolute', top: 160, right: 14, zIndex: 12, fontFamily: 'inherit', color: '#fff3d4' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
         <button type="button" onClick={toggleAudio} aria-pressed={enabled} style={{ border: '1px solid rgba(255,255,255,.3)', borderRadius: 22, padding: '9px 13px', background: 'linear-gradient(145deg,rgba(255,255,255,.22),rgba(17,31,47,.88))', color: '#fff3d4', backdropFilter: 'blur(12px)', boxShadow: '0 4px 16px #0005', fontSize: 12, fontWeight: 800, cursor: 'pointer' }}>
-          {enabled ? '♫ صدا روشن' : '♫ فعال‌سازی صدا'}
+          {enabled ? '♫ صدا خاموش' : '♫ فعال‌سازی صدا'}
         </button>
         <button type="button" onClick={() => setPanelOpen(value => !value)} aria-label="تنظیمات صدا" title="تنظیمات صدا" style={{ width: 36, height: 36, border: '1px solid rgba(255,255,255,.3)', borderRadius: 13, background: 'rgba(17,31,47,.78)', color: '#fff3d4', backdropFilter: 'blur(12px)', fontSize: 16, cursor: 'pointer' }}>⚙</button>
       </div>
