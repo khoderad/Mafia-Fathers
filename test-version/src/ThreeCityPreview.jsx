@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import GameAudio from './GameAudio.jsx';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 
@@ -2327,6 +2328,7 @@ export default function ThreeCityPreview({ onSelect }) {
         <span style={{fontSize:6,fontWeight:800,letterSpacing:0.9,lineHeight:1,opacity:0.88}}>S</span>
         </div>
       </div>
+      <GameAudio isNight={isNight} />
       <button type="button" onClick={()=>setIsNight(value=>!value)} aria-pressed={isNight} style={{position:'absolute',top:116,right:14,zIndex:8,padding:'10px 14px',borderRadius:22,border:'1px solid #d5bd85aa',background:isNight?'#e7d6a9':'#172334eF',color:isNight?'#263044':'#fff0cf',fontWeight:700,fontSize:12,letterSpacing:0.3,boxShadow:'0 4px 16px #0005',cursor:'pointer'}}>{isNight?'☀ حالت روز':'☾ حالت شب'}</button>
     </section>
   );
