@@ -1018,19 +1018,57 @@ export default function ThreeCityPreview({ onSelect }) {
       randomSeed = (randomSeed * 1664525 + 1013904223) >>> 0;
       return randomSeed / 4294967296;
     };
+    const horizontalRoads=[760,1190,1620,2035,2480];
+    const verticalRoads=[646,978,1310,1642,1974];
     const routeDefinitions = [];
-    [760,1190,1620,2035,2480].forEach(y=>{
-      routeDefinitions.push({x1:520,y1:y,x2:2100,y2:y,laneSide:1});
-      routeDefinitions.push({x1:2100,y1:y,x2:520,y2:y,laneSide:1});
+    horizontalRoads.forEach((y,row)=>{
+      routeDefinitions.push({x1:520,y1:y,x2:2100,y2:y,laneSide:1,axis:'mainA',row});
+      routeDefinitions.push({x1:2100,y1:y,x2:520,y2:y,laneSide:1,axis:'mainA',row});
     });
-    [646,978,1310,1642,1974].forEach(x=>{
-      routeDefinitions.push({x1:x,y1:620,x2:x,y2:2580,laneSide:1});
-      routeDefinitions.push({x1:x,y1:2580,x2:x,y2:620,laneSide:1});
+    verticalRoads.forEach((x,col)=>{
+      routeDefinitions.push({x1:x,y1:620,x2:x,y2:2580,laneSide:1,axis:'mainB',col});
+      routeDefinitions.push({x1:x,y1:2580,x2:x,y2:620,laneSide:1,axis:'mainB',col});
     });
     for(let i=routeDefinitions.length-1;i>0;i--){
       const j=Math.floor(random()*(i+1));
       [routeDefinitions[i],routeDefinitions[j]]=[routeDefinitions[j],routeDefinitions[i]];
     }
+
+    // A signalized junction at every crossing of the 5 x 5 street grid.
+    // Main-A and Main-B receive alternating green phases; yellow is an all-stop
+    // clearance interval so cross traffic never enters a junction together.
+    const signalGroup = new THREE.Group();
+    signalGroup.name = '25-signalized-intersections';
+    const trafficSignals = [];
+    const signalHousingMat = new THREE.MeshStandardMaterial({color:'#20252a',roughness:0.72,metalness:0.18});
+    const signalPoleMat = new THREE.MeshStandardMaterial({color:'#4d5558',roughness:0.7,metalness:0.35});
+    const signalBulbMats = {
+      red: new THREE.MeshStandardMaterial({color:'#4b1717',emissive:'#ff1c12',emissiveIntensity:0.08}),
+      yellow: new THREE.MeshStandardMaterial({color:'#594516',emissive:'#ffc21a',emissiveIntensity:0.08}),
+      green: new THREE.MeshStandardMaterial({color:'#164b2c',emissive:'#25f078',emissiveIntensity:0.08})
+    };
+    const buildSignalHead=(x,z,rotation=0)=>{
+      const post=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.07,2.45,7),signalPoleMat);
+      post.position.set(x,1.65,z);signalGroup.add(post);
+      const housing=new THREE.Mesh(new THREE.BoxGeometry(0.42,1.05,0.34),signalHousingMat);
+      housing.position.set(x,2.95,z);housing.rotation.y=rotation;signalGroup.add(housing);
+      const bulbs={};
+      [['red',3.27],['yellow',2.96],['green',2.65]].forEach(([name,y])=>{
+        const bulb=new THREE.Mesh(new THREE.SphereGeometry(0.115,10,8),signalBulbMats[name].clone());
+        bulb.position.set(x,y,z+0.19);signalGroup.add(bulb);bulbs[name]=bulb;
+      });
+      return bulbs;
+    };
+    for(let row=0;row<horizontalRoads.length;row++){
+      for(let col=0;col<verticalRoads.length;col++){
+        const point=city.toWorld(verticalRoads[col],horizontalRoads[row]);
+        const mainABulbs=buildSignalHead(point.x+0.78,point.z+0.78,0);
+        const mainBBulbs=buildSignalHead(point.x-0.78,point.z-0.78,Math.PI/2);
+        trafficSignals.push({row,col,index:row*verticalRoads.length+col,mainABulbs,mainBBulbs});
+      }
+    }
+    scene.add(signalGroup);
+    renderer.domElement.dataset.trafficSignals=String(trafficSignals.length);
 
     const fallbackTraffic = new THREE.Group();
     fallbackTraffic.name = 'animated-visible-traffic';
@@ -1058,8 +1096,21 @@ export default function ThreeCityPreview({ onSelect }) {
       const route={
         startX:a.x+nx*laneOffset,startZ:a.z+nz*laneOffset,
         endX:b.x+nx*laneOffset,endZ:b.z+nz*laneOffset,
-        length,angle:Math.atan2(-dz,dx)
+        length,angle:Math.atan2(-dz,dx),axis:definition.axis,
+        crossings:[]
       };
+      if(definition.axis==='mainA'){
+        verticalRoads.forEach((crossX,col)=>{
+          const t=(crossX-definition.x1)/(definition.x2-definition.x1);
+          if(t>0.025&&t<0.975)route.crossings.push({t,signalIndex:definition.row*verticalRoads.length+col});
+        });
+      }else{
+        horizontalRoads.forEach((crossY,row)=>{
+          const t=(crossY-definition.y1)/(definition.y2-definition.y1);
+          if(t>0.025&&t<0.975)route.crossings.push({t,signalIndex:row*verticalRoads.length+definition.col});
+        });
+      }
+      route.crossings.sort((a,b)=>a.t-b.t);
       const count=routeIndex<10?5:4;
       for(let i=0;i<count;i++){
         const car=new THREE.Group();
@@ -1097,7 +1148,7 @@ export default function ThreeCityPreview({ onSelect }) {
         car.userData.trafficIndex=trafficVehicles.length;
         car.traverse(part=>{part.renderOrder=10;});
         fallbackTraffic.add(car);
-        trafficVehicles.push({car,route,progress,speed:2.4+random()*1.8,wheels,direction:1});
+        trafficVehicles.push({car,route,progress,speed:2.4+random()*1.8,wheels,direction:1,routeIndex,stopped:false});
       }
     });
     scene.add(fallbackTraffic);
@@ -1165,16 +1216,85 @@ export default function ThreeCityPreview({ onSelect }) {
       frame = window.requestAnimationFrame(animate);
       const delta=Math.min(trafficClock.getDelta(),0.05);
       if(trafficVehicles.length>0 && trafficClock.getElapsedTime()>0.05) renderer.domElement.setAttribute('data-traffic-moving','true');
+      const elapsed=trafficClock.getElapsedTime();
+      const cycleLength=24;
+      const signalState=(axis,index)=>{
+        const phase=(elapsed+(index%5)*1.35+Math.floor(index/5)*0.85)%cycleLength;
+        if(axis==='mainA') return phase<9?'green':phase<11?'yellow':'red';
+        return phase>=13&&phase<22?'green':phase>=22?'yellow':'red';
+      };
+      trafficSignals.forEach(signal=>{
+        const aState=signalState('mainA',signal.index);
+        const bState=signalState('mainB',signal.index);
+        const paintBulbs=(bulbs,state)=>{
+          Object.entries(bulbs).forEach(([name,bulb])=>{
+            const active=name===state;
+            bulb.material.emissiveIntensity=active?(isNight?3.4:2.1):0.06;
+            bulb.material.color.set(active?(name==='red'?'#ff3328':name==='yellow'?'#ffd33d':'#39f58a'):'#292d30');
+          });
+        };
+        paintBulbs(signal.mainABulbs,aState);
+        paintBulbs(signal.mainBBulbs,bState);
+      });
+
+      // Advance vehicles toward their next junction. Red and yellow mean stop
+      // before the stop line; green releases the lead car and its queued followers.
       trafficVehicles.forEach(vehicle=>{
         const {car,route,wheels}=vehicle;
-        vehicle.progress=(vehicle.progress+(vehicle.speed*delta/route.length))%1;
+        let nextProgress=vehicle.progress+(vehicle.speed*delta/route.length);
+        let stopAt=null;
+        for(const crossing of route.crossings){
+          if(crossing.t>=vehicle.progress-0.002){
+            const state=signalState(route.axis,crossing.signalIndex);
+            if(state!=='green'){
+              stopAt=crossing.t-1.35/route.length;
+              break;
+            }
+            // A green light allows this vehicle to pass this junction.
+            if(crossing.t>vehicle.progress+0.015) break;
+          }
+        }
+        if(stopAt!==null && nextProgress>stopAt){
+          nextProgress=Math.max(vehicle.progress,stopAt);
+          vehicle.stopped=true;
+        }else vehicle.stopped=false;
+        vehicle.nextProgress=nextProgress;
+      });
+
+      // Maintain a safe following distance. Cars on the same lane queue in
+      // order behind the lead vehicle instead of overlapping at a red signal.
+      const byRoute=new Map();
+      trafficVehicles.forEach(vehicle=>{
+        if(!byRoute.has(vehicle.route))byRoute.set(vehicle.route,[]);
+        byRoute.get(vehicle.route).push(vehicle);
+      });
+      byRoute.forEach(group=>{
+        group.forEach(vehicle=>{vehicle.progress=vehicle.nextProgress;});
+        group.sort((a,b)=>a.progress-b.progress);
+        const gap=2.35/group[0].route.length;
+        for(let pass=0;pass<2;pass++){
+          for(let i=group.length-1;i>0;i--){
+            const front=group[i],behind=group[i-1];
+            if(front.progress-behind.progress<gap) behind.progress=Math.max(0,front.progress-gap);
+          }
+        }
+        // Do not let the leading car wrap into a car that is still near route start.
+        const first=group[0],last=group[group.length-1];
+        if(first.progress+1-last.progress<gap) last.progress=Math.max(first.progress,last.progress-gap);
+      });
+      let stoppedCount=0;
+      trafficVehicles.forEach(vehicle=>{
+        const {car,route,wheels}=vehicle;
         const t=vehicle.progress;
         car.position.x=route.startX+(route.endX-route.startX)*t;
         car.position.y=0.94;
         car.position.z=route.startZ+(route.endZ-route.startZ)*t;
-        wheels.forEach(wheel=>{wheel.rotation.z-=vehicle.speed*delta*1.7;});
+        if(vehicle.stopped)stoppedCount++;
+        wheels.forEach(wheel=>{wheel.rotation.z-=vehicle.stopped?0:vehicle.speed*delta*1.7;});
       });
+      renderer.domElement.setAttribute('data-traffic-stopped',String(stoppedCount));
       renderer.domElement.setAttribute('data-traffic-progress',trafficVehicles[0] ? `${trafficVehicles[0].car.position.x.toFixed(3)},${trafficVehicles[0].car.position.z.toFixed(3)}` : '');
+      renderer.domElement.setAttribute('data-signal-phase',signalState('mainA',0));
       controls.update();
       updateShoreWaves(performance.now() * 0.001);
       renderer.render(scene, camera);
