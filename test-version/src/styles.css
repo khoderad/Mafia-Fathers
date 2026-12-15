@@ -5318,3 +5318,66 @@
 /* Three.js world migration · Stage 2 terrain preview (opt-in via ?threeWorld=terrain). */
 .mf-three-terrain{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:1}
 .mf-three-terrain canvas{display:block;width:100%!important;height:100%!important;max-width:none;max-height:none}
+
+
+/* MF AUDIO HUD · anchored to the map viewport, never the zoomable map world. */
+.game-app .map-shell{position:relative}
+.game-app .mf-audio-hud{
+  position:absolute;z-index:90;top:clamp(12px,4.5vh,42px);
+  right:max(12px,env(safe-area-inset-right));width:min(310px,calc(100vw - 24px));
+  color:#fff3d4;font-family:inherit;pointer-events:auto;
+}
+.game-app .mf-audio-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.game-app .mf-audio-toggle,.game-app .mf-audio-settings-trigger{
+  min-height:42px;border:1px solid rgba(255,255,255,.25);
+  color:#fff3d4;background:linear-gradient(145deg,rgba(33,48,62,.94),rgba(9,20,31,.94));
+  box-shadow:0 5px 18px rgba(0,0,0,.32);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  cursor:pointer;touch-action:manipulation;
+}
+.game-app .mf-audio-toggle{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:0 15px;border-radius:24px;font-size:13px;font-weight:800;white-space:nowrap;
+}
+.game-app .mf-audio-toggle.is-enabled{border-color:rgba(216,182,110,.65);background:linear-gradient(145deg,rgba(86,68,39,.96),rgba(23,31,37,.96))}
+.game-app .mf-audio-icon{font-size:18px;line-height:1}
+.game-app .mf-audio-settings-trigger{
+  display:grid;place-items:center;width:42px;height:42px;min-width:42px;padding:0;
+  border-radius:14px;font-size:21px;line-height:1;
+}
+.game-app .mf-audio-settings-trigger.is-open{border-color:#d8b66e;color:#f2d394}
+.game-app .mf-audio-panel{
+  position:absolute;top:calc(100% + 10px);right:0;width:100%;
+  max-height:min(62vh,calc(100dvh - 112px));overflow-y:auto;overscroll-behavior:contain;
+  padding:15px;border:1px solid rgba(220,229,235,.22);border-radius:18px;
+  background:linear-gradient(155deg,rgba(17,31,45,.97),rgba(7,17,28,.97));
+  box-shadow:0 14px 36px rgba(0,0,0,.42);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+}
+.game-app .mf-audio-panel-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.game-app .mf-audio-panel-header>div{display:grid;gap:3px}
+.game-app .mf-audio-panel-header strong{font-size:14px;font-weight:900;color:#fff0ca}
+.game-app .mf-audio-panel-header small{font-size:10px;color:rgba(255,243,212,.62)}
+.game-app .mf-audio-panel-close{
+  display:grid;place-items:center;width:30px;height:30px;min-width:30px;padding:0;
+  border:1px solid rgba(255,255,255,.16);border-radius:10px;
+  background:rgba(255,255,255,.07);color:#fff3d4;font-size:20px;line-height:1;cursor:pointer
+}
+.game-app .mf-audio-sliders{display:grid;gap:14px}
+.game-app .mf-audio-slider-row{display:grid;gap:8px;font-size:12px;color:#f2ead8}
+.game-app .mf-audio-slider-label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.game-app .mf-audio-slider-label b{font-variant-numeric:tabular-nums;color:#f5d994;font-size:12px}
+.game-app .mf-audio-slider-row input{
+  display:block;width:100%;height:24px;margin:0;accent-color:#d8b66e;cursor:pointer;
+  touch-action:pan-y;
+}
+.game-app .mf-audio-hint{margin:14px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.1);font-size:10px;line-height:1.7;color:rgba(255,243,212,.62)}
+@media(max-width:700px){
+  .game-app .mf-audio-hud{top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:min(286px,calc(100vw - 20px))}
+  .game-app .mf-audio-toggle{min-height:38px;padding:0 12px;font-size:11px}
+  .game-app .mf-audio-settings-trigger{width:38px;height:38px;min-width:38px;border-radius:12px;font-size:19px}
+  .game-app .mf-audio-panel{max-height:min(58vh,calc(100dvh - 90px));padding:13px}
+}
+@media(max-height:430px) and (orientation:landscape){
+  .game-app .mf-audio-hud{top:8px}
+  .game-app .mf-audio-panel{max-height:calc(100dvh - 72px);padding:11px}
+  .game-app .mf-audio-sliders{gap:9px}
+}
