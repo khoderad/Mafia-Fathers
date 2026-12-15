@@ -915,16 +915,33 @@ export default function ThreeCityPreview({ onSelect }) {
     land.receiveShadow = true;
     scene.add(land);
 
-    // Integrated mountain range: one continuous landform, not separate cone props.
-    // The three tall limestone peaks follow a single connected ridge. The outer foot of
-    // the mountain blends down through shallow water, while the landward foot joins the island.
-    const mountainCenter = new THREE.Vector2(58,-46);
+    // Dedicated connected mining peninsula: extends from the island's open north-east edge,
+    // keeping the entire mountain footprint clear of residential lots.
+    const mountainPeninsulaShape = new THREE.Shape();
+    mountainPeninsulaShape.moveTo(42,38);
+    mountainPeninsulaShape.bezierCurveTo(49,48,57,65,73,78);
+    mountainPeninsulaShape.bezierCurveTo(91,91,113,83,119,63);
+    mountainPeninsulaShape.bezierCurveTo(125,43,114,19,96,10);
+    mountainPeninsulaShape.bezierCurveTo(78,2,57,12,47,25);
+    mountainPeninsulaShape.quadraticCurveTo(41,31,42,38);
+    const mountainPeninsulaGeometry = new THREE.ExtrudeGeometry(mountainPeninsulaShape,{
+      depth:0.42,bevelEnabled:false,curveSegments:20
+    });
+    mountainPeninsulaGeometry.rotateX(-Math.PI/2);
+    const mountainPeninsula = new THREE.Mesh(mountainPeninsulaGeometry,landMaterial);
+    mountainPeninsula.position.y=-1.17;
+    mountainPeninsula.receiveShadow=true;
+    scene.add(mountainPeninsula);
+
+    // Three distinct limestone peaks form one continuous ridge on the dedicated peninsula.
+    // The range is moved clear of the homes and the base follows a rounded, non-rectangular footprint.
+    const mountainCenter = new THREE.Vector2(77,-55);
     const mountainAxis = new THREE.Vector2(1,0);
     const mountainSide = new THREE.Vector2(0,1);
     const mountainPeaks = [
-      {x:-20,z:1.5,height:32,width:12.5,depth:16},
-      {x:0,z:-0.5,height:43,width:13.5,depth:17.5},
-      {x:20,z:2.5,height:35,width:12.5,depth:16}
+      {x:-18,z:1.2,height:34,width:8.2,depth:12.5},
+      {x:0,z:-1.0,height:43,width:8.8,depth:13.5},
+      {x:18,z:1.8,height:36,width:8.0,depth:12.0}
     ];
     const smoothMountain = (a,b,v) => {
       const t=THREE.MathUtils.clamp((v-a)/(b-a),0,1);
@@ -935,76 +952,79 @@ export default function ThreeCityPreview({ onSelect }) {
       mountainCenter.y + mountainAxis.y*x + mountainSide.y*z
     );
     const mountainHeightAt = (x,z) => {
-      const radial=Math.sqrt((x/39)**2+(z/31)**2);
+      const radial=Math.sqrt((x/31)**2+(z/27)**2);
       const footprint=1-smoothMountain(0.82,1.08,radial);
-      const shore=smoothMountain(-32,-13,z);
+      const shore=smoothMountain(-27,-9,z);
       const baseY=-2.52+shore*2.62;
-      const backbone=7.2*Math.exp(-Math.pow((z-1)/15,2))*Math.exp(-Math.pow(x/36,8));
+      const backbone=4.2*Math.exp(-Math.pow((z-1)/13,2))*Math.exp(-Math.pow(x/29,8));
       let peaks=0;
-      mountainPeaks.forEach(p=>{
-        peaks+=p.height*Math.exp(-(((x-p.x)/p.width)**2)-(((z-p.z)/p.depth)**2));
+      mountainPeaks.forEach((p,index)=>{
+        const dx=(x-p.x)/p.width;
+        const dz=(z-p.z)/p.depth;
+        const sharpPeak=Math.exp(-Math.pow(Math.abs(dx),1.65)-Math.pow(Math.abs(dz),1.7));
+        const subsidiaryRidge=0.16*Math.exp(-Math.pow((x-p.x- (index-1)*3.2)/4.2,2)-Math.pow((z-p.z+7)/8,2));
+        peaks+=p.height*(sharpPeak+subsidiaryRidge);
       });
-      const broadFoothill=3.2*Math.exp(-Math.pow((z-2)/23,2))*Math.exp(-Math.pow(x/40,6));
-      const rough=(Math.sin(x*0.83+z*0.41)*0.58+Math.sin(x*1.71-z*0.93)*0.34+Math.cos(z*1.37+x*0.22)*0.28);
-      const relief=backbone+broadFoothill+peaks+rough*(0.25+Math.min(1,(backbone+peaks)/24)*1.25);
+      const foothill=2.8*Math.exp(-Math.pow((z-2)/20,2))*Math.exp(-Math.pow(x/33,6));
+      const rockRidges=1.0*Math.sin(x*1.16+z*0.52)+0.62*Math.sin(x*2.05-z*1.13)+0.34*Math.cos(z*1.82+x*0.31);
+      const relief=backbone+foothill+peaks+rockRidges*(0.35+Math.min(1,(backbone+peaks)/22)*1.5);
       return baseY+Math.max(0,relief)*footprint;
     };
 
-    const mountainColumns=104;
-    const mountainRows=86;
+    const mountainColumns=128;
+    const mountainRows=112;
     const mountainPositions=[];
     const mountainColors=[];
     const mountainIndices=[];
     const grassColor=new THREE.Color('#607d4f');
     const mossColor=new THREE.Color('#7f9859');
-    const limestoneColor=new THREE.Color('#b7ad94');
-    const shadowRockColor=new THREE.Color('#66716c');
+    const limestoneColor=new THREE.Color('#c3b79a');
+    const shadowRockColor=new THREE.Color('#626c68');
     const shallowWaterColor=new THREE.Color('#73aeb0');
     const deepWaterColor=new THREE.Color('#397b8b');
     const sandColor=new THREE.Color('#c0b38c');
     const vertexHeight=[];
     for(let row=0;row<mountainRows;row++){
-      const z=-34+(row/(mountainRows-1))*63;
+      const z=-30+(row/(mountainRows-1))*60;
       for(let col=0;col<mountainColumns;col++){
-        const x=-40+(col/(mountainColumns-1))*80;
+        const x=-34+(col/(mountainColumns-1))*68;
         const world=mountainPoint(x,z);
-        const y=mountainHeightAt(x,z);
+        const radial=Math.sqrt((x/31)**2+(z/27)**2);
+        const rawY=mountainHeightAt(x,z);
+        const edgeFade=1-smoothMountain(0.88,1.12,radial);
+        const y=THREE.MathUtils.lerp(-2.39,rawY,edgeFade);
         mountainPositions.push(world.x,y,world.y);
-        vertexHeight.push({x,z,y,world});
+        vertexHeight.push({x,z,y,world,radial});
       }
     }
     for(let row=0;row<mountainRows-1;row++){
       for(let col=0;col<mountainColumns-1;col++){
-        const a=row*mountainColumns+col;
-        const b=a+1;
-        const c=a+mountainColumns;
-        const d=c+1;
+        const a=row*mountainColumns+col,b=a+1,c=a+mountainColumns,d=c+1;
         mountainIndices.push(a,c,b,b,c,d);
       }
     }
     vertexHeight.forEach(v=>{
-      const dx=(mountainHeightAt(v.x+0.35,v.z)-mountainHeightAt(v.x-0.35,v.z))/0.7;
-      const dz=(mountainHeightAt(v.x,v.z+0.35)-mountainHeightAt(v.x,v.z-0.35))/0.7;
+      const dx=(mountainHeightAt(v.x+0.3,v.z)-mountainHeightAt(v.x-0.3,v.z))/0.6;
+      const dz=(mountainHeightAt(v.x,v.z+0.3)-mountainHeightAt(v.x,v.z-0.3))/0.6;
       const slope=Math.hypot(dx,dz);
-      const localRelief=Math.max(0,v.y-(-2.52+smoothMountain(-32,-13,v.z)*2.62));
+      const localRelief=Math.max(0,v.y-(-2.52+smoothMountain(-27,-9,v.z)*2.62));
       const rockMix=THREE.MathUtils.clamp(Math.max(
-        smoothMountain(7,20,localRelief)*0.9,
-        smoothMountain(0.62,1.55,slope)*0.68
-      ),0,0.94);
-      const detail=(Math.sin(v.x*1.9+v.z*0.8)+Math.cos(v.x*0.72-v.z*2.1))*0.5;
-      const rock=limestoneColor.clone().lerp(shadowRockColor,0.22+0.12*detail);
+        smoothMountain(4,13,localRelief)*0.96,
+        smoothMountain(0.48,1.25,slope)*0.82
+      ),0,0.98);
+      const detail=(Math.sin(v.x*2.2+v.z*0.9)+Math.cos(v.x*0.84-v.z*2.4))*0.5;
+      const rock=limestoneColor.clone().lerp(shadowRockColor,0.28+0.17*detail);
       const color=grassColor.clone().lerp(rock,rockMix);
       const mossPatch=Math.sin(v.x*0.46+Math.sin(v.z*0.31)*2.1)*Math.cos(v.z*0.57-v.x*0.17);
-      if(localRelief>5 && localRelief<26 && mossPatch>0.16){
-        color.lerp(mossColor,0.18+0.18*mossPatch);
+      if(localRelief>3 && localRelief<25 && mossPatch>0.12){
+        color.lerp(mossColor,0.2+0.2*mossPatch);
       }
-      // Only the mountain's sea-facing foot fades: rock/grass -> sand -> shallow turquoise -> ocean.
-      if(v.z < -13){
-        const shoreColor=v.z < -25
-          ? deepWaterColor.clone().lerp(shallowWaterColor,smoothMountain(-34,-25,v.z))
-          : shallowWaterColor.clone().lerp(sandColor,smoothMountain(-25,-15,v.z));
-        color.lerp(shoreColor,1-smoothMountain(-15,-10,v.z));
-      }
+      // Smoothly dissolve the rounded seaward toe into sand, shallows and open water.
+      const seaMix=smoothMountain(0.82,1.12,v.radial);
+      const shoreColor=v.z < -21
+        ? deepWaterColor.clone().lerp(shallowWaterColor,smoothMountain(-30,-20,v.z))
+        : shallowWaterColor.clone().lerp(sandColor,smoothMountain(-21,-10,v.z));
+      color.lerp(shoreColor,seaMix);
       mountainColors.push(color.r,color.g,color.b);
     });
     const mountainGeometry=new THREE.BufferGeometry();
@@ -1016,22 +1036,24 @@ export default function ThreeCityPreview({ onSelect }) {
       vertexColors:true,roughness:0.96,metalness:0.01,side:THREE.DoubleSide
     });
     const mountainRange=new THREE.Mesh(mountainGeometry,mountainMaterial);
-    mountainRange.name='connected-three-peak-limestone-mountain-range';
+    mountainRange.name='three-distinct-connected-limestone-peaks';
     mountainRange.castShadow=true;
     mountainRange.receiveShadow=true;
     scene.add(mountainRange);
 
-    // Three future mining sites are cut into the landward face of the connected range.
-    // Each has a dark arched adit, stone portal frame and a short ore-cart rail spur.
+    // Three mine adits, one at the foot of each peak.
     const mineStone=new THREE.MeshStandardMaterial({color:'#8e8979',roughness:1});
     const mineDark=new THREE.MeshStandardMaterial({color:'#17201f',roughness:1,side:THREE.DoubleSide});
     const mineRail=new THREE.MeshStandardMaterial({color:'#343b3a',metalness:0.48,roughness:0.72});
     const mineSleeper=new THREE.MeshStandardMaterial({color:'#554735',roughness:1});
+    const mineRailZ=11.2;
+    const minePortals=[];
     mountainPeaks.forEach((peak,index)=>{
       const localX=peak.x;
       const localZ=peak.z+10.8;
       const point=mountainPoint(localX,localZ);
       const portalBase=mountainHeightAt(localX,localZ)-2.65;
+      minePortals.push({x:localX,z:localZ,y:portalBase});
       const opening=new THREE.Shape();
       opening.moveTo(-1.42,0);
       opening.lineTo(1.42,0);
@@ -1043,40 +1065,33 @@ export default function ThreeCityPreview({ onSelect }) {
       openingMesh.position.set(point.x,portalBase,point.y+0.12);
       openingMesh.castShadow=true;
       scene.add(openingMesh);
-
       const archCurve=new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-1.62,0,0),
-        new THREE.Vector3(-1.62,1.42,0),
-        new THREE.Vector3(-1.3,2.38,0),
-        new THREE.Vector3(0,2.78,0),
-        new THREE.Vector3(1.3,2.38,0),
-        new THREE.Vector3(1.62,1.42,0),
+        new THREE.Vector3(-1.62,0,0),new THREE.Vector3(-1.62,1.42,0),
+        new THREE.Vector3(-1.3,2.38,0),new THREE.Vector3(0,2.78,0),
+        new THREE.Vector3(1.3,2.38,0),new THREE.Vector3(1.62,1.42,0),
         new THREE.Vector3(1.62,0,0)
       ]);
       const arch=new THREE.Mesh(new THREE.TubeGeometry(archCurve,28,0.2,7,false),mineStone);
       arch.position.set(point.x,portalBase,point.y+0.22);
       arch.castShadow=true;
       scene.add(arch);
-
-      const railStartZ=point.y+1.1;
+      const spurStart=point.y+1.1;
       for(const side of [-1,1]){
         const rail=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.09,4.8),mineRail);
-        rail.position.set(point.x+side*0.58,portalBase-0.05,railStartZ+2.4);
+        rail.position.set(point.x+side*0.58,portalBase-0.05,spurStart+2.4);
         scene.add(rail);
       }
       for(let sleeper=0;sleeper<5;sleeper++){
         const tie=new THREE.Mesh(new THREE.BoxGeometry(1.55,0.1,0.22),mineSleeper);
-        tie.position.set(point.x,portalBase-0.08,railStartZ+0.45+sleeper*0.9);
+        tie.position.set(point.x,portalBase-0.08,spurStart+0.45+sleeper*0.9);
         scene.add(tie);
       }
-      // Small spoil heaps distinguish the three extraction sites without adding oversized props.
       for(const side of [-1,1]){
         const heap=new THREE.Mesh(
           new THREE.DodecahedronGeometry(0.72+index*0.06,1),
           new THREE.MeshStandardMaterial({color:side<0?'#77766b':'#9a907a',roughness:1})
         );
-        const heapX=localX+side*2.35;
-        const heapZ=localZ+2.6;
+        const heapX=localX+side*2.35,heapZ=localZ+2.6;
         const heapPoint=mountainPoint(heapX,heapZ);
         heap.position.set(heapPoint.x,mountainHeightAt(heapX,heapZ)+0.25,heapPoint.y);
         heap.scale.set(1.35,0.72,1.05);
@@ -1084,6 +1099,35 @@ export default function ThreeCityPreview({ onSelect }) {
         scene.add(heap);
       }
     });
+
+    // A continuous narrow-gauge ore railway links all three mines along the mountain face.
+    const railCurvePoints=[];
+    for(let x=-19.5;x<=19.6;x+=1.2){
+      const z=mineRailZ+0.12*Math.sin(x*0.12);
+      const p=mountainPoint(x,z);
+      railCurvePoints.push(new THREE.Vector3(p.x,mountainHeightAt(x,z)+0.28,p.y));
+    }
+    const railCurve=new THREE.CatmullRomCurve3(railCurvePoints,false,'centripetal',0.15);
+    const railLeft=railCurvePoints.map((p,i)=>{
+      const before=railCurvePoints[Math.max(0,i-1)],after=railCurvePoints[Math.min(railCurvePoints.length-1,i+1)];
+      const tangent=new THREE.Vector2(after.x-before.x,after.z-before.z).normalize();
+      return new THREE.Vector3(p.x-tangent.y*0.62,p.y+0.08,p.z+tangent.x*0.62);
+    });
+    const railRight=railCurvePoints.map((p,i)=>{
+      const before=railCurvePoints[Math.max(0,i-1)],after=railCurvePoints[Math.min(railCurvePoints.length-1,i+1)];
+      const tangent=new THREE.Vector2(after.x-before.x,after.z-before.z).normalize();
+      return new THREE.Vector3(p.x+tangent.y*0.62,p.y+0.08,p.z-tangent.x*0.62);
+    });
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railLeft),96,0.105,8,false),mineRail));
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railRight),96,0.105,8,false),mineRail));
+    for(let x=-19.5;x<=19.6;x+=1.8){
+      const z=mineRailZ+0.12*Math.sin(x*0.12),p=mountainPoint(x,z);
+      const tie=new THREE.Mesh(new THREE.BoxGeometry(1.75,0.12,0.24),mineSleeper);
+      tie.position.set(p.x,mountainHeightAt(x,z)+0.12,p.y);
+      tie.rotation.y=0;
+      tie.castShadow=true;
+      scene.add(tie);
+    }
 
     // Long Town Hall beach: cover one quarter of the island perimeter, centered on the civic waterfront.
     const townHallWorld = {x:(1350-545)*0.04,z:(1144-1300)*0.04};
