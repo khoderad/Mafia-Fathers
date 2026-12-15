@@ -1041,11 +1041,16 @@ export default function ThreeCityPreview({ onSelect }) {
     mountainRange.receiveShadow=true;
     scene.add(mountainRange);
 
-    // Three mine adits, one at the foot of each peak.
-    const mineStone=new THREE.MeshStandardMaterial({color:'#8e8979',roughness:1});
-    const mineDark=new THREE.MeshStandardMaterial({color:'#17201f',roughness:1,side:THREE.DoubleSide});
+    // Three cave-like mine adits with visible ore wagons moving through the mountain.
+    const mineStone=new THREE.MeshStandardMaterial({color:'#827d70',roughness:1});
+    const mineStoneLight=new THREE.MeshStandardMaterial({color:'#aaa18c',roughness:1});
+    const mineStoneShadow=new THREE.MeshStandardMaterial({color:'#514f48',roughness:1});
+    const mineDark=new THREE.MeshStandardMaterial({color:'#090f12',roughness:1,side:THREE.DoubleSide});
     const mineRail=new THREE.MeshStandardMaterial({color:'#343b3a',metalness:0.48,roughness:0.72});
     const mineSleeper=new THREE.MeshStandardMaterial({color:'#554735',roughness:1});
+    const mineCartMetal=new THREE.MeshStandardMaterial({color:'#493d31',metalness:0.32,roughness:0.82});
+    const mineOreMaterial=new THREE.MeshStandardMaterial({color:'#77766d',roughness:1});
+    const mineLampMaterial=new THREE.MeshStandardMaterial({color:'#ffd27a',emissive:'#ff9d32',emissiveIntensity:0.85});
     const mineRailZ=11.2;
     const minePortals=[];
     mountainPeaks.forEach((peak,index)=>{
@@ -1054,38 +1059,121 @@ export default function ThreeCityPreview({ onSelect }) {
       const point=mountainPoint(localX,localZ);
       const portalBase=mountainHeightAt(localX,localZ)-2.65;
       minePortals.push({x:localX,z:localZ,y:portalBase});
-      const opening=new THREE.Shape();
-      opening.moveTo(-1.42,0);
-      opening.lineTo(1.42,0);
-      opening.lineTo(1.42,1.42);
-      opening.quadraticCurveTo(1.42,2.55,0,2.55);
-      opening.quadraticCurveTo(-1.42,2.55,-1.42,1.42);
-      opening.closePath();
-      const openingMesh=new THREE.Mesh(new THREE.ShapeGeometry(opening,16),mineDark);
-      openingMesh.position.set(point.x,portalBase,point.y+0.12);
-      openingMesh.castShadow=true;
-      scene.add(openingMesh);
-      const archCurve=new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-1.62,0,0),new THREE.Vector3(-1.62,1.42,0),
-        new THREE.Vector3(-1.3,2.38,0),new THREE.Vector3(0,2.78,0),
-        new THREE.Vector3(1.3,2.38,0),new THREE.Vector3(1.62,1.42,0),
-        new THREE.Vector3(1.62,0,0)
-      ]);
-      const arch=new THREE.Mesh(new THREE.TubeGeometry(archCurve,28,0.2,7,false),mineStone);
-      arch.position.set(point.x,portalBase,point.y+0.22);
-      arch.castShadow=true;
-      scene.add(arch);
-      const spurStart=point.y+1.1;
+
+      // A deep, dark tunnel throat behind a naturally irregular cave mouth.
+      const caveShape=new THREE.Shape();
+      caveShape.moveTo(-1.72,0);
+      caveShape.lineTo(-1.78,1.05);
+      caveShape.quadraticCurveTo(-1.92,1.88,-1.15,2.52);
+      caveShape.quadraticCurveTo(-0.45,3.05,0.22,2.91);
+      caveShape.quadraticCurveTo(1.15,2.88,1.67,2.18);
+      caveShape.quadraticCurveTo(1.94,1.58,1.78,0);
+      caveShape.closePath();
+      const caveVolume=new THREE.Mesh(
+        new THREE.ExtrudeGeometry(caveShape,{depth:5.8,bevelEnabled:false,curveSegments:18}),
+        mineDark
+      );
+      caveVolume.position.set(point.x,portalBase,point.y-5.7);
+      caveVolume.castShadow=true;
+      scene.add(caveVolume);
+
+      // Jagged boulders form a thick stone rim instead of a clean man-made arch.
+      const rimRocks=[
+        [-1.9,0.42,0.62],[-1.88,1.35,0.52],[-1.45,2.34,0.58],
+        [-0.62,2.88,0.52],[0.42,2.94,0.58],[1.35,2.48,0.62],
+        [1.92,1.48,0.54],[1.88,0.42,0.6]
+      ];
+      rimRocks.forEach(([rx,ry,scale],rockIndex)=>{
+        const rock=new THREE.Mesh(
+          new THREE.DodecahedronGeometry(scale,1),
+          rockIndex%3===0?mineStoneLight:mineStone
+        );
+        rock.position.set(point.x+rx,portalBase+ry,point.y+0.05+((rockIndex%2)*0.12));
+        rock.scale.set(1.08,1.22,0.72);
+        rock.rotation.set(0.12*rockIndex,0.31*rockIndex,0.18*(rockIndex%3));
+        rock.castShadow=true;
+        rock.receiveShadow=true;
+        scene.add(rock);
+      });
+      const caveLintel=new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.78,1),mineStoneShadow
+      );
+      caveLintel.position.set(point.x,portalBase+2.83,point.y-0.04);
+      caveLintel.scale.set(2.15,0.58,0.85);
+      caveLintel.castShadow=true;
+      scene.add(caveLintel);
+
+      // Warm industrial lamps make the entrance readable against the dark cave interior.
       for(const side of [-1,1]){
-        const rail=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.09,4.8),mineRail);
-        rail.position.set(point.x+side*0.58,portalBase-0.05,spurStart+2.4);
+        const lamp=new THREE.Mesh(new THREE.SphereGeometry(0.13,10,8),mineLampMaterial);
+        lamp.position.set(point.x+side*1.52,portalBase+1.75,point.y+0.42);
+        scene.add(lamp);
+        const bracket=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.38,0.12),mineRail);
+        bracket.position.set(point.x+side*1.52,portalBase+1.48,point.y+0.42);
+        scene.add(bracket);
+      }
+
+      // Twin rails run from deep inside the cave out to the shared mine railway.
+      for(const side of [-1,1]){
+        const rail=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.1,10.8),mineRail);
+        rail.position.set(point.x+side*0.62,portalBase+0.12,point.y+1.25);
         scene.add(rail);
       }
-      for(let sleeper=0;sleeper<5;sleeper++){
-        const tie=new THREE.Mesh(new THREE.BoxGeometry(1.55,0.1,0.22),mineSleeper);
-        tie.position.set(point.x,portalBase-0.08,spurStart+0.45+sleeper*0.9);
+      for(let sleeper=0;sleeper<12;sleeper++){
+        const tie=new THREE.Mesh(new THREE.BoxGeometry(1.72,0.12,0.24),mineSleeper);
+        tie.position.set(point.x,portalBase+0.06,point.y-3.5+sleeper*0.88);
         scene.add(tie);
       }
+
+      // Open-top ore wagon: visible container, four steel wheels and a load of raw rock.
+      const cartZ=point.y+1.85;
+      const cartY=portalBase+0.72;
+      const chassis=new THREE.Mesh(new THREE.BoxGeometry(1.82,0.2,2.1),mineCartMetal);
+      chassis.position.set(point.x,cartY,cartZ);
+      chassis.castShadow=true;
+      scene.add(chassis);
+      const cartFloor=new THREE.Mesh(new THREE.BoxGeometry(1.68,0.12,1.92),mineStoneShadow);
+      cartFloor.position.set(point.x,cartY+0.17,cartZ);
+      scene.add(cartFloor);
+      for(const side of [-1,1]){
+        const wall=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.82,2.05),mineCartMetal);
+        wall.position.set(point.x+side*0.82,cartY+0.52,cartZ);
+        wall.castShadow=true;
+        scene.add(wall);
+        const axle=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,1.95,10),mineRail);
+        axle.rotation.z=Math.PI/2;
+        axle.position.set(point.x,cartY-0.04,cartZ+side*0.66);
+        scene.add(axle);
+      }
+      for(const end of [-1,1]){
+        const wall=new THREE.Mesh(new THREE.BoxGeometry(1.72,0.82,0.14),mineCartMetal);
+        wall.position.set(point.x,cartY+0.52,cartZ+end*0.96);
+        wall.castShadow=true;
+        scene.add(wall);
+      }
+      for(const wheelX of [-0.68,0.68]){
+        for(const wheelZ of [-0.67,0.67]){
+          const wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.28,0.18,12),mineRail);
+          wheel.rotation.z=Math.PI/2;
+          wheel.position.set(point.x+wheelX,cartY-0.14,cartZ+wheelZ);
+          wheel.castShadow=true;
+          scene.add(wheel);
+        }
+      }
+      for(let ore=0;ore<8;ore++){
+        const lump=new THREE.Mesh(new THREE.DodecahedronGeometry(0.28+(ore%3)*0.07,1),mineOreMaterial);
+        lump.position.set(
+          point.x+((ore%3)-1)*0.42,
+          cartY+0.72+(ore%2)*0.13,
+          cartZ+(Math.floor(ore/3)-1)*0.48
+        );
+        lump.scale.set(1.1,0.8,0.95);
+        lump.rotation.set(0.2*ore,0.43*ore,0.17*ore);
+        lump.castShadow=true;
+        scene.add(lump);
+      }
+
+      // Small spoil piles beside the cave mouth.
       for(const side of [-1,1]){
         const heap=new THREE.Mesh(
           new THREE.DodecahedronGeometry(0.72+index*0.06,1),
@@ -1100,7 +1188,7 @@ export default function ThreeCityPreview({ onSelect }) {
       }
     });
 
-    // A continuous narrow-gauge ore railway links all three mines along the mountain face.
+        // A continuous narrow-gauge ore railway links all three mines along the mountain face.
     const railCurvePoints=[];
     for(let x=-19.5;x<=19.6;x+=1.2){
       const z=mineRailZ+0.12*Math.sin(x*0.12);
