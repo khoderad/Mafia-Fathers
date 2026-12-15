@@ -153,11 +153,10 @@ function addInstancedCity(scene, isNight = false) {
   // 6 x 6 blocks, 144 quarter-block plots, and the same street centerlines.
   // Source map coordinates are scaled into Three.js world units.
   const scale = 0.04;
-  // Rotate the canonical SVG map into landscape orientation without changing its coordinates.
-  // Rotate the whole city plan so the existing beach/coastline faces true map north (-Z).
+  // Preserve the original city/map orientation; only the compass indicates the coast as north.
   const toWorld = (x, y) => ({
-    x: (x - 1300) * scale,
-    z: (y - 1350) * scale
+    x: (1350 - y) * scale,
+    z: (x - 1300) * scale
   });
   // Exact 12 × 12 plot order transcribed from the supplied Nexora City reference.
   // Every 2 × 2 group is one block; town hall occupies the four central plots in block 3 / row 1.
@@ -836,8 +835,8 @@ export default function ThreeCityPreview({ onSelect }) {
       [75,1360,135,1150],[70,920,150,710],[120,420,300,230],[380,145,470,105]
     ];
     const islandPoints = [];
-    // Keep island shoreline, beach, land and city on the same north-up orientation.
-    const mapPoint = (x,y) => new THREE.Vector2((x-1300)*islandScale,(y-1350)*islandScale);
+    // Keep the original shoreline and city geometry in its established position.
+    const mapPoint = (x,y) => new THREE.Vector2((1350-y)*islandScale,(x-1300)*islandScale);
     islandPoints.push(mapPoint(470,105));
     let current=[470,105];
     for(let i=1;i<islandPath.length;i++){
@@ -1358,7 +1357,9 @@ export default function ThreeCityPreview({ onSelect }) {
   return (
     <section style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: isNight?'#101b31':'#8eb6bd' }}>
       <div ref={hostRef} aria-label="Interactive Three.js isometric city map" style={{ position: 'absolute', inset: 0 }} />
-      <div aria-label="قطب‌نما" title="جهت شمال؛ با چرخش نقشه هماهنگ می‌شود" style={{position:'absolute',top:14,right:14,zIndex:9,width:46,height:50,borderRadius:14,border:'1px solid rgba(255,255,255,0.38)',background:'linear-gradient(145deg, rgba(255,255,255,0.25), rgba(20,34,48,0.56))',backdropFilter:'blur(12px) saturate(150%)',WebkitBackdropFilter:'blur(12px) saturate(150%)',boxShadow:'0 5px 16px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.3)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:1,pointerEvents:'none',color:'#fff4d6',fontFamily:'inherit'}}>
+      <div aria-label="قطب‌نما" title="جهت شمال؛ ساحل در سمت شمال نقشه است" style={{position:'absolute',top:14,right:14,zIndex:9,width:46,height:50,borderRadius:14,border:'1px solid rgba(255,255,255,0.38)',background:'linear-gradient(145deg, rgba(255,255,255,0.25), rgba(20,34,48,0.56))',backdropFilter:'blur(12px) saturate(150%)',WebkitBackdropFilter:'blur(12px) saturate(150%)',boxShadow:'0 5px 16px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.3)',display:'flex',alignItems:'center',justifyContent:'center',pointerEvents:'none',color:'#fff4d6',fontFamily:'inherit'}}>
+        <div style={{width:50,height:46,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:1,transform:'rotate(90deg)',transformOrigin:'center'}}>
+
         <span style={{fontSize:7,fontWeight:900,letterSpacing:1.1,lineHeight:1,textShadow:'0 1px 3px #0008'}}>N</span>
         <div style={{width:24,height:24,borderRadius:'50%',border:'1px solid rgba(255,255,255,0.45)',background:'rgba(8,20,32,0.32)',display:'flex',alignItems:'center',justifyContent:'center',position:'relative',boxShadow:'inset 0 1px 4px #0005'}}>
           <div ref={compassNeedleRef} style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',transition:'transform 90ms linear'}}>
@@ -1368,6 +1369,7 @@ export default function ThreeCityPreview({ onSelect }) {
           </div>
         </div>
         <span style={{fontSize:6,fontWeight:800,letterSpacing:0.9,lineHeight:1,opacity:0.88}}>S</span>
+        </div>
       </div>
       <button type="button" onClick={()=>setIsNight(value=>!value)} aria-pressed={isNight} style={{position:'absolute',top:116,right:14,zIndex:8,padding:'10px 14px',borderRadius:22,border:'1px solid #d5bd85aa',background:isNight?'#e7d6a9':'#172334eF',color:isNight?'#263044':'#fff0cf',fontWeight:700,fontSize:12,letterSpacing:0.3,boxShadow:'0 4px 16px #0005',cursor:'pointer'}}>{isNight?'☀ حالت روز':'☾ حالت شب'}</button>
     </section>
