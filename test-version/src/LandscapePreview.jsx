@@ -38,6 +38,16 @@ export default function LandscapePreview() {
   const [power, setPower] = useState(0);
   const [incomePerHour, setIncomePerHour] = useState(0);
   const [accountMessage, setAccountMessage] = useState('');
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatTab, setChatTab] = useState('global');
+  const [chatFamily, setChatFamily] = useState(null);
+  const [chatFamilyLoading, setChatFamilyLoading] = useState(false);
+  const [chatMessages, setChatMessages] = useState([]);
+  const [chatDraft, setChatDraft] = useState('');
+  const [chatLoading, setChatLoading] = useState(false);
+  const [chatSending, setChatSending] = useState(false);
+  const [chatError, setChatError] = useState('');
+
 
   useEffect(() => {
     if (!supabase) { setAuthReady(true); setAccountLoading(false); return; }
@@ -110,6 +120,117 @@ export default function LandscapePreview() {
     });
     return () => { cancelled = true; };
   }, [session?.user?.id]);
+
+
+  // Resolve current family membership from the authoritative membership table.
+  useEffect(() => {
+    if (!supabase || !session?.user?.id) {
+      setChatFamily(null);
+      setChatFamilyLoading(false);
+      return;
+    }
+    let alive = true;
+    const refreshMembership = async () => {
+      setChatFamilyLoading(true);
+      const { data: membership, error } = await supabase.from('family_memberships').select('family_id').eq('user_id', session.user.id).maybeSingle();
+      if (!alive) return;
+      if (error) {
+        setChatError(error.message);
+        setChatFamily(null);
+        setChatFamilyLoading(false);
+        return;
+      }
+      if (!membership?.family_id) {
+        setChatFamily(null);
+        setChatMessages([]);
+        setChatFamilyLoading(false);
+        setChatTab(current => current === 'family' ? 'global' : current);
+        return;
+      }
+      const { data: family, error: familyError } = await supabase.from('families').select('id,name').eq('id', membership.family_id).maybeSingle();
+      if (!alive) return;
+      if (familyError) setChatError(familyError.message);
+      setChatFamily(family ? { id: family.id, name: family.name } : { id: membership.family_id, name: 'FAMILY' });
+      setChatFamilyLoading(false);
+    };
+    refreshMembership();
+    const membershipChannel = supabase.channel('mf-family-membership-watch:' + session.user.id)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'family_memberships' }, refreshMembership)
+      .subscribe();
+    return () => { alive = false; supabase.removeChannel(membershipChannel); };
+  }, [session?.user?.id]);
+
+  // Load authorized chat history and subscribe to live messages for the selected room.
+  useEffect(() => {
+    if (!chatOpen || !supabase || !session?.user?.id) return;
+    if (chatTab === 'family' && !chatFamily) {
+      setChatMessages([]);
+      setChatLoading(false);
+      return;
+    }
+    let alive = true;
+    const familyId = chatTab === 'family' ? chatFamily.id : null;
+    const room = chatTab === 'family' ? 'family:' + familyId : 'global';
+    setChatLoading(true);
+    setChatError('');
+    setChatMessages([]);
+    const loadMessages = async () => {
+      let query = supabase.from('player_chat_messages').select('id,sender_id,channel,family_id,body,created_at').eq('channel', chatTab).order('created_at', { ascending: true }).limit(100);
+      query = familyId ? query.eq('family_id', familyId) : query.is('family_id', null);
+      const { data, error } = await query;
+      if (!alive) return;
+      if (error) {
+        setChatError(error.message);
+        setChatMessages([]);
+        setChatLoading(false);
+        return;
+      }
+      const senderIds = [...new Set((data || []).map(item => item.sender_id))];
+      let names = {};
+      if (senderIds.length) {
+        const { data: players } = await supabase.from('profiles').select('id,username').in('id', senderIds);
+        (players || []).forEach(player => { names[player.id] = player.username; });
+      }
+      if (!alive) return;
+      setChatMessages((data || []).map(item => ({ ...item, sender_name: names[item.sender_id] || (item.sender_id === session.user.id ? username : 'PLAYER') })));
+      setChatLoading(false);
+    };
+    loadMessages();
+    const liveChannel = supabase.channel('mf-player-chat:' + session.user.id + ':' + room)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'player_chat_messages' }, async payload => {
+        const item = payload.new;
+        if (!alive || item.channel !== chatTab || (familyId ? item.family_id !== familyId : item.family_id !== null)) return;
+        let senderName = item.sender_id === session.user.id ? username : 'PLAYER';
+        if (item.sender_id !== session.user.id) {
+          const { data: player } = await supabase.from('profiles').select('username').eq('id', item.sender_id).maybeSingle();
+          senderName = player?.username || senderName;
+        }
+        if (!alive) return;
+        setChatMessages(current => current.some(message => String(message.id) === String(item.id)) ? current : [...current, { ...item, sender_name: senderName }].slice(-100));
+      }).subscribe();
+    return () => { alive = false; supabase.removeChannel(liveChannel); };
+  }, [chatOpen, chatTab, chatFamily?.id, session?.user?.id, username]);
+
+  const sendChatMessage = async event => {
+    event?.preventDefault?.();
+    const body = chatDraft.trim();
+    if (!body || !session?.user?.id || chatSending) return;
+    if (chatTab === 'family' && !chatFamily) {
+      setChatError(fa ? 'برای ارسال پیام باید عضو یک فمیلی باشید.' : 'Join a family to send family-chat messages.');
+      return;
+    }
+    setChatSending(true);
+    setChatError('');
+    const { data, error } = await supabase.from('player_chat_messages').insert({
+      sender_id: session.user.id, channel: chatTab, family_id: chatTab === 'family' ? chatFamily.id : null, body
+    }).select('id,sender_id,channel,family_id,body,created_at').single();
+    if (error) setChatError(error.message);
+    else {
+      setChatDraft('');
+      setChatMessages(current => current.some(message => String(message.id) === String(data.id)) ? current : [...current, { ...data, sender_name: username }].slice(-100));
+    }
+    setChatSending(false);
+  };
 
 
   useEffect(() => { localStorage.setItem('mf-theme-mode', themeMode); }, [themeMode]);
@@ -202,6 +323,33 @@ export default function LandscapePreview() {
       </div>}
 
       <button type="button" className="mf-preview-settings-trigger" aria-label={fa?'تنظیمات':'Settings'} title={fa?'تنظیمات':'Settings'} onClick={() => setSettingsOpen(true)}>⚙</button>
+      <button type="button" className="mf-preview-chat-trigger" aria-label={fa?'چت بازیکنان':'Player chat'} title={fa?'چت بازیکنان':'Player chat'} onClick={() => { if (session) setChatOpen(true); else setLoginOpen(true); }}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-3.5 2v-5.1A7.5 7.5 0 1 1 20 11.5Z" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"/><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/></svg>
+      </button>
+      {chatOpen && <div className="mf-chat-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setChatOpen(false); }}>
+        <section className="mf-chat-panel" role="dialog" aria-modal="true" aria-labelledby="mf-chat-title" onMouseDown={event => event.stopPropagation()}>
+          <header className="mf-chat-head"><div><small>MAFIA FATHERS · LIVE</small><h2 id="mf-chat-title">{fa ? 'چت بازیکنان' : 'PLAYER CHAT'}</h2></div><button type="button" onClick={() => setChatOpen(false)} aria-label={fa?'بستن چت':'Close chat'}>×</button></header>
+          <div className="mf-chat-tabs" role="tablist">
+            <button type="button" role="tab" aria-selected={chatTab === 'family'} className={chatTab === 'family' ? 'active' : ''} onClick={() => setChatTab('family')}>👨‍👩‍👧 {fa ? 'فمیلی' : 'FAMILY'}</button>
+            <button type="button" role="tab" aria-selected={chatTab === 'global'} className={chatTab === 'global' ? 'active' : ''} onClick={() => setChatTab('global')}>🌐 {fa ? 'گلوبال' : 'GLOBAL'}</button>
+          </div>
+          {chatTab === 'family' && <div className="mf-chat-room-label">{chatFamilyLoading ? (fa?'در حال بررسی عضویت…':'Checking membership…') : chatFamily ? (fa ? 'گفت‌وگوی خانواده: ' : 'Family room: ') + chatFamily.name : (fa ? 'برای ورود به چت فمیلی باید عضو یک فمیلی باشید.' : 'Join a family to access family chat.')}</div>}
+          <div className="mf-chat-messages" aria-live="polite">
+            {chatLoading ? <p className="mf-chat-empty">{fa?'در حال دریافت پیام‌ها…':'Loading messages…'}</p>
+              : chatTab === 'family' && !chatFamily ? <p className="mf-chat-empty">{fa?'هنوز عضو هیچ فمیلی نیستید. پس از عضویت، گفت‌وگوی خانواده اینجا نمایش داده می‌شود.':'You are not in a family yet. Join one to unlock this room.'}</p>
+              : chatMessages.length === 0 ? <p className="mf-chat-empty">{fa?'هنوز پیامی ارسال نشده؛ اولین پیام را تو بفرست!':'No messages yet. Start the conversation!'}</p>
+              : chatMessages.map(message => <article className={'mf-chat-message '+(message.sender_id === session?.user?.id ? 'mine' : '')} key={message.id}>
+                  <div className="mf-chat-message-meta"><b>{message.sender_id === session?.user?.id ? (fa?'شما':'YOU') : message.sender_name}</b><time>{new Date(message.created_at).toLocaleTimeString(fa?'fa-IR':'en-US',{hour:'2-digit',minute:'2-digit'})}</time></div><p>{message.body}</p>
+                </article>)}
+          </div>
+          {chatError && <p className="mf-chat-error">{chatError}</p>}
+          <form className="mf-chat-composer" onSubmit={sendChatMessage}>
+            <input value={chatDraft} onChange={event => setChatDraft(event.target.value)} maxLength={1000} placeholder={fa?'پیامت را بنویس…':'Write a message…'} disabled={chatSending || (chatTab === 'family' && (!chatFamily || chatFamilyLoading))}/>
+            <button type="submit" disabled={!chatDraft.trim() || chatSending || (chatTab === 'family' && (!chatFamily || chatFamilyLoading))} aria-label={fa?'ارسال پیام':'Send message'}>{chatSending?'…':'➤'}</button>
+          </form>
+        </section>
+      </div>}
+
 
       {settingsOpen && <div className="mf-settings-overlay" onMouseDown={e => { if (e.target === e.currentTarget) setSettingsOpen(false); }}>
         <section className="mf-settings-modal" role="dialog" aria-modal="true" aria-labelledby="mf-settings-title">
