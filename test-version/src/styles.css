@@ -6256,3 +6256,16 @@
  .landscape-preview-app .mf-illegal-accept input{width:13px!important;height:13px!important}
  .landscape-preview-app .mf-illegal-action .mf-jobs-confirm{min-height:28px!important;min-width:140px!important;font-size:9px!important}
 }
+
+/* Generated artwork sprite for illegal career choices. */
+.landscape-preview-app .mf-illegal-art{
+  display:block!important;width:72px!important;height:72px!important;flex:0 0 72px!important;
+  background-image:url('/illegal-jobs-sprite.webp')!important;background-repeat:no-repeat!important;
+  background-size:300% 100%!important;filter:drop-shadow(0 3px 6px rgba(0,0,0,.32))!important;
+}
+.landscape-preview-app .mf-illegal-art-thief{background-position:0 50%!important}
+.landscape-preview-app .mf-illegal-art-weapons{background-position:50% 50%!important}
+.landscape-preview-app .mf-illegal-art-drugs{background-position:100% 50%!important}
+@media(max-width:700px){
+ .landscape-preview-app .mf-illegal-art{width:50px!important;height:50px!important;flex-basis:50px!important}
+}
