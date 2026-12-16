@@ -90,7 +90,7 @@ export default function LandscapePreview() {
       const nextPower = buildings.reduce((sum, building) => sum + (Number(building.level) || 1) * 100, 0);
       const rates = { Business: 120, Operations: 80, Security: 45, Storage: 65, HQ: 0 };
       const buildingIncome = buildings.reduce((sum, building) =>
-        sum + (Number(building.marketRate) || rates[building.type] || 50) * (Number(building.level) || 1), 0);
+        sum + Number(building.marketRate ?? rates[building.type] ?? 50) * (Number(building.level) || 1), 0);
       const territoryIncome = territories.filter(item => item.controlled).reduce((sum, item) => sum + (Number(item.income) || 0), 0);
       setCash(nextCash);
       setRespect(nextRespect);
