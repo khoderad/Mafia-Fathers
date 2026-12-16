@@ -146,9 +146,9 @@ export default function LandscapePreview() {
         </div>
         <div className="mf-resource-bar">
           <div className="mf-resource cash"><span className="mf-resource-icon">💵</span><span><small>{fa?'پول نقد':'CASH'}</small><b>$ {session ? cash.toLocaleString('en-US') : '—'}</b></span><button type="button" aria-label="Cash details" onClick={()=>session ? setProfileOpen(true) : setLoginOpen(true)}>+</button></div>
-          <div className="mf-resource respect"><span className="mf-resource-icon">⭐</span><span><small>{fa?'اعتبار':'RESPECT'}</small><b>{session ? respect.toLocaleString('en-US') : '—'}</b></span><button type="button" aria-label="Respect details" onClick={()=>setProfileOpen(true)}>+</button></div>
-          <div className="mf-resource power"><span className="mf-resource-icon">⚡</span><span><small>{fa?'قدرت':'POWER'}</small><b>{session ? power.toLocaleString('en-US') : '—'}</b></span><button type="button" aria-label="Power details" onClick={()=>setProfileOpen(true)}>+</button></div>
-          <div className="mf-resource income"><span className="mf-resource-icon">📈</span><span><small>{fa?'درآمد / ساعت':'INCOME / H'}</small><b>$ {session ? incomePerHour.toLocaleString('en-US') : '—'}</b></span><button type="button" aria-label="Income details" onClick={()=>setProfileOpen(true)}>+</button></div>
+          <div className="mf-resource respect"><span className="mf-resource-icon">⭐</span><span><small>{fa?'اعتبار':'RESPECT'}</small><b>{session ? respect.toLocaleString('en-US') : '—'}</b></span><button type="button" aria-label="Respect details" onClick={()=>session ? setProfileOpen(true) : setLoginOpen(true)}>+</button></div>
+          <div className="mf-resource power"><span className="mf-resource-icon">⚡</span><span><small>{fa?'قدرت':'POWER'}</small><b>{session ? power.toLocaleString('en-US') : '—'}</b></span><button type="button" aria-label="Power details" onClick={()=>session ? setProfileOpen(true) : setLoginOpen(true)}>+</button></div>
+          <div className="mf-resource income"><span className="mf-resource-icon">📈</span><span><small>{fa?'درآمد / ساعت':'INCOME / H'}</small><b>$ {session ? incomePerHour.toLocaleString('en-US') : '—'}</b></span><button type="button" aria-label="Income details" onClick={()=>session ? setProfileOpen(true) : setLoginOpen(true)}>+</button></div>
         </div>
         <div className="mf-hud-actions"><button type="button" aria-label="Contact" title="Contact" onClick={()=>window.dispatchEvent(new CustomEvent('mf-open-contact'))}>✉</button></div>
       </div>
