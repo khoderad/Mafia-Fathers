@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { CityMap } from './App.jsx';
 import ThreeCityPreview from './ThreeCityPreview.jsx';
 import { supabase } from './supabaseClient';
-import AuthGate from './AuthGate';
 
 const noAction = () => {};
 const readLevels = () => {
@@ -29,6 +28,11 @@ export default function LandscapePreview() {
   const [accountLoading, setAccountLoading] = useState(true);
   const [profile, setProfile] = useState(null);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loginBusy, setLoginBusy] = useState(false);
+  const [loginMessage, setLoginMessage] = useState('');
   const [cash, setCash] = useState(0);
   const [respect, setRespect] = useState(0);
   const [power, setPower] = useState(0);
@@ -116,28 +120,35 @@ export default function LandscapePreview() {
   }, [soundEnabled, soundLevels]);
   useEffect(() => { localStorage.setItem('mf-language', language); document.documentElement.lang = language; }, [language]);
 
-  if (!supabase) return <div className="auth-screen"><div className="auth-card"><h1>MF PREVIEW</h1><p>Account connection is not configured.</p></div></div>;
-  if (!authReady || accountLoading) return <div className="auth-screen"><div className="auth-card"><h1>MAFIA FATHERS</h1><p>{fa?'در حال دریافت اطلاعات حساب…':'Loading account data…'}</p></div></div>;
-  if (!session) return <AuthGate initialMode="login" allowSignup={false} />;
+  if (!authReady || (session && accountLoading)) return <div className="auth-screen"><div className="auth-card"><h1>MAFIA FATHERS</h1><p>{fa?'در حال دریافت اطلاعات حساب…':'Loading account data…'}</p></div></div>;
 
-  const joined = profile?.created_at ? new Date(profile.created_at).toLocaleDateString(language === 'fa' ? 'fa-IR' : 'en-US') : '—';
-  const username = profile?.username || session.user.email?.split('@')[0] || 'PLAYER';
-  const familyName = profile?.family_name || 'INDEPENDENT';
+  const joined = session && profile?.created_at ? new Date(profile.created_at).toLocaleDateString(language === 'fa' ? 'fa-IR' : 'en-US') : '—';
+  const username = session ? (profile?.username || session.user.email?.split('@')[0] || 'PLAYER') : (fa?'ورود به حساب':'SIGN IN');
+  const familyName = session ? (profile?.family_name || 'INDEPENDENT') : (fa?'اطلاعات نسخه اصلی':'MAIN ACCOUNT');
+  const signIn = async event => {
+    event.preventDefault();
+    if (!supabase) return;
+    setLoginBusy(true); setLoginMessage('');
+    const { error } = await supabase.auth.signInWithPassword({ email: loginEmail.trim(), password: loginPassword });
+    if (error) setLoginMessage(error.message);
+    else { setLoginOpen(false); setLoginPassword(''); }
+    setLoginBusy(false);
+  };
 
   return (
     <main className="app game-app landscape-preview-app">
       <div className="mf-game-hud">
         <div className="mf-profile-hud-card">
-          <button type="button" className="mf-player-card profile-island-trigger" onClick={() => setProfileOpen(true)} aria-label={fa?'نمایش پروفایل بازیکن':'Open player profile'}>
+          <button type="button" className="mf-player-card profile-island-trigger" onClick={() => session ? setProfileOpen(true) : setLoginOpen(true)} aria-label={fa?'نمایش پروفایل بازیکن':'Open player profile'}>
             <span className="mf-player-avatar">{username.slice(0,1).toUpperCase()}</span>
             <span className="mf-player-info"><b>{username}</b><small>{familyName} · DON</small><span className="mf-level-line"><strong>{fa?'عضویت':'JOINED'}</strong><small>{joined}</small></span></span>
           </button>
         </div>
         <div className="mf-resource-bar">
-          <div className="mf-resource cash"><span className="mf-resource-icon">💵</span><span><small>{fa?'پول نقد':'CASH'}</small><b>$ {cash.toLocaleString('en-US')}</b></span><button type="button" aria-label="Cash details" onClick={()=>setProfileOpen(true)}>+</button></div>
-          <div className="mf-resource respect"><span className="mf-resource-icon">⭐</span><span><small>{fa?'اعتبار':'RESPECT'}</small><b>{respect.toLocaleString('en-US')}</b></span><button type="button" aria-label="Respect details" onClick={()=>setProfileOpen(true)}>+</button></div>
-          <div className="mf-resource power"><span className="mf-resource-icon">⚡</span><span><small>{fa?'قدرت':'POWER'}</small><b>{power.toLocaleString('en-US')}</b></span><button type="button" aria-label="Power details" onClick={()=>setProfileOpen(true)}>+</button></div>
-          <div className="mf-resource income"><span className="mf-resource-icon">📈</span><span><small>{fa?'درآمد / ساعت':'INCOME / H'}</small><b>$ {incomePerHour.toLocaleString('en-US')}</b></span><button type="button" aria-label="Income details" onClick={()=>setProfileOpen(true)}>+</button></div>
+          <div className="mf-resource cash"><span className="mf-resource-icon">💵</span><span><small>{fa?'پول نقد':'CASH'}</small><b>$ {session ? cash.toLocaleString('en-US') : '—'}</b></span><button type="button" aria-label="Cash details" onClick={()=>session ? setProfileOpen(true) : setLoginOpen(true)}>+</button></div>
+          <div className="mf-resource respect"><span className="mf-resource-icon">⭐</span><span><small>{fa?'اعتبار':'RESPECT'}</small><b>{session ? respect.toLocaleString('en-US') : '—'}</b></span><button type="button" aria-label="Respect details" onClick={()=>setProfileOpen(true)}>+</button></div>
+          <div className="mf-resource power"><span className="mf-resource-icon">⚡</span><span><small>{fa?'قدرت':'POWER'}</small><b>{session ? power.toLocaleString('en-US') : '—'}</b></span><button type="button" aria-label="Power details" onClick={()=>setProfileOpen(true)}>+</button></div>
+          <div className="mf-resource income"><span className="mf-resource-icon">📈</span><span><small>{fa?'درآمد / ساعت':'INCOME / H'}</small><b>$ {session ? incomePerHour.toLocaleString('en-US') : '—'}</b></span><button type="button" aria-label="Income details" onClick={()=>setProfileOpen(true)}>+</button></div>
         </div>
         <div className="mf-hud-actions"><button type="button" aria-label="Contact" title="Contact" onClick={()=>window.dispatchEvent(new CustomEvent('mf-open-contact'))}>✉</button></div>
       </div>
@@ -159,6 +170,18 @@ export default function LandscapePreview() {
       </section>
 
 
+      {loginOpen && <div className="mf-overlay" onMouseDown={event=>{if(event.target===event.currentTarget)setLoginOpen(false);}}>
+        <section className="mf-profile-modal" role="dialog" aria-modal="true" aria-labelledby="mf-preview-login-title">
+          <header className="mf-modal-head"><div><p className="eyebrow">MAFIA FATHERS · SECURE SIGN IN</p><h2 id="mf-preview-login-title">{fa?'ورود به حساب اصلی':'SIGN IN TO MAIN ACCOUNT'}</h2></div><button type="button" onClick={()=>setLoginOpen(false)} aria-label="Close sign in">×</button></header>
+          <form onSubmit={signIn}>
+            <div className="mf-profile-field"><label>EMAIL</label><input type="email" autoComplete="email" required value={loginEmail} onChange={event=>setLoginEmail(event.target.value)} placeholder="your@email.com"/></div>
+            <div className="mf-profile-field"><label>{fa?'رمز عبور':'PASSWORD'}</label><input type="password" autoComplete="current-password" required value={loginPassword} onChange={event=>setLoginPassword(event.target.value)} placeholder={fa?'رمز عبور حساب اصلی':'Main game account password'}/></div>
+            <button type="submit" className="gold-button" disabled={loginBusy}>{loginBusy?(fa?'در حال ورود…':'SIGNING IN…'):(fa?'ورود و دریافت اطلاعات':'SIGN IN & LOAD PROFILE')}</button>
+          </form>
+          {loginMessage && <p className="mf-message">{loginMessage}</p>}
+          <p className="mf-profile-note">{fa?'فقط اطلاعات حساب خوانده می‌شود؛ موجودی و ذخیره بازی در این نسخه قابل تغییر نیست.':'This preview reads your main account only. Balance and saved game data cannot be changed here.'}</p>
+        </section>
+      </div>}
       {profileOpen && <div className="mf-overlay" onMouseDown={event=>{if(event.target===event.currentTarget)setProfileOpen(false);}}>
         <section className="mf-profile-modal" role="dialog" aria-modal="true" aria-labelledby="mf-preview-profile-title">
           <header className="mf-modal-head"><div><p className="eyebrow">MAFIA FATHERS · ACCOUNT</p><h2 id="mf-preview-profile-title">{fa?'پروفایل بازیکن':'PLAYER PROFILE'}</h2></div><button type="button" onClick={()=>setProfileOpen(false)} aria-label="Close profile">×</button></header>
