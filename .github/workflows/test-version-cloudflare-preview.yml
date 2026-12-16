@@ -5,6 +5,7 @@ on:
     branches:
       - arena/f717dac8-mafia-fathers
       - migration/threejs-world
+      - feature/neon-profile-assets-hud-test
     paths:
       - 'test-version/**'
       - '.github/workflows/test-version-cloudflare-preview.yml'
@@ -38,8 +39,12 @@ jobs:
         run: npm install --no-audit --no-fund
         working-directory: test-version
 
-      - name: Build backend-free landscape preview
-        run: npm run build
+      - name: Build isolated landscape preview with read-only main-account snapshot
+        run: |
+          set -a
+          . ../.env.production
+          set +a
+          npm run build
         working-directory: test-version
         env:
           VITE_LANDSCAPE_PREVIEW: 'true'
