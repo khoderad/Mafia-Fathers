@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { supabase } from './supabaseClient';
 
-export default function AuthGate() {
-  const [mode, setMode] = useState('signup');
+export default function AuthGate({ initialMode = 'signup', allowSignup = true } = {}) {
+  const [mode, setMode] = useState(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
@@ -81,7 +81,7 @@ export default function AuthGate() {
       <h1>NEXORA CITY</h1>
       <p className="auth-subtitle">{mode === 'signup' ? 'BUILD YOUR COMMUNITY. CLAIM YOUR DISTRICT.' : mode === 'forgot' ? 'RECOVER YOUR ACCOUNT.' : 'WELCOME BACK TO THE CITY.'}</p>
       <div className="auth-switch">
-        <button className={mode === 'signup' ? 'active' : ''} onClick={() => {setMode('signup');setMessage('');}}>CREATE ACCOUNT</button>
+        {allowSignup && <button className={mode === 'signup' ? 'active' : ''} onClick={() => {setMode('signup');setMessage('');}}>CREATE ACCOUNT</button>}
         <button className={mode === 'login' ? 'active' : ''} onClick={() => {setMode('login');setMessage('');}}>SIGN IN</button>
       </div>
       <form onSubmit={submit}>
