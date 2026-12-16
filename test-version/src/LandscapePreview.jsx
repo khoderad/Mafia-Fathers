@@ -23,7 +23,7 @@ export default function LandscapePreview() {
   const [soundLevels, setSoundLevels] = useState(readLevels);
   const [language, setLanguage] = useState(() => localStorage.getItem('mf-language') || 'fa');
   const fa = language === 'fa';
-  const username = session ? (profile?.username || session.user.email?.split('@')[0] || 'PLAYER') : (fa?'ورود به حساب':'SIGN IN');
+
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [accountLoading, setAccountLoading] = useState(true);
@@ -39,6 +39,7 @@ export default function LandscapePreview() {
   const [power, setPower] = useState(0);
   const [incomePerHour, setIncomePerHour] = useState(0);
   const [accountMessage, setAccountMessage] = useState('');
+  const username = session ? (profile?.username || session.user.email?.split('@')[0] || 'PLAYER') : (fa?'ورود به حساب':'SIGN IN');
   const [chatOpen, setChatOpen] = useState(false);
   const [chatTab, setChatTab] = useState('global');
   const [chatFamily, setChatFamily] = useState(null);
@@ -245,7 +246,7 @@ export default function LandscapePreview() {
   if (!authReady || (session && accountLoading)) return <div className="auth-screen"><div className="auth-card"><h1>MAFIA FATHERS</h1><p>{fa?'در حال دریافت اطلاعات حساب…':'Loading account data…'}</p></div></div>;
 
   const joined = session && profile?.created_at ? new Date(profile.created_at).toLocaleDateString(language === 'fa' ? 'fa-IR' : 'en-US') : '—';
-  const username = session ? (profile?.username || session.user.email?.split('@')[0] || 'PLAYER') : (fa?'ورود به حساب':'SIGN IN');
+
   const familyName = session ? (profile?.family_name || 'INDEPENDENT') : (fa?'اطلاعات نسخه اصلی':'MAIN ACCOUNT');
   const signIn = async event => {
     event.preventDefault();
