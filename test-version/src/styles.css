@@ -5539,3 +5539,71 @@
  .landscape-preview-app .mf-profile-hud-card{grid-column:1!important;grid-row:1!important;max-width:260px!important}
  .landscape-preview-app .mf-resource-bar{grid-column:1!important;grid-row:2!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-top:6px!important}
 }
+
+
+/* HUD refinement 2 — compact profile, tighter asset chips and a crisp settings control. */
+.landscape-preview-app .mf-game-hud{
+  grid-template-columns:clamp(185px,19vw,250px) minmax(0,1fr) 0!important;
+  column-gap:clamp(7px,1vw,14px)!important;
+}
+.landscape-preview-app .mf-profile-hud-card{
+  min-height:66px!important;
+  border:1px solid rgba(82,190,255,.9)!important;
+  border-radius:19px!important;
+  background:rgba(9,35,61,.28)!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:blur(18px) saturate(145%)!important;
+  backdrop-filter:blur(18px) saturate(145%)!important;
+}
+.landscape-preview-app .mf-profile-hud-card .mf-player-card{
+  min-height:64px!important;height:64px!important;
+  padding:5px 9px!important;gap:9px!important;
+}
+.landscape-preview-app .mf-player-avatar{
+  width:43px!important;height:43px!important;flex-basis:43px!important;
+  box-shadow:none!important;
+}
+.landscape-preview-app .mf-player-info>b{font-size:clamp(11px,1vw,14px)!important}
+.landscape-preview-app .mf-player-info>small{font-size:clamp(7px,.65vw,9px)!important}
+.landscape-preview-app .mf-level-line{gap:5px!important}
+.landscape-preview-app .mf-level-line strong,
+.landscape-preview-app .mf-level-line small{font-size:clamp(6px,.58vw,8px)!important}
+.landscape-preview-app .mf-resource-bar{gap:clamp(5px,.65vw,9px)!important}
+.landscape-preview-app .mf-resource{
+  max-width:190px!important;min-height:40px!important;
+  grid-template-columns:19px minmax(0,1fr) 20px!important;
+  gap:4px!important;padding:4px 6px!important;border-radius:12px!important;
+}
+.landscape-preview-app .mf-resource-icon{font-size:15px!important;filter:none!important}
+.landscape-preview-app .mf-resource small{font-size:6px!important;letter-spacing:.35px!important}
+.landscape-preview-app .mf-resource b{font-size:9px!important}
+.landscape-preview-app .mf-resource>button{
+  width:19px!important;height:19px!important;font-size:14px!important;
+  box-shadow:0 0 6px #078dff88!important;
+}
+.landscape-preview-app .mf-preview-settings-trigger{
+  width:38px!important;height:38px!important;min-width:38px!important;
+  border:1px solid rgba(100,205,255,.98)!important;
+  border-radius:50%!important;
+  background:linear-gradient(145deg,rgba(10,83,145,.92),rgba(3,27,65,.94))!important;
+  color:#f2fbff!important;font-size:20px!important;
+  box-shadow:0 0 0 2px rgba(25,153,255,.16),0 0 14px rgba(0,143,255,.72),inset 0 1px 0 #ffffff70!important;
+  -webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;
+}
+.landscape-preview-app .mf-preview-settings-trigger:active{transform:translateY(-50%) scale(.92)!important}
+@media(max-width:900px){
+ .landscape-preview-app .mf-game-hud{
+  grid-template-columns:clamp(150px,20vw,205px) minmax(0,1fr) 0!important;
+  column-gap:6px!important;
+ }
+ .landscape-preview-app .mf-profile-hud-card{min-height:52px!important}
+ .landscape-preview-app .mf-profile-hud-card .mf-player-card{height:50px!important;min-height:50px!important;padding:3px 5px!important;gap:5px!important}
+ .landscape-preview-app .mf-player-avatar{width:35px!important;height:35px!important;flex-basis:35px!important}
+ .landscape-preview-app .mf-resource-bar{gap:3px!important}
+ .landscape-preview-app .mf-resource{min-height:34px!important;max-width:155px!important;grid-template-columns:14px minmax(0,1fr) 16px!important;gap:2px!important;padding:2px 3px!important}
+ .landscape-preview-app .mf-resource-icon{font-size:11px!important}
+ .landscape-preview-app .mf-resource small{font-size:5px!important}
+ .landscape-preview-app .mf-resource b{font-size:7px!important}
+ .landscape-preview-app .mf-resource>button{width:15px!important;height:15px!important;font-size:11px!important}
+ .landscape-preview-app .mf-preview-settings-trigger{width:36px!important;height:36px!important;min-width:36px!important;font-size:18px!important}
+}
