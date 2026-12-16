@@ -150,7 +150,7 @@ export default function LandscapePreview() {
           <div className="mf-resource power"><span className="mf-resource-icon">⚡</span><span><small>{fa?'قدرت':'POWER'}</small><b>{session ? power.toLocaleString('en-US') : '—'}</b></span><button type="button" aria-label="Power details" onClick={()=>session ? setProfileOpen(true) : setLoginOpen(true)}>+</button></div>
           <div className="mf-resource income"><span className="mf-resource-icon">📈</span><span><small>{fa?'درآمد / ساعت':'INCOME / H'}</small><b>$ {session ? incomePerHour.toLocaleString('en-US') : '—'}</b></span><button type="button" aria-label="Income details" onClick={()=>session ? setProfileOpen(true) : setLoginOpen(true)}>+</button></div>
         </div>
-        <div className="mf-hud-actions"><button type="button" aria-label="Contact" title="Contact" onClick={()=>window.dispatchEvent(new CustomEvent('mf-open-contact'))}>✉</button></div>
+        <div className="mf-hud-actions"><button type="button" aria-label="Player profile" title="Player profile" onClick={()=>session ? setProfileOpen(true) : setLoginOpen(true)}>👤</button></div>
       </div>
       <section className="content-grid city-screen">
         <div className="city-panel map-full-panel">
