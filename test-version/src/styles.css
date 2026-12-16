@@ -5689,3 +5689,77 @@
  .landscape-preview-app .mf-resource>button{width:14px!important;height:14px!important;font-size:10px!important}
  .landscape-preview-app .mf-map-compass{right:10px!important;top:54px!important}
 }
+
+
+/* HUD refinement: neutral translucent settings, tighter asset chips, unmistakable compass. */
+.landscape-preview-app .mf-preview-settings-trigger{
+  background:rgba(225,235,244,.13)!important;
+  border:1px solid rgba(235,244,250,.52)!important;
+  color:rgba(250,253,255,.96)!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.24),0 2px 8px rgba(0,0,0,.12)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(110%)!important;
+  backdrop-filter:blur(18px) saturate(110%)!important;
+}
+.landscape-preview-app .mf-preview-settings-trigger:hover{
+  background:rgba(235,243,249,.20)!important;
+  border-color:rgba(255,255,255,.7)!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.3),0 3px 10px rgba(0,0,0,.15)!important;
+}
+.landscape-preview-app .mf-resource-bar{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  justify-content:center!important;
+  align-items:center!important;
+  gap:clamp(4px,.45vw,7px)!important;
+  max-width:520px!important;
+  margin-inline:auto!important;
+}
+.landscape-preview-app .mf-resource{
+  flex:0 1 122px!important;
+  width:122px!important;
+  min-width:0!important;
+  max-width:122px!important;
+  min-height:34px!important;
+  grid-template-columns:15px minmax(0,1fr) 16px!important;
+  gap:3px!important;
+  padding:2px 4px!important;
+  border-radius:10px!important;
+}
+.landscape-preview-app .mf-resource-icon{font-size:11px!important}
+.landscape-preview-app .mf-resource small{font-size:5.5px!important;line-height:1.1!important}
+.landscape-preview-app .mf-resource b{font-size:7.5px!important;white-space:nowrap!important}
+.landscape-preview-app .mf-resource>button{width:15px!important;height:15px!important;font-size:10px!important;line-height:1!important}
+.landscape-preview-app .mf-map-compass{
+  position:absolute!important;
+  top:12px!important;
+  right:12px!important;
+  z-index:60!important;
+  width:52px!important;
+  min-height:65px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:3px!important;
+  padding:3px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  pointer-events:none!important;
+  color:#fff!important;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.95)) drop-shadow(0 0 5px rgba(0,0,0,.7))!important;
+}
+.landscape-preview-app .mf-map-compass span{font:800 13px/1 Arial,sans-serif!important;letter-spacing:1.2px!important}
+.landscape-preview-app .mf-map-compass svg{width:29px!important;height:42px!important;overflow:visible!important}
+.landscape-preview-app .mf-map-compass small{font:700 7px/1 Arial,sans-serif!important;letter-spacing:1px!important;color:#fff!important}
+@media(max-width:900px){
+ .landscape-preview-app .mf-resource-bar{gap:3px!important;max-width:100%!important}
+ .landscape-preview-app .mf-resource{flex:0 1 102px!important;width:102px!important;max-width:102px!important;min-height:31px!important;grid-template-columns:12px minmax(0,1fr) 14px!important;gap:2px!important;padding:2px 3px!important}
+ .landscape-preview-app .mf-resource-icon{font-size:10px!important}
+ .landscape-preview-app .mf-resource small{font-size:5px!important}
+ .landscape-preview-app .mf-resource b{font-size:7px!important}
+ .landscape-preview-app .mf-resource>button{width:13px!important;height:13px!important;font-size:9px!important}
+ .landscape-preview-app .mf-map-compass{top:8px!important;right:8px!important;width:48px!important;min-height:60px!important}
+ .landscape-preview-app .mf-map-compass svg{width:27px!important;height:39px!important}
+}
