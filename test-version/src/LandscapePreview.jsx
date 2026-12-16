@@ -28,6 +28,8 @@ export default function LandscapePreview() {
   const [storeBusinessCategory, setStoreBusinessCategory] = useState('فروشگاه موبایل');
   const [storeRequirementsAccepted, setStoreRequirementsAccepted] = useState(false);
   const [gunShopRequirementsAccepted, setGunShopRequirementsAccepted] = useState(false);
+  const [taxiCompanyName, setTaxiCompanyName] = useState('');
+  const [taxiRequirementsAccepted, setTaxiRequirementsAccepted] = useState(false);
   const [themeMode, setThemeMode] = useState(() => localStorage.getItem('mf-theme-mode') || 'auto');
   const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('mf-sound-enabled') !== 'false');
   const [soundLevels, setSoundLevels] = useState(readLevels);
@@ -346,7 +348,7 @@ export default function LandscapePreview() {
           <div className="mf-jobs-tabs" role="tablist" aria-label={fa?'دسته بندی مشاغل':'Job categories'}>
             <button type="button" role="tab" aria-selected={jobsTab==='government'} className={jobsTab==='government'?'active':''} onClick={()=>{setJobsTab('government');setJobPreviewNotice('');}}>{fa?'شغل دولتی':'GOVERNMENT'}</button>
             <button type="button" role="tab" aria-selected={jobsTab==='business'} className={jobsTab==='business'?'active':''} onClick={()=>{setJobsTab('business');setJobPreviewNotice('');}}>{fa?'فروشگاه':'BUSINESS'}</button>
-            <button type="button" role="tab" aria-selected="false" disabled>{fa?'سایر مشاغل':'OTHER'}</button>
+            <button type="button" role="tab" aria-selected={jobsTab==='taxi'} className={jobsTab==='taxi'?'active':''} onClick={()=>{setJobsTab('taxi');setJobPreviewNotice('');}}>{fa?'تاکسی‌رانی':'TAXI SERVICE'}</button>
           </div>
           {jobsTab==='government' ? <>
             <div className="mf-jobs-grid">
@@ -368,7 +370,7 @@ export default function LandscapePreview() {
               <button type="button" className="mf-jobs-confirm" disabled={!selectedGovernmentJob} onClick={()=>setJobPreviewNotice(fa?'این پیش‌نمایش فقط برای بررسی ظاهر پنل است؛ ثبت استخدام در مرحله بعد فعال می‌شود.':'Visual preview only. Job registration will be enabled in a later step.')}>{fa?'انتخاب شغل':'SELECT JOB'}</button>
               {jobPreviewNotice && <p role="status">{jobPreviewNotice}</p>}
             </div>
-          </> : <div className="mf-business-setup">
+          </> : jobsTab==='business' ? <div className="mf-business-setup">
             <div className="mf-business-types">
               <button type="button" className={'mf-business-type '+(selectedBusinessType==='store'?'selected':'')} onClick={()=>{setSelectedBusinessType('store');setJobPreviewNotice('');}} aria-pressed={selectedBusinessType==='store'}><span>🏪</span><b>{fa?'فروشگاه':'STORE'}</b></button>
               <button type="button" className={'mf-business-type '+(selectedBusinessType==='gunshop'?'selected':'')} onClick={()=>{setSelectedBusinessType('gunshop');setJobPreviewNotice('');}} aria-pressed={selectedBusinessType==='gunshop'}><span>🔫</span><b>{fa?'گان شاپ':'GUN SHOP'}</b></button>
@@ -395,6 +397,22 @@ export default function LandscapePreview() {
                 {selectedBusinessType==='gunshop' && <div className="mf-gunshop-warning"><b>{fa?'تفاوت گان شاپ با بازار سیاه':'GUN SHOP TRACEABILITY'}</b><span>{fa?'اسلحه‌های گان شاپ کددار و قابل رهگیری هستند؛ در صورت سرقت با این اسلحه‌ها، احتمال دستگیری ۲ برابر می‌شود.':'Gun shop weapons are serial-coded and traceable. Theft committed with these weapons doubles the arrest chance.'}</span></div>}
                 <div className="mf-business-action"><button type="button" className="mf-jobs-confirm" disabled={!((selectedBusinessType==='store'?storeBusinessName:gunShopBusinessName).trim()) || !(selectedBusinessType==='store'?storeRequirementsAccepted:gunShopRequirementsAccepted)} onClick={()=>setJobPreviewNotice(fa?'در این مرحله فقط پیش‌نمایش فرم است؛ استعلام مغازه و موجودی و ثبت نهایی پس از اتصال به سیستم املاک و حساب انجام می‌شود.':'Preview only. Property and balance checks, fee deduction, and final registration require backend integration.')}>{fa?'تأیید نهایی':'FINAL CONFIRMATION'}</button></div>
               </div>}
+            {jobPreviewNotice && <p className="mf-business-notice" role="status">{jobPreviewNotice}</p>}
+          </div> : <div className="mf-taxi-setup">
+            <div className="mf-taxi-company-field">
+              <label htmlFor="mf-taxi-company-name">{fa?'نام شرکت تاکسی‌رانی':'TAXI COMPANY NAME'}</label>
+              <input id="mf-taxi-company-name" value={taxiCompanyName} onChange={e=>setTaxiCompanyName(e.target.value)} maxLength={32} placeholder={fa?'نام شرکت خود را وارد کنید':'Enter your taxi company name'}/>
+            </div>
+            <div className="mf-taxi-requirements">
+              <b>{fa?'نیازمندی‌ها':'REQUIREMENTS'}</b>
+              <span><i>🏢</i>{fa?'یک واحد در سازه تاکسی':'One unit in the taxi building'}</span>
+              <span><i>💵</i>{fa?'هزینه مجوز:':'License fee:'} <strong>$ 1,000</strong></span>
+              <span><i>🚕</i>{fa?'حداقل ۵ خودرو در املاک شما':'At least 5 vehicles in your properties'}</span>
+            </div>
+            <label className="mf-taxi-accept"><input type="checkbox" checked={taxiRequirementsAccepted} onChange={e=>setTaxiRequirementsAccepted(e.target.checked)}/><span>{fa?'موارد و شرایط بالا را قبول دارم':'I accept the requirements above'}</span></label>
+            <div className="mf-taxi-action">
+              <button type="button" className="mf-jobs-confirm" disabled={!taxiCompanyName.trim() || !taxiRequirementsAccepted} onClick={()=>setJobPreviewNotice(fa?'فرم آماده است؛ بررسی املاک، تعداد خودروها و کسر هزینه مجوز پس از اتصال به سیستم بازی فعال می‌شود.':'Application is ready. Property, vehicle and license-fee checks will activate after game-system integration.')}>{fa?'تأیید شغل':'CONFIRM JOB'}</button>
+            </div>
             {jobPreviewNotice && <p className="mf-business-notice" role="status">{jobPreviewNotice}</p>}
           </div>}
           <div className="mf-settings-version">MF · v1.0.0</div>
