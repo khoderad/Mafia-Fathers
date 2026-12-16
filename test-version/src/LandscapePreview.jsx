@@ -130,7 +130,7 @@ export default function LandscapePreview() {
         <div className="mf-profile-hud-card">
           <button type="button" className="mf-player-card profile-island-trigger" onClick={() => setProfileOpen(true)} aria-label={fa?'نمایش پروفایل بازیکن':'Open player profile'}>
             <span className="mf-player-avatar">{username.slice(0,1).toUpperCase()}</span>
-            <span className="mf-player-info"><b>{username}</b><small>{familyName} · DON</small><span className="mf-level-line"><strong>{fa?'حساب':'ACCOUNT'}</strong><i><em style={{width:'100%'}}/></i><small>{fa?'فعال':'LIVE'}</small></span></span>
+            <span className="mf-player-info"><b>{username}</b><small>{familyName} · DON</small><span className="mf-level-line"><strong>{fa?'عضویت':'JOINED'}</strong><small>{joined}</small></span></span>
           </button>
         </div>
         <div className="mf-resource-bar">
