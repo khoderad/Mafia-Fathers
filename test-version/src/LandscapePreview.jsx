@@ -420,11 +420,11 @@ export default function LandscapePreview() {
           </div> : <div className="mf-illegal-setup">
             <div className="mf-illegal-types" role="group" aria-label={fa?'انتخاب شغل غیرقانونی':'Choose illegal job'}>
               {[
-                {id:'thief',title:fa?'سارق':'THIEF',image:'/illegal-job-thief.webp'},
-                {id:'weapons',title:fa?'فروش اسلحه':'ARMS DEALER',image:'/illegal-job-weapons.webp'},
-                {id:'drugs',title:fa?'قاچاق مواد مخدر':'DRUG TRAFFICKER',image:'/illegal-job-drugs.webp'}
+                {id:'thief',title:fa?'سارق':'THIEF'},
+                {id:'weapons',title:fa?'فروش اسلحه':'ARMS DEALER'},
+                {id:'drugs',title:fa?'قاچاق مواد مخدر':'DRUG TRAFFICKER'}
               ].map(job=><button type="button" key={job.id} className={'mf-illegal-type '+(selectedIllegalJob===job.id?'selected':'')} onClick={()=>{setSelectedIllegalJob(job.id);setJobPreviewNotice('');}} aria-pressed={selectedIllegalJob===job.id}>
-                <img src={job.image} alt="" loading="lazy"/><b>{job.title}</b>
+                <span className={'mf-illegal-art mf-illegal-art-'+job.id} aria-hidden="true"/><b>{job.title}</b>
               </button>)}
             </div>
             <div className="mf-illegal-details">
