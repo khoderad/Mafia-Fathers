@@ -5040,6 +5040,15 @@ export default function App() {
     if(data?.user)setSession(current=>current?{...current,user:data.user}:current);
     setProfileMessage('Language preference saved successfully.');
   }
+  async function saveSettingsLanguage(nextLanguage) {
+    if(!supportedLanguages.some(item=>item.code===nextLanguage)||!session?.user)return;
+    setLanguageBusy(true);
+    const {data,error}=await supabase.auth.updateUser({data:{language:nextLanguage}});
+    setLanguageBusy(false);
+    if(error){setProfileMessage(error.message);return;}
+    setLanguage(nextLanguage);setLanguageDraft(nextLanguage);
+    if(data?.user)setSession(current=>current?{...current,user:data.user}:current);
+  }
   async function saveUsername() {
     const username=usernameDraft.trim();
     if(!/^[A-Za-z0-9_]{3,24}$/.test(username)){setProfileMessage('Username must be 3–24 characters: letters, numbers or underscore.');return;}
@@ -7094,8 +7103,8 @@ export default function App() {
         <div className="mf-settings-section mf-language-section">
           <div className="mf-settings-label"><span className="mf-settings-symbol">◎</span><b>{language==='fa'?'تغییر زبان':'LANGUAGE'}</b></div>
           <div className="mf-settings-choice-row mf-language-choices">
-            <button type="button" className={'mf-settings-choice '+(language==='en'?'active':'')} onClick={()=>{setLanguageDraft('en');saveLanguage('APPLY');}}><span>🇬🇧</span>English</button>
-            <button type="button" className={'mf-settings-choice '+(language==='fa'?'active':'')} onClick={()=>{setLanguageDraft('fa');setTimeout(()=>saveLanguage('APPLY'),0);}}><span>🇮🇷</span>فارسی</button>
+            <button type="button" className={'mf-settings-choice '+(language==='en'?'active':'')} onClick={()=>saveSettingsLanguage('en')}><span>🇬🇧</span>English</button>
+            <button type="button" className={'mf-settings-choice '+(language==='fa'?'active':'')} onClick={()=>saveSettingsLanguage('fa')}><span>🇮🇷</span>فارسی</button>
           </div>
         </div>
         <div className="mf-settings-footer"><button type="button" onClick={()=>{setSettingsOpen(false);setChatOpen(true);}}>✉ <span>{language==='fa'?'پیام به ما':'CONTACT US'}</span></button><button type="button" onClick={()=>setNotice(language==='fa'?'درباره Mafia Fathers':'About Mafia Fathers')}>ⓘ <span>{language==='fa'?'درباره ما':'ABOUT US'}</span></button><button type="button" onClick={()=>setNotice(language==='fa'?'قوانین و مقررات':'Terms & Conditions')}>⚖ <span>{language==='fa'?'قوانین و مقررات':'TERMS'}</span></button></div>
