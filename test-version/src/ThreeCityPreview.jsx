@@ -1146,12 +1146,26 @@ function addOilTanker(scene, isNight = false) {
   return ship;
 }
 
-export default function ThreeCityPreview({ onSelect }) {
+export default function ThreeCityPreview({ onSelect, themeMode = 'auto' }) {
   const hostRef = useRef(null);
   const compassNeedleRef = useRef(null);
   const [selected, setSelected] = useState(null);
   const [isNight,setIsNight] = useState(false);
   const nightRef = useRef(false);
+  useEffect(() => {
+    const updateTheme = () => {
+      if (themeMode === 'night') setIsNight(true);
+      else if (themeMode === 'day') setIsNight(false);
+      else {
+        const hour = Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tehran',hour:'2-digit',hourCycle:'h23'}).format(new Date()));
+        setIsNight(hour >= 19 || hour < 6);
+      }
+    };
+    updateTheme();
+    if (themeMode !== 'auto') return undefined;
+    const timer = window.setInterval(updateTheme, 60000);
+    return () => window.clearInterval(timer);
+  }, [themeMode]);
   useEffect(() => { nightRef.current = isNight; }, [isNight]);
 
   useEffect(() => {
@@ -2329,7 +2343,6 @@ export default function ThreeCityPreview({ onSelect }) {
         </div>
       </div>
       <GameAudio isNight={isNight} />
-      <button type="button" onClick={()=>setIsNight(value=>!value)} aria-pressed={isNight} style={{position:'absolute',top:116,right:14,zIndex:8,padding:'10px 14px',borderRadius:22,border:'1px solid #d5bd85aa',background:isNight?'#e7d6a9':'#172334eF',color:isNight?'#263044':'#fff0cf',fontWeight:700,fontSize:12,letterSpacing:0.3,boxShadow:'0 4px 16px #0005',cursor:'pointer'}}>{isNight?'☀ حالت روز':'☾ حالت شب'}</button>
     </section>
   );
 }
