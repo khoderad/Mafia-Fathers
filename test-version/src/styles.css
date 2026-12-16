@@ -5461,3 +5461,5 @@
 .game-app .mf-resource-bar{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .game-app .mf-resource{min-height:39px!important}
 }
+
+/* Preview deployment trigger: neon HUD integration complete. */
