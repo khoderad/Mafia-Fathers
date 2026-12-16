@@ -243,67 +243,36 @@ function stopSoundscape(nodes) {
 
 export default function GameAudio({ isNight = false }) {
   const engineRef = useRef(null);
-  const [enabled, setEnabled] = useState(false);
-  const [panelOpen, setPanelOpen] = useState(false);
-  const [volumes, setVolumes] = useState({ master: 0.8, ambience: 0.65, music: 0.48, effects: 0.7 });
+  const nightRef = useRef(isNight);
+  useEffect(() => { nightRef.current = isNight; if (engineRef.current) engineRef.current.setNight(isNight); }, [isNight]);
 
   useEffect(() => {
-    if (engineRef.current) engineRef.current.setNight(isNight);
-  }, [isNight]);
-
-  useEffect(() => {
-    if (engineRef.current) engineRef.current.setVolumes(volumes);
-  }, [volumes]);
+    const handleSettings = async (event) => {
+      const detail = event.detail || {};
+      const levels = detail.levels || {};
+      const master = Math.max(0, Math.min(100, Number(levels.master ?? 70))) / 100;
+      const city = Math.max(0, Math.min(100, Number(levels.city ?? 60))) / 100;
+      const music = Math.max(0, Math.min(100, Number(levels.music ?? 80))) / 100;
+      if (!detail.enabled) {
+        if (engineRef.current && engineRef.current.context.state === 'running') {
+          try { await engineRef.current.context.suspend(); } catch {}
+        }
+        return;
+      }
+      try {
+        if (!engineRef.current) engineRef.current = startSoundscape();
+        if (!engineRef.current) return;
+        await engineRef.current.context.resume();
+        engineRef.current.setNight(nightRef.current);
+        engineRef.current.setVolumes({ master, ambience: city, music, effects: master });
+      } catch (error) {
+        console.warn('Game audio settings could not be applied:', error);
+      }
+    };
+    window.addEventListener('mf-audio-settings-change', handleSettings);
+    return () => window.removeEventListener('mf-audio-settings-change', handleSettings);
+  }, []);
 
   useEffect(() => () => stopSoundscape(engineRef.current), []);
-
-  const toggleAudio = async () => {
-    if (enabled) {
-      setEnabled(false);
-      if (engineRef.current) {
-        engineRef.current.context.suspend();
-      }
-      return;
-    }
-    try {
-      if (!engineRef.current) engineRef.current = startSoundscape();
-      if (!engineRef.current) return;
-      await engineRef.current.context.resume();
-      engineRef.current.setNight(isNight);
-      engineRef.current.setVolumes(volumes);
-      setEnabled(true);
-    } catch (error) {
-      console.warn('Game audio could not start:', error);
-    }
-  };
-
-  const updateVolume = (key, value) => setVolumes(current => ({ ...current, [key]: value / 100 }));
-
-  return (
-    <div style={{ position: 'absolute', top: 160, right: 14, zIndex: 12, fontFamily: 'inherit', color: '#fff3d4' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-        <button type="button" onClick={toggleAudio} aria-pressed={enabled} style={{ border: '1px solid rgba(255,255,255,.3)', borderRadius: 22, padding: '9px 13px', background: 'linear-gradient(145deg,rgba(255,255,255,.22),rgba(17,31,47,.88))', color: '#fff3d4', backdropFilter: 'blur(12px)', boxShadow: '0 4px 16px #0005', fontSize: 12, fontWeight: 800, cursor: 'pointer' }}>
-          {enabled ? '♫ صدا خاموش' : '♫ فعال‌سازی صدا'}
-        </button>
-        <button type="button" onClick={() => setPanelOpen(value => !value)} aria-label="تنظیمات صدا" title="تنظیمات صدا" style={{ width: 36, height: 36, border: '1px solid rgba(255,255,255,.3)', borderRadius: 13, background: 'rgba(17,31,47,.78)', color: '#fff3d4', backdropFilter: 'blur(12px)', fontSize: 16, cursor: 'pointer' }}>⚙</button>
-      </div>
-      {panelOpen && (
-        <div style={{ width: 224, marginTop: 8, padding: 13, borderRadius: 16, border: '1px solid rgba(255,255,255,.24)', background: 'rgba(13,25,39,.9)', backdropFilter: 'blur(16px)', boxShadow: '0 8px 26px #0007' }}>
-          <div style={{ fontSize: 11, fontWeight: 900, letterSpacing: 1, marginBottom: 10 }}>تنظیمات صدا</div>
-          {[
-            ['master', 'صدای کلی'],
-            ['ambience', 'محیط شهر و دریا'],
-            ['music', 'موسیقی شب'],
-            ['effects', 'افکت‌ها']
-          ].map(([key, label]) => (
-            <label key={key} style={{ display: 'block', marginBottom: 9, fontSize: 10 }}>
-              <span style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}><span>{label}</span><b>{Math.round(volumes[key] * 100)}٪</b></span>
-              <input aria-label={label} type="range" min="0" max="100" value={Math.round(volumes[key] * 100)} onChange={event => updateVolume(key, Number(event.target.value))} style={{ width: '100%', accentColor: '#d8b66e' }} />
-            </label>
-          ))}
-          <div style={{ fontSize: 9, color: 'rgba(255,243,212,.65)', lineHeight: 1.6 }}>برای شروع صدا، یک‌بار دکمه فعال‌سازی را لمس کن.</div>
-        </div>
-      )}
-    </div>
-  );
+  return null;
 }
