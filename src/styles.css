@@ -5196,3 +5196,62 @@
   .game-app .ios-city-map .city-building-isometric,
   .game-app .ios-city-map .city-building-isometric *{transition:none!important}
 }
+
+
+/* MF SETTINGS PANEL · translucent glass popup */
+.game-app .mf-settings-overlay{
+ position:fixed;inset:0;z-index:180;display:grid;place-items:center;padding:18px;
+ background:rgba(2,8,17,.48);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+ animation:mf-settings-fade-in .22s ease both;
+}
+.game-app .mf-settings-modal{
+ position:relative;width:min( min(760px, 72vw), calc(100vw - 36px));max-height:min(82vh,760px);overflow:auto;
+ padding:22px 26px 30px;border:1px solid rgba(130,205,255,.82);border-radius:26px;
+ color:#f4f8ff;background:linear-gradient(145deg,rgba(16,47,82,.91),rgba(8,22,45,.88));
+ box-shadow:0 18px 65px #0009,inset 0 1px 0 #ffffff45,0 0 25px #35aaff45;
+ -webkit-backdrop-filter:blur(24px) saturate(145%);backdrop-filter:blur(24px) saturate(145%);
+}
+.mf-settings-head{display:flex;align-items:center;justify-content:center;position:relative;padding:0 42px 16px;border-bottom:1px solid #8ccfff55}
+.mf-settings-title-wrap{display:flex;align-items:center;gap:13px}
+.mf-settings-title-wrap h2{margin:0;font-size:clamp(20px,3vw,28px);letter-spacing:.4px}
+.mf-settings-gear{font-size:29px;color:#d9efff;text-shadow:0 0 14px #59bfff}
+.mf-settings-close{position:absolute;right:0;top:0;width:36px;height:36px;border-radius:50%;border:1px solid #83caffaa;background:#ffffff12;color:white;font-size:26px;line-height:1}
+.mf-settings-section{padding:17px 0;border-bottom:1px solid #8ccfff44}
+.mf-settings-label{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:#eaf6ff}
+.mf-settings-label>b{font-size:12px;letter-spacing:1.1px}
+.mf-settings-symbol{font-size:20px;color:#9bd8ff}
+.mf-settings-choice-row{display:flex;justify-content:center;gap:10px}
+.mf-settings-choice{min-width:110px;display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 15px;border:1px solid #8abbe766;border-radius:24px;background:linear-gradient(180deg,#1a3c61aa,#0b1d38bb);color:#e9f5ff;font-size:12px;font-weight:700}
+.mf-settings-choice>span{font-size:19px}
+.mf-settings-choice.active{border-color:#58c7ff;background:linear-gradient(180deg,#0878d9,#064a9a);box-shadow:0 0 15px #24aaffaa,inset 0 1px 0 #ffffff66}
+.mf-settings-hint{margin:10px 0 0;text-align:center;color:#b7d5eb;font-size:10px;line-height:1.6}
+.mf-audio-section .mf-settings-label{margin-bottom:9px}
+.mf-sound-toggle{margin-left:auto;display:flex;align-items:center;gap:7px;padding:5px 10px;border-radius:18px;border:1px solid #789bb9;background:#ffffff12;color:#c9d8e8;font-size:10px}
+.mf-sound-toggle i{width:9px;height:9px;border-radius:50%;background:#8c9bab}
+.mf-sound-toggle.enabled i{background:#55e5a1;box-shadow:0 0 8px #55e5a1}
+.mf-volume-row{display:grid;grid-template-columns:28px minmax(95px,145px) minmax(90px,1fr) 48px;align-items:center;gap:12px;margin:10px 0;color:#e9f5ff}
+.mf-volume-icon{font-size:20px;text-align:center;color:#c7e8ff}
+.mf-volume-name{font-size:11px;font-weight:600}
+.mf-volume-row input{width:100%;accent-color:#38b9ff}
+.mf-volume-row output{text-align:right;font-size:11px;font-variant-numeric:tabular-nums}
+.mf-volume-row.muted{opacity:.45}
+.mf-language-section .mf-settings-label{margin-bottom:12px}
+.mf-language-choices{max-width:390px;margin:auto}
+.mf-settings-footer{display:flex;justify-content:center;gap:12px;padding:17px 0 8px}
+.mf-settings-footer button{min-width:0;flex:1;display:flex;align-items:center;justify-content:center;gap:9px;padding:11px 10px;border:1px solid #8abbe766;border-radius:22px;background:linear-gradient(180deg,#1a4770,#102a4b);color:#f3f8ff;font-size:17px;box-shadow:0 4px 12px #0004}
+.mf-settings-footer button span{font-size:11px;font-weight:700}
+.mf-settings-version{position:absolute;left:26px;bottom:10px;color:#a9cbe3;font-size:10px}
+@keyframes mf-settings-fade-in{from{opacity:0}to{opacity:1}}
+.game-app .map-shell,.game-app .map-shell .ios-city-map{transition:filter 1.6s ease,background-color 1.6s ease}
+@media(max-width:700px){
+ .game-app .mf-settings-overlay{padding:12px}
+ .game-app .mf-settings-modal{width:calc(100vw - 24px);max-height:86vh;padding:17px 15px 28px;border-radius:20px}
+ .mf-settings-section{padding:13px 0}
+ .mf-settings-choice{min-width:0;flex:1;padding:9px 7px;font-size:10px}
+ .mf-volume-row{grid-template-columns:22px minmax(75px,105px) minmax(60px,1fr) 39px;gap:7px}
+ .mf-volume-name,.mf-volume-row output{font-size:9px}
+ .mf-settings-footer{gap:6px}
+ .mf-settings-footer button{flex-direction:column;gap:3px;padding:8px 4px}
+ .mf-settings-footer button span{font-size:8px}
+ .mf-settings-version{left:15px;bottom:7px}
+}
