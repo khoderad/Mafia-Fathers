@@ -5463,3 +5463,6 @@
 }
 
 /* Preview deployment trigger: neon HUD integration complete. */
+
+.game-app .mf-level-line{display:flex!important;justify-content:space-between!important;gap:8px!important}
+.game-app .mf-level-line strong,.game-app .mf-level-line small{font-size:8px!important;color:#c6efff!important}
