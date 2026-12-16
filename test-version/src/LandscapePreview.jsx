@@ -286,6 +286,7 @@ export default function LandscapePreview() {
             {renderer === 'three' ? <ThreeCityPreview key="three-renderer" onSelect={setSelected} themeMode={themeMode} /> : (
               <CityMap buildings={[]} selected={selected} onSelect={setSelected} plots={[]} selectedPlot={selectedPlot} onSelectPlot={setSelectedPlot} cityStructures={[]} residentialBuildings={[]} onSelectResidentialBuilding={noAction} adminMode={false} onSelectCityLot={noAction} onVisitCityBuilding={noAction} session={null} profile={{ username: 'PREVIEW' }} />
             )}
+            <div className="mf-map-compass" aria-label={fa ? 'قطب‌نما، شمال' : 'Compass, north'}><span>N</span><svg viewBox="0 0 28 42" aria-hidden="true"><path d="M14 2 25 29 14 23 3 29Z" fill="#f1f4f7"/><path d="M14 2 14 23 3 29Z" fill="#d84d4d"/><path d="M14 23 25 29 14 40Z" fill="#73899b"/></svg><small>{fa?'شمال':'NORTH'}</small></div>
           </div>
         </div>
       </section>
