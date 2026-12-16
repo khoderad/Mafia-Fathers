@@ -5607,3 +5607,34 @@
  .landscape-preview-app .mf-resource>button{width:15px!important;height:15px!important;font-size:11px!important}
  .landscape-preview-app .mf-preview-settings-trigger{width:36px!important;height:36px!important;min-width:36px!important;font-size:18px!important}
 }
+
+
+/* PLAYER CHAT — left-side floating shortcut and compact glass live-chat panel. */
+.landscape-preview-app .mf-preview-chat-trigger{position:fixed!important;left:18px!important;top:50%!important;transform:translateY(-50%)!important;z-index:190!important;width:36px!important;height:36px!important;min-width:36px!important;display:grid!important;place-items:center!important;padding:0!important;border:1px solid rgba(100,205,255,.98)!important;border-radius:50%!important;background:linear-gradient(145deg,rgba(10,83,145,.94),rgba(3,27,65,.96))!important;color:#f2fbff!important;box-shadow:0 0 0 2px rgba(25,153,255,.16),0 0 14px rgba(0,143,255,.72),inset 0 1px 0 #ffffff70!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;cursor:pointer!important}
+.landscape-preview-app .mf-preview-chat-trigger svg{width:19px!important;height:19px!important}
+.landscape-preview-app .mf-preview-chat-trigger:active{transform:translateY(-50%) scale(.92)!important}
+.landscape-preview-app .mf-chat-backdrop{position:fixed!important;inset:0!important;z-index:210!important;background:rgba(1,9,20,.22)!important;-webkit-backdrop-filter:blur(2px)!important;backdrop-filter:blur(2px)!important}
+.landscape-preview-app .mf-chat-panel{position:absolute!important;left:66px!important;top:50%!important;transform:translateY(-50%)!important;width:min(390px,calc(100vw - 88px))!important;height:min(540px,calc(100dvh - 32px))!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;border:1px solid rgba(83,190,255,.78)!important;border-radius:22px!important;background:linear-gradient(145deg,rgba(8,37,67,.94),rgba(4,17,39,.96))!important;box-shadow:0 0 22px rgba(0,135,255,.28),inset 0 1px 0 rgba(255,255,255,.14)!important;color:#eef8ff!important;-webkit-backdrop-filter:blur(22px) saturate(145%)!important;backdrop-filter:blur(22px) saturate(145%)!important}
+.landscape-preview-app .mf-chat-head{display:flex!important;align-items:center!important;justify-content:space-between!important;padding:13px 16px 10px!important;border-bottom:1px solid rgba(123,190,235,.22)!important}
+.landscape-preview-app .mf-chat-head small{font-size:8px!important;letter-spacing:1.4px!important;color:#75caff!important}
+.landscape-preview-app .mf-chat-head h2{font-size:17px!important;margin:3px 0 0!important;color:#fff!important}
+.landscape-preview-app .mf-chat-head>button{width:29px!important;height:29px!important;border-radius:50%!important;border:1px solid #66caff!important;background:#0b3d70!important;color:#fff!important;font-size:22px!important;line-height:1!important}
+.landscape-preview-app .mf-chat-tabs{display:grid!important;grid-template-columns:1fr 1fr!important;gap:7px!important;padding:9px 12px!important}
+.landscape-preview-app .mf-chat-tabs button{border:1px solid rgba(120,180,225,.35)!important;border-radius:12px!important;padding:8px 5px!important;background:rgba(255,255,255,.055)!important;color:#c9deef!important;font-size:12px!important}
+.landscape-preview-app .mf-chat-tabs button.active{border-color:#35baff!important;background:linear-gradient(120deg,rgba(0,140,255,.38),rgba(0,75,155,.25))!important;color:#fff!important;box-shadow:0 0 10px rgba(0,155,255,.28)!important}
+.landscape-preview-app .mf-chat-room-label{padding:0 14px 8px!important;color:#8dd6ff!important;font-size:10px!important}
+.landscape-preview-app .mf-chat-messages{flex:1!important;min-height:0!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;gap:8px!important;padding:10px 12px!important}
+.landscape-preview-app .mf-chat-empty{margin:auto!important;max-width:90%!important;text-align:center!important;color:#9bb8ce!important;font-size:12px!important;line-height:1.8!important}
+.landscape-preview-app .mf-chat-message{max-width:88%!important;align-self:flex-start!important;padding:8px 10px!important;border:1px solid rgba(130,183,220,.22)!important;border-radius:12px 12px 12px 3px!important;background:rgba(255,255,255,.075)!important}
+.landscape-preview-app .mf-chat-message.mine{align-self:flex-end!important;border-color:rgba(53,178,255,.42)!important;border-radius:12px 12px 3px 12px!important;background:rgba(0,113,207,.22)!important}
+.landscape-preview-app .mf-chat-message-meta{display:flex!important;align-items:center!important;gap:12px!important;margin-bottom:4px!important}
+.landscape-preview-app .mf-chat-message-meta b{font-size:9px!important;color:#85d4ff!important}
+.landscape-preview-app .mf-chat-message-meta time{font-size:8px!important;color:#86a6bd!important}
+.landscape-preview-app .mf-chat-message p{font-size:12px!important;line-height:1.65!important;margin:0!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;color:#f2f7fc!important}
+.landscape-preview-app .mf-chat-error{margin:0 12px 7px!important;color:#ffb5b5!important;font-size:10px!important}
+.landscape-preview-app .mf-chat-composer{display:flex!important;gap:7px!important;padding:10px 12px!important;border-top:1px solid rgba(123,190,235,.22)!important}
+.landscape-preview-app .mf-chat-composer input{flex:1!important;min-width:0!important;border:1px solid rgba(113,183,230,.34)!important;border-radius:12px!important;background:rgba(1,14,31,.52)!important;color:#fff!important;padding:9px 11px!important;font-size:12px!important;outline:none!important}
+.landscape-preview-app .mf-chat-composer input::placeholder{color:#7f9cb3!important}
+.landscape-preview-app .mf-chat-composer button{width:38px!important;flex:0 0 38px!important;border:1px solid #42baff!important;border-radius:12px!important;background:linear-gradient(145deg,#0879c8,#06417e)!important;color:#fff!important;font-size:18px!important}
+.landscape-preview-app .mf-chat-composer button:disabled{opacity:.4!important}
+@media(max-width:700px){.landscape-preview-app .mf-preview-chat-trigger{left:12px!important;width:36px!important;height:36px!important;min-width:36px!important}.landscape-preview-app .mf-chat-panel{left:58px!important;width:min(350px,calc(100vw - 72px))!important;height:min(470px,calc(100dvh - 22px))!important}}
