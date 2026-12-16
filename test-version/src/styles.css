@@ -5470,3 +5470,72 @@
 .landscape-preview-app .map-heading{display:none!important}
 .game-app .mf-profile-modal form{display:grid!important;gap:10px!important}
 .game-app .mf-profile-modal form .gold-button{width:100%!important;min-height:42px!important}
+
+
+/* LANDSCAPE PREVIEW HUD — align player identity and all assets on one clean top row. */
+.landscape-preview-app .mf-game-hud{
+  position:absolute!important;top:14px!important;left:16px!important;right:16px!important;
+  display:grid!important;
+  grid-template-columns:clamp(205px,25vw,350px) minmax(0,1fr) 0!important;
+  grid-template-rows:auto!important;align-items:center!important;
+  column-gap:clamp(8px,1.2vw,18px)!important;row-gap:0!important;
+}
+.landscape-preview-app .mf-profile-hud-card{
+  grid-column:1!important;grid-row:1!important;width:100%!important;
+  min-height:72px!important;max-width:none!important;
+}
+.landscape-preview-app .mf-profile-hud-card .mf-player-card{
+  width:100%!important;min-height:70px!important;height:70px!important;
+  padding:7px 12px!important;gap:12px!important;
+}
+.landscape-preview-app .mf-player-avatar{
+  width:52px!important;height:52px!important;flex-basis:52px!important;
+}
+.landscape-preview-app .mf-player-info{min-width:0!important;gap:3px!important}
+.landscape-preview-app .mf-player-info>b{font-size:clamp(12px,1.1vw,17px)!important}
+.landscape-preview-app .mf-player-info>small{font-size:clamp(8px,.72vw,11px)!important}
+.landscape-preview-app .mf-level-line{margin-top:2px!important}
+.landscape-preview-app .mf-level-line strong,
+.landscape-preview-app .mf-level-line small{font-size:clamp(7px,.65vw,10px)!important}
+.landscape-preview-app .mf-resource-bar{
+  grid-column:2!important;grid-row:1!important;
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  align-items:center!important;gap:clamp(6px,.8vw,12px)!important;
+  width:100%!important;min-width:0!important;margin:0!important;
+}
+.landscape-preview-app .mf-resource{
+  width:100%!important;max-width:230px!important;justify-self:center!important;
+  min-width:0!important;min-height:52px!important;
+  grid-template-columns:clamp(18px,2vw,27px) minmax(0,1fr) clamp(20px,2vw,27px)!important;
+  gap:clamp(4px,.5vw,8px)!important;padding:6px clamp(5px,.7vw,10px)!important;
+  border-radius:15px!important;
+}
+.landscape-preview-app .mf-resource-icon{font-size:clamp(14px,1.45vw,21px)!important}
+.landscape-preview-app .mf-resource small{font-size:clamp(6px,.62vw,9px)!important;white-space:nowrap!important}
+.landscape-preview-app .mf-resource b{font-size:clamp(9px,.9vw,13px)!important;white-space:nowrap!important}
+.landscape-preview-app .mf-resource>button{width:clamp(19px,2vw,27px)!important;height:clamp(19px,2vw,27px)!important;font-size:clamp(14px,1.45vw,21px)!important}
+.landscape-preview-app .mf-hud-actions{display:none!important}
+@media(max-width:900px){
+ .landscape-preview-app .mf-game-hud{
+  top:9px!important;left:9px!important;right:9px!important;
+  grid-template-columns:minmax(155px,27%) minmax(0,1fr) 0!important;
+  grid-template-rows:auto!important;gap:6px!important;
+ }
+ .landscape-preview-app .mf-profile-hud-card{grid-column:1!important;grid-row:1!important;min-height:56px!important}
+ .landscape-preview-app .mf-profile-hud-card .mf-player-card{height:56px!important;min-height:56px!important;padding:4px 6px!important;gap:6px!important}
+ .landscape-preview-app .mf-player-avatar{width:39px!important;height:39px!important;flex-basis:39px!important}
+ .landscape-preview-app .mf-resource-bar{
+  grid-column:2!important;grid-row:1!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;
+ }
+ .landscape-preview-app .mf-resource{min-height:42px!important;grid-template-columns:16px minmax(0,1fr) 17px!important;padding:3px!important;gap:2px!important}
+ .landscape-preview-app .mf-resource-icon{font-size:13px!important}
+ .landscape-preview-app .mf-resource small{font-size:5px!important}
+ .landscape-preview-app .mf-resource b{font-size:7px!important}
+ .landscape-preview-app .mf-resource>button{width:16px!important;height:16px!important;font-size:12px!important}
+}
+@media(max-width:560px) and (orientation:portrait){
+ .landscape-preview-app .mf-game-hud{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important}
+ .landscape-preview-app .mf-profile-hud-card{grid-column:1!important;grid-row:1!important;max-width:260px!important}
+ .landscape-preview-app .mf-resource-bar{grid-column:1!important;grid-row:2!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-top:6px!important}
+}
