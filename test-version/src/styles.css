@@ -6171,3 +6171,88 @@
  .landscape-preview-app .mf-taxi-accept input{width:14px!important;height:14px!important}
  .landscape-preview-app .mf-taxi-action .mf-jobs-confirm{min-height:30px!important;min-width:155px!important;font-size:10px!important}
 }
+
+/* Four compact job tabs so every category remains visible without horizontal scrolling. */
+.landscape-preview-app .mf-jobs-tabs{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:6px!important;padding:7px 0 9px!important;min-width:0!important;
+}
+.landscape-preview-app .mf-jobs-tabs button{
+  min-width:0!important;min-height:34px!important;padding:4px 5px!important;
+  border-radius:10px!important;font-size:10px!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;
+}
+.landscape-preview-app .mf-illegal-setup{
+  display:flex!important;flex-direction:column!important;gap:9px!important;
+  min-height:0!important;padding:1px 0 8px!important;color:#e8f5ff!important;
+}
+.landscape-preview-app .mf-illegal-types{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:9px!important;min-width:0!important;
+}
+.landscape-preview-app .mf-illegal-type{
+  min-width:0!important;min-height:102px!important;padding:6px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;
+  border:1px solid rgba(129,190,230,.38)!important;border-radius:13px!important;
+  background:linear-gradient(140deg,rgba(220,239,252,.11),rgba(8,28,54,.36))!important;
+  color:#eaf6ff!important;font-size:12px!important;
+}
+.landscape-preview-app .mf-illegal-type img{
+  width:66px!important;height:66px!important;object-fit:contain!important;display:block!important;
+  filter:drop-shadow(0 3px 6px rgba(0,0,0,.32))!important;
+}
+.landscape-preview-app .mf-illegal-type b{font-size:11px!important;line-height:1.2!important;text-align:center!important}
+.landscape-preview-app .mf-illegal-type.selected{
+  border-color:#55caff!important;background:linear-gradient(120deg,rgba(0,125,225,.35),rgba(0,54,112,.35))!important;
+  box-shadow:0 0 12px rgba(0,157,255,.2),inset 0 0 0 1px rgba(100,210,255,.2)!important;
+}
+.landscape-preview-app .mf-illegal-rules{
+  display:flex!important;flex-direction:column!important;gap:5px!important;padding:9px 11px!important;
+  border:1px solid rgba(132,190,230,.3)!important;border-radius:12px!important;
+  background:rgba(220,239,252,.065)!important;font-size:10px!important;line-height:1.45!important;color:#d9ebfa!important;
+}
+.landscape-preview-app .mf-illegal-rules>b{font-size:12px!important;color:#fff!important}
+.landscape-preview-app .mf-illegal-rules small{font-size:9px!important;color:#9fc4e0!important}
+.landscape-preview-app .mf-illegal-levels{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;
+}
+.landscape-preview-app .mf-illegal-level{
+  min-width:0!important;padding:8px 9px!important;display:flex!important;flex-direction:column!important;gap:7px!important;
+  border:1px solid rgba(128,190,230,.32)!important;border-radius:12px!important;
+  background:linear-gradient(145deg,rgba(220,239,252,.1),rgba(7,25,48,.25))!important;
+}
+.landscape-preview-app .mf-illegal-level-head{display:flex!important;flex-direction:column!important;gap:3px!important}
+.landscape-preview-app .mf-illegal-level-head>b{font-size:9px!important;color:#8fd7ff!important}
+.landscape-preview-app .mf-illegal-level-head>strong{font-size:10px!important;color:#fff!important;line-height:1.3!important}
+.landscape-preview-app .mf-illegal-metrics{display:flex!important;flex-direction:column!important;gap:4px!important;font-size:9px!important;color:#bcd5e8!important}
+.landscape-preview-app .mf-illegal-metrics span{display:flex!important;justify-content:space-between!important;gap:3px!important;align-items:center!important}
+.landscape-preview-app .mf-illegal-metrics b{color:#ffdc91!important;font-size:10px!important;white-space:nowrap!important}
+.landscape-preview-app .mf-illegal-level>small{font-size:8px!important;color:#91b5d1!important}
+.landscape-preview-app .mf-illegal-accept{
+  display:flex!important;align-items:center!important;gap:7px!important;color:#e8f5ff!important;font-size:10px!important;
+}
+.landscape-preview-app .mf-illegal-accept input{width:16px!important;height:16px!important;flex:0 0 auto!important;accent-color:#08aaff!important}
+.landscape-preview-app .mf-illegal-action{display:flex!important;justify-content:center!important}
+.landscape-preview-app .mf-illegal-action .mf-jobs-confirm{min-height:32px!important;min-width:160px!important}
+@media(max-width:700px){
+ .landscape-preview-app .mf-jobs-tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;padding:5px 0 7px!important}
+ .landscape-preview-app .mf-jobs-tabs button{min-height:29px!important;padding:3px 2px!important;font-size:8px!important;border-radius:8px!important}
+ .landscape-preview-app .mf-illegal-setup{gap:6px!important}
+ .landscape-preview-app .mf-illegal-types{gap:5px!important}
+ .landscape-preview-app .mf-illegal-type{min-height:76px!important;padding:4px!important;gap:2px!important;border-radius:10px!important}
+ .landscape-preview-app .mf-illegal-type img{width:48px!important;height:48px!important}
+ .landscape-preview-app .mf-illegal-type b{font-size:8px!important}
+ .landscape-preview-app .mf-illegal-rules{gap:3px!important;padding:6px 7px!important;font-size:8px!important;line-height:1.35!important}
+ .landscape-preview-app .mf-illegal-rules>b{font-size:10px!important}
+ .landscape-preview-app .mf-illegal-rules small{font-size:7px!important}
+ .landscape-preview-app .mf-illegal-levels{gap:5px!important}
+ .landscape-preview-app .mf-illegal-level{padding:5px 5px!important;gap:5px!important;border-radius:9px!important}
+ .landscape-preview-app .mf-illegal-level-head>b{font-size:7px!important}
+ .landscape-preview-app .mf-illegal-level-head>strong{font-size:8px!important}
+ .landscape-preview-app .mf-illegal-metrics{font-size:7px!important;gap:3px!important}
+ .landscape-preview-app .mf-illegal-metrics b{font-size:8px!important}
+ .landscape-preview-app .mf-illegal-level>small{font-size:6px!important}
+ .landscape-preview-app .mf-illegal-accept{font-size:8px!important;gap:5px!important}
+ .landscape-preview-app .mf-illegal-accept input{width:13px!important;height:13px!important}
+ .landscape-preview-app .mf-illegal-action .mf-jobs-confirm{min-height:28px!important;min-width:140px!important;font-size:9px!important}
+}
