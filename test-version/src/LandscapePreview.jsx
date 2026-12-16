@@ -23,6 +23,7 @@ export default function LandscapePreview() {
   const [soundLevels, setSoundLevels] = useState(readLevels);
   const [language, setLanguage] = useState(() => localStorage.getItem('mf-language') || 'fa');
   const fa = language === 'fa';
+  const username = session ? (profile?.username || session.user.email?.split('@')[0] || 'PLAYER') : (fa?'ورود به حساب':'SIGN IN');
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [accountLoading, setAccountLoading] = useState(true);
