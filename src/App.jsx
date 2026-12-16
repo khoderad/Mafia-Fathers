@@ -657,12 +657,12 @@ function MissionScene({job,activeJob,jobNow}) {
   </section>;
 }
 
-const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot, cityStructures, residentialBuildings, onSelectResidentialBuilding, adminMode, onSelectCityLot, onVisitCityBuilding, session, profile, themeMode = 'auto' }) {
+const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, selectedPlot, onSelectPlot, cityStructures, residentialBuildings, onSelectResidentialBuilding, adminMode, onSelectCityLot, onVisitCityBuilding, session, profile }) {
   const host = useRef(null);
   const viewport = useRef(null);
   const [view, setView] = useState({ x: 0, y: 0, zoom: 0.1 });
   const [iranClock, setIranClock] = useState(() => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tehran' })));
-  const isNight = themeMode === 'night' ? true : themeMode === 'day' ? false : (iranClock.getHours() >= 19 || iranClock.getHours() < 6);
+  const isNight = iranClock.getHours() >= 19 || iranClock.getHours() < 6;
   const [cameraMode, setCameraMode] = useState('free');
   const [playerPosition, setPlayerPosition] = useState({x:1300,y:1600});
   const [playerTarget, setPlayerTarget] = useState(null);
@@ -4511,13 +4511,6 @@ export default function App() {
     }
   },[language]);
   const [profileOpen,setProfileOpen]=useState(false), [profileTab,setProfileTab]=useState('profile');
-  const [settingsOpen,setSettingsOpen]=useState(false);
-  const [themeMode,setThemeMode]=useState(()=>localStorage.getItem('mf-theme-mode')||'auto');
-  const [soundEnabled,setSoundEnabled]=useState(()=>localStorage.getItem('mf-sound-enabled')!=='false');
-  const [soundLevels,setSoundLevels]=useState(()=>{try{return {...{master:70,city:60,music:80},...JSON.parse(localStorage.getItem('mf-sound-levels')||'{}')}}catch{return {master:70,city:60,music:80}}});
-  useEffect(()=>{localStorage.setItem('mf-theme-mode',themeMode);},[themeMode]);
-  useEffect(()=>{localStorage.setItem('mf-sound-enabled',String(soundEnabled));},[soundEnabled]);
-  useEffect(()=>{localStorage.setItem('mf-sound-levels',JSON.stringify(soundLevels));},[soundLevels]);
   const [ownedPropertyValue,setOwnedPropertyValue]=useState(0);
   const [usernameDraft,setUsernameDraft]=useState(''), [profileBusy,setProfileBusy]=useState(false), [profileMessage,setProfileMessage]=useState('');
   const [friends,setFriends]=useState([]), [friendRequests,setFriendRequests]=useState([]), [sentFriendRequests,setSentFriendRequests]=useState([]), [friendSearch,setFriendSearch]=useState(''), [friendResults,setFriendResults]=useState([]);
@@ -5039,15 +5032,6 @@ export default function App() {
     setLanguage(nextLanguage);
     if(data?.user)setSession(current=>current?{...current,user:data.user}:current);
     setProfileMessage('Language preference saved successfully.');
-  }
-  async function saveSettingsLanguage(nextLanguage) {
-    if(!supportedLanguages.some(item=>item.code===nextLanguage)||!session?.user)return;
-    setLanguageBusy(true);
-    const {data,error}=await supabase.auth.updateUser({data:{language:nextLanguage}});
-    setLanguageBusy(false);
-    if(error){setProfileMessage(error.message);return;}
-    setLanguage(nextLanguage);setLanguageDraft(nextLanguage);
-    if(data?.user)setSession(current=>current?{...current,user:data.user}:current);
   }
   async function saveUsername() {
     const username=usernameDraft.trim();
@@ -6603,7 +6587,7 @@ export default function App() {
               <span className="mf-player-avatar">{(profile?.username||'D').slice(0,1).toUpperCase()}</span>
               <span className="mf-player-info"><b>{profile?.username||'PLAYER'}</b><small>{networkFamily?.name||profile?.family_name||'INDEPENDENT'} · DON</small><span className="mf-level-line"><strong>PROGRESS</strong><i><em style={{width:storyObjective.progress+'%'}}/></i><small>{storyObjective.progress}%</small></span></span>
             </button>
-            <button className="mf-profile-settings" aria-label="Settings" title="Settings" onClick={()=>setSettingsOpen(true)}>⚙</button>
+            <button className="mf-profile-settings" aria-label="Settings" title="Settings" onClick={()=>{setProfileTab('profile');setProfileMessage('');setProfileOpen(true);}}>⚙</button>
           </div>
           <div className="mf-resource-bar">
             <div className="mf-resource cash"><span className="mf-resource-icon">💵</span><span><small>CASH</small><b>$ {cash.toLocaleString('en-US')}</b></span><button aria-label="Cash options" onClick={()=>setTab('market')}>+</button></div>
@@ -6617,7 +6601,7 @@ export default function App() {
           </div>
         </div>
         <div className="panel-heading map-heading"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Little Italy District</h2></div><span className="district-tag">{isCityAdmin&&adminEditing?'ADMIN EDIT MODE':'SHARED CITY'}</span></div>
-        <CityMap themeMode={themeMode} buildings={buildings} selected={selected} onSelect={handleMapSelect} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={handlePlotSelect} cityStructures={cityStructures} residentialBuildings={residentialBuildings} onSelectResidentialBuilding={openResidentialBuilding} adminMode={isCityAdmin&&adminEditing} onSelectCityLot={openCityEditor} onVisitCityBuilding={openSharedCityStructure} session={session} profile={profile} />
+        <CityMap buildings={buildings} selected={selected} onSelect={handleMapSelect} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={handlePlotSelect} cityStructures={cityStructures} residentialBuildings={residentialBuildings} onSelectResidentialBuilding={openResidentialBuilding} adminMode={isCityAdmin&&adminEditing} onSelectCityLot={openCityEditor} onVisitCityBuilding={openSharedCityStructure} session={session} profile={profile} />
         <div className="map-legend"><span><i className="legend-gold"/> STRUCTURES</span><span><i className="legend-home"/> HOMES</span><span><i className="legend-civic"/> CIVIC</span><span><i className="legend-park"/> PARKS</span><span><i className="legend-tree"/> TREES</span><span><i className="legend-people"/> PEOPLE</span><span><i className="legend-road"/> STREETS</span><span><i className="legend-alley"/> ALLEYS</span><span><i className="legend-vehicle"/> VEHICLES</span></div>
       </div>
       <aside className={"side-panel property-sheet "+(propertyDetailsOpen?"property-sheet-open":"property-sheet-compact")}><div className="sheet-grip"/>
@@ -7086,31 +7070,6 @@ export default function App() {
     </div>}
 
 
-    {settingsOpen&&<div className="mf-settings-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setSettingsOpen(false);}}>
-      <section className="mf-settings-modal" role="dialog" aria-modal="true" aria-labelledby="mf-settings-title">
-        <header className="mf-settings-head"><div className="mf-settings-title-wrap"><span className="mf-settings-gear">⚙</span><h2 id="mf-settings-title">{language==='fa'?'تنظیمات':'SETTINGS'}</h2></div><button type="button" className="mf-settings-close" onClick={()=>setSettingsOpen(false)} aria-label="Close settings">×</button></header>
-        <div className="mf-settings-section mf-theme-section">
-          <div className="mf-settings-label"><span className="mf-settings-symbol">◐</span><b>{language==='fa'?'حالت نمایش':'DISPLAY MODE'}</b></div>
-          <div className="mf-settings-choice-row">
-            {[['auto','◷',language==='fa'?'اتوماتیک':'AUTO'],['day','☀',language==='fa'?'روز':'DAY'],['night','☾',language==='fa'?'شب':'NIGHT']].map(([mode,icon,label])=><button type="button" key={mode} className={'mf-settings-choice '+(themeMode===mode?'active':'')} onClick={()=>setThemeMode(mode)}><span>{icon}</span>{label}</button>)}
-          </div>
-          <p className="mf-settings-hint">{language==='fa'?'حالت اتوماتیک بر اساس ساعت ایران (تهران) با تغییر تدریجی نور شهر کار می‌کند.':'Automatic mode follows Iran time (Tehran) with a gradual day/night transition.'}</p>
-        </div>
-        <div className="mf-settings-section mf-audio-section">
-          <div className="mf-settings-label"><span className="mf-settings-symbol">♫</span><b>{language==='fa'?'تنظیمات صدا':'AUDIO SETTINGS'}</b><button type="button" className={'mf-sound-toggle '+(soundEnabled?'enabled':'')} onClick={()=>setSoundEnabled(v=>!v)}><i/>{soundEnabled?(language==='fa'?'فعال':'ON'):(language==='fa'?'غیرفعال':'OFF')}</button></div>
-          {[['master',language==='fa'?'صدای کلی':'MASTER VOLUME','◖'],['city',language==='fa'?'صدای شهر':'CITY SOUNDS','▥'],['music',language==='fa'?'موزیک بازی':'GAME MUSIC','♫']].map(([key,label,icon])=><label className={'mf-volume-row '+(!soundEnabled?'muted':'')} key={key}><span className="mf-volume-icon">{icon}</span><span className="mf-volume-name">{label}</span><input type="range" min="0" max="100" step="1" value={soundLevels[key]} disabled={!soundEnabled} onChange={e=>setSoundLevels(v=>({...v,[key]:Number(e.target.value)}))}/><output>{soundLevels[key]}%</output></label>)}
-        </div>
-        <div className="mf-settings-section mf-language-section">
-          <div className="mf-settings-label"><span className="mf-settings-symbol">◎</span><b>{language==='fa'?'تغییر زبان':'LANGUAGE'}</b></div>
-          <div className="mf-settings-choice-row mf-language-choices">
-            <button type="button" className={'mf-settings-choice '+(language==='en'?'active':'')} onClick={()=>saveSettingsLanguage('en')}><span>🇬🇧</span>English</button>
-            <button type="button" className={'mf-settings-choice '+(language==='fa'?'active':'')} onClick={()=>saveSettingsLanguage('fa')}><span>🇮🇷</span>فارسی</button>
-          </div>
-        </div>
-        <div className="mf-settings-footer"><button type="button" onClick={()=>{setSettingsOpen(false);setChatOpen(true);}}>✉ <span>{language==='fa'?'پیام به ما':'CONTACT US'}</span></button><button type="button" onClick={()=>setNotice(language==='fa'?'درباره Mafia Fathers':'About Mafia Fathers')}>ⓘ <span>{language==='fa'?'درباره ما':'ABOUT US'}</span></button><button type="button" onClick={()=>setNotice(language==='fa'?'قوانین و مقررات':'Terms & Conditions')}>⚖ <span>{language==='fa'?'قوانین و مقررات':'TERMS'}</span></button></div>
-        <small className="mf-settings-version">MF · v1.0.0</small>
-      </section>
-    </div>}
     {profileOpen&&<div className="mf-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setProfileOpen(false);}}>
       <section className="mf-profile-modal">
         <header className="mf-modal-head"><div><p className="eyebrow">NEXORA CITY · ACCOUNT</p><h2>PLAYER PROFILE</h2></div><button onClick={()=>setProfileOpen(false)} aria-label="Close profile">×</button></header>
