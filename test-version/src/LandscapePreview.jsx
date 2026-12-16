@@ -269,7 +269,7 @@ export default function LandscapePreview() {
   };
 
   return (
-    <main className="app game-app landscape-preview-app">
+    <main className={"app game-app landscape-preview-app"+(settingsOpen?" mf-settings-is-open":"")}>
       <div className="mf-game-hud">
         <div className="mf-profile-hud-card">
           <button type="button" className="mf-player-card profile-island-trigger" onClick={() => session ? setProfileOpen(true) : setLoginOpen(true)} aria-label={fa?'نمایش پروفایل بازیکن':'Open player profile'}>
@@ -356,8 +356,10 @@ export default function LandscapePreview() {
                 {id:'hospital',icon:'🏥',title:'بیمارستان',salary:800},
                 {id:'bank',icon:'🏦',title:'کارمند بانک',salary:700}
               ].map(job=><button type="button" key={job.id} className={'mf-job-card '+(selectedGovernmentJob===job.id?'selected':'')} onClick={()=>{setSelectedGovernmentJob(job.id);setJobPreviewNotice('');}} aria-pressed={selectedGovernmentJob===job.id}>
-                <span className="mf-job-card-icon">{job.icon}</span><strong>{job.title}</strong>
-                <span className="mf-job-salary">{fa?'حقوق روزانه':'DAILY SALARY'} <b>$ {job.salary.toLocaleString('en-US')}</b></span>
+                <div className="mf-job-title-row">
+                  <span className="mf-job-title-main"><span className="mf-job-card-icon">{job.icon}</span><strong>{job.title}</strong></span>
+                  <span className="mf-job-salary"><span>{fa?'حقوق روزانه':'DAILY'}</span><b>$ {job.salary.toLocaleString('en-US')}</b></span>
+                </div>
                 <span className="mf-job-description">{fa?'امکان انتخاب شغل دوم غیردولتی':'A non-government secondary job is allowed'}</span>
                 <span className="mf-job-condition">{fa?'شرط استخدام: عدم دستگیری توسط پلیس در ۳۰ روز گذشته':'Eligibility: no police arrest in the last 30 days'}</span>
               </button>)}
