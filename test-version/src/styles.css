@@ -6083,3 +6083,37 @@
   opacity:0!important;visibility:hidden!important;pointer-events:none!important;
   transform:scale(.88)!important;transition:opacity .16s ease,transform .16s ease,visibility .16s ease!important;
 }
+
+/* Enable real touch scrolling inside the jobs panel on iOS and mobile. */
+.landscape-preview-app .mf-jobs-overlay{
+  align-items:center!important;
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+  touch-action:pan-y!important;
+}
+.landscape-preview-app .mf-jobs-modal{
+  height:auto!important;
+  max-height:calc(100dvh - 28px)!important;
+  min-height:0!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-y:contain!important;
+  touch-action:pan-y!important;
+  scrollbar-width:thin!important;
+  scrollbar-color:rgba(112,205,255,.65) rgba(255,255,255,.06)!important;
+}
+.landscape-preview-app .mf-jobs-modal>*{flex-shrink:0!important}
+.landscape-preview-app .mf-jobs-modal .mf-business-setup,
+.landscape-preview-app .mf-jobs-modal .mf-business-form,
+.landscape-preview-app .mf-jobs-modal .mf-jobs-grid,
+.landscape-preview-app .mf-jobs-modal .mf-jobs-action{
+  touch-action:pan-y!important;
+}
+@media(max-width:700px){
+ .landscape-preview-app .mf-jobs-modal{
+   max-height:calc(100dvh - 20px)!important;
+   -webkit-overflow-scrolling:touch!important;
+   overflow-y:auto!important;
+ }
+}
