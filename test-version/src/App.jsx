@@ -6630,7 +6630,6 @@ export default function App() {
       <div className="season"><span>SEASON 01</span><strong>THE RISE</strong><small>NEW YORK · 1928</small></div>
     </section>}
 
-    <nav className="tabs game-nav">{[['city','🏠','CITY'],['empire','🏛️','EMPIRE'],['market','🏘️','HOUSING'],['territory','🚩','TERRITORY'],['family','♟️','FAMILY'],['wars','⚔️','WARS'],['jobs','💼','JOBS'],['rankings','🏆','RANKINGS']].map(([id,icon,label])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}><span>{icon}</span><small>{label}</small></button>)}</nav>
     {tab === 'city' && <section className="content-grid city-screen">
       <div className="city-panel map-full-panel">
         <div className="mf-game-hud">
