@@ -5830,3 +5830,90 @@
    width:36px!important;height:36px!important;min-width:36px!important;
  }
 }
+
+/* Government jobs panel — settings-panel glass language, visual-only preview. */
+.landscape-preview-app .mf-preview-jobs-trigger{
+  position:fixed!important;left:18px!important;bottom:18px!important;z-index:190!important;
+  width:58px!important;height:58px!important;min-width:58px!important;padding:6px 4px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;
+  border:1px solid rgba(225,235,243,.48)!important;border-radius:15px!important;
+  background:linear-gradient(145deg,rgba(235,242,248,.19),rgba(95,112,128,.20))!important;
+  color:#f4f6f8!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 3px 12px rgba(0,0,0,.16)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(115%)!important;backdrop-filter:blur(16px) saturate(115%)!important;
+  cursor:pointer!important;
+}
+.landscape-preview-app .mf-preview-jobs-trigger svg{width:25px!important;height:25px!important}
+.landscape-preview-app .mf-preview-jobs-trigger span{font-size:9px!important;font-weight:800!important;letter-spacing:.2px!important}
+.landscape-preview-app .mf-preview-jobs-trigger:active{transform:scale(.94)!important}
+.landscape-preview-app .mf-jobs-overlay{
+  position:fixed!important;inset:0!important;z-index:230!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  padding:18px!important;background:rgba(1,9,20,.48)!important;
+  -webkit-backdrop-filter:blur(5px)!important;backdrop-filter:blur(5px)!important;
+}
+.landscape-preview-app .mf-jobs-modal{
+  position:relative!important;width:min(760px,calc(100vw - 36px))!important;max-height:calc(100dvh - 36px)!important;
+  overflow:auto!important;padding:16px 22px 28px!important;border:1px solid rgba(104,204,255,.78)!important;border-radius:24px!important;
+  background:linear-gradient(145deg,rgba(8,37,67,.96),rgba(4,17,39,.97))!important;
+  box-shadow:0 0 22px rgba(0,135,255,.28),inset 0 1px 0 rgba(255,255,255,.16)!important;
+  color:#eef8ff!important;-webkit-backdrop-filter:blur(22px) saturate(145%)!important;backdrop-filter:blur(22px) saturate(145%)!important;
+}
+.landscape-preview-app .mf-jobs-head{display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 34px 12px!important;border-bottom:1px solid rgba(123,190,235,.28)!important}
+.landscape-preview-app .mf-jobs-head .mf-settings-title-wrap{display:flex!important;align-items:center!important;gap:10px!important}
+.landscape-preview-app .mf-jobs-head h2{margin:0!important;color:#fff!important;font-size:22px!important}
+.landscape-preview-app .mf-jobs-head .mf-settings-gear{color:#eaf7ff!important;font-size:25px!important}
+.landscape-preview-app .mf-jobs-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important;padding:14px 0 16px!important}
+.landscape-preview-app .mf-jobs-tabs button{
+  min-height:40px!important;border:1px solid rgba(129,183,225,.35)!important;border-radius:14px!important;
+  background:rgba(255,255,255,.055)!important;color:#dceeff!important;font-size:12px!important;font-weight:700!important;
+}
+.landscape-preview-app .mf-jobs-tabs button.active{
+  border-color:#57caff!important;background:linear-gradient(110deg,rgba(0,117,220,.52),rgba(0,65,132,.4))!important;
+  box-shadow:0 0 12px rgba(0,160,255,.22),inset 0 1px 0 #ffffff30!important;color:#fff!important;
+}
+.landscape-preview-app .mf-jobs-tabs button:disabled{opacity:.42!important;cursor:not-allowed!important}
+.landscape-preview-app .mf-jobs-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+.landscape-preview-app .mf-job-card{
+  min-width:0!important;min-height:174px!important;padding:14px 15px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:7px!important;text-align:right!important;
+  border:1px solid rgba(125,190,232,.36)!important;border-radius:17px!important;
+  background:linear-gradient(135deg,rgba(224,239,250,.105),rgba(100,132,160,.075))!important;
+  color:#eff8ff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
+  -webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;transition:border-color .16s,background .16s,box-shadow .16s!important;
+}
+.landscape-preview-app .mf-job-card.selected{
+  border-color:#4fc7ff!important;background:linear-gradient(135deg,rgba(0,133,232,.25),rgba(12,62,112,.34))!important;
+  box-shadow:0 0 13px rgba(0,159,255,.24),inset 0 0 0 1px rgba(95,205,255,.28)!important;
+}
+.landscape-preview-app .mf-job-card-icon{font-size:25px!important;line-height:1.1!important;filter:drop-shadow(0 2px 5px rgba(0,0,0,.25))!important}
+.landscape-preview-app .mf-job-card>strong{font-size:15px!important;color:#fff!important}
+.landscape-preview-app .mf-job-salary{display:flex!important;align-items:center!important;gap:7px!important;color:#b9d9f2!important;font-size:10px!important}
+.landscape-preview-app .mf-job-salary b{color:#ffd987!important;font-size:14px!important}
+.landscape-preview-app .mf-job-description,.landscape-preview-app .mf-job-condition{font-size:10px!important;line-height:1.7!important;color:#d4e8f8!important}
+.landscape-preview-app .mf-job-condition{color:#a9d9fa!important}
+.landscape-preview-app .mf-jobs-action{display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important;padding-top:16px!important}
+.landscape-preview-app .mf-jobs-confirm{
+  min-width:190px!important;min-height:42px!important;padding:8px 24px!important;border:1px solid #6acfff!important;border-radius:14px!important;
+  background:linear-gradient(180deg,#087bd0,#07529a)!important;color:#fff!important;font-size:13px!important;font-weight:800!important;
+  box-shadow:0 0 13px rgba(0,145,255,.24),inset 0 1px 0 #ffffff55!important;
+}
+.landscape-preview-app .mf-jobs-confirm:disabled{opacity:.4!important;filter:grayscale(.35)!important;cursor:not-allowed!important}
+.landscape-preview-app .mf-jobs-action p{margin:0!important;max-width:95%!important;text-align:center!important;color:#b9dff8!important;font-size:10px!important;line-height:1.7!important}
+.landscape-preview-app .mf-jobs-modal .mf-settings-version{left:20px!important;bottom:7px!important}
+@media(max-width:700px){
+ .landscape-preview-app .mf-preview-jobs-trigger{left:12px!important;bottom:12px!important;width:48px!important;height:48px!important;min-width:48px!important;border-radius:13px!important}
+ .landscape-preview-app .mf-preview-jobs-trigger svg{width:22px!important;height:22px!important}
+ .landscape-preview-app .mf-preview-jobs-trigger span{font-size:8px!important}
+ .landscape-preview-app .mf-jobs-overlay{padding:10px!important}
+ .landscape-preview-app .mf-jobs-modal{width:calc(100vw - 20px)!important;max-height:calc(100dvh - 20px)!important;padding:12px 12px 25px!important;border-radius:19px!important}
+ .landscape-preview-app .mf-jobs-head{padding:0 25px 9px!important}
+ .landscape-preview-app .mf-jobs-head h2{font-size:18px!important}
+ .landscape-preview-app .mf-jobs-tabs{gap:5px!important;padding:10px 0 12px!important}
+ .landscape-preview-app .mf-jobs-tabs button{min-height:35px!important;font-size:10px!important;padding:4px!important}
+ .landscape-preview-app .mf-jobs-grid{gap:8px!important}
+ .landscape-preview-app .mf-job-card{min-height:160px!important;padding:10px 9px!important;gap:6px!important;border-radius:14px!important}
+ .landscape-preview-app .mf-job-card-icon{font-size:21px!important}
+ .landscape-preview-app .mf-job-card>strong{font-size:12px!important}
+ .landscape-preview-app .mf-job-salary{font-size:8px!important;gap:4px!important}
+ .landscape-preview-app .mf-job-salary b{font-size:12px!important}
+ .landscape-preview-app .mf-job-description,.landscape-preview-app .mf-job-condition{font-size:8px!important;line-height:1.6!important}
+ .landscape-preview-app .mf-jobs-confirm{min-width:160px!important;min-height:38px!important;font-size:11px!important}
+}
