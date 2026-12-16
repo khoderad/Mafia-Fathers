@@ -5420,3 +5420,44 @@
  .game-app .mf-volume-row{margin:5px 0!important}
  .game-app .mf-settings-hint{margin-top:3px!important}
 }
+
+/* MF neon glass HUD: live profile and wallet values, with no bottom navigation. */
+.game-app .game-nav{display:none!important}
+.game-app .mf-game-hud{top:14px!important;left:16px!important;right:16px!important;grid-template-columns:minmax(205px,270px) minmax(0,1fr) auto!important;align-items:center!important;gap:14px!important}
+.game-app .mf-profile-hud-card{min-height:74px!important;overflow:hidden!important;border:1px solid rgba(104,204,255,.9)!important;border-radius:22px!important;background:linear-gradient(125deg,rgba(5,22,52,.92),rgba(7,39,77,.72))!important;box-shadow:0 0 9px rgba(0,151,255,.75),0 0 24px rgba(0,116,255,.36),inset 0 1px 0 #ffffff40!important;-webkit-backdrop-filter:blur(16px) saturate(155%)!important;backdrop-filter:blur(16px) saturate(155%)!important}
+.game-app .mf-profile-hud-card .mf-player-card{min-height:72px!important;padding:8px 42px 8px 10px!important;gap:11px!important;color:#fff!important;background:transparent!important}
+.game-app .mf-player-avatar{width:56px!important;height:56px!important;flex-basis:56px!important;border-radius:50%!important;border:2px solid #a8eaff!important;background:radial-gradient(circle at 35% 25%,#477da8,#10294c 70%)!important;color:#fff!important;box-shadow:0 0 12px #16aaffaa,inset 0 1px 0 #ffffff70!important;overflow:hidden!important;font-size:22px!important}
+.game-app .mf-player-info>b{font-size:15px!important;color:#fff!important;letter-spacing:0!important}
+.game-app .mf-player-info>small{font-size:9px!important;color:#b9e8ff!important;letter-spacing:.3px!important}
+.game-app .mf-level-line{grid-template-columns:auto minmax(38px,1fr) auto!important;gap:6px!important}
+.game-app .mf-level-line strong,.game-app .mf-level-line small{font-size:8px!important;color:#c6efff!important}
+.game-app .mf-level-line i{height:7px!important;border:1px solid #399bff!important;background:#071b3c!important}
+.game-app .mf-level-line i em{background:linear-gradient(90deg,#087bff,#34d5ff)!important;box-shadow:0 0 9px #00aaff!important}
+.game-app .mf-profile-settings{top:8px!important;right:8px!important;color:#e5f8ff!important;background:#0a3970a8!important;border:1px solid #55baff!important;box-shadow:0 0 10px #008dff66!important}
+.game-app .mf-resource-bar{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important}
+.game-app .mf-resource{min-width:0!important;max-width:none!important;min-height:54px!important;grid-template-columns:27px minmax(0,1fr) 27px!important;gap:7px!important;padding:6px 8px!important;border:1px solid rgba(104,194,255,.78)!important;border-radius:17px!important;background:linear-gradient(120deg,rgba(5,24,57,.92),rgba(7,48,89,.76))!important;box-shadow:0 0 8px #087dff66,0 0 18px #0077ff33,inset 0 1px 0 #ffffff38!important;-webkit-backdrop-filter:blur(15px) saturate(150%)!important;backdrop-filter:blur(15px) saturate(150%)!important}
+.game-app .mf-resource-icon{font-size:21px!important;filter:drop-shadow(0 0 5px #4bbcff)!important}
+.game-app .mf-resource small{font-size:8px!important;letter-spacing:.7px!important;color:#a9dcff!important}
+.game-app .mf-resource b{font-size:12px!important;color:#fff!important;font-variant-numeric:tabular-nums!important}
+.game-app .mf-resource>button{width:27px!important;height:27px!important;border:1px solid #a8e9ff!important;border-radius:50%!important;background:linear-gradient(180deg,#36c8ff,#0753c9)!important;color:#fff!important;font-size:21px!important;box-shadow:0 0 9px #078dffb0,inset 0 1px 0 #ffffff90!important}
+.game-app .mf-resource.cash .mf-resource-icon{color:#ffd45a}
+.game-app .mf-resource.respect .mf-resource-icon{color:#d9a4ff}
+.game-app .mf-resource.power .mf-resource-icon{color:#ffe45e}
+.game-app .mf-resource.income .mf-resource-icon{color:#72e5bd}
+.game-app .mf-hud-actions>button{border:1px solid #66caff!important;border-radius:50%!important;background:linear-gradient(145deg,#0d4d91,#061d48)!important;color:#e8f8ff!important;box-shadow:0 0 12px #078dff88!important}
+@media(max-width:900px){
+.game-app .mf-game-hud{left:9px!important;right:9px!important;top:9px!important;grid-template-columns:minmax(150px,205px) minmax(0,1fr)!important;gap:7px!important}
+.game-app .mf-resource-bar{grid-column:1/-1!important;grid-row:2!important;gap:5px!important}
+.game-app .mf-profile-hud-card{grid-column:1!important;grid-row:1!important;min-height:58px!important}
+.game-app .mf-profile-hud-card .mf-player-card{min-height:56px!important;padding:5px 34px 5px 7px!important}
+.game-app .mf-player-avatar{width:43px!important;height:43px!important;flex-basis:43px!important}
+.game-app .mf-resource{min-height:43px!important;padding:4px 5px!important;grid-template-columns:20px minmax(0,1fr) 22px!important;gap:4px!important;border-radius:12px!important}
+.game-app .mf-resource-icon{font-size:16px!important}.game-app .mf-resource small{font-size:6px!important}.game-app .mf-resource b{font-size:9px!important}
+.game-app .mf-resource>button{width:21px!important;height:21px!important;font-size:17px!important}
+.game-app .mf-hud-actions{grid-column:2!important;grid-row:1!important;justify-self:end!important}
+}
+@media(max-width:560px){
+.game-app .mf-game-hud{grid-template-columns:minmax(135px,1fr) auto!important}
+.game-app .mf-resource-bar{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.game-app .mf-resource{min-height:39px!important}
+}
