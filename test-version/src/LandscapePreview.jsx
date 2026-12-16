@@ -21,6 +21,13 @@ export default function LandscapePreview() {
   const [jobsOpen, setJobsOpen] = useState(false);
   const [selectedGovernmentJob, setSelectedGovernmentJob] = useState(null);
   const [jobPreviewNotice, setJobPreviewNotice] = useState('');
+  const [jobsTab, setJobsTab] = useState('government');
+  const [selectedBusinessType, setSelectedBusinessType] = useState(null);
+  const [storeBusinessName, setStoreBusinessName] = useState('');
+  const [gunShopBusinessName, setGunShopBusinessName] = useState('');
+  const [storeBusinessCategory, setStoreBusinessCategory] = useState('فروشگاه موبایل');
+  const [storeRequirementsAccepted, setStoreRequirementsAccepted] = useState(false);
+  const [gunShopRequirementsAccepted, setGunShopRequirementsAccepted] = useState(false);
   const [themeMode, setThemeMode] = useState(() => localStorage.getItem('mf-theme-mode') || 'auto');
   const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('mf-sound-enabled') !== 'false');
   const [soundLevels, setSoundLevels] = useState(readLevels);
@@ -337,28 +344,57 @@ export default function LandscapePreview() {
             <button type="button" className="mf-settings-close" onClick={()=>setJobsOpen(false)} aria-label={fa?'بستن':'Close'}>×</button>
           </header>
           <div className="mf-jobs-tabs" role="tablist" aria-label={fa?'دسته بندی مشاغل':'Job categories'}>
-            <button type="button" role="tab" aria-selected="true" className="active">{fa?'شغل دولتی':'GOVERNMENT'}</button>
-            <button type="button" role="tab" aria-selected="false" disabled>{fa?'شغل غیردولتی':'PRIVATE'}</button>
+            <button type="button" role="tab" aria-selected={jobsTab==='government'} className={jobsTab==='government'?'active':''} onClick={()=>{setJobsTab('government');setJobPreviewNotice('');}}>{fa?'شغل دولتی':'GOVERNMENT'}</button>
+            <button type="button" role="tab" aria-selected={jobsTab==='business'} className={jobsTab==='business'?'active':''} onClick={()=>{setJobsTab('business');setJobPreviewNotice('');}}>{fa?'فروشگاه':'BUSINESS'}</button>
             <button type="button" role="tab" aria-selected="false" disabled>{fa?'سایر مشاغل':'OTHER'}</button>
           </div>
-          <div className="mf-jobs-grid">
-            {[
-              {id:'municipal',icon:'🏛️',title:'کارمند شهرداری',salary:900},
-              {id:'police',icon:'🚔',title:'کارمند پلیس',salary:800},
-              {id:'hospital',icon:'🏥',title:'بیمارستان',salary:800},
-              {id:'bank',icon:'🏦',title:'کارمند بانک',salary:700}
-            ].map(job=><button type="button" key={job.id} className={'mf-job-card '+(selectedGovernmentJob===job.id?'selected':'')} onClick={()=>{setSelectedGovernmentJob(job.id);setJobPreviewNotice('');}} aria-pressed={selectedGovernmentJob===job.id}>
-              <span className="mf-job-card-icon">{job.icon}</span>
-              <strong>{job.title}</strong>
-              <span className="mf-job-salary">{fa?'حقوق روزانه':'DAILY SALARY'} <b>$ {job.salary.toLocaleString('en-US')}</b></span>
-              <span className="mf-job-description">{fa?'امکان انتخاب شغل دوم غیردولتی':'A non-government secondary job is allowed'}</span>
-              <span className="mf-job-condition">{fa?'شرط استخدام: عدم دستگیری توسط پلیس در ۳۰ روز گذشته':'Eligibility: no police arrest in the last 30 days'}</span>
-            </button>)}
-          </div>
-          <div className="mf-jobs-action">
-            <button type="button" className="mf-jobs-confirm" disabled={!selectedGovernmentJob} onClick={()=>setJobPreviewNotice(fa?'این پیش‌نمایش فقط برای بررسی ظاهر پنل است؛ ثبت استخدام در مرحله بعد فعال می‌شود.':'Visual preview only. Job registration will be enabled in a later step.')}>{fa?'انتخاب شغل':'SELECT JOB'}</button>
-            {jobPreviewNotice && <p role="status">{jobPreviewNotice}</p>}
-          </div>
+          {jobsTab==='government' ? <>
+            <div className="mf-jobs-grid">
+              {[
+                {id:'municipal',icon:'🏛️',title:'کارمند شهرداری',salary:900},
+                {id:'police',icon:'🚔',title:'کارمند پلیس',salary:800},
+                {id:'hospital',icon:'🏥',title:'بیمارستان',salary:800},
+                {id:'bank',icon:'🏦',title:'کارمند بانک',salary:700}
+              ].map(job=><button type="button" key={job.id} className={'mf-job-card '+(selectedGovernmentJob===job.id?'selected':'')} onClick={()=>{setSelectedGovernmentJob(job.id);setJobPreviewNotice('');}} aria-pressed={selectedGovernmentJob===job.id}>
+                <span className="mf-job-card-icon">{job.icon}</span><strong>{job.title}</strong>
+                <span className="mf-job-salary">{fa?'حقوق روزانه':'DAILY SALARY'} <b>$ {job.salary.toLocaleString('en-US')}</b></span>
+                <span className="mf-job-description">{fa?'امکان انتخاب شغل دوم غیردولتی':'A non-government secondary job is allowed'}</span>
+                <span className="mf-job-condition">{fa?'شرط استخدام: عدم دستگیری توسط پلیس در ۳۰ روز گذشته':'Eligibility: no police arrest in the last 30 days'}</span>
+              </button>)}
+            </div>
+            <div className="mf-jobs-action">
+              <button type="button" className="mf-jobs-confirm" disabled={!selectedGovernmentJob} onClick={()=>setJobPreviewNotice(fa?'این پیش‌نمایش فقط برای بررسی ظاهر پنل است؛ ثبت استخدام در مرحله بعد فعال می‌شود.':'Visual preview only. Job registration will be enabled in a later step.')}>{fa?'انتخاب شغل':'SELECT JOB'}</button>
+              {jobPreviewNotice && <p role="status">{jobPreviewNotice}</p>}
+            </div>
+          </> : <div className="mf-business-setup">
+            <div className="mf-business-types">
+              <button type="button" className={'mf-business-type '+(selectedBusinessType==='store'?'selected':'')} onClick={()=>{setSelectedBusinessType('store');setJobPreviewNotice('');}} aria-pressed={selectedBusinessType==='store'}><span>🏪</span><b>{fa?'فروشگاه':'STORE'}</b></button>
+              <button type="button" className={'mf-business-type '+(selectedBusinessType==='gunshop'?'selected':'')} onClick={()=>{setSelectedBusinessType('gunshop');setJobPreviewNotice('');}} aria-pressed={selectedBusinessType==='gunshop'}><span>🔫</span><b>{fa?'گان شاپ':'GUN SHOP'}</b></button>
+            </div>
+            {!selectedBusinessType ? <div className="mf-business-empty">{fa?'برای مشاهده شرایط و فرم درخواست، یکی از دو گزینه را انتخاب کنید.':'Choose a business type to view its requirements and application.'}</div> :
+              <div className="mf-business-form">
+                <div className="mf-business-requirements">
+                  <b>{fa?'نیازمندی‌ها':'REQUIREMENTS'}</b>
+                  <span>۱. {fa?'مغازه خالی در املاک بازیکن':'An available shop in player properties'} <em>{fa?'نیازمند استعلام':'PROPERTY CHECK'}</em></span>
+                  <span>۲. {fa?'سرمایه اولیه':'Initial capital'} <strong>$ {(selectedBusinessType==='store'?25000:40000).toLocaleString('en-US')}</strong> <small>{fa?'فقط استعلام موجودی':'Balance check only'}</small></span>
+                  <span>۳. {fa?'هزینه مجوز':'License fee'} <strong>$ {(selectedBusinessType==='store'?1000:5000).toLocaleString('en-US')}</strong> <small>{fa?'پس از تأیید از حساب کسر می‌شود':'Deducted after approval'}</small></span>
+                </div>
+                <div className="mf-business-fields">
+                  <label>{fa?(selectedBusinessType==='store'?'نام فروشگاه':'نام گان شاپ'):(selectedBusinessType==='store'?'Store name':'Gun shop name')}
+                    <input value={selectedBusinessType==='store'?storeBusinessName:gunShopBusinessName} onChange={e=>selectedBusinessType==='store'?setStoreBusinessName(e.target.value):setGunShopBusinessName(e.target.value)} maxLength={32} placeholder={fa?'نام کسب‌وکار را وارد کنید':'Enter business name'}/>
+                  </label>
+                  {selectedBusinessType==='store' && <label>{fa?'صنف فروشگاه':'Store category'}
+                    <select value={storeBusinessCategory} onChange={e=>setStoreBusinessCategory(e.target.value)}>
+                      {['فروشگاه موبایل','جواهرات','لوازم خانگی','مواد غذایی','قطعات خودرو'].map(x=><option key={x} value={x}>{x}</option>)}
+                    </select>
+                  </label>}
+                </div>
+                <label className="mf-business-accept"><input type="checkbox" checked={selectedBusinessType==='store'?storeRequirementsAccepted:gunShopRequirementsAccepted} onChange={e=>selectedBusinessType==='store'?setStoreRequirementsAccepted(e.target.checked):setGunShopRequirementsAccepted(e.target.checked)}/><span>{fa?'موارد و شرایط بالا را قبول دارم':'I accept the requirements above'}</span></label>
+                {selectedBusinessType==='gunshop' && <div className="mf-gunshop-warning"><b>{fa?'تفاوت گان شاپ با بازار سیاه':'GUN SHOP TRACEABILITY'}</b><span>{fa?'اسلحه‌های گان شاپ کددار و قابل رهگیری هستند؛ در صورت سرقت با این اسلحه‌ها، احتمال دستگیری ۲ برابر می‌شود.':'Gun shop weapons are serial-coded and traceable. Theft committed with these weapons doubles the arrest chance.'}</span></div>}
+                <div className="mf-business-action"><button type="button" className="mf-jobs-confirm" disabled={!((selectedBusinessType==='store'?storeBusinessName:gunShopBusinessName).trim()) || !(selectedBusinessType==='store'?storeRequirementsAccepted:gunShopRequirementsAccepted)} onClick={()=>setJobPreviewNotice(fa?'در این مرحله فقط پیش‌نمایش فرم است؛ استعلام مغازه و موجودی و ثبت نهایی پس از اتصال به سیستم املاک و حساب انجام می‌شود.':'Preview only. Property and balance checks, fee deduction, and final registration require backend integration.')}>{fa?'تأیید نهایی':'FINAL CONFIRMATION'}</button></div>
+              </div>}
+            {jobPreviewNotice && <p className="mf-business-notice" role="status">{jobPreviewNotice}</p>}
+          </div>}
           <div className="mf-settings-version">MF · v1.0.0</div>
         </section>
       </div>}
