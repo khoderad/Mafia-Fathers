@@ -6117,3 +6117,57 @@
    overflow-y:auto!important;
  }
 }
+
+/* Taxi service application tab — matching the existing glass job panel. */
+.landscape-preview-app .mf-taxi-setup{
+  display:flex!important;flex-direction:column!important;gap:12px!important;
+  min-height:0!important;padding:2px 1px 8px!important;color:#e8f5ff!important;
+}
+.landscape-preview-app .mf-taxi-company-field{
+  display:flex!important;flex-direction:column!important;gap:5px!important;
+}
+.landscape-preview-app .mf-taxi-company-field label{
+  color:#eaf6ff!important;font-size:12px!important;font-weight:700!important;
+}
+.landscape-preview-app .mf-taxi-company-field input{
+  width:100%!important;min-width:0!important;height:39px!important;padding:7px 11px!important;
+  border:1px solid rgba(126,192,232,.48)!important;border-radius:11px!important;
+  background:rgba(3,20,43,.72)!important;color:#fff!important;font-size:12px!important;outline:none!important;
+}
+.landscape-preview-app .mf-taxi-company-field input::placeholder{color:#9cb9d1!important}
+.landscape-preview-app .mf-taxi-requirements{
+  display:flex!important;flex-direction:column!important;gap:8px!important;padding:11px 13px!important;
+  border:1px solid rgba(133,191,232,.3)!important;border-radius:14px!important;
+  background:linear-gradient(135deg,rgba(220,239,252,.09),rgba(90,127,160,.06))!important;
+  color:#dceeff!important;font-size:11px!important;line-height:1.45!important;
+}
+.landscape-preview-app .mf-taxi-requirements>b{font-size:13px!important;color:#fff!important}
+.landscape-preview-app .mf-taxi-requirements span{
+  display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;
+}
+.landscape-preview-app .mf-taxi-requirements i{
+  flex:0 0 24px!important;font-style:normal!important;font-size:17px!important;text-align:center!important;
+}
+.landscape-preview-app .mf-taxi-requirements strong{color:#ffdc91!important;font-size:12px!important}
+.landscape-preview-app .mf-taxi-accept{
+  display:flex!important;align-items:center!important;gap:8px!important;
+  color:#e8f5ff!important;font-size:11px!important;
+}
+.landscape-preview-app .mf-taxi-accept input{
+  width:17px!important;height:17px!important;accent-color:#08aaff!important;flex:0 0 auto!important;
+}
+.landscape-preview-app .mf-taxi-action{display:flex!important;justify-content:center!important}
+.landscape-preview-app .mf-taxi-action .mf-jobs-confirm{min-height:36px!important;min-width:190px!important}
+@media(max-width:700px){
+ .landscape-preview-app .mf-taxi-setup{gap:8px!important;padding-bottom:7px!important}
+ .landscape-preview-app .mf-taxi-company-field{gap:4px!important}
+ .landscape-preview-app .mf-taxi-company-field label{font-size:9px!important}
+ .landscape-preview-app .mf-taxi-company-field input{height:31px!important;padding:5px 8px!important;font-size:10px!important}
+ .landscape-preview-app .mf-taxi-requirements{gap:5px!important;padding:7px 9px!important;font-size:9px!important;line-height:1.35!important}
+ .landscape-preview-app .mf-taxi-requirements>b{font-size:10px!important}
+ .landscape-preview-app .mf-taxi-requirements i{flex-basis:19px!important;font-size:14px!important}
+ .landscape-preview-app .mf-taxi-requirements strong{font-size:10px!important}
+ .landscape-preview-app .mf-taxi-accept{gap:6px!important;font-size:9px!important}
+ .landscape-preview-app .mf-taxi-accept input{width:14px!important;height:14px!important}
+ .landscape-preview-app .mf-taxi-action .mf-jobs-confirm{min-height:30px!important;min-width:155px!important;font-size:10px!important}
+}
