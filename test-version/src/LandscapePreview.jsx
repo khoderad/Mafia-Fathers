@@ -18,6 +18,9 @@ export default function LandscapePreview() {
   const [selectedPlot, setSelectedPlot] = useState(null);
   const [renderer, setRenderer] = useState('three');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [jobsOpen, setJobsOpen] = useState(false);
+  const [selectedGovernmentJob, setSelectedGovernmentJob] = useState(null);
+  const [jobPreviewNotice, setJobPreviewNotice] = useState('');
   const [themeMode, setThemeMode] = useState(() => localStorage.getItem('mf-theme-mode') || 'auto');
   const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('mf-sound-enabled') !== 'false');
   const [soundLevels, setSoundLevels] = useState(readLevels);
@@ -323,6 +326,42 @@ export default function LandscapePreview() {
         </section>
       </div>}
 
+      <button type="button" className="mf-preview-jobs-trigger" aria-label={fa?'شغل':'Jobs'} title={fa?'شغل':'Jobs'} onClick={() => { setJobsOpen(true); setJobPreviewNotice(''); }}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.8"/><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7M3 12h18M10 12v2h4v-2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        <span>{fa?'شغل':'JOBS'}</span>
+      </button>
+      {jobsOpen && <div className="mf-jobs-overlay" onMouseDown={event => { if(event.target===event.currentTarget)setJobsOpen(false); }}>
+        <section className="mf-jobs-modal" role="dialog" aria-modal="true" aria-labelledby="mf-jobs-title" onMouseDown={event=>event.stopPropagation()}>
+          <header className="mf-settings-head mf-jobs-head">
+            <div className="mf-settings-title-wrap"><span className="mf-settings-gear">▣</span><h2 id="mf-jobs-title">{fa?'شغل ها':'CAREERS'}</h2></div>
+            <button type="button" className="mf-settings-close" onClick={()=>setJobsOpen(false)} aria-label={fa?'بستن':'Close'}>×</button>
+          </header>
+          <div className="mf-jobs-tabs" role="tablist" aria-label={fa?'دسته بندی مشاغل':'Job categories'}>
+            <button type="button" role="tab" aria-selected="true" className="active">{fa?'شغل دولتی':'GOVERNMENT'}</button>
+            <button type="button" role="tab" aria-selected="false" disabled>{fa?'شغل غیردولتی':'PRIVATE'}</button>
+            <button type="button" role="tab" aria-selected="false" disabled>{fa?'سایر مشاغل':'OTHER'}</button>
+          </div>
+          <div className="mf-jobs-grid">
+            {[
+              {id:'municipal',icon:'🏛️',title:'کارمند شهرداری',salary:900},
+              {id:'police',icon:'🚔',title:'کارمند پلیس',salary:800},
+              {id:'hospital',icon:'🏥',title:'بیمارستان',salary:800},
+              {id:'bank',icon:'🏦',title:'کارمند بانک',salary:700}
+            ].map(job=><button type="button" key={job.id} className={'mf-job-card '+(selectedGovernmentJob===job.id?'selected':'')} onClick={()=>{setSelectedGovernmentJob(job.id);setJobPreviewNotice('');}} aria-pressed={selectedGovernmentJob===job.id}>
+              <span className="mf-job-card-icon">{job.icon}</span>
+              <strong>{job.title}</strong>
+              <span className="mf-job-salary">{fa?'حقوق روزانه':'DAILY SALARY'} <b>$ {job.salary.toLocaleString('en-US')}</b></span>
+              <span className="mf-job-description">{fa?'امکان انتخاب شغل دوم غیردولتی':'A non-government secondary job is allowed'}</span>
+              <span className="mf-job-condition">{fa?'شرط استخدام: عدم دستگیری توسط پلیس در ۳۰ روز گذشته':'Eligibility: no police arrest in the last 30 days'}</span>
+            </button>)}
+          </div>
+          <div className="mf-jobs-action">
+            <button type="button" className="mf-jobs-confirm" disabled={!selectedGovernmentJob} onClick={()=>setJobPreviewNotice(fa?'این پیش‌نمایش فقط برای بررسی ظاهر پنل است؛ ثبت استخدام در مرحله بعد فعال می‌شود.':'Visual preview only. Job registration will be enabled in a later step.')}>{fa?'انتخاب شغل':'SELECT JOB'}</button>
+            {jobPreviewNotice && <p role="status">{jobPreviewNotice}</p>}
+          </div>
+          <div className="mf-settings-version">MF · v1.0.0</div>
+        </section>
+      </div>}
       <button type="button" className="mf-preview-settings-trigger" aria-label={fa?'تنظیمات':'Settings'} title={fa?'تنظیمات':'Settings'} onClick={() => setSettingsOpen(true)}>⚙</button>
       <button type="button" className="mf-preview-chat-trigger" aria-label={fa?'چت بازیکنان':'Player chat'} title={fa?'چت بازیکنان':'Player chat'} onClick={() => { if (session) setChatOpen(true); else setLoginOpen(true); }}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-3.5 2v-5.1A7.5 7.5 0 1 1 20 11.5Z" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"/><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/></svg>
