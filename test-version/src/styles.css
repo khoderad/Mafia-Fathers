@@ -5763,3 +5763,27 @@
  .landscape-preview-app .mf-map-compass{top:8px!important;right:8px!important;width:48px!important;min-height:60px!important}
  .landscape-preview-app .mf-map-compass svg{width:27px!important;height:39px!important}
 }
+
+/* Three remaining asset chips: compact, evenly spaced and centered. */
+.landscape-preview-app .mf-resource-bar{
+  width:max-content!important;
+  max-width:100%!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  justify-content:center!important;
+  align-items:center!important;
+  gap:5px!important;
+}
+.landscape-preview-app .mf-resource{
+  flex:0 1 122px!important;
+}
+@media(max-width:900px){
+  .landscape-preview-app .mf-resource-bar{
+    width:max-content!important;
+    max-width:100%!important;
+    gap:4px!important;
+  }
+  .landscape-preview-app .mf-resource{
+    flex:0 1 102px!important;
+  }
+}
