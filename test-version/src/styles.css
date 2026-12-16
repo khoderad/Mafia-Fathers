@@ -5345,3 +5345,78 @@
 @media(max-width:700px){
  .landscape-preview-app .mf-preview-settings-trigger{right:12px!important;width:42px!important;height:42px!important;min-width:42px!important;font-size:20px!important}
 }
+
+
+/* SETTINGS COMPACT LAYOUT · landscape-first, all controls visible without scrolling. */
+.game-app .mf-settings-modal{
+  width:min(1040px,88vw)!important;
+  max-width:calc(100vw - 28px)!important;
+  max-height:calc(100dvh - 28px)!important;
+  overflow:hidden!important;
+  padding:12px 22px 22px!important;
+  display:flex!important;
+  flex-direction:column!important;
+}
+.game-app .mf-settings-head{flex:0 0 auto!important;padding:0 42px 9px!important}
+.game-app .mf-settings-title-wrap{gap:9px!important}
+.game-app .mf-settings-title-wrap h2{font-size:clamp(17px,2.1vw,23px)!important}
+.game-app .mf-settings-gear{font-size:23px!important}
+.game-app .mf-settings-close{width:31px!important;height:31px!important;font-size:22px!important}
+.game-app .mf-settings-main-grid{
+  display:grid!important;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)!important;
+  gap:20px!important;align-items:stretch!important;min-height:0!important;
+}
+.game-app .mf-settings-main-grid>.mf-settings-section{
+  min-width:0!important;padding:12px 0 9px!important;border-bottom:1px solid #8ccfff44!important;
+}
+.game-app .mf-settings-label{gap:7px!important;margin-bottom:8px!important}
+.game-app .mf-settings-label>b{font-size:10px!important}
+.game-app .mf-settings-symbol{font-size:17px!important}
+.game-app .mf-settings-choice-row{gap:7px!important}
+.game-app .mf-settings-choice{min-width:0!important;padding:8px 10px!important;font-size:10px!important}
+.game-app .mf-settings-choice>span{font-size:16px!important}
+.game-app .mf-settings-hint{margin-top:6px!important;font-size:9px!important}
+.game-app .mf-audio-section .mf-settings-label{margin-bottom:5px!important}
+.game-app .mf-volume-row{
+  grid-template-columns:22px minmax(74px,110px) minmax(70px,1fr) 38px!important;
+  gap:7px!important;margin:8px 0!important;
+}
+.game-app .mf-volume-icon{font-size:16px!important}
+.game-app .mf-volume-name,.game-app .mf-volume-row output{font-size:9px!important}
+.game-app .mf-settings-bottom-grid{
+  display:grid!important;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;
+  gap:16px!important;align-items:center!important;padding-top:7px!important;
+}
+.game-app .mf-settings-bottom-grid>.mf-settings-section{
+  min-width:0!important;padding:5px 0!important;border:0!important;
+}
+.game-app .mf-language-section .mf-settings-label{margin-bottom:6px!important}
+.game-app .mf-language-choices{max-width:none!important;gap:7px!important}
+.game-app .mf-settings-footer{padding:5px 0 0!important;gap:7px!important}
+.game-app .mf-settings-footer button{padding:7px 6px!important;gap:5px!important;font-size:15px!important}
+.game-app .mf-settings-footer button span{font-size:9px!important}
+.game-app .mf-settings-version{left:22px!important;bottom:5px!important;font-size:8px!important}
+@media(max-width:700px){
+ .game-app .mf-settings-modal{
+  width:calc(100vw - 20px)!important;max-width:calc(100vw - 20px)!important;
+  max-height:calc(100dvh - 20px)!important;padding:9px 12px 20px!important;
+ }
+ .game-app .mf-settings-main-grid{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)!important;gap:10px!important}
+ .game-app .mf-settings-main-grid>.mf-settings-section{padding:8px 0 6px!important}
+ .game-app .mf-settings-choice{padding:7px 5px!important;font-size:9px!important;gap:4px!important}
+ .game-app .mf-settings-choice>span{font-size:14px!important}
+ .game-app .mf-volume-row{grid-template-columns:17px minmax(58px,78px) minmax(50px,1fr) 31px!important;gap:4px!important;margin:7px 0!important}
+ .game-app .mf-volume-name,.game-app .mf-volume-row output{font-size:8px!important}
+ .game-app .mf-settings-bottom-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;gap:8px!important;padding-top:5px!important}
+ .game-app .mf-settings-footer{gap:4px!important}
+ .game-app .mf-settings-footer button span{font-size:7px!important}
+ .game-app .mf-settings-version{left:12px!important;bottom:3px!important}
+}
+@media(max-height:480px){
+ .game-app .mf-settings-modal{padding-top:6px!important;padding-bottom:17px!important}
+ .game-app .mf-settings-head{padding-bottom:5px!important}
+ .game-app .mf-settings-main-grid>.mf-settings-section{padding-top:5px!important;padding-bottom:4px!important}
+ .game-app .mf-settings-bottom-grid{padding-top:2px!important}
+ .game-app .mf-volume-row{margin:5px 0!important}
+ .game-app .mf-settings-hint{margin-top:3px!important}
+}
