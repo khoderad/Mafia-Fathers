@@ -29,6 +29,7 @@ function protectQuery(query) {
       if (['insert', 'update', 'upsert', 'delete'].includes(property)) return () => blockedResult();
       const value = Reflect.get(target, property, target);
       if (typeof value !== 'function') return value;
+      if (property === 'then' || property === 'catch' || property === 'finally') return value.bind(target);
       return (...args) => {
         const next = value.apply(target, args);
         return next && typeof next === 'object' ? protectQuery(next) : next;
