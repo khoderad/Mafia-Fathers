@@ -30,6 +30,8 @@ export default function LandscapePreview() {
   const [gunShopRequirementsAccepted, setGunShopRequirementsAccepted] = useState(false);
   const [taxiCompanyName, setTaxiCompanyName] = useState('');
   const [taxiRequirementsAccepted, setTaxiRequirementsAccepted] = useState(false);
+  const [selectedIllegalJob, setSelectedIllegalJob] = useState('thief');
+  const [illegalRequirementsAccepted, setIllegalRequirementsAccepted] = useState(false);
   const [themeMode, setThemeMode] = useState(() => localStorage.getItem('mf-theme-mode') || 'auto');
   const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('mf-sound-enabled') !== 'false');
   const [soundLevels, setSoundLevels] = useState(readLevels);
@@ -349,6 +351,7 @@ export default function LandscapePreview() {
             <button type="button" role="tab" aria-selected={jobsTab==='government'} className={jobsTab==='government'?'active':''} onClick={()=>{setJobsTab('government');setJobPreviewNotice('');}}>{fa?'شغل دولتی':'GOVERNMENT'}</button>
             <button type="button" role="tab" aria-selected={jobsTab==='business'} className={jobsTab==='business'?'active':''} onClick={()=>{setJobsTab('business');setJobPreviewNotice('');}}>{fa?'فروشگاه':'BUSINESS'}</button>
             <button type="button" role="tab" aria-selected={jobsTab==='taxi'} className={jobsTab==='taxi'?'active':''} onClick={()=>{setJobsTab('taxi');setJobPreviewNotice('');}}>{fa?'تاکسی‌رانی':'TAXI SERVICE'}</button>
+            <button type="button" role="tab" aria-selected={jobsTab==='illegal'} className={jobsTab==='illegal'?'active':''} onClick={()=>{setJobsTab('illegal');setJobPreviewNotice('');}}>{fa?'شغل غیرقانونی':'ILLEGAL'}</button>
           </div>
           {jobsTab==='government' ? <>
             <div className="mf-jobs-grid">
@@ -398,7 +401,7 @@ export default function LandscapePreview() {
                 <div className="mf-business-action"><button type="button" className="mf-jobs-confirm" disabled={!((selectedBusinessType==='store'?storeBusinessName:gunShopBusinessName).trim()) || !(selectedBusinessType==='store'?storeRequirementsAccepted:gunShopRequirementsAccepted)} onClick={()=>setJobPreviewNotice(fa?'در این مرحله فقط پیش‌نمایش فرم است؛ استعلام مغازه و موجودی و ثبت نهایی پس از اتصال به سیستم املاک و حساب انجام می‌شود.':'Preview only. Property and balance checks, fee deduction, and final registration require backend integration.')}>{fa?'تأیید نهایی':'FINAL CONFIRMATION'}</button></div>
               </div>}
             {jobPreviewNotice && <p className="mf-business-notice" role="status">{jobPreviewNotice}</p>}
-          </div> : <div className="mf-taxi-setup">
+          </div> : jobsTab==='taxi' ? <div className="mf-taxi-setup">
             <div className="mf-taxi-company-field">
               <label htmlFor="mf-taxi-company-name">{fa?'نام شرکت تاکسی‌رانی':'TAXI COMPANY NAME'}</label>
               <input id="mf-taxi-company-name" value={taxiCompanyName} onChange={e=>setTaxiCompanyName(e.target.value)} maxLength={32} placeholder={fa?'نام شرکت خود را وارد کنید':'Enter your taxi company name'}/>
@@ -413,6 +416,48 @@ export default function LandscapePreview() {
             <div className="mf-taxi-action">
               <button type="button" className="mf-jobs-confirm" disabled={!taxiCompanyName.trim() || !taxiRequirementsAccepted} onClick={()=>setJobPreviewNotice(fa?'فرم آماده است؛ بررسی املاک، تعداد خودروها و کسر هزینه مجوز پس از اتصال به سیستم بازی فعال می‌شود.':'Application is ready. Property, vehicle and license-fee checks will activate after game-system integration.')}>{fa?'تأیید شغل':'CONFIRM JOB'}</button>
             </div>
+            {jobPreviewNotice && <p className="mf-business-notice" role="status">{jobPreviewNotice}</p>}
+          </div> : <div className="mf-illegal-setup">
+            <div className="mf-illegal-types" role="group" aria-label={fa?'انتخاب شغل غیرقانونی':'Choose illegal job'}>
+              {[
+                {id:'thief',title:fa?'سارق':'THIEF',image:'/illegal-job-thief.webp'},
+                {id:'weapons',title:fa?'فروش اسلحه':'ARMS DEALER',image:'/illegal-job-weapons.webp'},
+                {id:'drugs',title:fa?'قاچاق مواد مخدر':'DRUG TRAFFICKER',image:'/illegal-job-drugs.webp'}
+              ].map(job=><button type="button" key={job.id} className={'mf-illegal-type '+(selectedIllegalJob===job.id?'selected':'')} onClick={()=>{setSelectedIllegalJob(job.id);setJobPreviewNotice('');}} aria-pressed={selectedIllegalJob===job.id}>
+                <img src={job.image} alt="" loading="lazy"/><b>{job.title}</b>
+              </button>)}
+            </div>
+            <div className="mf-illegal-details">
+              <div className="mf-illegal-rules">
+                <b>{fa?'قوانین شغل':'JOB RULES'}</b>
+                <span>۱. {fa?'عضویت فقط در فمیلی‌های غیرقانونی':'Membership is limited to illegal families'}</span>
+                <span>۲. {fa?'در صورت داشتن شغل دولتی، با اولین دستگیری توسط پلیس از شغل دولتی اخراج می‌شوید.':'If you hold a government job, your first police arrest will result in dismissal from that job.'}</span>
+                <small>{fa?'با رسیدن به سطح بالاتر، مأموریت‌های سطوح قبلی نیز قابل انجام هستند و پاداش بر اساس نوع مأموریت محاسبه می‌شود.':'Higher levels retain access to all previous-level tasks; rewards are based on the task performed.'}</small>
+              </div>
+              <div className="mf-illegal-levels">
+                {(
+                  selectedIllegalJob==='thief' ? [
+                    {level:1,name:fa?'جیب‌بری':'PICKPOCKETING',risk:20,reward:500,unit:fa?'هر سرقت':'per theft'},
+                    {level:2,name:fa?'سرقت از خانه':'HOUSE BURGLARY',risk:40,reward:5000,unit:fa?'هر سرقت':'per theft'},
+                    {level:3,name:fa?'سرقت از بانک':'BANK ROBBERY',risk:70,reward:2000,unit:fa?'هر سرقت':'per theft'}
+                  ] : selectedIllegalJob==='weapons' ? [
+                    {level:1,name:fa?'فروش تکی':'INDIVIDUAL SALE',risk:20,reward:1500,unit:fa?'هر تسک':'per task'},
+                    {level:2,name:fa?'پخش اسلحه':'WEAPON DISTRIBUTION',risk:40,reward:15000,unit:fa?'هر تسک':'per task'},
+                    {level:3,name:fa?'صادرات اسلحه':'WEAPON EXPORT',risk:50,reward:30000,unit:fa?'هر تسک':'per task'}
+                  ] : [
+                    {level:1,name:fa?'ساقی محلی':'LOCAL DEALER',risk:20,reward:500,unit:fa?'هر قاچاق':'per operation'},
+                    {level:2,name:fa?'پخش شهری':'CITY DISTRIBUTION',risk:30,reward:5000,unit:fa?'هر قاچاق':'per operation'},
+                    {level:3,name:fa?'لابراتوار':'LABORATORY',risk:10,reward:25000,unit:fa?'هر قاچاق':'per operation'}
+                  ]
+                ).map(task=><article className="mf-illegal-level" key={task.level}>
+                  <div className="mf-illegal-level-head"><b>{fa?'لول':'LEVEL'} {task.level}</b><strong>{task.name}</strong></div>
+                  <div className="mf-illegal-metrics"><span>{fa?'ریسک دستگیری':'ARREST RISK'} <b>{task.risk}٪</b></span><span>{fa?'پاداش':'REWARD'} <b>$ {task.reward.toLocaleString('en-US')}</b></span></div>
+                  <small>{task.unit}</small>
+                </article>)}
+              </div>
+            </div>
+            <label className="mf-illegal-accept"><input type="checkbox" checked={illegalRequirementsAccepted} onChange={e=>setIllegalRequirementsAccepted(e.target.checked)}/><span>{fa?'موارد و قوانین بالا را قبول دارم':'I accept the rules and requirements above'}</span></label>
+            <div className="mf-illegal-action"><button type="button" className="mf-jobs-confirm" disabled={!illegalRequirementsAccepted} onClick={()=>setJobPreviewNotice(fa?'درخواست شغل آماده است؛ ثبت عضویت فمیلی و شغل پس از اتصال به سیستم بازی فعال می‌شود.':'Application ready. Family membership and job registration require game-system integration.')}>{fa?'تأیید':'CONFIRM'}</button></div>
             {jobPreviewNotice && <p className="mf-business-notice" role="status">{jobPreviewNotice}</p>}
           </div>}
           <div className="mf-settings-version">MF · v1.0.0</div>
