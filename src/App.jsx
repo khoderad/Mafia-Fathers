@@ -6820,6 +6820,9 @@ export default function App() {
     </div>}
 
 
+    <button type="button" aria-label="مدیریت" onClick={()=>setManagementOpen(true)} style={{position:'fixed',left:16,bottom:78,zIndex:70,width:62,height:62,borderRadius:17,border:'1px solid rgba(255,255,255,.34)',background:'linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.07))',backdropFilter:'blur(18px)',WebkitBackdropFilter:'blur(18px)',boxShadow:'0 8px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3)',color:'#f4e8cb',display:'grid',placeItems:'center',gap:0}}>
+      <span style={{fontSize:23,lineHeight:1}}>⚙</span><small style={{fontSize:10,fontWeight:800}}>مدیریت</small>
+    </button>
     {managementOpen&&<div className="mf-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setManagementOpen(false);}}>
       <section className="mf-profile-modal" style={{maxWidth:520}}>
         <header className="mf-modal-head"><div><p className="eyebrow">NEXORA CITY · CONTROL</p><h2>مدیریت</h2></div><button onClick={()=>setManagementOpen(false)} aria-label="Close management">×</button></header>
