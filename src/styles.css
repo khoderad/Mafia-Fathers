@@ -5148,3 +5148,42 @@
 .three-city-map-host{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#17617a;pointer-events:none;}
 .three-city-canvas{display:block;width:100%;height:100%;outline:0;}
 .three-map-error{display:grid;place-items:center;width:100%;height:100%;color:#f3dfb2;background:#182b31;font:600 22px sans-serif;}
+
+
+/* Part-time employment */
+.part-time-dashboard{display:flex;flex-direction:column;gap:14px}
+.part-time-summary{margin:8px 0 2px}
+.part-time-rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.part-time-rules>div{display:flex;flex-direction:column;gap:5px;padding:13px;border:1px solid rgba(160,160,160,.2);border-radius:12px;background:rgba(128,128,128,.055)}
+.part-time-rules b,.part-time-task-preview>b{font-size:.72rem;letter-spacing:.045em}
+.part-time-rules span{font-size:.82rem;line-height:1.55;opacity:.76}
+.part-time-active-list{display:grid;grid-template-columns:1fr;gap:12px}
+.part-time-active-card{padding:15px;border:1px solid rgba(180,150,90,.28);border-radius:15px;background:rgba(128,128,128,.045);min-width:0}
+.part-time-job-heading,.part-time-job-title{display:flex;align-items:center;gap:11px;min-width:0}
+.part-time-job-heading>div,.part-time-job-title>div{flex:1;min-width:0}
+.part-time-job-heading h3,.part-time-job-title h3{margin:0 0 3px;font-size:1rem}
+.part-time-job-heading small,.part-time-job-title small{font-size:.72rem;opacity:.72}
+.part-time-job-icon,.part-time-job-title>span{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:rgba(180,150,90,.12);font-size:1.35rem;flex:none}
+.part-time-task-list{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.part-time-task-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 11px;border:1px solid rgba(150,150,150,.16);border-radius:10px;background:rgba(128,128,128,.045)}
+.part-time-task-row>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.part-time-task-row b{font-size:.84rem}
+.part-time-task-row small{font-size:.72rem;opacity:.7}
+.part-time-task-row .gold-button,.part-time-task-row .part-time-done{flex:none}
+.part-time-done{font-size:.72rem;font-weight:800;color:#39b979;white-space:nowrap}
+.part-time-job-grid{align-items:stretch}
+.part-time-job-card{display:flex;flex-direction:column;gap:10px}
+.part-time-job-card>p{margin:0;line-height:1.5}
+.part-time-task-preview{display:flex;flex-direction:column;gap:7px;padding:10px;border-radius:10px;background:rgba(128,128,128,.055);flex:1}
+.part-time-task-preview>div{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;font-size:.78rem}
+.part-time-task-preview>div span{opacity:.78}
+.part-time-task-preview>div strong{white-space:nowrap}
+.part-time-job-card>button{margin-top:2px}
+.part-time-footnote{font-size:.76rem;line-height:1.6}
+@media(max-width:640px){
+ .part-time-rules{grid-template-columns:1fr}
+ .part-time-job-heading{flex-wrap:wrap}
+ .part-time-job-heading .muted-action{margin-inline-start:auto}
+ .part-time-task-row{align-items:flex-start}
+ .part-time-task-row .gold-button{padding:8px 10px;font-size:.68rem}
+}
