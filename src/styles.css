@@ -5187,3 +5187,7 @@
  .part-time-task-row{align-items:flex-start}
  .part-time-task-row .gold-button{padding:8px 10px;font-size:.68rem}
 }
+
+/* Keep the expanded career sub-navigation compact and fully visible */
+.job-subnav{flex-wrap:wrap;gap:6px}
+.job-subnav button{padding:8px 10px;font-size:9px;letter-spacing:.07em}
