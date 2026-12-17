@@ -208,6 +208,7 @@ export default function LandscapePreview() {
             {managementView === 'job-owned' && <section className="mf-management-section">
               <div className="mf-management-section-title"><span>💼</span><div><h3>{fa ? 'مدیریت شغل من' : 'MY JOB'}</h3><p>{playerJob?.name}</p></div></div>
               <div className="mf-management-empty-state"><span>🏢</span><b>{fa ? 'پنل اختصاصی شغل' : 'JOB DASHBOARD'}</b><p>{fa ? 'پنل اختصاصی این شغل در مرحله طراحی بعدی تکمیل می‌شود.' : 'The job-specific dashboard will be built in the next stage.'}</p></div>
+              <button type="button" className="mf-job-confirm" onClick={()=>{setJobCategory('store');setManagementView('job-select');}}>{fa?'انتخاب شغل دوم و فروشگاه':'CHOOSE A SECOND JOB OR STORE'}</button>
             </section>}
             {managementView === 'properties' && <section className="mf-management-section">
               <div className="mf-management-section-title"><span>🏙️</span><div><h3>{fa ? 'املاک من' : 'MY PROPERTIES'}</h3><p>{fa ? 'تمامی املاک ثبت‌شده به نام بازیکن' : 'All properties owned by this player'}</p></div></div>
