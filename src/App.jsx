@@ -511,7 +511,7 @@ const faTranslations = {
   "CANCEL YOUR LISTING": "لغو آگهی من",
   
   "BUY VEHICLE": "خرید خودرو",
-  "To publish a property, use REAL ESTATE. To publish a vehicle, use CAR MARKET. Both appear here automatically.": "برای ثبت ملک از بخش املاک و برای ثبت خودرو از بازار خودرو استفاده کن؛ هر دو به‌صورت خودکار اینجا نمایش داده می‌شوند."
+  "To publish a property, use REAL ESTATE. To publish a vehicle, use CAR MARKET. Both appear here automatically.": "برای ثبت ملک از بخش املاک و برای ثبت خودرو از بازار خودرو استفاده کن؛ هر دو به‌صورت خودکار اینجا نمایش داده می‌شوند.",
   "NEXORA CITY · FLEXIBLE EMPLOYMENT": "نکساورا سیتی · اشتغال منعطف",
   "PART-TIME JOBS": "مشاغل پاره‌وقت",
   "DAILY TASKS COMPLETED": "تسک‌های انجام‌شده امروز",
