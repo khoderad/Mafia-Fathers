@@ -6222,7 +6222,7 @@ export default function App() {
     if(!option||activeJob||Date.now()<jailUntil)return;
     if(option.entryTab){
       setJobSubTab(option.entryTab);
-      else if(option.entryTab==='realestate')await loadRealEstateDashboard();
+      if(option.entryTab==='realestate')await loadRealEstateDashboard();
       else if(option.entryTab==='gunshop')await loadGunShopDashboard();
       setNotice(`${option.title.toUpperCase()} · Complete the registration or eligibility steps in this section.`);
       return;
