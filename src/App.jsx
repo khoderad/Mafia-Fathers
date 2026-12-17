@@ -1,3 +1,4 @@
+// MF isolated preview build trigger v2 — no runtime effect
 // MF preview deployment trigger 3 — no runtime effect
 // MF preview deployment trigger 2 — no runtime effect
 // MF preview deployment trigger (no runtime effect) — 2026-12-17
