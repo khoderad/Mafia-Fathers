@@ -910,7 +910,7 @@ function addInstancedCity(scene, isNight = false) {
       glow.position.set(lx,2.08,lz);scene.add(glow);
     }
   });
-  return {buildings,buildingColors,residentialMeshes,buildingCount:buildingIndices.length,toWorld};
+  return {buildings,buildingColors,residentialMeshes,buildingSpecs,buildingCount:buildingIndices.length,toWorld};
 }
 
 
@@ -2061,7 +2061,7 @@ export default function ThreeCityPreview({ onSelect, themeMode = 'auto' }) {
         hit.object.material.emissiveIntensity = 0.45;
       }
       setSelected(selectedIndex + 1);
-      onSelect?.(selectedIndex + 1);
+      onSelect?.(selectedIndex + 1, city.buildingSpecs?.[selectedIndex] ? {type:city.buildingSpecs[selectedIndex].type,lot:city.buildingSpecs[selectedIndex].lot} : null);
     };
     renderer.domElement.addEventListener('pointerdown', handlePointerDown);
     renderer.domElement.addEventListener('pointerup', handlePointerUp);
