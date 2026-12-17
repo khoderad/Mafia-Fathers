@@ -245,8 +245,6 @@ const faTranslations = {
   "Police Officer": "افسر پلیس",
   "Street Criminal": "خلافکار خیابانی",
   "Real Estate Agent": "مشاور املاک",
-"Taxi company name": "نام شرکت تاکسیرانی",
-"Start Your Taxi Company": "راه‌اندازی شرکت تاکسیرانی",
 "Owned and verified": "واحد خریداری و تأیید شده",
   "Purchase and own a unit": "خرید و مالکیت یک واحد الزامی است",
   "Licence fee · $1,000": "هزینه مجوز · ۱۰۰۰ دلار",
@@ -853,7 +851,7 @@ export const CityMap = memo(function CityMap({ buildings, selected, onSelect, pl
       ['shop','home','home','home'],
       ['club','home','home','home'],
       ['gunshop','factory','home','home'],
-      ['taxi','park','home','home']
+      ['home','park','home','home']
     ]
   ];
   const cityBlockParks=[];
@@ -2105,7 +2103,7 @@ export const CityMap = memo(function CityMap({ buildings, selected, onSelect, pl
                   <g className={'nexora-row-buildings row-'+(r+1)}>
                     {(()=>{
                       const plans=cityBuildingPlan;
-                      const labels={home:'HOME',shop:'SHOP',gunshop:'GUN SHOP',hospital:'HOSPITAL',bank:'BANK',court:'COURTHOUSE',largeHome:'LARGE RESIDENCE',police:'POLICE',townhall:'TOWN HALL',park:'PARK',club:'CLUB',casino:'CASINO',tower:'SKY TOWER',taxi:'TAXI',realtor:'REAL ESTATE',factory:'FACTORY',green:'GREEN SPACE'};
+                      const labels={home:'HOME',shop:'SHOP',gunshop:'GUN SHOP',hospital:'HOSPITAL',bank:'BANK',court:'COURTHOUSE',largeHome:'LARGE RESIDENCE',police:'POLICE',townhall:'TOWN HALL',park:'PARK',club:'CLUB',casino:'CASINO',tower:'SKY TOWER',realtor:'REAL ESTATE',factory:'FACTORY',green:'GREEN SPACE'};
                       return <g key={'nexora-placed-block-'+(c+1)} className={'nexora-placed-block block-'+(c+1)}>
                         {plans[r][c].map((type,sector)=>({type,sector})).sort((a,b)=>(a.type==='townhall'?1:0)-(b.type==='townhall'?1:0)).map(({type,sector})=>{
                           const isTownHall=type==='townhall';
@@ -2897,7 +2895,7 @@ export const CityMap = memo(function CityMap({ buildings, selected, onSelect, pl
                   <g className={'nexora-row-buildings row-'+(r+1)}>
                     {(()=>{
                       const plans=cityBuildingPlan;
-                      const labels={home:'HOME',shop:'SHOP',gunshop:'GUN SHOP',hospital:'HOSPITAL',bank:'BANK',court:'COURTHOUSE',largeHome:'LARGE RESIDENCE',police:'POLICE',townhall:'TOWN HALL',park:'PARK',club:'CLUB',casino:'CASINO',tower:'SKY TOWER',taxi:'TAXI',realtor:'REAL ESTATE',factory:'FACTORY',green:'GREEN SPACE'};
+                      const labels={home:'HOME',shop:'SHOP',gunshop:'GUN SHOP',hospital:'HOSPITAL',bank:'BANK',court:'COURTHOUSE',largeHome:'LARGE RESIDENCE',police:'POLICE',townhall:'TOWN HALL',park:'PARK',club:'CLUB',casino:'CASINO',tower:'SKY TOWER',realtor:'REAL ESTATE',factory:'FACTORY',green:'GREEN SPACE'};
                       return <g key={'nexora-placed-block-'+(c+1)} className={'nexora-placed-block block-'+(c+1)}>
                         {plans[r][c].map((type,sector)=>({type,sector})).sort((a,b)=>(a.type==='townhall'?1:0)-(b.type==='townhall'?1:0)).map(({type,sector})=>{
                           const isTownHall=type==='townhall';
