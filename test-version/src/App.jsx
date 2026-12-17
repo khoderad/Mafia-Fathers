@@ -7040,7 +7040,7 @@ export default function App() {
           <label className="taxi-terms-check"><input type="checkbox" checked={taxiTermsAccepted} onChange={e=>setTaxiTermsAccepted(e.target.checked)}/><span>I accept all the above conditions.</span></label>
           <button className="gold-button taxi-registration-submit" disabled={taxiBusy||!taxiCompanyName.trim()||!taxiTermsAccepted||!taxiRegistrationStatus?.has_office||Number(taxiRegistrationStatus?.vehicle_count)<5||!taxiRegistrationStatus?.has_license||Number(taxiRegistrationStatus?.wallet_balance)<1000} onClick={registerTaxiCompany}>{taxiBusy?'PROCESSING…':'CONFIRM REGISTRATION · $1,000'}</button>
         </section>}
-</>:<>
+<>
           <div className="taxi-summary">
             <div><span>ACTIVE FLEET</span><b>{taxiFleet.filter(v=>v.status==='active').length} / 5 MINIMUM</b></div>
             <div><span>OWNED VEHICLES</span><b>{taxiVehicles.length}</b></div>
