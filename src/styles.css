@@ -5191,3 +5191,47 @@
 /* Keep the expanded career sub-navigation compact and fully visible */
 .job-subnav{flex-wrap:wrap;gap:6px}
 .job-subnav button{padding:8px 10px;font-size:9px;letter-spacing:.07em}
+
+
+/* TAXI REGISTRATION · compact two-column eligibility layout */
+.taxi-registration-card{
+  margin:8px 0 16px;
+  padding:12px;
+  border:1px solid rgba(201,166,91,.34);
+  border-radius:14px;
+  background:linear-gradient(145deg,rgba(42,38,27,.92),rgba(20,22,18,.96));
+}
+.taxi-registration-heading{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.taxi-registration-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:rgba(207,169,94,.14);font-size:25px}
+.taxi-registration-heading .eyebrow{margin:0 0 3px}
+.taxi-registration-heading h2{margin:0;font-size:17px;line-height:1.2}
+.taxi-company-name-input{
+  width:100%;min-width:0;box-sizing:border-box;margin:0 0 9px;
+  padding:9px 11px;border:1px solid #62563d;border-radius:9px;
+  background:#121610;color:#f5ead4;font:inherit;font-size:12px
+}
+.taxi-registration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.taxi-registration-condition{
+  display:flex;align-items:center;gap:8px;min-width:0;min-height:48px;
+  padding:7px 8px;border:1px solid rgba(255,255,255,.09);border-radius:9px;
+  background:rgba(255,255,255,.035)
+}
+.taxi-registration-condition>span{
+  display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;
+  border-radius:8px;background:rgba(202,167,97,.14);color:#e6c77e;font-size:12px;font-weight:800
+}
+.taxi-registration-condition.ready{border-color:rgba(92,167,112,.35);background:rgba(56,112,71,.10)}
+.taxi-registration-condition.ready>span{background:rgba(73,154,96,.18);color:#8fdda1}
+.taxi-registration-condition>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.taxi-registration-condition b{font-size:10px;line-height:1.2;color:#eee0c4}
+.taxi-registration-condition small{font-size:9px;line-height:1.25;color:#a9a18f}
+.taxi-terms-check{display:flex;align-items:center;gap:8px;margin:10px 1px 8px;font-size:10px;color:#ddd2bc}
+.taxi-terms-check input{width:15px;height:15px;accent-color:#c9a65b;flex:0 0 15px}
+.taxi-registration-submit{width:100%;min-height:36px;padding:8px 10px;font-size:10px;letter-spacing:.35px}
+@media(max-width:390px){
+  .taxi-registration-card{padding:9px}
+  .taxi-registration-grid{gap:5px}
+  .taxi-registration-condition{gap:6px;padding:6px;min-height:45px}
+  .taxi-registration-condition b{font-size:9px}
+  .taxi-registration-condition small{font-size:8px}
+}
