@@ -2328,7 +2328,7 @@ export default function ThreeCityPreview({ onSelect, themeMode = 'auto' }) {
   return (
     <section style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: isNight?'#101b31':'#8eb6bd' }}>
       <div ref={hostRef} aria-label="Interactive Three.js isometric city map" style={{ position: 'absolute', inset: 0 }} />
-      <div aria-label="قطب‌نما" title="جهت شمال؛ ساحل در سمت شمال نقشه است" style={{position:'absolute',top:14,right:14,zIndex:9,width:46,height:50,borderRadius:14,border:'1px solid rgba(255,255,255,0.38)',background:'linear-gradient(145deg, rgba(255,255,255,0.25), rgba(20,34,48,0.56))',backdropFilter:'blur(12px) saturate(150%)',WebkitBackdropFilter:'blur(12px) saturate(150%)',boxShadow:'0 5px 16px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.3)',display:'flex',alignItems:'center',justifyContent:'center',pointerEvents:'none',color:'#fff4d6',fontFamily:'inherit'}}>
+      <div className="mf-map-compass" aria-label="قطب‌نما" title="جهت شمال؛ ساحل در سمت شمال نقشه است" style={{position:'absolute',top:14,right:14,zIndex:9,width:46,height:50,display:'flex',alignItems:'center',justifyContent:'center',pointerEvents:'none',color:'#fff4d6',fontFamily:'inherit'}}>
         <div style={{width:50,height:46,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:1,transform:'rotate(90deg)',transformOrigin:'center'}}>
 
         <span style={{fontSize:7,fontWeight:900,letterSpacing:1.1,lineHeight:1,textShadow:'0 1px 3px #0008'}}>N</span>
