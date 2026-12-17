@@ -7,7 +7,9 @@ import './styles.css';
 const hasSupabaseConfig = Boolean(
   import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
 );
-const useLandscapePreview = import.meta.env.VITE_LANDSCAPE_PREVIEW === 'true' || !hasSupabaseConfig;
+// Map-only mode is opt-in. Production must render the full game shell; local development
+// can still use the lightweight landscape when no Supabase environment is configured.
+const useLandscapePreview = import.meta.env.VITE_LANDSCAPE_PREVIEW === 'true' || (import.meta.env.DEV && !hasSupabaseConfig);
 const AppEntry = useLandscapePreview ? LandscapePreview : App;
 
 class AppErrorBoundary extends React.Component {
