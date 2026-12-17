@@ -6620,7 +6620,7 @@ export default function App() {
       <div className="season"><span>SEASON 01</span><strong>THE RISE</strong><small>NEW YORK · 1928</small></div>
     </section>}
 
-    <nav className="tabs game-nav">{[['city','🏠','CITY'],['empire','🏛️','EMPIRE'],['market','🏘️','HOUSING'],['territory','🚩','TERRITORY'],['family','♟️','FAMILY'],['wars','⚔️','WARS'],['jobs','▦','MANAGE'],['rankings','🏆','RANKINGS']].map(([id,icon,label])=><button key={id} className={tab===id?'active':''} onClick={()=>{if(id==='jobs'){setTab('jobs');setManageShowJobPicker(false);setManageJobTab('primary');setManageSection(career||secondaryCareer?'home':'jobs');}else setTab(id);}}><span>{icon}</span><small>{label}</small></button>)}</nav>
+    <nav className="tabs game-nav">{[['city','🏠','CITY'],['empire','🏛️','EMPIRE'],['market','🏘️','HOUSING'],['territory','🚩','TERRITORY'],['family','♟️','FAMILY'],['wars','⚔️','WARS'],['jobs','▦','MANAGE'],['rankings','🏆','RANKINGS']].map(([id,icon,label])=><button key={id} className={tab===id?'active':''} onClick={()=>{if(id==='jobs'){setTab('jobs');setManageShowJobPicker(false);setManageJobTab('primary');setManageSection(career||secondaryCareer?'home':'jobs');loadPartTimeState();}else setTab(id);}}><span>{icon}</span><small>{label}</small></button>)}</nav>
     {tab === 'city' && <section className="content-grid city-screen">
       <div className="city-panel map-full-panel">
         <div className="mf-game-hud">
@@ -6743,15 +6743,16 @@ export default function App() {
       {manageSection==='garage' && <div className="manage-placeholder"><button className="manage-back-button" onClick={()=>setManageSection('home')}>← BACK</button><h2>GARAGE</h2><p>Garage management will be designed in a later update.</p></div>}
       {manageSection==='properties' && <div className="manage-placeholder"><button className="manage-back-button" onClick={()=>setManageSection('home')}>← BACK</button><h2>MY PROPERTIES</h2><p>Property management will be designed in a later update.</p></div>}
       {manageSection==='jobs' && ((!career && !secondaryCareer) || manageShowJobPicker ? <></> : <div className="manage-my-jobs">
-        <div className="manage-panel-heading"><div><p className="eyebrow">PLAYER MANAGEMENT</p><h2>MY JOBS</h2></div><button className="manage-back-button" onClick={()=>setManageSection('home')}>← BACK</button><span className="manage-count">{(career?1:0)+(secondaryCareer?1:0)} ACTIVE</span></div>
+        <div className="manage-panel-heading"><div><p className="eyebrow">PLAYER MANAGEMENT</p><h2>MY JOBS</h2></div><button className="manage-back-button" onClick={()=>setManageSection('home')}>← BACK</button><span className="manage-count">{(career?1:0)+(secondaryCareer?1:0)+(partTimeState.active_jobs||[]).length} ACTIVE</span></div>
         <div className="manage-job-tabs">
           {career && <button className={manageJobTab==='primary'?'active':''} onClick={()=>setManageJobTab('primary')}><span>💼</span>{career.title || career.name || 'MAIN JOB'}</button>}
           {secondaryCareer && <button className={manageJobTab==='secondary'?'active':''} onClick={()=>setManageJobTab('secondary')}><span>📋</span>{secondaryCareer.title || secondaryCareer.name || 'SECOND JOB'}</button>}
+          {(partTimeState.active_jobs||[]).map(item=>{const job=partTimeJobCatalog.find(entry=>entry.id===item.job_id);return job?<button key={item.job_id} className={manageJobTab==='parttime:'+item.job_id?'active':''} onClick={()=>setManageJobTab('parttime:'+item.job_id)}><span>{job.icon}</span>{job.title}</button>:null;})}
           <button className="manage-add-job" onClick={()=>{setManageShowJobPicker(true);setJobSubTab('career');}} aria-label="Add job">＋</button>
         </div>
         <div className="manage-job-summary">
           <span className="manage-job-summary-icon">{manageJobTab==='secondary'?'📋':'💼'}</span>
-          <div><small>REGISTERED CAREER</small><h3>{manageJobTab==='secondary'?(secondaryCareer?.title||secondaryCareer?.name||secondaryCareer?.id):(career?.title||career?.name||career?.id||'No registered job')}</h3><p>این شغل در پروفایل بازیکن ثبت شده است. برای انتخاب شغل دیگر از تب + استفاده کن.</p></div>
+          <div><small>REGISTERED CAREER</small><h3>{manageJobTab==='secondary'?(secondaryCareer?.title||secondaryCareer?.name||secondaryCareer?.id):manageJobTab.startsWith('parttime:')?(partTimeJobCatalog.find(entry=>entry.id===manageJobTab.slice(9))?.title||'PART-TIME JOB'):(career?.title||career?.name||career?.id||'No registered job')}</h3><p>این شغل در پروفایل بازیکن ثبت شده است. برای انتخاب شغل دیگر از تب + استفاده کن.</p></div>
         </div>
       </div>)}
       {manageSection==='jobs' && ((!career && !secondaryCareer) || manageShowJobPicker) && <div className="manage-picker-heading"><button className="manage-back-button" onClick={()=>{setManageShowJobPicker(false);setManageSection('home');}} disabled={!career&&!secondaryCareer}>← BACK</button><div><p className="eyebrow">CAREER OFFICE · EMPLOYMENT & UNDERWORLD</p><h2>{career||secondaryCareer?'ADD A JOB':'CHOOSE YOUR FIRST JOB'}</h2></div></div>}
