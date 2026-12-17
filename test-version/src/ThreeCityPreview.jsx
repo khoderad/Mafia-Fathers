@@ -2306,7 +2306,6 @@ export default function ThreeCityPreview({ onSelect, themeMode = 'auto' }) {
     animate();
 
     return () => {
-      carsDisposed = true;
       window.cancelAnimationFrame(frame);
       observer?.disconnect();
       window.removeEventListener('resize', resize);
