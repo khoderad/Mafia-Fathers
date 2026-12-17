@@ -528,6 +528,7 @@ const careerOptions = [
   {id:'taxi_profession',title:'Taxi Company Owner',icon:'🚕',salary:0,sideJobs:[],entryTab:'taxi',description:'Register a taxi company, build a fleet of at least five vehicles, recruit drivers and earn from daily operations and passenger rides.'},
   {id:'gun_shop_profession',title:'Gun Shop Owner',icon:'🛡️',salary:0,sideJobs:[],entryTab:'gunshop',description:'Register a commercial office as a gun shop, manage product prices and stock, and hire up to ten employees.'}
 ];
+const partTimeJobCatalog = [{"id":"store_clerk","title":"Store Clerk","icon":"🛒","rate":55,"description":"Help customers, operate the checkout and keep shelves stocked.","tasks":[["serve_customers","Serve 5 customers",30],["restock_shelves","Restock 2 shelves",20],["organize_cooler","Organize the drinks cooler",15],["check_inventory","Check the stock list",45]]},{"id":"waiter","title":"Restaurant Waiter","icon":"🍽️","rate":50,"description":"Take orders, serve meals and prepare the dining area.","tasks":[["take_orders","Take 4 table orders",20],["serve_meals","Serve 4 meals",30],["clear_tables","Clear 5 tables",15],["prepare_dining","Prepare the dining area",45]]},{"id":"warehouse_worker","title":"Warehouse Worker","icon":"📦","rate":65,"description":"Sort packages, count inventory and prepare outgoing orders.","tasks":[["sort_packages","Sort 10 packages",30],["load_goods","Load a delivery pallet",45],["count_stock","Count warehouse inventory",60],["prepare_dispatch","Prepare a dispatch order",20]]},{"id":"gas_attendant","title":"Gas Station Attendant","icon":"⛽","rate":60,"description":"Refuel vehicles, maintain the pumps and restock the station shop.","tasks":[["refuel_vehicles","Refuel 3 vehicles",20],["clean_pumps","Clean the fuel pumps",15],["restock_shop","Restock the station shop",30],["inspect_forecourt","Inspect the forecourt",45]]},{"id":"street_cleaner","title":"Street Cleaner","icon":"🧹","rate":50,"description":"Keep public streets, bins and bus stops clean.","tasks":[["sweep_street","Sweep one street block",30],["empty_bins","Empty 4 public bins",20],["clean_bus_stop","Clean a bus stop",45],["collect_litter","Collect street litter",15]]},{"id":"construction_helper","title":"Construction Helper","icon":"🦺","rate":85,"description":"Carry materials, prepare cement and keep the worksite organized.","tasks":[["carry_materials","Carry construction materials",30],["mix_cement","Prepare a cement mix",20],["organize_tools","Organize worksite tools",15],["clear_debris","Clear construction debris",45]]},{"id":"parking_attendant","title":"Parking Attendant","icon":"🅿️","rate":55,"description":"Register parked cars, guide drivers and manage the parking area.","tasks":[["issue_tickets","Register 5 parked cars",20],["guide_cars","Guide 4 cars into spaces",15],["manage_exit","Manage the parking exit",30],["patrol_lot","Inspect the parking lot",45]]},{"id":"courier","title":"Delivery Courier","icon":"🛵","rate":100,"description":"Collect orders and deliver parcels around the city.","tasks":[["deliver_package","Deliver a package",30],["collect_order","Collect a store order",20],["confirm_delivery","Confirm a customer delivery",15],["return_parcels","Return undelivered parcels",45]]}];
 const crimeOptions = [
   {id:'pickpocket',title:'Pickpocket',rank:1,icon:'♧',duration:45000,cooldown:5*60*1000,chance:20,reward:450,respect:2,description:'Target distracted pedestrians in crowded streets. A small first step into the underworld.',fine:900},
   {id:'home-robbery',title:'Rob a House',rank:2,icon:'⌂',duration:90000,cooldown:20*60*1000,chance:40,reward:1800,respect:7,description:'Break into a residence and take valuables. Requires a successful pickpocketing record and carries a greater police risk.',fine:3600},
@@ -4584,6 +4585,12 @@ export default function App() {
   const [jailUntil, setJailUntil] = useState(0);
   const [criminalRecord, setCriminalRecord] = useState(false);
   const [jobSubTab, setJobSubTab] = useState('career');
+  const [manageJobTab, setManageJobTab] = useState('primary');
+  const [manageSection, setManageSection] = useState('home');
+  const [manageShowJobPicker, setManageShowJobPicker] = useState(false);
+  useEffect(() => { if (career?.id) setManageShowJobPicker(false); }, [career?.id]);
+  const [partTimeState,setPartTimeState]=useState({active_jobs:[],completed_tasks:0,daily_limit:10,completed_today:[]});
+  const [partTimeBusy,setPartTimeBusy]=useState(false);
   const [dealerCatalog,setDealerCatalog]=useState([]), [dealerInventory,setDealerInventory]=useState([]), [dealerAccount,setDealerAccount]=useState(null), [dealerLedger,setDealerLedger]=useState([]), [dealerCategory,setDealerCategory]=useState('economy'), [dealerBusy,setDealerBusy]=useState(false);
   const [vehicleMarketListings,setVehicleMarketListings]=useState([]), [myMarketVehicles,setMyMarketVehicles]=useState([]), [vehicleMarketPrice,setVehicleMarketPrice]=useState({}), [vehicleMarketBusy,setVehicleMarketBusy]=useState(false);
   const [bankTransactions,setBankTransactions]=useState([]), [bankBusinessSummary,setBankBusinessSummary]=useState([]), [bankAdminVehicles,setBankAdminVehicles]=useState([]), [bankDebts,setBankDebts]=useState([]), [bankLoans,setBankLoans]=useState([]), [bankCollateral,setBankCollateral]=useState([]), [bankProperties,setBankProperties]=useState([]), [bankVehicles,setBankVehicles]=useState([]), [bankSettings,setBankSettings]=useState(null), [bankTreasury,setBankTreasury]=useState(null), [bankAdminLoans,setBankAdminLoans]=useState([]), [bankAdminDebts,setBankAdminDebts]=useState([]), [bankOwnedAssets,setBankOwnedAssets]=useState([]), [bankProfession,setBankProfession]=useState('taxi'), [bankAssetType,setBankAssetType]=useState('property'), [bankAssetId,setBankAssetId]=useState(''), [bankVehiclePriceId,setBankVehiclePriceId]=useState(''), [bankVehiclePrice,setBankVehiclePrice]=useState(''), [bankDebtUserId,setBankDebtUserId]=useState(''), [bankDebtAmount,setBankDebtAmount]=useState(''), [bankBusy,setBankBusy]=useState(false);
@@ -5283,6 +5290,41 @@ export default function App() {
     },60000);
     return ()=>clearInterval(timer);
   },[saveReady,economyMode,session?.user?.id,career?.id,careerPayAt,jailUntil]);
+
+  async function loadPartTimeState(){
+    if(economyMode!=='wallet')return;
+    const {data,error}=await supabase.rpc('get_part_time_jobs_wallet_v1');
+    if(error){setNotice('Could not load part-time jobs: '+error.message);return;}
+    setPartTimeState(data||{active_jobs:[],completed_tasks:0,daily_limit:10,completed_today:[]});
+  }
+  async function runPartTimeAction(action,jobId,taskId=null){
+    if(partTimeBusy)return;
+    setPartTimeBusy(true);
+    try{
+      const {data,error}=await supabase.rpc('part_time_job_action_wallet_v1',{
+        p_action:action,p_job_id:jobId,p_task_id:taskId,p_request_id:crypto.randomUUID()
+      });
+      if(error){
+        const messages={
+          PART_TIME_JOB_ALREADY_ACTIVE:'This part-time job is already active.',
+          PART_TIME_JOB_LIMIT_REACHED:'You can have up to three part-time jobs.',
+          ONE_PART_TIME_JOB_ALLOWED_WITH_MAIN_CAREER:'With a job in another category, only one part-time job is allowed.',
+          PART_TIME_JOBS_MUST_BE_REDUCED_TO_ONE:'Leave all but one part-time job before choosing a main career.',
+          PART_TIME_JOB_NOT_ACTIVE:'This part-time job is not active.',
+          TASK_ALREADY_COMPLETED:'You have already completed this task today.',
+          DAILY_TASK_LIMIT_REACHED:'You have reached the daily limit of 10 tasks.',
+          UNKNOWN_PART_TIME_TASK:'This task is not available for this job.'
+        };
+        setNotice(messages[error.message]||('Part-time action failed: '+error.message));
+        return;
+      }
+      if(action==='complete'&&Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+      await loadPartTimeState();
+      if(action==='add')setNotice('Part-time job added to your career.');
+      else if(action==='remove')setNotice('Part-time job removed.');
+      else setNotice('Task completed. $'+Number(data?.amount||0).toLocaleString('en-US')+' added to your wallet.');
+    }finally{setPartTimeBusy(false);}
+  }
 
   const active = buildings.find(b => b.id === selected);
   const interiorProfile = insideBuilding ? getInteriorProfile(insideBuilding) : interiorProfiles.HQ;
@@ -6578,7 +6620,7 @@ export default function App() {
       <div className="season"><span>SEASON 01</span><strong>THE RISE</strong><small>NEW YORK · 1928</small></div>
     </section>}
 
-    <nav className="tabs game-nav">{[['city','🏠','CITY'],['empire','🏛️','EMPIRE'],['market','🏘️','HOUSING'],['territory','🚩','TERRITORY'],['family','♟️','FAMILY'],['wars','⚔️','WARS'],['jobs','💼','JOBS'],['rankings','🏆','RANKINGS']].map(([id,icon,label])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}><span>{icon}</span><small>{label}</small></button>)}</nav>
+    <nav className="tabs game-nav">{[['city','🏠','CITY'],['empire','🏛️','EMPIRE'],['market','🏘️','HOUSING'],['territory','🚩','TERRITORY'],['family','♟️','FAMILY'],['wars','⚔️','WARS'],['jobs','▦','MANAGE'],['rankings','🏆','RANKINGS']].map(([id,icon,label])=><button key={id} className={tab===id?'active':''} onClick={()=>{if(id==='jobs'){setTab('jobs');setManageShowJobPicker(false);setManageJobTab('primary');setManageSection(career||secondaryCareer?'home':'jobs');loadPartTimeState();}else setTab(id);}}><span>{icon}</span><small>{label}</small></button>)}</nav>
     {tab === 'city' && <section className="content-grid city-screen">
       <div className="city-panel map-full-panel">
         <div className="mf-game-hud">
@@ -6696,7 +6738,58 @@ export default function App() {
       {battleHistory.length>0&&<><h3 className="family-section-title">RECENT BATTLES</h3><div className="battle-history">{battleHistory.map(b=><div key={b.id}><span>{b.won?'VICTORY':'DEFEAT'}</span><b>{b.opponent}</b><small>{b.power} vs {b.enemyPower} PWR</small></div>)}</div></>}
       <div className="notice">{notice}</div>
     </section>}
-    {tab === 'jobs' && <section className="simple-panel jobs-career-panel"><p className="eyebrow">CAREER OFFICE · EMPLOYMENT & UNDERWORLD</p><div className="job-subnav"><button className={jobSubTab==='career'?'active':''} onClick={()=>setJobSubTab('career')}>CAREER</button>{career&&['police','bank','municipal','criminal'].includes(career.id)&&<button className={jobSubTab==='specialty'?'active':''} onClick={()=>{setJobSubTab('specialty');loadSpecialtyTasks();}}>JOB SPECIALTY</button>}<button className={jobSubTab==='taxi'?'active':''} onClick={()=>{setJobSubTab('taxi');loadTaxiDashboard();}}>TAXI COMPANY</button><button className={jobSubTab==='citymarket'?'active':''} onClick={()=>{setJobSubTab('citymarket');loadVehicleMarket();loadRealEstateDashboard();}}>CITY MARKET</button><button className={jobSubTab==='vehiclemarket'?'active':''} onClick={()=>{setJobSubTab('vehiclemarket');loadVehicleMarket();}}>CAR MARKET</button><button className={jobSubTab==='realestate'?'active':''} onClick={()=>{setJobSubTab('realestate');loadRealEstateDashboard();}}>REAL ESTATE</button><button className={jobSubTab==='gunshop'?'active':''} onClick={()=>{setJobSubTab('gunshop');loadGunShopDashboard();}}>GUN SHOP</button><button className={jobSubTab==='generalshop'?'active':''} onClick={()=>{setJobSubTab('generalshop');loadGeneralShopDashboard();}}>MY SHOPS</button><button className={jobSubTab==='bank'?'active':''} onClick={()=>{setJobSubTab('bank');loadBankDashboard();}}>BANK</button>{isCityAdmin&&<button className={jobSubTab==='catalogs'?'active':''} onClick={()=>{setJobSubTab('catalogs');loadAdminBusinessCatalogs();}}>BUSINESS CATALOGS</button>}</div>{jobSubTab==='citymarket'&&<div className="job-specialty-view city-market-dashboard">
+    {tab === 'jobs' && <section className="simple-panel jobs-career-panel manage-career-shell">
+      {(career || secondaryCareer) && manageSection==='home' && <div className="manage-home-menu"><p className="eyebrow">PLAYER MANAGEMENT</p><h2>MANAGE</h2><div className="manage-home-grid"><button onClick={()=>{setManageSection('jobs');setManageShowJobPicker(false);}}><span>💼</span><b>MY JOBS</b><small>Manage your registered careers</small></button><button onClick={()=>setManageSection('garage')}><span>🚘</span><b>GARAGE</b><small>Your vehicles and collection</small></button><button onClick={()=>setManageSection('properties')}><span>🏠</span><b>MY PROPERTIES</b><small>Your homes and real estate</small></button></div></div>}
+      {manageSection==='garage' && <div className="manage-placeholder"><button className="manage-back-button" onClick={()=>setManageSection('home')}>← BACK</button><h2>GARAGE</h2><p>Garage management will be designed in a later update.</p></div>}
+      {manageSection==='properties' && <div className="manage-placeholder"><button className="manage-back-button" onClick={()=>setManageSection('home')}>← BACK</button><h2>MY PROPERTIES</h2><p>Property management will be designed in a later update.</p></div>}
+      {manageSection==='jobs' && ((!career && !secondaryCareer) || manageShowJobPicker ? <></> : <div className="manage-my-jobs">
+        <div className="manage-panel-heading"><div><p className="eyebrow">PLAYER MANAGEMENT</p><h2>MY JOBS</h2></div><button className="manage-back-button" onClick={()=>setManageSection('home')}>← BACK</button><span className="manage-count">{(career?1:0)+(secondaryCareer?1:0)+(partTimeState.active_jobs||[]).length} ACTIVE</span></div>
+        <div className="manage-job-tabs">
+          {career && <button className={manageJobTab==='primary'?'active':''} onClick={()=>setManageJobTab('primary')}><span>💼</span>{career.title || career.name || 'MAIN JOB'}</button>}
+          {secondaryCareer && <button className={manageJobTab==='secondary'?'active':''} onClick={()=>setManageJobTab('secondary')}><span>📋</span>{secondaryCareer.title || secondaryCareer.name || 'SECOND JOB'}</button>}
+          {(partTimeState.active_jobs||[]).map(item=>{const job=partTimeJobCatalog.find(entry=>entry.id===item.job_id);return job?<button key={item.job_id} className={manageJobTab==='parttime:'+item.job_id?'active':''} onClick={()=>setManageJobTab('parttime:'+item.job_id)}><span>{job.icon}</span>{job.title}</button>:null;})}
+          <button className="manage-add-job" onClick={()=>{setManageShowJobPicker(true);setJobSubTab('career');}} aria-label="Add job">＋</button>
+        </div>
+        <div className="manage-job-summary">
+          <span className="manage-job-summary-icon">{manageJobTab==='secondary'?'📋':'💼'}</span>
+          <div><small>REGISTERED CAREER</small><h3>{manageJobTab==='secondary'?(secondaryCareer?.title||secondaryCareer?.name||secondaryCareer?.id):manageJobTab.startsWith('parttime:')?(partTimeJobCatalog.find(entry=>entry.id===manageJobTab.slice(9))?.title||'PART-TIME JOB'):(career?.title||career?.name||career?.id||'No registered job')}</h3><p>این شغل در پروفایل بازیکن ثبت شده است. برای انتخاب شغل دیگر از تب + استفاده کن.</p></div>
+        </div>
+      </div>)}
+      {manageSection==='jobs' && ((!career && !secondaryCareer) || manageShowJobPicker) && <div className="manage-picker-heading"><button className="manage-back-button" onClick={()=>{setManageShowJobPicker(false);setManageSection('home');}} disabled={!career&&!secondaryCareer}>← BACK</button><div><p className="eyebrow">CAREER OFFICE · EMPLOYMENT & UNDERWORLD</p><h2>{career||secondaryCareer?'ADD A JOB':'CHOOSE YOUR FIRST JOB'}</h2></div></div>}
+      {manageSection==='jobs' && ((!career && !secondaryCareer) || manageShowJobPicker) && <div className="manage-job-picker-content"><p className="eyebrow">CAREER OFFICE · EMPLOYMENT & UNDERWORLD</p><div className="job-subnav"><button className={jobSubTab==='career'?'active':''} onClick={()=>setJobSubTab('career')}>CAREER</button><button className={jobSubTab==='parttime'?'active':''} onClick={()=>{setJobSubTab('parttime');loadPartTimeState();}}>PART-TIME</button>{career&&['police','bank','municipal','criminal'].includes(career.id)&&<button className={jobSubTab==='specialty'?'active':''} onClick={()=>{setJobSubTab('specialty');loadSpecialtyTasks();}}>JOB SPECIALTY</button>}<button className={jobSubTab==='taxi'?'active':''} onClick={()=>{setJobSubTab('taxi');loadTaxiDashboard();}}>TAXI COMPANY</button><button className={jobSubTab==='citymarket'?'active':''} onClick={()=>{setJobSubTab('citymarket');loadVehicleMarket();loadRealEstateDashboard();}}>CITY MARKET</button><button className={jobSubTab==='vehiclemarket'?'active':''} onClick={()=>{setJobSubTab('vehiclemarket');loadVehicleMarket();}}>CAR MARKET</button><button className={jobSubTab==='realestate'?'active':''} onClick={()=>{setJobSubTab('realestate');loadRealEstateDashboard();}}>REAL ESTATE</button><button className={jobSubTab==='gunshop'?'active':''} onClick={()=>{setJobSubTab('gunshop');loadGunShopDashboard();}}>GUN SHOP</button><button className={jobSubTab==='generalshop'?'active':''} onClick={()=>{setJobSubTab('generalshop');loadGeneralShopDashboard();}}>MY SHOPS</button><button className={jobSubTab==='bank'?'active':''} onClick={()=>{setJobSubTab('bank');loadBankDashboard();}}>BANK</button>{isCityAdmin&&<button className={jobSubTab==='catalogs'?'active':''} onClick={()=>{setJobSubTab('catalogs');loadAdminBusinessCatalogs();}}>BUSINESS CATALOGS</button>}</div>{jobSubTab==='parttime'&&<div className="job-specialty-view part-time-dashboard">
+      <p className="eyebrow">NEXORA CITY · FLEXIBLE EMPLOYMENT</p><h2>PART-TIME JOBS</h2>
+      <p className="muted">Choose practical entry-level work. No diploma or previous career is required. You are paid only when a task is completed; there is no fixed salary.</p>
+      <div className="taxi-summary part-time-summary">
+        <div><span>DAILY TASKS COMPLETED</span><b>{Number(partTimeState.completed_tasks||0)} / 10</b></div>
+        <div><span>ACTIVE PART-TIME JOBS</span><b>{(partTimeState.active_jobs||[]).length}</b></div>
+        <div><span>HOURLY PAY RANGE</span><b>$50 – $100</b></div>
+      </div>
+      <div className="part-time-rules">
+        <div><b>NO DIPLOMA REQUIRED</b><span>All listed jobs are available without university education.</span></div>
+        <div><b>FLEXIBLE CAREER</b><span>Up to 3 part-time jobs at once, or 1 part-time job alongside a job from another category.</span></div>
+        <div><b>PAY PER TASK</b><span>Each task has an estimated duration. Its reward is calculated from that job's hourly rate.</span></div>
+        <div><b>DAILY LIMIT</b><span>You can complete up to 10 tasks per day across all your part-time jobs.</span></div>
+      </div>
+      <h3 className="family-section-title">YOUR ACTIVE PART-TIME JOBS</h3>
+      {(partTimeState.active_jobs||[]).length===0?<div className="empty-crew">You have not selected a part-time job yet. Choose one from the available jobs below.</div>:<div className="part-time-active-list">
+        {(partTimeState.active_jobs||[]).map(active=>{const job=partTimeJobCatalog.find(item=>item.id===active.job_id);if(!job)return null;return <article className="part-time-active-card" key={job.id}>
+          <div className="part-time-job-heading"><span className="part-time-job-icon">{job.icon}</span><div><h3>{job.title}</h3><small>{'$'+job.rate} / HOUR · TASK-BASED PAY</small></div><button className="muted-action" disabled={partTimeBusy} onClick={()=>runPartTimeAction('remove',job.id)}>LEAVE JOB</button></div>
+          <p className="muted">{job.description}</p>
+          <div className="part-time-task-list">{job.tasks.map(([id,title,minutes])=>{const done=(partTimeState.completed_today||[]).some(item=>item.task_id===id);const reward=Math.ceil(job.rate*minutes/60);return <div className="part-time-task-row" key={id}>
+            <div><b>{title}</b><small>{minutes} MIN · {'$'+reward} REWARD</small></div>
+            {done?<span className="part-time-done">COMPLETED ✓</span>:<button className="gold-button" disabled={partTimeBusy||Number(partTimeState.completed_tasks||0)>=10} onClick={()=>runPartTimeAction('complete',job.id,id)}>COMPLETE TASK</button>}
+          </div>;})}</div>
+        </article>;})}
+      </div>}
+      <h3 className="family-section-title">AVAILABLE PART-TIME JOBS</h3>
+      <div className="crime-grid part-time-job-grid">{partTimeJobCatalog.map(job=>{const active=(partTimeState.active_jobs||[]).some(item=>item.job_id===job.id);const hasOtherCareer=Boolean(career?.id);const maxJobs=hasOtherCareer?1:3;const canAdd=(partTimeState.active_jobs||[]).length<maxJobs;return <article className="crime-card part-time-job-card" key={job.id}>
+        <div className="part-time-job-title"><span>{job.icon}</span><div><h3>{job.title}</h3><small>{'$'+job.rate} / HOUR</small></div></div>
+        <p className="muted">{job.description}</p>
+        <div className="part-time-task-preview"><b>EXAMPLE TASKS</b>{job.tasks.map(([id,title,minutes])=><div key={id}><span>{title}</span><strong>{'$'+Math.ceil(job.rate*minutes/60)}</strong></div>)}</div>
+        <button className={active?'muted-action':'gold-button'} disabled={active||!canAdd||partTimeBusy} onClick={()=>runPartTimeAction('add',job.id)}>{active?'JOB SELECTED':!canAdd?'JOB SLOT FULL':'SELECT THIS JOB'}</button>
+      </article>;})}</div>
+      <p className="muted part-time-footnote">Task rewards are paid instantly to your wallet after server verification. The 10-task daily limit is shared across every part-time job and resets at 00:00 UTC.</p>
+    </div>}{jobSubTab==='citymarket'&&<div className="job-specialty-view city-market-dashboard">
       <p className="eyebrow">NEXORA CITY · SHARED PLAYER MARKET</p><h2>CITY MARKET</h2>
       <p className="muted">A single marketplace for player-owned property and vehicles. Every completed purchase is settled through the secure city wallet, with ownership updated in the same transaction.</p>
       <div className="taxi-summary"><div><span>ACTIVE PROPERTY LISTINGS</span><b>{realEstateListings.filter(x=>x.status==='active').length}</b></div><div><span>ACTIVE VEHICLE LISTINGS</span><b>{vehicleMarketListings.filter(x=>x.status==='active').length}</b></div><div><span>YOUR WALLET</span><b>$ {Number(cash||0).toLocaleString('en-US')}</b></div></div>
@@ -6974,6 +7067,7 @@ export default function App() {
         {career.id==='police'&&<><div className="specialty-status">LIVE DISPATCH · {policeAlerts.length} OPEN ALERT{policeAlerts.length===1?'':'S'}</div>{claimedSpecialtyTask?.task_type==='theft'&&<article className="specialty-task-card police-task"><span className="eyebrow">CALL ACCEPTED</span><h3>{claimedSpecialtyTask.title}</h3><p>{claimedSpecialtyTask.description}</p><button className="gold-button" disabled={specialtyBusy} onClick={finishSpecialtyTask}>COMPLETE ARREST · CLAIM BONUS</button></article>}{policeAlerts.length===0?<div className="empty-crew">No active theft reports. New calls appear here as soon as a robbery begins.</div>:<div className="specialty-task-list">{policeAlerts.map(task=><article className="specialty-task-card police-task" key={task.id}><div><span className="eyebrow">URGENT POLICE CALL</span><h3>{task.title}</h3><p>{task.description}</p><b>RESPONSE BONUS · ${Number(task.reward).toLocaleString('en-US')}</b></div><button className="gold-button" disabled={specialtyBusy||Boolean(claimedSpecialtyTask)} onClick={()=>acceptSpecialtyTask(task)}>ACCEPT CALL</button></article>)}</div>}</>}
         {(career.id==='bank'||career.id==='municipal')&&<>{specialtyTask?<article className="specialty-task-card"><span className="eyebrow">ASSIGNED WORK ORDER</span><h3>{specialtyTask.title}</h3><p>{specialtyTask.description}</p><b>COMPLETION BONUS · ${Number(specialtyTask.reward).toLocaleString('en-US')}</b>{claimedSpecialtyTask?<button className="gold-button" disabled={specialtyBusy} onClick={finishSpecialtyTask}>COMPLETE TASK</button>:<button className="gold-button" disabled={specialtyBusy} onClick={()=>acceptSpecialtyTask(specialtyTask)}>ACCEPT TASK</button>}</article>:<button className="gold-button" disabled={specialtyBusy} onClick={loadSpecialtyTasks}>FIND AVAILABLE TASK</button>}</>}
         {career.id==='criminal'&&<><div className="career-warning">UNDERWORLD CONTRACTS · Progress from pickpocketing to home robbery, then bank heists. Each successful stage unlocks the next.</div><div className="crime-grid">{crimeOptions.map(crime=>{const eligible=(career.rank||1)>=crime.rank;const remaining=Math.max(0,(crimeCooldowns[crime.id]||0)-Date.now());return <article className="crime-card" key={crime.id}><div className="crime-card-head"><span>{crime.icon}</span><b>{crime.chance}% POLICE RISK</b></div><h3>{crime.title}</h3><p>{crime.description}</p><div className="detail-row"><span>Operation time</span><b>{Math.round(crime.duration/1000)} sec</b></div><div className="detail-row"><span>Cooldown</span><b>{Math.round(crime.cooldown/60000)} min</b></div><div className="detail-row"><span>Possible reward</span><b>$ {crime.reward.toLocaleString('en-US')}</b></div>{!eligible&&<small className="job-lock-reason">COMPLETE PREVIOUS STAGE</small>}{remaining>0&&<small className="job-lock-reason">AVAILABLE IN {Math.ceil(remaining/60000)} MIN</small>}<button className="gold-button" disabled={!eligible||remaining>0||Boolean(activeJob)||Date.now()<jailUntil} onClick={()=>startCrime(crime)}>{activeJob?.crimeType===crime.id?'OPERATION ACTIVE':!eligible?'LOCKED':remaining>0?'COOLDOWN':'START OPERATION ↗'}</button></article>})}</div></>}
+      </div>}
       </div>}
     </section>}
     {tab === 'empire' && <section className="simple-panel empire-panel">
