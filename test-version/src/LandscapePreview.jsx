@@ -10,6 +10,11 @@ const iranNight = () => {
   return hour >= 19 || hour < 6;
 };
 
+function JobCategoryList({fa,selected,onSelect}) {
+  const categories=[['government','🏛',fa?'شغل دولتی':'GOVERNMENT'],['store','🏪',fa?'فروشگاه':'STORE'],['taxi','🚕',fa?'تاکسی‌رانی':'TAXI'],['real-estate','🏢',fa?'مشاور املاک':'REAL ESTATE'],['dealer','🚗',fa?'نمایشگاه خودرو':'CAR DEALERSHIP'],['illegal','🕶',fa?'شغل‌های غیرقانونی':'ILLEGAL CAREERS']];
+  return <div className="mf-management-category-grid">{categories.map(([id,icon,label])=><button type="button" key={id} className={selected===id?'active':''} onClick={()=>onSelect(id)}><span>{icon}</span><b>{label}</b><i>›</i></button>)}</div>;
+}
+
 export default function LandscapePreview() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [profileTab, setProfileTab] = useState('profile');
@@ -18,6 +23,13 @@ export default function LandscapePreview() {
   const [chatDraft, setChatDraft] = useState('');
   const [previewMessages, setPreviewMessages] = useState([]);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [managementOpen, setManagementOpen] = useState(false);
+  const [managementView, setManagementView] = useState('home');
+  const [jobTab, setJobTab] = useState(0);
+  const [selectedJobCategory, setSelectedJobCategory] = useState('');
+  const [playerJobs] = useState([]);
+  const [ownedProperties] = useState([]);
+  const [ownedVehicles] = useState([]);
   const [previewCash,setPreviewCash]=useState(()=>Number(localStorage.getItem('mf-preview-cash')||25000));
   const [themeMode, setThemeMode] = useState(() => localStorage.getItem('mf-theme-mode') || 'auto');
   const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('mf-sound-enabled') !== 'false');
@@ -34,7 +46,7 @@ export default function LandscapePreview() {
   useEffect(() => { localStorage.setItem('mf-language', language); document.documentElement.lang = language; }, [language]);
   useEffect(() => { localStorage.setItem('mf-preview-cash',String(previewCash)); },[previewCash]);
   return (
-    <main className={`app game-app landscape-preview-app ${(profileOpen || chatOpen || settingsOpen) ? 'has-open-panel' : ''}`}>
+    <main className={`app game-app landscape-preview-app ${(profileOpen || chatOpen || settingsOpen || managementOpen) ? 'has-open-panel' : ''}`}>
       <section className="content-grid city-screen">
         <div className="city-panel map-full-panel">
           <div className="panel-heading map-heading" style={{ position: 'absolute', zIndex: 100, pointerEvents: 'auto' }}>
@@ -78,11 +90,35 @@ export default function LandscapePreview() {
         </div>
       </section>
 
+      <button type="button" className="mf-management-launcher" onClick={() => { setManagementView('home'); setManagementOpen(true); }}><span className="mf-management-launcher-icon">☷</span><span>{fa?'مدیریت':'MANAGEMENT'}</span></button>
       <div className="mf-preview-side-actions">
         <button type="button" className="mf-preview-chat-trigger" aria-label={fa?'گفتگو':'Chat'} title={fa?'گفتگو':'Chat'} onClick={() => setChatOpen(v => !v)}>✉</button>
         <button type="button" className="mf-preview-settings-trigger" aria-label={fa?'تنظیمات':'Settings'} title={fa?'تنظیمات':'Settings'} onClick={() => setSettingsOpen(true)}>⚙</button>
       </div>
 
+
+      {managementOpen && <div className="mf-management-overlay" onMouseDown={e => { if (e.target === e.currentTarget) setManagementOpen(false); }}>
+        <section className="mf-management-modal" role="dialog" aria-modal="true" aria-label={fa?'پنل مدیریت':'Management'}>
+          <header className="mf-management-head"><div><p className="eyebrow">MAFIA FATHERS</p><h2>{fa?'مدیریت':'MANAGEMENT'}</h2></div><button type="button" onClick={() => setManagementOpen(false)}>×</button></header>
+          {managementView === 'home' ? <div className="mf-management-home">
+            <button type="button" className="mf-management-tile" onClick={() => { setManagementView('jobs'); setJobTab(0); setSelectedJobCategory(''); }}><span className="mf-management-tile-icon">♟</span><b>{fa?'شغل من':'MY JOB'}</b><small>{fa?'مدیریت و ثبت مشاغل':'Manage and register jobs'}</small></button>
+            <button type="button" className="mf-management-tile" onClick={() => setManagementView('properties')}><span className="mf-management-tile-icon">⌂</span><b>{fa?'املاک من':'MY PROPERTIES'}</b><small>{fa?'مشاهده دارایی‌های ملکی':'Your real estate assets'}</small></button>
+            <button type="button" className="mf-management-tile" onClick={() => setManagementView('parking')}><span className="mf-management-tile-icon">🚘</span><b>{fa?'پارکینگ من':'MY PARKING'}</b><small>{fa?'مدیریت وسایل نقلیه':'Your vehicles'}</small></button>
+          </div> : <>
+            <button type="button" className="mf-management-back" onClick={() => { setManagementView('home'); setSelectedJobCategory(''); }}>‹ {fa?'بازگشت به مدیریت':'BACK TO MANAGEMENT'}</button>
+            {managementView === 'jobs' && <div className="mf-management-content">
+              <div className="mf-management-section-title"><span>♟</span><div><h3>{fa?'شغل من':'MY JOB'}</h3><p>{fa?'مدیریت شغل‌های فعال بازیکن':'Manage your active careers'}</p></div></div>
+              {playerJobs.length > 0 ? <><div className="mf-management-job-tabs">{playerJobs.slice(0,2).map((job,i)=><button type="button" key={i} className={jobTab===i?'active':''} onClick={()=>setJobTab(i)}>{fa?'مدیریت شغل '+(i+1):'JOB '+(i+1)}</button>)}{playerJobs.length<2 && <button type="button" className={jobTab===1?'active':''} onClick={()=>{setJobTab(1);setSelectedJobCategory('');}}>＋</button>}</div>{jobTab<playerJobs.length ? <div className="mf-management-empty"><span>♟</span><b>{playerJobs[jobTab]?.name}</b><p>{fa?'اطلاعات و مدیریت این شغل':'Career details and controls'}</p></div> : <JobCategoryList fa={fa} selected={selectedJobCategory} onSelect={setSelectedJobCategory}/>}</> : <><div className="mf-management-empty compact"><span>♟</span><b>{fa?'هنوز شغلی ثبت نکرده‌اید':'NO ACTIVE JOB'}</b><p>{fa?'برای شروع، یکی از دسته‌های شغلی را انتخاب کنید.':'Choose a career category to get started.'}</p></div><JobCategoryList fa={fa} selected={selectedJobCategory} onSelect={setSelectedJobCategory}/></>}
+            </div>}
+            {managementView === 'properties' && <div className="mf-management-content"><div className="mf-management-section-title"><span>⌂</span><div><h3>{fa?'املاک من':'MY PROPERTIES'}</h3><p>{fa?'تمام املاک متعلق به بازیکن':'All properties owned by this player'}</p></div></div>
+              {ownedProperties.length ? ownedProperties.map((p,i)=><article className="mf-asset-card" key={p.id||i}><div className="mf-asset-image">{p.image?<img src={p.image} alt="Property"/>:'⌂'}</div><div className="mf-asset-info"><b>{p.name}</b><small>{p.type} · {p.address}</small><small>{fa?'طبقه':'Floor'} {p.floor} · {fa?'پلاک':'Unit'} {p.unit}</small><div className="mf-asset-values"><span>{fa?'زمان خرید':'Purchase'}: {p.purchasePrice}</span><span>{fa?'ارزش فعلی':'Current'}: {p.currentValue}</span></div><button type="button" disabled>{fa?'فروش (به‌زودی)':'SELL (COMING SOON)'}</button></div></article>) : <div className="mf-management-empty"><span>⌂</span><b>{fa?'ملکی برای نمایش وجود ندارد':'NO PROPERTIES YET'}</b><p>{fa?'پس از خرید ملک، تصویر، آدرس، طبقه، پلاک و ارزش آن در این بخش نمایش داده می‌شود.':'Purchased properties will appear here with location, floor, unit and value details.'}</p></div>}
+            </div>}
+            {managementView === 'parking' && <div className="mf-management-content"><div className="mf-management-section-title"><span>🚘</span><div><h3>{fa?'پارکینگ من':'MY PARKING'}</h3><p>{fa?'وسایل نقلیه متعلق به بازیکن':'Vehicles owned by this player'}</p></div></div>
+              {ownedVehicles.length ? ownedVehicles.map((v,i)=><article className="mf-asset-card" key={v.id||i}><div className="mf-asset-image">{v.image?<img src={v.image} alt={v.model}/>:'🚘'}</div><div className="mf-asset-info"><b>{v.model}</b><small>{fa?'نوع وسیله':'Vehicle type'}: {v.type}</small><div className="mf-asset-values"><span>{fa?'زمان خرید':'Purchase'}: {v.purchasePrice}</span><span>{fa?'ارزش فعلی':'Current'}: {v.currentValue}</span></div><button type="button" disabled>{fa?'فروش (به‌زودی)':'SELL (COMING SOON)'}</button></div></article>) : <div className="mf-management-empty"><span>🚘</span><b>{fa?'وسیله نقلیه‌ای در پارکینگ نیست':'NO VEHICLES YET'}</b><p>{fa?'پس از خرید خودرو یا موتور، تصویر، مدل، نوع و ارزش آن در این بخش نمایش داده می‌شود.':'Purchased cars and motorcycles will appear here with purchase and current values.'}</p></div>}
+            </div>}
+          </>}
+        </section>
+      </div>}
       {settingsOpen && <div className="mf-settings-overlay" onMouseDown={e => { if (e.target === e.currentTarget) setSettingsOpen(false); }}>
         <section className="mf-settings-modal" role="dialog" aria-modal="true" aria-labelledby="mf-settings-title">
           <header className="mf-settings-head"><div className="mf-settings-title-wrap"><span className="mf-settings-gear">⚙</span><h2 id="mf-settings-title">{fa?'تنظیمات':'SETTINGS'}</h2></div><button type="button" className="mf-settings-close" onClick={() => setSettingsOpen(false)} aria-label="Close settings">×</button></header>
