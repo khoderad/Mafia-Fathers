@@ -5420,3 +5420,77 @@
  .game-app .mf-volume-row{margin:5px 0!important}
  .game-app .mf-settings-hint{margin-top:3px!important}
 }
+
+
+/* MF RESTORE PASS · Keep the four requested in-game controls visible on the Three.js city HUD. */
+.game-app .map-full-panel .mf-game-hud{
+  display:grid!important;
+  visibility:visible!important;
+  opacity:1!important;
+  z-index:80!important;
+  pointer-events:none!important;
+}
+.game-app .map-full-panel .mf-game-hud > *{visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+.game-app .map-full-panel .mf-profile-hud-card,
+.game-app .map-full-panel .mf-game-hud .mf-resource-bar{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+.game-app .map-full-panel .mf-profile-hud-card{display:block!important}
+.game-app .map-full-panel .mf-player-card,
+.game-app .map-full-panel .mf-profile-settings,
+.game-app .map-full-panel .mf-resource{
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+}
+.game-app .mf-chat-launcher{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  z-index:120!important;
+  pointer-events:auto!important;
+}
+.game-app .mf-chat-drawer{z-index:130!important}
+.game-app .game-nav{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  z-index:110!important;
+}
+.game-app .game-nav button[data-mf-tab="jobs"],
+.game-app .game-nav button:nth-child(7){
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+}
+@media(max-width:700px){
+  .game-app .map-full-panel .mf-game-hud{
+    top:max(8px,env(safe-area-inset-top))!important;
+    left:8px!important;right:8px!important;
+    grid-template-columns:minmax(112px,30vw) minmax(0,1fr) auto!important;
+    gap:4px!important;
+  }
+  .game-app .map-full-panel .mf-game-hud .mf-resource-bar{
+    min-width:0!important;gap:3px!important;
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  .game-app .map-full-panel .mf-game-hud .mf-resource{
+    min-width:0!important;max-width:none!important;
+  }
+  .game-app .mf-chat-launcher{
+    left:9px!important;right:auto!important;
+    bottom:calc(68px + env(safe-area-inset-bottom))!important;
+    top:auto!important;
+  }
+  .game-app .game-nav{
+    display:flex!important;overflow-x:auto!important;
+    justify-content:flex-start!important;
+    width:calc(100vw - 12px)!important;
+    left:6px!important;right:6px!important;
+    transform:none!important;
+    padding-left:5px!important;padding-right:5px!important;
+  }
+  .game-app .game-nav button{flex:1 0 42px!important;min-width:42px!important}
+}
