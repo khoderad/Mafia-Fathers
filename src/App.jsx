@@ -1,3 +1,4 @@
+// MF preview deployment trigger (no runtime effect) — 2026-12-17
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './supabaseClient';
 import CityBuilding3D from './CityBuilding3D';
