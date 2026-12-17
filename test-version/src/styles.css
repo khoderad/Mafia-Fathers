@@ -5668,3 +5668,10 @@ main.game-app .mf-chat-drawer{z-index:1100!important}
 .landscape-preview-app .mf-chat-compose input{border:1px solid rgba(156,203,235,.25)!important;border-radius:9px!important;background:rgba(255,255,255,.08)!important;color:#fff!important;padding:10px!important}
 .landscape-preview-app .mf-chat-compose button{border:1px solid #d0b078!important;border-radius:9px!important;background:linear-gradient(180deg,#b99a66,#80623a)!important;color:#101b24!important;padding:0 15px!important}
 @media(max-width:700px){.landscape-preview-app .mf-preview-side-actions{left:8px!important;right:8px!important}.landscape-preview-app .mf-preview-side-actions button{width:34px!important;height:34px!important;min-width:34px!important}.landscape-preview-app .mf-preview-game-hud{grid-template-columns:minmax(105px,31vw) minmax(0,1fr)!important;gap:6px!important}.landscape-preview-app .mf-preview-game-hud .mf-resource-bar{grid-column:auto!important;grid-row:auto!important;grid-template-columns:1fr!important;gap:4px!important}.landscape-preview-app .mf-preview-game-hud .mf-resource{min-height:32px!important}.landscape-preview-app .mf-chat-drawer{width:min(86vw,390px)!important;border-radius:18px 0 0 18px!important}}
+
+/* Modal focus: hide all floating HUD chrome while any panel is open. */
+.landscape-preview-app .mf-preview-side-actions button{border-radius:50%!important}
+.landscape-preview-app.has-open-panel .mf-preview-side-actions,
+.landscape-preview-app.has-open-panel .mf-preview-game-hud,
+.landscape-preview-app.has-open-panel .mf-map-compass{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+.landscape-preview-app .mf-map-compass{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
