@@ -5921,3 +5921,50 @@ main.game-app .mf-chat-drawer{z-index:1100!important}
  .landscape-preview-app .mf-job-requirement b{font-size:9px!important}
  .landscape-preview-app .mf-job-requirement small{font-size:7px!important}
 }
+
+
+/* Store tab — Three.js landscape preview */
+.landscape-preview-app .mf-storefront-panel{display:grid;gap:12px;padding-bottom:8px}
+.landscape-preview-app .mf-store-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.landscape-preview-app .mf-store-choice{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:8px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:linear-gradient(145deg,rgba(35,51,64,.96),rgba(12,21,30,.97));color:#f3f5f6;text-align:right;cursor:pointer}
+.landscape-preview-app .mf-store-choice.selected{border-color:#d6ad61;box-shadow:0 0 0 1px rgba(214,173,97,.2),0 8px 20px rgba(0,0,0,.2)}
+.landscape-preview-app .mf-store-choice>b{font-size:11px;line-height:1.35}
+.landscape-preview-app .mf-store-choice>small{min-height:32px;color:#aab8c3;font-size:8px;line-height:1.45}
+.landscape-preview-app .mf-store-choice>strong{color:#e6c27b;font-size:12px}
+.landscape-preview-app .mf-store-art{width:100%;height:62px;display:grid;place-items:center;border-radius:8px;font-size:30px;background:linear-gradient(135deg,#40586a,#1a2936)}
+.landscape-preview-app .mf-store-art.general{background:linear-gradient(135deg,#647b63,#243c37)}
+.landscape-preview-app .mf-store-art.cars{background:linear-gradient(135deg,#586d8c,#1c2b43)}
+.landscape-preview-app .mf-store-art.guns{background:linear-gradient(135deg,#786b55,#2d3031)}
+.landscape-preview-app .mf-store-register{padding:12px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(9,16,24,.58)}
+.landscape-preview-app .mf-store-register-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.landscape-preview-app .mf-store-register-head small{color:#aab8c3;font-size:8px;letter-spacing:.08em}
+.landscape-preview-app .mf-store-register-head h4{margin:3px 0 0;color:#f2f4f5;font-size:14px}
+.landscape-preview-app .mf-store-register-head>b{color:#e8c67f;font-size:15px;white-space:nowrap}
+.landscape-preview-app .mf-store-register>label{display:block;margin:9px 0 4px;color:#c5d0d8;font-size:10px}
+.landscape-preview-app .mf-store-register>input,.landscape-preview-app .mf-store-register>select{width:100%;min-height:36px;padding:7px 9px;border:1px solid rgba(255,255,255,.15);border-radius:8px;background:#111e29;color:#f2f4f5;font-size:11px;outline:none}
+.landscape-preview-app .mf-store-no-unit{display:grid;gap:5px;padding:9px;border:1px dashed rgba(230,194,123,.4);border-radius:9px}
+.landscape-preview-app .mf-store-no-unit>b{font-size:10px;color:#f0d7a4}
+.landscape-preview-app .mf-store-no-unit>p{margin:0;color:#aab8c3;font-size:9px;line-height:1.55}
+.landscape-preview-app .mf-store-no-unit>button{justify-self:start;margin-top:3px;padding:6px 9px;border:1px solid rgba(214,173,97,.45);border-radius:7px;background:rgba(214,173,97,.12);color:#f1d9a8;font-size:9px}
+.landscape-preview-app .mf-store-map-selection{padding:6px;border-radius:7px;background:rgba(214,173,97,.1);color:#f0d7a4;font-size:9px}
+.landscape-preview-app .mf-store-fee-note{display:grid;gap:4px;margin:9px 0;color:#aab8c3;font-size:9px;line-height:1.45}
+.landscape-preview-app .mf-store-fee-note>span:before{content:'• ';color:#d8b46b}
+.landscape-preview-app .mf-store-wallet-line,.landscape-preview-app .mf-store-treasury{display:flex;justify-content:space-between;gap:8px;margin-top:8px;padding:8px;border-radius:8px;background:rgba(255,255,255,.045);font-size:10px}
+.landscape-preview-app .mf-store-wallet-line>b,.landscape-preview-app .mf-store-treasury>b{color:#e8c67f}
+.landscape-preview-app .mf-store-confirm{width:100%;margin:9px 0 2px!important}
+.landscape-preview-app .mf-store-owned{display:grid;gap:6px}
+.landscape-preview-app .mf-store-owned>h4{margin:0;color:#e6c27b;font-size:11px}
+.landscape-preview-app .mf-store-owned>article{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border:1px solid rgba(255,255,255,.09);border-radius:8px;background:rgba(255,255,255,.025)}
+.landscape-preview-app .mf-store-owned>article>div{display:grid;gap:3px;min-width:0}
+.landscape-preview-app .mf-store-owned>article b{font-size:10px}
+.landscape-preview-app .mf-store-owned>article small{color:#aab8c3;font-size:8px}
+.landscape-preview-app .mf-store-owned>article>strong{color:#e8c67f;font-size:10px;white-space:nowrap}
+@media(max-width:600px){
+ .landscape-preview-app .mf-store-choice-grid{gap:5px}
+ .landscape-preview-app .mf-store-choice{padding:6px;border-radius:9px;gap:4px}
+ .landscape-preview-app .mf-store-art{height:50px;font-size:24px}
+ .landscape-preview-app .mf-store-choice>b{font-size:9px}
+ .landscape-preview-app .mf-store-choice>small{font-size:7px;min-height:37px}
+ .landscape-preview-app .mf-store-choice>strong{font-size:10px}
+ .landscape-preview-app .mf-store-register{padding:9px}
+}
