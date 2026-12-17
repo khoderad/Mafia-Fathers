@@ -19,6 +19,11 @@ export default function LandscapePreview() {
   const [previewMessages, setPreviewMessages] = useState([]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [managementOpen, setManagementOpen] = useState(false);
+  const [managementView, setManagementView] = useState('home');
+  // Preview data contracts; live player records will populate these arrays when account data is connected.
+  const [playerJob] = useState(null);
+  const [playerProperties] = useState([]);
+  const [playerVehicles] = useState([]);
   const [themeMode, setThemeMode] = useState(() => localStorage.getItem('mf-theme-mode') || 'auto');
   const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('mf-sound-enabled') !== 'false');
   const [soundLevels, setSoundLevels] = useState(readLevels);
@@ -78,7 +83,7 @@ export default function LandscapePreview() {
         </div>
       </section>
 
-      <button type="button" className="mf-management-launcher" onClick={() => setManagementOpen(true)}>
+      <button type="button" className="mf-management-launcher" onClick={() => { setManagementView('home'); setManagementOpen(true); }}>
         <span className="mf-management-launcher-icon">▦</span><span>{fa ? 'مدیریت' : 'MANAGEMENT'}</span>
       </button>
 
@@ -93,23 +98,46 @@ export default function LandscapePreview() {
             <div className="mf-settings-title-wrap"><span className="mf-settings-gear">▦</span><h2 id="mf-management-title">{fa ? 'مدیریت' : 'MANAGEMENT'}</h2></div>
             <button type="button" className="mf-settings-close" onClick={() => setManagementOpen(false)} aria-label="Close management">×</button>
           </header>
-          <div className="mf-management-grid">
-            <article className="mf-management-card">
-              <div className="mf-management-art mf-management-job" aria-hidden="true"><span>💼</span><i>JOB</i></div>
-              <b>{fa ? 'شغل من' : 'MY JOB'}</b>
-            </article>
-            <article className="mf-management-card">
-              <div className="mf-management-art mf-management-property" aria-hidden="true"><span>🏙️</span><i>PROPERTY</i></div>
-              <b>{fa ? 'املاک من' : 'MY PROPERTIES'}</b>
-            </article>
-            <article className="mf-management-card">
-              <div className="mf-management-art mf-management-parking" aria-hidden="true"><span>🚘</span><i>PARKING</i></div>
-              <b>{fa ? 'پارکینگ من' : 'MY PARKING'}</b>
-            </article>
-          </div>
+          {managementView === 'home' ? <div className="mf-management-grid">
+            <button type="button" className="mf-management-card" onClick={() => setManagementView(playerJob ? 'job-owned' : 'job-select')}>
+              <span className="mf-management-art mf-management-job"><span>💼</span><i>JOB</i></span><b>{fa ? 'شغل من' : 'MY JOB'}</b>
+            </button>
+            <button type="button" className="mf-management-card" onClick={() => setManagementView('properties')}>
+              <span className="mf-management-art mf-management-property"><span>🏙️</span><i>PROPERTY</i></span><b>{fa ? 'املاک من' : 'MY PROPERTIES'}</b>
+            </button>
+            <button type="button" className="mf-management-card" onClick={() => setManagementView('parking')}>
+              <span className="mf-management-art mf-management-parking"><span>🚘</span><i>PARKING</i></span><b>{fa ? 'پارکینگ من' : 'MY PARKING'}</b>
+            </button>
+          </div> : <div className="mf-management-detail">
+            <button type="button" className="mf-management-back" onClick={() => setManagementView('home')}>← {fa ? 'بازگشت به مدیریت' : 'BACK TO MANAGEMENT'}</button>
+            {managementView === 'job-select' && <section className="mf-management-section">
+              <div className="mf-management-section-title"><span>💼</span><div><h3>{fa ? 'انتخاب شغل' : 'CHOOSE A JOB'}</h3><p>{fa ? 'برای شروع مسیر شغلی خود یک شغل انتخاب کنید.' : 'Choose a job to start your career.'}</p></div></div>
+              <div className="mf-management-empty-state"><span>🧭</span><b>{fa ? 'هنوز شغلی انتخاب نکرده‌اید' : 'NO ACTIVE JOB'}</b><p>{fa ? 'فهرست مشاغل و شرایط استخدام در این بخش قرار می‌گیرد.' : 'Available jobs and their requirements will appear here.'}</p></div>
+            </section>}
+            {managementView === 'job-owned' && <section className="mf-management-section">
+              <div className="mf-management-section-title"><span>💼</span><div><h3>{fa ? 'مدیریت شغل من' : 'MY JOB'}</h3><p>{playerJob?.name}</p></div></div>
+              <div className="mf-management-empty-state"><span>🏢</span><b>{fa ? 'پنل اختصاصی شغل' : 'JOB DASHBOARD'}</b><p>{fa ? 'پنل اختصاصی این شغل در مرحله طراحی بعدی تکمیل می‌شود.' : 'The job-specific dashboard will be built in the next stage.'}</p></div>
+            </section>}
+            {managementView === 'properties' && <section className="mf-management-section">
+              <div className="mf-management-section-title"><span>🏙️</span><div><h3>{fa ? 'املاک من' : 'MY PROPERTIES'}</h3><p>{fa ? 'تمامی املاک ثبت‌شده به نام بازیکن' : 'All properties owned by this player'}</p></div></div>
+              {playerProperties.length ? playerProperties.map((property,index) => <article className="mf-owned-asset-row" key={property.id || index}>
+                <div className="mf-owned-asset-image">{property.image ? <img src={property.image} alt={property.name || ''}/> : <span>🏢</span>}</div>
+                <div className="mf-owned-asset-info"><b>{property.name || (fa ? 'ملک' : 'Property')}</b><span><strong>{fa ? 'ارزش مالی:' : 'Value:'}</strong> {property.value}</span><span><strong>{fa ? 'آدرس:' : 'Address:'}</strong> {property.address}</span><span><strong>{fa ? 'نوع ملک:' : 'Type:'}</strong> {property.type}</span><span><strong>{fa ? 'تاریخ خرید:' : 'Purchase date:'}</strong> {property.purchaseDate}</span></div>
+                <button type="button" className="mf-owned-asset-sell" disabled>{fa ? 'فروش' : 'SELL'}</button>
+              </article>) : <div className="mf-management-empty-state"><span>🏠</span><b>{fa ? 'ملکی ثبت نشده است' : 'NO PROPERTIES YET'}</b><p>{fa ? 'با خرید ملک، اطلاعات و جزئیات آن در این فهرست نمایش داده می‌شود.' : 'Purchased properties will appear here with their details.'}</p></div>}
+            </section>}
+            {managementView === 'parking' && <section className="mf-management-section">
+              <div className="mf-management-section-title"><span>🚘</span><div><h3>{fa ? 'پارکینگ من' : 'MY PARKING'}</h3><p>{fa ? 'تمامی وسایل نقلیه متعلق به بازیکن' : 'All vehicles owned by this player'}</p></div></div>
+              {playerVehicles.length ? playerVehicles.map((vehicle,index) => <article className="mf-owned-asset-row" key={vehicle.id || index}>
+                <div className="mf-owned-asset-image">{vehicle.image ? <img src={vehicle.image} alt={vehicle.name || ''}/> : <span>🚘</span>}</div>
+                <div className="mf-owned-asset-info"><b>{vehicle.name || (fa ? 'وسیله نقلیه' : 'Vehicle')}</b><span><strong>{fa ? 'نوع وسیله:' : 'Vehicle type:'}</strong> {vehicle.type}</span><span><strong>{fa ? 'ارزش مالی:' : 'Value:'}</strong> {vehicle.value}</span><span><strong>{fa ? 'تاریخ خرید:' : 'Purchase date:'}</strong> {vehicle.purchaseDate}</span></div>
+                <button type="button" className="mf-owned-asset-sell" disabled>{fa ? 'فروش' : 'SELL'}</button>
+              </article>) : <div className="mf-management-empty-state"><span>🚗</span><b>{fa ? 'وسیله نقلیه‌ای ثبت نشده است' : 'NO VEHICLES YET'}</b><p>{fa ? 'با خرید وسیله نقلیه، تصویر و مشخصات آن در این فهرست نمایش داده می‌شود.' : 'Purchased vehicles will appear here with their details.'}</p></div>}
+            </section>}
+          </div>}
           <div className="mf-management-version">MAFIA FATHERS · MANAGEMENT</div>
         </section>
-      </div>}
+      </div>
 
       {settingsOpen && <div className="mf-settings-overlay" onMouseDown={e => { if (e.target === e.currentTarget) setSettingsOpen(false); }}>
         <section className="mf-settings-modal" role="dialog" aria-modal="true" aria-labelledby="mf-settings-title">
