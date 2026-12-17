@@ -44,10 +44,12 @@ declare
 begin
   if u is null then raise exception 'AUTH_REQUIRED'; end if;
   select * into office from public.player_commercial_offices where user_id=u and status='active';
-  if found and office.unit_id is not null and not exists (
-    select 1 from public.residential_units ru
-    join public.residential_buildings rb on rb.id=ru.building_id
-    where ru.id=office.unit_id and ru.owner_id=u and ru.property_use='shop' and rb.building_type='commercial'
+  if found and (
+    office.unit_id is null or not exists (
+      select 1 from public.residential_units ru
+      join public.residential_buildings rb on rb.id=ru.building_id
+      where ru.id=office.unit_id and ru.owner_id=u and ru.property_use='shop' and rb.building_type='commercial'
+    )
   ) then office.user_id := null; end if;
   select count(*)::integer into vehicle_count from public.player_vehicles
   where owner_id=u and status='available' and condition_percent>0;
