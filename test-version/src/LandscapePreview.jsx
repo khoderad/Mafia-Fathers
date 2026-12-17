@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { supabase } from './supabaseClient';
 import ThreeCityPreview from './ThreeCityPreview.jsx';
 
 const readLevels = () => {
@@ -20,6 +21,8 @@ export default function LandscapePreview() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [managementOpen, setManagementOpen] = useState(false);
   const [managementView, setManagementView] = useState('home');
+  const [currentUserEmail, setCurrentUserEmail] = useState('');
+  const isGameAdmin = currentUserEmail.trim().toLowerCase() === 'mohammadvashan@gmail.com';
   // Preview data contracts; live player records will populate these arrays when account data is connected.
   const [playerJob, setPlayerJob] = useState(() => {
     try { return JSON.parse(localStorage.getItem('mf-preview-player-job') || 'null'); }
@@ -47,6 +50,17 @@ export default function LandscapePreview() {
   const [language, setLanguage] = useState(() => localStorage.getItem('mf-language') || 'fa');
   const fa = language === 'fa';
 
+  useEffect(() => {
+    if (!supabase) return undefined;
+    let active = true;
+    supabase.auth.getSession().then(({data}) => {
+      if (active) setCurrentUserEmail(data?.session?.user?.email || '');
+    });
+    const {data:{subscription}} = supabase.auth.onAuthStateChange((_event, session) => {
+      if (active) setCurrentUserEmail(session?.user?.email || '');
+    });
+    return () => { active = false; subscription.unsubscribe(); };
+  }, []);
   useEffect(() => { localStorage.setItem('mf-theme-mode', themeMode); }, [themeMode]);
   useEffect(() => { localStorage.setItem('mf-sound-enabled', String(soundEnabled)); }, [soundEnabled]);
   useEffect(() => {
@@ -202,7 +216,7 @@ export default function LandscapePreview() {
                   <p className="mf-job-verification-note">{fa?'نسخه پیش‌نمایش: تراکنش‌ها در همین مرورگر شبیه‌سازی می‌شوند و هنوز به کیف پول و خزانه واقعی سرور متصل نیستند.':'Preview only: transactions are simulated in this browser and are not connected to the live server wallet or treasury.'}</p>
                 </div>
                 {storeBusinesses.length>0&&<div className="mf-store-owned"><h4>{fa?'کسب‌وکارهای ثبت‌شده':'YOUR REGISTERED BUSINESSES'}</h4>{storeBusinesses.map(business=><article key={business.id}><div><b>{business.name}</b><small>{business.type==='general_shop'?(fa?'فروشگاه معمولی':'General store'):business.type==='car_showroom'?(fa?'نمایشگاه خودرو':'Car showroom'):(fa?'گان‌شاپ':'Gun shop')} · {business.activity||business.unitLabel}</small></div><strong>$ {business.fee.toLocaleString('en-US')}</strong></article>)}</div>}
-                <div className="mf-store-treasury"><span>{fa?'موجودی آزمایشی خزانه شهرداری':'DEMO MUNICIPAL TREASURY'}</span><b>$ {municipalTreasury.toLocaleString('en-US')}</b></div>
+                {isGameAdmin && <div className="mf-store-treasury"><span>{fa?'موجودی آزمایشی خزانه شهرداری':'DEMO MUNICIPAL TREASURY'}</span><b>$ {municipalTreasury.toLocaleString('en-US')}</b></div>}
               </div>}
 </section>}
             {managementView === 'job-owned' && <section className="mf-management-section">
