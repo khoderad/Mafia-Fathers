@@ -56,7 +56,6 @@ export default function LandscapePreview() {
               <div className="mf-resource respect"><span className="mf-resource-icon">⭐</span><span><small>RESPECT</small><b>1,250</b></span></div>
               <div className="mf-resource income"><span className="mf-resource-icon">📈</span><span><small>INCOME / H</small><b>$ 450</b></span></div>
             </div>
-            <div className="mf-hud-actions"><button aria-label="Open chat" onClick={() => setChatOpen(v => !v)}>✉</button></div>
           </div>
           {profileOpen && <div className="mf-modal-overlay mf-preview-overlay" onMouseDown={e => { if (e.target === e.currentTarget) setProfileOpen(false); }}>
             <section className="mf-profile-modal mf-preview-profile-modal" role="dialog" aria-modal="true">
@@ -69,7 +68,6 @@ export default function LandscapePreview() {
               </div> : <div className="mf-preview-profile-content"><div className="mf-list-row"><b>FRIENDS</b><span>0</span></div><div className="mf-list-row"><b>FAMILY</b><span>INDEPENDENT</span></div><div className="mf-list-row"><b>FRIEND REQUESTS</b><span>0 PENDING</span></div></div>}
             </section>
           </div>}
-          <button className="mf-chat-launcher" onClick={() => setChatOpen(v => !v)} aria-label="Toggle chat"><span>✉</span><small>CHAT</small></button>
           <aside className={'mf-chat-drawer '+(chatOpen ? 'is-open' : '')} aria-hidden={!chatOpen}>
             <header className="mf-modal-head"><div><p className="eyebrow">MAFIA FATHERS · PREVIEW</p><h2>CHAT</h2></div><button onClick={() => setChatOpen(false)}>×</button></header>
             <div className="mf-modal-tabs"><button className={chatTab === 'global' ? 'active' : ''} onClick={() => setChatTab('global')}>GLOBAL</button><button className={chatTab === 'family' ? 'active' : ''} onClick={() => setChatTab('family')}>FAMILY</button></div>
@@ -79,7 +77,10 @@ export default function LandscapePreview() {
         </div>
       </section>
 
-      <button type="button" className="mf-preview-settings-trigger" aria-label={fa?'تنظیمات':'Settings'} title={fa?'تنظیمات':'Settings'} onClick={() => setSettingsOpen(true)}>⚙</button>
+      <div className="mf-preview-side-actions">
+        <button type="button" className="mf-preview-chat-trigger" aria-label={fa?'گفتگو':'Chat'} title={fa?'گفتگو':'Chat'} onClick={() => setChatOpen(v => !v)}>✉</button>
+        <button type="button" className="mf-preview-settings-trigger" aria-label={fa?'تنظیمات':'Settings'} title={fa?'تنظیمات':'Settings'} onClick={() => setSettingsOpen(true)}>⚙</button>
+      </div>
 
       {settingsOpen && <div className="mf-settings-overlay" onMouseDown={e => { if (e.target === e.currentTarget) setSettingsOpen(false); }}>
         <section className="mf-settings-modal" role="dialog" aria-modal="true" aria-labelledby="mf-settings-title">
