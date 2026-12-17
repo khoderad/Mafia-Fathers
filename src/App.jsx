@@ -386,11 +386,7 @@ const faTranslations = {
   "You left the family.": "از خانواده خارج شدی.",
   "Your crew is on the move. Stay sharp, Don.": "گروهت در حرکت است. هوشیار باش رئیس.",
   "BUSTED · Police intercepted your operation. Your arrest and sentence have been recorded.": "دستگیر شدی · پلیس عملیاتت را متوقف کرد و دستگیری و محکومیتت ثبت شد.",
-  "A criminal record permanently blocks government employment.": "سابقه کیفری برای همیشه استخدام دولتی را مسدود می‌کند.",
   "Task assigned. Complete the duty to receive your bonus.": "وظیفه تعیین شد. برای دریافت پاداش آن را کامل کن.",
-  "Police officers cannot take part in criminal operations.": "افسران پلیس نمی‌توانند در عملیات مجرمانه شرکت کنند.",
-  "Advance through the previous criminal stage first.": "ابتدا مرحله قبلی مسیر خلافکاری را تکمیل کن.",
-  "Only the criminal career can progress to home and bank robberies.": "فقط مسیر خلافکاری امکان پیشرفت به سرقت خانه و بانک را دارد.",
   "This operation is cooling down.": "این عملیات در دوره انتظار است.",
   "UNKNOWN FAMILY": "خانواده ناشناس",
   "OPERATION IN PROGRESS…": "عملیات در حال انجام…",
@@ -522,17 +518,6 @@ const supportedLanguages = [
 
 const publicCityBuildingTypes = ['bank','police','hospital','city_hall','office','park','factory','garage','warehouse'];
 
-const careerOptions = [
-  {id:'municipal',title:'Municipal Employee',icon:'🏛',salary:220,sideJobs:[],description:'Work for City Hall, keep public services running and receive a fixed hourly salary. This is a government career; criminal activity can cost you the job.'},
-  {id:'bank',title:'Bank Employee',icon:'🏦',salary:320,sideJobs:['property'],description:'Work at the city bank and earn a reliable hourly salary. You may also trade residential property as a secondary occupation: held apartments gain 1% value per full day, up to 25%. A criminal arrest gets you fired.'},
-  {id:'police',title:'Police Officer',icon:'🚔',salary:380,sideJobs:[],description:'Serve the city police department, earn a fixed salary and uphold the law. Police is an exclusive government career with no secondary occupation.'},
-  {id:'criminal',title:'Street Criminal',icon:'🕶',salary:0,sideJobs:[],description:'Build a criminal reputation from pickpocketing to home robbery and bank heists. This is an underworld-only path: government jobs are permanently unavailable once you enter it.'},
-  {id:'car_dealer',title:'Car Dealership Owner',icon:'🚘',salary:0,sideJobs:[],description:'Start with your own money. You need at least $5,000 available cash to enter this career. Buy vehicles with your wallet, sell them at a 20% markup, and reinvest your profits. No fixed salary.'},
-  {id:'real_estate_profession',title:'Real Estate Agent',icon:'🏢',salary:0,sideJobs:[],entryTab:'realestate',description:'Register an eligible commercial office as a real-estate agency. Receive exclusive property sale mandates and earn commission on completed sales.'},
-  {id:'taxi_profession',title:'Taxi Company Owner',icon:'🚕',salary:0,sideJobs:[],entryTab:'taxi',description:'Register a taxi company, build a fleet of at least five vehicles, recruit drivers and earn from daily operations and passenger rides.'},
-  {id:'gun_shop_profession',title:'Gun Shop Owner',icon:'🛡️',salary:0,sideJobs:[],entryTab:'gunshop',description:'Register a commercial office as a gun shop, manage product prices and stock, and hire up to ten employees.'}
-];
-const partTimeJobCatalog = [{"id":"store_clerk","title":"Store Clerk","icon":"🛒","rate":55,"description":"Help customers, operate the checkout and keep shelves stocked.","tasks":[["serve_customers","Serve 5 customers",30],["restock_shelves","Restock 2 shelves",20],["organize_cooler","Organize the drinks cooler",15],["check_inventory","Check the stock list",45]]},{"id":"waiter","title":"Restaurant Waiter","icon":"🍽️","rate":50,"description":"Take orders, serve meals and prepare the dining area.","tasks":[["take_orders","Take 4 table orders",20],["serve_meals","Serve 4 meals",30],["clear_tables","Clear 5 tables",15],["prepare_dining","Prepare the dining area",45]]},{"id":"warehouse_worker","title":"Warehouse Worker","icon":"📦","rate":65,"description":"Sort packages, count inventory and prepare outgoing orders.","tasks":[["sort_packages","Sort 10 packages",30],["load_goods","Load a delivery pallet",45],["count_stock","Count warehouse inventory",60],["prepare_dispatch","Prepare a dispatch order",20]]},{"id":"gas_attendant","title":"Gas Station Attendant","icon":"⛽","rate":60,"description":"Refuel vehicles, maintain the pumps and restock the station shop.","tasks":[["refuel_vehicles","Refuel 3 vehicles",20],["clean_pumps","Clean the fuel pumps",15],["restock_shop","Restock the station shop",30],["inspect_forecourt","Inspect the forecourt",45]]},{"id":"street_cleaner","title":"Street Cleaner","icon":"🧹","rate":50,"description":"Keep public streets, bins and bus stops clean.","tasks":[["sweep_street","Sweep one street block",30],["empty_bins","Empty 4 public bins",20],["clean_bus_stop","Clean a bus stop",45],["collect_litter","Collect street litter",15]]},{"id":"construction_helper","title":"Construction Helper","icon":"🦺","rate":85,"description":"Carry materials, prepare cement and keep the worksite organized.","tasks":[["carry_materials","Carry construction materials",30],["mix_cement","Prepare a cement mix",20],["organize_tools","Organize worksite tools",15],["clear_debris","Clear construction debris",45]]},{"id":"parking_attendant","title":"Parking Attendant","icon":"🅿️","rate":55,"description":"Register parked cars, guide drivers and manage the parking area.","tasks":[["issue_tickets","Register 5 parked cars",20],["guide_cars","Guide 4 cars into spaces",15],["manage_exit","Manage the parking exit",30],["patrol_lot","Inspect the parking lot",45]]},{"id":"courier","title":"Delivery Courier","icon":"🛵","rate":100,"description":"Collect orders and deliver parcels around the city.","tasks":[["deliver_package","Deliver a package",30],["collect_order","Collect a store order",20],["confirm_delivery","Confirm a customer delivery",15],["return_parcels","Return undelivered parcels",45]]}];
 const crimeOptions = [
   {id:'pickpocket',title:'Pickpocket',rank:1,icon:'♧',duration:45000,cooldown:5*60*1000,chance:20,reward:450,respect:2,description:'Target distracted pedestrians in crowded streets. A small first step into the underworld.',fine:900},
   {id:'home-robbery',title:'Rob a House',rank:2,icon:'⌂',duration:90000,cooldown:20*60*1000,chance:40,reward:1800,respect:7,description:'Break into a residence and take valuables. Requires a successful pickpocketing record and carries a greater police risk.',fine:3600},
@@ -548,7 +533,7 @@ const initialBuildings = [
 const interiorProfiles = {
   HQ: {sign:'NC',subtitle:'CITY HEADQUARTERS',rooms:[
     {id:'main',icon:'⌂',label:'Family Hall',desc:'Gather your inner circle',title:'The Family Hall',detail:'The heart of the family. Make plans, review your rise and decide who deserves a seat at the table.',action:'OPEN FAMILY',tab:'family'},
-    {id:'office',icon:'▤',label:'War Office',desc:'Plan your next operation',title:'War Planning Office',detail:'Choose street jobs, track your story objectives and send specialists into the field.',action:'VIEW OPERATIONS',tab:'jobs'},
+    {id:'office',icon:'▤',label:'War Office',desc:'Plan your next operation',title:'War Planning Office',detail:'Choose street jobs, track your story objectives and send specialists into the field.',action:'VIEW OPERATIONS',tab:'family'},
     {id:'vault',icon:'＄',label:'Cash Vault',desc:'Review family finances',title:'The Cash Vault',detail:'Your family reserves are ready to fund expansion, upgrades and carefully planned operations.',action:'VIEW PORTFOLIO',tab:'empire'},
     {id:'crew',icon:'♟',label:'Crew Quarters',desc:'Recruit and train specialists',title:'Crew Quarters',detail:'Your trusted specialists prepare here. Train them to improve their contribution to the family.',action:'MANAGE THE FAMILY',tab:'family'}
   ]},
@@ -566,11 +551,11 @@ const interiorProfiles = {
   Safehouse:{sign:'◆',subtitle:'SECURE FAMILY RESIDENCE',rooms:[
     {id:'main',icon:'⌂',label:'Safe Room',desc:'A secure place to regroup',title:'Safe Room',detail:'A discreet refuge where trusted family members can regroup away from the streets.',action:'MANAGE FAMILY',tab:'family'},
     {id:'watch',icon:'◉',label:'Watch Room',desc:'Keep an eye on rivals',title:'Watch Room',detail:'Monitor rival pressure and check the districts your family currently controls.',action:'CHECK TERRITORY',tab:'territory'},
-    {id:'briefing',icon:'▤',label:'Briefing Room',desc:'Prepare family operations',title:'Briefing Room',detail:'Review the next operation and choose the right specialist for the job.',action:'PLAN OPERATIONS',tab:'jobs'}
+    {id:'briefing',icon:'▤',label:'Briefing Room',desc:'Prepare family operations',title:'Briefing Room',detail:'Review the next operation and choose the right specialist for the job.',action:'PLAN OPERATIONS',tab:'family'}
   ]},
   Warehouse:{sign:'▦',subtitle:'STORAGE & LOGISTICS',rooms:[
     {id:'main',icon:'▦',label:'Storage Floor',desc:'Family inventory space',title:'Storage Floor',detail:'A broad storage floor supports the family supply network. Property upgrades improve its value to the empire.',action:'VIEW PORTFOLIO',tab:'empire'},
-    {id:'loading',icon:'⇄',label:'Loading Dock',desc:'Goods in transit',title:'Loading Dock',detail:'Deliveries arrive and leave through the loading dock. Keep the operation upgraded and productive.',action:'VIEW OPERATIONS',tab:'jobs'},
+    {id:'loading',icon:'⇄',label:'Loading Dock',desc:'Goods in transit',title:'Loading Dock',detail:'Deliveries arrive and leave through the loading dock. Keep the operation upgraded and productive.',action:'VIEW OPERATIONS',tab:'family'},
     {id:'office',icon:'▤',label:'Logistics Office',desc:'Manage the property',title:'Logistics Office',detail:'Review the warehouse level and its passive income for the family.',action:'MANAGE ASSET',tab:'empire'}
   ]},
   Business:{sign:'＄',subtitle:'FAMILY BUSINESS',rooms:[
@@ -581,7 +566,7 @@ const interiorProfiles = {
   Operations:{sign:'⚙',subtitle:'FAMILY OPERATIONS',rooms:[
     {id:'main',icon:'⚙',label:'Operations Floor',desc:'Daily business activity',title:'Operations Floor',detail:'This operational property supports the family network and its steady flow of work.',action:'VIEW PORTFOLIO',tab:'empire'},
     {id:'office',icon:'▤',label:'Control Office',desc:'Review the operation',title:'Control Office',detail:'Monitor the asset and invest in its next upgrade.',action:'MANAGE ASSET',tab:'empire'},
-    {id:'dispatch',icon:'⇄',label:'Dispatch Room',desc:'Coordinate the crew',title:'Dispatch Room',detail:'Your specialists are ready for new assignments when they are not already in the field.',action:'SEND THE CREW',tab:'jobs'}
+    {id:'dispatch',icon:'⇄',label:'Dispatch Room',desc:'Coordinate the crew',title:'Dispatch Room',detail:'Your specialists are ready for new assignments when they are not already in the field.',action:'SEND THE CREW',tab:'family'}
   ]}
 };
 const cityFacilityProfiles = {
@@ -4580,21 +4565,10 @@ export default function App() {
   const [battleHistory, setBattleHistory] = useState([]);
   const [notice, setNotice] = useState('Welcome home, Don. Your empire starts here.');
   const [activeJob, setActiveJob] = useState(null);
-  const [career, setCareer] = useState(null);
-  const [careerPreview, setCareerPreview] = useState(null);
-  const [secondaryCareer, setSecondaryCareer] = useState(null);
-  const [careerPayAt, setCareerPayAt] = useState(Date.now());
   const [crimeCooldowns, setCrimeCooldowns] = useState({});
   const [crimeArrests, setCrimeArrests] = useState(0);
   const [jailUntil, setJailUntil] = useState(0);
   const [criminalRecord, setCriminalRecord] = useState(false);
-  const [jobSubTab, setJobSubTab] = useState('career');
-  const [manageJobTab, setManageJobTab] = useState('primary');
-  const [manageSection, setManageSection] = useState('home');
-  const [manageShowJobPicker, setManageShowJobPicker] = useState(false);
-  useEffect(() => { if (career?.id) setManageShowJobPicker(false); }, [career?.id]);
-  const [partTimeState,setPartTimeState]=useState({active_jobs:[],completed_tasks:0,daily_limit:10,completed_today:[]});
-  const [partTimeBusy,setPartTimeBusy]=useState(false);
   const [dealerCatalog,setDealerCatalog]=useState([]), [dealerInventory,setDealerInventory]=useState([]), [dealerAccount,setDealerAccount]=useState(null), [dealerLedger,setDealerLedger]=useState([]), [dealerCategory,setDealerCategory]=useState('economy'), [dealerBusy,setDealerBusy]=useState(false);
   const [vehicleMarketListings,setVehicleMarketListings]=useState([]), [myMarketVehicles,setMyMarketVehicles]=useState([]), [vehicleMarketPrice,setVehicleMarketPrice]=useState({}), [vehicleMarketBusy,setVehicleMarketBusy]=useState(false);
   const [bankTransactions,setBankTransactions]=useState([]), [bankBusinessSummary,setBankBusinessSummary]=useState([]), [bankAdminVehicles,setBankAdminVehicles]=useState([]), [bankDebts,setBankDebts]=useState([]), [bankLoans,setBankLoans]=useState([]), [bankCollateral,setBankCollateral]=useState([]), [bankProperties,setBankProperties]=useState([]), [bankVehicles,setBankVehicles]=useState([]), [bankSettings,setBankSettings]=useState(null), [bankTreasury,setBankTreasury]=useState(null), [bankAdminLoans,setBankAdminLoans]=useState([]), [bankAdminDebts,setBankAdminDebts]=useState([]), [bankOwnedAssets,setBankOwnedAssets]=useState([]), [bankProfession,setBankProfession]=useState('taxi'), [bankAssetType,setBankAssetType]=useState('property'), [bankAssetId,setBankAssetId]=useState(''), [bankVehiclePriceId,setBankVehiclePriceId]=useState(''), [bankVehiclePrice,setBankVehiclePrice]=useState(''), [bankDebtUserId,setBankDebtUserId]=useState(''), [bankDebtAmount,setBankDebtAmount]=useState(''), [bankBusy,setBankBusy]=useState(false);
@@ -4694,7 +4668,6 @@ export default function App() {
   const [activeJudges,setActiveJudges]=useState([]);
   const [specialtyTask, setSpecialtyTask] = useState(null);
   const [claimedSpecialtyTask, setClaimedSpecialtyTask] = useState(null);
-  const [policeAlerts, setPoliceAlerts] = useState([]);
   const [specialtyBusy, setSpecialtyBusy] = useState(false);
   const [familyMembers, setFamilyMembers] = useState([]);
   const [jobNow, setJobNow] = useState(Date.now());
@@ -4753,14 +4726,10 @@ export default function App() {
       if(economySnapshotError) console.warn('Economy snapshot:',economySnapshotError.message);
       const loadedEconomyMode=economySnapshot?.mode==='wallet'?'wallet':'legacy';
       let economyBalance=Number(economySnapshot?.wallet_balance);
-      let loadedCrimeState=null, loadedRegularJob=null;
+      let loadedCrimeState=null;
       if(loadedEconomyMode==='wallet'){
-        const [{data:crimeState,error:crimeStateError},{data:regularJob,error:regularJobError}]=await Promise.all([
-          supabase.rpc('get_player_crime_state_wallet_v1'),
-          supabase.rpc('get_active_regular_job_wallet_v1')
-        ]);
+        const {data:crimeState,error:crimeStateError}=await supabase.rpc('get_player_crime_state_wallet_v1');
         if(crimeStateError)console.warn('Crime state:',crimeStateError.message); else loadedCrimeState=crimeState;
-        if(regularJobError)console.warn('Regular job state:',regularJobError.message); else loadedRegularJob=regularJob;
       }
       setEconomyMode(loadedEconomyMode);
       // Rent is claimed through the active economy ledger; never use the legacy cash RPC in wallet mode.
@@ -4795,37 +4764,21 @@ export default function App() {
         if (Array.isArray(data.battleHistory)) setBattleHistory(data.battleHistory);
         if (typeof data.tab === 'string') setTab(data.tab);
         if (data.activeJob && Number.isFinite(data.activeJob.endsAt)) setActiveJob(data.activeJob);
-        if (data.career) { setCareer(data.career); setCareerPreview(data.career.id); }
-        if (data.secondaryCareer) setSecondaryCareer(data.secondaryCareer);
         if (loadedEconomyMode==='wallet' && loadedCrimeState){
           setCrimeCooldowns(loadedCrimeState.cooldowns||{});
           setCrimeArrests(Number(loadedCrimeState.arrests)||0);
           const op=loadedCrimeState.active_operation;
           if(op)setActiveJob({id:'crime-'+op.crime_type,title:op.title,crimeType:op.crime_type,alertId:op.alert_id,scene:op.scene,startedAt:Date.parse(op.started_at),endsAt:Date.parse(op.ends_at)});
-          else if(loadedRegularJob)setActiveJob({id:'job-'+loadedRegularJob.id,regularJobId:loadedRegularJob.id,title:loadedRegularJob.title,scene:loadedRegularJob.scene,startedAt:Date.parse(loadedRegularJob.started_at),endsAt:Date.parse(loadedRegularJob.ends_at),cashReward:Number(loadedRegularJob.cash_reward)||0,respectReward:Number(loadedRegularJob.respect_reward)||0});
           else setActiveJob(null);
         }else{
           if (data.crimeCooldowns) setCrimeCooldowns(data.crimeCooldowns);
           if (Number.isFinite(data.crimeArrests)) setCrimeArrests(data.crimeArrests);
         }
         if (Number.isFinite(data.jailUntil)) setJailUntil(data.jailUntil);
-        setCriminalRecord(Boolean(data.criminalRecord || data.career?.id==='criminal'));
-        if (Number.isFinite(data.careerPayAt)) {
-          const payOption=careerOptions.find(x=>x.id===data.career?.id);
-          const payStart=Math.max(data.careerPayAt,Number(data.jailUntil)||0);
-          const offlineHours=Math.min(24,Math.floor(Math.max(0,Date.now()-payStart)/3600000));
-          if(loadedEconomyMode==='wallet'){
-            // The server payroll RPC owns offline accrual in wallet mode; never credit locally.
-            setCareerPayAt(data.careerPayAt);
-          }else if(payOption?.salary&&offlineHours>0){
-            setCash(v=>v+offlineHours*payOption.salary);
-            setCareerPayAt(payStart+offlineHours*3600000);
-          }else setCareerPayAt(data.careerPayAt);
-        }
+        setCriminalRecord(Boolean(data.criminalRecord));
         if (Array.isArray(data.familyMembers)) setFamilyMembers(data.familyMembers);
         if (Number.isFinite(data.incomeCollectedAt)) setIncomeCollectedAt(data.incomeCollectedAt);
       }
-      if(!saved?.save_data?.career)setTab('jobs');
       setSaveReady(true);
       } catch (loadError) {
         console.error('Player initialization failed:', loadError);
@@ -5136,15 +5089,6 @@ export default function App() {
     setCityStructures((data||[]).filter(b=>publicCityBuildingTypes.includes(b.building_type)));
   }
 
-  useEffect(() => {
-    if(!session?.user?.id||career?.id!=='police')return;
-    supabase.from('job_tasks').select('*').eq('task_type','theft').eq('status','open').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(12).then(({data,error})=>{if(!error)setPoliceAlerts(data||[]);});
-    const channel=supabase.channel('mf-police-dispatch')
-      .on('postgres_changes',{event:'INSERT',schema:'public',table:'job_tasks',filter:'task_type=eq.theft'},payload=>{const task=payload.new;if(task.status==='open')setPoliceAlerts(v=>[task,...v.filter(x=>x.id!==task.id)].slice(0,12));})
-      .on('postgres_changes',{event:'UPDATE',schema:'public',table:'job_tasks'},payload=>{const task=payload.new;if(task.status!=='open')setPoliceAlerts(v=>v.filter(x=>x.id!==task.id));}).subscribe();
-    return ()=>{supabase.removeChannel(channel);};
-  },[session?.user?.id,career?.id]);
-
   useEffect(() => { if(session?.user?.id) refreshFamilyNetwork(); }, [session?.user?.id]);
   useEffect(() => { if(tab==='family'&&session?.user?.id) refreshFamilyNetwork(); }, [tab]);
 
@@ -5166,7 +5110,7 @@ export default function App() {
   useEffect(() => {
     if (!session?.user?.id || !saveReady) return;
     const timer = setTimeout(async () => {
-      const save_data = { cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, activeFamilyBattle, selectedBattleMembers, battleHistory, tab, activeJob, familyMembers, incomeCollectedAt, career, secondaryCareer, careerPayAt, crimeCooldowns, crimeArrests, jailUntil, criminalRecord };
+      const save_data = { cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, activeFamilyBattle, selectedBattleMembers, battleHistory, tab, activeJob, familyMembers, incomeCollectedAt, crimeCooldowns, crimeArrests, jailUntil, criminalRecord };
       if (economyMode==='wallet') {
         const { cash: ignoredCash, ...nonEconomicSaveData } = save_data;
         const { error } = await supabase.rpc('save_player_non_economic_state',{p_save_data:nonEconomicSaveData});
@@ -5179,7 +5123,7 @@ export default function App() {
       }
     }, 700);
     return () => clearTimeout(timer);
-  }, [session?.user?.id, saveReady, economyMode, cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, activeFamilyBattle, selectedBattleMembers, battleHistory, tab, activeJob, familyMembers, incomeCollectedAt, career, secondaryCareer, careerPayAt, crimeCooldowns, crimeArrests, jailUntil, criminalRecord]);
+  }, [session?.user?.id, saveReady, economyMode, cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, activeFamilyBattle, selectedBattleMembers, battleHistory, tab, activeJob, familyMembers, incomeCollectedAt, crimeCooldowns, crimeArrests, jailUntil, criminalRecord]);
 
   useEffect(() => {
     if (!activeJob && !territoryOperation && !pendingRaid && !activeFamilyBattle && !territories.some(t=>t.controlled) && jailUntil<=Date.now()) return;
@@ -5271,64 +5215,6 @@ export default function App() {
     const timer = setInterval(collectIncome, 10000);
     return () => clearInterval(timer);
   }, [session?.user?.id, saveReady, economyMode, incomePerHour, incomeCollectedAt]);
-
-  useEffect(()=>{
-    const option=careerOptions.find(x=>x.id===career?.id);
-    if(!saveReady||!option?.salary)return;
-    if(economyMode==='wallet'){
-      const claimSalary=async()=>{
-        const {data,error}=await supabase.rpc('claim_career_salary_wallet_v1',{p_request_id:crypto.randomUUID()});
-        if(error){console.warn('Server payroll claim:',error.message);return;}
-        if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
-        if(data?.next_pay_at)setCareerPayAt(Date.parse(data.next_pay_at));
-        if(Number(data?.amount)>0)setNotice(`PAYDAY · Your ${option.title} salary added ${Number(data.amount).toLocaleString('en-US')}.`);
-      };
-      claimSalary();
-      const timer=setInterval(claimSalary,60000);
-      return ()=>clearInterval(timer);
-    }
-    if(Date.now()<jailUntil)return;
-    const timer=setInterval(()=>{
-      const now=Date.now();const hours=Math.floor(Math.max(0,now-careerPayAt)/3600000);
-      if(hours>0){const earned=hours*option.salary;setCash(v=>v+earned);setCareerPayAt(v=>v+hours*3600000);setNotice(`PAYDAY · Your ${option.title} salary added ${earned.toLocaleString('en-US')}.`);}
-    },60000);
-    return ()=>clearInterval(timer);
-  },[saveReady,economyMode,session?.user?.id,career?.id,careerPayAt,jailUntil]);
-
-  async function loadPartTimeState(){
-    if(economyMode!=='wallet')return;
-    const {data,error}=await supabase.rpc('get_part_time_jobs_wallet_v1');
-    if(error){setNotice('Could not load part-time jobs: '+error.message);return;}
-    setPartTimeState(data||{active_jobs:[],completed_tasks:0,daily_limit:10,completed_today:[]});
-  }
-  async function runPartTimeAction(action,jobId,taskId=null){
-    if(partTimeBusy)return;
-    setPartTimeBusy(true);
-    try{
-      const {data,error}=await supabase.rpc('part_time_job_action_wallet_v1',{
-        p_action:action,p_job_id:jobId,p_task_id:taskId,p_request_id:crypto.randomUUID()
-      });
-      if(error){
-        const messages={
-          PART_TIME_JOB_ALREADY_ACTIVE:'This part-time job is already active.',
-          PART_TIME_JOB_LIMIT_REACHED:'You can have up to three part-time jobs.',
-          ONE_PART_TIME_JOB_ALLOWED_WITH_MAIN_CAREER:'With a job in another category, only one part-time job is allowed.',
-          PART_TIME_JOBS_MUST_BE_REDUCED_TO_ONE:'Leave all but one part-time job before choosing a main career.',
-          PART_TIME_JOB_NOT_ACTIVE:'This part-time job is not active.',
-          TASK_ALREADY_COMPLETED:'You have already completed this task today.',
-          DAILY_TASK_LIMIT_REACHED:'You have reached the daily limit of 10 tasks.',
-          UNKNOWN_PART_TIME_TASK:'This task is not available for this job.'
-        };
-        setNotice(messages[error.message]||('Part-time action failed: '+error.message));
-        return;
-      }
-      if(action==='complete'&&Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
-      await loadPartTimeState();
-      if(action==='add')setNotice('Part-time job added to your career.');
-      else if(action==='remove')setNotice('Part-time job removed.');
-      else setNotice('Task completed. $'+Number(data?.amount||0).toLocaleString('en-US')+' added to your wallet.');
-    }finally{setPartTimeBusy(false);}
-  }
 
   const active = buildings.find(b => b.id === selected);
   const interiorProfile = insideBuilding ? getInteriorProfile(insideBuilding) : interiorProfiles.HQ;
@@ -5879,42 +5765,8 @@ export default function App() {
     const {error}=await supabase.from('family_memberships').delete().eq('user_id',session.user.id).eq('family_id',networkFamily.id);
     if(error){setFamilyNotice(error.message);return;}setFamilyNotice('You left the family.');await refreshFamilyNetwork();
   }
-  async function startJob(job) {
-    if (!career || Date.now()<jailUntil || activeJob || territoryOperation || activeFamilyBattle || pendingRaid) return;
-    const lockReason = jobLock(job);
-    if (lockReason) { setNotice(lockReason); return; }
-    if(economyMode==='wallet'){
-      const {data,error}=await supabase.rpc('start_regular_job_wallet_v1',{p_job_id:job.id,p_request_id:crypto.randomUUID()});
-      if(error){setNotice('Could not start job: '+error.message);return;}
-      setActiveJob({id:'job-'+data.id,regularJobId:data.id,title:data.title,scene:data.scene,startedAt:Date.parse(data.started_at),endsAt:Date.parse(data.ends_at),cashReward:Number(data.cash_reward)||0,respectReward:Number(data.respect_reward)||0});
-      setJobNow(Date.now());setNotice('Your crew is on the move. Stay sharp, Don.');return;
-    }
-    const driverLevels = familyMembers.filter(m => m.role === 'Driver').reduce((n,m) => n + (m.level || 1), 0);
-    const enforcerLevels = familyMembers.filter(m => m.role === 'Enforcer').reduce((n,m) => n + (m.level || 1), 0);
-    const accountantLevels = familyMembers.filter(m => m.role === 'Accountant').reduce((n,m) => n + (m.level || 1), 0);
-    const duration = Math.max(6000, Math.round(job.duration * Math.max(.6, 1 - driverLevels * .05)));
-    const cashReward = Math.round(job.cashReward * (1 + accountantLevels * .08));
-    const respectReward = Math.round(job.respectReward * (1 + enforcerLevels * .1));
-    const startedAt = Date.now();
-    setActiveJob({ id: job.id, title: job.title, scene:job.scene, startedAt, endsAt: startedAt + duration, cashReward, respectReward });
-    setJobNow(startedAt);
-    setNotice('Your crew is on the move. Stay sharp, Don.');
-  }
-
   async function claimJob() {
     if (!activeJob || Date.now() < activeJob.endsAt) return;
-
-    if(activeJob.regularJobId && economyMode==='wallet'){
-      const {data,error}=await supabase.rpc('resolve_regular_job_wallet_v1',{
-        p_operation_id:activeJob.regularJobId,p_request_id:crypto.randomUUID()
-      });
-      if(error){setNotice(error.message||'Could not settle this job.');return;}
-      if(Number.isFinite(Number(data.balance)))setCash(Number(data.balance));
-      if(Number.isFinite(Number(data.respect)))setRespect(Number(data.respect));
-      setActiveJob(null);
-      setNotice('Job completed. +'+Number(data.amount||0).toLocaleString('en-US')+' cash and +'+Number(data.respect||0).toLocaleString('en-US')+' respect.');
-      return;
-    }
 
     if(activeJob.crimeType && economyMode==='wallet'){
       const {data,error}=await supabase.rpc('resolve_crime_operation_wallet_v1',{
@@ -5927,8 +5779,6 @@ export default function App() {
       setCrimeCooldowns(data.cooldowns||{});
       setJailUntil(data.jail_until?Date.parse(data.jail_until):0);
       setCriminalRecord(Boolean(data.criminal_record));
-      setCareer(data.career_id?{id:data.career_id,rank:Number(data.career_rank)||0}:null);
-      if(!data.career_id)setSecondaryCareer(null);
       setActiveJob(null);
       if(data.caught){
         const jailText=data.jailed
@@ -5941,24 +5791,6 @@ export default function App() {
         setNotice('OPERATION SUCCESSFUL · +$'+Number(data.reward||0).toLocaleString('en-US')+' · +'+Number(data.respect||0)+' RESPECT.');
       }
       return;
-    }
-
-    if(activeJob.alertId){
-      const {data:alert}=await supabase.from('job_tasks').select('status').eq('id',activeJob.alertId).maybeSingle();
-      if(alert?.status==='completed'){
-        const {data:saved}=await supabase.from('game_saves').select('save_data').eq('user_id',session.user.id).maybeSingle();
-        const d=saved?.save_data||{};
-        setCash(Number(d.cash??cash));
-        setCrimeArrests(Number(d.crimeArrests??crimeArrests));
-        setCrimeCooldowns(d.crimeCooldowns||{});
-        setJailUntil(Number(d.jailUntil??0));
-        setCriminalRecord(Boolean(d.criminalRecord));
-        setCareer(d.career??career);
-        setSecondaryCareer(d.secondaryCareer??null);
-        setActiveJob(null);
-        setNotice('BUSTED · Police intercepted your operation. Your arrest and sentence have been recorded.');
-        return;
-      }
     }
 
     if(activeJob.crimeType){
@@ -5980,10 +5812,8 @@ export default function App() {
           setCash(v=>Math.max(0,v-fine));
           setNotice('BUSTED BY THE POLICE · Fine $ '+fine.toLocaleString('en-US')+'. Repeat arrests increase the penalty.');
         }
-        if(['municipal','bank','police'].includes(career?.id)){setCareer(null);setSecondaryCareer(null);}
       }else{
         setCash(v=>v+crime.reward);setRespect(v=>v+crime.respect);
-        if(career?.id==='criminal')setCareer(v=>({...v,rank:Math.min(3,(v?.rank||1)+(crime.rank===(v?.rank||1)?1:0))}));
         setNotice(crime.title.toUpperCase()+' SUCCESSFUL · +'+crime.reward.toLocaleString('en-US')+' · +'+crime.respect+' RESPECT.');
       }
       return;
@@ -6488,103 +6318,7 @@ export default function App() {
     if(Number.isFinite(Number(data.balance)))setCash(Number(data.balance));
     await loadCarDealerDashboard();
   }
-  async function confirmCareer(){
-    const option=careerOptions.find(x=>x.id===careerPreview);
-    if(!option||activeJob||Date.now()<jailUntil)return;
-    if(option.entryTab){
-      setJobSubTab(option.entryTab);
-      if(option.entryTab==='taxi')await loadTaxiDashboard();
-      else if(option.entryTab==='realestate')await loadRealEstateDashboard();
-      else if(option.entryTab==='gunshop')await loadGunShopDashboard();
-      setNotice(`${option.title.toUpperCase()} · Complete the registration or eligibility steps in this section.`);
-      return;
-    }
-    if(option.id==='car_dealer'&&cash<5000){setNotice('You need at least $5,000 available cash to become a car dealer.');return;}
-    const requestedSecondary=option.id==='bank'&&secondaryCareer==='property'?'property':null;
-    if(economyMode==='wallet'){
-      const {data,error}=await supabase.rpc('confirm_player_career_wallet_v1',{
-        p_career_id:option.id,p_secondary_career:requestedSecondary,p_request_id:crypto.randomUUID()
-      });
-      if(error){setNotice('Career confirmation failed: '+error.message);return;}
-      setCareer({id:data.career_id,rank:data.career_rank});
-      setSecondaryCareer(data.secondary_career||null);
-      setCareerPayAt(data.next_pay_at?Date.parse(data.next_pay_at):Date.now());
-      if(data.criminal_record)setCriminalRecord(true);
-    }else{
-      if(criminalRecord&&option.id!=='criminal'){setNotice('A criminal record permanently blocks government employment.');return;}
-      setCareer({id:option.id,rank:career?.id===option.id?(career.rank||0):(option.id==='criminal'?1:0)});
-      setSecondaryCareer(requestedSecondary);
-      setCareerPayAt(Date.now());if(option.id==='criminal')setCriminalRecord(true);
-    }
-    setJobSubTab(option.id==='car_dealer'?'career':'specialty');
-    if(option.id==='car_dealer')await loadCarDealerDashboard();
-    setNotice(`${option.title.toUpperCase()} CONFIRMED. Your career is now active.`);
-  }
-  async function loadSpecialtyTasks(){
-    if(!career||!session?.user?.id)return;
-    if(career.id==='police'){
-      const {data,error}=await supabase.from('job_tasks').select('*').eq('task_type','theft').eq('status','open').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(12);
-      if(!error)setPoliceAlerts(data||[]);
-    } else if(career.id==='bank'||career.id==='municipal'){
-      const {data,error}=await supabase.rpc('get_or_create_staff_task',{p_type:career.id});
-      if(!error)setSpecialtyTask(data);else setNotice('Could not load work task: '+error.message);
-    }
-  }
-  async function acceptSpecialtyTask(task){
-    setSpecialtyBusy(true);
-    const {data,error}=await supabase.rpc('claim_job_task',{p_task_id:task.id});
-    setSpecialtyBusy(false);
-    if(error){setNotice(error.message);loadSpecialtyTasks();return false;}
-    setClaimedSpecialtyTask(data);setSpecialtyTask(data);setNotice('Task assigned. Complete the duty to receive your bonus.');return true;
-  }
-  async function completeSpecialtyTaskWallet(task){
-    const {data,error}=await supabase.rpc('complete_job_task_wallet_v1',{
-      p_task_id:task.id,p_request_id:crypto.randomUUID()
-    });
-    if(error)throw error;
-    if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
-    if(Number.isFinite(Number(data?.respect)))setRespect(Number(data.respect));
-    return data;
-  }
-  async function respondToPoliceAlert(task){
-    const accepted=await acceptSpecialtyTask(task);if(!accepted)return;
-    setSpecialtyBusy(true);
-    try{
-      let data;
-      if(economyMode==='wallet'){
-        data=await completeSpecialtyTaskWallet(task);
-      }else{
-        const result=await supabase.rpc('complete_job_task',{p_task_id:task.id});
-        if(result.error)throw result.error;
-        data=result.data;
-        setCash(v=>v+Number(data?.reward||0));setRespect(v=>v+3);
-      }
-      setClaimedSpecialtyTask(null);
-      setNotice('ARREST CONFIRMED · POLICE BONUS +$'+Number(data?.reward||0).toLocaleString('en-US'));
-    }catch(error){setNotice(error.message||'Could not complete the police task.');}
-    finally{setSpecialtyBusy(false);}
-  }
-  async function finishSpecialtyTask(){
-    if(!claimedSpecialtyTask)return;
-    setSpecialtyBusy(true);
-    try{
-      let data;
-      if(economyMode==='wallet'){
-        data=await completeSpecialtyTaskWallet(claimedSpecialtyTask);
-      }else{
-        const result=await supabase.rpc('complete_job_task',{p_task_id:claimedSpecialtyTask.id});
-        if(result.error)throw result.error;
-        data=result.data;
-        setCash(v=>v+Number(data?.reward||0));
-        if(data?.task_type==='theft')setRespect(v=>v+3);
-      }
-      setNotice('DUTY COMPLETE · BONUS +$'+Number(data?.reward||0).toLocaleString('en-US'));
-      setClaimedSpecialtyTask(null);setSpecialtyTask(null);loadSpecialtyTasks();
-    }catch(error){setNotice(error.message||'Could not complete this task.');}
-    finally{setSpecialtyBusy(false);}
-  }
   async function startCrime(crime){
-    if(!career||career.id!=='criminal'){setNotice('Only players with the criminal career can access criminal operations.');return;}
     if(activeJob||territoryOperation||activeFamilyBattle||pendingRaid||Date.now()<jailUntil)return;
     if(crime.familySpecialty&&economyMode!=='wallet'){setNotice('This family trade operation is locked until the secure wallet economy is activated.');return;}
     if(economyMode==='wallet'){
@@ -6596,9 +6330,6 @@ export default function App() {
       setJobNow(Date.now());setNotice(data.title.toUpperCase()+' STARTED. Police units have been alerted.');
       return;
     }
-    if(career.id==='police'){setNotice('Police officers cannot take part in criminal operations.');return;}
-    if(crime.rank>1&&(career.id!=='criminal'||(career.rank||1)<crime.rank)){setNotice('Advance through the previous criminal stage first.');return;}
-    if(career.id!=='criminal'&&crime.rank>1){setNotice('Only the criminal career can progress to home and bank robberies.');return;}
     if((crimeCooldowns[crime.id]||0)>Date.now()){setNotice('This operation is cooling down.');return;}
     const startedAt=Date.now();
     const begin=async()=>{
@@ -6624,7 +6355,7 @@ export default function App() {
       <div className="season"><span>SEASON 01</span><strong>THE RISE</strong><small>NEW YORK · 1928</small></div>
     </section>}
 
-    <nav className="tabs game-nav">{[['city','🏠','CITY'],['empire','🏛️','EMPIRE'],['market','🏘️','HOUSING'],['territory','🚩','TERRITORY'],['family','♟️','FAMILY'],['wars','⚔️','WARS'],['jobs','▦','MANAGE'],['rankings','🏆','RANKINGS']].map(([id,icon,label])=><button key={id} className={tab===id?'active':''} onClick={()=>{if(id==='jobs'){setTab('jobs');setManageShowJobPicker(false);setManageJobTab('primary');setManageSection(career||secondaryCareer?'home':'jobs');loadPartTimeState();}else setTab(id);}}><span>{icon}</span><small>{label}</small></button>)}</nav>
+    <nav className="tabs game-nav">{[['city','🏠','CITY'],['empire','🏛️','EMPIRE'],['market','🏘️','HOUSING'],['territory','🚩','TERRITORY'],['family','♟️','FAMILY'],['wars','⚔️','WARS'],['rankings','🏆','RANKINGS']].map(([id,icon,label])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}><span>{icon}</span><small>{label}</small></button>)}</nav>
     {tab === 'city' && <section className="content-grid city-screen">
       <div className="city-panel map-full-panel">
         <div className="mf-game-hud">
@@ -6637,7 +6368,7 @@ export default function App() {
           </div>
           <div className="mf-resource-bar">
             <div className="mf-resource cash"><span className="mf-resource-icon">💵</span><span><small>CASH</small><b>$ {cash.toLocaleString('en-US')}</b></span><button aria-label="Cash options" onClick={()=>setTab('market')}>+</button></div>
-            <div className="mf-resource respect"><span className="mf-resource-icon">⭐</span><span><small>RESPECT</small><b>{respect.toLocaleString('en-US')}</b></span><button aria-label="Respect options" onClick={()=>setTab('jobs')}>+</button></div>
+            <div className="mf-resource respect"><span className="mf-resource-icon">⭐</span><span><small>RESPECT</small><b>{respect.toLocaleString('en-US')}</b></span><button aria-label="Respect options" onClick={()=>setTab('family')}>+</button></div>
             <div className="mf-resource power"><span className="mf-resource-icon">⚡</span><span><small>POWER</small><b>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')}</b></span><button aria-label="Power options" onClick={()=>setTab('empire')}>+</button></div>
             <div className="mf-resource income"><span className="mf-resource-icon">📈</span><span><small>INCOME / H</small><b>$ {incomePerHour.toLocaleString('en-US')}</b></span><button aria-label="Income options" onClick={()=>setTab('empire')}>+</button></div>
           </div>
@@ -6741,338 +6472,6 @@ export default function App() {
       <h3 className="family-section-title">CHALLENGE A RIVAL</h3><div className="battle-opponents">{battleOpponents.map(o=><article className="battle-opponent" key={o.id}><div className="battle-opponent-top"><span className="job-type">RIVAL FAMILY</span><b>{o.power} PWR</b></div><h3>{o.name}</h3><p className="muted">Territory: {o.district}</p><div className="detail-row"><span>Required Respect</span><b>{o.requiredRespect}</b></div><div className="detail-row"><span>Operation cost</span><b>$ {o.cost.toLocaleString('en-US')}</b></div><div className="battle-reward">VICTORY REWARD <strong>$ {o.reward.toLocaleString('en-US')} + {o.respectReward} RESPECT</strong></div><button className="gold-button" disabled={Boolean(activeFamilyBattle||activeJob||territoryOperation||pendingRaid)||!selectedBattleMembers.length||respect<o.requiredRespect||cash<o.cost} onClick={()=>launchFamilyBattle(o)}>{activeFamilyBattle||activeJob||territoryOperation||pendingRaid?'CREW BUSY':!selectedBattleMembers.length?'SELECT A STRIKE TEAM':respect<o.requiredRespect?'NEED MORE RESPECT':cash<o.cost?'NOT ENOUGH CASH':'START FAMILY BATTLE ↗'}</button></article>)}</div>
       {battleHistory.length>0&&<><h3 className="family-section-title">RECENT BATTLES</h3><div className="battle-history">{battleHistory.map(b=><div key={b.id}><span>{b.won?'VICTORY':'DEFEAT'}</span><b>{b.opponent}</b><small>{b.power} vs {b.enemyPower} PWR</small></div>)}</div></>}
       <div className="notice">{notice}</div>
-    </section>}
-    {tab === 'jobs' && <section className="simple-panel jobs-career-panel manage-career-shell">
-      {(career || secondaryCareer) && manageSection==='home' && <div className="manage-home-menu"><p className="eyebrow">PLAYER MANAGEMENT</p><h2>MANAGE</h2><div className="manage-home-grid"><button onClick={()=>{setManageSection('jobs');setManageShowJobPicker(false);}}><span>💼</span><b>MY JOBS</b><small>Manage your registered careers</small></button><button onClick={()=>setManageSection('garage')}><span>🚘</span><b>GARAGE</b><small>Your vehicles and collection</small></button><button onClick={()=>setManageSection('properties')}><span>🏠</span><b>MY PROPERTIES</b><small>Your homes and real estate</small></button></div></div>}
-      {manageSection==='garage' && <div className="manage-placeholder"><button className="manage-back-button" onClick={()=>setManageSection('home')}>← BACK</button><h2>GARAGE</h2><p>Garage management will be designed in a later update.</p></div>}
-      {manageSection==='properties' && <div className="manage-placeholder"><button className="manage-back-button" onClick={()=>setManageSection('home')}>← BACK</button><h2>MY PROPERTIES</h2><p>Property management will be designed in a later update.</p></div>}
-      {manageSection==='jobs' && ((!career && !secondaryCareer) || manageShowJobPicker ? <></> : <div className="manage-my-jobs">
-        <div className="manage-panel-heading"><div><p className="eyebrow">PLAYER MANAGEMENT</p><h2>MY JOBS</h2></div><button className="manage-back-button" onClick={()=>setManageSection('home')}>← BACK</button><span className="manage-count">{(career?1:0)+(secondaryCareer?1:0)+(partTimeState.active_jobs||[]).length} ACTIVE</span></div>
-        <div className="manage-job-tabs">
-          {career && <button className={manageJobTab==='primary'?'active':''} onClick={()=>setManageJobTab('primary')}><span>💼</span>{career.title || career.name || 'MAIN JOB'}</button>}
-          {secondaryCareer && <button className={manageJobTab==='secondary'?'active':''} onClick={()=>setManageJobTab('secondary')}><span>📋</span>{secondaryCareer.title || secondaryCareer.name || 'SECOND JOB'}</button>}
-          {(partTimeState.active_jobs||[]).map(item=>{const job=partTimeJobCatalog.find(entry=>entry.id===item.job_id);return job?<button key={item.job_id} className={manageJobTab==='parttime:'+item.job_id?'active':''} onClick={()=>setManageJobTab('parttime:'+item.job_id)}><span>{job.icon}</span>{job.title}</button>:null;})}
-          <button className="manage-add-job" onClick={()=>{setManageShowJobPicker(true);setJobSubTab('career');}} aria-label="Add job">＋</button>
-        </div>
-        <div className="manage-job-summary">
-          <span className="manage-job-summary-icon">{manageJobTab==='secondary'?'📋':'💼'}</span>
-          <div><small>REGISTERED CAREER</small><h3>{manageJobTab==='secondary'?(secondaryCareer?.title||secondaryCareer?.name||secondaryCareer?.id):manageJobTab.startsWith('parttime:')?(partTimeJobCatalog.find(entry=>entry.id===manageJobTab.slice(9))?.title||'PART-TIME JOB'):(career?.title||career?.name||career?.id||'No registered job')}</h3><p>این شغل در پروفایل بازیکن ثبت شده است. برای انتخاب شغل دیگر از تب + استفاده کن.</p></div>
-        </div>
-      </div>)}
-      {manageSection==='jobs' && ((!career && !secondaryCareer) || manageShowJobPicker) && <div className="manage-picker-heading"><button className="manage-back-button" onClick={()=>{setManageShowJobPicker(false);setManageSection('home');}} disabled={!career&&!secondaryCareer}>← BACK</button><div><p className="eyebrow">CAREER OFFICE · EMPLOYMENT & UNDERWORLD</p><h2>{career||secondaryCareer?'ADD A JOB':'CHOOSE YOUR FIRST JOB'}</h2></div></div>}
-      {manageSection==='jobs' && ((!career && !secondaryCareer) || manageShowJobPicker) && <div className="manage-job-picker-content"><p className="eyebrow">CAREER OFFICE · EMPLOYMENT & UNDERWORLD</p><div className="job-subnav"><button className={jobSubTab==='career'?'active':''} onClick={()=>setJobSubTab('career')}>CAREER</button><button className={jobSubTab==='parttime'?'active':''} onClick={()=>{setJobSubTab('parttime');loadPartTimeState();}}>PART-TIME</button>{career&&['police','bank','municipal','criminal'].includes(career.id)&&<button className={jobSubTab==='specialty'?'active':''} onClick={()=>{setJobSubTab('specialty');loadSpecialtyTasks();}}>JOB SPECIALTY</button>}<button className={jobSubTab==='taxi'?'active':''} onClick={()=>{setJobSubTab('taxi');loadTaxiDashboard();}}>TAXI COMPANY</button><button className={jobSubTab==='citymarket'?'active':''} onClick={()=>{setJobSubTab('citymarket');loadVehicleMarket();loadRealEstateDashboard();}}>CITY MARKET</button><button className={jobSubTab==='vehiclemarket'?'active':''} onClick={()=>{setJobSubTab('vehiclemarket');loadVehicleMarket();}}>CAR MARKET</button><button className={jobSubTab==='realestate'?'active':''} onClick={()=>{setJobSubTab('realestate');loadRealEstateDashboard();}}>REAL ESTATE</button><button className={jobSubTab==='gunshop'?'active':''} onClick={()=>{setJobSubTab('gunshop');loadGunShopDashboard();}}>GUN SHOP</button><button className={jobSubTab==='generalshop'?'active':''} onClick={()=>{setJobSubTab('generalshop');loadGeneralShopDashboard();}}>MY SHOPS</button><button className={jobSubTab==='bank'?'active':''} onClick={()=>{setJobSubTab('bank');loadBankDashboard();}}>BANK</button>{isCityAdmin&&<button className={jobSubTab==='catalogs'?'active':''} onClick={()=>{setJobSubTab('catalogs');loadAdminBusinessCatalogs();}}>BUSINESS CATALOGS</button>}</div>{jobSubTab==='parttime'&&<div className="job-specialty-view part-time-dashboard">
-      <p className="eyebrow">NEXORA CITY · FLEXIBLE EMPLOYMENT</p><h2>PART-TIME JOBS</h2>
-      <p className="muted">Choose practical entry-level work. No diploma or previous career is required. You are paid only when a task is completed; there is no fixed salary.</p>
-      <div className="taxi-summary part-time-summary">
-        <div><span>DAILY TASKS COMPLETED</span><b>{Number(partTimeState.completed_tasks||0)} / 10</b></div>
-        <div><span>ACTIVE PART-TIME JOBS</span><b>{(partTimeState.active_jobs||[]).length}</b></div>
-        <div><span>HOURLY PAY RANGE</span><b>$50 – $100</b></div>
-      </div>
-      <div className="part-time-rules">
-        <div><b>NO DIPLOMA REQUIRED</b><span>All listed jobs are available without university education.</span></div>
-        <div><b>FLEXIBLE CAREER</b><span>Up to 3 part-time jobs at once, or 1 part-time job alongside a job from another category.</span></div>
-        <div><b>PAY PER TASK</b><span>Each task has an estimated duration. Its reward is calculated from that job's hourly rate.</span></div>
-        <div><b>DAILY LIMIT</b><span>You can complete up to 10 tasks per day across all your part-time jobs.</span></div>
-      </div>
-      <h3 className="family-section-title">YOUR ACTIVE PART-TIME JOBS</h3>
-      {(partTimeState.active_jobs||[]).length===0?<div className="empty-crew">You have not selected a part-time job yet. Choose one from the available jobs below.</div>:<div className="part-time-active-list">
-        {(partTimeState.active_jobs||[]).map(active=>{const job=partTimeJobCatalog.find(item=>item.id===active.job_id);if(!job)return null;return <article className="part-time-active-card" key={job.id}>
-          <div className="part-time-job-heading"><span className="part-time-job-icon">{job.icon}</span><div><h3>{job.title}</h3><small>{'$'+job.rate} / HOUR · TASK-BASED PAY</small></div><button className="muted-action" disabled={partTimeBusy} onClick={()=>runPartTimeAction('remove',job.id)}>LEAVE JOB</button></div>
-          <p className="muted">{job.description}</p>
-          <div className="part-time-task-list">{job.tasks.map(([id,title,minutes])=>{const done=(partTimeState.completed_today||[]).some(item=>item.task_id===id);const reward=Math.ceil(job.rate*minutes/60);return <div className="part-time-task-row" key={id}>
-            <div><b>{title}</b><small>{minutes} MIN · {'$'+reward} REWARD</small></div>
-            {done?<span className="part-time-done">COMPLETED ✓</span>:<button className="gold-button" disabled={partTimeBusy||Number(partTimeState.completed_tasks||0)>=10} onClick={()=>runPartTimeAction('complete',job.id,id)}>COMPLETE TASK</button>}
-          </div>;})}</div>
-        </article>;})}
-      </div>}
-      <h3 className="family-section-title">AVAILABLE PART-TIME JOBS</h3>
-      <div className="crime-grid part-time-job-grid">{partTimeJobCatalog.map(job=>{const active=(partTimeState.active_jobs||[]).some(item=>item.job_id===job.id);const hasOtherCareer=Boolean(career?.id);const maxJobs=hasOtherCareer?1:3;const canAdd=(partTimeState.active_jobs||[]).length<maxJobs;return <article className="crime-card part-time-job-card" key={job.id}>
-        <div className="part-time-job-title"><span>{job.icon}</span><div><h3>{job.title}</h3><small>{'$'+job.rate} / HOUR</small></div></div>
-        <p className="muted">{job.description}</p>
-        <div className="part-time-task-preview"><b>EXAMPLE TASKS</b>{job.tasks.map(([id,title,minutes])=><div key={id}><span>{title}</span><strong>{'$'+Math.ceil(job.rate*minutes/60)}</strong></div>)}</div>
-        <button className={active?'muted-action':'gold-button'} disabled={active||!canAdd||partTimeBusy} onClick={()=>runPartTimeAction('add',job.id)}>{active?'JOB SELECTED':!canAdd?'JOB SLOT FULL':'SELECT THIS JOB'}</button>
-      </article>;})}</div>
-      <p className="muted part-time-footnote">Task rewards are paid instantly to your wallet after server verification. The 10-task daily limit is shared across every part-time job and resets at 00:00 UTC.</p>
-    </div>}{jobSubTab==='citymarket'&&<div className="job-specialty-view city-market-dashboard">
-      <p className="eyebrow">NEXORA CITY · SHARED PLAYER MARKET</p><h2>CITY MARKET</h2>
-      <p className="muted">A single marketplace for player-owned property and vehicles. Every completed purchase is settled through the secure city wallet, with ownership updated in the same transaction.</p>
-      <div className="taxi-summary"><div><span>ACTIVE PROPERTY LISTINGS</span><b>{realEstateListings.filter(x=>x.status==='active').length}</b></div><div><span>ACTIVE VEHICLE LISTINGS</span><b>{vehicleMarketListings.filter(x=>x.status==='active').length}</b></div><div><span>YOUR WALLET</span><b>$ {Number(cash||0).toLocaleString('en-US')}</b></div></div>
-      <div className="taxi-vehicle-form"><button className="gold-button" disabled={vehicleMarketBusy||realEstateBusy} onClick={()=>{loadVehicleMarket();loadRealEstateDashboard();}}>REFRESH CITY MARKET</button></div>
-      <h3 className="family-section-title">PROPERTY MARKET</h3>
-      {realEstateListings.filter(x=>x.status==='active').length===0?<div className="empty-crew">No active property listings are available.</div>:<div className="crime-grid">{realEstateListings.filter(x=>x.status==='active').map(item=>{const unit=item.unit;const ownershipValid=Boolean(unit?.owner_id&&unit.owner_id===item.owner_id);return <article className="crime-card" key={'property-'+item.id}><p className="eyebrow">REAL ESTATE</p><h3>{unit?.building?.name||'CITY PROPERTY'} · {unit?.property_use==='shop'?'COMMERCIAL UNIT':'UNIT'} {unit?.unit_number??'—'}</h3><div className="detail-row"><span>District</span><b>{unit?.building?.neighborhood||'City district'}</b></div><div className="detail-row"><span>Floor</span><b>{unit?.floor_number??'—'}</b></div><div className="detail-row"><span>Asking price</span><b>$ {Number(item.asking_price).toLocaleString('en-US')}</b></div>{item.owner_id===session.user.id?<button className="muted-action" disabled={realEstateBusy} onClick={()=>revokeRealEstateMandate(item.id)}>REVOKE YOUR LISTING</button>:<button className="gold-button" disabled={realEstateBusy||!ownershipValid||cash<Number(item.asking_price)} onClick={()=>buyRealEstateListing(item.id)}>{!ownershipValid?'UNAVAILABLE':cash<Number(item.asking_price)?'INSUFFICIENT FUNDS':'BUY PROPERTY'}</button>}</article>;})}</div>}
-      <h3 className="family-section-title">PLAYER VEHICLE MARKET</h3>
-      {vehicleMarketListings.filter(x=>x.status==='active').length===0?<div className="empty-crew">No player vehicles are currently listed for sale.</div>:<div className="crime-grid">{vehicleMarketListings.filter(x=>x.status==='active').map(item=><article className="crime-card" key={'vehicle-'+item.id}><p className="eyebrow">PLAYER VEHICLE</p><h3>{item.make_model}</h3><div className="detail-row"><span>Condition</span><b>{item.condition_percent}%</b></div><div className="detail-row"><span>Asking price</span><b>$ {Number(item.asking_price).toLocaleString('en-US')}</b></div>{item.seller_id===session.user.id?<button className="muted-action" disabled={vehicleMarketBusy} onClick={()=>cancelMarketListing(item)}>CANCEL YOUR LISTING</button>:<button className="gold-button" disabled={vehicleMarketBusy||cash<Number(item.asking_price)} onClick={()=>buyMarketVehicle(item)}>{cash<Number(item.asking_price)?'NOT ENOUGH CASH':'BUY VEHICLE'}</button>}</article>)}</div>}
-      <p className="muted">To publish a property, use REAL ESTATE. To publish a vehicle, use CAR MARKET. Both appear here automatically.</p>
-    </div>}
-    {jobSubTab==='vehiclemarket'&&<div className="job-specialty-view">
-      <p className="eyebrow">NEXORA CITY · PLAYER-TO-PLAYER MARKET</p><h2>VEHICLE MARKET</h2>
-      <p className="muted">Buy and sell vehicles owned by real players. Payment and ownership transfer happen together through the secure city wallet.</p>
-      <h3 className="family-section-title">CITY MARKET · {vehicleMarketListings.length} LISTINGS</h3>
-      <div className="crime-grid">{vehicleMarketListings.filter(x=>x.seller_id!==session.user.id).map(item=><article className="crime-card" key={item.id}><h3>{item.make_model}</h3><div className="detail-row"><span>Condition</span><b>{item.condition_percent}%</b></div><div className="detail-row"><span>Asking price</span><b>$ {Number(item.asking_price).toLocaleString('en-US')}</b></div><button className="gold-button" disabled={vehicleMarketBusy||cash<Number(item.asking_price)} onClick={()=>buyMarketVehicle(item)}>{cash<Number(item.asking_price)?'NOT ENOUGH CASH':'BUY VEHICLE'}</button></article>)}</div>
-      {!vehicleMarketListings.some(x=>x.seller_id!==session.user.id)&&<p className="muted">No player vehicles are currently listed for sale.</p>}
-      <h3 className="family-section-title">YOUR GARAGE · {myMarketVehicles.length} AVAILABLE</h3>
-      <div className="crime-grid">{myMarketVehicles.map(vehicle=><article className="crime-card" key={vehicle.id}><h3>{vehicle.make_model}</h3><div className="detail-row"><span>Plate</span><b>{vehicle.plate}</b></div><div className="detail-row"><span>Condition</span><b>{vehicle.condition_percent}%</b></div><input type="number" min="1" value={vehicleMarketPrice[vehicle.id]??''} placeholder="Asking price ($)" onChange={e=>setVehicleMarketPrice(v=>({...v,[vehicle.id]:e.target.value}))}/><button className="gold-button" disabled={vehicleMarketBusy} onClick={()=>listMyVehicle(vehicle)}>LIST VEHICLE</button></article>)}</div>
-      {!myMarketVehicles.length&&<p className="muted">You have no available vehicles in your garage.</p>}
-      <h3 className="family-section-title">YOUR ACTIVE LISTINGS</h3>
-      {vehicleMarketListings.filter(x=>x.seller_id===session.user.id).map(item=><div className="detail-row" key={item.id}><span>{item.make_model} · $ {Number(item.asking_price).toLocaleString('en-US')}</span><button className="muted-action" disabled={vehicleMarketBusy} onClick={()=>cancelMarketListing(item)}>CANCEL LISTING</button></div>)}
-    </div>}
-      {jobSubTab==='catalogs'&&isCityAdmin&&<div className="job-specialty-view"><p className="eyebrow">ROOT ADMIN · NEXORA CITY</p><h2>Business Catalog Management</h2><p className="muted">Manage vehicle and gun-shop products from one place. Changes affect future purchases; existing player inventories are preserved.</p>
-      <h3 className="family-section-title">VEHICLE CATALOG · ADD / UPDATE</h3><div className="taxi-vehicle-form">
-        <input value={adminCarId} onChange={e=>setAdminCarId(e.target.value)} placeholder="Unique ID (e.g. eco-toyota-yaris)"/>
-        <input value={adminCarBrand} onChange={e=>setAdminCarBrand(e.target.value)} placeholder="Brand"/>
-        <input value={adminCarModel} onChange={e=>setAdminCarModel(e.target.value)} placeholder="Model"/>
-        <select value={adminCarCategory} onChange={e=>setAdminCarCategory(e.target.value)}><option value="economy">Economy</option><option value="midrange">Midrange</option><option value="luxury">Luxury</option></select>
-        <input type="number" min="1" value={adminCarPrice} onChange={e=>setAdminCarPrice(e.target.value)} placeholder="Showroom stock cost ($)"/>
-        <button className="gold-button" disabled={adminCatalogBusy||!adminCarId.trim()||!adminCarBrand.trim()||!adminCarModel.trim()||!adminCarPrice.trim()} onClick={adminSaveCarCatalogItem}>SAVE VEHICLE</button>
-      </div>
-      <h3 className="family-section-title">VEHICLE ITEMS · {adminCatalogCars.length}</h3>
-      <div className="crime-grid">{adminCatalogCars.map(car=><article className="crime-card" key={car.id}><h3>{car.brand} {car.model}</h3><div className="detail-row"><span>{car.category.toUpperCase()}</span><b>$ {Number(car.purchase_price).toLocaleString('en-US')}</b></div><div className="detail-row"><span>Status</span><b>{car.active?'ACTIVE':'INACTIVE'}</b></div><button className="gold-button" disabled={adminCatalogBusy} onClick={()=>adminToggleCatalogItem('car',car)}>{car.active?'DEACTIVATE':'ACTIVATE'}</button></article>)}</div>
-      <h3 className="family-section-title">GUN SHOP CATALOG · ADD / UPDATE</h3><div className="taxi-vehicle-form">
-        <input value={gunAdminCode} onChange={e=>setGunAdminCode(e.target.value)} placeholder="Product code"/>
-        <input value={gunAdminName} onChange={e=>setGunAdminName(e.target.value)} placeholder="Product name"/>
-        <input type="number" min="1" value={gunAdminMin} onChange={e=>setGunAdminMin(e.target.value)} placeholder="Minimum price"/>
-        <input type="number" min="1" value={gunAdminMax} onChange={e=>setGunAdminMax(e.target.value)} placeholder="Maximum price"/>
-        <input type="number" min="0" value={gunAdminReduction} onChange={e=>setGunAdminReduction(e.target.value)} placeholder="Mission seconds reduced"/>
-        <label><input type="checkbox" checked={gunAdminCriminal} onChange={e=>setGunAdminCriminal(e.target.checked)}/> Criminal role only</label>
-        <button className="gold-button" disabled={adminCatalogBusy||gunBusy||!gunAdminCode.trim()||!gunAdminName.trim()||!gunAdminMin.trim()||!gunAdminMax.trim()} onClick={adminSaveGunCatalog}>SAVE GUN ITEM</button>
-      </div>
-      <h3 className="family-section-title">GUN SHOP CATALOG · {adminCatalogGuns.length}</h3>
-      <div className="crime-grid">{adminCatalogGuns.map(item=><article className="crime-card" key={item.product_code}><h3>{item.display_name}</h3><div className="detail-row"><span>CODE</span><b>{item.product_code}</b></div><div className="detail-row"><span>Allowed price</span><b>$ {Number(item.min_price).toLocaleString('en-US')} – {Number(item.max_price).toLocaleString('en-US')}</b></div><div className="detail-row"><span>Mission reduction</span><b>{item.mission_reduction_seconds}s</b></div><div className="detail-row"><span>Status</span><b>{item.active?'ACTIVE':'INACTIVE'}</b></div><div className="taxi-vehicle-form"><button className="gold-button" disabled={adminCatalogBusy||gunBusy} onClick={()=>{setGunAdminCode(item.product_code);setGunAdminName(item.display_name);setGunAdminMin(String(item.min_price));setGunAdminMax(String(item.max_price));setGunAdminReduction(String(item.mission_reduction_seconds));setGunAdminCriminal(Boolean(item.criminal_only));}}>EDIT</button><button className="gold-button" disabled={adminCatalogBusy} onClick={()=>adminToggleCatalogItem('gun',item)}>{item.active?'DEACTIVATE':'ACTIVATE'}</button></div></article>)}</div>
-      <div className="notice">{notice}</div>
-    </div>}{jobSubTab==='career'&&<><h2>Choose Your Career</h2><p className="muted">Your career defines your legal status, salary, secondary work and access to criminal operations. Select a career to read its terms before confirming.</p>
-      <div className="career-current"><span>CURRENT CAREER</span><strong>{career?careerOptions.find(x=>x.id===career.id)?.title||'UNASSIGNED':'NOT SELECTED'}</strong><small>{secondaryCareer==='property'?'SECONDARY · RESIDENTIAL PROPERTY TRADER':career?.id==='criminal'?'UNDERWORLD PATH · RANK '+(career.rank||1):career?.id==='police'?'GOVERNMENT SERVICE':'CAREER STATUS'}</small></div>
-      <div className="career-options">{careerOptions.map(option=><button type="button" key={option.id} className={'career-option '+(careerPreview===option.id?'selected':'')} onClick={()=>setCareerPreview(option.id)}><span className="career-option-icon">{option.icon}</span><span><b>{option.title}</b><small>{option.salary?`FIXED PAY · ${option.salary.toLocaleString('en-US')} / HOUR`:option.entryTab?'SPECIALIZED PROFESSION · REGISTRATION':'NO FIXED SALARY · '+(option.id==='car_dealer'?'BUSINESS PROFIT':'CRIME PROFITS')}</small></span><i>{careerPreview===option.id?'✓':'›'}</i></button>)}</div>
-      {careerPreview&&(()=>{const option=careerOptions.find(x=>x.id===careerPreview);return <div className="career-preview"><p className="eyebrow">CAREER DETAILS</p><h3>{option.title}</h3><p>{option.description}</p><div className="career-terms"><span>PAY <b>{option.salary?`${option.salary}/HOUR`:'VARIABLE'}</b></span><span>SECOND JOB <b>{option.sideJobs.length?'AVAILABLE':'NOT AVAILABLE'}</b></span><span>STATUS <b>{option.entryTab?'PROFESSION':option.id==='criminal'?'UNDERWORLD':'LEGAL'}</b></span></div>{option.id==='car_dealer'&&<p className="job-lock-reason">ENTRY REQUIREMENT · $5,000 available wallet balance. This money stays yours; it is not charged as a fee.</p>}{option.id==='bank'&&<button className={'secondary-career-toggle '+(secondaryCareer==='property'?'active':'')} onClick={()=>setSecondaryCareer(v=>v==='property'?null:'property')}>{secondaryCareer==='property'?'✓ PROPERTY TRADING ENABLED':'+ ADD PROPERTY TRADING AS SECOND JOB'}</button>}{criminalRecord&&['municipal','bank','police'].includes(option.id)&&<p className="job-lock-reason">A criminal record blocks government employment.</p>}<button className="gold-button career-confirm" disabled={Boolean(activeJob)||Date.now()<jailUntil||(criminalRecord&&['municipal','bank','police'].includes(option.id))||(option.id==='car_dealer'&&cash<5000)} onClick={confirmCareer}>{option.entryTab?'OPEN '+option.title.toUpperCase():career?.id===option.id?'CONFIRM CAREER SETTINGS':'CONFIRM '+option.title.toUpperCase()}</button></div>;})()}
-      {career?.id==='car_dealer'&&<section className="career-preview dealer-showroom">
-        <p className="eyebrow">NEXORA CITY · AUTO MARKET</p><h3>YOUR CAR DEALERSHIP</h3>
-        <div className="career-terms"><span>AVAILABLE CASH <b>$ {Number(cash).toLocaleString('en-US')}</b></span><span>PROFIT MARGIN <b>20%</b></span><span>FIXED SALARY <b>NONE</b></span></div>
-        <p className="muted">Every stock purchase is paid from your wallet. Sale proceeds return to your wallet, including the 20% business margin.</p>
-        <div className="career-options">{[['economy','ECONOMY'],['midrange','MIDRANGE'],['luxury','LUXURY']].map(([value,label])=><button type="button" key={value} className={'career-option '+(dealerCategory===value?'selected':'')} onClick={()=>setDealerCategory(value)}><span><b>{label}</b></span><i>{dealerCategory===value?'✓':'›'}</i></button>)}</div>
-        <h4>VEHICLE CATALOG</h4>
-        <div className="crime-grid">{dealerCatalog.filter(car=>car.category===dealerCategory).map(car=><article className="crime-card" key={car.id}><h3>{car.brand} {car.model}</h3><div className="detail-row"><span>Stock cost</span><b>$ {Number(car.purchase_price).toLocaleString('en-US')}</b></div><div className="detail-row"><span>Sale price (+20%)</span><b>$ {Math.ceil(Number(car.purchase_price)*1.2).toLocaleString('en-US')}</b></div><button className="gold-button" disabled={dealerBusy||cash<Number(car.purchase_price)} onClick={()=>buyDealerCar(car,'wallet')}>{dealerBusy?'PROCESSING…':cash<Number(car.purchase_price)?'NOT ENOUGH CASH':'BUY FOR SHOWROOM'}</button></article>)}</div>
-        <h4>YOUR INVENTORY · {dealerInventory.filter(car=>car.status==='available').length} AVAILABLE</h4>
-        <div className="crime-grid">{dealerInventory.filter(car=>car.status==='available').map(car=><article className="crime-card" key={car.id}><h3>{car.brand} {car.model}</h3><div className="detail-row"><span>Purchase price</span><b>$ {Number(car.purchase_price).toLocaleString('en-US')}</b></div><div className="detail-row"><span>Sale price</span><b>$ {Number(car.sale_price).toLocaleString('en-US')}</b></div><div className="detail-row"><span>Expected profit</span><b>$ {(Number(car.sale_price)-Number(car.purchase_price)).toLocaleString('en-US')}</b></div><button className="gold-button" disabled={dealerBusy} onClick={()=>sellDealerCar(car)}>{dealerBusy?'PROCESSING…':'SELL VEHICLE'}</button></article>)}</div>
-        <h4>DEALERSHIP FINANCIAL REPORT</h4>
-        <div className="taxi-summary">
-          <div><span>STOCK PURCHASES</span><b>$ {Math.abs(dealerLedger.filter(x=>x.transaction_type==='car_dealer_stock_purchase').reduce((n,x)=>n+Number(x.amount||0),0)).toLocaleString('en-US')}</b></div>
-          <div><span>SALES REVENUE</span><b>$ {dealerLedger.filter(x=>x.transaction_type==='car_dealer_sale').reduce((n,x)=>n+Number(x.amount||0),0).toLocaleString('en-US')}</b></div>
-          <div><span>REALIZED PROFIT</span><b>$ {dealerLedger.filter(x=>x.transaction_type==='car_dealer_sale').reduce((n,x)=>n+Number(x.metadata?.profit||0),0).toLocaleString('en-US')}</b></div>
-          <div><span>UNSOLD STOCK COST</span><b>$ {dealerInventory.filter(x=>x.status==='available').reduce((n,x)=>n+Number(x.purchase_price||0),0).toLocaleString('en-US')}</b></div>
-        </div>
-        <h4>RECENT DEALERSHIP TRANSACTIONS</h4>
-        {dealerLedger.slice(0,12).map((tx,index)=><div className="detail-row" key={tx.created_at+'-'+index}>
-          <span>{tx.transaction_type==='car_dealer_sale'?'VEHICLE SALE':'STOCK PURCHASE'} · {tx.metadata?.brand||tx.metadata?.model||'VEHICLE'} · {new Date(tx.created_at).toLocaleString()}</span>
-          <b>{Number(tx.amount)>=0?'+':'−'}$ {Math.abs(Number(tx.amount)).toLocaleString('en-US')}</b>
-        </div>)}
-        {!dealerLedger.length&&<p className="muted">No dealership transactions yet.</p>}
-        {!dealerCatalog.length&&<p className="muted">The vehicle catalog is loading or currently empty.</p>}
-      </section>}
-      {jailUntil>Date.now()&&<div className="jail-alert"><b>IN CUSTODY</b><span>Release in {Math.ceil((jailUntil-Date.now())/3600000)} hours. Career actions are suspended.</span></div>}
-      {career?.id==='criminal'&&<><h3 className="family-section-title">CRIMINAL OPERATIONS</h3><p className="muted">Police detection risk is fixed for each operation. Each completed attempt starts its own cooldown. Arrests increase future fines and prison time.</p><div className="crime-level-panel"><b>CRIMINAL PROGRESSION · LEVEL {criminalOrgStatus?.criminal_level||1}/20</b><span>{criminalOrgStatus?.criminal_xp||0} XP · Level 20 is a long-term achievement.</span></div><div className="crime-grid">{crimeOptions.map(crime=>{const eligible=(career.id==='criminal'?(career.rank||1)>=crime.rank:crime.rank===1&&career.id!=='police')&&(!crime.familySpecialty||(networkFamily&&networkFamily.criminal_specialty===crime.familySpecialty));const remaining=Math.max(0,(crimeCooldowns[crime.id]||0)-Date.now());const activeCrime=activeJob?.crimeType===crime.id;return <article className="crime-card" key={crime.id}><div className="crime-card-head"><span>{crime.icon}</span><b>{crime.chance}% POLICE RISK</b></div><h3>{crime.title}</h3><p>{crime.description}</p><div className="detail-row"><span>Operation time</span><b>{Math.round(crime.duration/1000)} sec</b></div><div className="detail-row"><span>Cooldown</span><b>{Math.round(crime.cooldown/60000)} min</b></div><div className="detail-row"><span>Possible reward</span><b>$ {crime.reward.toLocaleString('en-US')}</b></div>{!eligible&&<small className="job-lock-reason">{crime.familySpecialty?`REQUIRES A ${crime.familySpecialty.toUpperCase()} FAMILY`:'UNLOCK THE PREVIOUS STAGE'}</small>}{remaining>0&&<small className="job-lock-reason">AVAILABLE IN {Math.ceil(remaining/60000)} MIN</small>}<button className="gold-button" disabled={!eligible||remaining>0||Boolean(activeJob)||Boolean(territoryOperation)||Boolean(activeFamilyBattle)||Boolean(pendingRaid)||Date.now()<jailUntil||(Boolean(crime.familySpecialty)&&economyMode!=='wallet')} onClick={()=>startCrime(crime)}>{activeCrime?'OPERATION ACTIVE':!eligible?'LOCKED':remaining>0?'COOLDOWN':crime.familySpecialty&&economyMode!=='wallet'?'SECURE ECONOMY REQUIRED':'START OPERATION ↗'}</button></article>})}</div></>}
-      {career?.id==='criminal'&&<div className="career-warning">CRIMINAL PATH: municipal, bank and police employment are unavailable after entering the underworld.</div>}
-      {career&&career.id==='criminal'&&<><p className="eyebrow">{storyObjective.chapter}</p><h2>{storyObjective.title}</h2><p className="muted">{storyObjective.detail}</p><div className="story-objective"><b>STORY PROGRESS · {storyObjective.progress}%</b><span>{storyObjective.status}</span><div className="story-progress"><i style={{width: storyObjective.progress + '%'}} /></div></div><h3 className="family-section-title">AVAILABLE JOBS</h3><p className="muted">Choose a job, send your crew, then collect the reward when they return.</p>{activeJob&&<MissionScene job={availableJobs.find(j=>j.id===activeJob.id)} activeJob={activeJob} jobNow={jobNow}/>}<div className="jobs-grid">{availableJobs.map(job => { const isActive = activeJob?.id === job.id; const busy = Boolean(activeJob || territoryOperation || activeFamilyBattle || pendingRaid); const lockReason = jobLock(job); const locked = Boolean(lockReason); const progress = isActive ? Math.min(100, Math.max(0, ((jobNow - activeJob.startedAt) / (activeJob.endsAt - activeJob.startedAt)) * 100)) : 0; return <article className={'job-card '+(isActive ? 'active-job-card' : '')} key={job.id}><div className="job-card-copy"><span className="job-type">{job.difficulty} · {Math.round(job.duration/1000)} SEC</span><h3>{job.title}</h3><p className="muted">{job.description}</p><b>Reward: ${job.cashReward.toLocaleString('en-US')} + {job.respectReward} Respect</b>{locked && <small className="job-lock-reason">🔒 {lockReason}</small>}{isActive && <div className="job-progress-wrap"><div className="job-progress-label"><span>{jobNow >= activeJob.endsAt ? 'CREW RETURNED' : 'CREW IN THE FIELD'}</span><strong>{Math.max(0, Math.ceil((activeJob.endsAt - jobNow) / 1000))}s</strong></div><div className="job-progress"><i style={{width: progress + '%'}} /></div></div>}</div>{isActive ? <button className="gold-button" onClick={claimJob} disabled={jobNow < activeJob.endsAt}>{jobNow < activeJob.endsAt ? 'JOB IN PROGRESS…' : 'CLAIM REWARD ↗'}</button> : <button className="gold-button" onClick={() => startJob(job)} disabled={busy || locked}>{locked ? 'LOCKED' : busy ? 'CREW BUSY' : 'SEND CREW ↗'}</button>}</article>; })}</div>{activeJob && <p className="job-footnote">Your crew is busy. This mission is saved automatically if you leave the game.</p>}</>}
-      {!career&&<div className="empty-crew">Choose and confirm a career above to unlock work and criminal operations.</div>}
-      </>}
-      {jobSubTab==='gunshop'&&<div className="job-specialty-view gun-shop-dashboard">
-        <p className="eyebrow">COMMERCE DIVISION · EQUIPMENT STORE</p><h2>Gun Shop Management</h2>
-        <p className="muted">Shop owners manage approved product prices and staff. City administration controls the catalogue and stock. Purchases are settled through the server wallet ledger.</p>
-        {!isGunShop&&<button className="gold-button" disabled={gunBusy} onClick={registerGunShop}>REGISTER COMMERCIAL OFFICE AS GUN SHOP</button>}
-        {isGunShop&&<>
-          {(isGunShopOwner||gunEmployees.some(e=>e.shop_owner===gunShopOwnerId&&e.employee_id===session.user.id&&e.status==='active'&&e.role==='inventory'))&&<>
-          <h3 className="family-section-title">SET PRODUCT PRICE</h3>
-          <div className="taxi-vehicle-form"><select value={gunProductCodeDraft} onChange={e=>setGunProductCodeDraft(e.target.value)}><option value="">Select stocked product</option>{gunInventory.filter(i=>i.shop_owner===gunShopOwnerId).map(i=><option key={i.product_code} value={i.product_code}>{i.catalog?.display_name||i.product_code} · STOCK {i.stock}</option>)}</select><input type="number" min="1" step="1" value={gunPriceDraft} onChange={e=>setGunPriceDraft(e.target.value)} placeholder="Sale price"/><button className="gold-button" disabled={gunBusy||!gunProductCodeDraft||!gunPriceDraft.trim()} onClick={setGunShopPrice}>SAVE PRICE</button></div>
-          </>}
-          {isGunShopOwner&&<><h3 className="family-section-title">EMPLOYEE MANAGEMENT · MAX 10</h3>
-          <div className="taxi-vehicle-form"><input value={gunEmployeeIdDraft} onChange={e=>setGunEmployeeIdDraft(e.target.value)} placeholder="Player ID to invite"/><select value={gunEmployeeRoleDraft} onChange={e=>setGunEmployeeRoleDraft(e.target.value)}><option value="sales">Sales</option><option value="inventory">Inventory</option></select><button className="gold-button" disabled={gunBusy||!gunEmployeeIdDraft.trim()} onClick={inviteGunEmployee}>INVITE EMPLOYEE</button></div>
-          {gunEmployees.filter(e=>e.shop_owner===gunShopOwnerId).map(e=><div className="taxi-fleet-item" key={e.id}><b>{e.employee_id}</b><span>{e.role.toUpperCase()} · {e.status.toUpperCase()}</span>{e.status==='active'&&e.shop_owner===session.user.id&&<button className="gold-button" disabled={gunBusy} onClick={()=>removeGunEmployee(e.employee_id)}>REMOVE EMPLOYEE</button>}</div>)}</>}
-        </>}
-        {isGunShop&&<div className="taxi-summary"><div><span>GROSS SALES</span><b>$ {gunLedger.filter(x=>Number(x.amount)>0).reduce((a,x)=>a+Number(x.amount||0),0).toLocaleString('en-US')}</b></div><div><span>INVENTORY UNITS</span><b>{gunInventory.filter(i=>i.shop_owner===gunShopOwnerId).reduce((a,i)=>a+Number(i.stock||0),0)}</b></div></div>}
-        {isGunShopOwner&&<><h3 className="family-section-title">RECENT SALES · SHOP LEDGER</h3>
-          {gunLedger.filter(x=>Number(x.amount)>0).slice(0,12).map((sale,index)=><div className="detail-row" key={sale.created_at+'-'+index}>
-            <span>{sale.metadata?.product_code||'PRODUCT'} · {Number(sale.metadata?.quantity||1)} unit(s) · {new Date(sale.created_at).toLocaleString()}</span>
-            <b>+$ {Number(sale.amount).toLocaleString('en-US')}</b>
-          </div>)}
-          {gunLedger.filter(x=>Number(x.amount)>0).length===0&&<p className="muted">No sales recorded yet.</p>}
-        </>}
-        <h3 className="family-section-title">AVAILABLE SHOPS & PRODUCTS</h3>
-        {gunInventory.filter(i=>i.stock>0).map(i=><article className="taxi-fleet-item" key={i.shop_owner+'-'+i.product_code}><b>{i.catalog?.display_name||i.product_code}</b><span>Shop {i.shop_owner.slice(0,8)} · $ {Number(i.unit_price).toLocaleString('en-US')} · STOCK {i.stock}</span><small>{i.catalog?.criminal_only?'CRIMINAL ROLE REQUIRED':'STANDARD ELIGIBILITY'} · {i.catalog?.mission_reduction_seconds||0}s equipment effect</small><div className="taxi-vehicle-form"><input value={gunBuyQtyDraft} onChange={e=>setGunBuyQtyDraft(e.target.value)} type="number" min="1" max="20" step="1" placeholder="Quantity"/><button className="gold-button" disabled={gunBusy||i.shop_owner===session.user.id||Number(gunBuyQtyDraft)<1||Number(gunBuyQtyDraft)>i.stock} onClick={()=>buyGunProduct(i.shop_owner,i.product_code)}>BUY</button></div></article>)}
-        {gunEmployees.filter(e=>e.employee_id===session.user.id&&e.status==='invited').map(e=><div className="taxi-fleet-item" key={e.id}><b>SHOP EMPLOYMENT INVITATION</b><span>{e.shop_owner} · {e.role}</span><div className="taxi-vehicle-form"><button className="gold-button" disabled={gunBusy} onClick={()=>respondGunInvite(e.id,true)}>ACCEPT INVITATION</button><button className="gold-button" disabled={gunBusy} onClick={()=>respondGunInvite(e.id,false)}>DECLINE</button></div></div>)}
-        {!isGunShopOwner&&gunEmployees.some(e=>e.shop_owner===gunShopOwnerId&&e.employee_id===session.user.id&&e.status==='active')&&<button className="gold-button" disabled={gunBusy} onClick={leaveGunShop}>LEAVE GUN SHOP</button>}
-        {isCityAdmin&&<><h3 className="family-section-title">ROOT ADMIN · PRODUCT CATALOGUE</h3><div className="taxi-vehicle-form"><input value={gunAdminCode} onChange={e=>setGunAdminCode(e.target.value)} placeholder="Product code"/><input value={gunAdminName} onChange={e=>setGunAdminName(e.target.value)} placeholder="Product name"/><input type="number" min="1" value={gunAdminMin} onChange={e=>setGunAdminMin(e.target.value)} placeholder="Minimum price"/><input type="number" min="1" value={gunAdminMax} onChange={e=>setGunAdminMax(e.target.value)} placeholder="Maximum price"/><input type="number" min="0" value={gunAdminReduction} onChange={e=>setGunAdminReduction(e.target.value)} placeholder="Mission seconds reduced"/><label><input type="checkbox" checked={gunAdminCriminal} onChange={e=>setGunAdminCriminal(e.target.checked)}/> Criminal role only</label><button className="gold-button" disabled={gunBusy||!gunAdminCode.trim()||!gunAdminName.trim()||!gunAdminMin.trim()||!gunAdminMax.trim()} onClick={adminSaveGunCatalog}>SAVE CATALOGUE ITEM</button></div>
-          <h3 className="family-section-title">ROOT ADMIN · GRANT STOCK</h3><div className="taxi-vehicle-form"><input value={gunAdminStockOwner} onChange={e=>setGunAdminStockOwner(e.target.value)} placeholder="Shop owner player ID"/><select value={gunAdminStockCode} onChange={e=>setGunAdminStockCode(e.target.value)}><option value="">Product</option>{gunCatalog.map(c=><option key={c.product_code} value={c.product_code}>{c.display_name}</option>)}</select><input type="number" min="0" value={gunAdminStockQty} onChange={e=>setGunAdminStockQty(e.target.value)} placeholder="Stock quantity"/><button className="gold-button" disabled={gunBusy||!gunAdminStockOwner.trim()||!gunAdminStockCode||!gunAdminStockQty.trim()} onClick={adminGrantGunStock}>GRANT STOCK</button></div></>}
-        <div className="notice">{notice}</div>
-      </div>}
-      {jobSubTab==='generalshop'&&<div className="job-specialty-view general-shop-dashboard">
-        <p className="eyebrow">COMMERCE DIVISION · GENERAL STORES</p><h2>My Shops</h2>
-        <p className="muted">Each shop is independent. The owner is also its manager. No products or sales are required.</p>
-        <div className="career-terms"><span>OWNER / MANAGER <b>$10,000 / DAY</b></span><span>EMPLOYEE <b>$700 / DAY</b></span><span>HIRING FEE <b>$300 ONCE</b></span></div>
-        <h3 className="family-section-title">REGISTER A SHOP</h3>
-        {generalShopUnits.length===0?<p className="muted">Buy an available commercial SHOP property from the Housing Market first.</p>:<div className="taxi-vehicle-form">
-          <select value={generalShopUnitId} onChange={e=>setGeneralShopUnitId(e.target.value)}><option value="">Select your shop property</option>{generalShopUnits.map(u=><option key={u.id} value={u.id}>Shop {u.unit_number} · $ {Number(u.price).toLocaleString('en-US')}</option>)}</select>
-          <select value={generalShopType} onChange={e=>setGeneralShopType(e.target.value)}><option value="general">General store</option><option value="grocery">Grocery</option><option value="clothing">Clothing</option><option value="shoes">Shoes</option><option value="mobile">Mobile & accessories</option><option value="home_goods">Home goods</option></select>
-          <input value={generalShopName} maxLength={40} onChange={e=>setGeneralShopName(e.target.value)} placeholder="Shop name"/>
-          <button className="gold-button" disabled={generalShopBusy||!generalShopUnitId||generalShopName.trim().length<2} onClick={createGeneralShop}>REGISTER SHOP</button>
-        </div>}
-        <h3 className="family-section-title">YOUR BUSINESSES</h3>
-        {generalShops.filter(x=>x.owner_id===session.user.id).length===0?<div className="empty-crew">You do not own a registered general shop yet.</div>:<div className="taxi-fleet-list">{generalShops.filter(x=>x.owner_id===session.user.id).map(shop=><article className="taxi-fleet-item" key={shop.id}>
-          <b>{shop.shop_name} · {shop.shop_type.replaceAll('_',' ').toUpperCase()}</b><span>{shop.status.toUpperCase()} · TREASURY $ {Number(shop.treasury_balance).toLocaleString('en-US')} · DEBT $ {Number(shop.debt_balance).toLocaleString('en-US')}</span>
-          <small>Owner / manager wage: $10,000 daily · 3-day arrears grace period</small>
-          <button className="gold-button" onClick={()=>setGeneralShopSelected(shop.id)}>{generalShopSelected===shop.id?'SELECTED':'MANAGE SHOP'}</button>
-        </article>)}</div>}
-        {generalShops.some(x=>x.id===generalShopSelected&&x.owner_id===session.user.id)&&(()=>{const shop=generalShops.find(x=>x.id===generalShopSelected);return <div className="taxi-fleet-item">
-          <h3>{shop.shop_name} · MANAGEMENT</h3>
-          <div className="detail-row"><span>SHOP TREASURY</span><b>$ {Number(shop.treasury_balance).toLocaleString('en-US')}</b></div><div className="detail-row"><span>OUTSTANDING WAGES DEBT</span><b>$ {Number(shop.debt_balance).toLocaleString('en-US')}</b></div>
-          {Number(shop.debt_balance)>0&&<button className="gold-button" disabled={generalShopBusy} onClick={settleGeneralShopArrears}>PAY OUT PENDING WAGES · SHOP + OWNER FUNDS</button>}
-          <div className="taxi-vehicle-form"><input type="number" min="1" value={generalShopFundAmount} onChange={e=>setGeneralShopFundAmount(e.target.value)} placeholder="Amount to deposit from your wallet"/><button className="gold-button" disabled={generalShopBusy||!generalShopFundAmount} onClick={fundGeneralShop}>FUND SHOP ACCOUNT</button></div>
-          <h4>HIRE EMPLOYEE · $300 ONCE</h4><div className="taxi-vehicle-form"><input value={generalShopEmployeeId} onChange={e=>setGeneralShopEmployeeId(e.target.value)} placeholder="Employee player ID"/><button className="gold-button" disabled={generalShopBusy||!generalShopEmployeeId.trim()} onClick={inviteGeneralShopEmployee}>SEND INVITATION</button></div>
-          <h4>EMPLOYEES</h4>{generalShopEmployees.filter(e=>e.shop_id===shop.id).map(e=><div className="detail-row" key={e.id}><span>{e.employee_id.slice(0,8)} · {e.status.toUpperCase()}</span><b>{e.status==='active'?'$700 / DAY':''}</b></div>)}
-          <h4>PAYROLL HISTORY</h4>{generalShopPayroll.filter(p=>p.shop_id===shop.id).slice(0,7).map(p=><div className="detail-row" key={p.id}><span>{p.payroll_date} · {p.employee_count} EMPLOYEES</span><b>Due $ {Number(p.total_due).toLocaleString('en-US')} · Paid $ {Number(p.paid_from_shop+p.paid_from_owner).toLocaleString('en-US')} · Debt $ {Number(p.unpaid_amount).toLocaleString('en-US')}</b></div>)}
-          <h4>PAYMENT DETAILS</h4>{generalShopPayments.filter(p=>p.shop_id===shop.id).slice(0,20).map(p=><div className="detail-row" key={p.id}><span>{p.payee_role==='owner_manager'?'OWNER / MANAGER':p.payee_id.slice(0,8)} · {p.payroll_date}</span><b>$ {Number(p.paid_amount).toLocaleString('en-US')} / $ {Number(p.due_amount).toLocaleString('en-US')}</b></div>)}
-          <h4>FINANCIAL ACTIVITY</h4>{generalShopLedger.filter(x=>x.shop_id===shop.id).slice(0,12).map(x=><div className="detail-row" key={x.id}><span>{x.event_type.replaceAll('_',' ').toUpperCase()} · {new Date(x.created_at).toLocaleDateString()}</span><b>$ {Number(x.amount).toLocaleString('en-US')}</b></div>)}
-          <h4>BANK LOAN · 20% FEE</h4><div className="taxi-vehicle-form"><select value={generalShopLoanAssetType} onChange={e=>{setGeneralShopLoanAssetType(e.target.value);setGeneralShopLoanAssetId('');}}><option value="property">Property collateral</option><option value="vehicle">Vehicle collateral</option></select><select value={generalShopLoanAssetId} onChange={e=>setGeneralShopLoanAssetId(e.target.value)}><option value="">Select collateral</option>{(generalShopLoanAssetType==='property'?bankProperties:bankVehicles).filter(a=>generalShopLoanAssetType==='property'?a.property_use!=='shop':true).map(a=><option key={a.id} value={a.id}>{generalShopLoanAssetType==='property'?'Unit '+a.unit_number+' / '+Number(a.price).toLocaleString('en-US'):a.make_model+' / '+a.plate+' / '+Number(a.base_price).toLocaleString('en-US')}</option>)}</select><button className="gold-button" disabled={generalShopBusy||!generalShopLoanAssetId||Number(shop.debt_balance)<=0} onClick={requestGeneralShopLoan}>REQUEST LOAN & REACTIVATE</button></div>
-        </div>;})()}
-        <h3 className="family-section-title">EMPLOYEE INVITATIONS</h3>{generalShopInvites.map(inv=><article className="taxi-fleet-item" key={inv.id}><b>{inv.shop?.shop_name||'GENERAL SHOP'}</b><span>EMPLOYEE OFFER · $700 / DAY</span><div className="taxi-vehicle-form"><button className="gold-button" disabled={generalShopBusy} onClick={()=>respondGeneralShopInvite(inv.id,true)}>ACCEPT INVITATION</button><button className="gold-button" disabled={generalShopBusy} onClick={()=>respondGeneralShopInvite(inv.id,false)}>DECLINE</button></div></article>)}
-        <h3 className="family-section-title">YOUR EMPLOYMENT</h3>{generalShops.filter(x=>x.owner_id!==session.user.id&&generalShopEmployees.some(e=>e.shop_id===x.id&&e.employee_id===session.user.id&&e.status==='active')).map(shop=><article className="taxi-fleet-item" key={shop.id}><b>{shop.shop_name}</b><span>EMPLOYEE · $700 / DAY · {shop.status.toUpperCase()}</span><button className="gold-button" disabled={generalShopBusy} onClick={()=>leaveGeneralShop(shop.id)}>LEAVE SHOP</button></article>)}
-        <h3 className="family-section-title">YOUR PAYCHECK HISTORY</h3>{generalShopPayments.filter(p=>p.payee_id===session.user.id).slice(0,20).map(p=><div className="detail-row" key={p.id}><span>{p.shop?.shop_name||'GENERAL SHOP'} · {p.payroll_date}</span><b>$ {Number(p.paid_amount).toLocaleString('en-US')} / $ {Number(p.due_amount).toLocaleString('en-US')}</b></div>)}
-        <div className="notice">{notice}</div>
-      </div>}
-      {jobSubTab==='bank'&&<div className="job-specialty-view bank-dashboard">
-        <p className="eyebrow">NEXORA CITY · CENTRAL BANK</p><h2>Bank & Credit Office</h2>
-        <p className="muted">Loans carry a one-time 20% fee. Each $10,000 corresponds to three days of repayment time, rounded up to a full day. The full selected asset is pledged until repayment.</p>
-        {bankSettings&&<div className="taxi-fleet-item"><b>APPROVED BANK TERMS</b><span>Loan fee: {bankSettings.loan_fee_percent}% · Taxi debt threshold: ${Number(bankSettings.taxi_debt_threshold).toLocaleString('en-US')} · Minimum Respect: {bankSettings.taxi_minimum_respect}/100</span><small>Loan duration is calculated proportionally and rounded up to a whole day.</small></div>}
-        <div className="taxi-summary"><div><span>AVAILABLE WALLET BALANCE</span><b>$ {Number(cash||0).toLocaleString('en-US')}</b></div><div><span>RECENT MONEY MOVEMENTS</span><b>{bankTransactions.length}</b></div></div>
-        <h3 className="family-section-title">BUSINESS ECONOMY · CENTRAL LEDGER SUMMARY</h3>
-        {bankBusinessSummary.length===0?<div className="empty-crew">No categorized business transactions recorded yet.</div>:<div className="taxi-fleet-list">{bankBusinessSummary.map(row=><article className="taxi-fleet-item" key={row.reference_type+'-'+row.transaction_type}><b>{String(row.reference_type||'general_gameplay').replaceAll('_',' ').toUpperCase()} · {String(row.transaction_type||'transaction').replaceAll('_',' ').toUpperCase()}</b><span>{Number(row.transaction_count||0)} transactions · Income +$ {Number(row.total_income||0).toLocaleString('en-US')} · Expenses −$ {Number(row.total_expenses||0).toLocaleString('en-US')}</span><small>Net: {Number(row.net_amount)>=0?'+':'−'}$ {Math.abs(Number(row.net_amount||0)).toLocaleString('en-US')} · Last: {row.last_transaction_at?new Date(row.last_transaction_at).toLocaleString():'—'}</small></article>)}</div>}
-        <h3 className="family-section-title">UNIFIED PLAYER WALLET · ALL BUSINESS & CITY TRANSACTIONS (LATEST 100)</h3>
-        {bankTransactions.length===0?<div className="empty-crew">No wallet transactions recorded yet.</div>:<div className="taxi-fleet-list">{bankTransactions.map(tx=><article className="taxi-fleet-item" key={tx.id}><b>{String(tx.transaction_type||'transaction').replaceAll('_',' ').toUpperCase()}</b><span>{Number(tx.amount)>=0?'+':'−'}$ {Math.abs(Number(tx.amount||0)).toLocaleString('en-US')} · Balance after: $ {Number(tx.balance_after||0).toLocaleString('en-US')}</span><small>{new Date(tx.created_at).toLocaleString()} · {tx.reference_type||'game'} {tx.reference_id?('· '+String(tx.reference_id).slice(0,12)):''}</small></article>)}</div>}
-        <h3 className="family-section-title">YOUR PROFESSION DEBTS</h3>
-        {bankDebts.length?bankDebts.map(d=><article className="taxi-fleet-item" key={d.id}><b>{d.profession.toUpperCase()} · {d.status.toUpperCase()}</b><span>Outstanding: ${Number(d.outstanding_amount).toLocaleString('en-US')}</span>{Number(d.outstanding_amount)>0&&<div className="taxi-vehicle-form"><button className="gold-button" disabled={bankBusy} onClick={()=>settleBankDebt(d.profession)}>SETTLE DEBT + 20% FEE</button></div>}</article>):<div className="empty-crew">No profession debts recorded.</div>}
-        <h3 className="family-section-title">YOUR BANK LOANS</h3>
-        {bankLoans.length?bankLoans.map(l=><article className="taxi-fleet-item" key={l.id}><b>{l.profession.toUpperCase()} · {l.status.toUpperCase()}</b><span>Principal ${Number(l.principal).toLocaleString('en-US')} · Fee ${Number(l.fee_amount).toLocaleString('en-US')}</span><span>Total due ${Number(l.total_due-l.amount_paid).toLocaleString('en-US')}</span><small>Due: {new Date(l.due_at).toLocaleString()}</small>{l.status==='active'&&<button className="gold-button" disabled={bankBusy} onClick={()=>repayBankLoan(l.id)}>REPAY & RELEASE COLLATERAL</button>}</article>):<div className="empty-crew">No bank loans yet.</div>}
-        {bankDebts.some(d=>Number(d.outstanding_amount)>0)&&<><h3 className="family-section-title">APPLY FOR A PROFESSION LOAN</h3><p className="muted">The loan equals the selected profession's full outstanding debt. Taxi applications require debt above $25,000 and Respect of at least 70/100.</p>
-          <div className="taxi-vehicle-form"><select value={bankProfession} onChange={e=>{setBankProfession(e.target.value);setBankAssetId('');}}>{bankDebts.filter(d=>Number(d.outstanding_amount)>0).map(d=><option key={d.profession} value={d.profession}>{d.profession} · ${Number(d.outstanding_amount).toLocaleString('en-US')}</option>)}</select>
-          <select value={bankAssetType} onChange={e=>{setBankAssetType(e.target.value);setBankAssetId('');}}><option value="property">Property</option><option value="vehicle">Vehicle</option></select>
-          <select value={bankAssetId} onChange={e=>setBankAssetId(e.target.value)}><option value="">Choose collateral asset</option>{bankAssetType==='property'?bankProperties.map(p=><option key={p.id} value={p.id}>{p.property_use} · Unit {p.unit_number} · ${Number(p.price).toLocaleString('en-US')}</option>):bankVehicles.filter(v=>Number(v.base_price)>0).map(v=><option key={v.id} value={v.id}>{v.make_model} · {v.plate} · ${Number(v.base_price).toLocaleString('en-US')}</option>)}</select>
-          <button className="gold-button" disabled={bankBusy||!bankAssetId} onClick={requestBankLoan}>APPLY & RECEIVE LOAN</button></div>
-        </>}
-        <h3 className="family-section-title">YOUR COLLATERAL</h3>
-        {bankCollateral.length?bankCollateral.map(c=><div className="taxi-fleet-item" key={c.id}><b>{c.asset_type.toUpperCase()} · {c.status.toUpperCase()}</b><span>Recorded value: ${Number(c.recorded_value).toLocaleString('en-US')}</span><small>Pledged: {new Date(c.pledged_at).toLocaleString()}</small></div>):<div className="empty-crew">No assets are currently pledged.</div>}
-        {isCityAdmin&&<><h3 className="family-section-title">BANK ADMINISTRATION</h3><div className="taxi-fleet-item"><b>BANK TREASURY</b><span>Balance: ${Number(bankTreasury?.balance||0).toLocaleString('en-US')}</span><small>Loans: {bankAdminLoans.length} · Debt accounts: {bankAdminDebts.length} · Forfeited assets: {bankOwnedAssets.length}</small></div>
-          <h3 className="family-section-title">RECORD PROFESSION DEBT</h3><div className="taxi-vehicle-form"><input value={bankDebtUserId} onChange={e=>setBankDebtUserId(e.target.value)} placeholder="Player user ID"/><select value={bankProfession} onChange={e=>setBankProfession(e.target.value)}><option value="taxi">taxi</option><option value="real_estate">real_estate</option><option value="gun_shop">gun_shop</option></select><input type="number" min="1" value={bankDebtAmount} onChange={e=>setBankDebtAmount(e.target.value)} placeholder="Debt amount"/><button className="gold-button" disabled={bankBusy} onClick={adminAddProfessionDebt}>RECORD DEBT</button></div>
-          <h3 className="family-section-title">SET VEHICLE COLLATERAL BASE PRICE</h3><div className="taxi-vehicle-form"><select value={bankVehiclePriceId} onChange={e=>setBankVehiclePriceId(e.target.value)}><option value="">Choose vehicle</option>{bankAdminVehicles.map(v=><option key={v.id} value={v.id}>{v.make_model} · {v.plate} · {v.base_price ? Number(v.base_price).toLocaleString('en-US') : 'NO BASE PRICE'}</option>)}</select><input type="number" min="1" value={bankVehiclePrice} onChange={e=>setBankVehiclePrice(e.target.value)} placeholder="System base price"/><button className="gold-button" disabled={bankBusy||!bankVehiclePriceId||!bankVehiclePrice} onClick={adminSetBankVehiclePrice}>SAVE BASE PRICE</button></div>
-          <h3 className="family-section-title">RECENT BANK LOANS</h3>{bankAdminLoans.map(l=><div className="taxi-fleet-item" key={l.id}><b>{l.profession} · {l.status}</b><span>{l.borrower_id} · ${Number(l.principal).toLocaleString('en-US')}</span></div>)}<h3 className="family-section-title">PROFESSION DEBTS</h3>{bankAdminDebts.map(d=><div className="taxi-fleet-item" key={d.id}><b>{d.profession} · {d.status}</b><span>{d.user_id} · ${Number(d.outstanding_amount).toLocaleString('en-US')}</span></div>)}
-          <h3 className="family-section-title">FORFEITED ASSETS</h3>{bankOwnedAssets.map(a=><div className="taxi-fleet-item" key={a.id}><b>{a.asset_type.toUpperCase()} · {a.status.toUpperCase()}</b><span>Previous owner: {a.previous_owner_id} · Value ${Number(a.recorded_value).toLocaleString('en-US')}</span></div>)}
-        </>}
-        <div className="notice">{notice}</div>
-      </div>}
-      {jobSubTab==='judiciary'&&<div className="job-specialty-view judiciary-dashboard">
-        <p className="eyebrow">CITY COURT · JUDICIAL DEPARTMENT</p><h2>Judiciary & Court Administration</h2>
-        <p className="muted">Judicial authority is granted only after Lawyer Level 3 and root-admin approval. Active judges cannot practice law while appointed.</p>
-        {isLawyer&&Number(lawyerProgress?.lawyer_level||1)>=3&&<button className="gold-button" disabled={legalBusy||judgeRequests.some(r=>r.user_id===session.user.id&&r.status==='pending')} onClick={submitJudgeRequest}>SUBMIT JUDGE APPOINTMENT REQUEST</button>}
-        {judgeAppointment?.status==='active'&&<div className="notice">YOU ARE AN ACTIVE JUDGE · Lawyer practice is suspended until your appointment is revoked.</div>}
-        {isCityAdmin&&<><h3 className="family-section-title">PENDING APPOINTMENT REQUESTS</h3>{judgeRequests.filter(r=>r.status==='pending').map(r=><article className="taxi-fleet-item" key={r.id}><b>JUDGE CANDIDATE</b><span>{r.user_id}</span><small>{new Date(r.requested_at).toLocaleString()}</small><div className="taxi-vehicle-form"><button className="gold-button" disabled={legalBusy} onClick={()=>reviewJudgeRequest(r.id,true)}>APPROVE</button><button className="gold-button" disabled={legalBusy} onClick={()=>reviewJudgeRequest(r.id,false)}>REJECT</button></div></article>)}
-          <h3 className="family-section-title">ACTIVE JUDGES</h3>{activeJudges.map(j=><div className="taxi-fleet-item" key={j.user_id}><b>{j.user_id}</b><button className="gold-button" disabled={legalBusy} onClick={()=>revokeJudge(j.user_id)}>REVOKE APPOINTMENT</button></div>)}</>}
-        {isJudge&&<><h3 className="family-section-title">CASES AWAITING JUDICIAL REVIEW</h3>{legalCases.filter(c=>['filed','represented'].includes(c.status)).map(c=><article className="taxi-fleet-item" key={c.id}><b>CASE · {c.status.toUpperCase()}</b><span>{c.summary}</span><small>CLAIM $ {Number(c.claim_amount).toLocaleString('en-US')}</small><input type="number" min="0" max={c.claim_amount} step="1" value={legalAwardDrafts[c.id]??''} onChange={e=>setLegalAwardDrafts(v=>({...v,[c.id]:e.target.value}))} placeholder="Award amount"/><div className="taxi-vehicle-form"><button className="gold-button" disabled={legalBusy||!legalAwardDrafts[c.id]} onClick={()=>decideLegalCase(c.id,true)}>APPROVE & SETTLE</button><button className="gold-button" disabled={legalBusy} onClick={()=>decideLegalCase(c.id,false)}>REJECT</button></div></article>)}</>}
-        {!isJudge&&!isCityAdmin&&!isLawyer&&<div className="empty-crew">Reach Lawyer Level 3 and request an appointment to become eligible for judicial service.</div>}
-        <div className="notice">{notice}</div>
-      </div>}
-      {jobSubTab==='legal'&&<div className="job-specialty-view legal-dashboard">
-        <p className="eyebrow">JUSTICE DEPARTMENT · LEGAL SERVICES</p><h2>Legal & Lawyer Office</h2>
-        <p className="muted">File a complaint, review cases or operate a lawyer office. Lawyers receive 30% of a successful award; every ten completed cases advances their level.</p>
-        {!isLawyer&&<><p className="muted">Lawyer registration requires one active commercial office and a clean record: no arrests, or at least 30 days since the most recent arrest.</p><button className="gold-button" disabled={legalBusy} onClick={registerLawyer}>REGISTER AS LAWYER</button></>}
-        {isJudge&&<div className="notice">ACTIVE JUDGE · Lawyer practice is suspended while this appointment remains active.</div>}
-        {isLawyer&&Number(lawyerProgress?.lawyer_level||1)>=3&&<button className="gold-button" disabled={legalBusy||judgeRequests.some(r=>r.user_id===session.user.id&&r.status==='pending')||isJudge} onClick={submitJudgeRequest}>REQUEST JUDGE APPOINTMENT · LEVEL 3</button>}
-        {isCityAdmin&&<><h3 className="family-section-title">ACTIVE JUDGES</h3>{activeJudges.map(j=><div className="taxi-fleet-item" key={j.user_id}><b>{j.user_id}</b><button className="gold-button" disabled={legalBusy} onClick={()=>revokeJudge(j.user_id)}>REVOKE APPOINTMENT</button></div>)}<h3 className="family-section-title">JUDGE APPOINTMENT REVIEW</h3>{judgeRequests.filter(r=>r.status==='pending').map(r=><article className="taxi-fleet-item" key={r.id}><b>APPOINTMENT REQUEST</b><span>Player {r.user_id}</span><small>REQUESTED {new Date(r.requested_at).toLocaleDateString()}</small><div className="taxi-vehicle-form"><button className="gold-button" disabled={legalBusy} onClick={()=>reviewJudgeRequest(r.id,true)}>APPROVE</button><button className="gold-button" disabled={legalBusy} onClick={()=>reviewJudgeRequest(r.id,false)}>REJECT</button></div></article>)}</>}
-        {isLawyer&&<div className="taxi-summary"><div><span>LAWYER LEVEL</span><b>{lawyerProgress?.lawyer_level||1}</b></div><div><span>COMPLETED CASES</span><b>{lawyerProgress?.completed_cases||0} / 10</b></div><div><span>SUCCESS FEES</span><b>$ {legalLedger.filter(x=>Number(x.metadata?.fee_percent)===30).reduce((a,x)=>a+Number(x.amount||0),0).toLocaleString('en-US')}</b></div></div>}
-        <h3 className="family-section-title">FILE A COMPLAINT</h3>
-        <div className="taxi-vehicle-form"><input value={legalDefendantId} onChange={e=>setLegalDefendantId(e.target.value)} placeholder="Defendant player ID"/><input type="number" min="1" step="1" value={legalClaimAmount} onChange={e=>setLegalClaimAmount(e.target.value)} placeholder="Claim amount"/><input value={legalSummary} onChange={e=>setLegalSummary(e.target.value)} placeholder="Complaint summary (10–1000 chars)"/><button className="gold-button" disabled={legalBusy||!legalDefendantId.trim()||!legalClaimAmount.trim()||legalSummary.trim().length<10} onClick={fileLegalComplaint}>FILE COMPLAINT</button></div>
-        <h3 className="family-section-title">CASE REGISTER</h3>
-        {legalCases.length===0?<div className="empty-crew">No cases are currently visible to this account.</div>:<div className="taxi-fleet-list">{legalCases.map(c=><article className="taxi-fleet-item" key={c.id}><b>CASE · {c.status.toUpperCase()}</b><span>{c.summary}</span><small>CLAIM $ {Number(c.claim_amount).toLocaleString('en-US')} · FILED {new Date(c.created_at).toLocaleDateString()}</small>{c.status==='filed'&&isLawyer&&c.plaintiff_id!==session.user.id&&c.defendant_id!==session.user.id&&<button className="gold-button" disabled={legalBusy} onClick={()=>acceptLegalCase(c.id)}>ACCEPT CASE · 30% SUCCESS FEE</button>}{(isCityAdmin||isJudge)&&['filed','represented'].includes(c.status)&&<><input type="number" min="0" max={c.claim_amount} step="1" value={legalAwardDrafts[c.id]??''} onChange={e=>setLegalAwardDrafts(v=>({...v,[c.id]:e.target.value}))} placeholder="Approved award (0–claim amount)"/><div className="taxi-vehicle-form"><button className="gold-button" disabled={legalBusy||!legalAwardDrafts[c.id]} onClick={()=>decideLegalCase(c.id,true)}>APPROVE & PAY AWARD</button><button className="gold-button" disabled={legalBusy} onClick={()=>decideLegalCase(c.id,false)}>REJECT CASE</button></div></>}</article>)}</div>}
-        <div className="notice">{notice}</div>
-      </div>}
-      {jobSubTab==='realestate'&&<div className="job-specialty-view real-estate-dashboard">
-        <p className="eyebrow">PROPERTY DIVISION · REAL ESTATE AGENCY</p><h2>Real Estate Management</h2>
-        <p className="muted">Owners may release property immediately for 50% of its listed value, or grant one exclusive sale mandate to an active agency. Agency transactions distribute 90% to the owner and 10% to the agent.</p>
-        <div className="taxi-summary"><div><span>ACTIVE AGENCIES</span><b>{realEstateAgents.length}</b></div><div><span>ACTIVE LISTINGS</span><b>{realEstateListings.filter(x=>x.status==='active').length}</b></div></div>
-        {!realEstateMyAgency&&<><p className="muted">To receive mandates, own one active commercial office and register it as a real-estate agency.</p><button className="gold-button" disabled={realEstateBusy} onClick={registerRealEstateAgency}>REGISTER COMMERCIAL OFFICE AS AGENCY</button></>}
-        <h3 className="family-section-title">GRANT AN EXCLUSIVE SALE MANDATE</h3>
-        {realEstateUnits.length===0?<div className="empty-crew">You have no owned residential units available to list.</div>:<div className="taxi-vehicle-form"><select value={realEstateUnitId} onChange={e=>setRealEstateUnitId(e.target.value)}><option value="">Select your property</option>{realEstateUnits.map(u=><option key={u.id} value={u.id}>Unit {u.unit_number} · Floor {u.floor_number} · $ {Number(u.price).toLocaleString('en-US')}</option>)}</select><select value={realEstateAgentId} onChange={e=>setRealEstateAgentId(e.target.value)}><option value="">Select active agency</option>{realEstateAgents.filter(a=>a.user_id!==session.user.id).map(a=><option key={a.user_id} value={a.user_id}>Agency · {a.user_id.slice(0,8)}</option>)}</select><input type="number" min="1" step="1" value={realEstatePrice} onChange={e=>setRealEstatePrice(e.target.value)} placeholder="Final asking price"/><button className="gold-button" disabled={realEstateBusy||!realEstateUnitId||!realEstateAgentId||!realEstatePrice.trim()} onClick={grantRealEstateMandate}>GRANT EXCLUSIVE MANDATE</button></div>}
-        <div className="taxi-summary"><div><span>AGENCY COMMISSIONS</span><b>$ {realEstateLedger.filter(x=>x.transaction_type==='business_income'&&Number(x.metadata?.commission_percent)===10).reduce((a,x)=>a+Math.max(0,Number(x.amount||0)),0).toLocaleString('en-US')}</b></div><div><span>OWNER SALE PROCEEDS</span><b>$ {realEstateLedger.filter(x=>x.transaction_type==='property_sale').reduce((a,x)=>a+Math.max(0,Number(x.amount||0)),0).toLocaleString('en-US')}</b></div><div><span>COMPLETED SALES</span><b>{realEstateListings.filter(x=>x.status==='sold'&&(x.agent_id===session.user.id||x.owner_id===session.user.id)).length}</b></div></div>
-        <h3 className="family-section-title">REAL ESTATE FINANCIAL HISTORY</h3>
-        {realEstateLedger.length===0?<div className="empty-crew">No completed agency transactions have been recorded for your account.</div>:<div className="taxi-fleet-list">{realEstateLedger.slice(0,20).map((entry,index)=><article className="taxi-fleet-item" key={entry.idempotency_key||entry.reference_id+'-'+entry.transaction_type+'-'+index}><b>{entry.transaction_type==='business_income'?'AGENCY COMMISSION':entry.transaction_type==='property_sale'?'PROPERTY SALE PROCEEDS':'PROPERTY PURCHASE'}</b><span>{Number(entry.amount)>=0?'+':'−'}$ {Math.abs(Number(entry.amount||0)).toLocaleString('en-US')}</span><small>{new Date(entry.created_at).toLocaleString()} · MANDATE {String(entry.reference_id||'').slice(0,8)}</small></article>)}</div>}
-        <h3 className="family-section-title">MANDATE HISTORY</h3>
-        {realEstateListings.filter(x=>x.status!=='active'&&(x.owner_id===session.user.id||x.agent_id===session.user.id)).map(x=><div className="taxi-fleet-item" key={x.id}><b>{x.status.toUpperCase()} · $ {Number(x.asking_price).toLocaleString('en-US')}</b><span>{x.agent_id===session.user.id?'YOUR AGENCY':'YOUR PROPERTY'}</span><small>{new Date(x.created_at).toLocaleDateString()}</small></div>)}
-        <h3 className="family-section-title">PROPERTY MARKET</h3>
-        {realEstateListings.filter(x=>x.status==='active').length===0?<div className="empty-crew">No agency listings are available yet.</div>:<div className="taxi-fleet-list">{realEstateListings.filter(x=>x.status==='active').map(item=>{const unit=item.unit;const ownershipValid=Boolean(unit?.owner_id&&unit.owner_id===item.owner_id);return <article className="taxi-fleet-item" key={item.id}><b>{unit?.building?.name||'CITY PROPERTY'} · {unit?.property_use==='shop'?'COMMERCIAL UNIT':'UNIT'} {unit?.unit_number??'—'}</b><span>{unit?.building?.neighborhood||'City district'} · Floor {unit?.floor_number??'—'} · Asking price: $ {Number(item.asking_price).toLocaleString('en-US')}</span><small>AGENT {item.agent_id.slice(0,8)} · OWNER {item.owner_id.slice(0,8)} · {ownershipValid?'OWNERSHIP VERIFIED':'LISTING NEEDS OWNER REVIEW'}</small>{item.owner_id===session.user.id?<button className="gold-button" disabled={realEstateBusy} onClick={()=>revokeRealEstateMandate(item.id)}>REVOKE MANDATE</button>:<button className="gold-button" disabled={realEstateBusy||!ownershipValid||cash<Number(item.asking_price)} onClick={()=>buyRealEstateListing(item.id)}>{!ownershipValid?'UNAVAILABLE':cash<Number(item.asking_price)?'INSUFFICIENT FUNDS':'BUY PROPERTY'}</button>}</article>;})}</div>}
-        <div className="notice">{notice}</div>
-      </div>}
-      {jobSubTab==='taxi'&&<div className="job-specialty-view taxi-dashboard">
-        <p className="eyebrow">TRANSPORT DIVISION · TAXI COMPANY</p><h2>Taxi Fleet Management</h2>
-        <p className="muted">Register a commercial office as a taxi company and add vehicles you own. Daily base revenue requires five eligible active taxis. Rates are controlled by city administration.</p>
-        <h3 className="family-section-title">REQUEST A TAXI</h3>
-        <div className="taxi-vehicle-form"><select value={taxiSelectedCompany} onChange={e=>setTaxiSelectedCompany(e.target.value)}><option value="">Choose taxi company</option>{taxiCompanies.filter(x=>x.user_id!==session.user.id).map(x=><option key={x.user_id} value={x.user_id}>Company · {x.user_id.slice(0,8)}</option>)}</select><input value={taxiPickup} onChange={e=>setTaxiPickup(e.target.value)} placeholder="Pickup location"/><input value={taxiDestination} onChange={e=>setTaxiDestination(e.target.value)} placeholder="Destination"/><button className="gold-button" disabled={taxiBusy||!taxiSelectedCompany||!taxiPickup.trim()||!taxiDestination.trim()} onClick={requestTaxiRide}>REQUEST RIDE</button></div>
-        {taxiRideRows.filter(r=>r.passenger_id===session.user.id).map(r=><div className="taxi-fleet-item" key={r.id}><b>YOUR RIDE · {r.status.toUpperCase()}</b><span>{r.pickup} → {r.destination}</span><small>FARE $ {Number(r.fare).toLocaleString('en-US')}</small></div>)}
-        {taxiDriverInvites.map(d=><div className="taxi-fleet-item" key={d.id}><b>DRIVER INVITATION</b><span>Company {d.company_id}</span><button className="gold-button" disabled={taxiBusy} onClick={()=>acceptTaxiDriverInvite(d.id)}>ACCEPT DRIVER ROLE</button></div>)}
-        {taxiRideRows.filter(r=>r.driver_id===session.user.id&&r.status==='active').map(r=><div className="taxi-fleet-item" key={r.id}><b>ASSIGNED TAXI RIDE</b><span>{r.pickup} → {r.destination}</span><button className="gold-button" disabled={taxiBusy} onClick={()=>completeTaxiRide(r.id)}>COMPLETE RIDE</button></div>)}
-        {taxiDriverMembership.length>0&&<section className="taxi-driver-report">
-          <h3 className="family-section-title">YOUR DRIVER ACCOUNT</h3>
-          <div className="taxi-summary">
-            <div><span>COMPLETED RIDES</span><b>{taxiRideRows.filter(r=>r.driver_id===session.user.id&&r.status==='completed').length}</b></div>
-            <div><span>DRIVER EARNINGS</span><b>$ {taxiLedger.filter(x=>x.reference_type==='taxi_ride'&&x.transaction_type==='salary').reduce((a,x)=>a+Math.max(0,Number(x.amount||0)),0).toLocaleString('en-US')}</b></div>
-          </div>
-          {taxiRideRows.filter(r=>r.driver_id===session.user.id&&r.status==='completed').slice(0,10).map(r=><div className="taxi-fleet-item" key={r.id}>
-            <b>{r.pickup} → {r.destination}</b><span>{new Date(r.completed_at||r.requested_at).toLocaleString()}</span><small>FARE $ {Number(r.fare).toLocaleString('en-US')}</small>
-          </div>)}
-        </section>}
-        {!taxiCompany?<><div className="empty-crew">An active commercial office is required. Each player may operate only one commercial office.</div><button className="gold-button" disabled={taxiBusy} onClick={registerTaxiCompany}>REGISTER THIS OFFICE AS TAXI COMPANY</button></>:<>
-          <div className="taxi-summary">
-            <div><span>ACTIVE FLEET</span><b>{taxiFleet.filter(v=>v.status==='active').length} / 5 MINIMUM</b></div>
-            <div><span>OWNED VEHICLES</span><b>{taxiVehicles.length}</b></div>
-            <div><span>COMPLETED RIDES</span><b>{taxiRideRows.filter(r=>r.company_id===session.user.id&&r.status==='completed').length}</b></div>
-            <div><span>ACTIVE DRIVERS</span><b>{taxiDrivers.length}</b></div>
-          </div>
-          <h3 className="family-section-title">COMPANY FINANCIAL REPORT</h3>
-          <div className="taxi-summary">
-            <div><span>COMPANY FARE SHARE</span><b>$ {taxiLedger.filter(x=>x.reference_type==='taxi_ride'&&Number(x.amount)>0).reduce((a,x)=>a+Number(x.amount||0),0).toLocaleString('en-US')}</b></div>
-            <div><span>DAILY BASE INCOME</span><b>$ {taxiLedger.filter(x=>x.reference_type==='taxi_daily_base').reduce((a,x)=>a+Math.max(0,Number(x.amount||0)),0).toLocaleString('en-US')}</b></div>
-            <div><span>RENT EXPENSES</span><b>$ {Math.abs(taxiLedger.filter(x=>x.reference_type==='taxi_rental').reduce((a,x)=>a+Math.min(0,Number(x.amount||0)),0)).toLocaleString('en-US')}</b></div>
-            <div><span>NET COMPANY CASHFLOW</span><b>$ {(taxiLedger.filter(x=>x.reference_type==='taxi_ride'&&Number(x.amount)>0).reduce((a,x)=>a+Number(x.amount||0),0)+taxiLedger.filter(x=>x.reference_type==='taxi_daily_base').reduce((a,x)=>a+Math.max(0,Number(x.amount||0)),0)+taxiLedger.filter(x=>x.reference_type==='taxi_rental').reduce((a,x)=>a+Math.min(0,Number(x.amount||0)),0)).toLocaleString('en-US')}</b></div>
-          </div>
-          <h3 className="family-section-title">RECENT COMPANY TRANSACTIONS</h3>
-          {taxiLedger.slice(0,12).map((tx,index)=><div className="taxi-fleet-item" key={tx.idempotency_key||tx.created_at+'-'+index}>
-            <b>{tx.reference_type==='taxi_ride'?'RIDE FARE SHARE':tx.reference_type==='taxi_daily_base'?'DAILY FLEET INCOME':'VEHICLE RENT'}</b>
-            <span>{new Date(tx.created_at).toLocaleString()} · {tx.metadata?.vehicle_id?'Vehicle '+String(tx.metadata.vehicle_id).slice(0,8):tx.metadata?.active_taxis?tx.metadata.active_taxis+' active taxis':''}</span>
-            <small>{Number(tx.amount)>=0?'+':'−'}$ {Math.abs(Number(tx.amount)).toLocaleString('en-US')}</small>
-          </div>)}
-          <h3 className="family-section-title">COMPLETED RIDE HISTORY</h3>
-          {taxiRideRows.filter(r=>r.company_id===session.user.id&&r.status==='completed').slice(0,12).map(r=><div className="taxi-fleet-item" key={r.id}>
-            <b>{r.pickup} → {r.destination}</b><span>DRIVER · {r.driver_id?.slice(0,8)||'—'} · {new Date(r.completed_at||r.requested_at).toLocaleString()}</span><small>FARE $ {Number(r.fare).toLocaleString('en-US')}</small>
-          </div>)}
-          {!taxiRideRows.some(r=>r.company_id===session.user.id&&r.status==='completed')&&<p className="muted">No completed rides yet.</p>}
-          <h3 className="family-section-title">REGISTER COMPANY VEHICLE</h3><div className="taxi-vehicle-form"><input value={taxiModelDraft} onChange={e=>setTaxiModelDraft(e.target.value)} placeholder="Vehicle make and model"/><input value={taxiPlateDraft} onChange={e=>setTaxiPlateDraft(e.target.value)} placeholder="Plate / registration"/><button className="gold-button" disabled={taxiBusy||!taxiModelDraft.trim()||!taxiPlateDraft.trim()} onClick={addTaxiVehicle}>REGISTER & ADD TO FLEET</button></div>
-          <h3 className="family-section-title">PLAYER VEHICLE RENTALS</h3>
-          <p className="muted">Vehicle owners can offer a rental contract to a taxi company. Enter the company player ID and agree on daily rent and contract duration.</p>
-          <div className="taxi-vehicle-form"><select value={taxiSelectedVehicle} onChange={e=>setTaxiSelectedVehicle(e.target.value)}><option value="">Select your vehicle</option>{taxiVehicles.map(v=><option key={v.id} value={v.id}>{v.make_model} · {v.plate}</option>)}</select><input value={taxiTargetCompany} onChange={e=>setTaxiTargetCompany(e.target.value)} placeholder="Taxi company player ID"/><input type="number" min="0" step="1" value={taxiDailyRent} onChange={e=>setTaxiDailyRent(e.target.value)} placeholder="Daily rent"/><input type="number" min="1" max="365" step="1" value={taxiDuration} onChange={e=>setTaxiDuration(e.target.value)} placeholder="Duration (days)"/><button className="gold-button" disabled={taxiBusy||!taxiSelectedVehicle||!taxiTargetCompany.trim()||taxiDailyRent.trim()===''} onClick={offerTaxiRental}>OFFER VEHICLE RENTAL</button></div>
-          {taxiContracts.filter(c=>c.taxi_company_id===session.user.id&&c.status==='active'&&!taxiFleet.some(f=>f.rental_contract_id===c.id)).map(c=><div className="taxi-fleet-item" key={c.id}><b>Rental offer · {c.vehicle?.make_model||'Vehicle'}</b><span>Owner: {c.vehicle_owner_id} · $ {Number(c.daily_rent).toLocaleString('en-US')}/day</span><small>ENDS {new Date(c.ends_at).toLocaleDateString()}</small><button className="gold-button" disabled={taxiBusy} onClick={()=>acceptTaxiRental(c.id)}>ACCEPT RENTAL</button></div>)}
-          <h3 className="family-section-title">DRIVER ROSTER</h3>
-          <div className="taxi-vehicle-form"><input value={taxiDriverDraft} onChange={e=>setTaxiDriverDraft(e.target.value)} placeholder="Player ID to invite as driver"/><button className="gold-button" disabled={taxiBusy||!taxiDriverDraft.trim()} onClick={inviteTaxiDriver}>INVITE DRIVER</button></div>
-          {taxiDrivers.map(d=><div className="taxi-fleet-item" key={d.id}><b>ACTIVE DRIVER</b><span>{d.driver_id}</span></div>)}
-          {taxiPendingDrivers.map(d=><div className="taxi-fleet-item" key={d.id}><b>INVITATION PENDING</b><span>{d.driver_id}</span></div>)}
-          {taxiDriverInvites.map(d=><div className="taxi-fleet-item" key={d.id}><b>DRIVER INVITATION</b><span>Company {d.company_id}</span><button className="gold-button" disabled={taxiBusy} onClick={()=>acceptTaxiDriverInvite(d.id)}>ACCEPT DRIVER ROLE</button></div>)}
-          <h3 className="family-section-title">RIDE DISPATCH</h3>
-          {taxiRideRows.filter(r=>r.company_id===session.user.id&&['requested','active'].includes(r.status)).map(r=><article className="taxi-fleet-item" key={r.id}><b>{r.status==='requested'?'NEW RIDE REQUEST':'RIDE IN PROGRESS'}</b><span>{r.pickup} → {r.destination}</span><small>FARE $ {Number(r.fare).toLocaleString('en-US')}</small>{r.status==='requested'?<div className="taxi-vehicle-form"><select id={'taxi-vehicle-'+r.id} defaultValue=""><option value="">Assign active taxi</option>{taxiFleet.filter(v=>v.status==='active').map(v=><option key={v.vehicle_id} value={v.vehicle_id}>{v.vehicle?.make_model} · {v.vehicle?.plate}</option>)}</select><select id={'taxi-driver-'+r.id} defaultValue={session.user.id}><option value={session.user.id}>Company owner drives</option>{taxiDrivers.map(d=><option key={d.driver_id} value={d.driver_id}>{d.driver_id.slice(0,8)}</option>)}</select><button className="gold-button" disabled={taxiBusy} onClick={()=>{const v=document.getElementById('taxi-vehicle-'+r.id);const d=document.getElementById('taxi-driver-'+r.id);if(v?.value&&d?.value)acceptTaxiRide(r.id,v.value,d.value);}}>ACCEPT & ASSIGN</button></div>:<button className="gold-button" disabled={taxiBusy||r.driver_id!==session.user.id} onClick={()=>completeTaxiRide(r.id)}>COMPLETE RIDE</button>}</article>)}
-          <h3 className="family-section-title">ACTIVE TAXI FLEET</h3>{taxiFleet.length===0?<div className="empty-crew">No vehicles in your fleet yet.</div>:<div className="taxi-fleet-list">{taxiFleet.map(item=><div className="taxi-fleet-item" key={item.id}><b>{item.vehicle?.make_model||'Vehicle'}</b><span>{item.vehicle?.plate||'—'} · {item.ownership_type==='rented'?'RENTED':'COMPANY OWNED'}</span><small>{item.status.toUpperCase()} · CONDITION {item.vehicle?.condition_percent??'—'}%</small>{item.ownership_type==='rented'&&<button className="gold-button" disabled={taxiBusy} onClick={()=>settleTaxiRent(item.rental_contract_id)}>PAY TODAY'S RENT</button>}</div>)}</div>}
-          <button className="gold-button" disabled={taxiBusy||taxiFleet.filter(v=>v.status==='active').length<5} onClick={claimTaxiBase}>CLAIM DAILY BASE REVENUE</button>
-          <p className="muted">The server enforces fleet eligibility, one daily base claim, driver assignment and rental settlement. Completed trips and company wallet transactions are shown in the financial report above.</p>
-        </>}
-        <div className="notice">{notice}</div>
-      </div>}
-      {jobSubTab==='specialty'&&career&&<div className="job-specialty-view"><p className="eyebrow">{careerOptions.find(x=>x.id===career.id)?.title||'CAREER'} · SPECIAL DUTIES</p><h2>{career.id==='police'?'Police Dispatch':career.id==='bank'?'Bank Operations':career.id==='municipal'?'Municipal Services':'Underworld Contracts'}</h2><p className="muted">Complete career-specific assignments for additional rewards on top of your regular career income.</p>
-        {career.id==='police'&&<><div className="specialty-status">LIVE DISPATCH · {policeAlerts.length} OPEN ALERT{policeAlerts.length===1?'':'S'}</div>{claimedSpecialtyTask?.task_type==='theft'&&<article className="specialty-task-card police-task"><span className="eyebrow">CALL ACCEPTED</span><h3>{claimedSpecialtyTask.title}</h3><p>{claimedSpecialtyTask.description}</p><button className="gold-button" disabled={specialtyBusy} onClick={finishSpecialtyTask}>COMPLETE ARREST · CLAIM BONUS</button></article>}{policeAlerts.length===0?<div className="empty-crew">No active theft reports. New calls appear here as soon as a robbery begins.</div>:<div className="specialty-task-list">{policeAlerts.map(task=><article className="specialty-task-card police-task" key={task.id}><div><span className="eyebrow">URGENT POLICE CALL</span><h3>{task.title}</h3><p>{task.description}</p><b>RESPONSE BONUS · ${Number(task.reward).toLocaleString('en-US')}</b></div><button className="gold-button" disabled={specialtyBusy||Boolean(claimedSpecialtyTask)} onClick={()=>acceptSpecialtyTask(task)}>ACCEPT CALL</button></article>)}</div>}</>}
-        {(career.id==='bank'||career.id==='municipal')&&<>{specialtyTask?<article className="specialty-task-card"><span className="eyebrow">ASSIGNED WORK ORDER</span><h3>{specialtyTask.title}</h3><p>{specialtyTask.description}</p><b>COMPLETION BONUS · ${Number(specialtyTask.reward).toLocaleString('en-US')}</b>{claimedSpecialtyTask?<button className="gold-button" disabled={specialtyBusy} onClick={finishSpecialtyTask}>COMPLETE TASK</button>:<button className="gold-button" disabled={specialtyBusy} onClick={()=>acceptSpecialtyTask(specialtyTask)}>ACCEPT TASK</button>}</article>:<button className="gold-button" disabled={specialtyBusy} onClick={loadSpecialtyTasks}>FIND AVAILABLE TASK</button>}</>}
-        {career.id==='criminal'&&<><div className="career-warning">UNDERWORLD CONTRACTS · Progress from pickpocketing to home robbery, then bank heists. Each successful stage unlocks the next.</div><div className="crime-grid">{crimeOptions.map(crime=>{const eligible=(career.rank||1)>=crime.rank;const remaining=Math.max(0,(crimeCooldowns[crime.id]||0)-Date.now());return <article className="crime-card" key={crime.id}><div className="crime-card-head"><span>{crime.icon}</span><b>{crime.chance}% POLICE RISK</b></div><h3>{crime.title}</h3><p>{crime.description}</p><div className="detail-row"><span>Operation time</span><b>{Math.round(crime.duration/1000)} sec</b></div><div className="detail-row"><span>Cooldown</span><b>{Math.round(crime.cooldown/60000)} min</b></div><div className="detail-row"><span>Possible reward</span><b>$ {crime.reward.toLocaleString('en-US')}</b></div>{!eligible&&<small className="job-lock-reason">COMPLETE PREVIOUS STAGE</small>}{remaining>0&&<small className="job-lock-reason">AVAILABLE IN {Math.ceil(remaining/60000)} MIN</small>}<button className="gold-button" disabled={!eligible||remaining>0||Boolean(activeJob)||Date.now()<jailUntil} onClick={()=>startCrime(crime)}>{activeJob?.crimeType===crime.id?'OPERATION ACTIVE':!eligible?'LOCKED':remaining>0?'COOLDOWN':'START OPERATION ↗'}</button></article>})}</div></>}
-      </div>}
-      </div>}
     </section>}
     {tab === 'empire' && <section className="simple-panel empire-panel">
       <p className="eyebrow">YOUR HOLDINGS · LITTLE ITALY</p><h2>The Family Portfolio</h2>
@@ -7195,7 +6594,6 @@ export default function App() {
         </div>}
       </section>
     </div>}
-    {career?.id==='police'&&policeAlerts.length>0&&<div className="mf-police-alerts" aria-live="polite">{policeAlerts.slice(0,2).map(task=><article className="mf-police-alert" key={task.id}><span>🚨 POLICE DISPATCH</span><b>{task.title}</b><button onClick={()=>respondToPoliceAlert(task)}>RESPOND · ${Number(task.reward).toLocaleString('en-US')}</button></article>)}</div>}
     <button className="mf-chat-launcher" onClick={()=>setChatOpen(v=>!v)} aria-label={chatOpen?'Close chat':'Open chat'}><span>✉</span><small>{chatOpen?'CLOSE':'CHAT'}</small></button>
     <aside className={'mf-chat-drawer '+(chatOpen?'is-open':'')} aria-hidden={!chatOpen}>
       <header className="mf-modal-head"><div><p className="eyebrow">NEXORA CITY · LIVE</p><h2>CHAT</h2></div><button onClick={()=>setChatOpen(false)} aria-label="Close chat">×</button></header>
