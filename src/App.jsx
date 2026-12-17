@@ -511,7 +511,7 @@ const faTranslations = {
   "CANCEL YOUR LISTING": "لغو آگهی من",
   
   "BUY VEHICLE": "خرید خودرو",
-  "To publish a property, use REAL ESTATE. To publish a vehicle, use CAR MARKET. Both appear here automatically.": "برای ثبت ملک از بخش املاک و برای ثبت خودرو از بازار خودرو استفاده کن؛ هر دو به‌صورت خودکار اینجا نمایش داده می‌شوند."
+  "To publish a property, use REAL ESTATE. To publish a vehicle, use CAR MARKET. Both appear here automatically.": "برای ثبت ملک از بخش املاک و برای ثبت خودرو از بازار خودرو استفاده کن؛ هر دو به‌صورت خودکار اینجا نمایش داده می‌شوند.",
   "NEXORA CITY · FLEXIBLE EMPLOYMENT": "نکساورا سیتی · اشتغال منعطف",
   "PART-TIME JOBS": "مشاغل پاره‌وقت",
   "Choose practical entry-level work. No diploma or previous career is required. You are paid only when a task is completed; there is no fixed salary.": "کارهای ساده و ابتدایی را انتخاب کن. مدرک یا سابقه شغلی لازم نیست. فقط با انجام تسک دستمزد می‌گیری و حقوق ثابتی وجود ندارد.",
