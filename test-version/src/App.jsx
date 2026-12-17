@@ -245,12 +245,9 @@ const faTranslations = {
   "Police Officer": "افسر پلیس",
   "Street Criminal": "خلافکار خیابانی",
   "Real Estate Agent": "مشاور املاک",
-  "Taxi Company Owner": "مدیر شرکت تاکسیرانی",
-  "Taxi company name": "نام شرکت تاکسیرانی",
-  "TAXI COMPANY REGISTRATION": "ثبت شرکت تاکسیرانی",
-  "Start Your Taxi Company": "راه‌اندازی شرکت تاکسیرانی",
-  "Taxi structure unit": "واحد در سازه تاکسیرانی",
-  "Owned and verified": "واحد خریداری و تأیید شده",
+"Taxi company name": "نام شرکت تاکسیرانی",
+"Start Your Taxi Company": "راه‌اندازی شرکت تاکسیرانی",
+"Owned and verified": "واحد خریداری و تأیید شده",
   "Purchase and own a unit": "خرید و مالکیت یک واحد الزامی است",
   "Licence fee · $1,000": "هزینه مجوز · ۱۰۰۰ دلار",
   "Deducted after approval": "پس از تأیید کسر می‌شود",
@@ -268,14 +265,14 @@ const faTranslations = {
   "Your wallet balance is not enough for the $1,000 licence fee.": "موجودی کیف پول برای پرداخت ۱۰۰۰ دلار کافی نیست.",
   "Please accept the conditions before continuing.": "برای ادامه، شرایط را بپذیر.",
   "Company name must contain 2 to 40 characters.": "نام شرکت باید بین ۲ تا ۴۰ نویسه باشد.",
-  "Taxi company registered successfully. The $1,000 licence fee has been paid.": "شرکت تاکسیرانی با موفقیت ثبت شد و هزینه مجوز ۱۰۰۰ دلاری پرداخت شد.","Gun Shop Owner": "مدیر اسلحه‌فروشی",
+"Gun Shop Owner": "مدیر اسلحه‌فروشی",
   "SPECIALIZED PROFESSION · REGISTRATION": "شغل تخصصی · ثبت‌نام",
   "PROFESSION": "حرفه",
   "JOB SPECIALTY": "وظایف تخصصی",
   "OPEN REAL ESTATE AGENT": "ورود به بخش مشاور املاک",
-  "OPEN TAXI COMPANY OWNER": "ورود به بخش تاکسیرانی","OPEN GUN SHOP OWNER": "ورود به بخش اسلحه‌فروشی",
+"OPEN GUN SHOP OWNER": "ورود به بخش اسلحه‌فروشی",
   "Register an eligible commercial office as a real-estate agency. Receive exclusive property sale mandates and earn commission on completed sales.": "یک دفتر تجاری واجد شرایط را به آژانس املاک تبدیل کن، قرارداد انحصاری فروش ملک بگیر و از معاملات موفق کمیسیون دریافت کن.",
-  "Register a taxi company, build a fleet of at least five vehicles, recruit drivers and earn from daily operations and passenger rides.": "شرکت تاکسیرانی ثبت کن، ناوگانی با حداقل پنج خودرو بساز، راننده استخدام کن و از فعالیت روزانه و سفرها درآمد داشته باش.",  "Register a commercial office as a gun shop, manage product prices and stock, and hire up to ten employees.": "یک دفتر تجاری را به اسلحه‌فروشی تبدیل کن، قیمت و موجودی کالاها را مدیریت کن و تا ده کارمند استخدام کن.",
+"Register a commercial office as a gun shop, manage product prices and stock, and hire up to ten employees.": "یک دفتر تجاری را به اسلحه‌فروشی تبدیل کن، قیمت و موجودی کالاها را مدیریت کن و تا ده کارمند استخدام کن.",
   "Rob a House": "سرقت از خانه",
   "Rob a Bank": "سرقت از بانک",
   "Street Hideout": "مخفیگاه خیابانی",
@@ -422,7 +419,6 @@ const faTranslations = {
   "UNDERWORLD PATH · RANK": "مسیر زیرزمینی · رتبه",
   "GOVERNMENT SERVICE": "خدمات دولتی",
   "GOVERNMENT JOBS": "شغل دولتی",
-  "TAXI": "تاکسی‌رانی",
   "CAREER STATUS": "وضعیت شغلی",
   "NO FIXED SALARY · CRIME PROFITS": "بدون حقوق ثابت · درآمد از جرم",
   "NOT AVAILABLE": "در دسترس نیست",
@@ -551,7 +547,6 @@ const careerOptions = [
   {id:'criminal',title:'Street Criminal',icon:'🕶',salary:0,sideJobs:[],description:'Build a criminal reputation from pickpocketing to home robbery and bank heists. This is an underworld-only path: government jobs are permanently unavailable once you enter it.'},
   {id:'car_dealer',title:'Car Dealership Owner',icon:'🚘',salary:0,sideJobs:[],description:'Start with your own money. You need at least $5,000 available cash to enter this career. Buy vehicles with your wallet, sell them at a 20% markup, and reinvest your profits. No fixed salary.'},
   {id:'real_estate_profession',title:'Real Estate Agent',icon:'🏢',salary:0,sideJobs:[],entryTab:'realestate',description:'Register an eligible commercial office as a real-estate agency. Receive exclusive property sale mandates and earn commission on completed sales.'},
-  {id:'taxi_profession',title:'Taxi Company Owner',icon:'🚕',salary:0,sideJobs:[],entryTab:'taxi',description:'Register a taxi company, build a fleet of at least five vehicles, recruit drivers and earn from daily operations and passenger rides.'},
   {id:'gun_shop_profession',title:'Gun Shop Owner',icon:'🛡️',salary:0,sideJobs:[],entryTab:'gunshop',description:'Register a commercial office as a gun shop, manage product prices and stock, and hire up to ten employees.'}
 ];
 const crimeOptions = [
@@ -833,7 +828,7 @@ export const CityMap = memo(function CityMap({ buildings, selected, onSelect, pl
       ['club','home','home','home'],
       ['casino','home','home','home'],
       ['police','home','home','home'],
-      ['gunshop','taxi','home','home'],
+      ['gunshop','home','home','home'],
       ['shop','home','home','home']
     ],
     [
@@ -847,10 +842,10 @@ export const CityMap = memo(function CityMap({ buildings, selected, onSelect, pl
     [
       ['home','realtor','home','home'],
       ['shop','home','home','home'],
-      ['taxi','park','home','home'],
+      ['home','park','home','home'],
       ['home','shop','home','home'],
       ['realtor','home','home','home'],
-      ['taxi','home','home','home']
+      ['home','home','home','home']
     ],
     [
       ['bank','home','home','home'],
@@ -953,8 +948,8 @@ export const CityMap = memo(function CityMap({ buildings, selected, onSelect, pl
   const residentialBuildingPositions=new Map();
   const visualTypeForBuilding=(type,source)=>({
     city_hall:'townhall',hospital:'hospital',police:'police',bank:'bank',
-    park:'park',factory:'factory',office:'realtor',garage:'taxi',warehouse:'factory',
-    nightclub:'club',club:'club',casino:'casino',taxi:'taxi',taxi_stand:'taxi',realtor:'realtor',real_estate:'realtor',
+    park:'park',factory:'factory',office:'realtor',garage:'factory',warehouse:'factory',
+    nightclub:'club',club:'club',casino:'casino',realtor:'realtor',real_estate:'realtor',
     gunshop:'gunshop',gun_shop:'gunshop',shop:'shop',commercial:'shop',
     residential:'home',apartment:'largeHome',large_residential:'largeHome',
     tower:'tower',courthouse:'court',court:'court'
@@ -1318,7 +1313,7 @@ export const CityMap = memo(function CityMap({ buildings, selected, onSelect, pl
                   <g className={'nexora-row-buildings row-'+(r+1)}>
                     {(()=>{
                       const plans=cityBuildingPlan;
-                      const labels={home:'HOME',shop:'SHOP',gunshop:'GUN SHOP',hospital:'HOSPITAL',bank:'BANK',court:'COURTHOUSE',largeHome:'LARGE RESIDENCE',police:'POLICE',townhall:'TOWN HALL',park:'PARK',club:'CLUB',casino:'CASINO',tower:'SKY TOWER',taxi:'TAXI',realtor:'REAL ESTATE',factory:'FACTORY',green:'GREEN SPACE'};
+                      const labels={home:'HOME',shop:'SHOP',gunshop:'GUN SHOP',hospital:'HOSPITAL',bank:'BANK',court:'COURTHOUSE',largeHome:'LARGE RESIDENCE',police:'POLICE',townhall:'TOWN HALL',park:'PARK',club:'CLUB',casino:'CASINO',tower:'SKY TOWER',realtor:'REAL ESTATE',factory:'FACTORY',green:'GREEN SPACE'};
                       return <g key={'nexora-placed-block-'+(c+1)} className={'nexora-placed-block block-'+(c+1)}>
                         {plans[r][c].map((type,sector)=>({type,sector})).sort((a,b)=>(a.type==='townhall'?1:0)-(b.type==='townhall'?1:0)).map(({type,sector})=>{
                           const isTownHall=type==='townhall';
@@ -1827,58 +1822,7 @@ export const CityMap = memo(function CityMap({ buildings, selected, onSelect, pl
                                 <circle cx={8+i*16} cy={i%2?7:160} r="2.5" fill="#fff2b0" stroke="#786c50" strokeWidth="1"/>
                               </g>)}
                             </g>}
-                            {type==='taxi'&&<g className="taxi-dispatch-office-3d">
-                              <path d="M3 141L29 121H118L93 158H3Z" fill="#a5ad91" stroke="#d8d0b8" strokeWidth="2"/>
-                              <path d="M9 134L31 120H113L92 143H9Z" fill="#6c9659"/>
-                              <path d="M16 78H92V137H16Z" fill="#e4d4bd" stroke="#827467" strokeWidth="2"/>
-                              <path d="M92 78L115 61V122L92 137Z" fill="#c6ad90" stroke="#827467" strokeWidth="2"/>
-                              <path d="M9 78L34 52H115L92 78Z" fill="#f4e7d2" stroke="#92806d" strokeWidth="2"/>
-                              <path d="M16 87H92V94H16Z" fill="#43a7a5"/>
-                              <path d="M16 116H92V124H16Z" fill="#d2a35a"/>
-                              <path d="M92 87L115 70V78L92 94Z" fill="#318c91"/>
-                              <path d="M92 116L115 99V107L92 124Z" fill="#bd914f"/>
-                              {Array.from({length:3},(_,i)=><g key={'taxi-office-window-'+i}>
-                                <rect x={22+i*22} y="98" width="16" height="15" rx="1" fill="#78b8c5" stroke="#f4e9d8" strokeWidth="2"/>
-                                <path d={'M'+(30+i*22)+' 98V113'} stroke="#d9eeee" strokeWidth="1.5"/>
-                              </g>)}
-                              <path d="M98 97L111 87V114L98 124Z" fill="#76b7c1" stroke="#eee5d4" strokeWidth="1.5"/>
-                              <rect x="43" y="124" width="26" height="13" fill="#58757a" stroke="#f2e7d5" strokeWidth="2"/>
-                              <path d="M56 124V137" stroke="#e0e9df" strokeWidth="1.5"/>
-                              <path d="M14 78L34 54H93V78Z" fill="#eadac2" stroke="#a48d70" strokeWidth="2"/>
-                              <path d="M15 46L34 28H95V53H15Z" fill="#f0c044" stroke="#9e702e" strokeWidth="2"/>
-                              <rect x="20" y="32" width="68" height="18" rx="2" fill="#f2bd35" stroke="#986c2b" strokeWidth="1.5"/>
-                              <text x="54" y="44" textAnchor="middle" fontSize="8.5" fontWeight="bold" fill="#342b1d">اداره تاکسیرانی</text>
-                              <path d="M25 53H88" stroke="#f8e6b5" strokeWidth="3"/>
-                              <path d="M32 18V69" stroke="#776b50" strokeWidth="2"/>
-                              <path d="M34 20L52 26L34 33Z" fill="#fff" stroke="#b8b2a1" strokeWidth="1"/>
-                              <path d="M34 25H52" stroke="#23945a" strokeWidth="3"/>
-                              <path d="M34 31H52" stroke="#d34a43" strokeWidth="3"/>
-                              <path d="M32 20L32 32" stroke="#d6d1c5" strokeWidth="1"/>
-                              <rect x="35" y="12" width="24" height="10" rx="2" fill="#5f6b6d" stroke="#ded5c2" strokeWidth="1.5"/>
-                              <circle cx="47" cy="17" r="3" fill="#39484a"/>
-                              <path d="M72 18L85 11L98 18L85 25Z" fill="#2d78b5" stroke="#e0e8df" strokeWidth="1.5"/>
-                              <path d="M76 17L85 13L93 17L84 22Z" fill="#8bc5df"/>
-                              <path d="M5 145H97" stroke="#eee3ce" strokeWidth="3"/>
-                              {[[14,119],[108,126],[20,145],[101,145],[10,91],[112,91]].map(([tx,ty],i)=><g key={'taxi-landscape-'+i}>
-                                <circle cx={tx} cy={ty+5} r="7" fill="#365b37" opacity=".3"/>
-                                <circle cx={tx} cy={ty} r={i<2?9:6} fill={i%2?'#4b8548':'#61964e'} stroke="#b2cc87" strokeWidth="1.3"/>
-                                <circle cx={tx-2} cy={ty-3} r="2.5" fill="#91b96b"/>
-                              </g>)}
-                              <path d="M7 139L29 122H41L24 148Z" fill="#d7d0c0"/>
-                              <path d="M79 141L98 124H113L97 149Z" fill="#d7d0c0"/>
-                              <g transform="translate(14 145) scale(.43)">
-                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#f0bf35" stroke="#62543a" strokeWidth="2"/>
-                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#a8d1d8" stroke="#62543a" strokeWidth="2"/>
-                                <rect x="34" y="-25" width="13" height="5" rx="1" fill="#f7dc6d"/>
-                                <circle cx="18" cy="17" r="7" fill="#30383b"/><circle cx="65" cy="17" r="7" fill="#30383b"/>
-                              </g>
-                              <g transform="translate(72 145) scale(.43)">
-                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#e9b72e" stroke="#62543a" strokeWidth="2"/>
-                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#a8d1d8" stroke="#62543a" strokeWidth="2"/>
-                                <rect x="34" y="-25" width="13" height="5" rx="1" fill="#f7dc6d"/>
-                                <circle cx="18" cy="17" r="7" fill="#30383b"/><circle cx="65" cy="17" r="7" fill="#30383b"/>
-                              </g>
-                            </g>}
+                            
                             {type==='realtor'&&<g className="realtor-office-3d">
                               <path d="M5 140L30 121H116L92 157H5Z" fill="#b9a98d" stroke="#e5d7bd" strokeWidth="2"/>
                               <path d="M10 133L31 120H113L92 141H10Z" fill="#d9d4c7"/>
@@ -2670,58 +2614,7 @@ export const CityMap = memo(function CityMap({ buildings, selected, onSelect, pl
                                 <circle cx={8+i*16} cy={i%2?7:160} r="2.5" fill="#fff2b0" stroke="#786c50" strokeWidth="1"/>
                               </g>)}
                             </g>}
-                            {type==='taxi'&&<g className="taxi-dispatch-office-3d">
-                              <path d="M3 141L29 121H118L93 158H3Z" fill="#a5ad91" stroke="#d8d0b8" strokeWidth="2"/>
-                              <path d="M9 134L31 120H113L92 143H9Z" fill="#6c9659"/>
-                              <path d="M16 78H92V137H16Z" fill="#e4d4bd" stroke="#827467" strokeWidth="2"/>
-                              <path d="M92 78L115 61V122L92 137Z" fill="#c6ad90" stroke="#827467" strokeWidth="2"/>
-                              <path d="M9 78L34 52H115L92 78Z" fill="#f4e7d2" stroke="#92806d" strokeWidth="2"/>
-                              <path d="M16 87H92V94H16Z" fill="#43a7a5"/>
-                              <path d="M16 116H92V124H16Z" fill="#d2a35a"/>
-                              <path d="M92 87L115 70V78L92 94Z" fill="#318c91"/>
-                              <path d="M92 116L115 99V107L92 124Z" fill="#bd914f"/>
-                              {Array.from({length:3},(_,i)=><g key={'taxi-office-window-'+i}>
-                                <rect x={22+i*22} y="98" width="16" height="15" rx="1" fill="#78b8c5" stroke="#f4e9d8" strokeWidth="2"/>
-                                <path d={'M'+(30+i*22)+' 98V113'} stroke="#d9eeee" strokeWidth="1.5"/>
-                              </g>)}
-                              <path d="M98 97L111 87V114L98 124Z" fill="#76b7c1" stroke="#eee5d4" strokeWidth="1.5"/>
-                              <rect x="43" y="124" width="26" height="13" fill="#58757a" stroke="#f2e7d5" strokeWidth="2"/>
-                              <path d="M56 124V137" stroke="#e0e9df" strokeWidth="1.5"/>
-                              <path d="M14 78L34 54H93V78Z" fill="#eadac2" stroke="#a48d70" strokeWidth="2"/>
-                              <path d="M15 46L34 28H95V53H15Z" fill="#f0c044" stroke="#9e702e" strokeWidth="2"/>
-                              <rect x="20" y="32" width="68" height="18" rx="2" fill="#f2bd35" stroke="#986c2b" strokeWidth="1.5"/>
-                              <text x="54" y="44" textAnchor="middle" fontSize="8.5" fontWeight="bold" fill="#342b1d">اداره تاکسیرانی</text>
-                              <path d="M25 53H88" stroke="#f8e6b5" strokeWidth="3"/>
-                              <path d="M32 18V69" stroke="#776b50" strokeWidth="2"/>
-                              <path d="M34 20L52 26L34 33Z" fill="#fff" stroke="#b8b2a1" strokeWidth="1"/>
-                              <path d="M34 25H52" stroke="#23945a" strokeWidth="3"/>
-                              <path d="M34 31H52" stroke="#d34a43" strokeWidth="3"/>
-                              <path d="M32 20L32 32" stroke="#d6d1c5" strokeWidth="1"/>
-                              <rect x="35" y="12" width="24" height="10" rx="2" fill="#5f6b6d" stroke="#ded5c2" strokeWidth="1.5"/>
-                              <circle cx="47" cy="17" r="3" fill="#39484a"/>
-                              <path d="M72 18L85 11L98 18L85 25Z" fill="#2d78b5" stroke="#e0e8df" strokeWidth="1.5"/>
-                              <path d="M76 17L85 13L93 17L84 22Z" fill="#8bc5df"/>
-                              <path d="M5 145H97" stroke="#eee3ce" strokeWidth="3"/>
-                              {[[14,119],[108,126],[20,145],[101,145],[10,91],[112,91]].map(([tx,ty],i)=><g key={'taxi-landscape-'+i}>
-                                <circle cx={tx} cy={ty+5} r="7" fill="#365b37" opacity=".3"/>
-                                <circle cx={tx} cy={ty} r={i<2?9:6} fill={i%2?'#4b8548':'#61964e'} stroke="#b2cc87" strokeWidth="1.3"/>
-                                <circle cx={tx-2} cy={ty-3} r="2.5" fill="#91b96b"/>
-                              </g>)}
-                              <path d="M7 139L29 122H41L24 148Z" fill="#d7d0c0"/>
-                              <path d="M79 141L98 124H113L97 149Z" fill="#d7d0c0"/>
-                              <g transform="translate(14 145) scale(.43)">
-                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#f0bf35" stroke="#62543a" strokeWidth="2"/>
-                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#a8d1d8" stroke="#62543a" strokeWidth="2"/>
-                                <rect x="34" y="-25" width="13" height="5" rx="1" fill="#f7dc6d"/>
-                                <circle cx="18" cy="17" r="7" fill="#30383b"/><circle cx="65" cy="17" r="7" fill="#30383b"/>
-                              </g>
-                              <g transform="translate(72 145) scale(.43)">
-                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#e9b72e" stroke="#62543a" strokeWidth="2"/>
-                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#a8d1d8" stroke="#62543a" strokeWidth="2"/>
-                                <rect x="34" y="-25" width="13" height="5" rx="1" fill="#f7dc6d"/>
-                                <circle cx="18" cy="17" r="7" fill="#30383b"/><circle cx="65" cy="17" r="7" fill="#30383b"/>
-                              </g>
-                            </g>}
+                            
                             {type==='realtor'&&<g className="realtor-office-3d">
                               <path d="M5 140L30 121H116L92 157H5Z" fill="#b9a98d" stroke="#e5d7bd" strokeWidth="2"/>
                               <path d="M10 133L31 120H113L92 141H10Z" fill="#d9d4c7"/>
@@ -3514,58 +3407,7 @@ export const CityMap = memo(function CityMap({ buildings, selected, onSelect, pl
                                 <circle cx={8+i*16} cy={i%2?7:160} r="2.5" fill="#fff2b0" stroke="#786c50" strokeWidth="1"/>
                               </g>)}
                             </g>}
-                            {type==='taxi'&&<g className="taxi-dispatch-office-3d">
-                              <path d="M3 141L29 121H118L93 158H3Z" fill="#a5ad91" stroke="#d8d0b8" strokeWidth="2"/>
-                              <path d="M9 134L31 120H113L92 143H9Z" fill="#6c9659"/>
-                              <path d="M16 78H92V137H16Z" fill="#e4d4bd" stroke="#827467" strokeWidth="2"/>
-                              <path d="M92 78L115 61V122L92 137Z" fill="#c6ad90" stroke="#827467" strokeWidth="2"/>
-                              <path d="M9 78L34 52H115L92 78Z" fill="#f4e7d2" stroke="#92806d" strokeWidth="2"/>
-                              <path d="M16 87H92V94H16Z" fill="#43a7a5"/>
-                              <path d="M16 116H92V124H16Z" fill="#d2a35a"/>
-                              <path d="M92 87L115 70V78L92 94Z" fill="#318c91"/>
-                              <path d="M92 116L115 99V107L92 124Z" fill="#bd914f"/>
-                              {Array.from({length:3},(_,i)=><g key={'taxi-office-window-'+i}>
-                                <rect x={22+i*22} y="98" width="16" height="15" rx="1" fill="#78b8c5" stroke="#f4e9d8" strokeWidth="2"/>
-                                <path d={'M'+(30+i*22)+' 98V113'} stroke="#d9eeee" strokeWidth="1.5"/>
-                              </g>)}
-                              <path d="M98 97L111 87V114L98 124Z" fill="#76b7c1" stroke="#eee5d4" strokeWidth="1.5"/>
-                              <rect x="43" y="124" width="26" height="13" fill="#58757a" stroke="#f2e7d5" strokeWidth="2"/>
-                              <path d="M56 124V137" stroke="#e0e9df" strokeWidth="1.5"/>
-                              <path d="M14 78L34 54H93V78Z" fill="#eadac2" stroke="#a48d70" strokeWidth="2"/>
-                              <path d="M15 46L34 28H95V53H15Z" fill="#f0c044" stroke="#9e702e" strokeWidth="2"/>
-                              <rect x="20" y="32" width="68" height="18" rx="2" fill="#f2bd35" stroke="#986c2b" strokeWidth="1.5"/>
-                              <text x="54" y="44" textAnchor="middle" fontSize="8.5" fontWeight="bold" fill="#342b1d">اداره تاکسیرانی</text>
-                              <path d="M25 53H88" stroke="#f8e6b5" strokeWidth="3"/>
-                              <path d="M32 18V69" stroke="#776b50" strokeWidth="2"/>
-                              <path d="M34 20L52 26L34 33Z" fill="#fff" stroke="#b8b2a1" strokeWidth="1"/>
-                              <path d="M34 25H52" stroke="#23945a" strokeWidth="3"/>
-                              <path d="M34 31H52" stroke="#d34a43" strokeWidth="3"/>
-                              <path d="M32 20L32 32" stroke="#d6d1c5" strokeWidth="1"/>
-                              <rect x="35" y="12" width="24" height="10" rx="2" fill="#5f6b6d" stroke="#ded5c2" strokeWidth="1.5"/>
-                              <circle cx="47" cy="17" r="3" fill="#39484a"/>
-                              <path d="M72 18L85 11L98 18L85 25Z" fill="#2d78b5" stroke="#e0e8df" strokeWidth="1.5"/>
-                              <path d="M76 17L85 13L93 17L84 22Z" fill="#8bc5df"/>
-                              <path d="M5 145H97" stroke="#eee3ce" strokeWidth="3"/>
-                              {[[14,119],[108,126],[20,145],[101,145],[10,91],[112,91]].map(([tx,ty],i)=><g key={'taxi-landscape-'+i}>
-                                <circle cx={tx} cy={ty+5} r="7" fill="#365b37" opacity=".3"/>
-                                <circle cx={tx} cy={ty} r={i<2?9:6} fill={i%2?'#4b8548':'#61964e'} stroke="#b2cc87" strokeWidth="1.3"/>
-                                <circle cx={tx-2} cy={ty-3} r="2.5" fill="#91b96b"/>
-                              </g>)}
-                              <path d="M7 139L29 122H41L24 148Z" fill="#d7d0c0"/>
-                              <path d="M79 141L98 124H113L97 149Z" fill="#d7d0c0"/>
-                              <g transform="translate(14 145) scale(.43)">
-                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#f0bf35" stroke="#62543a" strokeWidth="2"/>
-                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#a8d1d8" stroke="#62543a" strokeWidth="2"/>
-                                <rect x="34" y="-25" width="13" height="5" rx="1" fill="#f7dc6d"/>
-                                <circle cx="18" cy="17" r="7" fill="#30383b"/><circle cx="65" cy="17" r="7" fill="#30383b"/>
-                              </g>
-                              <g transform="translate(72 145) scale(.43)">
-                                <path d="M0 0L17 -13H65L81 0V17H0Z" fill="#e9b72e" stroke="#62543a" strokeWidth="2"/>
-                                <path d="M17 -13L28 -25H57L65 -13Z" fill="#a8d1d8" stroke="#62543a" strokeWidth="2"/>
-                                <rect x="34" y="-25" width="13" height="5" rx="1" fill="#f7dc6d"/>
-                                <circle cx="18" cy="17" r="7" fill="#30383b"/><circle cx="65" cy="17" r="7" fill="#30383b"/>
-                              </g>
-                            </g>}
+                            
                             {type==='realtor'&&<g className="realtor-office-3d">
                               <path d="M5 140L30 121H116L92 157H5Z" fill="#b9a98d" stroke="#e5d7bd" strokeWidth="2"/>
                               <path d="M10 133L31 120H113L92 141H10Z" fill="#d9d4c7"/>
@@ -4599,10 +4441,6 @@ export default function App() {
   const [inflationConfigDraft,setInflationConfigDraft]=useState({});
   const [conversionFeeDraft,setConversionFeeDraft]=useState('');
   const [conversionFeeMessage,setConversionFeeMessage]=useState('');
-  const [taxiDailyBaseDraft,setTaxiDailyBaseDraft]=useState('');
-  const [taxiRideFareDraft,setTaxiRideFareDraft]=useState('');
-  const [taxiDriverShareDraft,setTaxiDriverShareDraft]=useState('');
-  const [taxiRateMessage,setTaxiRateMessage]=useState('');
   const inflationConfigFields=[
     ['base_monthly_rate','Base monthly rate (%)'],['issuance_weight','Net issuance weight'],
     ['velocity_weight','Money velocity weight'],['price_weight','Traded price index weight'],
@@ -4654,32 +4492,7 @@ export default function App() {
   const [jobSubTab, setJobSubTab] = useState('career');
   const [dealerCatalog,setDealerCatalog]=useState([]), [dealerInventory,setDealerInventory]=useState([]), [dealerAccount,setDealerAccount]=useState(null), [dealerLedger,setDealerLedger]=useState([]), [dealerCategory,setDealerCategory]=useState('economy'), [dealerBusy,setDealerBusy]=useState(false);
   const [vehicleMarketListings,setVehicleMarketListings]=useState([]), [myMarketVehicles,setMyMarketVehicles]=useState([]), [vehicleMarketPrice,setVehicleMarketPrice]=useState({}), [vehicleMarketBusy,setVehicleMarketBusy]=useState(false);
-  const [bankTransactions,setBankTransactions]=useState([]), [bankBusinessSummary,setBankBusinessSummary]=useState([]), [bankAdminVehicles,setBankAdminVehicles]=useState([]), [bankDebts,setBankDebts]=useState([]), [bankLoans,setBankLoans]=useState([]), [bankCollateral,setBankCollateral]=useState([]), [bankProperties,setBankProperties]=useState([]), [bankVehicles,setBankVehicles]=useState([]), [bankSettings,setBankSettings]=useState(null), [bankTreasury,setBankTreasury]=useState(null), [bankAdminLoans,setBankAdminLoans]=useState([]), [bankAdminDebts,setBankAdminDebts]=useState([]), [bankOwnedAssets,setBankOwnedAssets]=useState([]), [bankProfession,setBankProfession]=useState('taxi'), [bankAssetType,setBankAssetType]=useState('property'), [bankAssetId,setBankAssetId]=useState(''), [bankVehiclePriceId,setBankVehiclePriceId]=useState(''), [bankVehiclePrice,setBankVehiclePrice]=useState(''), [bankDebtUserId,setBankDebtUserId]=useState(''), [bankDebtAmount,setBankDebtAmount]=useState(''), [bankBusy,setBankBusy]=useState(false);
-  const [taxiVehicles,setTaxiVehicles]=useState([]);
-  const [taxiFleet,setTaxiFleet]=useState([]);
-  const [taxiCompany,setTaxiCompany]=useState(false);
-  const [taxiCompanyName,setTaxiCompanyName]=useState('');
-  const [taxiTermsAccepted,setTaxiTermsAccepted]=useState(false);
-  const [taxiRegistrationStatus,setTaxiRegistrationStatus]=useState(null);
-  const [taxiModelDraft,setTaxiModelDraft]=useState('');
-  const [taxiPlateDraft,setTaxiPlateDraft]=useState('');
-  const [taxiBusy,setTaxiBusy]=useState(false);
-  const [taxiContracts,setTaxiContracts]=useState([]);
-  const [taxiTargetCompany,setTaxiTargetCompany]=useState('');
-  const [taxiSelectedVehicle,setTaxiSelectedVehicle]=useState('');
-  const [taxiDailyRent,setTaxiDailyRent]=useState('');
-  const [taxiDuration,setTaxiDuration]=useState('30');
-  const [taxiCompanies,setTaxiCompanies]=useState([]);
-  const [taxiRideRows,setTaxiRideRows]=useState([]);
-  const [taxiDrivers,setTaxiDrivers]=useState([]);
-  const [taxiDriverInvites,setTaxiDriverInvites]=useState([]);
-  const [taxiPendingDrivers,setTaxiPendingDrivers]=useState([]);
-  const [taxiDriverMembership,setTaxiDriverMembership]=useState([]);
-  const [taxiDriverDraft,setTaxiDriverDraft]=useState('');
-  const [taxiLedger,setTaxiLedger]=useState([]);
-  const [taxiPickup,setTaxiPickup]=useState('');
-  const [taxiDestination,setTaxiDestination]=useState('');
-  const [taxiSelectedCompany,setTaxiSelectedCompany]=useState('');
+  const [bankTransactions,setBankTransactions]=useState([]), [bankBusinessSummary,setBankBusinessSummary]=useState([]), [bankAdminVehicles,setBankAdminVehicles]=useState([]), [bankDebts,setBankDebts]=useState([]), [bankLoans,setBankLoans]=useState([]), [bankCollateral,setBankCollateral]=useState([]), [bankProperties,setBankProperties]=useState([]), [bankVehicles,setBankVehicles]=useState([]), [bankSettings,setBankSettings]=useState(null), [bankTreasury,setBankTreasury]=useState(null), [bankAdminLoans,setBankAdminLoans]=useState([]), [bankAdminDebts,setBankAdminDebts]=useState([]), [bankOwnedAssets,setBankOwnedAssets]=useState([]), [bankProfession,setBankProfession]=useState(''), [bankAssetType,setBankAssetType]=useState('property'), [bankAssetId,setBankAssetId]=useState(''), [bankVehiclePriceId,setBankVehiclePriceId]=useState(''), [bankVehiclePrice,setBankVehiclePrice]=useState(''), [bankDebtUserId,setBankDebtUserId]=useState(''), [bankDebtAmount,setBankDebtAmount]=useState(''), [bankBusy,setBankBusy]=useState(false);
   const [realEstateUnits,setRealEstateUnits]=useState([]);
   const [realEstateAgents,setRealEstateAgents]=useState([]);
   const [realEstateListings,setRealEstateListings]=useState([]);
@@ -4920,7 +4733,7 @@ export default function App() {
     profilesById=Object.fromEntries((ownersResult.data||[]).map(p=>[p.id,p.username]));
     officeByUnit=Object.fromEntries((officesResult.data||[]).map(o=>[o.unit_id,o]));
     shopByUnit=Object.fromEntries((shopsResult.data||[]).map(shop=>[shop.unit_id,shop]));
-    const officeNames={general:'GENERAL BUSINESS',real_estate:'REAL ESTATE AGENCY',taxi:'TAXI COMPANY',lawyer:'LAW OFFICE',judge:'JUDICIAL OFFICE',gun_shop:'GUN SHOP'};
+    const officeNames={general:'GENERAL BUSINESS',real_estate:'REAL ESTATE AGENCY',lawyer:'LAW OFFICE',judge:'JUDICIAL OFFICE',gun_shop:'GUN SHOP'};
     setResidentialUnits((units||[]).map(u=>({...u,
       owner_username:u.owner_id?(profilesById[u.owner_id]||'PLAYER'):null,
       business_label:shopByUnit[u.id]?.shop_name||(officeByUnit[u.id]?officeNames[officeByUnit[u.id].office_type]||'REGISTERED BUSINESS':null)
@@ -5761,23 +5574,6 @@ export default function App() {
     return ()=>{alive=false;};
   },[session?.user?.id,isCityAdmin]);
 
-  useEffect(()=>{
-    if(!session?.user?.id||!isCityAdmin)return;
-    let alive=true;
-    supabase.from('taxi_economy_settings').select('daily_base_per_active_taxi,completed_ride_fare,driver_share_percent').eq('singleton',true).maybeSingle()
-      .then(({data})=>{if(alive&&data){setTaxiDailyBaseDraft(data.daily_base_per_active_taxi==null?'':String(data.daily_base_per_active_taxi));setTaxiRideFareDraft(data.completed_ride_fare==null?'':String(data.completed_ride_fare));setTaxiDriverShareDraft(data.driver_share_percent==null?'':String(data.driver_share_percent));}});
-    return ()=>{alive=false;};
-  },[session?.user?.id,isCityAdmin]);
-
-  async function saveTaxiRates(){
-    if(!isCityAdmin||inflationBusy||taxiDailyBaseDraft.trim()===''||taxiRideFareDraft.trim()===''||taxiDriverShareDraft.trim()==='')return;
-    const base=Number(taxiDailyBaseDraft),fare=Number(taxiRideFareDraft),driverShare=Number(taxiDriverShareDraft);
-    if(!Number.isSafeInteger(base)||base<0||!Number.isSafeInteger(fare)||fare<0||!Number.isFinite(driverShare)||driverShare<0||driverShare>100){setTaxiRateMessage('Enter valid non-negative rates and a driver share from 0 to 100%.');return;}
-    setInflationBusy(true);setTaxiRateMessage('');
-    const {error}=await supabase.rpc('admin_set_taxi_economy_v2',{p_daily_base:base,p_ride_fare:fare,p_driver_share_percent:driverShare});
-    setInflationBusy(false);setTaxiRateMessage(error?error.message:'Taxi economy rates saved. Ride revenue is now split between the driver and company.');
-  }
-
   async function saveCommercialConversionFee(){
     if(!isCityAdmin||inflationBusy||conversionFeeDraft.trim()==='')return;
     const fee=Number(conversionFeeDraft);
@@ -6291,33 +6087,6 @@ export default function App() {
     setNotice('Property purchased successfully. Ownership and the seller/agency payments have been updated.');
     await loadRealEstateDashboard();
   }
-  async function loadTaxiDashboard(){
-    if(!session?.user?.id)return;
-    const userId=session.user.id;
-    const [vehiclesResult,fleetResult,officeResult,contractsResult,companiesResult,ridesResult,driversResult,ledgerResult,registrationResult]=await Promise.all([
-      supabase.from('player_vehicles').select('*').eq('owner_id',userId).order('created_at',{ascending:false}),
-      supabase.from('taxi_fleet').select('*,vehicle:player_vehicles(*)').eq('company_id',userId).order('added_at',{ascending:false}),
-      supabase.from('player_commercial_offices').select('office_type,status,company_name').eq('user_id',userId).eq('status','active').maybeSingle(),
-      supabase.from('taxi_rental_contracts').select('*,vehicle:player_vehicles(*)').or('vehicle_owner_id.eq.'+userId+',taxi_company_id.eq.'+userId).order('created_at',{ascending:false}).limit(100),
-      supabase.from('player_commercial_offices').select('user_id').eq('office_type','taxi').eq('status','active'),
-      supabase.from('taxi_ride_dispatch').select('*').or('company_id.eq.'+userId+',passenger_id.eq.'+userId+',driver_id.eq.'+userId).order('requested_at',{ascending:false}).limit(200),
-      supabase.from('taxi_company_drivers').select('*').or('company_id.eq.'+userId+',driver_id.eq.'+userId).order('created_at',{ascending:false}).limit(100),
-      supabase.from('wallet_transactions').select('amount,transaction_type,reference_type,created_at,metadata,idempotency_key').eq('user_id',userId).in('reference_type',['taxi_ride','taxi_daily_base','taxi_rental']).order('created_at',{ascending:false}).limit(200),
-      supabase.rpc('get_taxi_registration_status_v1')
-    ]);
-    const loadError=[vehiclesResult,fleetResult,officeResult,contractsResult,companiesResult,ridesResult,driversResult,ledgerResult,registrationResult].find(result=>result.error)?.error;
-    if(loadError){setNotice('Could not load taxi company data: '+loadError.message);return;}
-    const vehicles=vehiclesResult.data||[],fleet=fleetResult.data||[],office=officeResult.data;
-    setTaxiRegistrationStatus(registrationResult.data||null);
-    if(office?.company_name)setTaxiCompanyName(office.company_name);
-    const contracts=contractsResult.data||[],companies=companiesResult.data||[],rides=ridesResult.data||[],drivers=driversResult.data||[],ledger=ledgerResult.data||[];
-    setTaxiVehicles(vehicles);setTaxiFleet(fleet);setTaxiCompany(office?.office_type==='taxi');setTaxiContracts(contracts);setTaxiCompanies(companies);setTaxiRideRows(rides);
-    setTaxiDrivers(drivers.filter(d=>d.company_id===userId&&d.status==='active'));
-    setTaxiPendingDrivers(drivers.filter(d=>d.company_id===userId&&d.status==='invited'));
-    setTaxiDriverMembership(drivers.filter(d=>d.driver_id===userId&&d.status==='active'));
-    setTaxiDriverInvites(drivers.filter(d=>d.driver_id===userId&&d.status==='invited'));
-    setTaxiLedger(ledger);
-  }
   async function loadBankDashboard(){
     if(!session?.user?.id)return;
     const [{data:debts},{data:loans},{data:collateral},{data:properties},{data:vehicles},{data:settings},{data:treasury},{data:transactions,error:transactionsError},{data:businessSummary,error:businessSummaryError}]=await Promise.all([
@@ -6385,102 +6154,6 @@ export default function App() {
     if(error){setNotice(error.message);return;}
     setNotice('Profession debt recorded.');setBankDebtAmount('');await loadBankDashboard();
   }
-  async function registerTaxiCompany(){
-    if(!taxiCompanyName.trim()||!taxiTermsAccepted)return;
-    setTaxiBusy(true);
-    const {data,error}=await supabase.rpc('register_taxi_company_wallet_v2',{
-      p_company_name:taxiCompanyName.trim(),p_request_id:crypto.randomUUID(),p_accept_terms:taxiTermsAccepted
-    });
-    setTaxiBusy(false);
-    if(error){
-      const code=String(error.message||'').match(/[A-Z_]{4,}/)?.[0]||'';
-      const messages={
-        TAXI_STRUCTURE_UNIT_REQUIRED:'You need to own an eligible commercial unit first.',
-        MINIMUM_FIVE_OWNED_VEHICLES_REQUIRED:'At least five available vehicles must be registered to your property.',
-        DRIVING_LICENSE_REQUIRED:'A valid driving licence is required.',
-        INSUFFICIENT_FUNDS:'Your wallet balance is not enough for the $1,000 licence fee.',
-        TERMS_NOT_ACCEPTED:'Please accept the conditions before continuing.',
-        INVALID_COMPANY_NAME:'Company name must contain 2 to 40 characters.'
-      };
-      setNotice(messages[code]||error.message);await loadTaxiDashboard();return;
-    }
-    if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
-    setTaxiCompanyName(data?.company_name||taxiCompanyName);
-    setTaxiTermsAccepted(false);
-    setNotice('Taxi company registered successfully. The $1,000 licence fee has been paid.');
-    await loadTaxiDashboard();
-  }
-  async function addTaxiVehicle(){
-    if(!taxiModelDraft.trim()||!taxiPlateDraft.trim())return;
-    setTaxiBusy(true);const {data,error}=await supabase.rpc('register_player_vehicle_v1',{p_make_model:taxiModelDraft.trim(),p_plate:taxiPlateDraft.trim()});
-    if(error){setTaxiBusy(false);setNotice(error.message);return;}
-    const added=await supabase.rpc('add_owned_vehicle_to_taxi_fleet_v1',{p_vehicle_id:data.vehicle_id});setTaxiBusy(false);
-    if(added.error){setNotice('Vehicle registered, but could not join fleet: '+added.error.message);await loadTaxiDashboard();return;}
-    setTaxiModelDraft('');setTaxiPlateDraft('');setNotice('Vehicle added to the active taxi fleet.');await loadTaxiDashboard();
-  }
-  async function offerTaxiRental(){
-    const rent=Number(taxiDailyRent),days=Number(taxiDuration);
-    if(!taxiSelectedVehicle||!taxiTargetCompany.trim()||!Number.isSafeInteger(rent)||rent<0||!Number.isInteger(days)||days<1||days>365)return;
-    setTaxiBusy(true);
-    const {error}=await supabase.rpc('offer_taxi_vehicle_rental_v1',{p_vehicle_id:taxiSelectedVehicle,p_taxi_company_id:taxiTargetCompany.trim(),p_daily_rent:rent,p_duration_days:days});
-    setTaxiBusy(false);
-    if(error){setNotice(error.message);return;}
-    setTaxiTargetCompany('');setTaxiDailyRent('');setNotice('Rental offer created. The taxi company must accept it before the vehicle enters its fleet.');await loadTaxiDashboard();
-  }
-  async function settleTaxiRent(contractId){
-    setTaxiBusy(true);
-    const {data,error}=await supabase.rpc('settle_taxi_rental_day_v1',{p_contract_id:contractId,p_request_id:crypto.randomUUID()});
-    setTaxiBusy(false);
-    if(error){setNotice(error.message);return;}
-    setCash(v=>Math.max(0,v-Number(data.paid||0)));
-    setNotice('Daily vehicle rent paid: $'+Number(data.paid||0).toLocaleString('en-US'));
-    await loadTaxiDashboard();
-  }
-
-  async function acceptTaxiRental(contractId){
-    setTaxiBusy(true);
-    const {error}=await supabase.rpc('accept_taxi_vehicle_rental_v1',{p_contract_id:contractId});
-    setTaxiBusy(false);
-    if(error){setNotice(error.message);return;}
-    setNotice('Rental accepted. The vehicle is now in your active fleet.');
-    await loadTaxiDashboard();
-  }
-  async function inviteTaxiDriver(){
-    if(!taxiDriverDraft.trim())return;
-    setTaxiBusy(true);const {error}=await supabase.rpc('invite_taxi_driver_v1',{p_driver_id:taxiDriverDraft.trim()});setTaxiBusy(false);
-    if(error){setNotice(error.message);return;}setTaxiDriverDraft('');setNotice('Driver invitation sent.');await loadTaxiDashboard();
-  }
-  async function acceptTaxiDriverInvite(id){
-    setTaxiBusy(true);const {error}=await supabase.rpc('accept_taxi_driver_invite_v1',{p_invite_id:id});setTaxiBusy(false);
-    if(error){setNotice(error.message);return;}setNotice('Taxi driver invitation accepted.');await loadTaxiDashboard();
-  }
-
-  async function requestTaxiRide(){
-    if(!taxiSelectedCompany||!taxiPickup.trim()||!taxiDestination.trim())return;
-    setTaxiBusy(true);
-    const {error}=await supabase.rpc('request_taxi_ride_v1',{p_company_id:taxiSelectedCompany,p_pickup:taxiPickup.trim(),p_destination:taxiDestination.trim(),p_request_id:crypto.randomUUID()});
-    setTaxiBusy(false);
-    if(error){setNotice(error.message);return;}
-    setTaxiPickup('');setTaxiDestination('');setNotice('Taxi request sent. The company will assign an available vehicle.');await loadTaxiDashboard();
-  }
-  async function acceptTaxiRide(rideId,vehicleId,driverId){
-    setTaxiBusy(true);const {error}=await supabase.rpc('accept_taxi_ride_v1',{p_ride_id:rideId,p_vehicle_id:vehicleId,p_driver_id:driverId});setTaxiBusy(false);
-    if(error){setNotice(error.message);return;}setNotice('Ride accepted. Complete it after the required trip duration.');await loadTaxiDashboard();
-  }
-  async function completeTaxiRide(rideId){
-    setTaxiBusy(true);
-    const {data,error}=await supabase.rpc('complete_taxi_ride_v1',{p_ride_id:rideId});
-    setTaxiBusy(false);
-    if(error){setNotice(error.message);return;}
-    setNotice('Ride completed. Fare received: $'+Number(data.fare||0).toLocaleString('en-US'));
-    await loadTaxiDashboard();
-  }
-  async function claimTaxiBase(){
-    setTaxiBusy(true);const {data,error}=await supabase.rpc('claim_taxi_daily_base_v1',{p_request_id:crypto.randomUUID()});setTaxiBusy(false);
-    if(error){setNotice(error.message);return;}if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
-    setNotice('Daily taxi base revenue claimed: $' + Number(data.amount || 0).toLocaleString('en-US'));
-  }
-
   async function loadVehicleMarket(){
     if(!session?.user?.id)return;
     const [listings,vehicles]=await Promise.all([
@@ -6551,7 +6224,6 @@ export default function App() {
     if(!option||activeJob||Date.now()<jailUntil)return;
     if(option.entryTab){
       setJobSubTab(option.entryTab);
-      if(option.entryTab==='taxi')await loadTaxiDashboard();
       else if(option.entryTab==='realestate')await loadRealEstateDashboard();
       else if(option.entryTab==='gunshop')await loadGunShopDashboard();
       setNotice(`${option.title.toUpperCase()} · Complete the registration or eligibility steps in this section.`);
@@ -6848,7 +6520,7 @@ export default function App() {
       <div className="notice">{notice}</div>
     </div>}{jobSubTab==='career'&&<><h2>Choose Your Career</h2><p className="muted">Your career defines your legal status, salary, secondary work and access to criminal operations. Select a career to read its terms before confirming.</p>
       <div className="career-current"><span>CURRENT CAREER</span><strong>{career?careerOptions.find(x=>x.id===career.id)?.title||'UNASSIGNED':'NOT SELECTED'}</strong><small>{secondaryCareer==='property'?'SECONDARY · RESIDENTIAL PROPERTY TRADER':career?.id==='criminal'?'UNDERWORLD PATH · RANK '+(career.rank||1):career?.id==='police'?'GOVERNMENT SERVICE':'CAREER STATUS'}</small></div>
-      <div className="career-options">{careerOptions.filter(option=>['municipal','bank','police','taxi_profession'].includes(option.id)).map(option=><button type="button" key={option.id} className={'career-option '+(careerPreview===option.id?'selected':'')} onClick={()=>setCareerPreview(option.id)}><span className="career-option-icon">{option.icon}</span><span><b>{option.title}</b><small>{option.salary?`FIXED PAY · ${option.salary.toLocaleString('en-US')} / HOUR`:option.entryTab?'SPECIALIZED PROFESSION · REGISTRATION':'NO FIXED SALARY · '+(option.id==='car_dealer'?'BUSINESS PROFIT':'CRIME PROFITS')}</small></span><i>{careerPreview===option.id?'✓':'›'}</i></button>)}</div>
+      <div className="career-options">{careerOptions.filter(option=>['municipal','bank','police'].includes(option.id)).map(option=><button type="button" key={option.id} className={'career-option '+(careerPreview===option.id?'selected':'')} onClick={()=>setCareerPreview(option.id)}><span className="career-option-icon">{option.icon}</span><span><b>{option.title}</b><small>{option.salary?`FIXED PAY · ${option.salary.toLocaleString('en-US')} / HOUR`:option.entryTab?'SPECIALIZED PROFESSION · REGISTRATION':'NO FIXED SALARY · '+(option.id==='car_dealer'?'BUSINESS PROFIT':'CRIME PROFITS')}</small></span><i>{careerPreview===option.id?'✓':'›'}</i></button>)}</div>
       {careerPreview&&(()=>{const option=careerOptions.find(x=>x.id===careerPreview);return <div className="career-preview"><p className="eyebrow">CAREER DETAILS</p><h3>{option.title}</h3><p>{option.description}</p><div className="career-terms"><span>PAY <b>{option.salary?`${option.salary}/HOUR`:'VARIABLE'}</b></span><span>SECOND JOB <b>{option.sideJobs.length?'AVAILABLE':'NOT AVAILABLE'}</b></span><span>STATUS <b>{option.entryTab?'PROFESSION':option.id==='criminal'?'UNDERWORLD':'LEGAL'}</b></span></div>{option.id==='car_dealer'&&<p className="job-lock-reason">ENTRY REQUIREMENT · $5,000 available wallet balance. This money stays yours; it is not charged as a fee.</p>}{option.id==='bank'&&<button className={'secondary-career-toggle '+(secondaryCareer==='property'?'active':'')} onClick={()=>setSecondaryCareer(v=>v==='property'?null:'property')}>{secondaryCareer==='property'?'✓ PROPERTY TRADING ENABLED':'+ ADD PROPERTY TRADING AS SECOND JOB'}</button>}{criminalRecord&&['municipal','bank','police'].includes(option.id)&&<p className="job-lock-reason">A criminal record blocks government employment.</p>}<button className="gold-button career-confirm" disabled={Boolean(activeJob)||Date.now()<jailUntil||(criminalRecord&&['municipal','bank','police'].includes(option.id))||(option.id==='car_dealer'&&cash<5000)} onClick={confirmCareer}>{option.entryTab?'OPEN '+option.title.toUpperCase():career?.id===option.id?'CONFIRM CAREER SETTINGS':'CONFIRM '+option.title.toUpperCase()}</button></div>;})()}
       {career?.id==='car_dealer'&&<section className="career-preview dealer-showroom">
         <p className="eyebrow">NEXORA CITY · AUTO MARKET</p><h3>YOUR CAR DEALERSHIP</h3>
@@ -6956,7 +6628,7 @@ export default function App() {
         {bankDebts.length?bankDebts.map(d=><article className="taxi-fleet-item" key={d.id}><b>{d.profession.toUpperCase()} · {d.status.toUpperCase()}</b><span>Outstanding: ${Number(d.outstanding_amount).toLocaleString('en-US')}</span>{Number(d.outstanding_amount)>0&&<div className="taxi-vehicle-form"><button className="gold-button" disabled={bankBusy} onClick={()=>settleBankDebt(d.profession)}>SETTLE DEBT + 20% FEE</button></div>}</article>):<div className="empty-crew">No profession debts recorded.</div>}
         <h3 className="family-section-title">YOUR BANK LOANS</h3>
         {bankLoans.length?bankLoans.map(l=><article className="taxi-fleet-item" key={l.id}><b>{l.profession.toUpperCase()} · {l.status.toUpperCase()}</b><span>Principal ${Number(l.principal).toLocaleString('en-US')} · Fee ${Number(l.fee_amount).toLocaleString('en-US')}</span><span>Total due ${Number(l.total_due-l.amount_paid).toLocaleString('en-US')}</span><small>Due: {new Date(l.due_at).toLocaleString()}</small>{l.status==='active'&&<button className="gold-button" disabled={bankBusy} onClick={()=>repayBankLoan(l.id)}>REPAY & RELEASE COLLATERAL</button>}</article>):<div className="empty-crew">No bank loans yet.</div>}
-        {bankDebts.some(d=>Number(d.outstanding_amount)>0)&&<><h3 className="family-section-title">APPLY FOR A PROFESSION LOAN</h3><p className="muted">The loan equals the selected profession's full outstanding debt. Taxi applications require debt above $25,000 and Respect of at least 70/100.</p>
+        {bankDebts.some(d=>Number(d.outstanding_amount)>0)&&<><h3 className="family-section-title">APPLY FOR A PROFESSION LOAN</h3><p className="muted">The loan equals the selected profession's full outstanding debt. </p>
           <div className="taxi-vehicle-form"><select value={bankProfession} onChange={e=>{setBankProfession(e.target.value);setBankAssetId('');}}>{bankDebts.filter(d=>Number(d.outstanding_amount)>0).map(d=><option key={d.profession} value={d.profession}>{d.profession} · ${Number(d.outstanding_amount).toLocaleString('en-US')}</option>)}</select>
           <select value={bankAssetType} onChange={e=>{setBankAssetType(e.target.value);setBankAssetId('');}}><option value="property">Property</option><option value="vehicle">Vehicle</option></select>
           <select value={bankAssetId} onChange={e=>setBankAssetId(e.target.value)}><option value="">Choose collateral asset</option>{bankAssetType==='property'?bankProperties.map(p=><option key={p.id} value={p.id}>{p.property_use} · Unit {p.unit_number} · ${Number(p.price).toLocaleString('en-US')}</option>):bankVehicles.filter(v=>Number(v.base_price)>0).map(v=><option key={v.id} value={v.id}>{v.make_model} · {v.plate} · ${Number(v.base_price).toLocaleString('en-US')}</option>)}</select>
@@ -6965,7 +6637,7 @@ export default function App() {
         <h3 className="family-section-title">YOUR COLLATERAL</h3>
         {bankCollateral.length?bankCollateral.map(c=><div className="taxi-fleet-item" key={c.id}><b>{c.asset_type.toUpperCase()} · {c.status.toUpperCase()}</b><span>Recorded value: ${Number(c.recorded_value).toLocaleString('en-US')}</span><small>Pledged: {new Date(c.pledged_at).toLocaleString()}</small></div>):<div className="empty-crew">No assets are currently pledged.</div>}
         {isCityAdmin&&<><h3 className="family-section-title">BANK ADMINISTRATION</h3><div className="taxi-fleet-item"><b>BANK TREASURY</b><span>Balance: ${Number(bankTreasury?.balance||0).toLocaleString('en-US')}</span><small>Loans: {bankAdminLoans.length} · Debt accounts: {bankAdminDebts.length} · Forfeited assets: {bankOwnedAssets.length}</small></div>
-          <h3 className="family-section-title">RECORD PROFESSION DEBT</h3><div className="taxi-vehicle-form"><input value={bankDebtUserId} onChange={e=>setBankDebtUserId(e.target.value)} placeholder="Player user ID"/><select value={bankProfession} onChange={e=>setBankProfession(e.target.value)}><option value="taxi">taxi</option><option value="real_estate">real_estate</option><option value="gun_shop">gun_shop</option></select><input type="number" min="1" value={bankDebtAmount} onChange={e=>setBankDebtAmount(e.target.value)} placeholder="Debt amount"/><button className="gold-button" disabled={bankBusy} onClick={adminAddProfessionDebt}>RECORD DEBT</button></div>
+          <h3 className="family-section-title">RECORD PROFESSION DEBT</h3><div className="taxi-vehicle-form"><input value={bankDebtUserId} onChange={e=>setBankDebtUserId(e.target.value)} placeholder="Player user ID"/><select value={bankProfession} onChange={e=>setBankProfession(e.target.value)}><option value="real_estate">real_estate</option><option value="gun_shop">gun_shop</option></select><input type="number" min="1" value={bankDebtAmount} onChange={e=>setBankDebtAmount(e.target.value)} placeholder="Debt amount"/><button className="gold-button" disabled={bankBusy} onClick={adminAddProfessionDebt}>RECORD DEBT</button></div>
           <h3 className="family-section-title">SET VEHICLE COLLATERAL BASE PRICE</h3><div className="taxi-vehicle-form"><select value={bankVehiclePriceId} onChange={e=>setBankVehiclePriceId(e.target.value)}><option value="">Choose vehicle</option>{bankAdminVehicles.map(v=><option key={v.id} value={v.id}>{v.make_model} · {v.plate} · {v.base_price ? Number(v.base_price).toLocaleString('en-US') : 'NO BASE PRICE'}</option>)}</select><input type="number" min="1" value={bankVehiclePrice} onChange={e=>setBankVehiclePrice(e.target.value)} placeholder="System base price"/><button className="gold-button" disabled={bankBusy||!bankVehiclePriceId||!bankVehiclePrice} onClick={adminSetBankVehiclePrice}>SAVE BASE PRICE</button></div>
           <h3 className="family-section-title">RECENT BANK LOANS</h3>{bankAdminLoans.map(l=><div className="taxi-fleet-item" key={l.id}><b>{l.profession} · {l.status}</b><span>{l.borrower_id} · ${Number(l.principal).toLocaleString('en-US')}</span></div>)}<h3 className="family-section-title">PROFESSION DEBTS</h3>{bankAdminDebts.map(d=><div className="taxi-fleet-item" key={d.id}><b>{d.profession} · {d.status}</b><span>{d.user_id} · ${Number(d.outstanding_amount).toLocaleString('en-US')}</span></div>)}
           <h3 className="family-section-title">FORFEITED ASSETS</h3>{bankOwnedAssets.map(a=><div className="taxi-fleet-item" key={a.id}><b>{a.asset_type.toUpperCase()} · {a.status.toUpperCase()}</b><span>Previous owner: {a.previous_owner_id} · Value ${Number(a.recorded_value).toLocaleString('en-US')}</span></div>)}
@@ -7011,79 +6683,6 @@ export default function App() {
         {realEstateListings.filter(x=>x.status!=='active'&&(x.owner_id===session.user.id||x.agent_id===session.user.id)).map(x=><div className="taxi-fleet-item" key={x.id}><b>{x.status.toUpperCase()} · $ {Number(x.asking_price).toLocaleString('en-US')}</b><span>{x.agent_id===session.user.id?'YOUR AGENCY':'YOUR PROPERTY'}</span><small>{new Date(x.created_at).toLocaleDateString()}</small></div>)}
         <h3 className="family-section-title">PROPERTY MARKET</h3>
         {realEstateListings.filter(x=>x.status==='active').length===0?<div className="empty-crew">No agency listings are available yet.</div>:<div className="taxi-fleet-list">{realEstateListings.filter(x=>x.status==='active').map(item=>{const unit=item.unit;const ownershipValid=Boolean(unit?.owner_id&&unit.owner_id===item.owner_id);return <article className="taxi-fleet-item" key={item.id}><b>{unit?.building?.name||'CITY PROPERTY'} · {unit?.property_use==='shop'?'COMMERCIAL UNIT':'UNIT'} {unit?.unit_number??'—'}</b><span>{unit?.building?.neighborhood||'City district'} · Floor {unit?.floor_number??'—'} · Asking price: $ {Number(item.asking_price).toLocaleString('en-US')}</span><small>AGENT {item.agent_id.slice(0,8)} · OWNER {item.owner_id.slice(0,8)} · {ownershipValid?'OWNERSHIP VERIFIED':'LISTING NEEDS OWNER REVIEW'}</small>{item.owner_id===session.user.id?<button className="gold-button" disabled={realEstateBusy} onClick={()=>revokeRealEstateMandate(item.id)}>REVOKE MANDATE</button>:<button className="gold-button" disabled={realEstateBusy||!ownershipValid||cash<Number(item.asking_price)} onClick={()=>buyRealEstateListing(item.id)}>{!ownershipValid?'UNAVAILABLE':cash<Number(item.asking_price)?'INSUFFICIENT FUNDS':'BUY PROPERTY'}</button>}</article>;})}</div>}
-        <div className="notice">{notice}</div>
-      </div>}
-      {jobSubTab==='taxi'&&<div className="job-specialty-view taxi-dashboard">
-        <p className="eyebrow">TRANSPORT DIVISION · TAXI COMPANY</p><h2>Taxi Fleet Management</h2>
-        <p className="muted">Register a commercial office as a taxi company and add vehicles you own. Daily base revenue requires five eligible active taxis. Rates are controlled by city administration.</p>
-        <h3 className="family-section-title">REQUEST A TAXI</h3>
-        <div className="taxi-vehicle-form"><select value={taxiSelectedCompany} onChange={e=>setTaxiSelectedCompany(e.target.value)}><option value="">Choose taxi company</option>{taxiCompanies.filter(x=>x.user_id!==session.user.id).map(x=><option key={x.user_id} value={x.user_id}>Company · {x.user_id.slice(0,8)}</option>)}</select><input value={taxiPickup} onChange={e=>setTaxiPickup(e.target.value)} placeholder="Pickup location"/><input value={taxiDestination} onChange={e=>setTaxiDestination(e.target.value)} placeholder="Destination"/><button className="gold-button" disabled={taxiBusy||!taxiSelectedCompany||!taxiPickup.trim()||!taxiDestination.trim()} onClick={requestTaxiRide}>REQUEST RIDE</button></div>
-        {taxiRideRows.filter(r=>r.passenger_id===session.user.id).map(r=><div className="taxi-fleet-item" key={r.id}><b>YOUR RIDE · {r.status.toUpperCase()}</b><span>{r.pickup} → {r.destination}</span><small>FARE $ {Number(r.fare).toLocaleString('en-US')}</small></div>)}
-        {taxiDriverInvites.map(d=><div className="taxi-fleet-item" key={d.id}><b>DRIVER INVITATION</b><span>Company {d.company_id}</span><button className="gold-button" disabled={taxiBusy} onClick={()=>acceptTaxiDriverInvite(d.id)}>ACCEPT DRIVER ROLE</button></div>)}
-        {taxiRideRows.filter(r=>r.driver_id===session.user.id&&r.status==='active').map(r=><div className="taxi-fleet-item" key={r.id}><b>ASSIGNED TAXI RIDE</b><span>{r.pickup} → {r.destination}</span><button className="gold-button" disabled={taxiBusy} onClick={()=>completeTaxiRide(r.id)}>COMPLETE RIDE</button></div>)}
-        {taxiDriverMembership.length>0&&<section className="taxi-driver-report">
-          <h3 className="family-section-title">YOUR DRIVER ACCOUNT</h3>
-          <div className="taxi-summary">
-            <div><span>COMPLETED RIDES</span><b>{taxiRideRows.filter(r=>r.driver_id===session.user.id&&r.status==='completed').length}</b></div>
-            <div><span>DRIVER EARNINGS</span><b>$ {taxiLedger.filter(x=>x.reference_type==='taxi_ride'&&x.transaction_type==='salary').reduce((a,x)=>a+Math.max(0,Number(x.amount||0)),0).toLocaleString('en-US')}</b></div>
-          </div>
-          {taxiRideRows.filter(r=>r.driver_id===session.user.id&&r.status==='completed').slice(0,10).map(r=><div className="taxi-fleet-item" key={r.id}>
-            <b>{r.pickup} → {r.destination}</b><span>{new Date(r.completed_at||r.requested_at).toLocaleString()}</span><small>FARE $ {Number(r.fare).toLocaleString('en-US')}</small>
-          </div>)}
-        </section>}
-        {!taxiCompany&&<section className="taxi-registration-card">
-          <div className="taxi-registration-heading"><span className="taxi-registration-icon">🚕</span><div><p className="eyebrow">TAXI COMPANY REGISTRATION</p><h2>Start Your Taxi Company</h2></div></div>
-          <input className="taxi-company-name-input" value={taxiCompanyName} onChange={e=>setTaxiCompanyName(e.target.value)} maxLength={40} placeholder="Taxi company name"/>
-          <div className="taxi-registration-grid">
-            <div className={'taxi-registration-condition '+(taxiRegistrationStatus?.has_office?'ready':'')}><span>{taxiRegistrationStatus?.has_office?'✓':'1'}</span><div><b>Taxi structure unit</b><small>{taxiRegistrationStatus?.has_office?'Owned and verified':'Purchase and own a unit'}</small></div></div>
-            <div className="taxi-registration-condition"><span>$</span><div><b>Licence fee · $1,000</b><small>Deducted after approval</small></div></div>
-            <div className={'taxi-registration-condition '+(Number(taxiRegistrationStatus?.vehicle_count)>=5?'ready':'')}><span>{Number(taxiRegistrationStatus?.vehicle_count)>=5?'✓':'3'}</span><div><b>Minimum 5 vehicles</b><small>{Number(taxiRegistrationStatus?.vehicle_count)||0} / 5 owned vehicles</small></div></div>
-            <div className={'taxi-registration-condition '+(taxiRegistrationStatus?.has_license?'ready':'')}><span>{taxiRegistrationStatus?.has_license?'✓':'4'}</span><div><b>Driving licence</b><small>{taxiRegistrationStatus?.has_license?'Verified':'Required'}</small></div></div>
-          </div>
-          <label className="taxi-terms-check"><input type="checkbox" checked={taxiTermsAccepted} onChange={e=>setTaxiTermsAccepted(e.target.checked)}/><span>I accept all the above conditions.</span></label>
-          <button className="gold-button taxi-registration-submit" disabled={taxiBusy||!taxiCompanyName.trim()||!taxiTermsAccepted||!taxiRegistrationStatus?.has_office||Number(taxiRegistrationStatus?.vehicle_count)<5||!taxiRegistrationStatus?.has_license||Number(taxiRegistrationStatus?.wallet_balance)<1000} onClick={registerTaxiCompany}>{taxiBusy?'PROCESSING…':'CONFIRM REGISTRATION · $1,000'}</button>
-        </section>}
-<>
-          <div className="taxi-summary">
-            <div><span>ACTIVE FLEET</span><b>{taxiFleet.filter(v=>v.status==='active').length} / 5 MINIMUM</b></div>
-            <div><span>OWNED VEHICLES</span><b>{taxiVehicles.length}</b></div>
-            <div><span>COMPLETED RIDES</span><b>{taxiRideRows.filter(r=>r.company_id===session.user.id&&r.status==='completed').length}</b></div>
-            <div><span>ACTIVE DRIVERS</span><b>{taxiDrivers.length}</b></div>
-          </div>
-          <h3 className="family-section-title">COMPANY FINANCIAL REPORT</h3>
-          <div className="taxi-summary">
-            <div><span>COMPANY FARE SHARE</span><b>$ {taxiLedger.filter(x=>x.reference_type==='taxi_ride'&&Number(x.amount)>0).reduce((a,x)=>a+Number(x.amount||0),0).toLocaleString('en-US')}</b></div>
-            <div><span>DAILY BASE INCOME</span><b>$ {taxiLedger.filter(x=>x.reference_type==='taxi_daily_base').reduce((a,x)=>a+Math.max(0,Number(x.amount||0)),0).toLocaleString('en-US')}</b></div>
-            <div><span>RENT EXPENSES</span><b>$ {Math.abs(taxiLedger.filter(x=>x.reference_type==='taxi_rental').reduce((a,x)=>a+Math.min(0,Number(x.amount||0)),0)).toLocaleString('en-US')}</b></div>
-            <div><span>NET COMPANY CASHFLOW</span><b>$ {(taxiLedger.filter(x=>x.reference_type==='taxi_ride'&&Number(x.amount)>0).reduce((a,x)=>a+Number(x.amount||0),0)+taxiLedger.filter(x=>x.reference_type==='taxi_daily_base').reduce((a,x)=>a+Math.max(0,Number(x.amount||0)),0)+taxiLedger.filter(x=>x.reference_type==='taxi_rental').reduce((a,x)=>a+Math.min(0,Number(x.amount||0)),0)).toLocaleString('en-US')}</b></div>
-          </div>
-          <h3 className="family-section-title">RECENT COMPANY TRANSACTIONS</h3>
-          {taxiLedger.slice(0,12).map((tx,index)=><div className="taxi-fleet-item" key={tx.idempotency_key||tx.created_at+'-'+index}>
-            <b>{tx.reference_type==='taxi_ride'?'RIDE FARE SHARE':tx.reference_type==='taxi_daily_base'?'DAILY FLEET INCOME':'VEHICLE RENT'}</b>
-            <span>{new Date(tx.created_at).toLocaleString()} · {tx.metadata?.vehicle_id?'Vehicle '+String(tx.metadata.vehicle_id).slice(0,8):tx.metadata?.active_taxis?tx.metadata.active_taxis+' active taxis':''}</span>
-            <small>{Number(tx.amount)>=0?'+':'−'}$ {Math.abs(Number(tx.amount)).toLocaleString('en-US')}</small>
-          </div>)}
-          <h3 className="family-section-title">COMPLETED RIDE HISTORY</h3>
-          {taxiRideRows.filter(r=>r.company_id===session.user.id&&r.status==='completed').slice(0,12).map(r=><div className="taxi-fleet-item" key={r.id}>
-            <b>{r.pickup} → {r.destination}</b><span>DRIVER · {r.driver_id?.slice(0,8)||'—'} · {new Date(r.completed_at||r.requested_at).toLocaleString()}</span><small>FARE $ {Number(r.fare).toLocaleString('en-US')}</small>
-          </div>)}
-          {!taxiRideRows.some(r=>r.company_id===session.user.id&&r.status==='completed')&&<p className="muted">No completed rides yet.</p>}
-          <h3 className="family-section-title">REGISTER COMPANY VEHICLE</h3><div className="taxi-vehicle-form"><input value={taxiModelDraft} onChange={e=>setTaxiModelDraft(e.target.value)} placeholder="Vehicle make and model"/><input value={taxiPlateDraft} onChange={e=>setTaxiPlateDraft(e.target.value)} placeholder="Plate / registration"/><button className="gold-button" disabled={taxiBusy||!taxiModelDraft.trim()||!taxiPlateDraft.trim()} onClick={addTaxiVehicle}>REGISTER & ADD TO FLEET</button></div>
-          <h3 className="family-section-title">PLAYER VEHICLE RENTALS</h3>
-          <p className="muted">Vehicle owners can offer a rental contract to a taxi company. Enter the company player ID and agree on daily rent and contract duration.</p>
-          <div className="taxi-vehicle-form"><select value={taxiSelectedVehicle} onChange={e=>setTaxiSelectedVehicle(e.target.value)}><option value="">Select your vehicle</option>{taxiVehicles.map(v=><option key={v.id} value={v.id}>{v.make_model} · {v.plate}</option>)}</select><input value={taxiTargetCompany} onChange={e=>setTaxiTargetCompany(e.target.value)} placeholder="Taxi company player ID"/><input type="number" min="0" step="1" value={taxiDailyRent} onChange={e=>setTaxiDailyRent(e.target.value)} placeholder="Daily rent"/><input type="number" min="1" max="365" step="1" value={taxiDuration} onChange={e=>setTaxiDuration(e.target.value)} placeholder="Duration (days)"/><button className="gold-button" disabled={taxiBusy||!taxiSelectedVehicle||!taxiTargetCompany.trim()||taxiDailyRent.trim()===''} onClick={offerTaxiRental}>OFFER VEHICLE RENTAL</button></div>
-          {taxiContracts.filter(c=>c.taxi_company_id===session.user.id&&c.status==='active'&&!taxiFleet.some(f=>f.rental_contract_id===c.id)).map(c=><div className="taxi-fleet-item" key={c.id}><b>Rental offer · {c.vehicle?.make_model||'Vehicle'}</b><span>Owner: {c.vehicle_owner_id} · $ {Number(c.daily_rent).toLocaleString('en-US')}/day</span><small>ENDS {new Date(c.ends_at).toLocaleDateString()}</small><button className="gold-button" disabled={taxiBusy} onClick={()=>acceptTaxiRental(c.id)}>ACCEPT RENTAL</button></div>)}
-          <h3 className="family-section-title">DRIVER ROSTER</h3>
-          <div className="taxi-vehicle-form"><input value={taxiDriverDraft} onChange={e=>setTaxiDriverDraft(e.target.value)} placeholder="Player ID to invite as driver"/><button className="gold-button" disabled={taxiBusy||!taxiDriverDraft.trim()} onClick={inviteTaxiDriver}>INVITE DRIVER</button></div>
-          {taxiDrivers.map(d=><div className="taxi-fleet-item" key={d.id}><b>ACTIVE DRIVER</b><span>{d.driver_id}</span></div>)}
-          {taxiPendingDrivers.map(d=><div className="taxi-fleet-item" key={d.id}><b>INVITATION PENDING</b><span>{d.driver_id}</span></div>)}
-          {taxiDriverInvites.map(d=><div className="taxi-fleet-item" key={d.id}><b>DRIVER INVITATION</b><span>Company {d.company_id}</span><button className="gold-button" disabled={taxiBusy} onClick={()=>acceptTaxiDriverInvite(d.id)}>ACCEPT DRIVER ROLE</button></div>)}
-          <h3 className="family-section-title">RIDE DISPATCH</h3>
-          {taxiRideRows.filter(r=>r.company_id===session.user.id&&['requested','active'].includes(r.status)).map(r=><article className="taxi-fleet-item" key={r.id}><b>{r.status==='requested'?'NEW RIDE REQUEST':'RIDE IN PROGRESS'}</b><span>{r.pickup} → {r.destination}</span><small>FARE $ {Number(r.fare).toLocaleString('en-US')}</small>{r.status==='requested'?<div className="taxi-vehicle-form"><select id={'taxi-vehicle-'+r.id} defaultValue=""><option value="">Assign active taxi</option>{taxiFleet.filter(v=>v.status==='active').map(v=><option key={v.vehicle_id} value={v.vehicle_id}>{v.vehicle?.make_model} · {v.vehicle?.plate}</option>)}</select><select id={'taxi-driver-'+r.id} defaultValue={session.user.id}><option value={session.user.id}>Company owner drives</option>{taxiDrivers.map(d=><option key={d.driver_id} value={d.driver_id}>{d.driver_id.slice(0,8)}</option>)}</select><button className="gold-button" disabled={taxiBusy} onClick={()=>{const v=document.getElementById('taxi-vehicle-'+r.id);const d=document.getElementById('taxi-driver-'+r.id);if(v?.value&&d?.value)acceptTaxiRide(r.id,v.value,d.value);}}>ACCEPT & ASSIGN</button></div>:<button className="gold-button" disabled={taxiBusy||r.driver_id!==session.user.id} onClick={()=>completeTaxiRide(r.id)}>COMPLETE RIDE</button>}</article>)}
-          <h3 className="family-section-title">ACTIVE TAXI FLEET</h3>{taxiFleet.length===0?<div className="empty-crew">No vehicles in your fleet yet.</div>:<div className="taxi-fleet-list">{taxiFleet.map(item=><div className="taxi-fleet-item" key={item.id}><b>{item.vehicle?.make_model||'Vehicle'}</b><span>{item.vehicle?.plate||'—'} · {item.ownership_type==='rented'?'RENTED':'COMPANY OWNED'}</span><small>{item.status.toUpperCase()} · CONDITION {item.vehicle?.condition_percent??'—'}%</small>{item.ownership_type==='rented'&&<button className="gold-button" disabled={taxiBusy} onClick={()=>settleTaxiRent(item.rental_contract_id)}>PAY TODAY'S RENT</button>}</div>)}</div>}
-          <button className="gold-button" disabled={taxiBusy||taxiFleet.filter(v=>v.status==='active').length<5} onClick={claimTaxiBase}>CLAIM DAILY BASE REVENUE</button>
-          <p className="muted">The server enforces fleet eligibility, one daily base claim, driver assignment and rental settlement. Completed trips and company wallet transactions are shown in the financial report above.</p>
-        </>}
         <div className="notice">{notice}</div>
       </div>}
       {jobSubTab==='specialty'&&career&&<div className="job-specialty-view"><p className="eyebrow">{careerOptions.find(x=>x.id===career.id)?.title||'CAREER'} · SPECIAL DUTIES</p><h2>{career.id==='police'?'Police Dispatch':career.id==='bank'?'Bank Operations':career.id==='municipal'?'Municipal Services':'Underworld Contracts'}</h2><p className="muted">Complete career-specific assignments for additional rewards on top of your regular career income.</p>
@@ -7163,13 +6762,6 @@ export default function App() {
               <div className="inflation-rate-entry"><input type="number" min="0" step="1" value={conversionFeeDraft} onChange={e=>setConversionFeeDraft(e.target.value)} placeholder="Fee in game cash" disabled={inflationBusy}/><button className="gold-button" disabled={inflationBusy||conversionFeeDraft.trim()===''} onClick={saveCommercialConversionFee}>{inflationBusy?'SAVING…':'SAVE CONVERSION FEE'}</button></div>
               {conversionFeeMessage&&<p className="inflation-feedback" role="status">{conversionFeeMessage}</p>}
             </div>
-            <div className="inflation-auto-config">
-              <h4>TAXI COMPANY ECONOMY</h4>
-              <p className="inflation-preview">Configure daily base income per active taxi, the fare for each completed ride, and the share paid to the assigned driver. The remaining fare goes to the company.</p>
-              <div className="inflation-config-grid"><label>DAILY BASE / TAXI<input type="number" min="0" step="1" value={taxiDailyBaseDraft} onChange={e=>setTaxiDailyBaseDraft(e.target.value)} placeholder="Not configured"/></label><label>FARE / COMPLETED RIDE<input type="number" min="0" step="1" value={taxiRideFareDraft} onChange={e=>setTaxiRideFareDraft(e.target.value)} placeholder="Not configured"/></label><label>DRIVER SHARE (%)<input type="number" min="0" max="100" step="0.1" value={taxiDriverShareDraft} onChange={e=>setTaxiDriverShareDraft(e.target.value)} placeholder="Not configured"/></label></div>
-              <p className="inflation-preview">Each completed ride pays this percentage to the assigned driver; the remaining amount goes to the taxi company. The owner can also drive and receive the full fare.</p>
-              <button className="gold-button" disabled={inflationBusy||taxiDailyBaseDraft.trim()===''||taxiRideFareDraft.trim()===''||taxiDriverShareDraft.trim()===''} onClick={saveTaxiRates}>{inflationBusy?'SAVING…':'SAVE TAXI RATES'}</button>
-              {taxiRateMessage&&<p className="inflation-feedback" role="status">{taxiRateMessage}</p>}
             </div>
           </section>
           <p className="muted">Select a building on the island. Assign its official use here; the change is stored centrally and appears for every player.</p><div className="admin-city-summary"><b>{cityStructures.filter(b=>publicCityBuildingTypes.includes(b.building_type)).length}</b><span>SHARED PUBLIC FACILITIES</span></div><button className="gold-button" onClick={()=>{setAdminEditing(true);setCityEditor(null);}}>START SELECTING ON THE MAP ↗</button></> : <>
