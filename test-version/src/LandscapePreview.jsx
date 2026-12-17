@@ -33,7 +33,7 @@ export default function LandscapePreview() {
   useEffect(() => { localStorage.setItem('mf-language', language); document.documentElement.lang = language; }, [language]);
 
   return (
-    <main className="app game-app landscape-preview-app">
+    <main className={`app game-app landscape-preview-app ${(profileOpen || chatOpen || settingsOpen) ? 'has-open-panel' : ''}`}>
       <section className="content-grid city-screen">
         <div className="city-panel map-full-panel">
           <div className="panel-heading map-heading" style={{ position: 'absolute', zIndex: 100, pointerEvents: 'auto' }}>
