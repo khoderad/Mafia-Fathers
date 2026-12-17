@@ -6737,7 +6737,7 @@ export default function App() {
       {battleHistory.length>0&&<><h3 className="family-section-title">RECENT BATTLES</h3><div className="battle-history">{battleHistory.map(b=><div key={b.id}><span>{b.won?'VICTORY':'DEFEAT'}</span><b>{b.opponent}</b><small>{b.power} vs {b.enemyPower} PWR</small></div>)}</div></>}
       <div className="notice">{notice}</div>
     </section>}
-    {tab === 'jobs' && <section className="simple-panel jobs-career-panel">{tab === 'jobs' && <section className="simple-panel jobs-career-panel manage-career-shell">
+    {tab === 'jobs' && <section className="simple-panel jobs-career-panel manage-career-shell">
       {(!career && !secondaryCareer) || manageShowJobPicker ? <></> : <div className="manage-my-jobs">
         <div className="manage-panel-heading"><div><p className="eyebrow">PLAYER MANAGEMENT</p><h2>MY JOBS</h2></div><span className="manage-count">{(career?1:0)+(secondaryCareer?1:0)} ACTIVE</span></div>
         <div className="manage-job-tabs">
