@@ -6270,10 +6270,10 @@ export default function App() {
   async function loadTaxiDashboard(){
     if(!session?.user?.id)return;
     const userId=session.user.id;
-    const [vehiclesResult,fleetResult,officeResult,contractsResult,companiesResult,ridesResult,driversResult,ledgerResult]=await Promise.all([
+    const [vehiclesResult,fleetResult,officeResult,contractsResult,companiesResult,ridesResult,driversResult,ledgerResult,licenseResult,ownedUnitsResult]=await Promise.all([
       supabase.from('player_vehicles').select('*').eq('owner_id',userId).order('created_at',{ascending:false}),
       supabase.from('taxi_fleet').select('*,vehicle:player_vehicles(*)').eq('company_id',userId).order('added_at',{ascending:false}),
-      supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',userId).eq('status','active').maybeSingle(),
+      supabase.from('player_commercial_offices').select('office_type,status,unit_id,company_name').eq('user_id',userId).eq('status','active').maybeSingle(),
       supabase.from('taxi_rental_contracts').select('*,vehicle:player_vehicles(*)').or('vehicle_owner_id.eq.'+userId+',taxi_company_id.eq.'+userId).order('created_at',{ascending:false}).limit(100),
       supabase.from('player_commercial_offices').select('user_id').eq('office_type','taxi').eq('status','active'),
       supabase.from('taxi_ride_dispatch').select('*').or('company_id.eq.'+userId+',passenger_id.eq.'+userId+',driver_id.eq.'+userId).order('requested_at',{ascending:false}).limit(200),
@@ -6282,7 +6282,6 @@ export default function App() {
       supabase.from('player_driving_licenses').select('status').eq('user_id',userId).maybeSingle(),
       supabase.from('residential_units').select('id,unit_number,floor_number,property_use,building:residential_buildings(building_type,name)').eq('owner_id',userId)
     ]);
-    const [vehiclesResult2,fleetResult2,officeResult2,contractsResult2,companiesResult2,ridesResult2,driversResult2,ledgerResult2,licenseResult,ownedUnitsResult]=[vehiclesResult,fleetResult,officeResult,contractsResult,companiesResult,ridesResult,driversResult,ledgerResult,...[]];
     const loadError=[vehiclesResult,fleetResult,officeResult,contractsResult,companiesResult,ridesResult,driversResult,ledgerResult,licenseResult,ownedUnitsResult].find(result=>result.error)?.error;
     if(loadError){setNotice('Could not load taxi company data: '+loadError.message);return;}
     const vehicles=vehiclesResult.data||[],fleet=fleetResult.data||[],office=officeResult.data;
