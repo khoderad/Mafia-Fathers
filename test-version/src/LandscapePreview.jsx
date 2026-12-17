@@ -21,7 +21,13 @@ export default function LandscapePreview() {
   const [managementOpen, setManagementOpen] = useState(false);
   const [managementView, setManagementView] = useState('home');
   // Preview data contracts; live player records will populate these arrays when account data is connected.
-  const [playerJob] = useState(null);
+  const [playerJob, setPlayerJob] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('mf-preview-player-job') || 'null'); }
+    catch { return null; }
+  });
+  const [selectedGovernmentJob, setSelectedGovernmentJob] = useState('');
+  const [jobTermsAccepted, setJobTermsAccepted] = useState(false);
+  const [jobApplicationNotice, setJobApplicationNotice] = useState('');
   const [playerProperties] = useState([]);
   const [playerVehicles] = useState([]);
   const [themeMode, setThemeMode] = useState(() => localStorage.getItem('mf-theme-mode') || 'auto');
@@ -37,6 +43,7 @@ export default function LandscapePreview() {
     window.dispatchEvent(new CustomEvent('mf-audio-settings-change', { detail: { enabled: soundEnabled, levels: soundLevels } }));
   }, [soundEnabled, soundLevels]);
   useEffect(() => { localStorage.setItem('mf-language', language); document.documentElement.lang = language; }, [language]);
+  useEffect(() => { localStorage.setItem('mf-preview-player-job', JSON.stringify(playerJob)); }, [playerJob]);
 
   return (
     <main className={`app game-app landscape-preview-app ${(profileOpen || chatOpen || settingsOpen || managementOpen) ? 'has-open-panel' : ''}`}>
@@ -110,9 +117,46 @@ export default function LandscapePreview() {
             </button>
           </div> : <div className="mf-management-detail">
             <button type="button" className="mf-management-back" onClick={() => setManagementView('home')}>← {fa ? 'بازگشت به مدیریت' : 'BACK TO MANAGEMENT'}</button>
-            {managementView === 'job-select' && <section className="mf-management-section">
-              <div className="mf-management-section-title"><span>💼</span><div><h3>{fa ? 'انتخاب شغل' : 'CHOOSE A JOB'}</h3><p>{fa ? 'برای شروع مسیر شغلی خود یک شغل انتخاب کنید.' : 'Choose a job to start your career.'}</p></div></div>
-              <div className="mf-management-empty-state"><span>🧭</span><b>{fa ? 'هنوز شغلی انتخاب نکرده‌اید' : 'NO ACTIVE JOB'}</b><p>{fa ? 'فهرست مشاغل و شرایط استخدام در این بخش قرار می‌گیرد.' : 'Available jobs and their requirements will appear here.'}</p></div>
+
+            {managementView === 'job-select' && <section className="mf-management-section mf-job-application">
+              <div className="mf-management-section-title"><span>💼</span><div><h3>{fa ? 'انتخاب شغل دولتی' : 'GOVERNMENT JOBS'}</h3><p>{fa ? 'یک موقعیت شغلی را انتخاب و شرایط استخدام را بررسی کنید.' : 'Select a position and review its requirements.'}</p></div></div>
+              <div className="mf-job-tabs" role="tablist" aria-label={fa ? 'دسته‌بندی مشاغل' : 'Job categories'}>
+                <button type="button" className="active" role="tab" aria-selected="true">{fa ? 'شغل دولتی' : 'GOVERNMENT'}</button>
+                <button type="button" disabled role="tab" aria-selected="false">{fa ? 'شغل غیردولتی' : 'PRIVATE'}</button>
+                <button type="button" disabled role="tab" aria-selected="false">{fa ? 'سایر مشاغل' : 'OTHER JOBS'}</button>
+              </div>
+              <div className="mf-government-job-grid">
+                {[
+                  {id:'hospital-nurse',name:'بیمارستان',icon:'🏥',salary:800,degree:'مدرک پرستاری از دانشگاه'},
+                  {id:'bank-employee',name:'کارمند بانک',icon:'🏦',salary:700,degree:'مدرک مدیریت از دانشگاه'},
+                  {id:'municipal-employee',name:'کارمند شهرداری',icon:'🏛️',salary:900,degree:'مدرک مدیریت از دانشگاه'},
+                  {id:'police-officer',name:'کارمند پلیس',icon:'👮',salary:800,degree:'مدرک افسری از دانشگاه'}
+                ].map(job => <button type="button" key={job.id} className={'mf-government-job-card '+(selectedGovernmentJob===job.id?'selected':'')} onClick={() => {setSelectedGovernmentJob(job.id);setJobTermsAccepted(false);setJobApplicationNotice('');}}>
+                  <span className={'mf-government-job-image '+job.id}><span>{job.icon}</span><i>MF CAREERS</i></span>
+                  <span className="mf-government-job-info"><b>{job.name}</b><strong>{job.salary} <small>{fa?'حقوق روزانه':'DAILY PAY'}</small></strong><small>{fa?'امکان انتخاب شغل دوم غیردولتی':'A second private-sector job is allowed'}</small></span>
+                  <span className="mf-job-radio">{selectedGovernmentJob===job.id?'✓':''}</span>
+                </button>)}
+              </div>
+              {selectedGovernmentJob && <div className="mf-job-requirements">
+                <h4>{fa?'شرایط استخدام':'EMPLOYMENT REQUIREMENTS'}</h4>
+                <div className="mf-job-requirement"><span>⚖️</span><div><b>{fa?'عدم دستگیری توسط پلیس در ۳۰ روز اخیر':'No police arrest in the last 30 days'}</b><small>{fa?'استعلام سوابق بازداشت از سامانه پلیس الزامی است.':'Police-record verification required.'}</small></div><em>{fa?'نیازمند استعلام':'VERIFICATION REQUIRED'}</em></div>
+                <div className="mf-job-requirement"><span>🎓</span><div><b>{[
+                  ['hospital-nurse','مدرک پرستاری از دانشگاه'],
+                  ['bank-employee','مدرک مدیریت از دانشگاه'],
+                  ['municipal-employee','مدرک مدیریت از دانشگاه'],
+                  ['police-officer','مدرک افسری از دانشگاه']
+                ].find(([id])=>id===selectedGovernmentJob)?.[1]}</b><small>{fa?'استعلام مدرک تحصیلی از سامانه دانشگاه الزامی است.':'University degree verification required.'}</small></div><em>{fa?'نیازمند استعلام':'VERIFICATION REQUIRED'}</em></div>
+                <div className="mf-job-requirement"><span>💼</span><div><b>{fa?'امکان انتخاب شغل دوم غیردولتی':'A second private-sector job is allowed'}</b><small>{fa?'پس از ثبت شغل دولتی می‌توانید شغل دوم انتخاب کنید.':'A private-sector secondary job can be added later.'}</small></div><em className="available">{fa?'مجاز':'ALLOWED'}</em></div>
+              </div>}
+              <label className="mf-job-terms"><input type="checkbox" checked={jobTermsAccepted} onChange={e=>{setJobTermsAccepted(e.target.checked);setJobApplicationNotice('');}}/><span>{fa?'موارد و شرایط بالا را قبول دارم':'I accept the requirements above'}</span></label>
+              <button type="button" className="mf-job-confirm" disabled={!selectedGovernmentJob || !jobTermsAccepted} onClick={() => {
+                const jobs=[{id:'hospital-nurse',name:'بیمارستان',salary:800,degree:'مدرک پرستاری از دانشگاه'},{id:'bank-employee',name:'کارمند بانک',salary:700,degree:'مدرک مدیریت از دانشگاه'},{id:'municipal-employee',name:'کارمند شهرداری',salary:900,degree:'مدرک مدیریت از دانشگاه'},{id:'police-officer',name:'کارمند پلیس',salary:800,degree:'مدرک افسری از دانشگاه'}];
+                const job=jobs.find(x=>x.id===selectedGovernmentJob);
+                setPlayerJob({...job,sector:'government',registeredAt:new Date().toISOString(),verificationStatus:'pending'});
+                setJobApplicationNotice(fa?'در حالت پیش‌نمایش، شغل انتخابی ثبت شد. استعلام پلیس و دانشگاه هنوز به سامانه واقعی متصل نیست.':'Preview job selection saved. Police and university verification are not connected yet.');
+              }}>{fa?'تأیید و ثبت شغل':'CONFIRM JOB'}</button>
+              {jobApplicationNotice && <p className="mf-job-application-notice" role="status">{jobApplicationNotice}</p>}
+              <p className="mf-job-verification-note">{fa?'توجه: ثبت این فرم در نسخه پیش‌نمایش محلی است؛ تأیید نهایی استخدام منوط به اتصال استعلام پلیس و دانشگاه به سرور بازی است.':'Preview only: final hiring requires live police and university verification.'}</p>
             </section>}
             {managementView === 'job-owned' && <section className="mf-management-section">
               <div className="mf-management-section-title"><span>💼</span><div><h3>{fa ? 'مدیریت شغل من' : 'MY JOB'}</h3><p>{playerJob?.name}</p></div></div>
