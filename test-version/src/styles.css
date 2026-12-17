@@ -5763,3 +5763,31 @@ main.game-app .mf-chat-drawer{z-index:1100!important}
  .landscape-preview-app .mf-owned-asset-info>b{font-size:12px!important}
  .landscape-preview-app .mf-owned-asset-sell{padding:7px 8px!important;font-size:10px!important}
 }
+
+/* FINAL HUD visibility + management launcher placement correction */
+.landscape-preview-app .mf-management-launcher{
+  left:auto!important;
+  right:18px!important;
+  bottom:calc(18px + env(safe-area-inset-bottom))!important;
+}
+@media(max-width:600px){
+  .landscape-preview-app .mf-management-launcher{
+    left:auto!important;
+    right:10px!important;
+    bottom:calc(12px + env(safe-area-inset-bottom))!important;
+  }
+}
+/* Any open overlay takes exclusive focus: hide every floating HUD/control element. */
+.landscape-preview-app.has-open-panel .mf-preview-game-hud,
+.landscape-preview-app.has-open-panel .mf-profile-hud-card,
+.landscape-preview-app.has-open-panel .mf-resource-bar,
+.landscape-preview-app.has-open-panel .mf-preview-side-actions,
+.landscape-preview-app.has-open-panel .mf-management-launcher,
+.landscape-preview-app.has-open-panel .mf-map-compass,
+.landscape-preview-app.has-open-panel .mf-compass,
+.landscape-preview-app.has-open-panel .mf-chat-launcher{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
