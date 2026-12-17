@@ -5546,3 +5546,75 @@ main.game-app .mf-chat-drawer{z-index:1100!important}
   main.game-app .game-nav{height:62px!important;min-height:62px!important;overflow-x:auto!important;justify-content:flex-start!important}
   main.game-app .game-nav button{flex:1 0 44px!important;min-width:44px!important}
 }
+
+
+/* MF HUD/profile/chat compact glass pass — Three.js build */
+.game-app .mf-game-hud{
+  grid-template-columns:minmax(180px,230px) minmax(0,1fr) auto!important;
+  gap:8px!important;
+}
+.game-app .mf-profile-hud-card .mf-player-card,
+.game-app .mf-resource,
+.game-app .mf-hud-actions>button,
+.game-app .mf-chat-launcher{
+  background:rgba(9,15,14,.34)!important;
+  border:1px solid rgba(218,190,139,.30)!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.10)!important;
+  -webkit-backdrop-filter:blur(13px) saturate(135%)!important;
+  backdrop-filter:blur(13px) saturate(135%)!important;
+}
+.game-app .mf-resource-bar{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(105px,1fr))!important;
+  gap:6px!important;
+  max-width:560px!important;
+  margin-inline:auto!important;
+}
+.game-app .mf-resource{
+  min-width:0!important;max-width:none!important;min-height:38px!important;
+  grid-template-columns:20px minmax(0,1fr) 17px!important;
+  padding:4px 6px!important;border-radius:10px!important;
+}
+.game-app .mf-resource>span:nth-child(2) small{font-size:7px!important;letter-spacing:.8px!important}
+.game-app .mf-resource>span:nth-child(2) b{font-size:10px!important}
+.game-app .mf-profile-modal{
+  width:min(560px,calc(100vw - 28px))!important;
+  max-height:82dvh!important;
+  padding:15px!important;
+  border:1px solid rgba(218,190,139,.34)!important;
+  border-radius:16px!important;
+  background:rgba(15,20,18,.88)!important;
+  box-shadow:0 20px 65px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.08)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(135%)!important;
+  backdrop-filter:blur(18px) saturate(135%)!important;
+}
+.game-app .mf-profile-stat{
+  background:rgba(255,255,255,.035)!important;
+  border:1px solid rgba(218,190,139,.16)!important;
+  border-radius:10px!important;padding:10px!important;
+}
+.game-app .mf-chat-launcher{
+  right:14px!important;left:auto!important;
+  top:50%!important;bottom:auto!important;
+  width:42px!important;height:46px!important;
+  border-radius:14px!important;
+}
+.game-app .mf-chat-drawer{
+  width:min(34vw,430px)!important;min-width:min(290px,100vw)!important;
+  background:rgba(13,18,16,.88)!important;
+  border-left:1px solid rgba(218,190,139,.28)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(135%)!important;
+  backdrop-filter:blur(18px) saturate(135%)!important;
+}
+.game-app .mf-chat-drawer .mf-modal-head,
+.game-app .mf-chat-drawer .mf-modal-tabs{flex-shrink:0!important}
+@media(max-width:900px){
+  .game-app .mf-game-hud{grid-template-columns:minmax(118px,34vw) minmax(0,1fr)!important;gap:5px!important}
+  .game-app .mf-resource-bar{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
+  .game-app .mf-resource{grid-template-columns:14px minmax(0,1fr)!important;min-height:34px!important}
+  .game-app .mf-resource>button{display:none!important}
+  .game-app .mf-resource-icon{font-size:13px!important}
+  .game-app .mf-resource>span:nth-child(2) b{font-size:8px!important}
+  .game-app .mf-chat-launcher{right:9px!important;left:auto!important;top:48%!important;bottom:auto!important;width:34px!important;height:38px!important}
+  .game-app .mf-chat-drawer{width:min(82vw,390px)!important;min-width:0!important}
+}
