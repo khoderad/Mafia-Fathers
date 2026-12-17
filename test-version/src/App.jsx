@@ -401,11 +401,7 @@ const faTranslations = {
   "You left the family.": "از خانواده خارج شدی.",
   "Your crew is on the move. Stay sharp, Don.": "گروهت در حرکت است. هوشیار باش رئیس.",
   "BUSTED · Police intercepted your operation. Your arrest and sentence have been recorded.": "دستگیر شدی · پلیس عملیاتت را متوقف کرد و دستگیری و محکومیتت ثبت شد.",
-  "A criminal record permanently blocks government employment.": "سابقه کیفری برای همیشه استخدام دولتی را مسدود می‌کند.",
   "Task assigned. Complete the duty to receive your bonus.": "وظیفه تعیین شد. برای دریافت پاداش آن را کامل کن.",
-  "Police officers cannot take part in criminal operations.": "افسران پلیس نمی‌توانند در عملیات مجرمانه شرکت کنند.",
-  "Advance through the previous criminal stage first.": "ابتدا مرحله قبلی مسیر خلافکاری را تکمیل کن.",
-  "Only the criminal career can progress to home and bank robberies.": "فقط مسیر خلافکاری امکان پیشرفت به سرقت خانه و بانک را دارد.",
   "This operation is cooling down.": "این عملیات در دوره انتظار است.",
   "UNKNOWN FAMILY": "خانواده ناشناس",
   "OPERATION IN PROGRESS…": "عملیات در حال انجام…",
@@ -538,15 +534,6 @@ const supportedLanguages = [
 
 const publicCityBuildingTypes = ['bank','police','hospital','city_hall','office','park','factory','garage','warehouse'];
 
-const careerOptions = [
-  {id:'municipal',title:'Municipal Employee',icon:'🏛',salary:220,sideJobs:[],description:'Work for City Hall, keep public services running and receive a fixed hourly salary. This is a government career; criminal activity can cost you the job.'},
-  {id:'bank',title:'Bank Employee',icon:'🏦',salary:320,sideJobs:['property'],description:'Work at the city bank and earn a reliable hourly salary. You may also trade residential property as a secondary occupation: held apartments gain 1% value per full day, up to 25%. A criminal arrest gets you fired.'},
-  {id:'police',title:'Police Officer',icon:'🚔',salary:380,sideJobs:[],description:'Serve the city police department, earn a fixed salary and uphold the law. Police is an exclusive government career with no secondary occupation.'},
-  {id:'criminal',title:'Street Criminal',icon:'🕶',salary:0,sideJobs:[],description:'Build a criminal reputation from pickpocketing to home robbery and bank heists. This is an underworld-only path: government jobs are permanently unavailable once you enter it.'},
-  {id:'car_dealer',title:'Car Dealership Owner',icon:'🚘',salary:0,sideJobs:[],description:'Start with your own money. You need at least $5,000 available cash to enter this career. Buy vehicles with your wallet, sell them at a 20% markup, and reinvest your profits. No fixed salary.'},
-  {id:'real_estate_profession',title:'Real Estate Agent',icon:'🏢',salary:0,sideJobs:[],entryTab:'realestate',description:'Register an eligible commercial office as a real-estate agency. Receive exclusive property sale mandates and earn commission on completed sales.'},
-  {id:'gun_shop_profession',title:'Gun Shop Owner',icon:'🛡️',salary:0,sideJobs:[],entryTab:'gunshop',description:'Register a commercial office as a gun shop, manage product prices and stock, and hire up to ten employees.'}
-];
 const crimeOptions = [
   {id:'pickpocket',title:'Pickpocket',rank:1,icon:'♧',duration:45000,cooldown:5*60*1000,chance:20,reward:450,respect:2,description:'Target distracted pedestrians in crowded streets. A small first step into the underworld.',fine:900},
   {id:'home-robbery',title:'Rob a House',rank:2,icon:'⌂',duration:90000,cooldown:20*60*1000,chance:40,reward:1800,respect:7,description:'Break into a residence and take valuables. Requires a successful pickpocketing record and carries a greater police risk.',fine:3600},
@@ -562,7 +549,7 @@ const initialBuildings = [
 const interiorProfiles = {
   HQ: {sign:'NC',subtitle:'CITY HEADQUARTERS',rooms:[
     {id:'main',icon:'⌂',label:'Family Hall',desc:'Gather your inner circle',title:'The Family Hall',detail:'The heart of the family. Make plans, review your rise and decide who deserves a seat at the table.',action:'OPEN FAMILY',tab:'family'},
-    {id:'office',icon:'▤',label:'War Office',desc:'Plan your next operation',title:'War Planning Office',detail:'Choose street jobs, track your story objectives and send specialists into the field.',action:'VIEW OPERATIONS',tab:'jobs'},
+    {id:'office',icon:'▤',label:'War Office',desc:'Plan your next operation',title:'War Planning Office',detail:'Choose street jobs, track your story objectives and send specialists into the field.',action:'VIEW OPERATIONS',tab:'family'},
     {id:'vault',icon:'＄',label:'Cash Vault',desc:'Review family finances',title:'The Cash Vault',detail:'Your family reserves are ready to fund expansion, upgrades and carefully planned operations.',action:'VIEW PORTFOLIO',tab:'empire'},
     {id:'crew',icon:'♟',label:'Crew Quarters',desc:'Recruit and train specialists',title:'Crew Quarters',detail:'Your trusted specialists prepare here. Train them to improve their contribution to the family.',action:'MANAGE THE FAMILY',tab:'family'}
   ]},
@@ -580,11 +567,11 @@ const interiorProfiles = {
   Safehouse:{sign:'◆',subtitle:'SECURE FAMILY RESIDENCE',rooms:[
     {id:'main',icon:'⌂',label:'Safe Room',desc:'A secure place to regroup',title:'Safe Room',detail:'A discreet refuge where trusted family members can regroup away from the streets.',action:'MANAGE FAMILY',tab:'family'},
     {id:'watch',icon:'◉',label:'Watch Room',desc:'Keep an eye on rivals',title:'Watch Room',detail:'Monitor rival pressure and check the districts your family currently controls.',action:'CHECK TERRITORY',tab:'territory'},
-    {id:'briefing',icon:'▤',label:'Briefing Room',desc:'Prepare family operations',title:'Briefing Room',detail:'Review the next operation and choose the right specialist for the job.',action:'PLAN OPERATIONS',tab:'jobs'}
+    {id:'briefing',icon:'▤',label:'Briefing Room',desc:'Prepare family operations',title:'Briefing Room',detail:'Review the next operation and choose the right specialist for the job.',action:'PLAN OPERATIONS',tab:'family'}
   ]},
   Warehouse:{sign:'▦',subtitle:'STORAGE & LOGISTICS',rooms:[
     {id:'main',icon:'▦',label:'Storage Floor',desc:'Family inventory space',title:'Storage Floor',detail:'A broad storage floor supports the family supply network. Property upgrades improve its value to the empire.',action:'VIEW PORTFOLIO',tab:'empire'},
-    {id:'loading',icon:'⇄',label:'Loading Dock',desc:'Goods in transit',title:'Loading Dock',detail:'Deliveries arrive and leave through the loading dock. Keep the operation upgraded and productive.',action:'VIEW OPERATIONS',tab:'jobs'},
+    {id:'loading',icon:'⇄',label:'Loading Dock',desc:'Goods in transit',title:'Loading Dock',detail:'Deliveries arrive and leave through the loading dock. Keep the operation upgraded and productive.',action:'VIEW OPERATIONS',tab:'family'},
     {id:'office',icon:'▤',label:'Logistics Office',desc:'Manage the property',title:'Logistics Office',detail:'Review the warehouse level and its passive income for the family.',action:'MANAGE ASSET',tab:'empire'}
   ]},
   Business:{sign:'＄',subtitle:'FAMILY BUSINESS',rooms:[
@@ -595,7 +582,7 @@ const interiorProfiles = {
   Operations:{sign:'⚙',subtitle:'FAMILY OPERATIONS',rooms:[
     {id:'main',icon:'⚙',label:'Operations Floor',desc:'Daily business activity',title:'Operations Floor',detail:'This operational property supports the family network and its steady flow of work.',action:'VIEW PORTFOLIO',tab:'empire'},
     {id:'office',icon:'▤',label:'Control Office',desc:'Review the operation',title:'Control Office',detail:'Monitor the asset and invest in its next upgrade.',action:'MANAGE ASSET',tab:'empire'},
-    {id:'dispatch',icon:'⇄',label:'Dispatch Room',desc:'Coordinate the crew',title:'Dispatch Room',detail:'Your specialists are ready for new assignments when they are not already in the field.',action:'SEND THE CREW',tab:'jobs'}
+    {id:'dispatch',icon:'⇄',label:'Dispatch Room',desc:'Coordinate the crew',title:'Dispatch Room',detail:'Your specialists are ready for new assignments when they are not already in the field.',action:'SEND THE CREW',tab:'family'}
   ]}
 };
 const cityFacilityProfiles = {
@@ -4479,15 +4466,10 @@ export default function App() {
   const [battleHistory, setBattleHistory] = useState([]);
   const [notice, setNotice] = useState('Welcome home, Don. Your empire starts here.');
   const [activeJob, setActiveJob] = useState(null);
-  const [career, setCareer] = useState(null);
-  const [careerPreview, setCareerPreview] = useState(null);
-  const [secondaryCareer, setSecondaryCareer] = useState(null);
-  const [careerPayAt, setCareerPayAt] = useState(Date.now());
   const [crimeCooldowns, setCrimeCooldowns] = useState({});
   const [crimeArrests, setCrimeArrests] = useState(0);
   const [jailUntil, setJailUntil] = useState(0);
   const [criminalRecord, setCriminalRecord] = useState(false);
-  const [jobSubTab, setJobSubTab] = useState('career');
   const [dealerCatalog,setDealerCatalog]=useState([]), [dealerInventory,setDealerInventory]=useState([]), [dealerAccount,setDealerAccount]=useState(null), [dealerLedger,setDealerLedger]=useState([]), [dealerCategory,setDealerCategory]=useState('economy'), [dealerBusy,setDealerBusy]=useState(false);
   const [vehicleMarketListings,setVehicleMarketListings]=useState([]), [myMarketVehicles,setMyMarketVehicles]=useState([]), [vehicleMarketPrice,setVehicleMarketPrice]=useState({}), [vehicleMarketBusy,setVehicleMarketBusy]=useState(false);
   const [bankTransactions,setBankTransactions]=useState([]), [bankBusinessSummary,setBankBusinessSummary]=useState([]), [bankAdminVehicles,setBankAdminVehicles]=useState([]), [bankDebts,setBankDebts]=useState([]), [bankLoans,setBankLoans]=useState([]), [bankCollateral,setBankCollateral]=useState([]), [bankProperties,setBankProperties]=useState([]), [bankVehicles,setBankVehicles]=useState([]), [bankSettings,setBankSettings]=useState(null), [bankTreasury,setBankTreasury]=useState(null), [bankAdminLoans,setBankAdminLoans]=useState([]), [bankAdminDebts,setBankAdminDebts]=useState([]), [bankOwnedAssets,setBankOwnedAssets]=useState([]), [bankProfession,setBankProfession]=useState(''), [bankAssetType,setBankAssetType]=useState('property'), [bankAssetId,setBankAssetId]=useState(''), [bankVehiclePriceId,setBankVehiclePriceId]=useState(''), [bankVehiclePrice,setBankVehiclePrice]=useState(''), [bankDebtUserId,setBankDebtUserId]=useState(''), [bankDebtAmount,setBankDebtAmount]=useState(''), [bankBusy,setBankBusy]=useState(false);
@@ -4565,7 +4547,6 @@ export default function App() {
   const [activeJudges,setActiveJudges]=useState([]);
   const [specialtyTask, setSpecialtyTask] = useState(null);
   const [claimedSpecialtyTask, setClaimedSpecialtyTask] = useState(null);
-  const [policeAlerts, setPoliceAlerts] = useState([]);
   const [specialtyBusy, setSpecialtyBusy] = useState(false);
   const [familyMembers, setFamilyMembers] = useState([]);
   const [jobNow, setJobNow] = useState(Date.now());
@@ -4624,14 +4605,10 @@ export default function App() {
       if(economySnapshotError) console.warn('Economy snapshot:',economySnapshotError.message);
       const loadedEconomyMode=economySnapshot?.mode==='wallet'?'wallet':'legacy';
       let economyBalance=Number(economySnapshot?.wallet_balance);
-      let loadedCrimeState=null, loadedRegularJob=null;
+      let loadedCrimeState=null;
       if(loadedEconomyMode==='wallet'){
-        const [{data:crimeState,error:crimeStateError},{data:regularJob,error:regularJobError}]=await Promise.all([
-          supabase.rpc('get_player_crime_state_wallet_v1'),
-          supabase.rpc('get_active_regular_job_wallet_v1')
-        ]);
+        const {data:crimeState,error:crimeStateError}=await supabase.rpc('get_player_crime_state_wallet_v1');
         if(crimeStateError)console.warn('Crime state:',crimeStateError.message); else loadedCrimeState=crimeState;
-        if(regularJobError)console.warn('Regular job state:',regularJobError.message); else loadedRegularJob=regularJob;
       }
       setEconomyMode(loadedEconomyMode);
       // Rent is claimed through the active economy ledger; never use the legacy cash RPC in wallet mode.
@@ -4666,37 +4643,21 @@ export default function App() {
         if (Array.isArray(data.battleHistory)) setBattleHistory(data.battleHistory);
         if (typeof data.tab === 'string') setTab(data.tab);
         if (data.activeJob && Number.isFinite(data.activeJob.endsAt)) setActiveJob(data.activeJob);
-        if (data.career) { setCareer(data.career); setCareerPreview(data.career.id); }
-        if (data.secondaryCareer) setSecondaryCareer(data.secondaryCareer);
         if (loadedEconomyMode==='wallet' && loadedCrimeState){
           setCrimeCooldowns(loadedCrimeState.cooldowns||{});
           setCrimeArrests(Number(loadedCrimeState.arrests)||0);
           const op=loadedCrimeState.active_operation;
           if(op)setActiveJob({id:'crime-'+op.crime_type,title:op.title,crimeType:op.crime_type,alertId:op.alert_id,scene:op.scene,startedAt:Date.parse(op.started_at),endsAt:Date.parse(op.ends_at)});
-          else if(loadedRegularJob)setActiveJob({id:'job-'+loadedRegularJob.id,regularJobId:loadedRegularJob.id,title:loadedRegularJob.title,scene:loadedRegularJob.scene,startedAt:Date.parse(loadedRegularJob.started_at),endsAt:Date.parse(loadedRegularJob.ends_at),cashReward:Number(loadedRegularJob.cash_reward)||0,respectReward:Number(loadedRegularJob.respect_reward)||0});
           else setActiveJob(null);
         }else{
           if (data.crimeCooldowns) setCrimeCooldowns(data.crimeCooldowns);
           if (Number.isFinite(data.crimeArrests)) setCrimeArrests(data.crimeArrests);
         }
         if (Number.isFinite(data.jailUntil)) setJailUntil(data.jailUntil);
-        setCriminalRecord(Boolean(data.criminalRecord || data.career?.id==='criminal'));
-        if (Number.isFinite(data.careerPayAt)) {
-          const payOption=careerOptions.find(x=>x.id===data.career?.id);
-          const payStart=Math.max(data.careerPayAt,Number(data.jailUntil)||0);
-          const offlineHours=Math.min(24,Math.floor(Math.max(0,Date.now()-payStart)/3600000));
-          if(loadedEconomyMode==='wallet'){
-            // The server payroll RPC owns offline accrual in wallet mode; never credit locally.
-            setCareerPayAt(data.careerPayAt);
-          }else if(payOption?.salary&&offlineHours>0){
-            setCash(v=>v+offlineHours*payOption.salary);
-            setCareerPayAt(payStart+offlineHours*3600000);
-          }else setCareerPayAt(data.careerPayAt);
-        }
+        setCriminalRecord(Boolean(data.criminalRecord));
         if (Array.isArray(data.familyMembers)) setFamilyMembers(data.familyMembers);
         if (Number.isFinite(data.incomeCollectedAt)) setIncomeCollectedAt(data.incomeCollectedAt);
       }
-      if(!saved?.save_data?.career)setTab('jobs');
       setSaveReady(true);
       } catch (loadError) {
         console.error('Player initialization failed:', loadError);
@@ -5016,15 +4977,6 @@ export default function App() {
     setCityStructures((data||[]).filter(b=>publicCityBuildingTypes.includes(b.building_type)));
   }
 
-  useEffect(() => {
-    if(!session?.user?.id||career?.id!=='police')return;
-    supabase.from('job_tasks').select('*').eq('task_type','theft').eq('status','open').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(12).then(({data,error})=>{if(!error)setPoliceAlerts(data||[]);});
-    const channel=supabase.channel('mf-police-dispatch')
-      .on('postgres_changes',{event:'INSERT',schema:'public',table:'job_tasks',filter:'task_type=eq.theft'},payload=>{const task=payload.new;if(task.status==='open')setPoliceAlerts(v=>[task,...v.filter(x=>x.id!==task.id)].slice(0,12));})
-      .on('postgres_changes',{event:'UPDATE',schema:'public',table:'job_tasks'},payload=>{const task=payload.new;if(task.status!=='open')setPoliceAlerts(v=>v.filter(x=>x.id!==task.id));}).subscribe();
-    return ()=>{supabase.removeChannel(channel);};
-  },[session?.user?.id,career?.id]);
-
   useEffect(() => { if(session?.user?.id) refreshFamilyNetwork(); }, [session?.user?.id]);
   useEffect(() => { if(tab==='family'&&session?.user?.id) refreshFamilyNetwork(); }, [tab]);
 
@@ -5046,7 +4998,7 @@ export default function App() {
   useEffect(() => {
     if (!session?.user?.id || !saveReady) return;
     const timer = setTimeout(async () => {
-      const save_data = { cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, activeFamilyBattle, selectedBattleMembers, battleHistory, tab, activeJob, familyMembers, incomeCollectedAt, career, secondaryCareer, careerPayAt, crimeCooldowns, crimeArrests, jailUntil, criminalRecord };
+      const save_data = { cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, activeFamilyBattle, selectedBattleMembers, battleHistory, tab, activeJob, familyMembers, incomeCollectedAt, crimeCooldowns, crimeArrests, jailUntil, criminalRecord };
       if (economyMode==='wallet') {
         const { cash: ignoredCash, ...nonEconomicSaveData } = save_data;
         const { error } = await supabase.rpc('save_player_non_economic_state',{p_save_data:nonEconomicSaveData});
@@ -5059,7 +5011,7 @@ export default function App() {
       }
     }, 700);
     return () => clearTimeout(timer);
-  }, [session?.user?.id, saveReady, economyMode, cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, activeFamilyBattle, selectedBattleMembers, battleHistory, tab, activeJob, familyMembers, incomeCollectedAt, career, secondaryCareer, careerPayAt, crimeCooldowns, crimeArrests, jailUntil, criminalRecord]);
+  }, [session?.user?.id, saveReady, economyMode, cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, activeFamilyBattle, selectedBattleMembers, battleHistory, tab, activeJob, familyMembers, incomeCollectedAt, crimeCooldowns, crimeArrests, jailUntil, criminalRecord]);
 
   useEffect(() => {
     if (!activeJob && !territoryOperation && !pendingRaid && !activeFamilyBattle && !territories.some(t=>t.controlled) && jailUntil<=Date.now()) return;
@@ -5151,29 +5103,6 @@ export default function App() {
     const timer = setInterval(collectIncome, 10000);
     return () => clearInterval(timer);
   }, [session?.user?.id, saveReady, economyMode, incomePerHour, incomeCollectedAt]);
-
-  useEffect(()=>{
-    const option=careerOptions.find(x=>x.id===career?.id);
-    if(!saveReady||!option?.salary)return;
-    if(economyMode==='wallet'){
-      const claimSalary=async()=>{
-        const {data,error}=await supabase.rpc('claim_career_salary_wallet_v1',{p_request_id:crypto.randomUUID()});
-        if(error){console.warn('Server payroll claim:',error.message);return;}
-        if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
-        if(data?.next_pay_at)setCareerPayAt(Date.parse(data.next_pay_at));
-        if(Number(data?.amount)>0)setNotice(`PAYDAY · Your ${option.title} salary added ${Number(data.amount).toLocaleString('en-US')}.`);
-      };
-      claimSalary();
-      const timer=setInterval(claimSalary,60000);
-      return ()=>clearInterval(timer);
-    }
-    if(Date.now()<jailUntil)return;
-    const timer=setInterval(()=>{
-      const now=Date.now();const hours=Math.floor(Math.max(0,now-careerPayAt)/3600000);
-      if(hours>0){const earned=hours*option.salary;setCash(v=>v+earned);setCareerPayAt(v=>v+hours*3600000);setNotice(`PAYDAY · Your ${option.title} salary added ${earned.toLocaleString('en-US')}.`);}
-    },60000);
-    return ()=>clearInterval(timer);
-  },[saveReady,economyMode,session?.user?.id,career?.id,careerPayAt,jailUntil]);
 
   const active = buildings.find(b => b.id === selected);
   const interiorProfile = insideBuilding ? getInteriorProfile(insideBuilding) : interiorProfiles.HQ;
@@ -5707,42 +5636,8 @@ export default function App() {
     const {error}=await supabase.from('family_memberships').delete().eq('user_id',session.user.id).eq('family_id',networkFamily.id);
     if(error){setFamilyNotice(error.message);return;}setFamilyNotice('You left the family.');await refreshFamilyNetwork();
   }
-  async function startJob(job) {
-    if (!career || Date.now()<jailUntil || activeJob || territoryOperation || activeFamilyBattle || pendingRaid) return;
-    const lockReason = jobLock(job);
-    if (lockReason) { setNotice(lockReason); return; }
-    if(economyMode==='wallet'){
-      const {data,error}=await supabase.rpc('start_regular_job_wallet_v1',{p_job_id:job.id,p_request_id:crypto.randomUUID()});
-      if(error){setNotice('Could not start job: '+error.message);return;}
-      setActiveJob({id:'job-'+data.id,regularJobId:data.id,title:data.title,scene:data.scene,startedAt:Date.parse(data.started_at),endsAt:Date.parse(data.ends_at),cashReward:Number(data.cash_reward)||0,respectReward:Number(data.respect_reward)||0});
-      setJobNow(Date.now());setNotice('Your crew is on the move. Stay sharp, Don.');return;
-    }
-    const driverLevels = familyMembers.filter(m => m.role === 'Driver').reduce((n,m) => n + (m.level || 1), 0);
-    const enforcerLevels = familyMembers.filter(m => m.role === 'Enforcer').reduce((n,m) => n + (m.level || 1), 0);
-    const accountantLevels = familyMembers.filter(m => m.role === 'Accountant').reduce((n,m) => n + (m.level || 1), 0);
-    const duration = Math.max(6000, Math.round(job.duration * Math.max(.6, 1 - driverLevels * .05)));
-    const cashReward = Math.round(job.cashReward * (1 + accountantLevels * .08));
-    const respectReward = Math.round(job.respectReward * (1 + enforcerLevels * .1));
-    const startedAt = Date.now();
-    setActiveJob({ id: job.id, title: job.title, scene:job.scene, startedAt, endsAt: startedAt + duration, cashReward, respectReward });
-    setJobNow(startedAt);
-    setNotice('Your crew is on the move. Stay sharp, Don.');
-  }
-
   async function claimJob() {
     if (!activeJob || Date.now() < activeJob.endsAt) return;
-
-    if(activeJob.regularJobId && economyMode==='wallet'){
-      const {data,error}=await supabase.rpc('resolve_regular_job_wallet_v1',{
-        p_operation_id:activeJob.regularJobId,p_request_id:crypto.randomUUID()
-      });
-      if(error){setNotice(error.message||'Could not settle this job.');return;}
-      if(Number.isFinite(Number(data.balance)))setCash(Number(data.balance));
-      if(Number.isFinite(Number(data.respect)))setRespect(Number(data.respect));
-      setActiveJob(null);
-      setNotice('Job completed. +'+Number(data.amount||0).toLocaleString('en-US')+' cash and +'+Number(data.respect||0).toLocaleString('en-US')+' respect.');
-      return;
-    }
 
     if(activeJob.crimeType && economyMode==='wallet'){
       const {data,error}=await supabase.rpc('resolve_crime_operation_wallet_v1',{
@@ -5755,8 +5650,6 @@ export default function App() {
       setCrimeCooldowns(data.cooldowns||{});
       setJailUntil(data.jail_until?Date.parse(data.jail_until):0);
       setCriminalRecord(Boolean(data.criminal_record));
-      setCareer(data.career_id?{id:data.career_id,rank:Number(data.career_rank)||0}:null);
-      if(!data.career_id)setSecondaryCareer(null);
       setActiveJob(null);
       if(data.caught){
         const jailText=data.jailed
@@ -5769,24 +5662,6 @@ export default function App() {
         setNotice('OPERATION SUCCESSFUL · +$'+Number(data.reward||0).toLocaleString('en-US')+' · +'+Number(data.respect||0)+' RESPECT.');
       }
       return;
-    }
-
-    if(activeJob.alertId){
-      const {data:alert}=await supabase.from('job_tasks').select('status').eq('id',activeJob.alertId).maybeSingle();
-      if(alert?.status==='completed'){
-        const {data:saved}=await supabase.from('game_saves').select('save_data').eq('user_id',session.user.id).maybeSingle();
-        const d=saved?.save_data||{};
-        setCash(Number(d.cash??cash));
-        setCrimeArrests(Number(d.crimeArrests??crimeArrests));
-        setCrimeCooldowns(d.crimeCooldowns||{});
-        setJailUntil(Number(d.jailUntil??0));
-        setCriminalRecord(Boolean(d.criminalRecord));
-        setCareer(d.career??career);
-        setSecondaryCareer(d.secondaryCareer??null);
-        setActiveJob(null);
-        setNotice('BUSTED · Police intercepted your operation. Your arrest and sentence have been recorded.');
-        return;
-      }
     }
 
     if(activeJob.crimeType){
@@ -5808,10 +5683,8 @@ export default function App() {
           setCash(v=>Math.max(0,v-fine));
           setNotice('BUSTED BY THE POLICE · Fine $ '+fine.toLocaleString('en-US')+'. Repeat arrests increase the penalty.');
         }
-        if(['municipal','bank','police'].includes(career?.id)){setCareer(null);setSecondaryCareer(null);}
       }else{
         setCash(v=>v+crime.reward);setRespect(v=>v+crime.respect);
-        if(career?.id==='criminal')setCareer(v=>({...v,rank:Math.min(3,(v?.rank||1)+(crime.rank===(v?.rank||1)?1:0))}));
         setNotice(crime.title.toUpperCase()+' SUCCESSFUL · +'+crime.reward.toLocaleString('en-US')+' · +'+crime.respect+' RESPECT.');
       }
       return;
@@ -6217,102 +6090,7 @@ export default function App() {
     if(Number.isFinite(Number(data.balance)))setCash(Number(data.balance));
     await loadCarDealerDashboard();
   }
-  async function confirmCareer(){
-    const option=careerOptions.find(x=>x.id===careerPreview);
-    if(!option||activeJob||Date.now()<jailUntil)return;
-    if(option.entryTab){
-      setJobSubTab(option.entryTab);
-      if(option.entryTab==='realestate')await loadRealEstateDashboard();
-      else if(option.entryTab==='gunshop')await loadGunShopDashboard();
-      setNotice(`${option.title.toUpperCase()} · Complete the registration or eligibility steps in this section.`);
-      return;
-    }
-    if(option.id==='car_dealer'&&cash<5000){setNotice('You need at least $5,000 available cash to become a car dealer.');return;}
-    const requestedSecondary=option.id==='bank'&&secondaryCareer==='property'?'property':null;
-    if(economyMode==='wallet'){
-      const {data,error}=await supabase.rpc('confirm_player_career_wallet_v1',{
-        p_career_id:option.id,p_secondary_career:requestedSecondary,p_request_id:crypto.randomUUID()
-      });
-      if(error){setNotice('Career confirmation failed: '+error.message);return;}
-      setCareer({id:data.career_id,rank:data.career_rank});
-      setSecondaryCareer(data.secondary_career||null);
-      setCareerPayAt(data.next_pay_at?Date.parse(data.next_pay_at):Date.now());
-      if(data.criminal_record)setCriminalRecord(true);
-    }else{
-      if(criminalRecord&&option.id!=='criminal'){setNotice('A criminal record permanently blocks government employment.');return;}
-      setCareer({id:option.id,rank:career?.id===option.id?(career.rank||0):(option.id==='criminal'?1:0)});
-      setSecondaryCareer(requestedSecondary);
-      setCareerPayAt(Date.now());if(option.id==='criminal')setCriminalRecord(true);
-    }
-    setJobSubTab(option.id==='car_dealer'?'career':'specialty');
-    if(option.id==='car_dealer')await loadCarDealerDashboard();
-    setNotice(`${option.title.toUpperCase()} CONFIRMED. Your career is now active.`);
-  }
-  async function loadSpecialtyTasks(){
-    if(!career||!session?.user?.id)return;
-    if(career.id==='police'){
-      const {data,error}=await supabase.from('job_tasks').select('*').eq('task_type','theft').eq('status','open').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(12);
-      if(!error)setPoliceAlerts(data||[]);
-    } else if(career.id==='bank'||career.id==='municipal'){
-      const {data,error}=await supabase.rpc('get_or_create_staff_task',{p_type:career.id});
-      if(!error)setSpecialtyTask(data);else setNotice('Could not load work task: '+error.message);
-    }
-  }
-  async function acceptSpecialtyTask(task){
-    setSpecialtyBusy(true);
-    const {data,error}=await supabase.rpc('claim_job_task',{p_task_id:task.id});
-    setSpecialtyBusy(false);
-    if(error){setNotice(error.message);loadSpecialtyTasks();return false;}
-    setClaimedSpecialtyTask(data);setSpecialtyTask(data);setNotice('Task assigned. Complete the duty to receive your bonus.');return true;
-  }
-  async function completeSpecialtyTaskWallet(task){
-    const {data,error}=await supabase.rpc('complete_job_task_wallet_v1',{
-      p_task_id:task.id,p_request_id:crypto.randomUUID()
-    });
-    if(error)throw error;
-    if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
-    if(Number.isFinite(Number(data?.respect)))setRespect(Number(data.respect));
-    return data;
-  }
-  async function respondToPoliceAlert(task){
-    const accepted=await acceptSpecialtyTask(task);if(!accepted)return;
-    setSpecialtyBusy(true);
-    try{
-      let data;
-      if(economyMode==='wallet'){
-        data=await completeSpecialtyTaskWallet(task);
-      }else{
-        const result=await supabase.rpc('complete_job_task',{p_task_id:task.id});
-        if(result.error)throw result.error;
-        data=result.data;
-        setCash(v=>v+Number(data?.reward||0));setRespect(v=>v+3);
-      }
-      setClaimedSpecialtyTask(null);
-      setNotice('ARREST CONFIRMED · POLICE BONUS +$'+Number(data?.reward||0).toLocaleString('en-US'));
-    }catch(error){setNotice(error.message||'Could not complete the police task.');}
-    finally{setSpecialtyBusy(false);}
-  }
-  async function finishSpecialtyTask(){
-    if(!claimedSpecialtyTask)return;
-    setSpecialtyBusy(true);
-    try{
-      let data;
-      if(economyMode==='wallet'){
-        data=await completeSpecialtyTaskWallet(claimedSpecialtyTask);
-      }else{
-        const result=await supabase.rpc('complete_job_task',{p_task_id:claimedSpecialtyTask.id});
-        if(result.error)throw result.error;
-        data=result.data;
-        setCash(v=>v+Number(data?.reward||0));
-        if(data?.task_type==='theft')setRespect(v=>v+3);
-      }
-      setNotice('DUTY COMPLETE · BONUS +$'+Number(data?.reward||0).toLocaleString('en-US'));
-      setClaimedSpecialtyTask(null);setSpecialtyTask(null);loadSpecialtyTasks();
-    }catch(error){setNotice(error.message||'Could not complete this task.');}
-    finally{setSpecialtyBusy(false);}
-  }
   async function startCrime(crime){
-    if(!career||career.id!=='criminal'){setNotice('Only players with the criminal career can access criminal operations.');return;}
     if(activeJob||territoryOperation||activeFamilyBattle||pendingRaid||Date.now()<jailUntil)return;
     if(crime.familySpecialty&&economyMode!=='wallet'){setNotice('This family trade operation is locked until the secure wallet economy is activated.');return;}
     if(economyMode==='wallet'){
@@ -6324,9 +6102,6 @@ export default function App() {
       setJobNow(Date.now());setNotice(data.title.toUpperCase()+' STARTED. Police units have been alerted.');
       return;
     }
-    if(career.id==='police'){setNotice('Police officers cannot take part in criminal operations.');return;}
-    if(crime.rank>1&&(career.id!=='criminal'||(career.rank||1)<crime.rank)){setNotice('Advance through the previous criminal stage first.');return;}
-    if(career.id!=='criminal'&&crime.rank>1){setNotice('Only the criminal career can progress to home and bank robberies.');return;}
     if((crimeCooldowns[crime.id]||0)>Date.now()){setNotice('This operation is cooling down.');return;}
     const startedAt=Date.now();
     const begin=async()=>{
@@ -6365,7 +6140,7 @@ export default function App() {
           </div>
           <div className="mf-resource-bar">
             <div className="mf-resource cash"><span className="mf-resource-icon">💵</span><span><small>CASH</small><b>$ {cash.toLocaleString('en-US')}</b></span><button aria-label="Cash options" onClick={()=>setTab('market')}>+</button></div>
-            <div className="mf-resource respect"><span className="mf-resource-icon">⭐</span><span><small>RESPECT</small><b>{respect.toLocaleString('en-US')}</b></span><button aria-label="Respect options" onClick={()=>setTab('jobs')}>+</button></div>
+            <div className="mf-resource respect"><span className="mf-resource-icon">⭐</span><span><small>RESPECT</small><b>{respect.toLocaleString('en-US')}</b></span><button aria-label="Respect options" onClick={()=>setTab('family')}>+</button></div>
             <div className="mf-resource income"><span className="mf-resource-icon">📈</span><span><small>INCOME / H</small><b>$ {incomePerHour.toLocaleString('en-US')}</b></span><button aria-label="Income options" onClick={()=>setTab('empire')}>+</button></div>
           </div>
           <div className="mf-hud-actions">
