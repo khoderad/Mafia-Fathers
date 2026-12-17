@@ -11,8 +11,24 @@ const iranNight = () => {
 };
 
 function JobCategoryList({fa,selected,onSelect}) {
-  const categories=[['government','🏛',fa?'شغل دولتی':'GOVERNMENT'],['store','🏪',fa?'فروشگاه':'STORE'],['taxi','🚕',fa?'تاکسی‌رانی':'TAXI'],['real-estate','🏢',fa?'مشاور املاک':'REAL ESTATE'],['dealer','🚗',fa?'نمایشگاه خودرو':'CAR DEALERSHIP'],['illegal','🕶',fa?'شغل‌های غیرقانونی':'ILLEGAL CAREERS']];
-  return <div className="mf-management-category-grid">{categories.map(([id,icon,label])=><button type="button" key={id} className={selected===id?'active':''} onClick={()=>onSelect(id)}><span>{icon}</span><b>{label}</b><i>›</i></button>)}</div>;
+  const categories=[
+    ['government','🏛',fa?'شغل دولتی':'GOVERNMENT',fa?'مشاغل و فرصت‌های استخدامی بخش دولتی.':'Government careers and employment opportunities.'],
+    ['store','🏪',fa?'فروشگاه':'STORE',fa?'ثبت و مدیریت کسب‌وکار فروشگاهی.':'Register and manage a retail business.'],
+    ['taxi','🚕',fa?'تاکسی‌رانی':'TAXI',fa?'فعالیت در شرکت تاکسی‌رانی و مدیریت سرویس‌ها.':'Join a taxi company and manage taxi services.'],
+    ['real-estate','🏢',fa?'مشاور املاک':'REAL ESTATE',fa?'فعالیت در خرید، فروش و معرفی املاک.':'Work in property sales and real estate brokerage.'],
+    ['dealer','🚗',fa?'نمایشگاه خودرو':'CAR DEALERSHIP',fa?'راه‌اندازی و مدیریت نمایشگاه وسایل نقلیه.':'Open and manage a vehicle dealership.'],
+    ['illegal','🕶',fa?'شغل‌های غیرقانونی':'ILLEGAL CAREERS',fa?'مشاغل غیرقانونی با شرایط و محدودیت‌های ویژه.':'Illegal careers with special requirements and restrictions.']
+  ];
+  const active=categories.find(item=>item[0]===selected)||categories[0];
+  return <div className="mf-job-browser" dir={fa?'rtl':'ltr'}>
+    <div className="mf-job-tab-list" role="tablist" aria-label={fa?'دسته‌های شغلی':'Job categories'}>
+      {categories.map(([id,icon,label])=><button type="button" role="tab" aria-selected={selected===id} key={id} className={selected===id?'active':''} onClick={()=>onSelect(id)}><span>{icon}</span><b>{label}</b></button>)}
+    </div>
+    <section className="mf-job-tab-panel" role="tabpanel">
+      <div className="mf-job-panel-heading"><span>{active[1]}</span><div><h4>{active[2]}</h4><p>{active[3]}</p></div></div>
+      <div className="mf-job-panel-note">{fa?'برای مشاهده شرایط، مدارک موردنیاز و مراحل ثبت‌نام این شغل، جزئیات همین بخش در ادامه تکمیل می‌شود.':'Requirements, eligibility and registration steps for this career will be displayed in this section.'}</div>
+    </section>
+  </div>;
 }
 
 export default function LandscapePreview() {
@@ -101,14 +117,14 @@ export default function LandscapePreview() {
         <section className="mf-management-modal" role="dialog" aria-modal="true" aria-label={fa?'پنل مدیریت':'Management'}>
           <header className="mf-management-head"><div><p className="eyebrow">MAFIA FATHERS</p><h2>{fa?'مدیریت':'MANAGEMENT'}</h2></div><button type="button" onClick={() => setManagementOpen(false)}>×</button></header>
           {managementView === 'home' ? <div className="mf-management-home">
-            <button type="button" className="mf-management-tile" onClick={() => { setManagementView('jobs'); setJobTab(0); setSelectedJobCategory(''); }}><span className="mf-management-tile-icon">♟</span><b>{fa?'شغل من':'MY JOB'}</b><small>{fa?'مدیریت و ثبت مشاغل':'Manage and register jobs'}</small></button>
+            <button type="button" className="mf-management-tile" onClick={() => { setManagementView('jobs'); setJobTab(0); setSelectedJobCategory('government'); }}><span className="mf-management-tile-icon">♟</span><b>{fa?'شغل من':'MY JOB'}</b><small>{fa?'مدیریت و ثبت مشاغل':'Manage and register jobs'}</small></button>
             <button type="button" className="mf-management-tile" onClick={() => setManagementView('properties')}><span className="mf-management-tile-icon">⌂</span><b>{fa?'املاک من':'MY PROPERTIES'}</b><small>{fa?'مشاهده دارایی‌های ملکی':'Your real estate assets'}</small></button>
             <button type="button" className="mf-management-tile" onClick={() => setManagementView('parking')}><span className="mf-management-tile-icon">🚘</span><b>{fa?'پارکینگ من':'MY PARKING'}</b><small>{fa?'مدیریت وسایل نقلیه':'Your vehicles'}</small></button>
           </div> : <>
             <button type="button" className="mf-management-back" onClick={() => { setManagementView('home'); setSelectedJobCategory(''); }}>‹ {fa?'بازگشت به مدیریت':'BACK TO MANAGEMENT'}</button>
             {managementView === 'jobs' && <div className="mf-management-content">
               <div className="mf-management-section-title"><span>♟</span><div><h3>{fa?'شغل من':'MY JOB'}</h3><p>{fa?'مدیریت شغل‌های فعال بازیکن':'Manage your active careers'}</p></div></div>
-              {playerJobs.length > 0 ? <><div className="mf-management-job-tabs">{playerJobs.slice(0,2).map((job,i)=><button type="button" key={i} className={jobTab===i?'active':''} onClick={()=>setJobTab(i)}>{fa?'مدیریت شغل '+(i+1):'JOB '+(i+1)}</button>)}{playerJobs.length<2 && <button type="button" className={jobTab===1?'active':''} onClick={()=>{setJobTab(1);setSelectedJobCategory('');}}>＋</button>}</div>{jobTab<playerJobs.length ? <div className="mf-management-empty"><span>♟</span><b>{playerJobs[jobTab]?.name}</b><p>{fa?'اطلاعات و مدیریت این شغل':'Career details and controls'}</p></div> : <JobCategoryList fa={fa} selected={selectedJobCategory} onSelect={setSelectedJobCategory}/>}</> : <><div className="mf-management-empty compact"><span>♟</span><b>{fa?'هنوز شغلی ثبت نکرده‌اید':'NO ACTIVE JOB'}</b><p>{fa?'برای شروع، یکی از دسته‌های شغلی را انتخاب کنید.':'Choose a career category to get started.'}</p></div><JobCategoryList fa={fa} selected={selectedJobCategory} onSelect={setSelectedJobCategory}/></>}
+              {playerJobs.length > 0 ? <><div className="mf-management-job-tabs">{playerJobs.slice(0,2).map((job,i)=><button type="button" key={i} className={jobTab===i?'active':''} onClick={()=>setJobTab(i)}>{fa?'مدیریت شغل '+(i+1):'JOB '+(i+1)}</button>)}{playerJobs.length<2 && <button type="button" className={jobTab===1?'active':''} onClick={()=>{setJobTab(1);setSelectedJobCategory('government');}}>＋</button>}</div>{jobTab<playerJobs.length ? <div className="mf-management-empty"><span>♟</span><b>{playerJobs[jobTab]?.name}</b><p>{fa?'اطلاعات و مدیریت این شغل':'Career details and controls'}</p></div> : <JobCategoryList fa={fa} selected={selectedJobCategory} onSelect={setSelectedJobCategory}/>}</> : <><div className="mf-management-empty compact"><span>♟</span><b>{fa?'هنوز شغلی ثبت نکرده‌اید':'NO ACTIVE JOB'}</b><p>{fa?'برای شروع، یکی از دسته‌های شغلی را انتخاب کنید.':'Choose a career category to get started.'}</p></div><JobCategoryList fa={fa} selected={selectedJobCategory} onSelect={setSelectedJobCategory}/></>}
             </div>}
             {managementView === 'properties' && <div className="mf-management-content"><div className="mf-management-section-title"><span>⌂</span><div><h3>{fa?'املاک من':'MY PROPERTIES'}</h3><p>{fa?'تمام املاک متعلق به بازیکن':'All properties owned by this player'}</p></div></div>
               {ownedProperties.length ? ownedProperties.map((p,i)=><article className="mf-asset-card" key={p.id||i}><div className="mf-asset-image">{p.image?<img src={p.image} alt="Property"/>:'⌂'}</div><div className="mf-asset-info"><b>{p.name}</b><small>{p.type} · {p.address}</small><small>{fa?'طبقه':'Floor'} {p.floor} · {fa?'پلاک':'Unit'} {p.unit}</small><div className="mf-asset-values"><span>{fa?'زمان خرید':'Purchase'}: {p.purchasePrice}</span><span>{fa?'ارزش فعلی':'Current'}: {p.currentValue}</span></div><button type="button" disabled>{fa?'فروش (به‌زودی)':'SELL (COMING SOON)'}</button></div></article>) : <div className="mf-management-empty"><span>⌂</span><b>{fa?'ملکی برای نمایش وجود ندارد':'NO PROPERTIES YET'}</b><p>{fa?'پس از خرید ملک، تصویر، آدرس، طبقه، پلاک و ارزش آن در این بخش نمایش داده می‌شود.':'Purchased properties will appear here with location, floor, unit and value details.'}</p></div>}
