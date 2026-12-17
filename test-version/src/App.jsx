@@ -6761,7 +6761,6 @@ export default function App() {
               {conversionFeeMessage&&<p className="inflation-feedback" role="status">{conversionFeeMessage}</p>}
             </div>
           </section>
-          </section>
           <p className="muted">Select a building on the island. Assign its official use here; the change is stored centrally and appears for every player.</p><div className="admin-city-summary"><b>{cityStructures.filter(b=>publicCityBuildingTypes.includes(b.building_type)).length}</b><span>SHARED PUBLIC FACILITIES</span></div><button className="gold-button" onClick={()=>{setAdminEditing(true);setCityEditor(null);}}>START SELECTING ON THE MAP ↗</button></> : <>
           <p className="muted">MAP LOT · X {Math.round(cityEditor.x)} / Y {Math.round(cityEditor.y)}</p>
           <label>BUILDING CATEGORY</label>
