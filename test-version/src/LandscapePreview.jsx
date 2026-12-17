@@ -143,7 +143,7 @@ export default function LandscapePreview() {
             <button type="button" className="mf-management-back" onClick={() => setManagementView('home')}>← {fa ? 'بازگشت به مدیریت' : 'BACK TO MANAGEMENT'}</button>
 
             {managementView === 'job-select' && <section className="mf-management-section mf-job-application">
-              <div className="mf-management-section-title"><span>💼</span><div><h3>{fa ? 'انتخاب شغل دولتی' : 'GOVERNMENT JOBS'}</h3><p>{fa ? 'یک موقعیت شغلی را انتخاب و شرایط استخدام را بررسی کنید.' : 'Select a position and review its requirements.'}</p></div></div>
+              <div className="mf-management-section-title"><span>💼</span><div><h3>{jobCategory==='store'?(fa?'ثبت فروشگاه و کسب‌وکار':'STORE REGISTRATION'):(fa?'انتخاب شغل دولتی':'GOVERNMENT JOBS')}</h3><p>{jobCategory==='store'?(fa?'نوع کسب‌وکار را انتخاب و شرایط ثبت را تکمیل کن.':'Choose a business type and complete registration.'):(fa?'یک موقعیت شغلی را انتخاب و شرایط استخدام را بررسی کنید.':'Select a position and review its requirements.')}</p></div></div>
               <div className="mf-job-tabs" role="tablist" aria-label={fa ? 'دسته‌بندی مشاغل' : 'Job categories'}>
                 <button type="button" className={jobCategory==='government'?'active':''} role="tab" aria-selected={jobCategory==='government'} onClick={()=>setJobCategory('government')}>{fa ? 'شغل دولتی' : 'GOVERNMENT'}</button>
                 <button type="button" className={jobCategory==='store'?'active':''} role="tab" aria-selected={jobCategory==='store'} onClick={()=>setJobCategory('store')}>{fa ? 'فروشگاه' : 'STORE'}</button>
