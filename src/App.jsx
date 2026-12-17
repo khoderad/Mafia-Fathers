@@ -4621,6 +4621,68 @@ function ProfilePanel({profile,session,cash,buildings,ownedPropertyValue,usernam
   </div>;
 }
 
+function GovernmentJobsPanel({onClose}) {
+  const jobs=[
+    {id:'hospital',name:'بیمارستان',salary:800,degree:'پرستاری',icon:'✚',tone:'#3d9f91',desc:'خدمات درمانی و مراقبت از شهروندان'},
+    {id:'police',name:'کارمند پلیس',salary:800,degree:'افسری',icon:'★',tone:'#5b83bd',desc:'حفظ امنیت و اجرای قانون در شهر'},
+    {id:'municipality',name:'کارمند شهرداری',salary:900,degree:'مدیریت',icon:'🏛',tone:'#b68b4b',desc:'مدیریت خدمات و امور شهری'},
+    {id:'bank',name:'کارمند بانک',salary:700,degree:'مدیریت',icon:'▥',tone:'#8b79bd',desc:'ارائه خدمات مالی و بانکی'}
+  ];
+  const [selected,setSelected]=useState(()=>{try{return localStorage.getItem('mf-government-job')||'';}catch{return '';}});
+  const [accepted,setAccepted]=useState(false);
+  const [notice,setNotice]=useState('');
+  const [saved,setSaved]=useState(false);
+  useEffect(()=>{try{setSaved(Boolean(localStorage.getItem('mf-government-job')));}catch{}},[]);
+  const confirm=()=>{
+    if(!selected){setNotice('ابتدا یکی از مشاغل دولتی را انتخاب کن.');return;}
+    if(!accepted){setNotice('برای ثبت شغل، پذیرش قوانین الزامی است.');return;}
+    try{localStorage.setItem('mf-government-job',selected);}catch{}
+    setSaved(true);setNotice('درخواست شغل دولتی ثبت شد.');
+  };
+  const active=jobs.find(j=>j.id===selected);
+  return <section className="mf-profile-modal" style={{maxWidth:680,maxHeight:'90vh',overflowY:'auto'}}>
+    <header className="mf-modal-head"><div><p className="eyebrow">مدیریت من ← شغل من</p><h2>شغل من</h2></div><button onClick={onClose} aria-label="Close jobs">×</button></header>
+    <div style={{padding:'12px 16px 20px'}}>
+      <nav style={{display:'flex',gap:8,marginBottom:16,overflowX:'auto'}}>
+        <span style={{padding:'9px 14px',borderRadius:10,background:'rgba(198,158,82,.2)',border:'1px solid rgba(198,158,82,.5)',fontWeight:800,whiteSpace:'nowrap'}}>شغل دولتی</span>
+        <span style={{padding:'9px 14px',borderRadius:10,background:'rgba(255,255,255,.045)',opacity:.45,whiteSpace:'nowrap'}}>شغل غیردولتی</span>
+        <span style={{padding:'9px 14px',borderRadius:10,background:'rgba(255,255,255,.045)',opacity:.45,whiteSpace:'nowrap'}}>شغل غیرقانونی</span>
+      </nav>
+      <p style={{opacity:.72,fontSize:13,margin:'0 0 14px'}}>برای ثبت شغل دولتی، یکی از موقعیت‌های زیر را انتخاب کن.</p>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:10}}>
+        {jobs.map(job=><button key={job.id} type="button" onClick={()=>{setSelected(job.id);setNotice('');}} aria-pressed={selected===job.id} style={{textAlign:'right',padding:14,borderRadius:14,border:selected===job.id?'2px solid #c9a45c':'1px solid rgba(255,255,255,.13)',background:selected===job.id?'rgba(201,164,92,.13)':'rgba(255,255,255,.045)',color:'inherit'}}>
+          <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:10}}>
+            <span style={{width:52,height:52,display:'grid',placeItems:'center',borderRadius:12,background:job.tone+'28',border:'1px solid '+job.tone+'80',color:job.tone,fontSize:28}}>{job.icon}</span>
+            <span><strong style={{display:'block',fontSize:16}}>{job.name}</strong><small style={{opacity:.65}}>{job.desc}</small></span>
+          </div>
+          <div style={{display:'grid',gap:6,fontSize:13}}>
+            <span>حقوق روزانه: <b style={{color:'#d8b66d'}}>{job.salary.toLocaleString('fa-IR')} دلار</b></span>
+            <span>مدرک موردنیاز: <b>{job.degree}</b></span>
+            <span>امکان انتخاب شغل دوم غیردولتی: <b>دارد</b></span>
+          </div>
+          <div style={{marginTop:10,fontSize:12,color:selected===job.id?'#e5c77f':'#9ba4ad'}}>{selected===job.id?'✓ انتخاب‌شده':'برای انتخاب لمس کن'}</div>
+        </button>)}
+      </div>
+      <div style={{marginTop:14,padding:13,borderRadius:12,background:'rgba(255,255,255,.045)',border:'1px solid rgba(255,255,255,.1)',fontSize:13,lineHeight:1.9}}>
+        <b>شرط مدرک دانشگاهی</b>
+        <p style={{margin:'4px 0 0',opacity:.75}}>مدرک رشته مرتبط باید از سامانه دانشگاهی استعلام و تأیید شود. اتصال استعلام به سامانه آموزشی در مرحله بعدی یکپارچه‌سازی می‌شود.</p>
+      </div>
+      <div style={{marginTop:12,padding:13,borderRadius:12,background:'rgba(180,65,65,.09)',border:'1px solid rgba(190,90,90,.24)',fontSize:13,lineHeight:1.9}}>
+        <b>قانون تخلف</b>
+        <p style={{margin:'4px 0 0'}}>بازیکن دارای شغل دولتی، در صورت ارتکاب سرقت، با اولین دستگیری توسط پلیس از شغل دولتی اخراج می‌شود.</p>
+      </div>
+      <label style={{display:'flex',alignItems:'flex-start',gap:9,margin:'16px 2px',fontSize:13,lineHeight:1.8}}>
+        <input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)} style={{width:18,height:18,marginTop:3,accentColor:'#c9a45c'}}/>
+        <span>موارد بالا و قوانین مربوط به شغل دولتی را قبول دارم.</span>
+      </label>
+      {active&&<p style={{fontSize:12,opacity:.7}}>انتخاب فعلی: {active.name}{saved?' · ثبت‌شده در این مرورگر':''}</p>}
+      {notice&&<p role="status" style={{fontSize:13,color:notice.includes('ثبت شد')?'#8fd2a5':'#e5b978'}}>{notice}</p>}
+      <button type="button" onClick={confirm} style={{width:'100%',padding:13,border:0,borderRadius:12,background:'linear-gradient(135deg,#d4b36c,#96713a)',color:'#17130d',fontWeight:900,fontSize:15}}>تأیید و ثبت شغل</button>
+      <p style={{fontSize:11,opacity:.5,margin:'10px 0 0'}}>ثبت فعلی در همین مرورگر ذخیره می‌شود؛ ثبت سراسری حساب و استعلام واقعی مدرک هنوز به سرویس سمت سرور متصل نشده است.</p>
+    </div>
+  </section>;
+}
+
 export default function App() {
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -4663,6 +4725,7 @@ export default function App() {
     }
   },[language]);
   const [profileOpen,setProfileOpen]=useState(false), [profileTab,setProfileTab]=useState('profile');
+  const [managementOpen,setManagementOpen]=useState(false), [myJobsOpen,setMyJobsOpen]=useState(false);
   const [ownedPropertyValue,setOwnedPropertyValue]=useState(0);
   const [usernameDraft,setUsernameDraft]=useState(''), [profileBusy,setProfileBusy]=useState(false), [profileMessage,setProfileMessage]=useState('');
   const [friends,setFriends]=useState([]), [friendRequests,setFriendRequests]=useState([]), [sentFriendRequests,setSentFriendRequests]=useState([]), [friendSearch,setFriendSearch]=useState(''), [friendResults,setFriendResults]=useState([]);
@@ -6757,6 +6820,19 @@ export default function App() {
     </div>}
 
 
+    {managementOpen&&<div className="mf-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setManagementOpen(false);}}>
+      <section className="mf-profile-modal" style={{maxWidth:520}}>
+        <header className="mf-modal-head"><div><p className="eyebrow">NEXORA CITY · CONTROL</p><h2>مدیریت</h2></div><button onClick={()=>setManagementOpen(false)} aria-label="Close management">×</button></header>
+        <div style={{padding:16}}>
+          <button type="button" onClick={()=>{setMyJobsOpen(true);setManagementOpen(false);}} style={{width:'100%',display:'flex',alignItems:'center',gap:12,padding:'16px 18px',borderRadius:14,border:'1px solid rgba(212,175,92,.35)',background:'linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.035))',color:'inherit',textAlign:'right',fontSize:16,fontWeight:800}}>
+            <span style={{fontSize:24}}>▤</span><span>شغل من</span><span style={{marginInlineStart:'auto',opacity:.65}}>←</span>
+          </button>
+        </div>
+      </section>
+    </div>}
+    {myJobsOpen&&<div className="mf-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setMyJobsOpen(false);}}>
+      <GovernmentJobsPanel onClose={()=>setMyJobsOpen(false)} />
+    </div>}
     {profileOpen&&<div className="mf-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setProfileOpen(false);}}>
       <section className="mf-profile-modal">
         <header className="mf-modal-head"><div><p className="eyebrow">NEXORA CITY · ACCOUNT</p><h2>PLAYER PROFILE</h2></div><button onClick={()=>setProfileOpen(false)} aria-label="Close profile">×</button></header>
