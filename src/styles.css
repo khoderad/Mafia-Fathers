@@ -5242,3 +5242,32 @@
 
 /* Keep the expanded jobs navigation usable on narrow screens. */
 .job-subnav{flex-wrap:wrap;}
+
+
+/* Unified player management and registered-job navigation */
+.manage-career-shell{min-height:320px}
+.manage-panel-heading,.manage-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px}
+.manage-panel-heading h2,.manage-picker-heading h2{font:600 27px 'Barlow Condensed';letter-spacing:.7px;margin:0;color:#eee4d0}
+.manage-count{font-size:9px;letter-spacing:1.2px;color:#c5a36b;border:1px solid #6d5939;padding:7px 10px}
+.manage-job-tabs{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;border-bottom:1px solid #3b392f;padding-bottom:12px}
+.manage-job-tabs button{min-height:42px;padding:10px 15px;border:1px solid #39382f;background:#20211b;color:#aaa596;font-size:10px;letter-spacing:.7px;cursor:pointer}
+.manage-job-tabs button span{margin-right:8px}
+.manage-job-tabs button.active{border-color:#b7965e;color:#e4c78f;background:#30291e}
+.manage-job-tabs .manage-add-job{width:44px;padding:0;font-size:23px;color:#d4b474;border-style:dashed}
+.manage-job-summary{display:flex;align-items:center;gap:16px;margin-top:18px;padding:20px;border:1px solid #38372e;background:linear-gradient(120deg,#24231d,#1b1c17)}
+.manage-job-summary-icon{width:52px;height:52px;display:grid;place-items:center;background:#342c20;border:1px solid #806943;font-size:24px;flex:none}
+.manage-job-summary small{font-size:9px;letter-spacing:1.5px;color:#b69a68}
+.manage-job-summary h3{font:600 23px 'Barlow Condensed';margin:5px 0;color:#eee4d0}
+.manage-job-summary p{margin:0;color:#96948a;font-size:11px;line-height:1.7}
+.manage-picker-heading{justify-content:flex-start;border-bottom:1px solid #38372f;padding-bottom:14px}
+.manage-back-button{border:1px solid #4a4639;background:#20211b;color:#d5b579;padding:9px 12px;font-size:9px;letter-spacing:1px;cursor:pointer}
+.manage-picker-content{min-width:0}
+@media(max-width:640px){
+ .manage-panel-heading h2,.manage-picker-heading h2{font-size:23px}
+ .manage-job-tabs{gap:6px}
+ .manage-job-tabs button{padding:9px 10px;font-size:9px;max-width:100%}
+ .manage-job-summary{padding:14px;gap:12px}
+ .manage-job-summary-icon{width:42px;height:42px}
+ .manage-job-summary h3{font-size:20px}
+ .manage-picker-heading{align-items:flex-start}
+}
