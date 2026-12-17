@@ -18,6 +18,7 @@ export default function LandscapePreview() {
   const [chatDraft, setChatDraft] = useState('');
   const [previewMessages, setPreviewMessages] = useState([]);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [managementOpen, setManagementOpen] = useState(false);
   const [themeMode, setThemeMode] = useState(() => localStorage.getItem('mf-theme-mode') || 'auto');
   const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('mf-sound-enabled') !== 'false');
   const [soundLevels, setSoundLevels] = useState(readLevels);
@@ -33,7 +34,7 @@ export default function LandscapePreview() {
   useEffect(() => { localStorage.setItem('mf-language', language); document.documentElement.lang = language; }, [language]);
 
   return (
-    <main className={`app game-app landscape-preview-app ${(profileOpen || chatOpen || settingsOpen) ? 'has-open-panel' : ''}`}>
+    <main className={`app game-app landscape-preview-app ${(profileOpen || chatOpen || settingsOpen || managementOpen) ? 'has-open-panel' : ''}`}>
       <section className="content-grid city-screen">
         <div className="city-panel map-full-panel">
           <div className="panel-heading map-heading" style={{ position: 'absolute', zIndex: 100, pointerEvents: 'auto' }}>
@@ -77,10 +78,38 @@ export default function LandscapePreview() {
         </div>
       </section>
 
+      <button type="button" className="mf-management-launcher" onClick={() => setManagementOpen(true)}>
+        <span className="mf-management-launcher-icon">▦</span><span>{fa ? 'مدیریت' : 'MANAGEMENT'}</span>
+      </button>
+
       <div className="mf-preview-side-actions">
         <button type="button" className="mf-preview-chat-trigger" aria-label={fa?'گفتگو':'Chat'} title={fa?'گفتگو':'Chat'} onClick={() => setChatOpen(v => !v)}>✉</button>
         <button type="button" className="mf-preview-settings-trigger" aria-label={fa?'تنظیمات':'Settings'} title={fa?'تنظیمات':'Settings'} onClick={() => setSettingsOpen(true)}>⚙</button>
       </div>
+
+      {managementOpen && <div className="mf-management-overlay" onMouseDown={e => { if (e.target === e.currentTarget) setManagementOpen(false); }}>
+        <section className="mf-management-modal" role="dialog" aria-modal="true" aria-labelledby="mf-management-title">
+          <header className="mf-settings-head mf-management-head">
+            <div className="mf-settings-title-wrap"><span className="mf-settings-gear">▦</span><h2 id="mf-management-title">{fa ? 'مدیریت' : 'MANAGEMENT'}</h2></div>
+            <button type="button" className="mf-settings-close" onClick={() => setManagementOpen(false)} aria-label="Close management">×</button>
+          </header>
+          <div className="mf-management-grid">
+            <article className="mf-management-card">
+              <div className="mf-management-art mf-management-job" aria-hidden="true"><span>💼</span><i>JOB</i></div>
+              <b>{fa ? 'شغل من' : 'MY JOB'}</b>
+            </article>
+            <article className="mf-management-card">
+              <div className="mf-management-art mf-management-property" aria-hidden="true"><span>🏙️</span><i>PROPERTY</i></div>
+              <b>{fa ? 'املاک من' : 'MY PROPERTIES'}</b>
+            </article>
+            <article className="mf-management-card">
+              <div className="mf-management-art mf-management-parking" aria-hidden="true"><span>🚘</span><i>PARKING</i></div>
+              <b>{fa ? 'پارکینگ من' : 'MY PARKING'}</b>
+            </article>
+          </div>
+          <div className="mf-management-version">MAFIA FATHERS · MANAGEMENT</div>
+        </section>
+      </div>}
 
       {settingsOpen && <div className="mf-settings-overlay" onMouseDown={e => { if (e.target === e.currentTarget) setSettingsOpen(false); }}>
         <section className="mf-settings-modal" role="dialog" aria-modal="true" aria-labelledby="mf-settings-title">
