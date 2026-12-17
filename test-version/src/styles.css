@@ -5843,3 +5843,81 @@ main.game-app .mf-chat-drawer{z-index:1100!important}
  .landscape-preview-app .mf-job-requirement em{font-size:7px!important}
  .landscape-preview-app .mf-job-confirm{min-width:190px!important}
 }
+
+/* Management launcher: left-side compact glass tile with illustrated emblem */
+.landscape-preview-app .mf-management-launcher{
+  position:absolute!important;left:18px!important;right:auto!important;
+  bottom:calc(18px + env(safe-area-inset-bottom))!important;
+  width:82px!important;min-width:82px!important;height:82px!important;
+  padding:8px 6px!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;gap:4px!important;
+  border:1px solid rgba(164,218,250,.62)!important;border-radius:19px!important;
+  background:linear-gradient(145deg,rgba(190,229,255,.25),rgba(22,69,105,.34))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 24px rgba(0,0,0,.24),0 0 18px rgba(72,184,255,.12)!important;
+  backdrop-filter:blur(16px) saturate(145%)!important;-webkit-backdrop-filter:blur(16px) saturate(145%)!important;
+  color:#f2f8ff!important;font-size:12px!important;font-weight:800!important;
+}
+.landscape-preview-app .mf-management-launcher-icon{
+  display:grid!important;place-items:center!important;width:42px!important;height:42px!important;
+  border-radius:13px!important;background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(53,139,193,.2))!important;
+  border:1px solid rgba(203,233,255,.35)!important;font-size:27px!important;line-height:1!important;
+  filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))!important;
+}
+.landscape-preview-app .mf-management-launcher-icon:before{content:"🗂️"!important}
+.landscape-preview-app .mf-management-launcher-icon{font-size:0!important}
+.landscape-preview-app .mf-management-launcher-icon:before{font-size:27px!important}
+.landscape-preview-app .mf-management-modal{padding:12px!important}
+.landscape-preview-app .mf-management-head{margin-bottom:8px!important}
+.landscape-preview-app .mf-management-grid{gap:9px!important;padding-top:8px!important}
+.landscape-preview-app .mf-management-card{padding:7px!important;border-radius:13px!important}
+.landscape-preview-app .mf-management-art{min-height:76px!important;max-height:76px!important}
+.landscape-preview-app .mf-management-art span{font-size:32px!important}
+.landscape-preview-app .mf-management-card>b{font-size:12px!important;padding:7px 2px 3px!important}
+.landscape-preview-app .mf-management-detail{padding-top:8px!important;max-height:calc(86dvh - 82px)!important}
+.landscape-preview-app .mf-management-back{margin-bottom:9px!important;padding:7px 10px!important;font-size:11px!important}
+.landscape-preview-app .mf-management-section-title{gap:8px!important;margin:3px 0 9px!important}
+.landscape-preview-app .mf-management-section-title>span{width:36px!important;height:36px!important;font-size:20px!important}
+.landscape-preview-app .mf-management-section-title h3{font-size:15px!important}
+.landscape-preview-app .mf-management-section-title p{font-size:10px!important}
+.landscape-preview-app .mf-job-tabs{gap:6px!important;margin:7px 0!important}
+.landscape-preview-app .mf-job-tabs button{min-height:35px!important;font-size:11px!important}
+.landscape-preview-app .mf-government-job-grid{gap:7px!important;margin:7px 0!important}
+.landscape-preview-app .mf-government-job-card{min-height:82px!important;padding:6px!important;gap:7px!important;border-radius:11px!important}
+.landscape-preview-app .mf-government-job-image{flex:0 0 48px!important;width:48px!important;height:50px!important;border-radius:9px!important}
+.landscape-preview-app .mf-government-job-image>span{font-size:26px!important}
+.landscape-preview-app .mf-government-job-info{gap:3px!important}
+.landscape-preview-app .mf-government-job-info>b{font-size:12px!important}
+.landscape-preview-app .mf-government-job-info>strong{font-size:14px!important}
+.landscape-preview-app .mf-government-job-info>strong small,.landscape-preview-app .mf-government-job-info>small{font-size:8px!important}
+.landscape-preview-app .mf-job-requirements{margin:7px 0!important;padding:8px!important}
+.landscape-preview-app .mf-job-requirements h4{margin-bottom:4px!important;font-size:12px!important}
+.landscape-preview-app .mf-job-requirement{gap:6px!important;padding:5px 0!important}
+.landscape-preview-app .mf-job-requirement>span{font-size:16px!important}
+.landscape-preview-app .mf-job-requirement b{font-size:10px!important}
+.landscape-preview-app .mf-job-requirement small{font-size:8px!important}
+.landscape-preview-app .mf-job-requirement em{font-size:7px!important}
+.landscape-preview-app .mf-job-terms{gap:7px!important;margin:8px 0!important;font-size:10px!important}
+.landscape-preview-app .mf-job-terms input{width:16px!important;height:16px!important}
+.landscape-preview-app .mf-job-confirm{margin:7px auto!important;padding:8px 18px!important;min-width:180px!important;font-size:12px!important}
+.landscape-preview-app .mf-job-application-notice{padding:7px!important;font-size:9px!important}
+.landscape-preview-app .mf-job-verification-note{margin-top:6px!important;font-size:8px!important}
+@media(max-width:600px){
+ .landscape-preview-app .mf-management-launcher{left:10px!important;right:auto!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;width:68px!important;min-width:68px!important;height:68px!important;border-radius:16px!important}
+ .landscape-preview-app .mf-management-launcher-icon{width:34px!important;height:34px!important;border-radius:10px!important}
+ .landscape-preview-app .mf-management-launcher-icon:before{font-size:22px!important}
+ .landscape-preview-app .mf-management-launcher>span:last-child{font-size:10px!important}
+ .landscape-preview-app .mf-management-modal{padding:9px!important}
+ .landscape-preview-app .mf-management-grid{gap:6px!important}
+ .landscape-preview-app .mf-management-art{min-height:64px!important;max-height:64px!important}
+ .landscape-preview-app .mf-management-art span{font-size:27px!important}
+ .landscape-preview-app .mf-management-card>b{font-size:10px!important;padding:5px 1px 2px!important}
+ .landscape-preview-app .mf-management-section-title>span{width:31px!important;height:31px!important}
+ .landscape-preview-app .mf-government-job-grid{gap:5px!important}
+ .landscape-preview-app .mf-government-job-card{min-height:74px!important;padding:5px!important}
+ .landscape-preview-app .mf-government-job-image{flex-basis:40px!important;width:40px!important;height:44px!important}
+ .landscape-preview-app .mf-government-job-image>span{font-size:22px!important}
+ .landscape-preview-app .mf-government-job-info>b{font-size:10px!important}
+ .landscape-preview-app .mf-government-job-info>strong{font-size:12px!important}
+ .landscape-preview-app .mf-job-requirement b{font-size:9px!important}
+ .landscape-preview-app .mf-job-requirement small{font-size:7px!important}
+}
