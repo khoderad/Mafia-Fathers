@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
-import { CityMap } from './App.jsx';
 import ThreeCityPreview from './ThreeCityPreview.jsx';
 
-const noAction = () => {};
 const readLevels = () => {
   try { return { master:70, city:60, music:80, ...JSON.parse(localStorage.getItem('mf-sound-levels') || '{}') }; }
   catch { return { master:70, city:60, music:80 }; }
@@ -13,9 +11,12 @@ const iranNight = () => {
 };
 
 export default function LandscapePreview() {
-  const [selected, setSelected] = useState(null);
-  const [selectedPlot, setSelectedPlot] = useState(null);
-  const [renderer, setRenderer] = useState('three');
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileTab, setProfileTab] = useState('profile');
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatTab, setChatTab] = useState('global');
+  const [chatDraft, setChatDraft] = useState('');
+  const [previewMessages, setPreviewMessages] = useState([]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [themeMode, setThemeMode] = useState(() => localStorage.getItem('mf-theme-mode') || 'auto');
   const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('mf-sound-enabled') !== 'false');
@@ -37,16 +38,44 @@ export default function LandscapePreview() {
         <div className="city-panel map-full-panel">
           <div className="panel-heading map-heading" style={{ position: 'absolute', zIndex: 100, pointerEvents: 'auto' }}>
             <div><p className="eyebrow">RENDERER COMPARISON</p><h2>Little Italy District</h2></div>
-            <div style={{ display: 'flex', gap: 6 }}>
-              <button type="button" style={{ position: 'relative', zIndex: 101, pointerEvents: 'auto' }} className={renderer === 'three' ? 'gold-button' : 'muted-action'} onClick={() => setRenderer('three')}>THREE.JS 3D</button>
-              <button type="button" style={{ position: 'relative', zIndex: 101, pointerEvents: 'auto' }} className={renderer === 'svg' ? 'gold-button' : 'muted-action'} onClick={() => setRenderer('svg')}>CURRENT SVG</button>
-            </div>
+            <span className="district-tag">THREE.JS 3D WORLD</span>
           </div>
           <div className="landscape-renderer-viewport">
-            {renderer === 'three' ? <ThreeCityPreview key="three-renderer" onSelect={setSelected} themeMode={themeMode} /> : (
-              <CityMap buildings={[]} selected={selected} onSelect={setSelected} plots={[]} selectedPlot={selectedPlot} onSelectPlot={setSelectedPlot} cityStructures={[]} residentialBuildings={[]} onSelectResidentialBuilding={noAction} adminMode={false} onSelectCityLot={noAction} onVisitCityBuilding={noAction} session={null} profile={{ username: 'PREVIEW' }} />
-            )}
+            <ThreeCityPreview key="three-renderer" themeMode={themeMode} />
           </div>
+          <div className="mf-game-hud mf-preview-game-hud">
+            <div className="mf-profile-hud-card">
+              <button type="button" className="mf-player-card profile-island-trigger" onClick={() => { setProfileTab('profile'); setProfileOpen(true); }}>
+                <span className="mf-player-avatar">D</span>
+                <span className="mf-player-info"><b>PREVIEW PLAYER</b><small>INDEPENDENT · DON</small><span className="mf-level-line"><strong>PROGRESS</strong><i><em style={{width:'68%'}}/></i><small>68%</small></span></span>
+              </button>
+              <button className="mf-profile-settings" aria-label="Profile settings" onClick={() => { setProfileTab('profile'); setProfileOpen(true); }}>♙</button>
+            </div>
+            <div className="mf-resource-bar">
+              <div className="mf-resource cash"><span className="mf-resource-icon">💵</span><span><small>CASH</small><b>$ 25,000</b></span></div>
+              <div className="mf-resource respect"><span className="mf-resource-icon">⭐</span><span><small>RESPECT</small><b>1,250</b></span></div>
+              <div className="mf-resource income"><span className="mf-resource-icon">📈</span><span><small>INCOME / H</small><b>$ 450</b></span></div>
+            </div>
+            <div className="mf-hud-actions"><button aria-label="Open chat" onClick={() => setChatOpen(v => !v)}>✉</button></div>
+          </div>
+          {profileOpen && <div className="mf-modal-overlay mf-preview-overlay" onMouseDown={e => { if (e.target === e.currentTarget) setProfileOpen(false); }}>
+            <section className="mf-profile-modal mf-preview-profile-modal" role="dialog" aria-modal="true">
+              <header className="mf-modal-head"><div><p className="eyebrow">MAFIA FATHERS · PLAYER</p><h2>PLAYER PROFILE</h2></div><button onClick={() => setProfileOpen(false)}>×</button></header>
+              <div className="mf-modal-tabs"><button className={profileTab === 'profile' ? 'active' : ''} onClick={() => setProfileTab('profile')}>PROFILE</button><button className={profileTab === 'social' ? 'active' : ''} onClick={() => setProfileTab('social')}>SOCIAL</button></div>
+              {profileTab === 'profile' ? <div className="mf-preview-profile-content">
+                <div className="mf-profile-stats-grid"><div className="mf-profile-stat"><small>BALANCE</small><b>$ 25,000</b></div><div className="mf-profile-stat"><small>TOTAL NET WORTH</small><b>$ 42,500</b></div><div className="mf-profile-stat"><small>HOURLY INCOME</small><b>$ 450</b></div><div className="mf-profile-stat"><small>IN-GAME ADDRESS</small><b>LITTLE ITALY</b></div></div>
+                <div className="mf-list-row"><b>JOINED THE CITY</b><span>DEC 2026</span></div>
+                <div className="mf-list-row"><b>ACCOUNT SETTINGS</b><span>PROFILE · CONNECTIONS</span></div>
+              </div> : <div className="mf-preview-profile-content"><div className="mf-list-row"><b>FRIENDS</b><span>0</span></div><div className="mf-list-row"><b>FAMILY</b><span>INDEPENDENT</span></div><div className="mf-list-row"><b>FRIEND REQUESTS</b><span>0 PENDING</span></div></div>}
+            </section>
+          </div>}
+          <button className="mf-chat-launcher" onClick={() => setChatOpen(v => !v)} aria-label="Toggle chat"><span>✉</span><small>CHAT</small></button>
+          <aside className={'mf-chat-drawer '+(chatOpen ? 'is-open' : '')} aria-hidden={!chatOpen}>
+            <header className="mf-modal-head"><div><p className="eyebrow">MAFIA FATHERS · PREVIEW</p><h2>CHAT</h2></div><button onClick={() => setChatOpen(false)}>×</button></header>
+            <div className="mf-modal-tabs"><button className={chatTab === 'global' ? 'active' : ''} onClick={() => setChatTab('global')}>GLOBAL</button><button className={chatTab === 'family' ? 'active' : ''} onClick={() => setChatTab('family')}>FAMILY</button></div>
+            <div className="mf-chat-messages">{previewMessages.filter(m => chatTab === 'global' || m.family).map((m,i) => <article className="mf-chat-message mine" key={i}><b>PREVIEW PLAYER</b><p>{m.text}</p></article>)}{!previewMessages.length && <p className="mf-empty">Preview mode — chat messages are not connected to the live service.</p>}</div>
+            <form className="mf-chat-compose" onSubmit={e => { e.preventDefault(); if (chatDraft.trim()) { setPreviewMessages(v => [...v, {text:chatDraft.trim(),family:chatTab === 'family'}]); setChatDraft(''); } }}><input value={chatDraft} onChange={e => setChatDraft(e.target.value)} placeholder="Write a preview message…"/><button disabled={!chatDraft.trim()}>SEND</button></form>
+          </aside>
         </div>
       </section>
 
