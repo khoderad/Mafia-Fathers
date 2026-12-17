@@ -133,7 +133,7 @@ export default function LandscapePreview() {
                   {id:'police-officer',name:'کارمند پلیس',icon:'👮',salary:800,degree:'مدرک افسری از دانشگاه'}
                 ].map(job => <button type="button" key={job.id} className={'mf-government-job-card '+(selectedGovernmentJob===job.id?'selected':'')} onClick={() => {setSelectedGovernmentJob(job.id);setJobTermsAccepted(false);setJobApplicationNotice('');}}>
                   <span className={'mf-government-job-image '+job.id}><span>{job.icon}</span><i>MF CAREERS</i></span>
-                  <span className="mf-government-job-info"><b>{job.name}</b><strong>{job.salary} <small>{fa?'حقوق روزانه':'DAILY PAY'}</small></strong><small>{fa?'امکان انتخاب شغل دوم غیردولتی':'A second private-sector job is allowed'}</small></span>
+                  <span className="mf-government-job-info"><b>{job.name}</b><strong>$ {job.salary} <small>{fa?'حقوق روزانه':'DAILY PAY'}</small></strong><small>{fa?'امکان انتخاب شغل دوم غیردولتی':'A second private-sector job is allowed'}</small></span>
                   <span className="mf-job-radio">{selectedGovernmentJob===job.id?'✓':''}</span>
                 </button>)}
               </div>
