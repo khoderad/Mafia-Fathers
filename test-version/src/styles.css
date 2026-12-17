@@ -5494,3 +5494,55 @@
   }
   .game-app .game-nav button{flex:1 0 42px!important;min-width:42px!important}
 }
+
+
+/* HUD RESTORE FIX 2 — explicit visibility and stacking on the actual Three.js game root. */
+main.game-app .map-full-panel .mf-game-hud{
+  position:absolute!important;display:grid!important;
+  top:max(8px,env(safe-area-inset-top))!important;left:8px!important;right:8px!important;
+  z-index:500!important;visibility:visible!important;opacity:1!important;
+  grid-template-columns:minmax(112px, min(30vw,190px)) minmax(0,1fr) auto!important;
+  align-items:start!important;gap:6px!important;pointer-events:none!important;
+}
+main.game-app .map-full-panel .mf-game-hud .mf-profile-hud-card,
+main.game-app .map-full-panel .mf-game-hud .mf-resource-bar,
+main.game-app .map-full-panel .mf-game-hud .mf-hud-actions{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;z-index:501!important;pointer-events:auto!important;
+}
+main.game-app .map-full-panel .mf-game-hud .mf-profile-hud-card{display:block!important;min-width:0!important}
+main.game-app .map-full-panel .mf-game-hud .mf-player-card,
+main.game-app .map-full-panel .mf-game-hud .mf-profile-settings,
+main.game-app .map-full-panel .mf-game-hud .mf-resource{
+  display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+}
+main.game-app .map-full-panel .mf-game-hud .mf-resource-bar{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  min-width:0!important;gap:4px!important;
+}
+main.game-app .map-full-panel .mf-game-hud .mf-resource{min-width:0!important;max-width:none!important}
+main.game-app .game-nav{
+  position:fixed!important;display:flex!important;visibility:visible!important;opacity:1!important;
+  z-index:900!important;left:0!important;right:0!important;bottom:0!important;
+}
+main.game-app .game-nav button{display:flex!important;visibility:visible!important;opacity:1!important}
+main.game-app .game-nav button:nth-child(7){display:flex!important}
+main.game-app .mf-chat-launcher{
+  position:fixed!important;display:flex!important;visibility:visible!important;opacity:1!important;
+  z-index:1000!important;left:10px!important;right:auto!important;
+  bottom:calc(70px + env(safe-area-inset-bottom))!important;top:auto!important;
+  pointer-events:auto!important;
+}
+main.game-app .mf-chat-drawer{z-index:1100!important}
+@media(max-width:700px){
+  main.game-app .map-full-panel .mf-game-hud{grid-template-columns:minmax(105px,30vw) minmax(0,1fr)!important;gap:4px!important}
+  main.game-app .map-full-panel .mf-game-hud .mf-resource-bar{
+    grid-column:1 / -1!important;grid-row:2!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  main.game-app .map-full-panel .mf-game-hud .mf-hud-actions{
+    grid-column:2!important;grid-row:1!important;justify-self:end!important;
+  }
+  main.game-app .game-nav{height:62px!important;min-height:62px!important;overflow-x:auto!important;justify-content:flex-start!important}
+  main.game-app .game-nav button{flex:1 0 44px!important;min-width:44px!important}
+}
