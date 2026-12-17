@@ -6069,3 +6069,30 @@ main.game-app .mf-chat-drawer{z-index:1100!important}
   .landscape-preview-app .mf-management-art{min-height:52px!important;max-height:52px!important}
   .landscape-preview-app .mf-government-job-card{min-height:58px!important}
 }
+
+
+/* Management launcher: smaller glass tile, stronger icon */
+.landscape-preview-app .mf-management-launcher{
+  width:58px!important;min-width:58px!important;height:58px!important;
+  padding:4px!important;gap:1px!important;border-radius:14px!important;
+}
+.landscape-preview-app .mf-management-launcher-icon{
+  width:39px!important;height:39px!important;border-radius:11px!important;
+}
+.landscape-preview-app .mf-management-launcher-icon:before{
+  font-size:32px!important;
+}
+.landscape-preview-app .mf-management-launcher>span:last-child{
+  font-size:8px!important;line-height:1!important;letter-spacing:0!important;
+}
+@media(max-width:600px){
+  .landscape-preview-app .mf-management-launcher{
+    width:52px!important;min-width:52px!important;height:52px!important;
+    padding:3px!important;border-radius:12px!important;
+  }
+  .landscape-preview-app .mf-management-launcher-icon{
+    width:36px!important;height:36px!important;border-radius:9px!important;
+  }
+  .landscape-preview-app .mf-management-launcher-icon:before{font-size:29px!important}
+  .landscape-preview-app .mf-management-launcher>span:last-child{font-size:7px!important}
+}
