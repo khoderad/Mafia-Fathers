@@ -5420,3 +5420,31 @@
  .game-app .mf-volume-row{margin:5px 0!important}
  .game-app .mf-settings-hint{margin-top:3px!important}
 }
+
+/* Taxi company registration */
+.taxi-registration{max-width:760px;margin:18px auto;padding:20px;background:linear-gradient(145deg,#20221b,#171914);border:1px solid #8e754d66;box-shadow:0 12px 30px #0005}
+.taxi-registration-hero{display:flex;align-items:center;gap:18px;padding:4px 0 18px;border-bottom:1px solid #4b4637}
+.taxi-registration-icon{width:82px;height:82px;flex:0 0 82px;display:grid;place-items:center;background:linear-gradient(145deg,#b99a61,#66502d);border:1px solid #d5b87e;border-radius:12px;font-size:43px;box-shadow:inset 0 0 20px #f4d99b44}
+.taxi-registration-hero h3{margin:0;color:#ead8b5;font:700 25px 'Barlow Condensed';letter-spacing:.5px}
+.taxi-registration-hero p:last-child{margin:5px 0 0;color:#9e9a8d;font-size:11px}
+.taxi-registration-field{display:grid;gap:7px;margin:18px 0}
+.taxi-registration-field label{font-size:11px;color:#c7b58f}
+.taxi-registration-field input{width:100%;min-height:42px;padding:10px 12px;background:#11130f;border:1px solid #62563d;color:#eee5d3;border-radius:4px;font:inherit}
+.taxi-registration .family-section-title{margin:20px 0 10px}
+.taxi-requirements{display:grid;gap:8px}
+.taxi-requirement{display:flex;align-items:center;gap:11px;padding:11px 12px;background:#151711;border:1px solid #393a30}
+.taxi-requirement>span{width:25px;height:25px;flex:0 0 25px;border-radius:50%;display:grid;place-items:center;font-weight:800}
+.taxi-requirement .requirement-ok{background:#30442d;color:#a8d18c}
+.taxi-requirement .requirement-pending{background:#4b3822;color:#e4b66e}
+.taxi-requirement b,.taxi-requirement small{display:block}
+.taxi-requirement b{font-size:12px;color:#e2d7c2}
+.taxi-requirement small{margin-top:3px;font-size:10px;color:#969487}
+.taxi-permit-fee{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;padding:13px;background:#29251c;border:1px solid #826b43}
+.taxi-permit-fee span{font-size:11px;color:#c8b58c}
+.taxi-permit-fee b{font:700 22px 'Barlow Condensed';color:#e6c27f}
+.taxi-permit-fee small{grid-column:1/-1;color:#969082;font-size:9px}
+.taxi-terms-check{display:flex;align-items:center;gap:9px;margin:16px 0;color:#d4c6a9;font-size:11px;cursor:pointer}
+.taxi-terms-check input{width:17px;height:17px;accent-color:#b7965e}
+.taxi-register-submit{width:100%;min-height:44px}
+.taxi-register-submit:disabled{opacity:.42;cursor:not-allowed}
+@media(max-width:520px){.taxi-registration{margin:12px 0;padding:13px}.taxi-registration-icon{width:64px;height:64px;flex-basis:64px;font-size:34px}.taxi-registration-hero h3{font-size:21px}}
