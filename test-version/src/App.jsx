@@ -245,7 +245,30 @@ const faTranslations = {
   "Police Officer": "افسر پلیس",
   "Street Criminal": "خلافکار خیابانی",
   "Real Estate Agent": "مشاور املاک",
-  "Taxi Company Owner": "مدیر شرکت تاکسیرانی","Gun Shop Owner": "مدیر اسلحه‌فروشی",
+  "Taxi Company Owner": "مدیر شرکت تاکسیرانی",
+  "Taxi company name": "نام شرکت تاکسیرانی",
+  "TAXI COMPANY REGISTRATION": "ثبت شرکت تاکسیرانی",
+  "Start Your Taxi Company": "راه‌اندازی شرکت تاکسیرانی",
+  "Taxi structure unit": "واحد در سازه تاکسیرانی",
+  "Owned and verified": "واحد خریداری و تأیید شده",
+  "Purchase and own a unit": "خرید و مالکیت یک واحد الزامی است",
+  "Licence fee · $1,000": "هزینه مجوز · ۱۰۰۰ دلار",
+  "Deducted after approval": "پس از تأیید کسر می‌شود",
+  "Minimum 5 vehicles": "حداقل ۵ خودرو",
+  "owned vehicles": "خودروی تحت مالکیت",
+  "Driving licence": "گواهینامه رانندگی",
+  "Verified": "تأیید شده",
+  "Required": "الزامی",
+  "I accept all the above conditions.": "موارد بالا را قبول دارم.",
+  "PROCESSING…": "در حال پردازش…",
+  "CONFIRM REGISTRATION · $1,000": "تأیید ثبت شرکت · ۱۰۰۰ دلار",
+  "You need to own an eligible commercial unit first.": "ابتدا باید مالک یک واحد تجاری واجد شرایط باشی.",
+  "At least five available vehicles must be registered to your property.": "حداقل پنج خودرو باید در املاک تو ثبت شده باشند.",
+  "A valid driving licence is required.": "گواهینامه رانندگی معتبر لازم است.",
+  "Your wallet balance is not enough for the $1,000 licence fee.": "موجودی کیف پول برای پرداخت ۱۰۰۰ دلار کافی نیست.",
+  "Please accept the conditions before continuing.": "برای ادامه، شرایط را بپذیر.",
+  "Company name must contain 2 to 40 characters.": "نام شرکت باید بین ۲ تا ۴۰ نویسه باشد.",
+  "Taxi company registered successfully. The $1,000 licence fee has been paid.": "شرکت تاکسیرانی با موفقیت ثبت شد و هزینه مجوز ۱۰۰۰ دلاری پرداخت شد.","Gun Shop Owner": "مدیر اسلحه‌فروشی",
   "SPECIALIZED PROFESSION · REGISTRATION": "شغل تخصصی · ثبت‌نام",
   "PROFESSION": "حرفه",
   "JOB SPECIALTY": "وظایف تخصصی",
@@ -4633,6 +4656,9 @@ export default function App() {
   const [taxiVehicles,setTaxiVehicles]=useState([]);
   const [taxiFleet,setTaxiFleet]=useState([]);
   const [taxiCompany,setTaxiCompany]=useState(false);
+  const [taxiCompanyName,setTaxiCompanyName]=useState('');
+  const [taxiTermsAccepted,setTaxiTermsAccepted]=useState(false);
+  const [taxiRegistrationStatus,setTaxiRegistrationStatus]=useState(null);
   const [taxiModelDraft,setTaxiModelDraft]=useState('');
   const [taxiPlateDraft,setTaxiPlateDraft]=useState('');
   const [taxiBusy,setTaxiBusy]=useState(false);
@@ -6266,19 +6292,22 @@ export default function App() {
   async function loadTaxiDashboard(){
     if(!session?.user?.id)return;
     const userId=session.user.id;
-    const [vehiclesResult,fleetResult,officeResult,contractsResult,companiesResult,ridesResult,driversResult,ledgerResult]=await Promise.all([
+    const [vehiclesResult,fleetResult,officeResult,contractsResult,companiesResult,ridesResult,driversResult,ledgerResult,registrationResult]=await Promise.all([
       supabase.from('player_vehicles').select('*').eq('owner_id',userId).order('created_at',{ascending:false}),
       supabase.from('taxi_fleet').select('*,vehicle:player_vehicles(*)').eq('company_id',userId).order('added_at',{ascending:false}),
-      supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',userId).eq('status','active').maybeSingle(),
+      supabase.from('player_commercial_offices').select('office_type,status,company_name').eq('user_id',userId).eq('status','active').maybeSingle(),
       supabase.from('taxi_rental_contracts').select('*,vehicle:player_vehicles(*)').or('vehicle_owner_id.eq.'+userId+',taxi_company_id.eq.'+userId).order('created_at',{ascending:false}).limit(100),
       supabase.from('player_commercial_offices').select('user_id').eq('office_type','taxi').eq('status','active'),
       supabase.from('taxi_ride_dispatch').select('*').or('company_id.eq.'+userId+',passenger_id.eq.'+userId+',driver_id.eq.'+userId).order('requested_at',{ascending:false}).limit(200),
       supabase.from('taxi_company_drivers').select('*').or('company_id.eq.'+userId+',driver_id.eq.'+userId).order('created_at',{ascending:false}).limit(100),
-      supabase.from('wallet_transactions').select('amount,transaction_type,reference_type,created_at,metadata,idempotency_key').eq('user_id',userId).in('reference_type',['taxi_ride','taxi_daily_base','taxi_rental']).order('created_at',{ascending:false}).limit(200)
+      supabase.from('wallet_transactions').select('amount,transaction_type,reference_type,created_at,metadata,idempotency_key').eq('user_id',userId).in('reference_type',['taxi_ride','taxi_daily_base','taxi_rental']).order('created_at',{ascending:false}).limit(200),
+      supabase.rpc('get_taxi_registration_status_v1')
     ]);
-    const loadError=[vehiclesResult,fleetResult,officeResult,contractsResult,companiesResult,ridesResult,driversResult,ledgerResult].find(result=>result.error)?.error;
+    const loadError=[vehiclesResult,fleetResult,officeResult,contractsResult,companiesResult,ridesResult,driversResult,ledgerResult,registrationResult].find(result=>result.error)?.error;
     if(loadError){setNotice('Could not load taxi company data: '+loadError.message);return;}
     const vehicles=vehiclesResult.data||[],fleet=fleetResult.data||[],office=officeResult.data;
+    setTaxiRegistrationStatus(registrationResult.data||null);
+    if(office?.company_name)setTaxiCompanyName(office.company_name);
     const contracts=contractsResult.data||[],companies=companiesResult.data||[],rides=ridesResult.data||[],drivers=driversResult.data||[],ledger=ledgerResult.data||[];
     setTaxiVehicles(vehicles);setTaxiFleet(fleet);setTaxiCompany(office?.office_type==='taxi');setTaxiContracts(contracts);setTaxiCompanies(companies);setTaxiRideRows(rides);
     setTaxiDrivers(drivers.filter(d=>d.company_id===userId&&d.status==='active'));
@@ -6355,8 +6384,29 @@ export default function App() {
     setNotice('Profession debt recorded.');setBankDebtAmount('');await loadBankDashboard();
   }
   async function registerTaxiCompany(){
-    setTaxiBusy(true);const {error}=await supabase.rpc('register_taxi_company_v1');setTaxiBusy(false);
-    if(error){setNotice(error.message);return;}setNotice('Taxi company registered. Add five active vehicles to qualify for daily base revenue.');await loadTaxiDashboard();
+    if(!taxiCompanyName.trim()||!taxiTermsAccepted)return;
+    setTaxiBusy(true);
+    const {data,error}=await supabase.rpc('register_taxi_company_wallet_v2',{
+      p_company_name:taxiCompanyName.trim(),p_request_id:crypto.randomUUID(),p_accept_terms:taxiTermsAccepted
+    });
+    setTaxiBusy(false);
+    if(error){
+      const code=String(error.message||'').match(/[A-Z_]{4,}/)?.[0]||'';
+      const messages={
+        TAXI_STRUCTURE_UNIT_REQUIRED:'You need to own an eligible commercial unit first.',
+        MINIMUM_FIVE_OWNED_VEHICLES_REQUIRED:'At least five available vehicles must be registered to your property.',
+        DRIVING_LICENSE_REQUIRED:'A valid driving licence is required.',
+        INSUFFICIENT_FUNDS:'Your wallet balance is not enough for the $1,000 licence fee.',
+        TERMS_NOT_ACCEPTED:'Please accept the conditions before continuing.',
+        INVALID_COMPANY_NAME:'Company name must contain 2 to 40 characters.'
+      };
+      setNotice(messages[code]||error.message);await loadTaxiDashboard();return;
+    }
+    if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+    setTaxiCompanyName(data?.company_name||taxiCompanyName);
+    setTaxiTermsAccepted(false);
+    setNotice('Taxi company registered successfully. The $1,000 licence fee has been paid.');
+    await loadTaxiDashboard();
   }
   async function addTaxiVehicle(){
     if(!taxiModelDraft.trim()||!taxiPlateDraft.trim())return;
@@ -6978,7 +7028,19 @@ export default function App() {
             <b>{r.pickup} → {r.destination}</b><span>{new Date(r.completed_at||r.requested_at).toLocaleString()}</span><small>FARE $ {Number(r.fare).toLocaleString('en-US')}</small>
           </div>)}
         </section>}
-        {!taxiCompany?<><div className="empty-crew">An active commercial office is required. Each player may operate only one commercial office.</div><button className="gold-button" disabled={taxiBusy} onClick={registerTaxiCompany}>REGISTER THIS OFFICE AS TAXI COMPANY</button></>:<>
+        {!taxiCompany&&<section className="taxi-registration-card">
+          <div className="taxi-registration-heading"><span className="taxi-registration-icon">🚕</span><div><p className="eyebrow">TAXI COMPANY REGISTRATION</p><h2>Start Your Taxi Company</h2></div></div>
+          <input className="taxi-company-name-input" value={taxiCompanyName} onChange={e=>setTaxiCompanyName(e.target.value)} maxLength={40} placeholder="Taxi company name"/>
+          <div className="taxi-registration-grid">
+            <div className={'taxi-registration-condition '+(taxiRegistrationStatus?.has_office?'ready':'')}><span>{taxiRegistrationStatus?.has_office?'✓':'1'}</span><div><b>Taxi structure unit</b><small>{taxiRegistrationStatus?.has_office?'Owned and verified':'Purchase and own a unit'}</small></div></div>
+            <div className="taxi-registration-condition"><span>$</span><div><b>Licence fee · $1,000</b><small>Deducted after approval</small></div></div>
+            <div className={'taxi-registration-condition '+(Number(taxiRegistrationStatus?.vehicle_count)>=5?'ready':'')}><span>{Number(taxiRegistrationStatus?.vehicle_count)>=5?'✓':'3'}</span><div><b>Minimum 5 vehicles</b><small>{Number(taxiRegistrationStatus?.vehicle_count)||0} / 5 owned vehicles</small></div></div>
+            <div className={'taxi-registration-condition '+(taxiRegistrationStatus?.has_license?'ready':'')}><span>{taxiRegistrationStatus?.has_license?'✓':'4'}</span><div><b>Driving licence</b><small>{taxiRegistrationStatus?.has_license?'Verified':'Required'}</small></div></div>
+          </div>
+          <label className="taxi-terms-check"><input type="checkbox" checked={taxiTermsAccepted} onChange={e=>setTaxiTermsAccepted(e.target.checked)}/><span>I accept all the above conditions.</span></label>
+          <button className="gold-button taxi-registration-submit" disabled={taxiBusy||!taxiCompanyName.trim()||!taxiTermsAccepted||!taxiRegistrationStatus?.has_office||Number(taxiRegistrationStatus?.vehicle_count)<5||!taxiRegistrationStatus?.has_license||Number(taxiRegistrationStatus?.wallet_balance)<1000} onClick={registerTaxiCompany}>{taxiBusy?'PROCESSING…':'CONFIRM REGISTRATION · $1,000'}</button>
+        </section>}
+</>:<>
           <div className="taxi-summary">
             <div><span>ACTIVE FLEET</span><b>{taxiFleet.filter(v=>v.status==='active').length} / 5 MINIMUM</b></div>
             <div><span>OWNED VEHICLES</span><b>{taxiVehicles.length}</b></div>
