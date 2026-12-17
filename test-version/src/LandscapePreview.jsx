@@ -137,7 +137,7 @@ export default function LandscapePreview() {
           </div>}
           <div className="mf-management-version">MAFIA FATHERS · MANAGEMENT</div>
         </section>
-      </div>
+      </div>}
 
       {settingsOpen && <div className="mf-settings-overlay" onMouseDown={e => { if (e.target === e.currentTarget) setSettingsOpen(false); }}>
         <section className="mf-settings-modal" role="dialog" aria-modal="true" aria-labelledby="mf-settings-title">
