@@ -24,3 +24,8 @@ In the GitHub repository, open **Settings → Secrets and variables → Actions*
 Do not send these values in chat. Do not copy or edit production Pages environment variables or Supabase settings. The workflow reads only the two `TEST_CLOUDFLARE_*` secrets and targets only `mafia-fathers-landscape-test`.
 
 Once the secrets are present, push a change to the active test branch or manually run **Test Version Cloudflare Pages Preview** from the GitHub Actions tab. The workflow summary publishes the URL only after deployment and mobile verification succeed. A failed run does not produce a verified public link.
+
+
+## Production deployment note
+
+The production Pages project `mafia-fathers` builds from this `test-version/` directory on the active Three.js branch. The isolated preview project remains separate.
