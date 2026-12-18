@@ -101,8 +101,8 @@ export default function LandscapePreview() {
       <div className="mf-preview-quick-actions">
         <button type="button" className="mf-preview-action mf-preview-chat-trigger" aria-label={fa?'چت':'Chat'} title={fa?'چت':'Chat'} onClick={() => setChatOpen(v => !v)}><span>✉</span></button>
         <button type="button" className="mf-preview-action mf-preview-settings-trigger" aria-label={fa?'تنظیمات':'Settings'} title={fa?'تنظیمات':'Settings'} onClick={(e) => { e.preventDefault(); e.stopPropagation(); setSettingsOpen(true); }}><span>⚙</span></button>
-        <button type="button" className="mf-preview-action mf-preview-management-trigger" aria-label={fa?'مدیریت':'Management'} title={fa?'مدیریت':'Management'} onClick={() => window.dispatchEvent(new CustomEvent('mf-open-management'))}><span aria-hidden="true">📋</span><small>{fa?'مدیریت':'MANAGEMENT'}</small></button>
       </div>
+      <button type="button" className="mf-preview-action mf-preview-management-trigger" aria-label={fa?'مدیریت':'Management'} title={fa?'مدیریت':'Management'} onClick={() => window.dispatchEvent(new CustomEvent('mf-open-management'))}><span aria-hidden="true">📋</span><small>{fa?'مدیریت':'MANAGEMENT'}</small></button>
 
       {chatOpen && <aside className="mf-preview-chat-drawer" role="dialog" aria-modal="false" aria-label={fa?'پنل چت':'Chat panel'}>
         <header className="mf-preview-chat-head">
