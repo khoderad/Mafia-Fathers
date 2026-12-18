@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './supabaseClient';
 import AuthGate, { ResetPassword } from './AuthGate';
 import ThreeCityMap from './ThreeCityMap.jsx';
+import StorefrontJobsPanel from './StorefrontJobsPanel.jsx';
 
 /* Three reusable, layered 2.5D deciduous tree models for the city SVG map.
    Variant 0: slim young tree; 1: medium rounded crown; 2: broad mature crown. */
@@ -4630,6 +4631,7 @@ function GovernmentJobsPanel({onClose}) {
   ];
   const [selected,setSelected]=useState(()=>{try{return localStorage.getItem('mf-government-job')||'';}catch{return '';}});
   const [accepted,setAccepted]=useState(false);
+  const [activeJobTab,setActiveJobTab]=useState('government');
   const [notice,setNotice]=useState('');
   const [saved,setSaved]=useState(false);
   useEffect(()=>{try{setSaved(Boolean(localStorage.getItem('mf-government-job')));}catch{}},[]);
@@ -4644,11 +4646,11 @@ function GovernmentJobsPanel({onClose}) {
     <header className="mf-modal-head"><div><p className="eyebrow">مدیریت من ← شغل من</p><h2>شغل من</h2></div><button onClick={onClose} aria-label="Close jobs">×</button></header>
     <div style={{padding:'12px 16px 20px'}}>
       <nav style={{display:'flex',gap:8,marginBottom:16,overflowX:'auto'}}>
-        <span style={{padding:'9px 14px',borderRadius:10,background:'rgba(198,158,82,.2)',border:'1px solid rgba(198,158,82,.5)',fontWeight:800,whiteSpace:'nowrap'}}>شغل دولتی</span>
-        <span style={{padding:'9px 14px',borderRadius:10,background:'rgba(255,255,255,.045)',opacity:.45,whiteSpace:'nowrap'}}>شغل غیردولتی</span>
+        <button type="button" onClick={()=>setActiveJobTab('government')} style={{padding:'9px 14px',borderRadius:10,border:activeJobTab==='government'?'1px solid rgba(198,158,82,.5)':'1px solid transparent',background:activeJobTab==='government'?'rgba(198,158,82,.2)':'rgba(255,255,255,.045)',color:'inherit',fontWeight:800,whiteSpace:'nowrap'}}>شغل دولتی</button>
+        <button type="button" onClick={()=>setActiveJobTab('store')} style={{padding:'9px 14px',borderRadius:10,border:activeJobTab==='store'?'1px solid rgba(198,158,82,.5)':'1px solid transparent',background:activeJobTab==='store'?'rgba(198,158,82,.2)':'rgba(255,255,255,.045)',color:'inherit',fontWeight:800,whiteSpace:'nowrap'}}>فروشگاه</button>
         <span style={{padding:'9px 14px',borderRadius:10,background:'rgba(255,255,255,.045)',opacity:.45,whiteSpace:'nowrap'}}>شغل غیرقانونی</span>
       </nav>
-      <p style={{opacity:.72,fontSize:13,margin:'0 0 14px'}}>برای ثبت شغل دولتی، یکی از موقعیت‌های زیر را انتخاب کن.</p>
+      {activeJobTab==='government'?<><p style={{opacity:.72,fontSize:13,margin:'0 0 14px'}}>برای ثبت شغل دولتی، یکی از موقعیت‌های زیر را انتخاب کن.</p>
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:10}}>
         {jobs.map(job=><button key={job.id} type="button" onClick={()=>{setSelected(job.id);setNotice('');}} aria-pressed={selected===job.id} style={{textAlign:'right',padding:14,borderRadius:14,border:selected===job.id?'2px solid #c9a45c':'1px solid rgba(255,255,255,.13)',background:selected===job.id?'rgba(201,164,92,.13)':'rgba(255,255,255,.045)',color:'inherit'}}>
           <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:10}}>
@@ -4678,7 +4680,7 @@ function GovernmentJobsPanel({onClose}) {
       {active&&<p style={{fontSize:12,opacity:.7}}>انتخاب فعلی: {active.name}{saved?' · ثبت‌شده در این مرورگر':''}</p>}
       {notice&&<p role="status" style={{fontSize:13,color:notice.includes('ثبت شد')?'#8fd2a5':'#e5b978'}}>{notice}</p>}
       <button type="button" onClick={confirm} style={{width:'100%',padding:13,border:0,borderRadius:12,background:'linear-gradient(135deg,#d4b36c,#96713a)',color:'#17130d',fontWeight:900,fontSize:15}}>تأیید و ثبت شغل</button>
-      <p style={{fontSize:11,opacity:.5,margin:'10px 0 0'}}>ثبت فعلی در همین مرورگر ذخیره می‌شود؛ ثبت سراسری حساب و استعلام واقعی مدرک هنوز به سرویس سمت سرور متصل نشده است.</p>
+      <p style={{fontSize:11,opacity:.5,margin:'10px 0 0'}}>ثبت شغل دولتی در این بخش طبق سازوکار فعلی انجام می‌شود.</p></>:<StorefrontJobsPanel/>}
     </div>
   </section>;
 }
