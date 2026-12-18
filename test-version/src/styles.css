@@ -5756,3 +5756,24 @@
     width:150px!important;min-width:150px!important;height:75px!important;min-height:75px!important;
   }
 }
+
+
+/* Settings tap reliability and motion fix; keep the control stationary. */
+.landscape-preview-app .mf-preview-settings-trigger{
+  z-index:230!important;
+  pointer-events:auto!important;
+  touch-action:manipulation!important;
+  -webkit-tap-highlight-color:transparent!important;
+  transition:background-color .12s ease,filter .12s ease,box-shadow .12s ease!important;
+  transform:translateY(-50%)!important;
+  will-change:auto!important;
+}
+.landscape-preview-app .mf-preview-settings-trigger:active{
+  transform:translateY(-50%)!important;
+  filter:brightness(1.08)!important;
+}
+.landscape-preview-app .mf-preview-quick-actions{pointer-events:none!important}
+.landscape-preview-app .mf-preview-settings-trigger{pointer-events:auto!important}
+@media(max-width:700px){
+  .landscape-preview-app .mf-preview-settings-trigger:active{transform:translateY(-50%)!important}
+}
