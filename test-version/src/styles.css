@@ -5503,69 +5503,82 @@
 }
 
 
-/* LANDSCAPE PLAYER HUD · glass profile followed by four compact economy cards. */
+/* LANDSCAPE PLAYER HUD · compact proportions matched to the supplied reference. */
 .landscape-preview-app .mf-preview-player-hud{
   position:fixed;z-index:175;top:14px;left:14px;right:14px;
-  display:flex;align-items:stretch;gap:8px;direction:ltr;pointer-events:none;
+  display:flex;align-items:flex-start;gap:10px;direction:ltr;pointer-events:none;
   max-width:calc(100vw - 28px);
 }
 .landscape-preview-app .mf-preview-profile-card,
 .landscape-preview-app .mf-preview-stat-card{
-  position:relative;box-sizing:border-box;min-height:76px;
-  border:1px solid rgba(201,222,239,.43);border-radius:15px;
+  position:relative;box-sizing:border-box;
+  border:1px solid rgba(201,222,239,.43);border-radius:16px;
   background:linear-gradient(135deg,rgba(13,31,47,.70),rgba(8,19,31,.54));
   box-shadow:0 7px 24px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.17);
   -webkit-backdrop-filter:blur(17px) saturate(150%);backdrop-filter:blur(17px) saturate(150%);
   color:#f5f7fa;pointer-events:auto;
 }
 .landscape-preview-app .mf-preview-profile-card{
-  flex:0 1 270px;min-width:220px;display:flex;align-items:center;gap:12px;padding:10px 13px;
+  flex:0 0 335px;width:335px;height:88px;min-width:0;
+  display:flex;align-items:center;gap:13px;padding:10px 14px;
 }
 .landscape-preview-app .mf-preview-avatar{
-  flex:0 0 48px;width:48px;height:48px;display:grid;place-items:center;
-  border:1px solid rgba(226,205,158,.68);border-radius:13px;
+  flex:0 0 62px;width:62px;height:62px;display:grid;place-items:center;
+  border:1px solid rgba(226,205,158,.68);border-radius:50%;
   background:linear-gradient(145deg,rgba(212,178,112,.25),rgba(76,104,126,.38));
   box-shadow:inset 0 1px 0 #ffffff35,0 0 15px #d4b27020;
 }
-.landscape-preview-app .mf-preview-avatar span{font-size:25px;filter:drop-shadow(0 2px 3px #0008)}
-.landscape-preview-app .mf-preview-profile-info{min-width:0;display:flex;flex-direction:column;gap:9px;text-align:left}
-.landscape-preview-app .mf-preview-profile-info>strong{font-size:13px;line-height:1.2;letter-spacing:.25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.landscape-preview-app .mf-preview-profile-meta{display:flex;align-items:center;gap:6px;min-width:0;color:#d4dfeb;font-size:9px;white-space:nowrap}
+.landscape-preview-app .mf-preview-avatar span{font-size:29px;filter:drop-shadow(0 2px 3px #0008)}
+.landscape-preview-app .mf-preview-profile-info{min-width:0;display:flex;flex:1;flex-direction:column;gap:10px;text-align:left}
+.landscape-preview-app .mf-preview-profile-info>strong{font-size:15px;line-height:1.2;letter-spacing:.25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.landscape-preview-app .mf-preview-profile-meta{display:flex;align-items:center;gap:6px;min-width:0;color:#d4dfeb;font-size:10px;white-space:nowrap}
 .landscape-preview-app .mf-preview-profile-meta span{overflow:hidden;text-overflow:ellipsis}
 .landscape-preview-app .mf-preview-profile-meta i{font-style:normal;color:#d7b87d}
 .landscape-preview-app .mf-preview-stat-card{
-  flex:1 1 104px;min-width:82px;max-width:145px;display:flex;flex-direction:column;
-  justify-content:center;align-items:center;gap:7px;padding:9px 22px 9px 8px;
+  flex:0 0 200px;width:200px;height:52px;min-width:0;max-width:200px;
+  display:flex;flex-direction:row;justify-content:space-between;align-items:center;
+  gap:8px;padding:7px 34px 7px 13px;border-radius:26px;
 }
-.landscape-preview-app .mf-preview-stat-label{font-size:9px;font-weight:800;letter-spacing:.7px;color:#d7e5f1;white-space:nowrap}
-.landscape-preview-app .mf-preview-stat-card>strong{font-size:17px;line-height:1;font-variant-numeric:tabular-nums;color:#fff4d9;text-shadow:0 1px 8px #0008}
+.landscape-preview-app .mf-preview-stat-label{font-size:10px;font-weight:800;letter-spacing:.4px;color:#d7e5f1;white-space:nowrap}
+.landscape-preview-app .mf-preview-stat-card>strong{font-size:16px;line-height:1;font-variant-numeric:tabular-nums;color:#fff4d9;text-shadow:0 1px 8px #0008;white-space:nowrap}
 .landscape-preview-app .mf-preview-stat-card>button{
-  position:absolute;right:6px;top:6px;width:19px;height:19px;display:grid;place-items:center;
-  padding:0;border:1px solid rgba(226,199,145,.65);border-radius:7px;
-  background:rgba(195,153,83,.20);color:#ffe0a6;font-size:16px;line-height:1;cursor:pointer;
+  position:absolute;right:6px;top:7px;width:36px;height:36px;display:grid;place-items:center;
+  padding:0;border:1px solid rgba(226,199,145,.65);border-radius:50%;
+  background:rgba(195,153,83,.20);color:#ffe0a6;font-size:24px;line-height:1;cursor:pointer;
 }
 .landscape-preview-app .mf-preview-stat-card>button:active{transform:scale(.92)}
-/* Keep the preview renderer selector clear of the new player HUD. */
 .landscape-preview-app .panel-heading.map-heading{top:auto!important;left:50%!important;bottom:12px!important;transform:translateX(-50%)!important;max-width:calc(100vw - 100px)!important}
 .landscape-preview-app .panel-heading.map-heading>div:first-child{display:none!important}
+@media(max-width:1100px){
+ .landscape-preview-app .mf-preview-player-hud{gap:7px}
+ .landscape-preview-app .mf-preview-profile-card{flex-basis:260px;width:260px;height:72px;padding:8px 10px;gap:9px}
+ .landscape-preview-app .mf-preview-avatar{flex-basis:50px;width:50px;height:50px}
+ .landscape-preview-app .mf-preview-avatar span{font-size:24px}
+ .landscape-preview-app .mf-preview-profile-info{gap:7px}
+ .landscape-preview-app .mf-preview-profile-info>strong{font-size:12px}
+ .landscape-preview-app .mf-preview-profile-meta{font-size:8px}
+ .landscape-preview-app .mf-preview-stat-card{flex:1 1 0;width:auto;max-width:none;height:46px;padding:6px 27px 6px 8px;gap:4px}
+ .landscape-preview-app .mf-preview-stat-label{font-size:8px}
+ .landscape-preview-app .mf-preview-stat-card>strong{font-size:13px}
+ .landscape-preview-app .mf-preview-stat-card>button{right:4px;top:6px;width:32px;height:32px;font-size:21px}
+}
 @media(max-width:760px){
  .landscape-preview-app .mf-preview-player-hud{top:8px;left:8px;right:8px;gap:5px;max-width:calc(100vw - 16px)}
- .landscape-preview-app .mf-preview-profile-card,.landscape-preview-app .mf-preview-stat-card{min-height:62px;border-radius:11px}
- .landscape-preview-app .mf-preview-profile-card{flex:0 1 190px;min-width:150px;gap:7px;padding:7px}
- .landscape-preview-app .mf-preview-avatar{flex-basis:37px;width:37px;height:37px;border-radius:10px}
+ .landscape-preview-app .mf-preview-profile-card{flex:0 0 190px;width:190px;height:62px;min-width:0;gap:7px;padding:6px}
+ .landscape-preview-app .mf-preview-avatar{flex-basis:42px;width:42px;height:42px}
  .landscape-preview-app .mf-preview-avatar span{font-size:20px}
  .landscape-preview-app .mf-preview-profile-info{gap:6px}
  .landscape-preview-app .mf-preview-profile-info>strong{font-size:10px}
  .landscape-preview-app .mf-preview-profile-meta{gap:3px;font-size:7px}
- .landscape-preview-app .mf-preview-stat-card{flex:1 1 65px;min-width:54px;max-width:none;padding:7px 16px 7px 4px;gap:6px}
+ .landscape-preview-app .mf-preview-stat-card{height:42px;min-width:0;padding:5px 22px 5px 6px;border-radius:22px;gap:3px}
  .landscape-preview-app .mf-preview-stat-label{font-size:7px;letter-spacing:0}
- .landscape-preview-app .mf-preview-stat-card>strong{font-size:13px}
- .landscape-preview-app .mf-preview-stat-card>button{right:3px;top:3px;width:15px;height:15px;font-size:13px;border-radius:5px}
+ .landscape-preview-app .mf-preview-stat-card>strong{font-size:11px}
+ .landscape-preview-app .mf-preview-stat-card>button{right:3px;top:5px;width:30px;height:30px;font-size:19px}
  .landscape-preview-app .panel-heading.map-heading{bottom:8px!important;max-width:calc(100vw - 85px)!important}
 }
 @media(max-width:520px){
  .landscape-preview-app .mf-preview-player-hud{flex-wrap:wrap;right:auto;width:calc(100vw - 16px)}
- .landscape-preview-app .mf-preview-profile-card{flex:1 0 100%;min-height:56px}
- .landscape-preview-app .mf-preview-stat-card{flex:1 1 calc(25% - 5px);min-width:0;min-height:54px}
+ .landscape-preview-app .mf-preview-profile-card{flex:1 0 100%;width:100%;height:56px}
+ .landscape-preview-app .mf-preview-stat-card{flex:1 1 calc(25% - 5px);height:44px}
  .landscape-preview-app .mf-preview-profile-info{flex:1}
 }
