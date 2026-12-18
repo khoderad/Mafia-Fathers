@@ -1,0 +1,100 @@
+/* HUD sizing pass — profile and value cards reduced by one third. */
+.landscape-preview-app .mf-preview-player-hud{
+  gap:0!important;
+  align-items:flex-start!important;
+}
+.landscape-preview-app .mf-preview-profile-card{
+  flex:0 0 223.33px!important;
+  width:223.33px!important;
+  height:58.67px!important;
+  gap:8.67px!important;
+  padding:6.67px 9.33px!important;
+  border-radius:10.67px!important;
+}
+.landscape-preview-app .mf-preview-avatar{
+  flex:0 0 41.33px!important;
+  width:41.33px!important;
+  height:41.33px!important;
+}
+.landscape-preview-app .mf-preview-avatar span{font-size:19.33px!important}
+.landscape-preview-app .mf-preview-profile-info{gap:6.67px!important}
+.landscape-preview-app .mf-preview-profile-info>strong{font-size:10px!important}
+.landscape-preview-app .mf-preview-profile-meta{font-size:6.67px!important;gap:4px!important}
+.landscape-preview-app .mf-preview-stat-card{
+  flex:0 0 133.33px!important;
+  width:133.33px!important;
+  max-width:133.33px!important;
+  height:34.67px!important;
+  gap:5.33px!important;
+  padding:4.67px 27px 4.67px 8.67px!important;
+  border-radius:17.33px!important;
+}
+.landscape-preview-app .mf-preview-stat-label{font-size:6.67px!important}
+.landscape-preview-app .mf-preview-stat-card>strong{font-size:10.67px!important}
+.landscape-preview-app .mf-preview-stat-card>button{
+  right:4px!important;top:4.67px!important;
+  width:24px!important;height:24px!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  color:#ffe0a6!important;font-size:28px!important;font-weight:500!important;
+  line-height:1!important;padding:0!important;
+}
+.landscape-preview-app .mf-preview-stat-card>button:focus-visible{
+  outline:1px solid rgba(255,224,166,.8)!important;outline-offset:1px!important;
+}
+@media(max-width:1100px){
+  .landscape-preview-app .mf-preview-profile-card{
+    flex:0 0 173.33px!important;width:173.33px!important;height:48px!important;
+    padding:5.33px 6.67px!important;gap:6px!important;
+  }
+  .landscape-preview-app .mf-preview-avatar{
+    flex:0 0 33.33px!important;width:33.33px!important;height:33.33px!important;
+  }
+  .landscape-preview-app .mf-preview-avatar span{font-size:16px!important}
+  .landscape-preview-app .mf-preview-profile-info{gap:4.67px!important}
+  .landscape-preview-app .mf-preview-profile-info>strong{font-size:8px!important}
+  .landscape-preview-app .mf-preview-profile-meta{font-size:5.33px!important;gap:3px!important}
+  .landscape-preview-app .mf-preview-stat-card{
+    flex:0 0 133.33px!important;width:133.33px!important;max-width:133.33px!important;
+    height:34.67px!important;padding:4px 24px 4px 5.33px!important;gap:2.67px!important;
+  }
+  .landscape-preview-app .mf-preview-stat-label{font-size:5.33px!important}
+  .landscape-preview-app .mf-preview-stat-card>strong{font-size:8.67px!important}
+  .landscape-preview-app .mf-preview-stat-card>button{
+    right:2.67px!important;top:4px!important;width:20px!important;height:20px!important;font-size:24px!important;
+  }
+}
+@media(max-width:760px){
+  .landscape-preview-app .mf-preview-player-hud{
+    top:5.33px!important;left:5.33px!important;right:5.33px!important;gap:0!important;
+  }
+  .landscape-preview-app .mf-preview-profile-card{
+    flex:0 0 126.67px!important;width:126.67px!important;height:41.33px!important;
+    padding:4px!important;gap:4.67px!important;
+  }
+  .landscape-preview-app .mf-preview-avatar{
+    flex:0 0 28px!important;width:28px!important;height:28px!important;
+  }
+  .landscape-preview-app .mf-preview-avatar span{font-size:13.33px!important}
+  .landscape-preview-app .mf-preview-profile-info{gap:4px!important}
+  .landscape-preview-app .mf-preview-profile-info>strong{font-size:6.67px!important}
+  .landscape-preview-app .mf-preview-profile-meta{font-size:4.67px!important;gap:2px!important}
+  .landscape-preview-app .mf-preview-stat-card{
+    flex:0 0 106.67px!important;width:106.67px!important;max-width:106.67px!important;
+    height:28px!important;padding:3.33px 20px 3.33px 4px!important;gap:2px!important;
+  }
+  .landscape-preview-app .mf-preview-stat-label{font-size:4.67px!important}
+  .landscape-preview-app .mf-preview-stat-card>strong{font-size:7.33px!important}
+  .landscape-preview-app .mf-preview-stat-card>button{
+    right:2px!important;top:3.33px!important;width:16px!important;height:16px!important;font-size:20px!important;
+  }
+}
+@media(max-width:520px){
+  .landscape-preview-app .mf-preview-player-hud{flex-wrap:wrap!important;gap:0!important}
+  .landscape-preview-app .mf-preview-profile-card{
+    flex:1 0 100%!important;width:100%!important;height:37.33px!important;
+  }
+  .landscape-preview-app .mf-preview-stat-card{
+    flex:1 1 calc(25% - 0px)!important;width:auto!important;max-width:none!important;height:29.33px!important;
+  }
+}
