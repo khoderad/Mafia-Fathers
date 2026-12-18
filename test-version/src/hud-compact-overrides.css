@@ -900,3 +900,28 @@
  .landscape-preview-app .mf-property-address{font-size:9px!important;}
  .landscape-preview-app .mf-property-actions button{font-size:9px!important;padding:6px 7px!important;}
 }
+
+
+/* My Parking / vehicle ownership panel */
+.landscape-preview-app .mf-parking-panel{width:min(1040px,calc(100vw - 32px))!important;}
+.landscape-preview-app .mf-vehicles-list{display:flex!important;flex-direction:column!important;gap:10px!important;direction:rtl!important;}
+.landscape-preview-app .mf-vehicle-row{display:flex!important;align-items:center!important;gap:14px!important;padding:11px!important;border:1px solid #79bfff55!important;border-radius:14px!important;background:linear-gradient(110deg,#142d46,#091827)!important;min-width:0!important;}
+.landscape-preview-app .mf-vehicle-image{flex:0 0 132px!important;width:132px!important;height:96px!important;object-fit:cover!important;border-radius:10px!important;border:1px solid #9acfff66!important;background:#0b1d2d!important;}
+.landscape-preview-app .mf-vehicle-info{flex:1 1 auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;gap:10px!important;}
+.landscape-preview-app .mf-vehicle-info h3{margin:0!important;color:#f4d89a!important;font-size:17px!important;font-weight:900!important;direction:ltr!important;text-align:right!important;letter-spacing:.3px!important;}
+.landscape-preview-app .mf-vehicle-values{display:flex!important;flex-wrap:wrap!important;gap:8px 20px!important;color:#c8dced!important;font-size:12px!important;}
+.landscape-preview-app .mf-vehicle-values b{color:#fff!important;font-variant-numeric:tabular-nums!important;}
+.landscape-preview-app .mf-vehicle-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin-top:2px!important;}
+.landscape-preview-app .mf-vehicle-actions button{border:1px solid #8bc8f477!important;border-radius:8px!important;padding:8px 12px!important;color:#fff!important;font-size:11px!important;font-weight:800!important;cursor:pointer!important;background:linear-gradient(135deg,#225b83,#12334f)!important;}
+.landscape-preview-app .mf-vehicle-actions .mf-vehicle-sell{background:linear-gradient(135deg,#8c6630,#513719)!important;border-color:#e4bd7180!important;}
+.landscape-preview-app .mf-vehicles-empty{margin:12px 0 2px!important;padding:34px 18px!important;border:1px dashed #79bfff66!important;border-radius:12px!important;background:#0b1b2b99!important;color:#b8cde0!important;text-align:center!important;font-size:13px!important;line-height:1.8!important;}
+@media(max-width:600px){
+ .landscape-preview-app .mf-vehicle-row{gap:8px!important;padding:7px!important;}
+ .landscape-preview-app .mf-vehicle-image{flex-basis:82px!important;width:82px!important;height:72px!important;}
+ .landscape-preview-app .mf-vehicle-info{gap:6px!important;}
+ .landscape-preview-app .mf-vehicle-info h3{font-size:12px!important;}
+ .landscape-preview-app .mf-vehicle-values{font-size:9px!important;gap:5px 9px!important;}
+ .landscape-preview-app .mf-vehicle-actions{gap:5px!important;}
+ .landscape-preview-app .mf-vehicle-actions button{font-size:9px!important;padding:6px 7px!important;}
+ .landscape-preview-app .mf-vehicles-empty{font-size:11px!important;padding:24px 12px!important;}
+}
