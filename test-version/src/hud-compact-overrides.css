@@ -760,3 +760,29 @@
   min-width:20px!important;min-height:20px!important;
   font-size:20px!important;line-height:20px!important;
 }
+
+
+/* Management shortcut: bottom-left, below the chat control; icon only at 40x40. */
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger{
+  position:fixed!important;
+  left:12px!important;right:auto!important;top:auto!important;bottom:12px!important;
+  z-index:300!important;
+  width:50px!important;min-width:50px!important;max-width:50px!important;
+  height:50px!important;min-height:50px!important;max-height:50px!important;
+  margin:0!important;padding:0!important;
+  display:grid!important;place-items:center!important;
+  flex:none!important;gap:0!important;transform:none!important;
+}
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger>span{
+  display:grid!important;place-items:center!important;
+  box-sizing:border-box!important;
+  width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;
+  margin:0!important;padding:0!important;
+  font-size:40px!important;line-height:40px!important;
+}
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger>small{
+  display:none!important;
+}
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger:active{
+  transform:none!important;filter:brightness(1.12)!important;
+}
