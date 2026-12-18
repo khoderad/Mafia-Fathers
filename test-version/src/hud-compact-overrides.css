@@ -609,3 +609,74 @@
   }
   .landscape-preview-app .mf-preview-stat-card>strong{font-size:9px!important}
 }
+
+
+/* Latest requested HUD proportions: preserve widths and type, expand profile
+   downward, and shorten resource cards by one third. */
+.landscape-preview-app .mf-preview-profile-card{
+  flex:0 0 135px!important;width:135px!important;min-width:135px!important;max-width:135px!important;
+  height:76px!important;min-height:76px!important;max-height:76px!important;
+  align-items:center!important;padding:7px 8px!important;gap:6px!important;
+}
+.landscape-preview-app .mf-preview-profile-info{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  align-items:stretch!important;justify-content:center!important;gap:8px!important;
+  min-width:0!important;height:auto!important;
+}
+.landscape-preview-app .mf-preview-profile-top{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  width:100%!important;min-width:0!important;gap:5px!important;
+}
+.landscape-preview-app .mf-preview-profile-info>.mf-preview-profile-top>strong{
+  flex:1 1 auto!important;min-width:0!important;max-width:none!important;
+  font-size:11px!important;
+}
+.landscape-preview-app .mf-preview-player-level{font-size:12px!important}
+.landscape-preview-app .mf-preview-profile-meta{
+  position:static!important;display:flex!important;align-items:center!important;
+  justify-content:flex-start!important;gap:2px!important;width:100%!important;
+  min-width:0!important;max-width:100%!important;margin:0!important;padding:0!important;
+  font-size:8px!important;line-height:1.1!important;white-space:nowrap!important;
+  overflow:hidden!important;text-align:left!important;
+}
+.landscape-preview-app .mf-preview-profile-meta span{
+  display:inline!important;flex:0 1 auto!important;min-width:0!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;
+}
+.landscape-preview-app .mf-preview-profile-meta i{display:inline!important;flex:0 0 auto!important}
+.landscape-preview-app .mf-preview-stat-card{
+  flex:0 0 67px!important;width:67px!important;min-width:67px!important;max-width:67px!important;
+  height:25px!important;min-height:25px!important;max-height:25px!important;
+  padding:0 2px!important;gap:0!important;
+}
+.landscape-preview-app .mf-preview-stat-icon{
+  flex:0 0 18px!important;width:18px!important;min-width:18px!important;
+  height:18px!important;min-height:18px!important;
+}
+.landscape-preview-app .mf-preview-stat-icon svg{width:18px!important;height:18px!important}
+.landscape-preview-app .mf-preview-stat-card>strong{font-size:9px!important}
+.landscape-preview-app .mf-preview-stat-card>button{
+  right:-1px!important;top:50%!important;transform:translateY(-50%)!important;
+  width:25px!important;height:25px!important;min-width:25px!important;
+  min-height:25px!important;padding:0!important;font-size:19px!important;line-height:1!important;
+}
+@media(max-width:600px){
+  .landscape-preview-app .mf-preview-profile-card{
+    flex:0 0 135px!important;width:135px!important;min-width:135px!important;max-width:135px!important;
+    height:76px!important;min-height:76px!important;max-height:76px!important;
+    padding:7px 8px!important;gap:6px!important;
+  }
+  .landscape-preview-app .mf-preview-profile-info>.mf-preview-profile-top>strong{font-size:11px!important}
+  .landscape-preview-app .mf-preview-player-level{font-size:12px!important}
+  .landscape-preview-app .mf-preview-profile-meta{font-size:8px!important}
+  .landscape-preview-app .mf-preview-stat-card{
+    flex:0 0 67px!important;width:67px!important;min-width:67px!important;max-width:67px!important;
+    height:25px!important;min-height:25px!important;max-height:25px!important;
+    padding:0 2px!important;gap:0!important;
+  }
+  .landscape-preview-app .mf-preview-stat-card>strong{font-size:9px!important}
+  .landscape-preview-app .mf-preview-stat-card>button{
+    width:25px!important;height:25px!important;min-width:25px!important;min-height:25px!important;
+    font-size:19px!important;
+  }
+}
