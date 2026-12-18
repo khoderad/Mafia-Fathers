@@ -709,7 +709,7 @@
 
 
 /* Management shortcut: fixed 50x50 glass button at the lower-left corner. */
-.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger{
+.landscape-preview-app .mf-preview-management-trigger{
   position:fixed!important;left:14px!important;bottom:14px!important;z-index:220!important;
   box-sizing:border-box!important;width:50px!important;min-width:50px!important;
   height:50px!important;min-height:50px!important;padding:4px 2px!important;
@@ -721,27 +721,27 @@
   box-shadow:0 5px 18px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.32)!important;
   color:#fff!important;cursor:pointer!important;transform:none!important;
 }
-.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger>span{
+.landscape-preview-app .mf-preview-management-trigger>span{
   display:block!important;font-size:21px!important;line-height:1!important;
 }
-.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger>small{display:none!important}
-.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger:active{
+.landscape-preview-app .mf-preview-management-trigger>small{display:none!important}
+.landscape-preview-app .mf-preview-management-trigger:active{
   transform:none!important;filter:brightness(1.12)!important;
 }
 
 /* Corrected placement: keep chat/settings in their original order and center clipboard only. */
-.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger{
+.landscape-preview-app .mf-preview-management-trigger{
   position:fixed!important;left:12px!important;bottom:12px!important;right:auto!important;top:auto!important;
   z-index:300!important;width:50px!important;min-width:50px!important;max-width:50px!important;
   height:50px!important;min-height:50px!important;max-height:50px!important;
   margin:0!important;padding:0!important;display:grid!important;place-items:center!important;
   flex:none!important;gap:0!important;transform:none!important;
 }
-.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger>span{
+.landscape-preview-app .mf-preview-management-trigger>span{
   display:block!important;margin:0!important;padding:0!important;
   font-size:25px!important;line-height:1!important;
 }
-.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger>small{display:none!important}
+.landscape-preview-app .mf-preview-management-trigger>small{display:none!important}
 
 
 /* Chat and settings action buttons: exact 30x30 controls with 20x20 icons. */
@@ -763,7 +763,7 @@
 
 
 /* Management shortcut: bottom-left, below the chat control; icon only at 40x40. */
-.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger{
+.landscape-preview-app .mf-preview-management-trigger{
   position:fixed!important;
   left:12px!important;right:auto!important;top:auto!important;bottom:12px!important;
   z-index:300!important;
@@ -773,16 +773,16 @@
   display:grid!important;place-items:center!important;
   flex:none!important;gap:0!important;transform:none!important;
 }
-.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger>span{
+.landscape-preview-app .mf-preview-management-trigger>span{
   display:grid!important;place-items:center!important;
   box-sizing:border-box!important;
   width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;
   margin:0!important;padding:0!important;
   font-size:40px!important;line-height:40px!important;
 }
-.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger>small{
+.landscape-preview-app .mf-preview-management-trigger>small{
   display:none!important;
 }
-.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger:active{
+.landscape-preview-app .mf-preview-management-trigger:active{
   transform:none!important;filter:brightness(1.12)!important;
 }
