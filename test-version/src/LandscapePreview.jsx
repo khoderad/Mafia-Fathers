@@ -76,6 +76,9 @@ export default function LandscapePreview() {
               <strong>MOHAMMAD</strong>
               <span className="mf-preview-player-level">1</span>
             </div>
+            <div className="mf-preview-profile-meta">
+              <span>FAMILY NAME</span><i> - </i><span>JOB TITLE</span>
+            </div>
           </div>
         </div>
         <div className="mf-preview-stat-card mf-preview-money-card">
