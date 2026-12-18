@@ -72,9 +72,15 @@ export default function LandscapePreview() {
             </svg>
           </div>
           <div className="mf-preview-profile-info" dir="rtl">
-            <strong>{fa?'محمد':'MOHAMMAD'}</strong>
+            <div className="mf-preview-profile-top">
+              <strong>{fa?'محمد':'MOHAMMAD'}</strong>
+              <span className="mf-preview-player-level">LEVEL 01</span>
+            </div>
             <div className="mf-preview-profile-meta">
               <span>{fa?'نام فمیلی':'FAMILY NAME'}</span><i>•</i><span>{fa?'شغل':'JOB'}</span>
+            </div>
+            <div className="mf-preview-xp-track" aria-label={fa?'تجربه بازیکن':'Player XP'}>
+              <span />
             </div>
           </div>
         </div>
