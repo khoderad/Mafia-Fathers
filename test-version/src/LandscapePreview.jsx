@@ -54,29 +54,32 @@ export default function LandscapePreview() {
 
       <section className="mf-preview-player-hud" aria-label={fa?'اطلاعات بازیکن':'Player information'}>
         <div className="mf-preview-profile-card">
-          <div className="mf-preview-avatar" aria-hidden="true"><span>👤</span></div>
+          <div className="mf-preview-avatar" aria-hidden="true">
+            <span className="mf-preview-avatar-placeholder">👤</span>
+          </div>
           <div className="mf-preview-profile-info">
             <strong>{fa?'نام بازیکن':'PLAYER NAME'}</strong>
-            <div className="mf-preview-profile-meta"><span>{fa?'شغل: پلیس':'JOB: POLICE'}</span><i>·</i><span>{fa?'فمیلی: نام فمیلی':'FAMILY: FAMILY NAME'}</span></div>
+            <div className="mf-preview-profile-meta">
+              <span>{fa?'نام فمیلی':'FAMILY NAME'}</span>
+              <i>·</i>
+              <span>{fa?'شغل':'JOB'}</span>
+            </div>
           </div>
         </div>
         <div className="mf-preview-stat-card mf-preview-money-card">
-          <span className="mf-preview-stat-label">{fa?'پول':'MONEY'}</span>
+          <span className="mf-preview-stat-icon" aria-hidden="true">🪙</span>
           <strong>0</strong>
           <button type="button" aria-label={fa?'افزودن پول':'Add money'} title={fa?'افزودن':'Add'}>+</button>
         </div>
-        <div className="mf-preview-stat-card">
-          <span className="mf-preview-stat-label">{fa?'اعتبار':'CREDIT'}</span>
+        <div className="mf-preview-stat-card mf-preview-credit-card">
+          <span className="mf-preview-stat-icon" aria-hidden="true">💎</span>
           <strong>0</strong>
+          <button type="button" aria-label={fa?'افزودن اعتبار':'Add credit'} title={fa?'افزودن':'Add'}>+</button>
         </div>
-        <div className="mf-preview-stat-card">
-          <span className="mf-preview-stat-label">{fa?'درآمد روزانه':'DAILY INCOME'}</span>
+        <div className="mf-preview-stat-card mf-preview-income-card">
+          <span className="mf-preview-stat-icon" aria-hidden="true">💰</span>
           <strong>0</strong>
-        </div>
-        <div className="mf-preview-stat-card mf-preview-coin-card">
-          <span className="mf-preview-stat-label">NC COIN</span>
-          <strong>0</strong>
-          <button type="button" aria-label={fa?'افزودن NC coin':'Add NC coin'} title={fa?'افزودن':'Add'}>+</button>
+          <button type="button" aria-label={fa?'افزودن درآمد روزانه':'Add daily income'} title={fa?'افزودن':'Add'}>+</button>
         </div>
       </section>
 
