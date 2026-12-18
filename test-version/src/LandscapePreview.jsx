@@ -52,6 +52,34 @@ export default function LandscapePreview() {
         </div>
       </section>
 
+      <section className="mf-preview-player-hud" aria-label={fa?'اطلاعات بازیکن':'Player information'}>
+        <div className="mf-preview-profile-card">
+          <div className="mf-preview-avatar" aria-hidden="true"><span>👤</span></div>
+          <div className="mf-preview-profile-info">
+            <strong>{fa?'نام بازیکن':'PLAYER NAME'}</strong>
+            <div className="mf-preview-profile-meta"><span>{fa?'شغل: پلیس':'JOB: POLICE'}</span><i>·</i><span>{fa?'فمیلی: نام فمیلی':'FAMILY: FAMILY NAME'}</span></div>
+          </div>
+        </div>
+        <div className="mf-preview-stat-card mf-preview-money-card">
+          <span className="mf-preview-stat-label">{fa?'پول':'MONEY'}</span>
+          <strong>0</strong>
+          <button type="button" aria-label={fa?'افزودن پول':'Add money'} title={fa?'افزودن':'Add'}>+</button>
+        </div>
+        <div className="mf-preview-stat-card">
+          <span className="mf-preview-stat-label">{fa?'اعتبار':'CREDIT'}</span>
+          <strong>0</strong>
+        </div>
+        <div className="mf-preview-stat-card">
+          <span className="mf-preview-stat-label">{fa?'درآمد روزانه':'DAILY INCOME'}</span>
+          <strong>0</strong>
+        </div>
+        <div className="mf-preview-stat-card mf-preview-coin-card">
+          <span className="mf-preview-stat-label">NC COIN</span>
+          <strong>0</strong>
+          <button type="button" aria-label={fa?'افزودن NC coin':'Add NC coin'} title={fa?'افزودن':'Add'}>+</button>
+        </div>
+      </section>
+
       <div className="mf-preview-quick-actions">
         <button type="button" className="mf-preview-action mf-preview-chat-trigger" aria-label={fa?'چت':'Chat'} title={fa?'چت':'Chat'} onClick={() => setChatOpen(v => !v)}><span>✉</span></button>
         <button type="button" className="mf-preview-action mf-preview-settings-trigger" aria-label={fa?'تنظیمات':'Settings'} title={fa?'تنظیمات':'Settings'} onClick={() => setSettingsOpen(true)}><span>⚙</span></button>
