@@ -122,6 +122,11 @@ export default function StorefrontJobsPanel() {
       setMessage(error.message === 'INSUFFICIENT_STARTUP_CAPITAL' ? 'سرمایه موردنیاز در کیف پول موجود نیست.' :
         error.message === 'SHOP_PROPERTY_NOT_OWNED' ? 'مالکیت واحد تأیید نشد.' :
         error.message === 'SHOP_UNIT_REQUIRED' ? 'این ملک واحد شاپ واجد شرایط نیست.' :
+        error.message === 'NOT_A_COMMERCIAL_SHOP' ? 'این واحد متعلق به ساختمان تجاری واجد شرایط نیست.' :
+        error.message === 'SHOP_ALREADY_REGISTERED' || error.message === 'BUSINESS_ALREADY_REGISTERED' ? 'این واحد یا کسب‌وکار قبلاً ثبت شده است.' :
+        error.message === 'ANOTHER_COMMERCIAL_BUSINESS_ACTIVE' || error.message === 'ANOTHER_PROFESSION_ALREADY_ACTIVE' ? 'ابتدا وضعیت کسب‌وکار تجاری یا شغل فعال قبلی را تعیین تکلیف کن.' :
+        error.message === 'WALLET_MODE_NOT_ACTIVE' ? 'سامانه کیف پول بازی در حال حاضر فعال نیست.' :
+        error.message === 'WALLET_NOT_FOUND' ? 'کیف پول بازیکن پیدا نشد.' :
         error.message === 'INSUFFICIENT_FUNDS' ? 'موجودی برای هزینه مجوز کافی نیست.' : 'ثبت شغل انجام نشد: ' + error.message);
       setMessageError(true);
       await loadRequirements();
@@ -153,7 +158,7 @@ export default function StorefrontJobsPanel() {
       {kind === 'general_shop' && <><label style={{ display: 'block', fontSize: 12, marginBottom: 5 }}>حوزه فروش</label><select value={shopType} onChange={event => setShopType(event.target.value)} style={{ width: '100%', padding: 11, borderRadius: 9, background: '#202a2e', color: '#fff', border: '1px solid rgba(255,255,255,.17)', marginBottom: 11 }}>
         <option value="jewelry">جواهرات</option><option value="mobile">موبایل‌فروشی</option><option value="auto_accessories">لوازم خودرو</option><option value="grocery">هایپرمارکت</option>
       </select></>}
-      <label style={{ display: 'block', fontSize: 12, marginBottom: 5 }}>واحد تجاری متعلق به شما</label>
+      <label style={{ display: 'block', fontSize: 12, marginBottom: 5 }}>واحد شاپ خالی در املاک شما</label>
       <select value={unitId} onChange={event => setUnitId(event.target.value)} disabled={loading || !units.length} style={{ width: '100%', padding: 11, borderRadius: 9, background: '#202a2e', color: '#fff', border: '1px solid rgba(255,255,255,.17)' }}>
         <option value="">{loading ? 'در حال استعلام املاک...' : units.length ? 'انتخاب واحد خالی شاپ' : 'واحد خالی واجد شرایط در املاک پیدا نشد'}</option>
         {units.map(unit => <option key={unit.id} value={unit.id}>{unit.building?.name || 'ساختمان تجاری'} · واحد {unit.unit_number} · طبقه {unit.floor_number}</option>)}
