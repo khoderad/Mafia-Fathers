@@ -73,7 +73,7 @@ export default function LandscapePreview() {
           <input disabled placeholder={fa?'چت در پیش‌نمایش غیرفعال است':'Chat unavailable in preview'} />
           <button type="submit" disabled>{fa?'ارسال':'SEND'}</button>
         </form>
-      </aside>
+      </aside>}
 
       {settingsOpen && <div className="mf-settings-overlay" onMouseDown={e => { if (e.target === e.currentTarget) setSettingsOpen(false); }}>
         <section className="mf-settings-modal" role="dialog" aria-modal="true" aria-labelledby="mf-settings-title">
