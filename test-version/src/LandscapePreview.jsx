@@ -52,34 +52,46 @@ export default function LandscapePreview() {
         </div>
       </section>
 
-      <section className="mf-preview-player-hud" aria-label={fa?'اطلاعات بازیکن':'Player information'}>
+      <section className="mf-preview-player-hud" aria-label={fa?'اطلاعات بازیکن و دارایی‌ها':'Player and resources'}>
         <div className="mf-preview-profile-card">
           <div className="mf-preview-avatar" aria-hidden="true">
-            <span className="mf-preview-avatar-placeholder">👤</span>
+            <svg viewBox="0 0 100 100" role="img">
+              <defs>
+                <linearGradient id="mfAvatarBg" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#80d8ff"/><stop offset="1" stopColor="#07508e"/></linearGradient>
+                <linearGradient id="mfSkin" x1="0" y1="0" x2="0.8" y2="1"><stop stopColor="#f4c49b"/><stop offset="1" stopColor="#a85d3e"/></linearGradient>
+              </defs>
+              <circle cx="50" cy="50" r="49" fill="url(#mfAvatarBg)"/>
+              <path d="M12 100c4-21 17-31 38-31s34 10 38 31" fill="#17283c"/>
+              <path d="M31 39c0-19 9-29 20-29 15 0 23 12 21 31l-5 23c-4 9-11 14-18 14S35 69 32 58z" fill="url(#mfSkin)"/>
+              <path d="M27 43C21 18 39 5 54 7c19 1 27 17 20 39l-5-13-8-10c-9 8-20 10-34 9z" fill="#151a20"/>
+              <path d="M30 46c5-7 14-8 22-4 7-5 17-4 21 3l-3 11c-6 2-12 1-18-3-7 4-14 5-21 1z" fill="#171c24"/>
+              <path d="M31 59c3 17 12 25 20 25 10 0 18-9 21-25-7 6-14 8-21 7-7 1-14-1-20-7z" fill="#25252a"/>
+              <path d="M34 46h16l-2 10H35zM53 46h15l-1 10H54z" fill="#080e18" stroke="#90cfff" strokeWidth="2"/>
+              <path d="M49 49h5" stroke="#9bdcff" strokeWidth="3"/>
+              <path d="M43 69c5 4 11 4 16 0" fill="none" stroke="#e9b18a" strokeWidth="2"/>
+            </svg>
           </div>
-          <div className="mf-preview-profile-info">
-            <strong>{fa?'نام بازیکن':'PLAYER NAME'}</strong>
+          <div className="mf-preview-profile-info" dir="rtl">
+            <strong>{fa?'محمد':'MOHAMMAD'}</strong>
             <div className="mf-preview-profile-meta">
-              <span>{fa?'نام فمیلی':'FAMILY NAME'}</span>
-              <i>·</i>
-              <span>{fa?'شغل':'JOB'}</span>
+              <span>{fa?'نام فمیلی':'FAMILY NAME'}</span><i>•</i><span>{fa?'شغل':'JOB'}</span>
             </div>
           </div>
         </div>
         <div className="mf-preview-stat-card mf-preview-money-card">
-          <span className="mf-preview-stat-icon" aria-hidden="true">🪙</span>
-          <strong>0</strong>
+          <span className="mf-preview-stat-icon mf-coin-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#ffca36" stroke="#fff0a0" strokeWidth="2"/><circle cx="20" cy="20" r="12" fill="none" stroke="#d88a08" strokeWidth="2"/><path d="m20 9 3.2 7 7.5.8-5.6 5 1.6 7.3-6.7-3.8-6.7 3.8 1.6-7.3-5.6-5 7.5-.8z" fill="#fff3a1" stroke="#d88a08" strokeWidth="1"/></svg></span>
+          <strong>125,750</strong>
           <button type="button" aria-label={fa?'افزودن پول':'Add money'} title={fa?'افزودن':'Add'}>+</button>
         </div>
         <div className="mf-preview-stat-card mf-preview-credit-card">
-          <span className="mf-preview-stat-icon" aria-hidden="true">💎</span>
-          <strong>0</strong>
+          <span className="mf-preview-stat-icon mf-gem-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M10 4h20l8 11-18 22L2 15z" fill="#9e32ff" stroke="#e9b8ff" strokeWidth="2"/><path d="M10 4 2 15h36L30 4z" fill="#d78cff"/><path d="m10 4 10 33L2 15z" fill="#7422d5"/><path d="m30 4-10 33 18-22z" fill="#c85bff"/></svg></span>
+          <strong>2,850</strong>
           <button type="button" aria-label={fa?'افزودن اعتبار':'Add credit'} title={fa?'افزودن':'Add'}>+</button>
         </div>
         <div className="mf-preview-stat-card mf-preview-income-card">
-          <span className="mf-preview-stat-icon" aria-hidden="true">💰</span>
-          <strong>0</strong>
-          <button type="button" aria-label={fa?'افزودن درآمد روزانه':'Add daily income'} title={fa?'افزودن':'Add'}>+</button>
+          <span className="mf-preview-stat-icon mf-energy-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M22 2 7 22h10l-2 16 18-23H22z" fill="#ffd52e" stroke="#ff9e00" strokeWidth="2" strokeLinejoin="round"/></svg></span>
+          <strong>85/100</strong>
+          <button type="button" aria-label={fa?'افزودن انرژی':'Add energy'} title={fa?'افزودن':'Add'}>+</button>
         </div>
       </section>
 
