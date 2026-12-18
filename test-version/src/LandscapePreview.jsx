@@ -18,6 +18,7 @@ export default function LandscapePreview() {
   const [renderer, setRenderer] = useState('three');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [managementOpen, setManagementOpen] = useState(false);
   const [chatTab, setChatTab] = useState('family');
   const [themeMode, setThemeMode] = useState(() => localStorage.getItem('mf-theme-mode') || 'auto');
   const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('mf-sound-enabled') !== 'false');
@@ -102,7 +103,30 @@ export default function LandscapePreview() {
         <button type="button" className="mf-preview-action mf-preview-chat-trigger" aria-label={fa?'چت':'Chat'} title={fa?'چت':'Chat'} onClick={() => setChatOpen(v => !v)}><span>✉</span></button>
         <button type="button" className="mf-preview-action mf-preview-settings-trigger" aria-label={fa?'تنظیمات':'Settings'} title={fa?'تنظیمات':'Settings'} onClick={(e) => { e.preventDefault(); e.stopPropagation(); setSettingsOpen(true); }}><span>⚙</span></button>
       </div>
-      <button type="button" className="mf-preview-action mf-preview-management-trigger" aria-label={fa?'مدیریت':'Management'} title={fa?'مدیریت':'Management'} onClick={() => window.dispatchEvent(new CustomEvent('mf-open-management'))}><span aria-hidden="true">📋</span><small>{fa?'مدیریت':'MANAGEMENT'}</small></button>
+      <button type="button" className="mf-preview-action mf-preview-management-trigger" aria-label={fa?'مدیریت':'Management'} title={fa?'مدیریت':'Management'} onClick={() => setManagementOpen(true)}><span aria-hidden="true">📋</span><small>{fa?'مدیریت':'MANAGEMENT'}</small></button>
+
+      {managementOpen && <div className="mf-management-overlay" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setManagementOpen(false);}}>
+        <section className="mf-management-panel" role="dialog" aria-modal="true" aria-label={fa?'پنل مدیریت':'Management panel'}>
+          <header className="mf-management-header">
+            <div><span className="mf-management-kicker">MAFIA FATHERS</span><h2>{fa?'مدیریت':'MANAGEMENT'}</h2></div>
+            <button type="button" className="mf-management-close" onClick={()=>setManagementOpen(false)} aria-label={fa?'بستن':'Close'}>×</button>
+          </header>
+          <div className="mf-management-cards">
+            <article className="mf-management-card">
+              <img src="/management/job.svg" alt={fa?'دفتر شغل':'Business office'} />
+              <div className="mf-management-card-title">{fa?'شغل من':'MY JOB'}</div>
+            </article>
+            <article className="mf-management-card">
+              <img src="/management/real-estate.svg" alt={fa?'ساختمان املاک':'Real estate building'} />
+              <div className="mf-management-card-title">{fa?'املاک من':'MY REAL ESTATE'}</div>
+            </article>
+            <article className="mf-management-card">
+              <img src="/management/parking.svg" alt={fa?'پارکینگ خودروها':'Parking garage'} />
+              <div className="mf-management-card-title">{fa?'پارکینگ من':'MY PARKING'}</div>
+            </article>
+          </div>
+        </section>
+      </div>}
 
       {chatOpen && <aside className="mf-preview-chat-drawer" role="dialog" aria-modal="false" aria-label={fa?'پنل چت':'Chat panel'}>
         <header className="mf-preview-chat-head">
