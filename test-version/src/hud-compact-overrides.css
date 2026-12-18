@@ -383,3 +383,143 @@
   font-size:7px!important;
   line-height:7px!important;
 }
+
+
+/* Authoritative profile HUD dimensions and three-row content layout. */
+.landscape-preview-app .mf-preview-profile-card{
+  box-sizing:border-box!important;
+  flex:0 0 150px!important;
+  width:150px!important;
+  min-width:150px!important;
+  max-width:150px!important;
+  height:75px!important;
+  min-height:75px!important;
+  max-height:75px!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:7px!important;
+  padding:6px 8px!important;
+  border-radius:18px!important;
+  overflow:hidden!important;
+}
+.landscape-preview-app .mf-preview-avatar{
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+  flex:0 0 20px!important;
+  width:20px!important;
+  min-width:20px!important;
+  max-width:20px!important;
+  height:20px!important;
+  min-height:20px!important;
+  max-height:20px!important;
+  border-width:1px!important;
+}
+.landscape-preview-app .mf-preview-profile-info{
+  position:static!important;
+  inset:auto!important;
+  transform:none!important;
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  align-items:stretch!important;
+  gap:5px!important;
+  width:auto!important;
+  min-width:0!important;
+  height:100%!important;
+  direction:rtl!important;
+  text-align:right!important;
+}
+.landscape-preview-app .mf-preview-profile-top{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:6px!important;
+  min-width:0!important;
+  white-space:nowrap!important;
+}
+.landscape-preview-app .mf-preview-profile-info> .mf-preview-profile-top>strong{
+  position:static!important;
+  transform:none!important;
+  display:block!important;
+  flex:0 1 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:82px!important;
+  margin:0!important;
+  padding:0!important;
+  font-size:20px!important;
+  line-height:1!important;
+  font-weight:900!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  text-align:right!important;
+}
+.landscape-preview-app .mf-preview-player-level{
+  display:inline-block!important;
+  flex:0 0 auto!important;
+  color:#f2cf83!important;
+  font-size:9px!important;
+  line-height:1!important;
+  font-weight:800!important;
+  letter-spacing:.2px!important;
+}
+.landscape-preview-app .mf-preview-profile-meta{
+  position:static!important;
+  transform:none!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:5px!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  color:#9fdcff!important;
+  font-size:9px!important;
+  line-height:1.1!important;
+  text-align:right!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+}
+.landscape-preview-app .mf-preview-profile-meta span{
+  display:inline!important;
+  flex:0 1 auto!important;
+  min-width:0!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+.landscape-preview-app .mf-preview-profile-meta i{display:inline!important}
+.landscape-preview-app .mf-preview-xp-track{
+  display:block!important;
+  width:100%!important;
+  height:5px!important;
+  min-height:5px!important;
+  overflow:hidden!important;
+  border-radius:999px!important;
+  background:rgba(255,255,255,.18)!important;
+  box-shadow:inset 0 1px 2px #0008!important;
+}
+.landscape-preview-app .mf-preview-xp-track>span{
+  display:block!important;
+  width:64%!important;
+  height:100%!important;
+  border-radius:inherit!important;
+  background:linear-gradient(90deg,#38bdf8,#d4b474)!important;
+  box-shadow:0 0 7px #38bdf888!important;
+}
+@media(max-width:600px){
+  .landscape-preview-app .mf-preview-profile-card{
+    flex:0 0 150px!important;width:150px!important;min-width:150px!important;max-width:150px!important;
+    height:75px!important;min-height:75px!important;max-height:75px!important;
+    padding:6px 8px!important;gap:7px!important;
+  }
+  .landscape-preview-app .mf-preview-avatar{
+    flex:0 0 20px!important;width:20px!important;min-width:20px!important;height:20px!important;min-height:20px!important;
+  }
+  .landscape-preview-app .mf-preview-profile-info> .mf-preview-profile-top>strong{font-size:20px!important}
+}
