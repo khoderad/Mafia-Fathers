@@ -100,7 +100,7 @@ export default function LandscapePreview() {
 
       <div className="mf-preview-quick-actions">
         <button type="button" className="mf-preview-action mf-preview-chat-trigger" aria-label={fa?'چت':'Chat'} title={fa?'چت':'Chat'} onClick={() => setChatOpen(v => !v)}><span>✉</span></button>
-        <button type="button" className="mf-preview-action mf-preview-settings-trigger" aria-label={fa?'تنظیمات':'Settings'} title={fa?'تنظیمات':'Settings'} onClick={() => setSettingsOpen(true)}><span>⚙</span></button>
+        <button type="button" className="mf-preview-action mf-preview-settings-trigger" aria-label={fa?'تنظیمات':'Settings'} title={fa?'تنظیمات':'Settings'} onClick={(e) => { e.preventDefault(); e.stopPropagation(); setSettingsOpen(true); }}><span>⚙</span></button>
       </div>
 
       {chatOpen && <aside className="mf-preview-chat-drawer" role="dialog" aria-modal="false" aria-label={fa?'پنل چت':'Chat panel'}>
