@@ -5710,3 +5710,49 @@
  .game-app .mf-player-info .mf-player-name-line>b{font-size:20px!important}
  .game-app .mf-player-avatar{width:20px!important;height:20px!important;flex-basis:20px!important}
 }
+
+
+/* FINAL MOBILE HUD FIX — keep the 150x75 profile card from being squeezed by the <=560px grid. */
+.game-app .mf-game-hud{
+  grid-template-columns:150px minmax(0,1fr) auto!important;
+}
+.game-app .mf-profile-hud-card{
+  width:150px!important;min-width:150px!important;height:75px!important;
+  min-height:75px!important;flex:0 0 150px!important;
+}
+.game-app .mf-profile-hud-card .mf-player-card{
+  width:150px!important;min-width:150px!important;max-width:150px!important;
+  height:75px!important;min-height:75px!important;max-height:75px!important;
+  box-sizing:border-box!important;
+  display:grid!important;grid-template-columns:20px minmax(0,1fr)!important;
+  grid-template-rows:1fr!important;align-items:start!important;
+  padding:7px 27px 6px 7px!important;gap:6px!important;
+}
+.game-app .mf-player-avatar{
+  width:20px!important;height:20px!important;min-width:20px!important;
+  min-height:20px!important;flex:0 0 20px!important;font-size:12px!important;
+}
+.game-app .mf-player-info{
+  min-width:0!important;display:grid!important;
+  grid-template-rows:20px 18px 12px!important;gap:2px!important;
+}
+.game-app .mf-player-info .mf-player-name-line>b{
+  font-size:20px!important;line-height:20px!important;
+}
+.game-app .mf-player-info .mf-player-membership{
+  font-size:7px!important;line-height:18px!important;
+}
+.game-app .mf-player-info .mf-level-line{height:12px!important}
+.game-app .mf-profile-settings{
+  right:4px!important;top:4px!important;width:20px!important;height:20px!important;
+}
+@media(max-width:560px){
+  .game-app .mf-game-hud{
+    grid-template-columns:150px minmax(0,1fr) 25px!important;
+    left:6px!important;right:6px!important;top:6px!important;gap:3px!important;
+  }
+  .game-app .mf-profile-hud-card,
+  .game-app .mf-profile-hud-card .mf-player-card{
+    width:150px!important;min-width:150px!important;height:75px!important;min-height:75px!important;
+  }
+}
