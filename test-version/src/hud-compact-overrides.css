@@ -742,3 +742,21 @@
   font-size:25px!important;line-height:1!important;
 }
 .landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger>small{display:none!important}
+
+
+/* Chat and settings action buttons: exact 30x30 controls with 20x20 icons. */
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-chat-trigger,
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-settings-trigger{
+  box-sizing:border-box!important;
+  width:30px!important;min-width:30px!important;max-width:30px!important;
+  height:30px!important;min-height:30px!important;max-height:30px!important;
+  padding:0!important;
+  display:grid!important;place-items:center!important;
+}
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-chat-trigger>span,
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-settings-trigger>span{
+  display:grid!important;place-items:center!important;
+  box-sizing:border-box!important;width:20px!important;height:20px!important;
+  min-width:20px!important;min-height:20px!important;
+  font-size:20px!important;line-height:20px!important;
+}
