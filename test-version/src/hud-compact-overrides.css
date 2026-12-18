@@ -868,3 +868,35 @@
   .landscape-preview-app .mf-management-header{margin-bottom:10px!important}
   .landscape-preview-app .mf-management-header h2{font-size:18px!important}
 }
+
+
+/* My Properties panel: right-aligned illustrated asset rows and action flows. */
+.landscape-preview-app .mf-management-card{font:inherit!important;text-align:inherit!important;cursor:pointer!important;width:100%!important;padding:0!important;}
+.landscape-preview-app .mf-management-card:focus-visible,.landscape-preview-app .mf-property-actions button:focus-visible{outline:2px solid #8bd5ff!important;outline-offset:3px!important;}
+.landscape-preview-app .mf-properties-panel{width:min(1040px,calc(100vw - 32px))!important;}
+.landscape-preview-app .mf-properties-list{display:flex!important;flex-direction:column!important;gap:10px!important;direction:rtl!important;}
+.landscape-preview-app .mf-property-row{display:flex!important;align-items:stretch!important;gap:14px!important;padding:11px!important;border:1px solid #79bfff55!important;border-radius:14px!important;background:linear-gradient(110deg,#142d46,#091827)!important;min-width:0!important;}
+.landscape-preview-app .mf-property-image{flex:0 0 112px!important;width:112px!important;height:112px!important;object-fit:cover!important;border-radius:10px!important;border:1px solid #9acfff66!important;}
+.landscape-preview-app .mf-property-info{flex:1 1 auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;gap:7px!important;}
+.landscape-preview-app .mf-property-info h3{margin:0!important;color:#f4d89a!important;font-size:16px!important;font-weight:900!important;}
+.landscape-preview-app .mf-property-values{display:flex!important;flex-wrap:wrap!important;gap:8px 20px!important;color:#c8dced!important;font-size:12px!important;}
+.landscape-preview-app .mf-property-values b{color:#fff!important;font-variant-numeric:tabular-nums!important;}
+.landscape-preview-app .mf-property-address{margin:0!important;color:#9fb8ce!important;font-size:11px!important;line-height:1.6!important;}
+.landscape-preview-app .mf-property-actions{display:flex!important;flex-wrap:wrap!important;gap:7px!important;margin-top:2px!important;}
+.landscape-preview-app .mf-property-actions button,.landscape-preview-app .mf-property-action-modal>button:not(.mf-management-close){border:1px solid #8bc8f477!important;border-radius:8px!important;padding:8px 12px!important;color:#fff!important;font-size:11px!important;font-weight:800!important;cursor:pointer!important;background:linear-gradient(135deg,#225b83,#12334f)!important;}
+.landscape-preview-app .mf-property-actions .mf-property-sell{background:linear-gradient(135deg,#8c6630,#513719)!important;border-color:#e4bd7180!important;}
+.landscape-preview-app .mf-properties-preview-note{margin:12px 2px 0!important;color:#8fa8bf!important;font-size:10px!important;line-height:1.6!important;}
+.landscape-preview-app .mf-property-action-modal{position:relative!important;width:min(430px,calc(100vw - 30px))!important;padding:22px!important;border:1px solid #83c7ff77!important;border-radius:16px!important;background:linear-gradient(145deg,#142f4b,#071525)!important;color:#fff!important;box-shadow:0 20px 60px #000b!important;}
+.landscape-preview-app .mf-property-action-modal h3{margin:0 38px 12px 0!important;color:#f2d18a!important;font-size:17px!important;}
+.landscape-preview-app .mf-property-action-modal p{color:#c2d5e6!important;font-size:12px!important;line-height:1.7!important;}
+.landscape-preview-app .mf-property-action-modal label{display:block!important;margin:12px 0 6px!important;color:#b9d8f0!important;font-size:12px!important;}
+.landscape-preview-app .mf-property-action-modal input{width:100%!important;box-sizing:border-box!important;padding:10px!important;border:1px solid #78b8e777!important;border-radius:8px!important;background:#061321!important;color:#fff!important;}
+.landscape-preview-app .mf-property-action-modal .mf-management-close{position:absolute!important;top:12px!important;left:12px!important;}
+@media(max-width:600px){
+ .landscape-preview-app .mf-property-row{gap:8px!important;padding:7px!important;}
+ .landscape-preview-app .mf-property-image{flex-basis:76px!important;width:76px!important;height:76px!important;}
+ .landscape-preview-app .mf-property-info h3{font-size:12px!important;}
+ .landscape-preview-app .mf-property-values{font-size:9px!important;gap:5px 9px!important;}
+ .landscape-preview-app .mf-property-address{font-size:9px!important;}
+ .landscape-preview-app .mf-property-actions button{font-size:9px!important;padding:6px 7px!important;}
+}
