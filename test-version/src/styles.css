@@ -5657,3 +5657,56 @@
  .game-app .mf-hud-actions{flex-direction:column!important;gap:2px!important}
  .game-app .mf-hud-actions>button{width:23px!important;height:23px!important;font-size:14px!important}
 }
+
+
+/* 2026-12-18: compact three-row player profile card standard */
+.game-app .mf-profile-hud-card{
+  width:150px!important;min-width:150px!important;height:75px!important;
+}
+.game-app .mf-profile-hud-card .mf-player-card{
+  width:150px!important;min-width:150px!important;height:75px!important;
+  box-sizing:border-box!important;padding:7px 27px 6px 7px!important;
+  display:grid!important;grid-template-columns:20px minmax(0,1fr)!important;
+  grid-template-rows:1fr!important;align-items:start!important;gap:6px!important;
+}
+.game-app .mf-player-avatar{
+  width:20px!important;height:20px!important;min-width:20px!important;
+  flex:0 0 20px!important;font-size:12px!important;border-radius:5px!important;
+}
+.game-app .mf-player-info{
+  min-width:0!important;display:grid!important;grid-template-rows:20px 18px 12px!important;
+  gap:2px!important;align-content:start!important;text-align:left!important;
+}
+.game-app .mf-player-name-line{
+  min-width:0!important;display:flex!important;align-items:center!important;
+  justify-content:space-between!important;gap:3px!important;white-space:nowrap!important;
+}
+.game-app .mf-player-info .mf-player-name-line>b{
+  min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  font-size:20px!important;line-height:20px!important;font-weight:800!important;
+}
+.game-app .mf-player-name-line>strong{
+  flex:0 0 auto!important;font-size:8px!important;line-height:1!important;
+  letter-spacing:.2px!important;color:#e6c782!important;
+}
+.game-app .mf-player-info .mf-player-membership{
+  display:block!important;min-width:0!important;overflow:hidden!important;
+  text-overflow:ellipsis!important;white-space:nowrap!important;
+  font-size:7px!important;line-height:18px!important;letter-spacing:0!important;
+}
+.game-app .mf-player-info .mf-level-line{
+  display:flex!important;align-items:center!important;gap:3px!important;
+  min-width:0!important;height:12px!important;
+}
+.game-app .mf-player-info .mf-level-line>strong,
+.game-app .mf-player-info .mf-level-line>small{font-size:6px!important;line-height:1!important}
+.game-app .mf-player-info .mf-level-line>i{flex:1 1 auto!important;min-width:0!important;height:4px!important}
+.game-app .mf-profile-settings{right:4px!important;top:4px!important;width:20px!important;height:20px!important}
+@media(max-width:900px){
+ .game-app .mf-profile-hud-card,.game-app .mf-profile-hud-card .mf-player-card{
+   width:150px!important;min-width:150px!important;height:75px!important
+ }
+ .game-app .mf-profile-hud-card .mf-player-card{padding:7px 27px 6px 7px!important}
+ .game-app .mf-player-info .mf-player-name-line>b{font-size:20px!important}
+ .game-app .mf-player-avatar{width:20px!important;height:20px!important;flex-basis:20px!important}
+}
