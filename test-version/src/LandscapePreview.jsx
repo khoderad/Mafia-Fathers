@@ -20,6 +20,9 @@ export default function LandscapePreview() {
   const [chatOpen, setChatOpen] = useState(false);
   const [managementOpen, setManagementOpen] = useState(false);
   const [myPropertiesOpen, setMyPropertiesOpen] = useState(false);
+  const [myParkingOpen, setMyParkingOpen] = useState(false);
+  const [vehicleAction, setVehicleAction] = useState(null);
+  const [vehicleRecipient, setVehicleRecipient] = useState('');
   const [propertyAction, setPropertyAction] = useState(null);
   const [transferUsername, setTransferUsername] = useState('');
   const [chatTab, setChatTab] = useState('family');
@@ -123,10 +126,10 @@ export default function LandscapePreview() {
               <img src="/management/real-estate.svg" alt={fa?'ساختمان املاک':'Real estate building'} />
               <div className="mf-management-card-title">{fa?'املاک من':'MY REAL ESTATE'}</div>
             </button>
-            <article className="mf-management-card">
+            <button type="button" className="mf-management-card" onClick={()=>{setManagementOpen(false);setMyParkingOpen(true);}}>
               <img src="/management/parking.svg" alt={fa?'پارکینگ خودروها':'Parking garage'} />
               <div className="mf-management-card-title">{fa?'پارکینگ من':'MY PARKING'}</div>
-            </article>
+            </button>
           </div>
         </section>
       </div>}
@@ -152,6 +155,36 @@ export default function LandscapePreview() {
             </article>)}
           </div>
           {<div className="mf-properties-empty" role="status">{fa?'هنوز ملکی خریداری نکرده‌اید. املاک خریداری‌شده شما در این بخش نمایش داده می‌شوند.':'You have not purchased any properties yet. Your purchased properties will appear here.'}</div>}
+        </section>
+      </div>}
+      {myParkingOpen && <div className="mf-management-overlay mf-properties-overlay mf-parking-overlay" onMouseDown={e=>{if(e.target===e.currentTarget){setMyParkingOpen(false);setVehicleAction(null);}}}>
+        <section className="mf-management-panel mf-properties-panel mf-parking-panel" role="dialog" aria-modal="true" aria-label={fa?'پارکینگ من':'My parking'}>
+          <header className="mf-management-header">
+            <div><span className="mf-management-kicker">MAFIA FATHERS · VEHICLE GARAGE</span><h2>{fa?'پارکینگ من':'MY PARKING'}</h2></div>
+            <button type="button" className="mf-management-close" onClick={()=>{setMyParkingOpen(false);setVehicleAction(null);}} aria-label={fa?'بستن':'Close'}>×</button>
+          </header>
+          <div className="mf-vehicles-list">
+            {([]).map(item=><article className="mf-vehicle-row" key={item.id}>
+              <img className="mf-vehicle-image" src={item.image} alt={item.type}/>
+              <div className="mf-vehicle-info">
+                <h3>{item.model}</h3>
+                <div className="mf-vehicle-values"><span>{fa?'قیمت خرید':'Purchase price'}: <b>{item.buy}</b></span><span>{fa?'ارزش فعلی':'Current value'}: <b>{item.now}</b></span></div>
+                <div className="mf-vehicle-actions">
+                  <button type="button" className="mf-vehicle-sell" onClick={()=>setVehicleAction({kind:'sell',item})}>{fa?'فروش توسط نمایشگاه خودرو':'SELL VIA DEALERSHIP'}</button>
+                  <button type="button" className="mf-vehicle-transfer" onClick={()=>{setVehicleRecipient('');setVehicleAction({kind:'transfer',item});}}>{fa?'انتقال سند به شخص':'TRANSFER OWNERSHIP'}</button>
+                </div>
+              </div>
+            </article>)}
+          </div>
+          <div className="mf-vehicles-empty" role="status">{fa?'هنوز وسیله نقلیه‌ای خریداری نکرده‌اید. وسایل نقلیه خریداری‌شده شما در این بخش نمایش داده می‌شوند.':'You have not purchased any vehicles yet. Your purchased vehicles will appear here.'}</div>
+        </section>
+      </div>}
+      {vehicleAction && <div className="mf-management-overlay mf-property-action-overlay mf-vehicle-action-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setVehicleAction(null);}}>
+        <section className="mf-property-action-modal mf-vehicle-action-modal" role="dialog" aria-modal="true">
+          <button type="button" className="mf-management-close" onClick={()=>setVehicleAction(null)}>×</button>
+          <h3>{vehicleAction.kind==='sell'?(fa?'ثبت درخواست فروش در نمایشگاه':'LIST VEHICLE AT DEALERSHIP'):(fa?'انتقال سند به بازیکن':'TRANSFER VEHICLE OWNERSHIP')}</h3>
+          <p>{vehicleAction.item.model}</p>
+          {vehicleAction.kind==='sell'?<><p>{fa?'در نسخه پیش‌نمایش، درخواست فروش فقط نمایشی است و هنوز به نمایشگاه یا سرور بازی ارسال نمی‌شود.':'Preview only: this request is not yet sent to a dealership or the live game server.'}</p><button type="button" onClick={()=>setVehicleAction(null)}>{fa?'متوجه شدم':'GOT IT'}</button></>:<><label>{fa?'نام کاربری بازیکن مقصد':'Recipient player username'}</label><input value={vehicleRecipient} onChange={e=>setVehicleRecipient(e.target.value)} placeholder={fa?'نام کاربری دقیق را وارد کنید':'Enter exact username'}/><p>{fa?'انتقال مالکیت پس از بررسی بازیکن، تأیید دو طرف و اتصال به سرور بازی انجام می‌شود.':'Ownership transfer requires player verification, both players’ confirmation, and live game-server integration.'}</p><button type="button" disabled={!vehicleRecipient.trim()} onClick={()=>setVehicleAction(null)}>{fa?'بررسی بازیکن (پیش‌نمایش)':'CHECK PLAYER (PREVIEW)'}</button></>}
         </section>
       </div>}
       {propertyAction && <div className="mf-management-overlay mf-property-action-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setPropertyAction(null);}}>
