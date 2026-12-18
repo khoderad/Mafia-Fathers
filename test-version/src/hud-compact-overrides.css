@@ -706,3 +706,28 @@
   .landscape-preview-app .mf-preview-player-level{font-size:12px!important}
   .landscape-preview-app .mf-preview-profile-meta{font-size:7px!important;line-height:1!important}
 }
+
+
+/* Management shortcut: fixed 50x50 glass button at the lower-left corner. */
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger{
+  position:fixed!important;left:14px!important;bottom:14px!important;z-index:220!important;
+  box-sizing:border-box!important;width:50px!important;min-width:50px!important;
+  height:50px!important;min-height:50px!important;padding:4px 2px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:1px!important;
+  border:1px solid rgba(190,225,255,.58)!important;border-radius:13px!important;
+  background:linear-gradient(145deg,rgba(210,235,255,.24),rgba(65,125,180,.13))!important;
+  -webkit-backdrop-filter:blur(14px) saturate(160%)!important;backdrop-filter:blur(14px) saturate(160%)!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.32)!important;
+  color:#fff!important;cursor:pointer!important;transform:none!important;
+}
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger>span{
+  display:block!important;font-size:21px!important;line-height:1!important;
+}
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger>small{
+  display:block!important;font-size:8px!important;line-height:1!important;
+  font-weight:800!important;letter-spacing:.1px!important;color:#fff!important;
+}
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger:active{
+  transform:none!important;filter:brightness(1.12)!important;
+}
