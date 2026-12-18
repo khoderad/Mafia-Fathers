@@ -523,3 +523,89 @@
   }
   .landscape-preview-app .mf-preview-profile-info> .mf-preview-profile-top>strong{font-size:20px!important}
 }
+
+
+/* Compact HUD revision: profile half-height; player identity left, level number right. */
+.landscape-preview-app .mf-preview-profile-card{
+  box-sizing:border-box!important;
+  flex:0 0 135px!important;width:135px!important;min-width:135px!important;max-width:135px!important;
+  height:38px!important;min-height:38px!important;max-height:38px!important;
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  gap:6px!important;padding:4px 8px!important;border-radius:999px!important;overflow:hidden!important;
+}
+.landscape-preview-app .mf-preview-avatar{
+  position:static!important;inset:auto!important;transform:none!important;
+  flex:0 0 20px!important;width:20px!important;min-width:20px!important;max-width:20px!important;
+  height:20px!important;min-height:20px!important;max-height:20px!important;
+}
+.landscape-preview-app .mf-preview-profile-info{
+  position:static!important;inset:auto!important;transform:none!important;
+  display:flex!important;flex:1 1 auto!important;flex-direction:row!important;
+  align-items:center!important;justify-content:space-between!important;
+  width:auto!important;min-width:0!important;height:100%!important;
+  direction:ltr!important;text-align:left!important;
+}
+.landscape-preview-app .mf-preview-profile-top{
+  display:flex!important;flex:1 1 auto!important;align-items:center!important;
+  justify-content:space-between!important;gap:5px!important;min-width:0!important;
+  direction:ltr!important;white-space:nowrap!important;
+}
+.landscape-preview-app .mf-preview-profile-info>.mf-preview-profile-top>strong{
+  position:static!important;transform:none!important;display:block!important;
+  flex:1 1 auto!important;width:auto!important;min-width:0!important;max-width:none!important;
+  margin:0!important;padding:0!important;text-align:left!important;
+  font-size:11px!important;line-height:1!important;font-weight:900!important;
+  letter-spacing:.25px!important;white-space:nowrap!important;overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+.landscape-preview-app .mf-preview-player-level{
+  display:inline-block!important;position:static!important;flex:0 0 auto!important;
+  color:#f2cf83!important;font-size:12px!important;line-height:1!important;
+  font-weight:900!important;letter-spacing:0!important;
+}
+.landscape-preview-app .mf-preview-profile-meta,
+.landscape-preview-app .mf-preview-xp-track{display:none!important}
+.landscape-preview-app .mf-preview-stat-card{
+  box-sizing:border-box!important;
+  flex:0 0 67px!important;width:67px!important;min-width:67px!important;max-width:67px!important;
+  height:38px!important;min-height:38px!important;max-height:38px!important;
+  padding:0 3px!important;gap:0!important;border-radius:9px!important;overflow:visible!important;
+}
+.landscape-preview-app .mf-preview-stat-icon{
+  position:static!important;transform:none!important;flex:0 0 18px!important;
+  width:18px!important;min-width:18px!important;height:18px!important;min-height:18px!important;
+}
+.landscape-preview-app .mf-preview-stat-icon svg{
+  display:block!important;width:18px!important;height:18px!important;
+}
+.landscape-preview-app .mf-preview-stat-card>strong{
+  position:static!important;transform:none!important;display:block!important;
+  flex:1 1 auto!important;width:auto!important;min-width:0!important;
+  margin:0!important;padding:0!important;font-size:9px!important;
+  line-height:1!important;font-weight:800!important;white-space:nowrap!important;
+  overflow:visible!important;
+}
+.landscape-preview-app .mf-preview-stat-card>button{
+  right:-4px!important;top:50%!important;transform:translateY(-50%)!important;
+  width:9px!important;height:9px!important;min-width:9px!important;
+  padding:0!important;font-size:7px!important;line-height:7px!important;
+}
+@media(max-width:600px){
+  .landscape-preview-app .mf-preview-profile-card{
+    flex:0 0 135px!important;width:135px!important;min-width:135px!important;max-width:135px!important;
+    height:38px!important;min-height:38px!important;max-height:38px!important;
+    padding:4px 8px!important;gap:6px!important;
+  }
+  .landscape-preview-app .mf-preview-avatar{
+    flex:0 0 20px!important;width:20px!important;min-width:20px!important;
+    height:20px!important;min-height:20px!important;
+  }
+  .landscape-preview-app .mf-preview-profile-info>.mf-preview-profile-top>strong{font-size:11px!important}
+  .landscape-preview-app .mf-preview-player-level{font-size:12px!important}
+  .landscape-preview-app .mf-preview-stat-card{
+    flex:0 0 67px!important;width:67px!important;min-width:67px!important;max-width:67px!important;
+    height:38px!important;min-height:38px!important;max-height:38px!important;
+    padding:0 3px!important;gap:0!important;
+  }
+  .landscape-preview-app .mf-preview-stat-card>strong{font-size:9px!important}
+}
