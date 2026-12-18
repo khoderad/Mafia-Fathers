@@ -724,10 +724,21 @@
 .landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger>span{
   display:block!important;font-size:21px!important;line-height:1!important;
 }
-.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger>small{
-  display:block!important;font-size:8px!important;line-height:1!important;
-  font-weight:800!important;letter-spacing:.1px!important;color:#fff!important;
-}
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger>small{display:none!important}
 .landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger:active{
   transform:none!important;filter:brightness(1.12)!important;
 }
+
+/* Corrected placement: keep chat/settings in their original order and center clipboard only. */
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger{
+  position:fixed!important;left:12px!important;bottom:12px!important;right:auto!important;top:auto!important;
+  z-index:300!important;width:50px!important;min-width:50px!important;max-width:50px!important;
+  height:50px!important;min-height:50px!important;max-height:50px!important;
+  margin:0!important;padding:0!important;display:grid!important;place-items:center!important;
+  flex:none!important;gap:0!important;transform:none!important;
+}
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger>span{
+  display:block!important;margin:0!important;padding:0!important;
+  font-size:25px!important;line-height:1!important;
+}
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-management-trigger>small{display:none!important}
