@@ -4621,6 +4621,4595 @@ function ProfilePanel({profile,session,cash,buildings,ownedPropertyValue,usernam
   </div>;
 }
 
+function StorefrontArt({kind}) {
+  return <div aria-hidden="true" style={{height:104,borderRadius:12,overflow:'hidden',background:'linear-gradient(145deg,#26363a,#111b20)',display:'grid',placeItems:'center',position:'relative'}}>
+    <div style={{position:'absolute',inset:0,background:'radial-gradient(circle at 50% 0%,rgba(212,175,92,.22),transparent 65%)'}}/>
+    <svg viewBox="0 0 180 100" width="100%" height="100%">
+      <path d="M20 83H160" stroke="#718087" strokeWidth="2" opacity=".6"/>
+      {kind==='general'&&<g><path d="M40 42L50 23H130L140 42V79H40Z" fill="#263c43" stroke="#d5b46d" strokeWidth="2"/><path d="M35 42H145L137 54H43Z" fill="#c59b52" stroke="#e6ca8c" strokeWidth="1.5"/><path d="M49 54H131V79H49Z" fill="#17272d"/><path d="M58 59H82V79H58ZM99 59H122V72H99Z" fill="#79a5a8" opacity=".8"/><path d="M84 59H96V79H84Z" fill="#c59b52"/><path d="M56 31H124" stroke="#e8d6aa" strokeWidth="3" strokeLinecap="round"/></g>}
+      {kind==='gun'&&<g><path d="M40 42L50 23H130L140 42V79H40Z" fill="#303b3e" stroke="#d5b46d" strokeWidth="2"/><path d="M35 42H145L137 54H43Z" fill="#59656a" stroke="#d5b46d" strokeWidth="1.5"/><path d="M50 55H130V79H50Z" fill="#172126"/><path d="M62 64H116" stroke="#d5b46d" strokeWidth="4" strokeLinecap="round"/><path d="M88 58L97 64L88 70L79 64Z" fill="#c59b52"/><circle cx="88" cy="64" r="15" fill="none" stroke="#c59b52" strokeWidth="1.5" opacity=".65"/><path d="M88 48V54M88 74V80M72 64H78M98 64H104" stroke="#e4c783" strokeWidth="1.5"/></g>}
+      {kind==='cars'&&<g><path d="M33 58L43 45Q47 40 56 40H119Q127 40 132 47L145 58V75H33Z" fill="#263c43" stroke="#d5b46d" strokeWidth="2"/><path d="M54 43H116L127 57H44Z" fill="#80a5ad" opacity=".85"/><path d="M34 61H144" stroke="#e5c477" strokeWidth="2"/><circle cx="57" cy="75" r="9" fill="#11191c" stroke="#b6c0c1" strokeWidth="3"/><circle cx="121" cy="75" r="9" fill="#11191c" stroke="#b6c0c1" strokeWidth="3"/><path d="M25 83H155" stroke="#718087" strokeWidth="2"/></g>}
+    </svg>
+  </div>;
+}
+
+function StorefrontJobsPanel() {
+  const [kind,setKind]=useState('general_shop'),[businessName,setBusinessName]=useState(''),[shopType,setShopType]=useState('jewelry'),[unitId,setUnitId]=useState('');
+  const [units,setUnits]=useState([]),[walletBalance,setWalletBalance]=useState(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[messageError,setMessageError]=useState(false);
+  const choices=[{id:'general_shop',title:'فروشگاه معمولی',fee:1000,capital:50000,art:'general'},{id:'gun_shop',title:'گان شاپ',fee:2000,capital:50000,art:'gun'},{id:'car_showroom',title:'نمایشگاه خودرو',fee:2000,capital:100000,art:'cars'}];
+  const selectedBusiness=choices.find(x=>x.id===kind);
+  const money=n=>Number(n||0).toLocaleString('en-US');
+  const loadRequirements=useCallback(async()=>{
+    setLoading(true);
+    const {data:{user}}=await supabase.auth.getUser();
+    if(!user){setUnits([]);setWalletBalance(null);setLoading(false);setMessage('برای استعلام، ابتدا وارد حساب کاربری شو.');setMessageError(true);return;}
+    const [unitResult,walletResult,shopsResult,officesResult]=await Promise.all([
+      supabase.from('residential_units').select('id,unit_number,floor_number,price,building:residential_buildings(name,building_type)').eq('owner_id',user.id).eq('property_use','shop').order('unit_number'),
+      supabase.from('player_wallets').select('balance').eq('user_id',user.id).maybeSingle(),
+      supabase.from('player_general_shops').select('unit_id').eq('owner_id',user.id),
+      supabase.from('player_commercial_offices').select('unit_id,status').eq('user_id',user.id).eq('status','active')
+    ]);
+    const errors=[unitResult.error,walletResult.error,shopsResult.error,officesResult.error].filter(Boolean);
+    if(errors.length){setMessage('استعلام اطلاعات با خطا مواجه شد: '+errors[0].message);setMessageError(true);setUnits([]);setWalletBalance(null);}
+    else {
+      const used=new Set([...(shopsResult.data||[]).map(x=>x.unit_id),...(officesResult.data||[]).map(x=>x.unit_id)]);
+      setUnits((unitResult.data||[]).filter(u=>u.building?.building_type==='commercial'&&!used.has(u.id)));
+      setWalletBalance(Number(walletResult.data?.balance||0));
+    }
+    setLoading(false);
+  },[]);
+  useEffect(()=>{loadRequirements();},[loadRequirements]);
+  const confirm=async()=>{
+    setMessage('');
+    if(businessName.trim().length<2){setMessage('نام کسب‌وکار باید حداقل ۲ حرف داشته باشد.');setMessageError(true);return;}
+    if(!unitId){setMessage('برای ثبت این شغل باید یک واحد خالی و واجد شرایط در املاک داشته باشی.');setMessageError(true);return;}
+    if(walletBalance===null||walletBalance<selectedBusiness.capital){setMessage('سرمایه موردنیاز در کیف پول موجود نیست. سرمایه کسر نمی‌شود.');setMessageError(true);return;}
+    if(walletBalance<selectedBusiness.fee){setMessage('موجودی برای پرداخت هزینه مجوز کافی نیست.');setMessageError(true);return;}
+    setBusy(true);
+    const {data,error}=await supabase.rpc('register_storefront_job_application_v1',{p_business_type:kind,p_unit_id:unitId,p_business_name:businessName.trim(),p_shop_type:kind==='general_shop'?shopType:null,p_request_id:crypto.randomUUID()});
+    setBusy(false);
+    if(error){setMessage(error.message==='INSUFFICIENT_STARTUP_CAPITAL'?'سرمایه موردنیاز در کیف پول موجود نیست.':error.message==='SHOP_PROPERTY_NOT_OWNED'?'مالکیت واحد تأیید نشد.':error.message==='SHOP_UNIT_REQUIRED'?'این ملک واحد شاپ واجد شرایط نیست.':error.message==='INSUFFICIENT_FUNDS'?'موجودی برای هزینه مجوز کافی نیست.':'ثبت شغل انجام نشد: '+error.message);setMessageError(true);await loadRequirements();return;}
+    setMessage('شغل با موفقیت ثبت شد. هزینه مجوز 
+  const jobs=[
+    {id:'hospital',name:'بیمارستان',salary:800,degree:'پرستاری',icon:'✚',tone:'#3d9f91',desc:'خدمات درمانی و مراقبت از شهروندان'},
+    {id:'police',name:'کارمند پلیس',salary:800,degree:'افسری',icon:'★',tone:'#5b83bd',desc:'حفظ امنیت و اجرای قانون در شهر'},
+    {id:'municipality',name:'کارمند شهرداری',salary:900,degree:'مدیریت',icon:'🏛',tone:'#b68b4b',desc:'مدیریت خدمات و امور شهری'},
+    {id:'bank',name:'کارمند بانک',salary:700,degree:'مدیریت',icon:'▥',tone:'#8b79bd',desc:'ارائه خدمات مالی و بانکی'}
+  ];
+  const [selected,setSelected]=useState(()=>{try{return localStorage.getItem('mf-government-job')||'';}catch{return '';}});
+  const [accepted,setAccepted]=useState(false);
+  const [activeJobTab,setActiveJobTab]=useState('government');
+  const [notice,setNotice]=useState('');
+  const [saved,setSaved]=useState(false);
+  useEffect(()=>{try{setSaved(Boolean(localStorage.getItem('mf-government-job')));}catch{}},[]);
+  const confirm=()=>{
+    if(!selected){setNotice('ابتدا یکی از مشاغل دولتی را انتخاب کن.');return;}
+    if(!accepted){setNotice('برای ثبت شغل، پذیرش قوانین الزامی است.');return;}
+    try{localStorage.setItem('mf-government-job',selected);}catch{}
+    setSaved(true);setNotice('درخواست شغل دولتی ثبت شد.');
+  };
+  const active=jobs.find(j=>j.id===selected);
+  return <section className="mf-profile-modal" style={{maxWidth:680,maxHeight:'90vh',overflowY:'auto'}}>
+    <header className="mf-modal-head"><div><p className="eyebrow">مدیریت من ← شغل من</p><h2>شغل من</h2></div><button onClick={onClose} aria-label="Close jobs">×</button></header>
+    <div style={{padding:'12px 16px 20px'}}>
+      <nav style={{display:'flex',gap:8,marginBottom:16,overflowX:'auto'}}>
+        <button type="button" onClick={()=>setActiveJobTab('government')} style={{padding:'9px 14px',borderRadius:10,border:activeJobTab==='government'?'1px solid rgba(198,158,82,.5)':'1px solid transparent',background:activeJobTab==='government'?'rgba(198,158,82,.2)':'rgba(255,255,255,.045)',color:'inherit',fontWeight:800,whiteSpace:'nowrap'}}>شغل دولتی</button>
+        <button type="button" onClick={()=>setActiveJobTab('store')} style={{padding:'9px 14px',borderRadius:10,border:activeJobTab==='store'?'1px solid rgba(198,158,82,.5)':'1px solid transparent',background:activeJobTab==='store'?'rgba(198,158,92,.2)':'rgba(255,255,255,.045)',color:'inherit',fontWeight:800,whiteSpace:'nowrap'}}>فروشگاه</button>
+        <span style={{padding:'9px 14px',borderRadius:10,background:'rgba(255,255,255,.045)',opacity:.45,whiteSpace:'nowrap'}}>شغل غیرقانونی</span>
+      </nav>
+      {activeJobTab==='government'?<><p style={{opacity:.72,fontSize:13,margin:'0 0 14px'}}>برای ثبت شغل دولتی، یکی از موقعیت‌های زیر را انتخاب کن.</p>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:10}}>
+        {jobs.map(job=><button key={job.id} type="button" onClick={()=>{setSelected(job.id);setNotice('');}} aria-pressed={selected===job.id} style={{textAlign:'right',padding:14,borderRadius:14,border:selected===job.id?'2px solid #c9a45c':'1px solid rgba(255,255,255,.13)',background:selected===job.id?'rgba(201,164,92,.13)':'rgba(255,255,255,.045)',color:'inherit'}}>
+          <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:10}}>
+            <span style={{width:52,height:52,display:'grid',placeItems:'center',borderRadius:12,background:job.tone+'28',border:'1px solid '+job.tone+'80',color:job.tone,fontSize:28}}>{job.icon}</span>
+            <span><strong style={{display:'block',fontSize:16}}>{job.name}</strong><small style={{opacity:.65}}>{job.desc}</small></span>
+          </div>
+          <div style={{display:'grid',gap:6,fontSize:13}}>
+            <span>حقوق روزانه: <b style={{color:'#d8b66d'}}>{job.salary.toLocaleString('fa-IR')} دلار</b></span>
+            <span>مدرک موردنیاز: <b>{job.degree}</b></span>
+            <span>امکان انتخاب شغل دوم غیردولتی: <b>دارد</b></span>
+          </div>
+          <div style={{marginTop:10,fontSize:12,color:selected===job.id?'#e5c77f':'#9ba4ad'}}>{selected===job.id?'✓ انتخاب‌شده':'برای انتخاب لمس کن'}</div>
+        </button>)}
+      </div>
+      <div style={{marginTop:14,padding:13,borderRadius:12,background:'rgba(255,255,255,.045)',border:'1px solid rgba(255,255,255,.1)',fontSize:13,lineHeight:1.9}}>
+        <b>شرط مدرک دانشگاهی</b>
+        <p style={{margin:'4px 0 0',opacity:.75}}>مدرک رشته مرتبط باید از سامانه دانشگاهی استعلام و تأیید شود. اتصال استعلام به سامانه آموزشی در مرحله بعدی یکپارچه‌سازی می‌شود.</p>
+      </div>
+      <div style={{marginTop:12,padding:13,borderRadius:12,background:'rgba(180,65,65,.09)',border:'1px solid rgba(190,90,90,.24)',fontSize:13,lineHeight:1.9}}>
+        <b>قانون تخلف</b>
+        <p style={{margin:'4px 0 0'}}>بازیکن دارای شغل دولتی، در صورت ارتکاب سرقت، با اولین دستگیری توسط پلیس از شغل دولتی اخراج می‌شود.</p>
+      </div>
+      <label style={{display:'flex',alignItems:'flex-start',gap:9,margin:'16px 2px',fontSize:13,lineHeight:1.8}}>
+        <input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)} style={{width:18,height:18,marginTop:3,accentColor:'#c9a45c'}}/>
+        <span>موارد بالا و قوانین مربوط به شغل دولتی را قبول دارم.</span>
+      </label>
+      {active&&<p style={{fontSize:12,opacity:.7}}>انتخاب فعلی: {active.name}{saved?' · ثبت‌شده در این مرورگر':''}</p>}
+      {notice&&<p role="status" style={{fontSize:13,color:notice.includes('ثبت شد')?'#8fd2a5':'#e5b978'}}>{notice}</p>}
+      <button type="button" onClick={confirm} style={{width:'100%',padding:13,border:0,borderRadius:12,background:'linear-gradient(135deg,#d4b36c,#96713a)',color:'#17130d',fontWeight:900,fontSize:15}}>تأیید و ثبت شغل</button>
+      <p style={{fontSize:11,opacity:.5,margin:'10px 0 0'}}>ثبت شغل دولتی در این بخش طبق سازوکار فعلی انجام می‌شود.</p></>:<StorefrontJobsPanel/>}
+    </div>
+  </section>;
+}
+
+export default function App() {
+  const [session, setSession] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [recoveryMode, setRecoveryMode] = useState(() => window.location.hash.includes('type=recovery'));
+  const [profile, setProfile] = useState(null);
+  const [language,setLanguage]=useState('en'), [languageDraft,setLanguageDraft]=useState('en'), [languageBusy,setLanguageBusy]=useState(false);
+  const translationOriginals=useRef({text:new WeakMap(),attrs:new WeakMap()});
+  useEffect(()=>{
+    document.documentElement.lang=language;
+    document.documentElement.dir=['fa','ar'].includes(language)?'rtl':'ltr';
+    const applyTranslations=()=>{
+      if(language!=='fa')return;
+      const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+      let node;
+      while((node=walker.nextNode())){
+        if(node.parentElement?.closest('script,style,textarea,input,select,option,[data-no-translate]'))continue;
+        const originals=translationOriginals.current.text;
+        if(!originals.has(node))originals.set(node,node.nodeValue||'');
+        const source=originals.get(node);
+        const translated=language==='fa'?translateText(source):source;
+        if(translated!==node.nodeValue)node.nodeValue=translated;
+      }
+      document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>{
+        for(const attr of ['placeholder','aria-label','title']){
+          const key=attr;
+          let saved=translationOriginals.current.attrs.get(el);
+          if(!saved){saved={};translationOriginals.current.attrs.set(el,saved);}
+          const current=el.getAttribute(attr);
+          if(current&&!Object.prototype.hasOwnProperty.call(saved,key))saved[key]=current;
+          const source=saved[key];
+          if(source){const translated=language==='fa'?translateText(source):source;if(translated!==current)el.setAttribute(attr,translated);}
+        }
+      });
+    };
+    applyTranslations();
+    if(language==='fa'){
+      const observer=new MutationObserver(()=>applyTranslations());
+      observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']});
+      return ()=>observer.disconnect();
+    }
+  },[language]);
+  const [profileOpen,setProfileOpen]=useState(false), [profileTab,setProfileTab]=useState('profile');
+  const [managementOpen,setManagementOpen]=useState(false), [myJobsOpen,setMyJobsOpen]=useState(false);
+  const [ownedPropertyValue,setOwnedPropertyValue]=useState(0);
+  const [usernameDraft,setUsernameDraft]=useState(''), [profileBusy,setProfileBusy]=useState(false), [profileMessage,setProfileMessage]=useState('');
+  const [friends,setFriends]=useState([]), [friendRequests,setFriendRequests]=useState([]), [sentFriendRequests,setSentFriendRequests]=useState([]), [friendSearch,setFriendSearch]=useState(''), [friendResults,setFriendResults]=useState([]);
+  const [familyJoinRequests,setFamilyJoinRequests]=useState([]);
+  const [chatOpen,setChatOpen]=useState(false), [chatTab,setChatTab]=useState('global'), [chatMessages,setChatMessages]=useState([]), [chatDraft,setChatDraft]=useState(''), [chatBusy,setChatBusy]=useState(false);
+  const [isCityAdmin, setIsCityAdmin] = useState(false);
+  const [adminEditing, setAdminEditing] = useState(false);
+  const [cityStructures, setCityStructures] = useState([]);
+  const [cityEditor, setCityEditor] = useState(null);
+  const [cityEditorType, setCityEditorType] = useState('police');
+  const [cityEditorName, setCityEditorName] = useState('');
+  const [cityEditorBusy, setCityEditorBusy] = useState(false);
+  const [inflationSettings,setInflationSettings]=useState(null);
+  const [inflationHistory,setInflationHistory]=useState([]);
+  const [inflationRateDraft,setInflationRateDraft]=useState('');
+  const [inflationBusy,setInflationBusy]=useState(false);
+  const [inflationMessage,setInflationMessage]=useState('');
+  const [inflationConfigDraft,setInflationConfigDraft]=useState({});
+  const [conversionFeeDraft,setConversionFeeDraft]=useState('');
+  const [conversionFeeMessage,setConversionFeeMessage]=useState('');
+  const [taxiDailyBaseDraft,setTaxiDailyBaseDraft]=useState('');
+  const [taxiRideFareDraft,setTaxiRideFareDraft]=useState('');
+  const [taxiDriverShareDraft,setTaxiDriverShareDraft]=useState('');
+  const [taxiRateMessage,setTaxiRateMessage]=useState('');
+  const inflationConfigFields=[
+    ['base_monthly_rate','Base monthly rate (%)'],['issuance_weight','Net issuance weight'],
+    ['velocity_weight','Money velocity weight'],['price_weight','Traded price index weight'],
+    ['target_velocity','Target monthly velocity proxy'],['min_monthly_rate','Minimum monthly rate (%)'],
+    ['max_monthly_rate','Maximum monthly rate (%)'],['max_change_per_period','Maximum rate change per month (%)'],
+    ['min_transaction_count','Minimum ledger transactions'],['min_active_wallet_count','Minimum active wallets'],
+    ['min_price_observations','Minimum traded-price records']
+  ];
+  // Admin assigns public/civic functions only. Player-owned homes and businesses stay personal assets.
+  const cityBuildingTypes = [
+    ['bank','Public Bank'],['police','Police Station'],['hospital','Hospital'],['city_hall','City Hall'],
+    ['office','Public Administration'],['park','Public Park'],['factory','Municipal / Industrial Facility'],
+    ['garage','Public Garage'],['warehouse','Public Warehouse']
+  ];
+  const [networkFamily,setNetworkFamily]=useState(null), [networkMembers,setNetworkMembers]=useState([]), [familyDirectory,setFamilyDirectory]=useState([]), [familyRankings,setFamilyRankings]=useState([]), [familyBattles,setFamilyBattles]=useState([]), [familyQuery,setFamilyQuery]=useState(''), [familyNotice,setFamilyNotice]=useState('Create a family or find one to join.');
+  const [criminalOrgStatus,setCriminalOrgStatus]=useState(null), [familySpecialtyDraft,setFamilySpecialtyDraft]=useState('theft'), [criminalOrgBusy,setCriminalOrgBusy]=useState(false);
+  const [saveReady, setSaveReady] = useState(false);
+  const [tab, setTab] = useState('city');
+  const [selected, setSelected] = useState(null);
+  const [cash, setCash] = useState(500);
+  const [economyMode, setEconomyMode] = useState('legacy');
+  const [respect, setRespect] = useState(0);
+  const [buildings, setBuildings] = useState(initialBuildings);
+  const [landPlots, setLandPlots] = useState([{id:1,x:15,y:38,owned:false,built:false},{id:2,x:78,y:38,owned:false,built:false},{id:3,x:49,y:58,owned:false,built:false},{id:4,x:64,y:58,owned:false,built:false},{id:5,x:15,y:78,owned:false,built:false}]);
+  const [selectedPlot, setSelectedPlot] = useState(null);
+  const [propertyDetailsOpen, setPropertyDetailsOpen] = useState(false);
+  const [residentialBuildings, setResidentialBuildings] = useState([]);
+  const [selectedResidentialBuilding, setSelectedResidentialBuilding] = useState(null);
+  const [selectedCityStructure, setSelectedCityStructure] = useState(null);
+  const [residentialUnits, setResidentialUnits] = useState([]);
+  const [showResidentialOwners, setShowResidentialOwners] = useState(false);
+  const [residentialBusy, setResidentialBusy] = useState(false);
+  const [territories, setTerritories] = useState([{id:'docks',name:'The Old Docks',rival:'Harbor Kings',defense:42,requiredRespect:20,cost:1500,reward:1800,respectReward:12,income:90,controlled:false},{id:'market',name:'Central Market',rival:'Red Crown',defense:85,requiredRespect:55,cost:5000,reward:6500,respectReward:25,income:260,controlled:false},{id:'uptown',name:'Uptown Heights',rival:'The Black Hand',defense:160,requiredRespect:110,cost:15000,reward:18000,respectReward:55,income:750,controlled:false}]);
+  const [territoryOperation, setTerritoryOperation] = useState(null);
+  const [pendingRaid, setPendingRaid] = useState(null);
+  const [activeFamilyBattle, setActiveFamilyBattle] = useState(null);
+  const [selectedBattleMembers, setSelectedBattleMembers] = useState([]);
+  const [battleHistory, setBattleHistory] = useState([]);
+  const [notice, setNotice] = useState('Welcome home, Don. Your empire starts here.');
+  const [activeJob, setActiveJob] = useState(null);
+  const [crimeCooldowns, setCrimeCooldowns] = useState({});
+  const [crimeArrests, setCrimeArrests] = useState(0);
+  const [jailUntil, setJailUntil] = useState(0);
+  const [criminalRecord, setCriminalRecord] = useState(false);
+  const [dealerCatalog,setDealerCatalog]=useState([]), [dealerInventory,setDealerInventory]=useState([]), [dealerAccount,setDealerAccount]=useState(null), [dealerLedger,setDealerLedger]=useState([]), [dealerCategory,setDealerCategory]=useState('economy'), [dealerBusy,setDealerBusy]=useState(false);
+  const [vehicleMarketListings,setVehicleMarketListings]=useState([]), [myMarketVehicles,setMyMarketVehicles]=useState([]), [vehicleMarketPrice,setVehicleMarketPrice]=useState({}), [vehicleMarketBusy,setVehicleMarketBusy]=useState(false);
+  const [bankTransactions,setBankTransactions]=useState([]), [bankBusinessSummary,setBankBusinessSummary]=useState([]), [bankAdminVehicles,setBankAdminVehicles]=useState([]), [bankDebts,setBankDebts]=useState([]), [bankLoans,setBankLoans]=useState([]), [bankCollateral,setBankCollateral]=useState([]), [bankProperties,setBankProperties]=useState([]), [bankVehicles,setBankVehicles]=useState([]), [bankSettings,setBankSettings]=useState(null), [bankTreasury,setBankTreasury]=useState(null), [bankAdminLoans,setBankAdminLoans]=useState([]), [bankAdminDebts,setBankAdminDebts]=useState([]), [bankOwnedAssets,setBankOwnedAssets]=useState([]), [bankProfession,setBankProfession]=useState('taxi'), [bankAssetType,setBankAssetType]=useState('property'), [bankAssetId,setBankAssetId]=useState(''), [bankVehiclePriceId,setBankVehiclePriceId]=useState(''), [bankVehiclePrice,setBankVehiclePrice]=useState(''), [bankDebtUserId,setBankDebtUserId]=useState(''), [bankDebtAmount,setBankDebtAmount]=useState(''), [bankBusy,setBankBusy]=useState(false);
+  const [taxiVehicles,setTaxiVehicles]=useState([]);
+  const [taxiFleet,setTaxiFleet]=useState([]);
+  const [taxiCompany,setTaxiCompany]=useState(false);
+  const [taxiCompanyName,setTaxiCompanyName]=useState('');
+  const [taxiTermsAccepted,setTaxiTermsAccepted]=useState(false);
+  const [taxiRegistrationStatus,setTaxiRegistrationStatus]=useState(null);
+  const [taxiModelDraft,setTaxiModelDraft]=useState('');
+  const [taxiPlateDraft,setTaxiPlateDraft]=useState('');
+  const [taxiBusy,setTaxiBusy]=useState(false);
+  const [taxiContracts,setTaxiContracts]=useState([]);
+  const [taxiTargetCompany,setTaxiTargetCompany]=useState('');
+  const [taxiSelectedVehicle,setTaxiSelectedVehicle]=useState('');
+  const [taxiDailyRent,setTaxiDailyRent]=useState('');
+  const [taxiDuration,setTaxiDuration]=useState('30');
+  const [taxiCompanies,setTaxiCompanies]=useState([]);
+  const [taxiRideRows,setTaxiRideRows]=useState([]);
+  const [taxiDrivers,setTaxiDrivers]=useState([]);
+  const [taxiDriverInvites,setTaxiDriverInvites]=useState([]);
+  const [taxiPendingDrivers,setTaxiPendingDrivers]=useState([]);
+  const [taxiDriverMembership,setTaxiDriverMembership]=useState([]);
+  const [taxiDriverDraft,setTaxiDriverDraft]=useState('');
+  const [taxiLedger,setTaxiLedger]=useState([]);
+  const [taxiPickup,setTaxiPickup]=useState('');
+  const [taxiDestination,setTaxiDestination]=useState('');
+  const [taxiSelectedCompany,setTaxiSelectedCompany]=useState('');
+  const [realEstateUnits,setRealEstateUnits]=useState([]);
+  const [realEstateAgents,setRealEstateAgents]=useState([]);
+  const [realEstateListings,setRealEstateListings]=useState([]);
+  const [realEstateLedger,setRealEstateLedger]=useState([]);
+  const [realEstateUnitId,setRealEstateUnitId]=useState('');
+  const [realEstateAgentId,setRealEstateAgentId]=useState('');
+  const [realEstatePrice,setRealEstatePrice]=useState('');
+  const [realEstateBusy,setRealEstateBusy]=useState(false);
+  const [realEstateMyAgency,setRealEstateMyAgency]=useState(false);
+  const [legalCases,setLegalCases]=useState([]);
+  const [legalLedger,setLegalLedger]=useState([]);
+  const [lawyerProgress,setLawyerProgress]=useState(null);
+  const [isLawyer,setIsLawyer]=useState(false);
+  const [legalDefendantId,setLegalDefendantId]=useState('');
+  const [legalClaimAmount,setLegalClaimAmount]=useState('');
+  const [legalSummary,setLegalSummary]=useState('');
+  const [legalAwardDrafts,setLegalAwardDrafts]=useState({});
+  const [legalBusy,setLegalBusy]=useState(false);
+  const [isJudge,setIsJudge]=useState(false);
+  const [isGunShop,setIsGunShop]=useState(false);
+  const [gunShopOwnerId,setGunShopOwnerId]=useState('');
+  const [isGunShopOwner,setIsGunShopOwner]=useState(false);
+  const [generalShops,setGeneralShops]=useState([]);
+  const [generalShopUnits,setGeneralShopUnits]=useState([]);
+  const [generalShopInvites,setGeneralShopInvites]=useState([]);
+  const [generalShopEmployees,setGeneralShopEmployees]=useState([]);
+  const [generalShopPayroll,setGeneralShopPayroll]=useState([]);
+  const [generalShopLedger,setGeneralShopLedger]=useState([]);
+  const [generalShopPayments,setGeneralShopPayments]=useState([]);
+  const [generalShopName,setGeneralShopName]=useState('');
+  const [generalShopType,setGeneralShopType]=useState('general');
+  const [generalShopUnitId,setGeneralShopUnitId]=useState('');
+  const [generalShopSelected,setGeneralShopSelected]=useState('');
+  const [generalShopEmployeeId,setGeneralShopEmployeeId]=useState('');
+  const [generalShopFundAmount,setGeneralShopFundAmount]=useState('');
+  const [generalShopLoanAssetType,setGeneralShopLoanAssetType]=useState('property');
+  const [generalShopLoanAssetId,setGeneralShopLoanAssetId]=useState('');
+  const [generalShopBusy,setGeneralShopBusy]=useState(false);
+  const [gunCatalog,setGunCatalog]=useState([]);
+  const [gunInventory,setGunInventory]=useState([]);
+  const [gunEmployees,setGunEmployees]=useState([]);
+  const [gunLedger,setGunLedger]=useState([]);
+  const [gunProductCodeDraft,setGunProductCodeDraft]=useState('');
+  const [gunPriceDraft,setGunPriceDraft]=useState('');
+  const [gunStockDraft,setGunStockDraft]=useState('');
+  const [gunEmployeeIdDraft,setGunEmployeeIdDraft]=useState('');
+  const [gunEmployeeRoleDraft,setGunEmployeeRoleDraft]=useState('sales');
+  const [gunBuyShopDraft,setGunBuyShopDraft]=useState('');
+  const [gunBuyCodeDraft,setGunBuyCodeDraft]=useState('');
+  const [gunBuyQtyDraft,setGunBuyQtyDraft]=useState('1');
+  const [gunAdminCode,setGunAdminCode]=useState('');
+  const [gunAdminName,setGunAdminName]=useState('');
+  const [gunAdminMin,setGunAdminMin]=useState('');
+  const [gunAdminMax,setGunAdminMax]=useState('');
+  const [gunAdminReduction,setGunAdminReduction]=useState('0');
+  const [gunAdminCriminal,setGunAdminCriminal]=useState(false);
+  const [gunAdminStockOwner,setGunAdminStockOwner]=useState('');
+  const [gunAdminStockCode,setGunAdminStockCode]=useState('');
+  const [gunAdminStockQty,setGunAdminStockQty]=useState('');
+  const [gunBusy,setGunBusy]=useState(false);
+  const [adminCatalogCars,setAdminCatalogCars]=useState([]);
+  const [adminCatalogGuns,setAdminCatalogGuns]=useState([]);
+  const [adminCatalogBusy,setAdminCatalogBusy]=useState(false);
+  const [adminCarId,setAdminCarId]=useState('');
+  const [adminCarBrand,setAdminCarBrand]=useState('');
+  const [adminCarModel,setAdminCarModel]=useState('');
+  const [adminCarCategory,setAdminCarCategory]=useState('economy');
+  const [adminCarPrice,setAdminCarPrice]=useState('');
+
+  const [judgeRequests,setJudgeRequests]=useState([]);
+  const [judgeAppointment,setJudgeAppointment]=useState(null);
+  const [activeJudges,setActiveJudges]=useState([]);
+  const [specialtyTask, setSpecialtyTask] = useState(null);
+  const [claimedSpecialtyTask, setClaimedSpecialtyTask] = useState(null);
+  const [specialtyBusy, setSpecialtyBusy] = useState(false);
+  const [familyMembers, setFamilyMembers] = useState([]);
+  const [jobNow, setJobNow] = useState(Date.now());
+  const [incomeCollectedAt, setIncomeCollectedAt] = useState(Date.now());
+  const [insideBuilding, setInsideBuilding] = useState(null);
+  const [interiorRoom, setInteriorRoom] = useState('main');
+  const handleMapSelect = useCallback(id => { setSelected(id); setSelectedPlot(null); setSelectedResidentialBuilding(null); setSelectedCityStructure(null); setPropertyDetailsOpen(true); }, []);
+  const handlePlotSelect = useCallback(id => { setSelected(null); setSelectedPlot(id); setSelectedResidentialBuilding(null); setSelectedCityStructure(null); setPropertyDetailsOpen(true); }, []);
+  const openSharedCityStructure = useCallback(building => {
+    setSelected(null); setSelectedPlot(null); setSelectedResidentialBuilding(null);
+    setSelectedCityStructure(building); setPropertyDetailsOpen(true); setInsideBuilding(null);
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!alive) return;
+      if (error) console.error('Session check failed:', error.message);
+      setSession(data?.session ?? null);
+      setAuthLoading(false);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
+      setSession(nextSession ?? null);
+      if (!nextSession) {
+        setProfile(null);
+        setSaveReady(false);
+      }
+    });
+    return () => { alive = false; subscription.unsubscribe(); };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadPlayer() {
+      if (!session?.user) { setSaveReady(false); return; }
+      setAuthLoading(true);
+      const user = session.user;
+      try {
+      let { data: playerProfile, error: profileError } = await supabase
+        .from('profiles').select('*').eq('id', user.id).maybeSingle();
+      if (profileError) console.error('Profile load failed:', profileError.message);
+      if (!playerProfile) {
+        const suggested = (user.user_metadata?.username || user.email?.split('@')[0] || 'Player')
+          .replace(/[^A-Za-z0-9_]/g, '').slice(0, 24) || 'Player';
+        const { data: created, error: createError } = await supabase.from('profiles')
+          .insert({ id: user.id, username: suggested, family_name: user.user_metadata?.family_name || 'New Family' })
+          .select().single();
+        if (createError) console.error('Profile creation failed:', createError.message);
+        playerProfile = created;
+      }
+      let { data: saved, error: saveError } = await supabase
+        .from('game_saves').select('save_data').eq('user_id', user.id).maybeSingle();
+      if (saveError) console.error('Save load failed:', saveError.message);
+      const {data:economySnapshot,error:economySnapshotError}=await supabase.rpc('get_player_economy_snapshot');
+      if(economySnapshotError) console.warn('Economy snapshot:',economySnapshotError.message);
+      const loadedEconomyMode=economySnapshot?.mode==='wallet'?'wallet':'legacy';
+      let economyBalance=Number(economySnapshot?.wallet_balance);
+      let loadedCrimeState=null;
+      if(loadedEconomyMode==='wallet'){
+        const {data:crimeState,error:crimeStateError}=await supabase.rpc('get_player_crime_state_wallet_v1');
+        if(crimeStateError)console.warn('Crime state:',crimeStateError.message); else loadedCrimeState=crimeState;
+      }
+      setEconomyMode(loadedEconomyMode);
+      // Rent is claimed through the active economy ledger; never use the legacy cash RPC in wallet mode.
+      const rentCall=loadedEconomyMode==='wallet'
+        ? await supabase.rpc('claim_residential_rent_wallet_v1',{p_request_id:crypto.randomUUID()})
+        : await supabase.rpc('claim_residential_rent');
+      const rentResult=rentCall.data;
+      const rentError=rentCall.error;
+      if(rentError) console.warn('Residential rent claim:',rentError.message);
+      if(Number(rentResult?.rent)>0){
+        if(loadedEconomyMode==='wallet' && Number.isFinite(Number(rentResult.balance))) economyBalance=Number(rentResult.balance);
+        const refreshed=await supabase.from('game_saves').select('save_data').eq('user_id',user.id).maybeSingle();
+        if(!refreshed.error) saved=refreshed.data;
+      }
+      if (cancelled) return;
+      const savedLanguage=supportedLanguages.some(item=>item.code===user.user_metadata?.language)?user.user_metadata.language:'en';setLanguage(savedLanguage);setLanguageDraft(savedLanguage);
+      setProfile(playerProfile ?? { username: user.email?.split('@')[0] || 'PLAYER', family_name: 'New Family', created_at:user.created_at });
+      setUsernameDraft(playerProfile?.username || user.email?.split('@')[0] || 'Player');
+      if (saved?.save_data) {
+        const data = saved.save_data;
+        if (loadedEconomyMode==='wallet') setCash(Number.isFinite(economyBalance)?economyBalance:0);
+        else if (Number.isFinite(data.cash)) setCash(data.cash);
+        if (loadedEconomyMode==='wallet') setRespect(Number(economySnapshot?.respect)||0);
+        else if (Number.isFinite(data.respect)) setRespect(data.respect);
+        if (Array.isArray(data.buildings)) setBuildings(data.buildings);
+        if (Array.isArray(data.landPlots)) setLandPlots(data.landPlots);
+        if (Array.isArray(data.territories)) setTerritories(data.territories);
+        if (data.territoryOperation && Number.isFinite(data.territoryOperation.endsAt)) setTerritoryOperation(data.territoryOperation);
+        if (data.pendingRaid && Number.isFinite(data.pendingRaid.deadline)) setPendingRaid(data.pendingRaid);
+        if (data.activeFamilyBattle && Number.isFinite(data.activeFamilyBattle.endsAt)) setActiveFamilyBattle(data.activeFamilyBattle);
+        if (Array.isArray(data.selectedBattleMembers)) setSelectedBattleMembers(data.selectedBattleMembers);
+        if (Array.isArray(data.battleHistory)) setBattleHistory(data.battleHistory);
+        if (typeof data.tab === 'string') setTab(data.tab);
+        if (data.activeJob && Number.isFinite(data.activeJob.endsAt)) setActiveJob(data.activeJob);
+        if (loadedEconomyMode==='wallet' && loadedCrimeState){
+          setCrimeCooldowns(loadedCrimeState.cooldowns||{});
+          setCrimeArrests(Number(loadedCrimeState.arrests)||0);
+          const op=loadedCrimeState.active_operation;
+          if(op)setActiveJob({id:'crime-'+op.crime_type,title:op.title,crimeType:op.crime_type,alertId:op.alert_id,scene:op.scene,startedAt:Date.parse(op.started_at),endsAt:Date.parse(op.ends_at)});
+          else setActiveJob(null);
+        }else{
+          if (data.crimeCooldowns) setCrimeCooldowns(data.crimeCooldowns);
+          if (Number.isFinite(data.crimeArrests)) setCrimeArrests(data.crimeArrests);
+        }
+        if (Number.isFinite(data.jailUntil)) setJailUntil(data.jailUntil);
+        setCriminalRecord(Boolean(data.criminalRecord));
+        if (Array.isArray(data.familyMembers)) setFamilyMembers(data.familyMembers);
+        if (Number.isFinite(data.incomeCollectedAt)) setIncomeCollectedAt(data.incomeCollectedAt);
+      }
+      setSaveReady(true);
+      } catch (loadError) {
+        console.error('Player initialization failed:', loadError);
+        setProfile(current => current ?? {
+          username: user.user_metadata?.username || user.email?.split('@')[0] || 'PLAYER',
+          family_name: user.user_metadata?.family_name || 'New Family',
+          created_at: user.created_at
+        });
+        setNotice('Some player data could not be loaded. You can enter the city; please refresh later.');
+        setSaveReady(true);
+      } finally {
+        if (!cancelled) setAuthLoading(false);
+      }
+    }
+    loadPlayer();
+    return () => { cancelled = true; };
+  }, [session?.user?.id]);
+
+  async function loadResidentialUnits(buildingId) {
+    setResidentialBusy(true);
+    const {data:units,error}=await supabase.from('residential_units').select('*').eq('building_id',buildingId).order('unit_number');
+    if(error){setNotice('Could not load apartment units: '+error.message);setResidentialBusy(false);return;}
+    const ownerIds=[...new Set((units||[]).map(u=>u.owner_id).filter(Boolean))];
+    const unitIds=(units||[]).map(u=>u.id);
+    let profilesById={},officeByUnit={},shopByUnit={};
+    const [ownersResult,officesResult,shopsResult]=await Promise.all([
+      ownerIds.length?supabase.from('profiles').select('id,username').in('id',ownerIds):Promise.resolve({data:[]}),
+      unitIds.length?supabase.from('player_commercial_offices').select('unit_id,office_type,status').in('unit_id',unitIds).eq('status','active'):Promise.resolve({data:[]}),
+      unitIds.length?supabase.from('player_general_shops').select('unit_id,shop_name,status').in('unit_id',unitIds).neq('status','closed'):Promise.resolve({data:[]})
+    ]);
+    if(ownersResult.error||officesResult.error||shopsResult.error){setNotice('Could not load property business details.');setResidentialBusy(false);return;}
+    profilesById=Object.fromEntries((ownersResult.data||[]).map(p=>[p.id,p.username]));
+    officeByUnit=Object.fromEntries((officesResult.data||[]).map(o=>[o.unit_id,o]));
+    shopByUnit=Object.fromEntries((shopsResult.data||[]).map(shop=>[shop.unit_id,shop]));
+    const officeNames={general:'GENERAL BUSINESS',real_estate:'REAL ESTATE AGENCY',taxi:'TAXI COMPANY',lawyer:'LAW OFFICE',judge:'JUDICIAL OFFICE',gun_shop:'GUN SHOP'};
+    setResidentialUnits((units||[]).map(u=>({...u,
+      owner_username:u.owner_id?(profilesById[u.owner_id]||'PLAYER'):null,
+      business_label:shopByUnit[u.id]?.shop_name||(officeByUnit[u.id]?officeNames[officeByUnit[u.id].office_type]||'REGISTERED BUSINESS':null)
+    })));
+    setResidentialBusy(false);
+  }
+
+  async function openResidentialBuilding(building) {
+    setSelectedCityStructure(null); setSelected(null); setSelectedPlot(null);
+    setSelectedResidentialBuilding(building);
+    setSelected(null); setSelectedPlot(null);
+    setShowResidentialOwners(true);
+    setPropertyDetailsOpen(true);
+    await loadResidentialUnits(building.id);
+    setPropertyDetailsOpen(true);
+  }
+
+  async function purchaseResidentialUnit(unit) {
+    if(!session?.user?.id || unit.owner_id || residentialBusy) return;
+    if(economyMode!=='wallet' && cash < Number(unit.price)){setNotice('Not enough cash to buy this property.');return;}
+    setResidentialBusy(true);
+    const purchaseRpc=unit.property_use==='shop'?'purchase_city_shop_wallet_v1':'purchase_residential_unit_wallet_v1';
+    const {data,error}=economyMode==='wallet'
+      ? await supabase.rpc(purchaseRpc,{p_unit_id:unit.id,p_request_id:crypto.randomUUID()})
+      : await supabase.rpc('purchase_residential_unit',{p_unit_id:unit.id});
+    if(error){
+      const message=error.message.includes('UNIT_ALREADY_SOLD')?'This property has just been purchased by another player.':
+        error.message.includes('NOT_ENOUGH_CASH')?'Not enough cash to buy this property.':
+        error.message.includes('NOT_A_CITY_SHOP')?'This shop is not available for purchase.':error.message;
+      setNotice(message); setResidentialBusy(false); await loadResidentialUnits(unit.building_id); return;
+    }
+    if(economyMode==='wallet' && Number.isFinite(Number(data?.balance))) setCash(Number(data.balance));
+    else if(economyMode!=='wallet') setCash(v=>Math.max(0,v-Number(data?.price??unit.price)));
+    setNotice('Unit #'+unit.unit_number+' is now registered in your name.');
+    await loadResidentialUnits(unit.building_id);
+  }
+
+  async function sellResidentialUnit(unit) {
+    if(!session?.user?.id || unit.owner_id!==session.user.id || residentialBusy || economyMode!=='wallet')return;
+    setResidentialBusy(true);
+    const {data,error}=await supabase.rpc('release_residential_unit_v1',{p_unit_id:unit.id,p_request_id:crypto.randomUUID()});
+    setResidentialBusy(false);
+    if(error){setNotice(error.message.includes('ACTIVE_AGENCY_MANDATE_EXISTS')?'Revoke the active agency mandate before immediate release.':error.message);await loadResidentialUnits(unit.building_id);return;}
+    const salePrice=Number(data?.refund||0);
+    if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+    setNotice('Property released to the city for 50% value: $'+salePrice.toLocaleString('en-US'));
+    await loadResidentialUnits(unit.building_id);
+  }
+
+  async function convertResidentialUnitToOffice(unit) {
+    if(!session?.user?.id || unit.owner_id!==session.user.id || residentialBusy || economyMode!=='wallet') return;
+    setResidentialBusy(true);
+    const {data,error}=await supabase.rpc('convert_residential_unit_to_commercial_v1',{
+      p_unit_id:unit.id,p_request_id:crypto.randomUUID()
+    });
+    setResidentialBusy(false);
+    if(error){
+      const msg=error.message||'';
+      setNotice(msg.includes('CONVERSION_FEE_NOT_CONFIGURED')
+        ? 'The city has not configured the commercial conversion fee yet.'
+        : msg.includes('COMMERCIAL_OFFICE_LIMIT_REACHED')
+          ? 'You can operate only one active commercial office.'
+          : msg.includes('INSUFFICIENT_FUNDS')
+            ? 'Not enough cash for the municipal conversion fee.'
+            : msg);
+      return;
+    }
+    if(Number.isFinite(Number(data?.balance))) setCash(Number(data.balance));
+    setNotice('Property converted to a commercial office. The municipal fee was transferred to the city treasury.');
+    await loadResidentialUnits(unit.building_id);
+  }
+
+  useEffect(() => {
+    if(!session?.user?.id){setResidentialBuildings([]);return;}
+    let alive=true;
+    const load=async()=>{
+      const {data,error}=await supabase.from('residential_buildings').select('*').order('base_unit_price');
+      if(!alive)return;
+      if(error){console.error('Residential buildings load failed:',error.message);return;}
+      setResidentialBuildings(data||[]);
+    };
+    load();
+    const channel=supabase.channel('mf-residential-unit-updates')
+      .on('postgres_changes',{event:'*',schema:'public',table:'residential_units'},payload=>{
+        if(selectedResidentialBuilding?.id) loadResidentialUnits(selectedResidentialBuilding.id);
+      }).subscribe();
+    return ()=>{alive=false;supabase.removeChannel(channel);};
+  },[session?.user?.id,selectedResidentialBuilding?.id]);
+
+  useEffect(() => {
+    if (!session?.user?.id) { setIsCityAdmin(false); setCityStructures([]); return; }
+    let alive = true;
+    const loadCityControl = async () => {
+      const [{data:adminFlag,error:adminError},{data:rows,error:rowsError},{data:inflation,error:inflationError},{data:history,error:historyError}] = await Promise.all([
+        supabase.rpc('is_city_admin'),
+        supabase.from('city_buildings').select('*').order('y').order('x'),
+        supabase.from('city_inflation_settings').select('mode,monthly_rate,automatic_engine_enabled,next_calculation_at,updated_at,automatic_config,wallet_ledger_authoritative').eq('singleton',true).maybeSingle(),
+        supabase.from('city_inflation_periods').select('period_start,mode,monthly_rate,status').eq('status','applied').order('period_start',{ascending:false}).limit(12)
+      ]);
+      if (!alive) return;
+      if (adminError) console.error('City admin check failed:',adminError.message);
+      if (rowsError) console.error('Shared city structures failed:',rowsError.message);
+      setIsCityAdmin(Boolean(adminFlag));
+      setCityStructures((rows||[]).filter(b=>publicCityBuildingTypes.includes(b.building_type)));
+      if(inflationError) console.error('Inflation settings failed:',inflationError.message);
+      if(historyError) console.error('Inflation history failed:',historyError.message);
+      if(inflation) {
+        setInflationSettings(inflation);
+        if(inflation.automatic_config) setInflationConfigDraft(Object.fromEntries(Object.entries(inflation.automatic_config).map(([key,value])=>[key,String(value)])));
+      }
+      if(history) setInflationHistory([...history].reverse());
+    };
+    loadCityControl();
+    const channel=supabase.channel('mf-shared-city-buildings')
+      .on('postgres_changes',{event:'*',schema:'public',table:'city_buildings'},loadCityControl)
+      .subscribe();
+    return ()=>{alive=false;supabase.removeChannel(channel);};
+  },[session?.user?.id]);
+
+
+  async function loadSocialData() {
+    const uid=session?.user?.id;
+    if(!uid)return;
+    const {data:links,error}=await supabase.from('player_friendships').select('*').or(`requester_id.eq.${uid},addressee_id.eq.${uid}`).order('created_at',{ascending:false});
+    if(error){setProfileMessage(error.message);return;}
+    const rows=links||[];
+    const ids=[...new Set(rows.flatMap(x=>[x.requester_id,x.addressee_id]).filter(x=>x!==uid))];
+    const {data:people}=ids.length?await supabase.from('profiles').select('id,username').in('id',ids):{data:[]};
+    const nameById=Object.fromEntries((people||[]).map(x=>[x.id,x.username]));
+    setFriends(rows.filter(x=>x.status==='accepted').map(x=>({id:x.id,userId:x.requester_id===uid?x.addressee_id:x.requester_id,username:nameById[x.requester_id===uid?x.addressee_id:x.requester_id]||'PLAYER'})));
+    setFriendRequests(rows.filter(x=>x.status==='pending'&&x.addressee_id===uid).map(x=>({...x,username:nameById[x.requester_id]||'PLAYER'})));
+    setSentFriendRequests(rows.filter(x=>x.status==='pending'&&x.requester_id===uid).map(x=>({...x,username:nameById[x.addressee_id]||'PLAYER'})));
+    const {data:familyReqs}=await supabase.from('family_join_requests').select('id,family_id,requester_id,status,created_at').eq('status','pending').order('created_at',{ascending:false});
+    const familyIds=[...new Set((familyReqs||[]).map(x=>x.family_id))];
+    const requesterIds=[...new Set((familyReqs||[]).map(x=>x.requester_id))];
+    const [{data:families},{data:requesters}]=await Promise.all([
+      familyIds.length?supabase.from('families').select('id,name').in('id',familyIds):Promise.resolve({data:[]}),
+      requesterIds.length?supabase.from('profiles').select('id,username').in('id',requesterIds):Promise.resolve({data:[]})
+    ]);
+    setFamilyJoinRequests((familyReqs||[]).map(x=>({...x,familyName:families?.find(f=>f.id===x.family_id)?.name||'FAMILY',requesterName:requesters?.find(p=>p.id===x.requester_id)?.username||'PLAYER'})));
+  }
+
+  async function searchPlayers() {
+    const q=friendSearch.trim();
+    if(q.length<3){setFriendResults([]);return;}
+    const {data,error}=await supabase.from('profiles').select('id,username').ilike('username',`%${q}%`).neq('id',session.user.id).limit(10);
+    if(error){setProfileMessage(error.message);return;}
+    const {data:existing}=await supabase.from('player_friendships').select('requester_id,addressee_id,status').or(`requester_id.eq.${session.user.id},addressee_id.eq.${session.user.id}`);
+    setFriendResults((data||[]).map(p=>({...p,relation:(existing||[]).find(x=>x.requester_id===p.id||x.addressee_id===p.id)})));
+  }
+
+  async function sendFriendRequest(playerId) {
+    const {error}=await supabase.from('player_friendships').insert({requester_id:session.user.id,addressee_id:playerId});
+    setProfileMessage(error?(error.code==='23505'?'A request already exists.':error.message):'Friend request sent.');
+    if(!error){setFriendResults([]);setFriendSearch('');await loadSocialData();}
+  }
+  async function answerFriendRequest(id,status) {
+    const {error}=await supabase.from('player_friendships').update({status,updated_at:new Date().toISOString()}).eq('id',id);
+    setProfileMessage(error?.message|| (status==='accepted'?'Friend request accepted.':'Request declined.'));
+    if(!error)await loadSocialData();
+  }
+  async function answerFamilyRequest(id,accept) {
+    const result=accept?await supabase.rpc('accept_family_join_request',{p_request_id:id}):await supabase.from('family_join_requests').update({status:'rejected',updated_at:new Date().toISOString()}).eq('id',id);
+    setProfileMessage(result.error?.message||(accept?'Player joined your family.':'Family request declined.'));
+    if(!result.error){await refreshFamilyNetwork();await loadSocialData();}
+  }
+  async function requestFamilyJoin(familyId) {
+    const {error}=await supabase.from('family_join_requests').insert({family_id:familyId,requester_id:session.user.id});
+    setProfileMessage(error?(error.code==='23505'?'You already requested this family.':error.message):'Family join request sent.');
+    if(!error)await loadSocialData();
+  }
+  async function saveLanguage(action) {
+    if(action!=='APPLY'){setLanguageDraft(action);return;}
+    const nextLanguage=languageDraft;
+    if(!supportedLanguages.some(item=>item.code===nextLanguage)||!session?.user)return;
+    setLanguageBusy(true);setProfileMessage('');
+    const {data,error}=await supabase.auth.updateUser({data:{language:nextLanguage}});
+    setLanguageBusy(false);
+    if(error){setProfileMessage(error.message);return;}
+    setLanguage(nextLanguage);
+    if(data?.user)setSession(current=>current?{...current,user:data.user}:current);
+    setProfileMessage('Language preference saved successfully.');
+  }
+  async function saveUsername() {
+    const username=usernameDraft.trim();
+    if(!/^[A-Za-z0-9_]{3,24}$/.test(username)){setProfileMessage('Username must be 3–24 characters: letters, numbers or underscore.');return;}
+    setProfileBusy(true);
+    const {data,error}=await supabase.from('profiles').update({username,updated_at:new Date().toISOString()}).eq('id',session.user.id).select().single();
+    setProfileBusy(false);
+    if(error){setProfileMessage(error.code==='23505'?'That username is already taken.':error.message);return;}
+    setProfile(data);setProfileMessage('Username updated successfully.');
+  }
+  async function loadChatMessages() {
+    if(!session?.user?.id)return;
+    let query=supabase.from('player_chat_messages').select('id,sender_id,channel,family_id,body,created_at').eq('channel',chatTab).order('created_at',{ascending:false}).limit(80);
+    if(chatTab==='global')query=query.is('family_id',null);
+    else if(networkFamily?.id)query=query.eq('family_id',networkFamily.id);
+    else {setChatMessages([]);return;}
+    const {data,error}=await query;
+    if(error){setNotice('Chat unavailable: '+error.message);return;}
+    const rows=data||[];
+    const ids=[...new Set(rows.map(x=>x.sender_id))];
+    const {data:senders}=ids.length?await supabase.from('profiles').select('id,username').in('id',ids):{data:[]};
+    const names=Object.fromEntries((senders||[]).map(x=>[x.id,x.username]));
+    setChatMessages(rows.reverse().map(x=>({...x,username:names[x.sender_id]||'PLAYER'})));
+  }
+  async function sendChatMessage(e) {
+    e.preventDefault();
+    const body=chatDraft.trim();
+    if(!body||chatBusy||!session?.user?.id)return;
+    if(chatTab==='family'&&!networkFamily?.id){setNotice('Join a family to use Family Chat.');return;}
+    setChatBusy(true);
+    const payload={sender_id:session.user.id,channel:chatTab,family_id:chatTab==='family'?networkFamily.id:null,body};
+    const {error}=await supabase.from('player_chat_messages').insert(payload);
+    setChatBusy(false);
+    if(error){setNotice('Message not sent: '+error.message);return;}
+    setChatDraft('');
+    await loadChatMessages();
+  }
+
+  useEffect(()=>{if(session?.user?.id){supabase.from('residential_units').select('price').eq('owner_id',session.user.id).then(({data,error})=>{if(!error)setOwnedPropertyValue((data||[]).reduce((sum,u)=>sum+Number(u.price||0),0));});}},[session?.user?.id]);
+  useEffect(()=>{if(profileOpen)loadSocialData();},[profileOpen,session?.user?.id]);
+  useEffect(()=>{
+    if(!chatOpen||!session?.user?.id)return;
+    loadChatMessages();
+    const channel=supabase.channel('mf-chat-'+chatTab+'-'+(chatTab==='family'?(networkFamily?.id||'none'):'global'))
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'player_chat_messages'},()=>loadChatMessages())
+      .subscribe();
+    return()=>{supabase.removeChannel(channel);};
+  },[chatOpen,chatTab,networkFamily?.id,session?.user?.id]);
+
+  function visitCityBuilding(building) {
+    const marketId={bank:'bank',jewelry:'jewelry',car_factory:'car-dealer',fashion_brand:'fashion'}[building.building_type];
+    setInsideBuilding({
+      id:building.id,name:building.display_name,type:'Business',cityType:building.building_type,
+      marketId,level:1,shared:true
+    });
+  }
+  function openCityEditor(lot) {
+    if (!isCityAdmin) return;
+    const record=lot.record || cityStructures.find(b=>Math.abs(Number(b.x)-Number((lot.x/2600*100).toFixed(3)))<.01&&Math.abs(Number(b.y)-Number((lot.y/3200*100).toFixed(3)))<.01);
+    setCityEditor({x:lot.x,y:lot.y,record:record||null});
+    setCityEditorType(cityBuildingTypes.some(([type])=>type===record?.building_type)?record.building_type:'police');
+    setCityEditorName(record?.display_name||'Public Facility');
+  }
+  async function saveCityBuilding() {
+    if (!isCityAdmin || !cityEditor || !session?.user?.id) return;
+    const px=Number((cityEditor.x/2600*100).toFixed(3));
+    const py=Number((cityEditor.y/3200*100).toFixed(3));
+    const display_name=cityEditorName.trim();
+    if(display_name.length<2){setNotice('Building name must contain at least 2 characters.');return;}
+    if(!cityBuildingTypes.some(([type])=>type===cityEditorType)){setNotice('Only public city facilities can be assigned by the administrator.');return;}
+    setCityEditorBusy(true);
+    const payload={x:px,y:py,building_type:cityEditorType,display_name,updated_by:session.user.id,updated_at:new Date().toISOString()};
+    const result=cityEditor.record
+      ? await supabase.from('city_buildings').update(payload).eq('id',cityEditor.record.id)
+      : await supabase.from('city_buildings').insert(payload);
+    setCityEditorBusy(false);
+    if(result.error){setNotice('Could not publish building: '+result.error.message);return;}
+    setCityEditor(null);
+    const {data,error}=await supabase.from('city_buildings').select('*').order('y').order('x');
+    if(!error)setCityStructures((data||[]).filter(b=>publicCityBuildingTypes.includes(b.building_type)));
+    setNotice('City building published to every player.');
+  }
+  async function removeCityBuilding() {
+    if(!isCityAdmin||!cityEditor?.record)return;
+    setCityEditorBusy(true);
+    const {error}=await supabase.from('city_buildings').delete().eq('id',cityEditor.record.id);
+    setCityEditorBusy(false);
+    if(error){setNotice('Could not remove building: '+error.message);return;}
+    setCityEditor(null);
+    const {data}=await supabase.from('city_buildings').select('*').order('y').order('x');
+    setCityStructures((data||[]).filter(b=>publicCityBuildingTypes.includes(b.building_type)));
+  }
+
+  useEffect(() => { if(session?.user?.id) refreshFamilyNetwork(); }, [session?.user?.id]);
+  useEffect(() => { if(tab==='family'&&session?.user?.id) refreshFamilyNetwork(); }, [tab]);
+
+  useEffect(() => {
+    if (!session?.user?.id) return;
+    const channel = supabase
+      .channel('mf-family-live-updates')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'family_battles' }, () => {
+        refreshFamilyNetwork();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'family_memberships' }, () => {
+        refreshFamilyNetwork();
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [session?.user?.id]);
+
+
+  useEffect(() => {
+    if (!session?.user?.id || !saveReady) return;
+    const timer = setTimeout(async () => {
+      const save_data = { cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, activeFamilyBattle, selectedBattleMembers, battleHistory, tab, activeJob, familyMembers, incomeCollectedAt, crimeCooldowns, crimeArrests, jailUntil, criminalRecord };
+      if (economyMode==='wallet') {
+        const { cash: ignoredCash, ...nonEconomicSaveData } = save_data;
+        const { error } = await supabase.rpc('save_player_non_economic_state',{p_save_data:nonEconomicSaveData});
+        if (error) console.error('Safe game save failed:', error.message);
+      } else {
+        const { error } = await supabase.from('game_saves').upsert({
+          user_id: session.user.id, save_data, updated_at: new Date().toISOString()
+        });
+        if (error) console.error('Game save failed:', error.message);
+      }
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [session?.user?.id, saveReady, economyMode, cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, activeFamilyBattle, selectedBattleMembers, battleHistory, tab, activeJob, familyMembers, incomeCollectedAt, crimeCooldowns, crimeArrests, jailUntil, criminalRecord]);
+
+  useEffect(() => {
+    if (!activeJob && !territoryOperation && !pendingRaid && !activeFamilyBattle && !territories.some(t=>t.controlled) && jailUntil<=Date.now()) return;
+    const timer = setInterval(() => setJobNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [activeJob, territoryOperation, pendingRaid, activeFamilyBattle, territories, jailUntil]);
+
+  const incomeRateFor = building => {
+    const rates = { Business: 120, Operations: 80, Security: 45, Storage: 65, HQ: 0 };
+    return (building.marketRate ?? rates[building.type] ?? 50) * (building.level || 1);
+  };
+  const territoryIncomePerHour = territories.filter(t=>t.controlled).reduce((sum,t)=>sum+t.income,0);
+  const familyPower = respect + buildings.reduce((sum,b)=>sum+(b.level||1)*12,0) + familyMembers.reduce((sum,m)=>sum+(m.level||1)*10,0);
+  const incomePerHour = buildings.reduce((total, building) => total + incomeRateFor(building), 0) + territoryIncomePerHour;
+  useEffect(() => {
+    if (!saveReady) return;
+    if(economyMode==='wallet'){
+      let cancelled=false;
+      const syncTerritories=async()=>{
+        const {data,error}=await supabase.rpc('refresh_territory_state_wallet_v1');
+        if(cancelled)return;
+        if(error){console.warn('Territory state sync:',error.message);return;}
+        if(Array.isArray(data?.territories))setTerritories(current=>JSON.stringify(current)===JSON.stringify(data.territories)?current:data.territories);
+        if(data && 'pendingRaid' in data){
+          const nextRaid=data.pendingRaid&&data.pendingRaid!=='null'?data.pendingRaid:null;
+          setPendingRaid(current=>JSON.stringify(current)===JSON.stringify(nextRaid)?current:nextRaid);
+        }
+      };
+      syncTerritories();
+      const timer=setInterval(syncTerritories,10000);
+      return ()=>{cancelled=true;clearInterval(timer);};
+    }
+    const timer = setInterval(() => {
+      const now = Date.now();
+      if (pendingRaid) {
+        if (now >= pendingRaid.deadline) {
+          const lost = territories.find(t=>t.id===pendingRaid.territoryId);
+          setTerritories(list=>list.map(t=>t.id===pendingRaid.territoryId?{...t,controlled:false,nextRaidAt:null}:t));
+          setPendingRaid(null);
+          if (lost) setNotice('The '+lost.rival+' pushed your crew out of '+lost.name+'. You lost control and its hourly income.');
+        }
+        return;
+      }
+      const due = territories.find(t=>t.controlled && Number.isFinite(t.nextRaidAt) && t.nextRaidAt<=now);
+      if (due) {
+        const enemyPower = due.defense + 20 + Math.max(0,(due.defenseLevel||1)-1)*15;
+        setPendingRaid({territoryId:due.id,startedAt:now,deadline:now+90000,enemyPower});
+        setNotice('WARNING! '+due.rival+' is attacking '+due.name+'. Defend it within 90 seconds!');
+      }
+    },1000);
+    return () => clearInterval(timer);
+  }, [saveReady, economyMode, session?.user?.id]);
+
+  useEffect(() => {
+    if (!saveReady || economyMode==='wallet') return;
+    const legacy = territories.some(t=>t.controlled && !Number.isFinite(t.nextRaidAt));
+    if (legacy) setTerritories(list=>list.map(t=>t.controlled && !Number.isFinite(t.nextRaidAt)?{...t,nextRaidAt:Date.now()+180000}:t));
+  }, [saveReady, territories]);
+
+
+  useEffect(() => {
+    if (!session?.user?.id || !saveReady || incomePerHour <= 0) return;
+    if (economyMode === 'wallet') {
+      let cancelled = false;
+      const collectServerIncome = async () => {
+        const {data,error}=await supabase.rpc('claim_passive_income_wallet_v1',{p_request_id:crypto.randomUUID()});
+        if(cancelled)return;
+        if(error){console.warn('Server passive income claim:',error.message);return;}
+        if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+        if(Number(data?.amount)>0){
+          setNotice("Your businesses and territories generated $"+Number(data.amount).toLocaleString("en-US")+" while you were away.");
+        }
+      };
+      collectServerIncome();
+      const timer=setInterval(collectServerIncome,60*60*1000);
+      return ()=>{cancelled=true;clearInterval(timer);};
+    }
+    const collectIncome = () => {
+      const now = Date.now();
+      const elapsed = Math.min(Math.max(0, now - incomeCollectedAt), 8 * 60 * 60 * 1000);
+      const earned = Math.floor(elapsed * incomePerHour / 3600000);
+      if (earned > 0) {
+        setCash(value => value + earned);
+        setIncomeCollectedAt(now);
+        setNotice("Your businesses generated $" + earned.toLocaleString("en-US") + " while you were away.");
+      }
+    };
+    collectIncome();
+    const timer = setInterval(collectIncome, 10000);
+    return () => clearInterval(timer);
+  }, [session?.user?.id, saveReady, economyMode, incomePerHour, incomeCollectedAt]);
+
+
+  const active = buildings.find(b => b.id === selected);
+  const interiorProfile = insideBuilding ? getInteriorProfile(insideBuilding) : interiorProfiles.HQ;
+  const activeInteriorRoom = interiorProfile.rooms.find(room=>room.id===interiorRoom) || interiorProfile.rooms[0];
+  const plot = landPlots.find(p => p.id === selectedPlot);
+  const cost = active ? active.level * 2500 : 2500;
+  const landCost = 3000;
+  const buildingOptions = [{name:'Nightclub',type:'Business',icon:'♫',cost:4500},{name:'Garage',type:'Operations',icon:'⚒',cost:4000},{name:'Safehouse',type:'Security',icon:'◆',cost:3500},{name:'Warehouse',type:'Storage',icon:'▦',cost:5000}];
+  const marketOptions = [
+    {id:'laundromat',name:'Laundromat',type:'Business',icon:'◉',cost:6500,rate:190,requiredRespect:10,description:'A quiet cash business with steady neighborhood traffic.'},
+    {id:'jewelry',name:'Jewelry Workshop',type:'Business',icon:'◇',cost:14000,rate:420,requiredRespect:30,description:'Turn precious metals into a high-value family enterprise.'},
+    {id:'car-dealer',name:'Motor Company',type:'Operations',icon:'▰',cost:18000,rate:520,requiredRespect:45,description:'A legitimate showroom with a profitable service network.'},
+    {id:'fashion',name:'Tailor House',type:'Business',icon:'✂',cost:26000,rate:760,requiredRespect:65,description:'Build a respected clothing label across the district.'},
+    {id:'bank',name:'Private Bank',type:'Business',icon:'＄',cost:65000,rate:1800,requiredRespect:100,description:'The first pillar of a true financial empire.'}
+  ];
+  const freeOwnedPlot = landPlots.find(p=>p.owned && !p.built);
+  async function walletPropertyMutation(action,plotId=null,buildingId=null,assetCode=null) {
+    const {data,error}=await supabase.rpc('mutate_property_wallet_v1',{
+      p_action:action,p_plot_id:plotId,p_building_id:buildingId,p_asset_code:assetCode,p_request_id:crypto.randomUUID()
+    });
+    if(error){setNotice('Property transaction failed: '+error.message);return null;}
+    if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+    if(Array.isArray(data?.buildings))setBuildings(data.buildings);
+    if(Array.isArray(data?.landPlots))setLandPlots(data.landPlots);
+    return data;
+  }
+  async function buyLand() {
+    if (!plot) { setNotice('Select a land plot first.'); return; }
+    if(economyMode==='wallet'){
+      const result=await walletPropertyMutation('buy_land',plot.id);
+      if(result)setNotice('Land acquired. Choose a property to build.');
+      return;
+    }
+    if (cash < landCost) { setNotice('Not enough cash to buy this land.'); return; }
+    setCash(v => v - landCost);
+    setLandPlots(list => list.map(p => p.id === plot.id ? {...p, owned:true} : p));
+    setNotice('Land acquired. Choose a property to build.');
+  }
+  async function construct(option) {
+    if (!plot?.owned) { setNotice('Buy this land before constructing.'); return; }
+    if(economyMode==='wallet'){
+      const code=({Nightclub:'nightclub',Garage:'garage',Safehouse:'safehouse',Warehouse:'warehouse'})[option.name];
+      const result=await walletPropertyMutation('construct',plot.id,null,code);
+      if(result){const created=result.buildings?.[result.buildings.length-1];if(created)setSelected(created.id);setSelectedPlot(null);setNotice(`${option.name} is now under your control.`);}
+      return;
+    }
+    if (cash < option.cost) { setNotice('Not enough cash to construct this property.'); return; }
+    const id = Math.max(0,...buildings.map(b=>b.id))+1;
+    setCash(v => v - option.cost);
+    setBuildings(list => [...list,{id,name:option.name,type:option.type,level:1,x:plot.x,y:plot.y,icon:option.icon,purchasePrice:option.cost}]);
+    setLandPlots(list => list.map(p => p.id === plot.id ? {...p,built:true} : p));
+    setSelected(id); setSelectedPlot(null);
+    setNotice(`${option.name} is now under your control.`);
+  }
+  async function buyMarketBusiness(option) {
+    if(economyMode==='wallet'){
+      const targetPlot=freeOwnedPlot;
+      if(!targetPlot){setNotice('Buy and secure an empty plot on the city map first.');return;}
+      const result=await walletPropertyMutation('buy_market_business',targetPlot.id,null,option.id);
+      if(result){
+        const created=result.buildings?.[result.buildings.length-1];
+        if(created)setSelected(created.id);
+        if(Number.isFinite(Number(result.respect)))setRespect(Number(result.respect));
+        setTab('empire');
+        setNotice(option.name+' acquired. Your new asset is now part of the family portfolio.');
+      }
+      return;
+    }
+    const targetPlot = freeOwnedPlot;
+    if (respect < option.requiredRespect) { setNotice('Requires '+option.requiredRespect+' Respect to acquire '+option.name+'.'); return; }
+    if (!targetPlot) { setNotice('Buy and secure an empty plot on the city map first.'); return; }
+    if (cash < option.cost) { setNotice('Not enough cash to acquire this business.'); return; }
+    const id = Math.max(0,...buildings.map(b=>b.id))+1;
+    setCash(v=>v-option.cost);
+    setBuildings(list=>[...list,{id,name:option.name,type:option.type,level:1,x:targetPlot.x,y:targetPlot.y,icon:option.icon,purchasePrice:option.cost,marketId:option.id,marketRate:option.rate}]);
+    setLandPlots(list=>list.map(p=>p.id===targetPlot.id?{...p,built:true}:p));
+    setSelected(id); setTab('empire');
+    setNotice(option.name+' acquired. Your new asset is now part of the family portfolio.');
+  }
+  async function sellProperty(buildingId) {
+    const target=buildings.find(b=>b.id===buildingId);
+    if (!target || target.type==='HQ') return;
+    if(economyMode==='wallet'){
+      const result=await walletPropertyMutation('sell_property',null,buildingId);
+      if(result){if(selected===buildingId)setSelected(buildings.find(b=>b.type==='HQ')?.id ?? null);setNotice(target.name+' sold. The land remains in your control.');}
+      return;
+    }
+    const base=target.purchasePrice || ({Business:4500,Operations:4000,Security:3500,Storage:5000}[target.type] || 3000);
+    const resale=Math.max(500,Math.round(base*.55+Math.max(0,(target.level||1)-1)*1250));
+    setCash(v=>v+resale);
+    setBuildings(list=>list.filter(b=>b.id!==buildingId));
+    setLandPlots(list=>list.map(p=>p.x===target.x && p.y===target.y?{...p,owned:true,built:false}:p));
+    if(selected===buildingId)setSelected(buildings.find(b=>b.type==='HQ')?.id ?? null);
+    setNotice(target.name+' sold for $'+resale.toLocaleString('en-US')+'. The land remains in your control.');
+  }
+  async function challengeTerritory(territoryId) {
+    const target=territories.find(t=>t.id===territoryId);
+    if(!target || target.controlled || territoryOperation || activeJob || pendingRaid || activeFamilyBattle) return;
+    if(economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('mutate_territory_wallet_v1',{p_action:'start',p_territory_id:territoryId,p_request_id:crypto.randomUUID()});
+      if(error){setNotice(error.message);return;}
+      if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+      if(Array.isArray(data?.territories))setTerritories(data.territories);
+      setTerritoryOperation(data.territoryOperation&&data.territoryOperation!=='null'?data.territoryOperation:null);
+      setPendingRaid(data.pendingRaid&&data.pendingRaid!=='null'?data.pendingRaid:null);
+      setJobNow(Date.now());setNotice('Your crew is moving into '+target.name+'. Keep the operation alive until they report back.');return;
+    }
+    if(respect<target.requiredRespect){setNotice('You need '+target.requiredRespect+' Respect before challenging this district.');return;}
+    if(cash<target.cost){setNotice('Not enough cash to fund this territory operation.');return;}
+    if(familyMembers.length<1){setNotice('Recruit at least one family specialist before taking territory.');return;}
+    if(familyPower<target.defense){setNotice('The rival family is too strong. Build more power and return.');return;}
+    const startedAt=Date.now();
+    const durationMs=18000+Math.ceil(target.defense/20)*1000;
+    setCash(v=>v-target.cost);
+    setTerritoryOperation({territoryId,startedAt,endsAt:startedAt+durationMs,powerAtLaunch:familyPower});
+    setJobNow(startedAt);
+    setNotice('Your crew is moving into '+target.name+'. Keep the operation alive until they report back.');
+  }
+  async function claimTerritory() {
+    if(!territoryOperation || Date.now()<territoryOperation.endsAt) return;
+    const target=territories.find(t=>t.id===territoryOperation.territoryId);
+    if(economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('mutate_territory_wallet_v1',{
+        p_action:'claim',p_territory_id:null,p_request_id:crypto.randomUUID()
+      });
+      if(error){setNotice(error.message);return;}
+      if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+      if(Number.isFinite(Number(data?.respect)))setRespect(Number(data.respect));
+      if(Array.isArray(data?.territories))setTerritories(data.territories);
+      setTerritoryOperation(null);
+      setNotice('District secured! '+(target?.name||'Territory')+' now belongs to your family. +$'+Number(data?.reward||0).toLocaleString('en-US')+' and +'+Number(data?.respect_reward||0)+' Respect.');
+      return;
+    }
+    if(!target || target.controlled){setTerritoryOperation(null);return;}
+    setTerritories(list=>list.map(t=>t.id===target.id?{...t,controlled:true,defenseLevel:t.defenseLevel||1,localDefense:t.localDefense||t.defense,nextRaidAt:Date.now()+180000}:t));
+    setCash(v=>v+target.reward);
+    setRespect(v=>v+target.respectReward);
+    setTerritoryOperation(null);
+    setNotice('District secured! '+target.name+' now belongs to your family. +$'+target.reward.toLocaleString('en-US')+' and +'+target.respectReward+' Respect.');
+  }
+  async function defendTerritory() {
+    if(!pendingRaid) return;
+    const target=territories.find(t=>t.id===pendingRaid.territoryId);
+    if(economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('mutate_territory_wallet_v1',{p_action:'defend',p_territory_id:null,p_request_id:crypto.randomUUID()});
+      if(error){setNotice(error.message);return;}
+      if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+      if(Number.isFinite(Number(data?.respect)))setRespect(Number(data.respect));
+      if(Array.isArray(data?.territories))setTerritories(data.territories);
+      setPendingRaid(null);
+      if(Number(data?.respect_reward)>0)setNotice('Defense successful! '+(target?.name||'Your territory')+' held against '+(target?.rival||'the rival crew')+'. Your crew earned a defense bonus.');
+      else setNotice('Defense failed. '+(target?.rival||'The rival crew')+' seized '+(target?.name||'the territory')+'.');
+      return;
+    }
+    if(!target || !target.controlled){setPendingRaid(null);return;}
+    const defense=target.localDefense||target.defense||0;
+    if(defense>=pendingRaid.enemyPower){
+      setTerritories(list=>list.map(t=>t.id===target.id?{...t,nextRaidAt:Date.now()+300000}:t));
+      setCash(v=>v+Math.round(target.income*0.5));
+      setRespect(v=>v+3);
+      setNotice('Defense successful! '+target.name+' held against '+target.rival+'. Your crew earned a defense bonus.');
+    } else {
+      setTerritories(list=>list.map(t=>t.id===target.id?{...t,controlled:false,nextRaidAt:null}:t));
+      setNotice('Defense failed. '+target.rival+' seized '+target.name+'. Reinforce your districts before the next attack.');
+    }
+    setPendingRaid(null);
+  }
+  const battleOpponents = [
+    {id:'harbor',name:'Harbor Kings',district:'The Old Docks',power:55,requiredRespect:0,cost:500,reward:2200,respectReward:8},
+    {id:'redcrown',name:'Red Crown',district:'Central Market',power:105,requiredRespect:25,cost:1800,reward:6200,respectReward:22},
+    {id:'blackhand',name:'The Black Hand',district:'Uptown Heights',power:185,requiredRespect:70,cost:4500,reward:14500,respectReward:48}
+  ];
+  const combatPower = member => ({Enforcer:30,Driver:19,Accountant:13}[member.role]||10)*(member.level||1);
+  const selectedPower = familyMembers.filter(m=>selectedBattleMembers.includes(m.id)).reduce((n,m)=>n+combatPower(m),0)+Math.floor(respect*.15);
+  function toggleBattleMember(memberId) {
+    setSelectedBattleMembers(list=>list.includes(memberId)?list.filter(id=>id!==memberId):list.length>=3?list:[...list,memberId]);
+  }
+  async function launchFamilyBattle(opponent) {
+    if(activeFamilyBattle||activeJob||territoryOperation||pendingRaid)return;
+    if(economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('mutate_family_battle_wallet_v1',{p_action:'start',p_opponent_id:opponent.id,p_selected_member_ids:selectedBattleMembers,p_request_id:crypto.randomUUID()});
+      if(error){setNotice(error.message);return;}
+      if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+      setActiveFamilyBattle(data.activeFamilyBattle);
+      setJobNow(Date.now());setNotice('Your strike team is moving against '+opponent.name+'. The outcome will be ready in 16 seconds.');return;
+    }
+    const squad=familyMembers.filter(m=>selectedBattleMembers.includes(m.id));
+    if(!squad.length){setNotice('Choose at least one family member for the strike team.');return;}
+    if(respect<opponent.requiredRespect){setNotice('Your family needs '+opponent.requiredRespect+' Respect to challenge '+opponent.name+'.');return;}
+    if(cash<opponent.cost){setNotice('Not enough cash to prepare this family operation.');return;}
+    const power=squad.reduce((n,m)=>n+combatPower(m),0)+Math.floor(respect*.15);
+    const startedAt=Date.now();
+    const won=power>=opponent.power;
+    setCash(v=>v-opponent.cost);
+    setActiveFamilyBattle({opponentId:opponent.id,opponentName:opponent.name,startedAt,endsAt:startedAt+16000,teamIds:squad.map(m=>m.id),teamNames:squad.map(m=>m.name),teamPower:power,enemyPower:opponent.power,won,reward:opponent.reward,respectReward:opponent.respectReward});
+    setJobNow(startedAt);
+    setNotice('Your strike team is moving against '+opponent.name+'. The outcome will be ready in 16 seconds.');
+  }
+  async function claimFamilyBattle() {
+    if(!activeFamilyBattle || Date.now()<activeFamilyBattle.endsAt) return;
+    const battle=activeFamilyBattle;
+    if(economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('mutate_family_battle_wallet_v1',{
+        p_action:'claim',p_opponent_id:null,p_selected_member_ids:null,p_request_id:crypto.randomUUID()
+      });
+      if(error){setNotice(error.message);return;}
+      if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+      if(Number.isFinite(Number(data?.respect)))setRespect(Number(data.respect));
+      if(Array.isArray(data?.battleHistory))setBattleHistory(data.battleHistory);
+      setActiveFamilyBattle(null);
+      if(data?.won){
+        setNotice('Victory over '+battle.opponentName+'! The family earned $'+Number(data.reward||0).toLocaleString('en-US')+' and '+Number(data.respect_reward||0)+' Respect.');
+      }else{
+        setNotice('The strike team was pushed back by '+battle.opponentName+'. Your crew lost 2 Respect.');
+      }
+      return;
+    }
+    if(battle.won){
+      setCash(v=>v+battle.reward);
+      setRespect(v=>v+battle.respectReward);
+      setNotice('Victory over '+battle.opponentName+'! The family earned $'+battle.reward.toLocaleString('en-US')+' and '+battle.respectReward+' Respect.');
+    } else {
+      setRespect(v=>Math.max(0,v-2));
+      setNotice('The strike team was pushed back by '+battle.opponentName+'. Your crew escaped, but the family lost 2 Respect.');
+    }
+    setBattleHistory(list=>[{id:Date.now(),opponent:battle.opponentName,won:battle.won,power:battle.teamPower,enemyPower:battle.enemyPower,at:Date.now()},...list].slice(0,8));
+    setActiveFamilyBattle(null);
+  }
+  async function fortifyTerritory(territoryId) {
+    const target=territories.find(t=>t.id===territoryId);
+    if(!target || !target.controlled) return;
+    if(economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('mutate_territory_wallet_v1',{p_action:'fortify',p_territory_id:territoryId,p_request_id:crypto.randomUUID()});
+      if(error){setNotice(error.message);return;}
+      if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+      if(Array.isArray(data?.territories))setTerritories(data.territories);
+      setNotice(target.name+' reinforced. District defense increased by 25 PWR.');return;
+    }
+    const level=target.defenseLevel||1;
+    const cost=level*3000;
+    if(cash<cost){setNotice('Not enough cash to reinforce this district.');return;}
+    setCash(v=>v-cost);
+    setTerritories(list=>list.map(t=>t.id===territoryId?{...t,defenseLevel:level+1,localDefense:(t.localDefense||t.defense||25)+25}:t));
+    setNotice(target.name+' reinforced. District defense increased by 25 PWR.');
+  }
+  async function upgradeProperty(buildingId) {
+    const target = buildings.find(b => b.id === buildingId);
+    if (!target) return;
+    if(economyMode==='wallet'){
+      const result=await walletPropertyMutation('upgrade_property',null,buildingId);
+      if(result){setRespect(Number(result.respect)||0);setNotice(`${target.name} upgraded. The family grows stronger.`);}
+      return;
+    }
+    const upgradeCost = (target.level || 1) * 2500;
+    if (cash < upgradeCost) { setNotice('Not enough cash for this upgrade. Complete a job first.'); return; }
+    setCash(v => v - upgradeCost);
+    setBuildings(list => list.map(b => b.id === buildingId ? { ...b, level: (b.level || 1) + 1 } : b));
+    setNotice(`${target.name} upgraded. The family grows stronger.`);
+    setRespect(v => v + 10);
+  }
+  function upgrade() { upgradeProperty(selected); }
+  const recruitmentOptions = [
+    { role: 'Driver', title: 'Getaway Driver', cost: 2500, icon: '▰', perk: 'Cuts job time by 10%', description: 'Knows every alley and escape route.' },
+    { role: 'Enforcer', title: 'Street Enforcer', cost: 4000, icon: '◆', perk: '+20% respect from jobs', description: 'Makes the family name carry weight.' },
+    { role: 'Accountant', title: 'Family Accountant', cost: 5000, icon: '＄', perk: '+15% cash from jobs', description: 'Keeps the books and finds extra profit.' }
+  ];
+  async function recruitMember(option) {
+    if (familyMembers.length >= 5) { setNotice('Your crew is full. Five members maximum for now.'); return; }
+    if(economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('mutate_family_crew_wallet_v1',{p_action:'recruit',p_role:option.role,p_member_id:null,p_request_id:crypto.randomUUID()});
+      if(error){setNotice(error.message==='NOT_ENOUGH_CASH'?'Not enough cash to recruit this member.':error.message);return;}
+      if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+      if(Array.isArray(data?.familyMembers))setFamilyMembers(data.familyMembers);
+      setNotice((data?.member?.name||'A specialist')+' joined the family.');return;
+    }
+    if (cash < option.cost) { setNotice('Not enough cash to recruit this member.'); return; }
+    const names = { Driver: ['Louie Fastlane','Mickey Wheels','Joey Shortcut'], Enforcer: ['Big Sal','Rocco Iron','Vinnie Knuckles'], Accountant: ['Eddie Ledger','Frank Numbers','Nicky Books'] };
+    const used = familyMembers.filter(m => m.role === option.role).length;
+    const name = names[option.role][used % names[option.role].length];
+    setCash(v => v - option.cost);
+    setFamilyMembers(list => [...list, { id: Date.now(), name, role: option.role, icon: option.icon, level: 1 }]);
+    setNotice(`${name} joined the family.`);
+  }
+
+  async function trainMember(memberId) {
+    const member = familyMembers.find(m => m.id === memberId);
+    if (!member) return;
+    if(economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('mutate_family_crew_wallet_v1',{p_action:'train',p_role:null,p_member_id:Number(memberId),p_request_id:crypto.randomUUID()});
+      if(error){setNotice(error.message==='NOT_ENOUGH_CASH'?'Not enough cash to train this specialist.':error.message);return;}
+      if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+      if(Array.isArray(data?.familyMembers))setFamilyMembers(data.familyMembers);
+      setNotice(member.name+' training completed.');return;
+    }
+    const level = member.level || 1;
+    const trainingCost = 1500 * level;
+    if (cash < trainingCost) { setNotice('Not enough cash to train this specialist.'); return; }
+    setCash(v => v - trainingCost);
+    setFamilyMembers(list => list.map(m => m.id === memberId ? { ...m, level: level + 1 } : m));
+    setNotice(`${member.name} trained to level ${level + 1}. Their specialty is stronger now.`);
+  }
+
+  const availableJobs = [
+    { id: 'car-theft', title: 'Steal a Parked Car', description: 'Take a parked car across the district. Your first step into the city’s underworld.', duration: 18000, cashReward: 1200, respectReward: 3, difficulty: 'STARTER', icon: '▰', scene:'car' },
+    { id: 'protection-run', title: 'Collect Protection Money', description: "Collect the family's dues from a local business in Little Italy.", duration: 12000, cashReward: 1800, respectReward: 5, difficulty: 'LOW', icon: '◆', scene:'protection' },
+    { id: 'night-delivery', title: 'Night Delivery', description: 'Move a discreet package across the district before sunrise.', duration: 25000, cashReward: 3500, respectReward: 10, difficulty: 'MEDIUM', icon: '▣', scene:'delivery' },
+    { id: 'rival-surveillance', title: 'Watch the Rivals', description: 'Keep an eye on a rival crew and bring back useful information.', duration: 40000, cashReward: 6000, respectReward: 18, difficulty: 'HIGH', icon: '◉', scene:'surveillance' }
+  ];
+
+  function jobLock(job) {
+    if (job.id === 'protection-run' && respect < 3) return 'Requires 3 Respect · complete a street job first';
+    if (job.id === 'night-delivery' && (respect < 8 || !landPlots.some(p => p.owned || p.built))) return 'Requires 8 Respect and your first owned plot';
+    if (job.id === 'rival-surveillance' && (respect < 15 || familyMembers.length < 1)) return 'Requires 15 Respect and at least one crew member';
+    return '';
+  }
+
+  const storyObjective = (() => {
+    const ownsLand = landPlots.some(p => p.owned || p.built);
+    if (!ownsLand) return {
+      chapter: 'CHAPTER 01 · THE STREETS',
+      title: 'Earn $3,000 to buy your first plot',
+      detail: 'Make your name on the streets. Buy a piece of Little Italy and turn it into your first hideout.',
+      progress: Math.min(100, Math.round(cash / 3000 * 100)),
+      status: '$ ' + cash.toLocaleString('en-US') + ' / $ 3,000'
+    };
+    if (buildings.length < 2) return {
+      chapter: 'CHAPTER 02 · A PLACE TO CALL YOUR OWN',
+      title: 'Build your first street business',
+      detail: 'Your land is secured. Put it to work by constructing a business or operation.',
+      progress: 0,
+      status: '0 / 1 BUSINESS BUILT'
+    };
+    if (familyMembers.length === 0) return {
+      chapter: 'CHAPTER 03 · THE INNER CIRCLE',
+      title: 'Recruit your first specialist',
+      detail: 'A growing operation needs trusted people. Bring a driver, enforcer or accountant into the family.',
+      progress: 0,
+      status: '0 / 1 CREW RECRUITED'
+    };
+    if (respect < 50) return {
+      chapter: 'CHAPTER 04 · A NAME IN THE CITY',
+      title: 'Earn 50 Respect',
+      detail: 'Your first crew member is in. Complete jobs and make the other families take notice.',
+      progress: Math.min(100, Math.round(respect / 50 * 100)),
+      status: respect.toLocaleString('en-US') + ' / 50 RESPECT'
+    };
+    if (buildings.length < 5) return {
+      chapter: 'CHAPTER 05 · THE RISING FAMILY',
+      title: 'Expand to four family properties',
+      detail: 'The streets know your name. Secure more plots, expand your operations and build the infrastructure of a serious organisation.',
+      progress: Math.min(100, Math.round((buildings.length - 1) / 4 * 100)),
+      status: Math.max(0, buildings.length - 1) + ' / 4 PROPERTIES'
+    };
+    const empireAssets = ['jewelry','car-dealer','fashion','bank'];
+    const ownedEmpireAssets = empireAssets.filter(id => buildings.some(b => b.marketId === id)).length;
+    if (ownedEmpireAssets < empireAssets.length) return {
+      chapter: 'CHAPTER 06 · THE ECONOMIC EMPIRE',
+      title: 'Build your legitimate business empire',
+      detail: 'Move beyond the streets. Acquire a Jewelry Workshop, Motor Company, Tailor House and Private Bank. Each business needs an empty owned plot, enough cash and the required Respect.',
+      progress: Math.round(ownedEmpireAssets / empireAssets.length * 100),
+      status: ownedEmpireAssets + ' / 4 KEY BUSINESSES · JEWELRY · MOTOR · FASHION · BANK'
+    };
+    return {
+      chapter: 'CHAPTER 07 · THE DON OF NEW YORK',
+      title: 'Your empire is established',
+      detail: 'You own the four pillars of a legitimate empire. Keep expanding your portfolio, defending your districts and building your family’s influence across the city.',
+      progress: 100,
+      status: '4 / 4 KEY BUSINESSES · EMPIRE ESTABLISHED'
+    };
+  })();
+
+  async function saveInflationConfig() {
+    if(!isCityAdmin || inflationBusy) return;
+    const config={};
+    for(const [key,label] of inflationConfigFields){
+      const raw=inflationConfigDraft[key];
+      if(raw===undefined || String(raw).trim()==='' || !Number.isFinite(Number(raw))){
+        setInflationMessage('Complete every automatic setting with a valid number: '+label);return;
+      }
+      config[key]=Number(raw);
+    }
+    setInflationBusy(true);setInflationMessage('');
+    const {error}=await supabase.rpc('admin_configure_city_inflation_engine',{p_config:config});
+    if(error){setInflationMessage(error.message||'The server rejected the automatic configuration.');setInflationBusy(false);return;}
+    const {data:settings}=await supabase.from('city_inflation_settings').select('mode,monthly_rate,automatic_engine_enabled,next_calculation_at,updated_at,automatic_config,wallet_ledger_authoritative').eq('singleton',true).maybeSingle();
+    if(settings)setInflationSettings(settings);
+    setInflationMessage('Automatic calculation rules saved. You can now select Automatic mode; the engine will wait for sufficient real economic data.');
+    setInflationBusy(false);
+  }
+
+  useEffect(()=>{
+    if(!session?.user?.id||!isCityAdmin)return;
+    let alive=true;
+    supabase.from('municipal_economy_settings').select('commercial_conversion_fee').eq('singleton',true).maybeSingle()
+      .then(({data})=>{if(alive&&data)setConversionFeeDraft(data.commercial_conversion_fee==null?'':String(data.commercial_conversion_fee));});
+    return ()=>{alive=false;};
+  },[session?.user?.id,isCityAdmin]);
+
+  useEffect(()=>{
+    if(!session?.user?.id||!isCityAdmin)return;
+    let alive=true;
+    supabase.from('taxi_economy_settings').select('daily_base_per_active_taxi,completed_ride_fare,driver_share_percent').eq('singleton',true).maybeSingle()
+      .then(({data})=>{if(alive&&data){setTaxiDailyBaseDraft(data.daily_base_per_active_taxi==null?'':String(data.daily_base_per_active_taxi));setTaxiRideFareDraft(data.completed_ride_fare==null?'':String(data.completed_ride_fare));setTaxiDriverShareDraft(data.driver_share_percent==null?'':String(data.driver_share_percent));}});
+    return ()=>{alive=false;};
+  },[session?.user?.id,isCityAdmin]);
+
+  async function saveTaxiRates(){
+    if(!isCityAdmin||inflationBusy||taxiDailyBaseDraft.trim()===''||taxiRideFareDraft.trim()===''||taxiDriverShareDraft.trim()==='')return;
+    const base=Number(taxiDailyBaseDraft),fare=Number(taxiRideFareDraft),driverShare=Number(taxiDriverShareDraft);
+    if(!Number.isSafeInteger(base)||base<0||!Number.isSafeInteger(fare)||fare<0||!Number.isFinite(driverShare)||driverShare<0||driverShare>100){setTaxiRateMessage('Enter valid non-negative rates and a driver share from 0 to 100%.');return;}
+    setInflationBusy(true);setTaxiRateMessage('');
+    const {error}=await supabase.rpc('admin_set_taxi_economy_v2',{p_daily_base:base,p_ride_fare:fare,p_driver_share_percent:driverShare});
+    setInflationBusy(false);setTaxiRateMessage(error?error.message:'Taxi economy rates saved. Ride revenue is now split between the driver and company.');
+  }
+
+  async function saveCommercialConversionFee(){
+    if(!isCityAdmin||inflationBusy||conversionFeeDraft.trim()==='')return;
+    const fee=Number(conversionFeeDraft);
+    if(!Number.isSafeInteger(fee)||fee<0){setConversionFeeMessage('Enter a whole non-negative amount.');return;}
+    setInflationBusy(true);setConversionFeeMessage('');
+    const {data,error}=await supabase.rpc('admin_set_commercial_conversion_fee',{p_fee:fee});
+    if(error){setConversionFeeMessage(error.message||'The server rejected the fee.');setInflationBusy(false);return;}
+    setConversionFeeMessage('Municipal conversion fee saved.');
+    setInflationBusy(false);
+  }
+
+  async function saveInflationMode(mode) {
+    if(!isCityAdmin || inflationBusy) return;
+    const parsedRate=Number(inflationRateDraft);
+    if(mode==='manual' && (inflationRateDraft.trim()==='' || !Number.isFinite(parsedRate) || parsedRate<0)){
+      setInflationMessage('Enter a valid non-negative monthly percentage first.');
+      return;
+    }
+    setInflationBusy(true);
+    setInflationMessage('');
+    const {data,error}=await supabase.rpc('admin_set_city_inflation',{
+      p_mode:mode,
+      p_monthly_rate:mode==='manual'?parsedRate:null,
+      p_note:mode==='manual'?'Manual monthly inflation rate set from root admin panel':'Mode changed from root admin panel'
+    });
+    if(error){
+      setInflationMessage(error.message||'The server rejected the change. The previous mode remains active.');
+      setInflationBusy(false);
+      return;
+    }
+    const [{data:settings},{data:history}]=await Promise.all([
+      supabase.from('city_inflation_settings').select('mode,monthly_rate,automatic_engine_enabled,next_calculation_at,updated_at,automatic_config,wallet_ledger_authoritative').eq('singleton',true).maybeSingle(),
+      supabase.from('city_inflation_periods').select('period_start,mode,monthly_rate,status').eq('status','applied').order('period_start',{ascending:false}).limit(12)
+    ]);
+    if(settings) setInflationSettings(settings);
+    if(history) setInflationHistory([...history].reverse());
+    setInflationMessage(data?.success?'Inflation settings saved and confirmed by server.':'Settings saved.');
+    setInflationBusy(false);
+  }
+
+  async function refreshFamilyNetwork() {
+    if (!session?.user?.id) return;
+    const uid=session.user.id;
+    const {data:orgStatus}=await supabase.rpc('get_criminal_organization_status');
+    if(orgStatus)setCriminalOrgStatus(orgStatus);
+    const {data:membership,error:me}=await supabase.from('family_memberships').select('family_id,role').eq('user_id',uid).maybeSingle();
+    if(me){setFamilyNotice(me.message);return;}
+    if(!membership){setNetworkFamily(null);setNetworkMembers([]);}
+    else {
+      const {data:family,error:fe}=await supabase.from('families').select('*').eq('id',membership.family_id).maybeSingle();
+      if(fe){setFamilyNotice(fe.message);return;}
+      const {data:members,error:re}=await supabase.from('family_memberships').select('user_id,role,joined_at').eq('family_id',membership.family_id);
+      if(re){setFamilyNotice(re.message);return;}
+      const ids=(members||[]).map(x=>x.user_id);
+      const {data:profiles}=ids.length?await supabase.from('profiles').select('id,username').in('id',ids):{data:[]};
+      setNetworkFamily({...family,myRole:membership.role});
+      setFamilySpecialtyDraft(family.criminal_specialty||'theft');
+      setNetworkMembers((members||[]).map(x=>({...x,username:profiles?.find(p=>p.id===x.user_id)?.username||'PLAYER'})));
+    }
+    const {data:directory,error:de}=await supabase.from('families').select('id,name,leader_id,created_at').order('created_at',{ascending:false}).limit(30);
+    const {data:battles,error:be}=await supabase.from('family_battles').select('*').order('created_at',{ascending:false}).limit(30);
+    if(!be)setFamilyBattles(battles||[]);
+    if(!de){
+      setFamilyDirectory(directory||[]);
+      const familyIds=(directory||[]).map(x=>x.id);
+      if(familyIds.length){
+        const {data:allMemberships}=await supabase.from('family_memberships').select('family_id,user_id,role').in('family_id',familyIds);
+        const {data:leaders}=await supabase.from('profiles').select('id,username').in('id',(directory||[]).map(x=>x.leader_id));
+        const ranks=(directory||[]).map(x=>({id:x.id,name:x.name,leader:leaders?.find(p=>p.id===x.leader_id)?.username||'UNKNOWN',members:(allMemberships||[]).filter(m=>m.family_id===x.id).length})).sort((a,b)=>b.members-a.members||a.name.localeCompare(b.name));
+        setFamilyRankings(ranks);
+      } else setFamilyRankings([]);
+    }
+  }
+  async function saveFamilySpecialty(){
+    if(!networkFamily||networkFamily.myRole!=='leader'||criminalOrgBusy)return;
+    setCriminalOrgBusy(true);
+    const {error}=await supabase.rpc('set_family_criminal_specialty',{p_specialty:familySpecialtyDraft});
+    setCriminalOrgBusy(false);
+    if(error){setFamilyNotice(error.message);return;}
+    setFamilyNotice('Family criminal specialty updated.');await refreshFamilyNetwork();
+  }
+  async function formGangsterCrew(){
+    if(!networkFamily||criminalOrgBusy)return;
+    setCriminalOrgBusy(true);const {error}=await supabase.rpc('form_gangster_crew');setCriminalOrgBusy(false);
+    if(error){setFamilyNotice(error.message);return;}
+    setFamilyNotice('Gangster crew officially formed.');await refreshFamilyNetwork();
+  }
+  async function claimGodfather(){
+    if(criminalOrgBusy)return;setCriminalOrgBusy(true);
+    const {error}=await supabase.rpc('claim_family_godfather');setCriminalOrgBusy(false);
+    if(error){setFamilyNotice(error.message);return;}
+    setFamilyNotice('Godfather title confirmed by the server.');await refreshFamilyNetwork();
+  }
+  async function createOnlineFamily(){
+    if(!session?.user?.id)return;
+    const name=familyQuery.trim();
+    if(name.length<3||name.length>32){setFamilyNotice('Family name must contain 3 to 32 characters.');return;}
+    if(networkFamily){setFamilyNotice('Leave your current family before creating another.');return;}
+    const {data:family,error}=await supabase.from('families').insert({name,leader_id:session.user.id,created_by:session.user.id}).select().single();
+    if(error){setFamilyNotice(error.code==='23505'?'That family name is already taken.':error.message);return;}
+    const {error:je}=await supabase.from('family_memberships').insert({family_id:family.id,user_id:session.user.id,role:'leader'});
+    if(je){await supabase.from('families').delete().eq('id',family.id);setFamilyNotice(je.message);return;}
+    setFamilyQuery('');setFamilyNotice('Family created. You are its leader.');await refreshFamilyNetwork();
+  }
+  async function joinOnlineFamily(id){
+    if(!session?.user?.id||networkFamily)return;
+    const {error}=await supabase.from('family_memberships').insert({family_id:id,user_id:session.user.id,role:'member'});
+    if(error){setFamilyNotice(error.code==='23505'?'You already belong to a family.':error.message);return;}
+    setFamilyNotice('Welcome to your new family.');await refreshFamilyNetwork();
+  }
+  async function challengeOnlineFamily(targetId){
+    if(!networkFamily||networkFamily.myRole!=='leader'){setFamilyNotice('Only your online family leader can declare a war.');return;}
+    const {data,error}=await supabase.rpc('create_family_battle',{p_target_family_id:targetId});
+    if(error){setFamilyNotice(error.message);return;}
+    setFamilyNotice('War challenge sent. Waiting for the rival leader to respond.');
+    await refreshFamilyNetwork();
+  }
+  async function respondOnlineBattle(battleId,accept){
+    const {error}=await supabase.rpc('respond_family_battle',{p_battle_id:battleId,p_accept:accept});
+    if(error){setFamilyNotice(error.message);return;}
+    setFamilyNotice(accept?'War accepted. Battle result has been recorded.':'War challenge declined.');
+    await refreshFamilyNetwork();
+  }
+  async function manageOnlineMember(userId,action){
+    if(!networkFamily||networkFamily.myRole!=='leader')return;
+    const {error}=await supabase.rpc('manage_family_member',{p_family_id:networkFamily.id,p_target_user_id:userId,p_action:action});
+    if(error){setFamilyNotice(error.message);return;}
+    setFamilyNotice(action==='transfer'?'Leadership transferred successfully.':'Member removed from your family.');
+    await refreshFamilyNetwork();
+  }
+  async function leaveOnlineFamily(){
+    if(!networkFamily||networkFamily.myRole==='leader'){setFamilyNotice('The leader cannot leave yet. Leadership transfer is not available.');return;}
+    const {error}=await supabase.from('family_memberships').delete().eq('user_id',session.user.id).eq('family_id',networkFamily.id);
+    if(error){setFamilyNotice(error.message);return;}setFamilyNotice('You left the family.');await refreshFamilyNetwork();
+  }
+  async function claimJob() {
+    if (!activeJob || Date.now() < activeJob.endsAt) return;
+
+    if(activeJob.crimeType && economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('resolve_crime_operation_wallet_v1',{
+        p_operation_id:activeJob.id.replace('crime-',''),p_request_id:crypto.randomUUID()
+      });
+      if(error){setNotice(error.message||'Could not settle this operation.');return;}
+      if(Number.isFinite(Number(data.balance)))setCash(Number(data.balance));
+      if(Number.isFinite(Number(data.respect)))setRespect(Number(data.respect));
+      setCrimeArrests(Number(data.arrests)||0);
+      setCrimeCooldowns(data.cooldowns||{});
+      setJailUntil(data.jail_until?Date.parse(data.jail_until):0);
+      setCriminalRecord(Boolean(data.criminal_record));
+      setActiveJob(null);
+      if(data.caught){
+        const jailText=data.jailed
+          ? ' Prison sentence: '+Math.max(1,Math.round((Date.parse(data.jail_until)-Date.now())/3600000))+' hours.'
+          : data.police_intercepted
+            ? ' Police units intercepted the operation.'
+            : ' Fine: $'+Number(data.fine||0).toLocaleString('en-US')+'.';
+        setNotice('BUSTED BY THE POLICE · '+jailText);
+      }else{
+        setNotice('OPERATION SUCCESSFUL · +$'+Number(data.reward||0).toLocaleString('en-US')+' · +'+Number(data.respect||0)+' RESPECT.');
+      }
+      return;
+    }
+
+    if(activeJob.crimeType){
+      const crime=crimeOptions.find(x=>x.id===activeJob.crimeType);
+      if(!crime){setActiveJob(null);return;}
+      const caught=Math.random()*100<crime.chance;
+      setCrimeCooldowns(v=>({...v,[crime.id]:Date.now()+crime.cooldown}));
+      setActiveJob(null);
+      if(caught){
+        const arrests=crimeArrests+1;
+        const fine=Math.round(crime.fine*Math.min(5,1+(arrests-1)*0.65));
+        const jailed=Math.random()<0.5;
+        const jailHours=Math.min(72,Math.round((1+Math.random()*5)*Math.pow(1.55,Math.max(0,arrests-1))));
+        setCrimeArrests(arrests);
+        if(jailed){
+          setJailUntil(Date.now()+jailHours*60*60*1000);
+          setNotice('BUSTED BY THE POLICE · Prison sentence: '+jailHours+' hours. Repeat arrests increase the sentence.');
+        }else{
+          setCash(v=>Math.max(0,v-fine));
+          setNotice('BUSTED BY THE POLICE · Fine $ '+fine.toLocaleString('en-US')+'. Repeat arrests increase the penalty.');
+        }
+      }else{
+        setCash(v=>v+crime.reward);setRespect(v=>v+crime.respect);
+        setNotice(crime.title.toUpperCase()+' SUCCESSFUL · +'+crime.reward.toLocaleString('en-US')+' · +'+crime.respect+' RESPECT.');
+      }
+      return;
+    }
+
+    const cashReward=activeJob.cashReward??1800;
+    const respectReward=activeJob.respectReward??5;
+    setCash(v=>v+cashReward);
+    setRespect(v=>v+respectReward);
+    setActiveJob(null);
+    setNotice('Job completed. +'+cashReward.toLocaleString('en-US')+' cash and +'+respectReward+' respect.');
+  }
+
+  async function loadGeneralShopDashboard(){
+    if(!session?.user?.id)return;
+    const [{data:shops,error:shopError},{data:employees},{data:invites},{data:ownedUnits},{data:ownedProperties},{data:vehicles}]=await Promise.all([
+      supabase.from('player_general_shops').select('*,unit:residential_units(unit_number,price)').order('created_at',{ascending:false}),
+      supabase.from('player_general_shop_employees').select('*').order('invited_at',{ascending:false}),
+      supabase.from('player_general_shop_employees').select('*,shop:player_general_shops(id,shop_name,owner_id)').eq('employee_id',session.user.id).eq('status','invited'),
+      supabase.from('residential_units').select('id,unit_number,floor_number,price,property_use,building:residential_buildings(building_type,name)').eq('owner_id',session.user.id).eq('property_use','shop'),
+      supabase.from('residential_units').select('id,unit_number,floor_number,price,property_use').eq('owner_id',session.user.id),
+      supabase.from('player_vehicles').select('id,make_model,plate,base_price').eq('owner_id',session.user.id).eq('status','available')
+    ]);
+    if(shopError){setNotice(shopError.message);return;}
+    setGeneralShops(shops||[]);setGeneralShopEmployees(employees||[]);setGeneralShopInvites(invites||[]);setGeneralShopUnits(ownedUnits||[]);
+    const mine=(shops||[]).filter(x=>x.owner_id===session.user.id);const ids=mine.map(x=>x.id);
+    const [{data:pay},{data:ledger},{data:myPayments},{data:shopPayments}]=await Promise.all([
+      ids.length?supabase.from('player_general_shop_payroll').select('*').in('shop_id',ids).order('payroll_date',{ascending:false}).limit(30):Promise.resolve({data:[]}),
+      ids.length?supabase.from('player_general_shop_ledger').select('*').in('shop_id',ids).order('created_at',{ascending:false}).limit(50):Promise.resolve({data:[]}),
+      supabase.from('player_general_shop_payments').select('*,shop:player_general_shops(shop_name)').eq('payee_id',session.user.id).order('payroll_date',{ascending:false}).limit(20),
+      ids.length?supabase.from('player_general_shop_payments').select('*').in('shop_id',ids).order('payroll_date',{ascending:false}).limit(100):Promise.resolve({data:[]})
+    ]);
+    setGeneralShopPayroll(pay||[]);setGeneralShopLedger(ledger||[]);
+    const paymentMap=new Map();[...(myPayments||[]),...(shopPayments||[])].forEach(p=>paymentMap.set(p.id,p));setGeneralShopPayments([...paymentMap.values()]);
+    if(!generalShopSelected&&mine.length)setGeneralShopSelected(mine[0].id);
+    setBankProperties(ownedProperties||[]);setBankVehicles(vehicles||[]);
+  }
+  async function createGeneralShop(){
+    if(!generalShopUnitId||!generalShopName.trim())return;
+    setGeneralShopBusy(true);const {data,error}=await supabase.rpc('register_general_shop_v1',{p_unit_id:generalShopUnitId,p_shop_name:generalShopName.trim(),p_shop_type:generalShopType});setGeneralShopBusy(false);
+    if(error){setNotice(error.message);return;}setGeneralShopName('');setGeneralShopUnitId('');setGeneralShopSelected(data.shop_id);setNotice('Shop registered successfully.');await loadGeneralShopDashboard();
+  }
+  async function inviteGeneralShopEmployee(){
+    if(!generalShopSelected||!generalShopEmployeeId.trim())return;
+    setGeneralShopBusy(true);const {error}=await supabase.rpc('invite_general_shop_employee_v1',{p_shop_id:generalShopSelected,p_employee_id:generalShopEmployeeId.trim()});setGeneralShopBusy(false);
+    if(error){setNotice(error.message);return;}setGeneralShopEmployeeId('');setNotice('Invitation sent. Hiring fee: $300.');await loadGeneralShopDashboard();
+  }
+  async function respondGeneralShopInvite(inviteId,accept){
+    setGeneralShopBusy(true);const {error}=await supabase.rpc('respond_general_shop_invite_v1',{p_invite_id:inviteId,p_accept:accept});setGeneralShopBusy(false);
+    if(error){setNotice(error.message);return;}setNotice(accept?'You joined the shop.':'Invitation declined.');await loadGeneralShopDashboard();
+  }
+  async function leaveGeneralShop(shopId){
+    setGeneralShopBusy(true);const {error}=await supabase.rpc('leave_general_shop_v1',{p_shop_id:shopId});setGeneralShopBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('You left the shop.');await loadGeneralShopDashboard();
+  }
+  async function fundGeneralShop(){
+    const amount=Number(generalShopFundAmount);if(!generalShopSelected||!Number.isSafeInteger(amount)||amount<=0)return;
+    setGeneralShopBusy(true);const {error}=await supabase.rpc('fund_general_shop_v1',{p_shop_id:generalShopSelected,p_amount:amount,p_request_id:crypto.randomUUID()});setGeneralShopBusy(false);
+    if(error){setNotice(error.message);return;}setGeneralShopFundAmount('');setNotice('Shop treasury funded.');await loadGeneralShopDashboard();
+  }
+  async function settleGeneralShopArrears(){
+    if(!generalShopSelected)return;
+    setGeneralShopBusy(true);
+    const {data,error}=await supabase.rpc('settle_general_shop_arrears_v1',{p_shop_id:generalShopSelected,p_request_id:crypto.randomUUID()});
+    setGeneralShopBusy(false);
+    if(error){setNotice('Wage settlement failed: '+error.message);return;}
+    setNotice('Wage arrears processed. Outstanding: '+Number(data?.outstanding_debt||0).toLocaleString('en-US')+' · Status: '+String(data?.shop_status||'unknown').toUpperCase());
+    await loadGeneralShopDashboard();
+    await loadBankDashboard();
+  }
+  async function requestGeneralShopLoan(){
+    if(!generalShopSelected||!generalShopLoanAssetId)return;
+    setGeneralShopBusy(true);const {error}=await supabase.rpc('request_general_shop_loan_v1',{p_shop_id:generalShopSelected,p_asset_type:generalShopLoanAssetType,p_asset_id:generalShopLoanAssetId,p_request_id:crypto.randomUUID()});setGeneralShopBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Bank loan approved and transferred to shop treasury.');await loadGeneralShopDashboard();
+  }
+  async function loadGunShopDashboard(){
+    if(!session?.user?.id)return;
+    const [{data:catalog},{data:inventory},{data:employees},{data:office},{data:ledger}]=await Promise.all([
+      supabase.from('gun_shop_catalog').select('*').eq('active',true).order('display_name'),
+      supabase.from('gun_shop_inventory').select('*,catalog:gun_shop_catalog(*)').order('updated_at',{ascending:false}),
+      supabase.from('gun_shop_employees').select('*').or('shop_owner.eq.'+session.user.id+',employee_id.eq.'+session.user.id).order('invited_at',{ascending:false}),
+      supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',session.user.id).eq('status','active').maybeSingle(),
+      supabase.from('wallet_transactions').select('amount,transaction_type,created_at,metadata').eq('user_id',session.user.id).eq('reference_type','gun_shop_purchase').order('created_at',{ascending:false})
+    ]);
+    setGunCatalog(catalog||[]);setGunInventory(inventory||[]);setGunEmployees(employees||[]);setGunLedger(ledger||[]);const ownShop=office?.office_type==='gun_shop';const employeeShop=(employees||[]).find(e=>e.employee_id===session.user.id&&e.status==='active');setIsGunShop(ownShop||Boolean(employeeShop));setIsGunShopOwner(ownShop);setGunShopOwnerId(ownShop?session.user.id:(employeeShop?.shop_owner||''));
+  }
+  async function registerGunShop(){
+    setGunBusy(true);const {error}=await supabase.rpc('register_gun_shop_v1');setGunBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Gun shop registered. Ask city administration to seed approved catalogue stock.');await loadGunShopDashboard();
+  }
+  async function setGunShopPrice(){
+    const price=Number(gunPriceDraft);if(!gunProductCodeDraft||!Number.isSafeInteger(price)||price<=0)return;
+    setGunBusy(true);const {error}=await supabase.rpc('owner_set_gun_shop_price_v1',{p_product_code:gunProductCodeDraft,p_price:price});setGunBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Shop price updated.');await loadGunShopDashboard();
+  }
+  async function removeGunEmployee(employeeId){
+    setGunBusy(true);const {error}=await supabase.rpc('remove_gun_shop_employee_v1',{p_employee_id:employeeId});setGunBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Employee access removed.');await loadGunShopDashboard();
+  }
+  async function inviteGunEmployee(){
+    if(!gunEmployeeIdDraft.trim())return;setGunBusy(true);
+    const {error}=await supabase.rpc('invite_gun_shop_employee_v1',{p_employee_id:gunEmployeeIdDraft.trim(),p_role:gunEmployeeRoleDraft});setGunBusy(false);
+    if(error){setNotice(error.message);return;}setGunEmployeeIdDraft('');setNotice('Employee invitation sent.');await loadGunShopDashboard();
+  }
+  async function respondGunInvite(id,accept){
+    setGunBusy(true);const {error}=await supabase.rpc('respond_gun_shop_employee_invite_v1',{p_invite_id:id,p_accept:accept});setGunBusy(false);
+    if(error){setNotice(error.message);return;}setNotice(accept?'Employee invitation accepted.':'Employee invitation declined.');await loadGunShopDashboard();
+  }
+  async function acceptGunInvite(id){return respondGunInvite(id,true);}
+  async function leaveGunShop(){
+    setGunBusy(true);const {error}=await supabase.rpc('leave_gun_shop_v1');setGunBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('You left the gun shop.');await loadGunShopDashboard();
+  }
+  async function buyGunProduct(shopOwner=gunBuyShopDraft,productCode=gunBuyCodeDraft){
+    const qty=Number(gunBuyQtyDraft);if(!shopOwner||!productCode||!Number.isInteger(qty)||qty<1)return;
+    setGunBusy(true);const {data,error}=await supabase.rpc('buy_gun_shop_product_v1',{p_shop_owner:shopOwner,p_product_code:productCode,p_quantity:qty,p_request_id:crypto.randomUUID()});setGunBusy(false);
+    if(error){setNotice(error.message);return;}if(Number.isFinite(Number(data?.buyer_balance)))setCash(Number(data.buyer_balance));setNotice('Purchase complete. '+qty+' item(s) added to your inventory.');await loadGunShopDashboard();
+  }
+  async function adminSaveGunCatalog(){
+    const min=Number(gunAdminMin),max=Number(gunAdminMax),reduction=Number(gunAdminReduction);
+    if(!gunAdminCode.trim()||!gunAdminName.trim()||!Number.isSafeInteger(min)||!Number.isSafeInteger(max)||!Number.isInteger(reduction))return;
+    setGunBusy(true);const {error}=await supabase.rpc('admin_set_gun_shop_catalog_item_v1',{p_code:gunAdminCode.trim(),p_name:gunAdminName.trim(),p_min_price:min,p_max_price:max,p_criminal_only:gunAdminCriminal,p_mission_reduction_seconds:reduction});setGunBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Gun shop catalogue item saved.');await loadGunShopDashboard();await loadAdminBusinessCatalogs();
+  }
+
+  async function loadAdminBusinessCatalogs(){
+    setAdminCatalogBusy(true);
+    const {data,error}=await supabase.rpc('admin_get_business_catalogs_v1');
+    setAdminCatalogBusy(false);
+    if(error){setNotice('Could not load business catalogs: '+error.message);return;}
+    setAdminCatalogCars(data?.cars||[]);setAdminCatalogGuns(data?.guns||[]);
+  }
+  async function adminSaveCarCatalogItem(){
+    const price=Number(adminCarPrice);
+    if(!adminCarId.trim()||!adminCarBrand.trim()||!adminCarModel.trim()||!Number.isSafeInteger(price)||price<=0)return;
+    setAdminCatalogBusy(true);
+    const {error}=await supabase.rpc('admin_upsert_car_dealer_catalog_item_v1',{
+      p_id:adminCarId.trim(),p_brand:adminCarBrand.trim(),p_model:adminCarModel.trim(),
+      p_category:adminCarCategory,p_purchase_price:price,p_active:true
+    });
+    setAdminCatalogBusy(false);
+    if(error){setNotice('Vehicle catalog save failed: '+error.message);return;}
+    setNotice('Vehicle catalog item saved.');
+    setAdminCarId('');setAdminCarBrand('');setAdminCarModel('');setAdminCarPrice('');
+    await loadAdminBusinessCatalogs();await loadCarDealerDashboard();
+  }
+  async function adminToggleCatalogItem(kind,item){
+    setAdminCatalogBusy(true);
+    const {error}=kind==='car'
+      ?await supabase.rpc('admin_set_car_dealer_catalog_active_v1',{p_id:item.id,p_active:!item.active})
+      :await supabase.rpc('admin_set_gun_shop_catalog_active_v1',{p_product_code:item.product_code,p_active:!item.active});
+    setAdminCatalogBusy(false);
+    if(error){setNotice('Catalog update failed: '+error.message);return;}
+    setNotice('Catalog status updated.');
+    await loadAdminBusinessCatalogs();await loadCarDealerDashboard();await loadGunShopDashboard();
+  }
+  async function adminGrantGunStock(){
+    const qty=Number(gunAdminStockQty);if(!gunAdminStockOwner.trim()||!gunAdminStockCode||!Number.isInteger(qty)||qty<0)return;
+    setGunBusy(true);const {error}=await supabase.rpc('admin_grant_gun_shop_stock_v1',{p_shop_owner:gunAdminStockOwner.trim(),p_product_code:gunAdminStockCode,p_stock:qty});setGunBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Shop inventory stock updated.');await loadGunShopDashboard();
+  }
+
+  async function loadLegalDashboard(){
+    if(!session?.user?.id)return;
+    const [{data:cases},{data:progress},{data:office},{data:requests},{data:appointment},{data:judges},{data:ledger}]=await Promise.all([
+      supabase.from('legal_cases').select('*').order('created_at',{ascending:false}),
+      supabase.from('player_lawyer_progress').select('*').eq('user_id',session.user.id).maybeSingle(),
+      supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',session.user.id).eq('status','active').maybeSingle(),
+      supabase.from('judge_appointment_requests').select('*').order('requested_at',{ascending:false}),
+      supabase.from('player_judicial_appointments').select('*').eq('user_id',session.user.id).maybeSingle(),
+      supabase.from('player_judicial_appointments').select('*').eq('status','active'),
+      supabase.from('wallet_transactions').select('amount,metadata,reference_type').eq('user_id',session.user.id).eq('reference_type','legal_case')
+    ]);
+    setLegalCases(cases||[]);setLawyerProgress(progress||null);setIsLawyer(office?.office_type==='lawyer');setJudgeRequests(requests||[]);setJudgeAppointment(appointment||null);setIsJudge(appointment?.status==='active');setActiveJudges(judges||[]);setLegalLedger(ledger||[]);
+  }
+  async function registerLawyer(){
+    setLegalBusy(true);const {error}=await supabase.rpc('register_lawyer_v1');setLegalBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Lawyer practice activated. You can now review eligible complaints.');await loadLegalDashboard();
+  }
+  async function fileLegalComplaint(){
+    const amount=Number(legalClaimAmount);
+    if(!legalDefendantId.trim()||!Number.isSafeInteger(amount)||amount<=0||legalSummary.trim().length<10)return;
+    setLegalBusy(true);
+    const {error}=await supabase.rpc('file_legal_complaint_v1',{p_defendant_id:legalDefendantId.trim(),p_claim_amount:amount,p_summary:legalSummary.trim(),p_request_id:crypto.randomUUID()});
+    setLegalBusy(false);
+    if(error){setNotice(error.message);return;}
+    setLegalDefendantId('');setLegalClaimAmount('');setLegalSummary('');setNotice('Complaint filed and added to the case register.');await loadLegalDashboard();
+  }
+  async function acceptLegalCase(caseId){
+    setLegalBusy(true);const {error}=await supabase.rpc('accept_lawyer_case_v1',{p_case_id:caseId});setLegalBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Case accepted under the 30% success-fee contract.');await loadLegalDashboard();
+  }
+  async function submitJudgeRequest(){
+    setLegalBusy(true);const {error}=await supabase.rpc('submit_judge_appointment_request_v1');setLegalBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Judge appointment request submitted for root-admin review.');await loadLegalDashboard();
+  }
+  async function reviewJudgeRequest(id,approve){
+    setLegalBusy(true);const {error}=await supabase.rpc('admin_review_judge_appointment_v1',{p_request_id:id,p_approve:approve,p_note:''});setLegalBusy(false);
+    if(error){setNotice(error.message);return;}setNotice(approve?'Judge appointment approved; lawyer practice suspended.':'Judge appointment request rejected.');await loadLegalDashboard();
+  }
+  async function revokeJudge(userId){
+    setLegalBusy(true);const {error}=await supabase.rpc('admin_revoke_judicial_appointment_v1',{p_user_id:userId,p_note:'Administrative review'});setLegalBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Judicial appointment revoked.');await loadLegalDashboard();
+  }
+
+  async function decideLegalCase(caseId,approved){
+    const amount=approved?Number(legalAwardDrafts[caseId]||0):0;
+    if(approved&&(!Number.isSafeInteger(amount)||amount<=0))return;
+    setLegalBusy(true);const {error}=await supabase.rpc('admin_decide_legal_case_v1',{p_case_id:caseId,p_award_amount:amount,p_approve:approved});setLegalBusy(false);
+    if(error){setNotice(error.message);return;}setNotice(approved?'Ruling recorded and award distributed atomically.':'Complaint rejected and closed.');await loadLegalDashboard();
+  }
+
+  async function loadRealEstateDashboard(){
+    if(!session?.user?.id)return;
+    const userId=session.user.id;
+    const [unitsResult,agentsResult,listingsResult,officeResult,ledgerResult]=await Promise.all([
+      supabase.from('residential_units').select('id,unit_number,floor_number,price,property_use').eq('owner_id',userId).order('unit_number').limit(200),
+      supabase.from('player_commercial_offices').select('user_id,unit_id').eq('office_type','real_estate').eq('status','active').limit(200),
+      supabase.from('real_estate_mandates').select('*,unit:residential_units(id,unit_number,floor_number,building_id,property_use,owner_id,price,building:residential_buildings(name,neighborhood,building_type))').order('created_at',{ascending:false}).limit(200),
+      supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',userId).eq('status','active').maybeSingle(),
+      supabase.from('wallet_transactions').select('amount,transaction_type,reference_id,metadata,created_at,idempotency_key').eq('user_id',userId).eq('reference_type','real_estate_mandate').order('created_at',{ascending:false}).limit(200)
+    ]);
+    const loadError=[unitsResult,agentsResult,listingsResult,officeResult,ledgerResult].find(result=>result.error)?.error;
+    if(loadError){setNotice('Could not load real-estate data: '+loadError.message);return;}
+    setRealEstateUnits(unitsResult.data||[]);
+    setRealEstateAgents(agentsResult.data||[]);
+    setRealEstateListings(listingsResult.data||[]);
+    setRealEstateMyAgency(officeResult.data?.office_type==='real_estate');
+    setRealEstateLedger(ledgerResult.data||[]);
+  }
+  async function registerRealEstateAgency(){
+    setRealEstateBusy(true);
+    const {error}=await supabase.rpc('register_real_estate_agent_v1');
+    setRealEstateBusy(false);
+    if(error){setNotice('Agency registration failed: '+error.message);return;}
+    setNotice('Your commercial office is now registered as a real-estate agency.');
+    await loadRealEstateDashboard();
+  }
+  async function grantRealEstateMandate(){
+    const askingPrice=Number(realEstatePrice);
+    if(!realEstateUnitId||!realEstateAgentId||!Number.isSafeInteger(askingPrice)||askingPrice<=0)return;
+    setRealEstateBusy(true);
+    const {error}=await supabase.rpc('grant_real_estate_mandate_v1',{
+      p_unit_id:realEstateUnitId,p_agent_id:realEstateAgentId,
+      p_asking_price:askingPrice,p_request_id:crypto.randomUUID()
+    });
+    setRealEstateBusy(false);
+    if(error){setNotice('Property mandate failed: '+error.message);return;}
+    setRealEstateUnitId('');setRealEstateAgentId('');setRealEstatePrice('');
+    setNotice('Exclusive sale mandate published to the city property market.');
+    await loadRealEstateDashboard();
+  }
+  async function revokeRealEstateMandate(mandateId){
+    if(!mandateId||realEstateBusy)return;
+    setRealEstateBusy(true);
+    const {error}=await supabase.rpc('revoke_real_estate_mandate_v1',{p_mandate_id:mandateId});
+    setRealEstateBusy(false);
+    if(error){setNotice('Mandate cancellation failed: '+error.message);return;}
+    setNotice('Property mandate revoked. The property remains in your ownership.');
+    await loadRealEstateDashboard();
+  }
+  async function buyRealEstateListing(mandateId){
+    if(!mandateId||realEstateBusy)return;
+    setRealEstateBusy(true);
+    const {data,error}=await supabase.rpc('buy_real_estate_listing_v1',{
+      p_mandate_id:mandateId,p_request_id:crypto.randomUUID()
+    });
+    setRealEstateBusy(false);
+    if(error){setNotice('Property purchase failed: '+error.message);await loadRealEstateDashboard();return;}
+    if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+    setNotice('Property purchased successfully. Ownership and the seller/agency payments have been updated.');
+    await loadRealEstateDashboard();
+  }
+  async function loadTaxiDashboard(){
+    if(!session?.user?.id)return;
+    const userId=session.user.id;
+    const [vehiclesResult,fleetResult,officeResult,contractsResult,companiesResult,ridesResult,driversResult,ledgerResult,registrationResult]=await Promise.all([
+      supabase.from('player_vehicles').select('*').eq('owner_id',userId).order('created_at',{ascending:false}),
+      supabase.from('taxi_fleet').select('*,vehicle:player_vehicles(*)').eq('company_id',userId).order('added_at',{ascending:false}),
+      supabase.from('player_commercial_offices').select('office_type,status,company_name').eq('user_id',userId).eq('status','active').maybeSingle(),
+      supabase.from('taxi_rental_contracts').select('*,vehicle:player_vehicles(*)').or('vehicle_owner_id.eq.'+userId+',taxi_company_id.eq.'+userId).order('created_at',{ascending:false}).limit(100),
+      supabase.from('player_commercial_offices').select('user_id').eq('office_type','taxi').eq('status','active'),
+      supabase.from('taxi_ride_dispatch').select('*').or('company_id.eq.'+userId+',passenger_id.eq.'+userId+',driver_id.eq.'+userId).order('requested_at',{ascending:false}).limit(200),
+      supabase.from('taxi_company_drivers').select('*').or('company_id.eq.'+userId+',driver_id.eq.'+userId).order('created_at',{ascending:false}).limit(100),
+      supabase.from('wallet_transactions').select('amount,transaction_type,reference_type,created_at,metadata,idempotency_key').eq('user_id',userId).in('reference_type',['taxi_ride','taxi_daily_base','taxi_rental']).order('created_at',{ascending:false}).limit(200),
+      supabase.rpc('get_taxi_registration_status_v1')
+    ]);
+    const loadError=[vehiclesResult,fleetResult,officeResult,contractsResult,companiesResult,ridesResult,driversResult,ledgerResult,registrationResult].find(result=>result.error)?.error;
+    if(loadError){setNotice('Could not load taxi company data: '+loadError.message);return;}
+    const vehicles=vehiclesResult.data||[],fleet=fleetResult.data||[],office=officeResult.data;
+    setTaxiRegistrationStatus(registrationResult.data||null);
+    if(office?.company_name)setTaxiCompanyName(office.company_name);
+    const contracts=contractsResult.data||[],companies=companiesResult.data||[],rides=ridesResult.data||[],drivers=driversResult.data||[],ledger=ledgerResult.data||[];
+    setTaxiVehicles(vehicles);setTaxiFleet(fleet);setTaxiCompany(office?.office_type==='taxi');setTaxiContracts(contracts);setTaxiCompanies(companies);setTaxiRideRows(rides);
+    setTaxiDrivers(drivers.filter(d=>d.company_id===userId&&d.status==='active'));
+    setTaxiPendingDrivers(drivers.filter(d=>d.company_id===userId&&d.status==='invited'));
+    setTaxiDriverMembership(drivers.filter(d=>d.driver_id===userId&&d.status==='active'));
+    setTaxiDriverInvites(drivers.filter(d=>d.driver_id===userId&&d.status==='invited'));
+    setTaxiLedger(ledger);
+  }
+  async function loadBankDashboard(){
+    if(!session?.user?.id)return;
+    const [{data:debts},{data:loans},{data:collateral},{data:properties},{data:vehicles},{data:settings},{data:treasury},{data:transactions,error:transactionsError},{data:businessSummary,error:businessSummaryError}]=await Promise.all([
+      supabase.from('profession_debts').select('*').eq('user_id',session.user.id).order('updated_at',{ascending:false}),
+      supabase.from('bank_loans').select('*').eq('borrower_id',session.user.id).order('created_at',{ascending:false}),
+      supabase.from('bank_loan_collateral').select('*').eq('owner_id',session.user.id).order('pledged_at',{ascending:false}),
+      supabase.from('residential_units').select('id,unit_number,floor_number,price,property_use').eq('owner_id',session.user.id).order('unit_number'),
+      supabase.from('player_vehicles').select('id,make_model,plate,base_price,status').eq('owner_id',session.user.id).order('created_at',{ascending:false}),
+      supabase.from('bank_economy_settings').select('*').eq('singleton',true).maybeSingle(),
+      isCityAdmin?supabase.from('bank_treasury').select('*').eq('singleton',true).maybeSingle():Promise.resolve({data:null}),
+      supabase.from('wallet_transactions').select('id,transaction_type,amount,balance_after,reference_type,reference_id,metadata,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(100),
+      supabase.from('player_business_economy_summary_v1').select('*').order('reference_type').order('transaction_type')
+    ]);
+    if(transactionsError||businessSummaryError){setNotice('Could not load central economy report: '+(transactionsError||businessSummaryError).message);return;}
+    setBankTransactions(transactions||[]);setBankBusinessSummary(businessSummary||[]);
+    setBankDebts((debts||[]).filter(d=>!String(d.profession||'').startsWith('shop:')));setBankLoans(loans||[]);setBankCollateral(collateral||[]);setBankProperties(properties||[]);setBankVehicles(vehicles||[]);setBankSettings(settings||null);setBankTreasury(treasury||null);
+    if(isCityAdmin){
+      const [{data:allLoans},{data:allDebts},{data:ownedAssets},{data:allVehicles}]=await Promise.all([
+        supabase.from('bank_loans').select('*').order('created_at',{ascending:false}).limit(100),
+        supabase.from('profession_debts').select('*').order('updated_at',{ascending:false}).limit(100),
+        supabase.from('bank_owned_assets').select('*').order('acquired_at',{ascending:false}).limit(100),
+        supabase.from('player_vehicles').select('id,make_model,plate,base_price').order('created_at',{ascending:false}).limit(200)
+      ]);
+      setBankAdminLoans(allLoans||[]);setBankAdminDebts(allDebts||[]);setBankOwnedAssets(ownedAssets||[]);setBankAdminVehicles(allVehicles||[]);
+    }
+  }
+  async function requestBankLoan(){
+    if(!bankProfession||!bankAssetId)return;
+    setBankBusy(true);
+    const {data,error}=await supabase.rpc('request_profession_loan_v1',{p_profession:bankProfession,p_asset_type:bankAssetType,p_asset_id:bankAssetId,p_request_id:crypto.randomUUID()});
+    setBankBusy(false);
+    if(error){setNotice(error.message);return;}
+    setNotice('Bank loan issued: $'+Number(data.principal||0).toLocaleString('en-US')+' · repayment due in '+data.due_days+' days.');
+    setBankAssetId('');await loadBankDashboard();
+  }
+  async function settleBankDebt(profession){
+    setBankBusy(true);
+    const {data,error}=await supabase.rpc('settle_profession_debt_v1',{p_profession:profession,p_request_id:crypto.randomUUID()});
+    setBankBusy(false);
+    if(error){setNotice(error.message);return;}
+    setNotice('Debt settled: $'+Number(data.total_paid||0).toLocaleString('en-US')+' including fee.');await loadBankDashboard();
+  }
+  async function repayBankLoan(loanId){
+    setBankBusy(true);
+    const {data,error}=await supabase.rpc('repay_bank_loan_v1',{p_loan_id:loanId,p_request_id:crypto.randomUUID()});
+    setBankBusy(false);
+    if(error){setNotice(error.message);return;}
+    setNotice('Loan repaid. Collateral has been released.');await loadBankDashboard();
+  }
+  async function adminSetBankVehiclePrice(){
+    const price=Number(bankVehiclePrice);
+    if(!bankVehiclePriceId||!Number.isSafeInteger(price)||price<=0)return;
+    setBankBusy(true);
+    const {error}=await supabase.rpc('admin_set_vehicle_base_price_v1',{p_vehicle_id:bankVehiclePriceId,p_base_price:price});
+    setBankBusy(false);
+    if(error){setNotice(error.message);return;}
+    setNotice('Vehicle base price updated.');setBankVehiclePrice('');setBankVehiclePriceId('');await loadBankDashboard();
+  }
+  async function adminAddProfessionDebt(){
+    const amount=Number(bankDebtAmount);
+    if(!bankDebtUserId.trim()||!bankProfession||!Number.isSafeInteger(amount)||amount<=0)return;
+    setBankBusy(true);
+    const {error}=await supabase.rpc('admin_record_profession_debt_v1',{p_user_id:bankDebtUserId.trim(),p_profession:bankProfession,p_amount:amount,p_creditor_id:null,p_reference_type:'admin_adjustment',p_reference_id:crypto.randomUUID(),p_request_id:crypto.randomUUID()});
+    setBankBusy(false);
+    if(error){setNotice(error.message);return;}
+    setNotice('Profession debt recorded.');setBankDebtAmount('');await loadBankDashboard();
+  }
+  async function registerTaxiCompany(){
+    if(!taxiCompanyName.trim()||!taxiTermsAccepted)return;
+    setTaxiBusy(true);
+    const {data,error}=await supabase.rpc('register_taxi_company_wallet_v2',{
+      p_company_name:taxiCompanyName.trim(),p_request_id:crypto.randomUUID(),p_accept_terms:taxiTermsAccepted
+    });
+    setTaxiBusy(false);
+    if(error){
+      const code=String(error.message||'').match(/[A-Z_]{4,}/)?.[0]||'';
+      const messages={
+        TAXI_STRUCTURE_UNIT_REQUIRED:'You need to own an eligible commercial unit first.',
+        MINIMUM_FIVE_OWNED_VEHICLES_REQUIRED:'At least five available vehicles must be registered to your property.',
+        DRIVING_LICENSE_REQUIRED:'A valid driving licence is required.',
+        INSUFFICIENT_FUNDS:'Your wallet balance is not enough for the $1,000 licence fee.',
+        TERMS_NOT_ACCEPTED:'Please accept the conditions before continuing.',
+        INVALID_COMPANY_NAME:'Company name must contain 2 to 40 characters.'
+      };
+      setNotice(messages[code]||error.message);await loadTaxiDashboard();return;
+    }
+    if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+    setTaxiCompanyName(data?.company_name||taxiCompanyName);
+    setTaxiTermsAccepted(false);
+    setNotice('Taxi company registered successfully. The $1,000 licence fee has been paid.');
+    await loadTaxiDashboard();
+  }
+  async function addTaxiVehicle(){
+    if(!taxiModelDraft.trim()||!taxiPlateDraft.trim())return;
+    setTaxiBusy(true);const {data,error}=await supabase.rpc('register_player_vehicle_v1',{p_make_model:taxiModelDraft.trim(),p_plate:taxiPlateDraft.trim()});
+    if(error){setTaxiBusy(false);setNotice(error.message);return;}
+    const added=await supabase.rpc('add_owned_vehicle_to_taxi_fleet_v1',{p_vehicle_id:data.vehicle_id});setTaxiBusy(false);
+    if(added.error){setNotice('Vehicle registered, but could not join fleet: '+added.error.message);await loadTaxiDashboard();return;}
+    setTaxiModelDraft('');setTaxiPlateDraft('');setNotice('Vehicle added to the active taxi fleet.');await loadTaxiDashboard();
+  }
+  async function offerTaxiRental(){
+    const rent=Number(taxiDailyRent),days=Number(taxiDuration);
+    if(!taxiSelectedVehicle||!taxiTargetCompany.trim()||!Number.isSafeInteger(rent)||rent<0||!Number.isInteger(days)||days<1||days>365)return;
+    setTaxiBusy(true);
+    const {error}=await supabase.rpc('offer_taxi_vehicle_rental_v1',{p_vehicle_id:taxiSelectedVehicle,p_taxi_company_id:taxiTargetCompany.trim(),p_daily_rent:rent,p_duration_days:days});
+    setTaxiBusy(false);
+    if(error){setNotice(error.message);return;}
+    setTaxiTargetCompany('');setTaxiDailyRent('');setNotice('Rental offer created. The taxi company must accept it before the vehicle enters its fleet.');await loadTaxiDashboard();
+  }
+  async function settleTaxiRent(contractId){
+    setTaxiBusy(true);
+    const {data,error}=await supabase.rpc('settle_taxi_rental_day_v1',{p_contract_id:contractId,p_request_id:crypto.randomUUID()});
+    setTaxiBusy(false);
+    if(error){setNotice(error.message);return;}
+    setCash(v=>Math.max(0,v-Number(data.paid||0)));
+    setNotice('Daily vehicle rent paid: $'+Number(data.paid||0).toLocaleString('en-US'));
+    await loadTaxiDashboard();
+  }
+
+  async function acceptTaxiRental(contractId){
+    setTaxiBusy(true);
+    const {error}=await supabase.rpc('accept_taxi_vehicle_rental_v1',{p_contract_id:contractId});
+    setTaxiBusy(false);
+    if(error){setNotice(error.message);return;}
+    setNotice('Rental accepted. The vehicle is now in your active fleet.');
+    await loadTaxiDashboard();
+  }
+  async function inviteTaxiDriver(){
+    if(!taxiDriverDraft.trim())return;
+    setTaxiBusy(true);const {error}=await supabase.rpc('invite_taxi_driver_v1',{p_driver_id:taxiDriverDraft.trim()});setTaxiBusy(false);
+    if(error){setNotice(error.message);return;}setTaxiDriverDraft('');setNotice('Driver invitation sent.');await loadTaxiDashboard();
+  }
+  async function acceptTaxiDriverInvite(id){
+    setTaxiBusy(true);const {error}=await supabase.rpc('accept_taxi_driver_invite_v1',{p_invite_id:id});setTaxiBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Taxi driver invitation accepted.');await loadTaxiDashboard();
+  }
+
+  async function requestTaxiRide(){
+    if(!taxiSelectedCompany||!taxiPickup.trim()||!taxiDestination.trim())return;
+    setTaxiBusy(true);
+    const {error}=await supabase.rpc('request_taxi_ride_v1',{p_company_id:taxiSelectedCompany,p_pickup:taxiPickup.trim(),p_destination:taxiDestination.trim(),p_request_id:crypto.randomUUID()});
+    setTaxiBusy(false);
+    if(error){setNotice(error.message);return;}
+    setTaxiPickup('');setTaxiDestination('');setNotice('Taxi request sent. The company will assign an available vehicle.');await loadTaxiDashboard();
+  }
+  async function acceptTaxiRide(rideId,vehicleId,driverId){
+    setTaxiBusy(true);const {error}=await supabase.rpc('accept_taxi_ride_v1',{p_ride_id:rideId,p_vehicle_id:vehicleId,p_driver_id:driverId});setTaxiBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Ride accepted. Complete it after the required trip duration.');await loadTaxiDashboard();
+  }
+  async function completeTaxiRide(rideId){
+    setTaxiBusy(true);
+    const {data,error}=await supabase.rpc('complete_taxi_ride_v1',{p_ride_id:rideId});
+    setTaxiBusy(false);
+    if(error){setNotice(error.message);return;}
+    setNotice('Ride completed. Fare received: $'+Number(data.fare||0).toLocaleString('en-US'));
+    await loadTaxiDashboard();
+  }
+  async function claimTaxiBase(){
+    setTaxiBusy(true);const {data,error}=await supabase.rpc('claim_taxi_daily_base_v1',{p_request_id:crypto.randomUUID()});setTaxiBusy(false);
+    if(error){setNotice(error.message);return;}if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+    setNotice('Daily taxi base revenue claimed: $' + Number(data.amount || 0).toLocaleString('en-US'));
+  }
+
+  async function loadVehicleMarket(){
+    if(!session?.user?.id)return;
+    const [listings,vehicles]=await Promise.all([
+      supabase.from('player_vehicle_market_listings').select('*').eq('status','active').order('created_at',{ascending:false}).limit(100),
+      supabase.from('player_vehicles').select('id,make_model,plate,condition_percent,base_price,status').eq('owner_id',session.user.id).eq('status','available').order('created_at',{ascending:false})
+    ]);
+    if(listings.error||vehicles.error){setNotice('Vehicle market could not load: '+(listings.error||vehicles.error).message);return;}
+    setVehicleMarketListings(listings.data||[]);setMyMarketVehicles(vehicles.data||[]);
+  }
+  async function listMyVehicle(vehicle){
+    const price=Number(vehicleMarketPrice[vehicle.id]);
+    if(!Number.isSafeInteger(price)||price<=0){setNotice('Enter a valid asking price.');return;}
+    setVehicleMarketBusy(true);
+    const {error}=await supabase.rpc('list_player_vehicle_v1',{p_vehicle_id:vehicle.id,p_asking_price:price});
+    setVehicleMarketBusy(false);
+    if(error){setNotice('Vehicle listing failed: '+error.message);return;}
+    setNotice(vehicle.make_model+' listed for $'+price.toLocaleString('en-US')+'.');
+    await loadVehicleMarket();
+  }
+  async function buyMarketVehicle(listing){
+    setVehicleMarketBusy(true);
+    const {data,error}=await supabase.rpc('buy_player_vehicle_listing_v1',{p_listing_id:listing.id,p_request_id:crypto.randomUUID()});
+    setVehicleMarketBusy(false);
+    if(error){setNotice('Vehicle purchase failed: '+error.message);return;}
+    if(Number.isFinite(Number(data.balance)))setCash(Number(data.balance));
+    setNotice(listing.make_model+' purchased and transferred to your garage.');
+    await loadVehicleMarket();
+  }
+  async function cancelMarketListing(listing){
+    setVehicleMarketBusy(true);
+    const {error}=await supabase.rpc('cancel_player_vehicle_listing_v1',{p_listing_id:listing.id});
+    setVehicleMarketBusy(false);
+    if(error){setNotice('Listing cancellation failed: '+error.message);return;}
+    setNotice('Vehicle listing cancelled.');
+    await loadVehicleMarket();
+  }
+  async function loadCarDealerDashboard(){
+    if(!session?.user?.id)return;
+    const [catalog,inventory,account,ledger]=await Promise.all([
+      supabase.from('car_dealer_catalog').select('*').eq('active',true).order('purchase_price'),
+      supabase.from('car_dealer_inventory').select('*').eq('owner_id',session.user.id).order('purchased_at',{ascending:false}),
+      supabase.from('car_dealer_accounts').select('*').eq('user_id',session.user.id).maybeSingle(),
+      supabase.from('wallet_transactions').select('amount,transaction_type,created_at,metadata,reference_type').eq('user_id',session.user.id).in('reference_type',['car_dealer_catalog','car_dealer_inventory']).order('created_at',{ascending:false}).limit(100)
+    ]);
+    if(catalog.error||inventory.error||account.error||ledger.error){setNotice('Could not load showroom: '+(catalog.error||inventory.error||account.error||ledger.error).message);return;}
+    setDealerCatalog(catalog.data||[]);setDealerInventory(inventory.data||[]);setDealerAccount(account.data||null);setDealerLedger(ledger.data||[]);
+  }
+  async function buyDealerCar(car,source){
+    setDealerBusy(true);
+    const {data,error}=await supabase.rpc('car_dealer_purchase_v1',{p_catalog_id:car.id,p_source:'wallet',p_request_id:crypto.randomUUID()});
+    setDealerBusy(false);
+    if(error){setNotice('Vehicle purchase failed: '+error.message);return;}
+    setNotice(car.brand+' '+car.model+' added to your showroom. Sale price: $'+Number(data.sale_price).toLocaleString('en-US'));
+    await loadCarDealerDashboard();
+    if(Number.isFinite(Number(data.balance)))setCash(Number(data.balance));
+  }
+  async function sellDealerCar(car){
+    setDealerBusy(true);
+    const {data,error}=await supabase.rpc('car_dealer_sell_v1',{p_inventory_id:car.id,p_request_id:crypto.randomUUID()});
+    setDealerBusy(false);
+    if(error){setNotice('Vehicle sale failed: '+error.message);return;}
+    setNotice('Vehicle sold. $'+Number(data.sale_price).toLocaleString('en-US')+' deposited · Profit $'+Number(data.profit).toLocaleString('en-US'));
+    if(Number.isFinite(Number(data.balance)))setCash(Number(data.balance));
+    await loadCarDealerDashboard();
+  }
+  async function startCrime(crime){
+    if(activeJob||territoryOperation||activeFamilyBattle||pendingRaid||Date.now()<jailUntil)return;
+    if(crime.familySpecialty&&economyMode!=='wallet'){setNotice('This family trade operation is locked until the secure wallet economy is activated.');return;}
+    if(economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('start_crime_operation_wallet_v1',{
+        p_crime_type:crime.id,p_request_id:crypto.randomUUID()
+      });
+      if(error){setNotice(error.message||'Could not start this operation.');return;}
+      setActiveJob({id:'crime-'+data.id,title:data.title,crimeType:data.crime_type,alertId:data.alert_id,scene:data.scene,startedAt:Date.parse(data.started_at),endsAt:Date.parse(data.ends_at)});
+      setJobNow(Date.now());setNotice(data.title.toUpperCase()+' STARTED. Police units have been alerted.');
+      return;
+    }
+    if((crimeCooldowns[crime.id]||0)>Date.now()){setNotice('This operation is cooling down.');return;}
+    const startedAt=Date.now();
+    const begin=async()=>{
+      const {data,error}=await supabase.rpc('create_theft_alert',{p_title:crime.title+' in progress',p_description:'Police response requested: reported '+crime.title.toLowerCase()+'.',p_reward:crime.rank===3?1200:crime.rank===2?700:350,p_duration_seconds:Math.round(crime.duration/1000)});
+      const alertId=error?null:data;if(error)console.warn('Police alert was not created:',error.message);
+      setActiveJob({id:'crime-'+crime.id,title:crime.title,crimeType:crime.id,alertId,scene:crime.id==='bank-heist'?'surveillance':crime.id==='home-robbery'?'car':'street',startedAt,endsAt:startedAt+crime.duration,cashReward:crime.reward,respectReward:crime.respect});
+      setJobNow(startedAt);setNotice(crime.title.toUpperCase()+' STARTED. Police units have been alerted.');
+    };
+    begin();
+  }
+
+  if (recoveryMode) return <ResetPassword onComplete={() => { window.history.replaceState({}, document.title, window.location.pathname + window.location.search); setRecoveryMode(false); }} />;
+  if (authLoading) return <div className="auth-screen"><div className="auth-card"><div className="brand-mark">NC</div><h1>NEXORA CITY</h1><p>CONNECTING TO THE FAMILY...</p></div></div>;
+  if (!session) return <AuthGate />;
+
+  return <main className={`app ${tab === 'city' ? 'game-app' : 'menu-app'}`}>
+    <header className="topbar">
+      <div className="brand"><div className="brand-mark">NC</div><div><strong>NEXORA CITY</strong><span>BUILD YOUR CITY. SHAPE YOUR LEGACY.</span></div></div>
+      
+    </header>
+    {tab !== 'city' && <section className="hero">
+      <div><p className="eyebrow">THE CITY IS YOURS TO TAKE</p><h1>WELCOME BACK, <em>DON.</em></h1><p className="sub">Build your family. Control the streets. Become a legend.</p></div>
+      <div className="season"><span>SEASON 01</span><strong>THE RISE</strong><small>NEW YORK · 1928</small></div>
+    </section>}
+
+    <nav className="tabs game-nav">{[['city','🏠','CITY'],['empire','🏛️','EMPIRE'],['market','🏘️','HOUSING'],['territory','🚩','TERRITORY'],['family','♟️','FAMILY'],['wars','⚔️','WARS'],['rankings','🏆','RANKINGS']].map(([id,icon,label])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}><span>{icon}</span><small>{label}</small></button>)}</nav>
+    {tab === 'city' && <section className="content-grid city-screen">
+      <div className="city-panel map-full-panel">
+        <div className="mf-game-hud">
+          <div className="mf-profile-hud-card">
+            <button type="button" className="mf-player-card profile-island-trigger" onClick={()=>{setProfileTab("profile");setProfileMessage("");setProfileOpen(true);}} aria-label="Open player profile">
+              <span className="mf-player-avatar">{(profile?.username||'D').slice(0,1).toUpperCase()}</span>
+              <span className="mf-player-info"><b>{profile?.username||'PLAYER'}</b><small>{networkFamily?.name||profile?.family_name||'INDEPENDENT'} · DON</small><span className="mf-level-line"><strong>PROGRESS</strong><i><em style={{width:storyObjective.progress+'%'}}/></i><small>{storyObjective.progress}%</small></span></span>
+            </button>
+            <button className="mf-profile-settings" aria-label="Settings" title="Settings" onClick={()=>{setProfileTab('profile');setProfileMessage('');setProfileOpen(true);}}>⚙</button>
+          </div>
+          <div className="mf-resource-bar">
+            <div className="mf-resource cash"><span className="mf-resource-icon">💵</span><span><small>CASH</small><b>$ {cash.toLocaleString('en-US')}</b></span><button aria-label="Cash options" onClick={()=>setTab('market')}>+</button></div>
+            <div className="mf-resource respect"><span className="mf-resource-icon">⭐</span><span><small>RESPECT</small><b>{respect.toLocaleString('en-US')}</b></span><button aria-label="Respect options" onClick={()=>setTab('family')}>+</button></div>
+            <div className="mf-resource power"><span className="mf-resource-icon">⚡</span><span><small>POWER</small><b>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')}</b></span><button aria-label="Power options" onClick={()=>setTab('empire')}>+</button></div>
+            <div className="mf-resource income"><span className="mf-resource-icon">📈</span><span><small>INCOME / H</small><b>$ {incomePerHour.toLocaleString('en-US')}</b></span><button aria-label="Income options" onClick={()=>setTab('empire')}>+</button></div>
+          </div>
+          <div className="mf-hud-actions">
+            <button aria-label="Feedback and chat" title="Feedback / Chat" onClick={()=>setChatOpen(true)}>✉</button>
+            <button className="mf-ranking-shortcut" onClick={()=>setTab('rankings')} aria-label="Player rankings" title="Player rankings">🏆</button>
+          </div>
+        </div>
+        <div className="panel-heading map-heading"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Little Italy District</h2></div><span className="district-tag">{isCityAdmin&&adminEditing?'ADMIN EDIT MODE':'SHARED CITY'}</span></div>
+        <CityMap buildings={buildings} selected={selected} onSelect={handleMapSelect} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={handlePlotSelect} cityStructures={cityStructures} residentialBuildings={residentialBuildings} onSelectResidentialBuilding={openResidentialBuilding} adminMode={isCityAdmin&&adminEditing} onSelectCityLot={openCityEditor} onVisitCityBuilding={openSharedCityStructure} session={session} profile={profile} />
+        <div className="map-legend"><span><i className="legend-gold"/> STRUCTURES</span><span><i className="legend-home"/> HOMES</span><span><i className="legend-civic"/> CIVIC</span><span><i className="legend-park"/> PARKS</span><span><i className="legend-tree"/> TREES</span><span><i className="legend-people"/> PEOPLE</span><span><i className="legend-road"/> STREETS</span><span><i className="legend-alley"/> ALLEYS</span><span><i className="legend-vehicle"/> VEHICLES</span></div>
+      </div>
+      <aside className={"side-panel property-sheet "+(propertyDetailsOpen?"property-sheet-open":"property-sheet-compact")}><div className="sheet-grip"/>
+        {selectedResidentialBuilding ? <>
+          <button className="residential-back-button" onClick={()=>{setPropertyDetailsOpen(false);setSelectedResidentialBuilding(null);setResidentialUnits([]);setShowResidentialOwners(false);}}>← BACK TO MAP</button>
+          <div className="property-title"><div><p className="eyebrow">{selectedResidentialBuilding.building_type==='commercial'?'COMMERCIAL PROPERTY MARKET':'RESIDENTIAL PROPERTY MARKET'}</p><h2>{selectedResidentialBuilding.name}</h2><p className="muted">{selectedResidentialBuilding.neighborhood} · {selectedResidentialBuilding.floors} FLOORS</p></div><span className="district-tag">FOR SALE</span></div>
+          <div className="detail-row"><span>{selectedResidentialBuilding.building_type==='commercial'?'SHOPS':'APARTMENTS'}</span><b>{residentialUnits.length}</b></div>
+          <div className="detail-row"><span>LOCATION PRICE INDEX</span><b>×{Number(selectedResidentialBuilding.location_multiplier).toFixed(2)}</b></div>
+          <button className="property-manage-toggle" onClick={()=>setShowResidentialOwners(v=>!v)}>{showResidentialOwners?"HIDE UNIT REGISTER":"SHOW UNIT OWNERS"} <span>{showResidentialOwners?"×":"↗"}</span></button>
+          {showResidentialOwners && <div className="residential-unit-list">
+            {residentialBusy && <p className="muted">UPDATING UNIT REGISTER...</p>}
+            {residentialUnits.map(unit=><article className={"residential-unit-row "+(unit.owner_id?"unit-owned":"unit-available")} key={unit.id}>
+              <div className="residential-unit-main"><b>{unit.property_use==='shop'?'SHOP':'UNIT'} {String(unit.unit_number).padStart(2,'0')}</b><small>{unit.property_use==='shop'?'COMMERCIAL SPACE': 'FLOOR '+unit.floor_number+' · APT '+unit.unit_in_floor}</small>{(unit.property_use==='commercial'||unit.property_use==='shop'||unit.business_label)&&<small className="commercial-use-tag">{unit.business_label||'COMMERCIAL SPACE'}{unit.business_label?' · REGISTERED':' · AVAILABLE FOR BUSINESS'}</small>}</div>
+              <div className="residential-unit-owner"><strong>$ {Number(unit.price).toLocaleString('en-US')}</strong><small>{unit.owner_id===session.user.id?'YOUR PROPERTY':unit.owner_id?(unit.owner_username||'PLAYER'):'AVAILABLE'}</small></div>
+              {unit.owner_id===session.user.id?<div className="residential-unit-actions">{selectedResidentialBuilding.building_type!=='commercial'&&unit.property_use==='residential'&&<button className="residential-buy-button office-convert-button" disabled={residentialBusy||economyMode!=='wallet'} onClick={()=>convertResidentialUnitToOffice(unit)}>CONVERT TO OFFICE</button>}<button className="residential-buy-button" disabled={residentialBusy} onClick={()=>sellResidentialUnit(unit)}>SELL</button></div>:<button className={'residential-buy-button '+(unit.owner_id?'is-owned':'')} disabled={Boolean(unit.owner_id)||residentialBusy||cash<Number(unit.price)} onClick={()=>purchaseResidentialUnit(unit)}>{unit.owner_id?'SOLD':cash<Number(unit.price)?'LOCKED':'BUY'}</button>}
+            </article>)}
+          </div>}
+          <div className="notice">{notice}</div>
+        </> : selectedCityStructure ? <>
+          <button className="residential-back-button" onClick={()=>{setSelectedCityStructure(null);setPropertyDetailsOpen(false);}}>← BACK TO MAP</button>
+          <div className="property-title"><div><p className="eyebrow">SHARED CITY FACILITY</p><h2>{selectedCityStructure.display_name}</h2><p className="muted">{selectedCityStructure.building_type.replaceAll('_',' ').toUpperCase()} · LITTLE ITALY</p></div><span className="district-tag">CITY</span></div>
+          <div className="detail-row"><span>FACILITY TYPE</span><b>{selectedCityStructure.building_type.replaceAll('_',' ').toUpperCase()}</b></div>
+          <p className="land-description">{({city_hall:'The municipal administration center. Public city services and civic administration.',police:'Police station responsible for public safety and law enforcement.',hospital:'Emergency care and medical services for city residents.',park:'Public recreation and green space.',bank:'Financial services and secure deposits.',office:'Commercial and administrative offices.',factory:'Industrial production and city employment.',garage:'Vehicle storage and maintenance facility.',warehouse:'Logistics and storage facility.',nightclub:'Nightlife and entertainment venue.',jewelry:'Luxury jewelry and valuables district.',car_factory:'Automotive industry and vehicle services.',fashion_brand:'Fashion and retail headquarters.',safehouse:'A secure location for private operations.',tower:'A major city landmark.',apartment:'Residential apartment building.',residential:'Residential housing.'})[selectedCityStructure.building_type]||'A shared public facility in Little Italy.'}</p>
+          {['bank','jewelry','car_factory','fashion_brand','nightclub','garage','warehouse','factory','office'].includes(selectedCityStructure.building_type)&&<button className="gold-button" onClick={()=>visitCityBuilding(selectedCityStructure)}>ENTER BUILDING ↗</button>}
+          <div className="notice">This facility is part of the shared city and is visible to every player.</div>
+        </> : plot ? <><div className="property-title"><div><p className="eyebrow">DISTRICT EXPANSION</p><h2>Vacant Land</h2><p className="muted">Little Italy · Plot #{plot.id}</p></div><span className="district-tag">{plot.owned ? 'OWNED' : 'FOR SALE'}</span></div><button className="property-manage-toggle" onClick={()=>setPropertyDetailsOpen(v=>!v)}>{propertyDetailsOpen?"CLOSE DETAILS":"MANAGE LAND"} <span>{propertyDetailsOpen?"×":"↗"}</span></button>{!plot.owned ? <><p className="land-description">Residential property sales are currently limited to apartments in designated residential buildings. This plot is not available for purchase yet.</p><span className="district-tag">RESIDENTIAL UNITS ONLY</span></> : <><p className="land-description">Only residential apartments are available for purchase at this stage. Other property types will unlock in later game stages.</p></>}<div className="notice">{notice}</div></> : active ? <><div className="property-title"><div><p className="eyebrow">PROPERTY MANAGEMENT</p><h2>{active.name}</h2><p className="muted">{active.type} · Little Italy</p></div><span className="district-tag">LVL {active.level}</span></div><button className="property-manage-toggle" onClick={()=>setPropertyDetailsOpen(v=>!v)}>{propertyDetailsOpen?"CLOSE DETAILS":"MANAGE PROPERTY"} <span>{propertyDetailsOpen?"×":"↗"}</span></button>
+        <div className="level-row"><span>BUILDING LEVEL</span><strong>LVL {active?.level}</strong></div><div className="level-track"><i style={{width:Math.min(100,active?.level*20)+'%'}}/></div>
+        <div className="detail-row"><span>Upgrade cost</span><b>$ {cost.toLocaleString('en-US')}</b></div><div className="detail-row"><span>Daily influence</span><b>+{active?.level*10}</b></div>
+        <button className="gold-button" onClick={upgrade}>UPGRADE PROPERTY <span>↗</span></button>
+        <button className="interior-entry-button" onClick={()=>{setInsideBuilding(active);setInteriorRoom("main");}}>ENTER PROPERTY <span>⌂</span></button>
+        <div className="notice">{notice}</div>
+      </> : <></>}</aside>
+    </section>}
+    {tab === 'city' && insideBuilding && <div className="interior-overlay">
+      <div className="interior-topline"><div><p className="eyebrow">PRIVATE PROPERTY · LITTLE ITALY</p><h2>{insideBuilding.name}</h2><span>{interiorProfile.subtitle} · LEVEL {insideBuilding.level||1} · FAMILY CONTROLLED</span></div><button onClick={()=>setInsideBuilding(null)}>← BACK TO CITY</button></div>
+      <div className="interior-scene">
+        <div className="interior-art-wrap">
+          <div className="interior-wall">
+            <span className="wall-sign">{interiorProfile.sign}</span><span className="wall-lamp">✦</span><span className="wall-lamp second">✦</span>
+            <span className="interior-wall-label">{activeInteriorRoom.title.toUpperCase()}</span>
+          </div>
+          <div className={'interior-art '+(insideBuilding.marketId==='bank'?'bank':insideBuilding.marketId==='jewelry'?'jewelry':insideBuilding.marketId==='car-dealer'?'motor':insideBuilding.marketId==='fashion'?'fashion':insideBuilding.name==='Garage'?'garage':insideBuilding.name==='Nightclub'?'club':insideBuilding.name==='Warehouse'?'warehouse':insideBuilding.name==='Safehouse'?'safehouse':insideBuilding.type==='HQ'?'hq':'business')+(insideBuilding.cityType?' citytype-'+insideBuilding.cityType:'')+' room-'+interiorRoom}>
+            <div className="interior-art-window"><i/><i/><i/></div>
+            <div className="interior-art-wall-clock">◷</div>
+            <div className="interior-art-sign">{interiorProfile.sign}<small>{insideBuilding.name.toUpperCase()}</small></div>
+            <div className="interior-art-object"><i/><b/><span/></div>
+            <div className="interior-art-furniture"><i/><b/><span/></div>
+            <div className="interior-art-floor-lines"/>
+            <div className="interior-art-light"/>
+            <div className="interior-art-npc npc-one"><i/><b/><span/><em/></div>
+            <div className="interior-art-npc npc-two"><i/><b/><span/><em/></div>
+            <div className="interior-art-caption"><span>ROOM {String(interiorProfile.rooms.findIndex(r=>r.id===interiorRoom)+1).padStart(2,'0')}</span><b>{activeInteriorRoom.title}</b><small>{activeInteriorRoom.desc}</small></div>
+          </div>
+          <div className="interior-art-controls"><span>EXPLORE PROPERTY</span><b>{interiorProfile.rooms.length} AREAS</b></div>
+        </div>
+        <div className="interior-floor">
+          <div className="interior-room-grid">{interiorProfile.rooms.map((room,index)=><button key={room.id} className={'interior-room '+(interiorRoom===room.id?'selected':'')} onClick={()=>setInteriorRoom(room.id)}><span>{room.icon}</span><b>{room.label}</b><small>{room.desc}</small><em>0{index+1}</em></button>)}</div>
+          <div className="interior-detail"><p className="eyebrow">CURRENT ROOM · {insideBuilding.type}</p><h3>{activeInteriorRoom.title}</h3><p>{activeInteriorRoom.detail}</p>{(insideBuilding.marketId==='bank'||insideBuilding.cityType==='bank'||insideBuilding.building_type==='bank')&&<section className="bank-inflation-panel"><p className="eyebrow">CITY ECONOMY REPORT</p><h3>MONTHLY INFLATION</h3><strong className="bank-inflation-rate">{Number(inflationSettings?.mode==='disabled'?0:inflationSettings?.monthly_rate||0).toFixed(2)}%</strong><span className="bank-inflation-source">{inflationSettings?.mode==='manual'?'MANUAL RATE':inflationSettings?.mode==='automatic'?'AUTOMATIC RATE':'INFLATION DISABLED · FIXED ECONOMY'}</span><div className="bank-inflation-chart">{inflationHistory.length?inflationHistory.map(item=><div className="bank-inflation-column" key={item.period_start}><div className="bank-inflation-bar-wrap"><i style={{height:Math.max(5,Math.min(100,(Number(item.monthly_rate)/Math.max(1,...inflationHistory.map(x=>Number(x.monthly_rate))))*100))+'%'}}/></div><b>{Number(item.monthly_rate).toFixed(1)}%</b><small>{new Date(item.period_start+'T00:00:00').toLocaleDateString('en-US',{month:'short',year:'2-digit'})}</small></div>):<p className="bank-inflation-empty">No inflation history recorded yet.</p>}</div></section>}<div className="interior-building-stat"><span>PROPERTY LEVEL</span><b>LVL {insideBuilding.level||1}</b></div><div className="interior-building-stat"><span>HOURLY CONTRIBUTION</span><b>$ {incomeRateFor(insideBuilding).toLocaleString('en-US')} / H</b></div><strong>$ {cash.toLocaleString('en-US')} <small>FAMILY CASH</small></strong><button onClick={()=>{setInsideBuilding(null);setTab(activeInteriorRoom.tab);}}>{activeInteriorRoom.action} ↗</button></div>
+        </div>
+      </div>
+    </div>}
+    {tab === 'family' && <section className="simple-panel">
+      <p className="eyebrow">THE INNER CIRCLE · ONLINE NETWORK</p><h2>Your Family</h2><p className="muted">Connect with real players across the city.</p>
+      {networkFamily&&criminalOrgStatus?.criminal_family_access&&<section className="criminal-family-control"><div className="online-war-heading"><div><span className="eyebrow">UNDERWORLD ORGANIZATION</span><h3>Criminal Family</h3></div><span>♛</span></div><p className="muted">Choose one primary specialty for your family. Members can pursue their own roles while sharing the family’s criminal identity.</p><div className="detail-row"><span>FAMILY SPECIALTY</span><b>{({theft:'THEFT',weapons:'WEAPONS TRADE',drugs:'DRUG TRADE'}[networkFamily.criminal_specialty]||'NOT SET')}</b></div>{networkFamily.myRole==='leader'&&<div className="family-create-row"><select value={familySpecialtyDraft} onChange={e=>setFamilySpecialtyDraft(e.target.value)}><option value="theft">Theft & Robbery</option><option value="weapons">Weapons Trade</option><option value="drugs">Drug Trade</option></select><button className="gold-button" disabled={criminalOrgBusy} onClick={saveFamilySpecialty}>SAVE SPECIALTY</button></div>}<div className="detail-row"><span>GANGSTER CREW</span><b>{networkFamily.is_gangster_crew?'FORMED':'NOT FORMED'} · {networkMembers.length}/5 MINIMUM</b></div>{!networkFamily.is_gangster_crew&&networkFamily.myRole==='leader'&&<button className="gold-button" disabled={criminalOrgBusy||networkMembers.length<5||!networkFamily.criminal_specialty} onClick={formGangsterCrew}>FORM GANGSTER CREW · 5 MEMBERS</button>}<div className="detail-row"><span>CRIMINAL LEVEL</span><b>LVL {criminalOrgStatus?.criminal_level||1} / 20 · {criminalOrgStatus?.criminal_xp||0} XP</b></div><div className="detail-row"><span>GODFATHER REQUIREMENTS</span><b>{criminalOrgStatus?.godfather_eligible?'ELIGIBLE':'NOT YET ELIGIBLE'}</b></div><small className="family-network-note">Godfather: criminal level 20, $1,000,000 personal balance and at least 20 family members.</small>{criminalOrgStatus?.godfather_eligible&&<button className="gold-button" disabled={criminalOrgBusy} onClick={claimGodfather}>CLAIM GODFATHER TITLE</button>}</section>}
+      <div className="online-family-panel">
+      {networkFamily ? <><div className="online-family-heading"><div><span className="eyebrow">YOUR ONLINE FAMILY</span><h3>{networkFamily.name}</h3><small>{networkMembers.length} MEMBERS · {networkFamily.myRole.toUpperCase()}</small></div><span className="online-family-crest">MF</span></div>
+      <div className="online-family-roster">{networkMembers.map(m=><div className="online-family-member" key={m.user_id}><span>{m.role==='leader'?'♛':'♟'}</span><b>{m.username}</b><small>{m.role.toUpperCase()}</small>{networkFamily.myRole==='leader'&&m.role!=='leader'&&<div className="online-family-actions"><button onClick={()=>manageOnlineMember(m.user_id,'transfer')}>MAKE LEADER</button><button onClick={()=>manageOnlineMember(m.user_id,'kick')}>REMOVE</button></div>}</div>)}</div>
+      {networkFamily.myRole==='member'&&<button className="train-member-button" onClick={leaveOnlineFamily}>LEAVE FAMILY</button>}
+      {networkFamily.myRole==='leader'&&<p className="family-network-note">As leader, you can transfer leadership or remove a member. These actions are verified securely by the server.</p>}</>
+      : <><span className="eyebrow">START YOUR ORGANISATION</span><h3>No online family yet</h3>
+      <div className="family-create-row"><input value={familyQuery} maxLength={32} placeholder="Enter a unique family name" onChange={e=>setFamilyQuery(e.target.value)}/><button className="gold-button" onClick={createOnlineFamily}>CREATE FAMILY</button></div>
+      <p className="family-network-note">Or join an existing family. Each player can belong to one online family.</p>
+      <div className="family-directory">{familyDirectory.filter(f=>f.name.toLowerCase().includes(familyQuery.trim().toLowerCase())).map(f=><div className="family-directory-row" key={f.id}><div><b>{f.name}</b><small>{new Date(f.created_at).toLocaleDateString()}</small></div><button onClick={()=>joinOnlineFamily(f.id)}>JOIN ↗</button></div>)}{familyDirectory.length===0&&<p className="muted">No families found yet. Create the first one.</p>}</div></>}
+      <p className="family-network-notice">{familyNotice}</p></div>
+      <div className="online-war-room">
+        <div className="online-war-heading"><div><span className="eyebrow">LIVE PLAYER CONFLICT</span><h3>Family War Room</h3></div><span>⚔</span></div>
+        {networkFamily?.myRole==='leader'&&<div className="online-war-challenge"><p>DECLARE WAR ON ANOTHER FAMILY</p>{familyDirectory.filter(f=>f.id!==networkFamily.id).map(f=><div className="family-directory-row" key={f.id}><b>{f.name}</b><button onClick={()=>challengeOnlineFamily(f.id)}>CHALLENGE ⚔</button></div>)}{familyDirectory.length<=1&&<small>Another family must register before you can challenge it.</small>}</div>}
+        {!networkFamily&&<p className="family-network-note">Join or create an online family to participate in player wars.</p>}
+        <div className="online-war-list">{familyBattles.filter(b=>networkFamily&&(b.challenger_family_id===networkFamily.id||b.defender_family_id===networkFamily.id)).map(b=>{const challenger=familyDirectory.find(f=>f.id===b.challenger_family_id)?.name||'UNKNOWN FAMILY';const defender=familyDirectory.find(f=>f.id===b.defender_family_id)?.name||'UNKNOWN FAMILY';const incoming=b.defender_family_id===networkFamily.id&&b.status==='pending';const outgoing=b.challenger_family_id===networkFamily.id&&b.status==='pending';const winner=familyDirectory.find(f=>f.id===b.winner_family_id)?.name;return <article className="online-war-card" key={b.id}><div><b>{challenger} <span>VS</span> {defender}</b><small>{new Date(b.created_at).toLocaleString()}</small></div><strong className={'online-war-status '+b.status}>{b.status==='completed'?'COMPLETED':b.status==='declined'?'DECLINED':incoming?'INCOMING CHALLENGE':outgoing?'AWAITING RESPONSE':'PENDING'}</strong>{b.status==='completed'&&<p>Winner: <b>{winner||'UNKNOWN'}</b> · {b.challenger_power} : {b.defender_power} power</p>}{incoming&&networkFamily.myRole==='leader'&&<div className="online-war-actions"><button onClick={()=>respondOnlineBattle(b.id,true)}>ACCEPT WAR</button><button onClick={()=>respondOnlineBattle(b.id,false)}>DECLINE</button></div>}</article>;})}{networkFamily&&familyBattles.filter(b=>b.challenger_family_id===networkFamily.id||b.defender_family_id===networkFamily.id).length===0&&<p className="family-network-note">No family wars yet. Challenge a rival to begin.</p>}</div>
+      </div>
+      <div className="family-summary"><strong>{familyMembers.length} / 5</strong><span>CREW MEMBERS</span><strong>{familyMembers.filter(m=>m.role==='Driver').length}</strong><span>DRIVERS</span><strong>{familyMembers.filter(m=>m.role==='Enforcer').length}</strong><span>ENFORCERS</span><strong>{familyMembers.filter(m=>m.role==='Accountant').length}</strong><span>ACCOUNTANTS</span></div>
+      <h3 className="family-section-title">RECRUIT NEW MEMBERS</h3><div className="recruit-grid">{recruitmentOptions.map(option=><article className="recruit-card" key={option.role}><div className="recruit-icon">{option.icon}</div><span className="job-type">{option.role.toUpperCase()}</span><h3>{option.title}</h3><p className="muted">{option.description}</p><b className="recruit-perk">{option.perk}</b><button className="gold-button" disabled={familyMembers.length>=5||cash<option.cost} onClick={()=>recruitMember(option)}>{familyMembers.length>=5?'CREW FULL':cash<option.cost?'NOT ENOUGH CASH':`RECRUIT · ${option.cost.toLocaleString('en-US')}`}</button></article>)}</div>
+      <h3 className="family-section-title">YOUR CREW</h3>{familyMembers.length===0?<div className="empty-crew">You are on your own for now. Earn money before recruiting your first specialist.</div>:<div className="crew-list">{familyMembers.map(member=><div className="crew-member" key={member.id}><span>{member.icon}</span><div className="crew-member-info"><b>{member.name}</b><small>{member.role} · LEVEL {member.level||1}</small></div><button className="train-member-button" disabled={cash<1500*(member.level||1)} onClick={()=>trainMember(member.id)}>TRAIN · $ {(1500*(member.level||1)).toLocaleString('en-US')}</button></div>)}</div>}<div className="notice">{notice}</div>
+    </section>}
+    {tab === 'wars' && <section className="simple-panel battle-panel">
+      <p className="eyebrow">FAMILY WAR ROOM</p><h2>Rival Families</h2>
+      <p className="muted">Pick up to three specialists for a strike team. Their roles and training levels determine your combat power.</p>
+      <div className="battle-team-head"><div><span>STRIKE TEAM</span><strong>{selectedBattleMembers.length} / 3 SELECTED</strong></div><b>{selectedPower} PWR</b></div>
+      {familyMembers.length===0?<div className="empty-crew">Recruit family specialists before entering a family battle.</div>:<div className="battle-roster">{familyMembers.map(m=><button key={m.id} className={'battle-member '+(selectedBattleMembers.includes(m.id)?'chosen':'')} onClick={()=>toggleBattleMember(m.id)} disabled={Boolean(activeFamilyBattle||activeJob||territoryOperation||pendingRaid)||(!selectedBattleMembers.includes(m.id)&&selectedBattleMembers.length>=3)}><span className="battle-member-icon">{m.icon}</span><span><b>{m.name}</b><small>{m.role} · LVL {m.level||1}</small></span><strong>{combatPower(m)} PWR</strong><i>{selectedBattleMembers.includes(m.id)?'✓':'+'}</i></button>)}</div>}
+      {activeFamilyBattle&&<div className="family-battle-active"><div className="job-progress-label"><span>FAMILY OPERATION · {activeFamilyBattle.opponentName}</span><strong>{Math.max(0,Math.ceil((activeFamilyBattle.endsAt-jobNow)/1000))}s</strong></div><div className="job-progress"><i style={{width:Math.min(100,Math.max(0,((jobNow-activeFamilyBattle.startedAt)/(activeFamilyBattle.endsAt-activeFamilyBattle.startedAt))*100))+'%'}}/></div><p>{activeFamilyBattle.teamNames.join(' · ')} vs {activeFamilyBattle.opponentName}</p><button className="gold-button" disabled={jobNow<activeFamilyBattle.endsAt} onClick={claimFamilyBattle}>{jobNow<activeFamilyBattle.endsAt?'OPERATION IN PROGRESS…':'REVEAL BATTLE RESULT ↗'}</button></div>}
+      <h3 className="family-section-title">CHALLENGE A RIVAL</h3><div className="battle-opponents">{battleOpponents.map(o=><article className="battle-opponent" key={o.id}><div className="battle-opponent-top"><span className="job-type">RIVAL FAMILY</span><b>{o.power} PWR</b></div><h3>{o.name}</h3><p className="muted">Territory: {o.district}</p><div className="detail-row"><span>Required Respect</span><b>{o.requiredRespect}</b></div><div className="detail-row"><span>Operation cost</span><b>$ {o.cost.toLocaleString('en-US')}</b></div><div className="battle-reward">VICTORY REWARD <strong>$ {o.reward.toLocaleString('en-US')} + {o.respectReward} RESPECT</strong></div><button className="gold-button" disabled={Boolean(activeFamilyBattle||activeJob||territoryOperation||pendingRaid)||!selectedBattleMembers.length||respect<o.requiredRespect||cash<o.cost} onClick={()=>launchFamilyBattle(o)}>{activeFamilyBattle||activeJob||territoryOperation||pendingRaid?'CREW BUSY':!selectedBattleMembers.length?'SELECT A STRIKE TEAM':respect<o.requiredRespect?'NEED MORE RESPECT':cash<o.cost?'NOT ENOUGH CASH':'START FAMILY BATTLE ↗'}</button></article>)}</div>
+      {battleHistory.length>0&&<><h3 className="family-section-title">RECENT BATTLES</h3><div className="battle-history">{battleHistory.map(b=><div key={b.id}><span>{b.won?'VICTORY':'DEFEAT'}</span><b>{b.opponent}</b><small>{b.power} vs {b.enemyPower} PWR</small></div>)}</div></>}
+      <div className="notice">{notice}</div>
+    </section>}
+    {tab === 'empire' && <section className="simple-panel empire-panel">
+      <p className="eyebrow">YOUR HOLDINGS · LITTLE ITALY</p><h2>The Family Portfolio</h2>
+      <p className="muted">Every property is an asset. Upgrade your holdings to increase their hourly income and strengthen your control of the district.</p>
+      <div className="empire-overview">
+        <article><span>TOTAL HOURLY INCOME</span><strong>$ {incomePerHour.toLocaleString('en-US')}</strong><small>Collected automatically while you are away</small></article>
+        <article><span>PROPERTIES OWNED</span><strong>{buildings.length}</strong><small>{landPlots.filter(p=>p.owned||p.built).length} plots secured</small></article>
+        <article><span>PORTFOLIO POWER</span><strong>{buildings.reduce((sum,b)=>sum+(b.level||1)*100,0).toLocaleString('en-US')}</strong><small>Combined property strength</small></article>
+      </div>
+      <h3 className="family-section-title">YOUR PROPERTIES</h3>
+      <div className="portfolio-grid">{buildings.map(building => {
+        const rate = incomeRateFor(building);
+        const upgradeCost = (building.level || 1) * 2500;
+        return <article className="portfolio-card" key={building.id}>
+          <div className="portfolio-card-head"><span className="portfolio-icon">{building.icon}</span><span className="job-type">{building.type.toUpperCase()}</span></div>
+          <h3>{building.name}</h3><p className="muted">LEVEL {building.level || 1} · LITTLE ITALY</p>
+          <div className="portfolio-income"><span>HOURLY INCOME</span><b>$ {rate.toLocaleString('en-US')}<small> / hour</small></b></div>
+          <div className="detail-row"><span>Next upgrade</span><b>$ {upgradeCost.toLocaleString('en-US')}</b></div>
+          <button className="gold-button" disabled={cash < upgradeCost} onClick={()=>upgradeProperty(building.id)}>{cash < upgradeCost ? 'NOT ENOUGH CASH' : 'UPGRADE ASSET ↗'}</button>{building.type!=='HQ' && <button className="sell-asset-button" onClick={()=>sellProperty(building.id)}>SELL ASSET · $ {Math.max(500,Math.round((building.purchasePrice || ({Business:4500,Operations:4000,Security:3500,Storage:5000}[building.type] || 3000))*.55+Math.max(0,(building.level||1)-1)*1250)).toLocaleString('en-US')}</button>}
+        </article>;
+      })}</div>
+      <div className="notice">{notice}</div>
+    </section>}
+    {tab === 'market' && <section className="simple-panel market-panel">
+      <p className="eyebrow">CITY PROPERTY EXCHANGE</p><h2>Property Market</h2>
+      <p className="muted">Buy residential apartments and vacant commercial shop buildings. Each property can have only one owner and is visible to every player on the shared city map.</p>
+      <h3 className="market-section-heading">RESIDENTIAL APARTMENTS · $10,000–$100,000</h3>
+      <div className="market-grid residential-market-grid">{residentialBuildings.filter(building=>building.building_type!=='commercial').map(building=><article className="market-card residential-market-card" key={building.id}><div className="market-card-top"><span className="market-icon">⌂</span><span className="job-type">{building.neighborhood.toUpperCase()}</span></div><h3>{building.name}</h3><p className="muted">{building.floors} floors · {building.units_per_floor} apartments per floor</p><div className="market-stats"><span>LOCATION INDEX</span><b>×{Number(building.location_multiplier).toFixed(2)}</b></div><div className="detail-row"><span>Starting price</span><b>$ {Number(building.base_unit_price).toLocaleString('en-US')}</b></div><button className="gold-button" onClick={()=>openResidentialBuilding(building)}>VIEW APARTMENTS ↗</button></article>)}</div>
+      <h3 className="market-section-heading">COMMERCIAL SHOP BUILDINGS · $20,000–$50,000</h3>
+      <div className="market-grid residential-market-grid">{residentialBuildings.filter(building=>building.building_type==='commercial').map(building=><article className="market-card residential-market-card commercial-market-card" key={building.id}><div className="market-card-top"><span className="market-icon">▣</span><span className="job-type">{building.neighborhood.toUpperCase()}</span></div><h3>{building.name}</h3><p className="muted">Vacant shop · Ready for purchase</p><div className="detail-row"><span>Shop purchase price</span><b>$ {Number(building.base_unit_price).toLocaleString('en-US')}</b></div><button className="gold-button" onClick={()=>openResidentialBuilding(building)}>VIEW SHOP & BUY ↗</button></article>)}</div>
+      <div className="notice">{notice}</div>
+    </section>}
+    {tab === 'territory' && <section className="simple-panel territory-panel">
+      <p className="eyebrow">THE CITY IS DIVIDED</p><h2>Territory Wars</h2>
+      <p className="muted">Rival families control the districts. Build your reputation, recruit a specialist and take their territory to earn permanent influence and hourly income.</p>
+      {pendingRaid&&(()=>{const target=territories.find(t=>t.id===pendingRaid.territoryId);if(!target)return null;const remaining=Math.max(0,Math.ceil((pendingRaid.deadline-jobNow)/1000));return <div className="raid-alert"><div><span className="eyebrow">INCOMING RIVAL ATTACK</span><h3>{target.rival} is attacking {target.name}</h3><p>Your defense: <b>{target.localDefense||target.defense} PWR</b> · Enemy force: <b>{pendingRaid.enemyPower} PWR</b></p><strong className="raid-countdown">{remaining}s TO DEFEND</strong></div><button className="gold-button" onClick={defendTerritory}>DEFEND DISTRICT ↗</button></div>;})()}
+      <div className="territory-overview"><article><span>DISTRICTS CONTROLLED</span><strong>{territories.filter(t=>t.controlled).length} / {territories.length}</strong></article><article><span>TERRITORY INCOME</span><strong>$ {territoryIncomePerHour.toLocaleString('en-US')}<small> / hour</small></strong></article><article><span>YOUR FAMILY POWER</span><strong>{familyPower}</strong></article></div>
+      <div className="territory-grid">{territories.map(t=>{const operation=territoryOperation?.territoryId===t.id;const progress=operation?Math.min(100,Math.max(0,((jobNow-territoryOperation.startedAt)/(territoryOperation.endsAt-territoryOperation.startedAt))*100)):0;const level=t.defenseLevel||1;const fortifyCost=level*3000;return <article className={'territory-card '+(t.controlled?'territory-owned':'')} key={t.id}><div className="territory-card-head"><span className="territory-emblem">{t.controlled?'⚑':'♜'}</span><span className="job-type">{t.controlled?'FAMILY CONTROL':operation?'OPERATION ACTIVE':'RIVAL CONTROL'}</span></div><h3>{t.name}</h3><p className="muted">Rival family: <b>{t.rival}</b></p><div className="territory-meter"><span>{t.controlled?'YOUR DISTRICT DEFENSE':'RIVAL DEFENSE'}</span><strong>{t.controlled?(t.localDefense||25)+' PWR':t.defense+' PWR'}</strong></div>{t.controlled?<><div className="detail-row"><span>Fortification level</span><b>LVL {level}</b></div><div className="territory-reward"><span>PERMANENT HOURLY INCOME</span><b>$ {t.income.toLocaleString('en-US')} / H</b></div><button className="gold-button" disabled={cash<fortifyCost||Boolean(territoryOperation)||Boolean(activeJob)||Boolean(activeFamilyBattle)||Boolean(pendingRaid)} onClick={()=>fortifyTerritory(t.id)}>REINFORCE · $ {fortifyCost.toLocaleString('en-US')} (+25 DEF)</button></>:<><div className="detail-row"><span>Required respect</span><b>{t.requiredRespect}</b></div><div className="detail-row"><span>Operation cost</span><b>$ {t.cost.toLocaleString('en-US')}</b></div><div className="territory-reward"><span>PERMANENT HOURLY INCOME</span><b>$ {t.income.toLocaleString('en-US')} / H</b></div>{operation&&<div className="territory-operation"><div className="job-progress-label"><span>{jobNow>=territoryOperation.endsAt?'CREW RETURNED':'TAKING THE DISTRICT'}</span><strong>{Math.max(0,Math.ceil((territoryOperation.endsAt-jobNow)/1000))}s</strong></div><div className="job-progress"><i style={{width:progress+'%'}} /></div></div>}<button className="gold-button" disabled={operation?jobNow<territoryOperation.endsAt:Boolean(territoryOperation||activeJob)||respect<t.requiredRespect||cash<t.cost||familyMembers.length<1||familyPower<t.defense} onClick={()=>operation?claimTerritory():challengeTerritory(t.id)}>{operation?(jobNow<territoryOperation.endsAt?'CREW IN THE FIELD…':'CLAIM DISTRICT ↗'):territoryOperation||activeJob?'CREW BUSY':respect<t.requiredRespect?'NEED MORE RESPECT':familyMembers.length<1?'NEED A FAMILY CREW':cash<t.cost?'NOT ENOUGH CASH':familyPower<t.defense?'OUTPOWERED BY RIVALS':'LAUNCH TERRITORY ATTACK ↗'}</button></>}</article>})}</div>
+      <div className="notice">{notice}</div>
+    </section>}
+    {tab === 'rankings' && <section className="simple-panel"><p className="eyebrow">WHO RULES THE CITY?</p><h2>Online Family Rankings</h2><p className="muted">Live standings for families registered in Nexora City, ranked by verified member count.</p>{familyRankings.length ? familyRankings.map((family,index)=><div className={'rank-row '+(networkFamily?.id===family.id?'you':'')} key={family.id}><b>{String(index+1).padStart(2,'0')}</b><span>{family.name}<small className="rank-leader">LEADER · {family.leader}</small></span><strong>{family.members} MEMBERS</strong></div>) : <div className="empty-crew">No online families have registered yet. Create one in the FAMILY section to enter the rankings.</div>}</section>}
+    {cityEditor && isCityAdmin && <div className="city-admin-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setCityEditor(null);}}>
+      <section className="city-admin-panel">
+        <div className="city-admin-head"><div><p className="eyebrow">ROOT ADMINISTRATION</p><h2>CITY STRUCTURE CONTROL</h2></div><button onClick={()=>setCityEditor(null)} aria-label="Close">×</button></div>
+        {cityEditor.mode==="instructions" ? <>
+          <section className="inflation-admin-card">
+            <div className="inflation-admin-heading"><div><p className="eyebrow">CITY ECONOMY</p><h3>ECONOMY & INFLATION</h3></div><span className={'inflation-status '+(inflationSettings?.mode||'disabled')}>{(inflationSettings?.mode||'disabled').toUpperCase()}</span></div>
+            <p className="muted">Manage the monthly city-wide inflation rate. Changes are validated and saved by the server.</p>
+            <div className="inflation-mode-grid">
+              <button type="button" className={'inflation-mode '+(inflationSettings?.mode==='manual'?'active':'')} disabled={inflationBusy} onClick={()=>setInflationMessage('Enter a monthly rate below, review it, then confirm Manual mode.')}><b>MANUAL</b><small>Admin-set monthly rate</small></button>
+              <button type="button" className={'inflation-mode '+(inflationSettings?.mode==='automatic'?'active':'')} disabled={inflationBusy||!inflationSettings?.wallet_ledger_authoritative||!inflationSettings?.automatic_config||Object.keys(inflationSettings?.automatic_config||{}).length!==11} onClick={()=>saveInflationMode('automatic')} title="Requires all automatic calculation settings"><b>AUTOMATIC</b><small>Server-calculated · monthly</small></button>
+              <button type="button" className={'inflation-mode '+(inflationSettings?.mode==='disabled'?'active':'')} disabled={inflationBusy||inflationSettings?.mode==='disabled'} onClick={()=>saveInflationMode('disabled')}><b>DISABLED / FIXED</b><small>Pause inflation; gameplay continues</small></button>
+            </div>
+            <div className="inflation-current-rate"><span>CONFIRMED MONTHLY RATE</span><strong>{Number(inflationSettings?.monthly_rate||0).toFixed(2)}%</strong></div>
+            <label className="inflation-rate-label" htmlFor="inflation-monthly-rate">MANUAL MONTHLY INFLATION (%)</label>
+            <div className="inflation-rate-entry"><input id="inflation-monthly-rate" type="number" min="0" step="0.01" value={inflationRateDraft} onChange={e=>setInflationRateDraft(e.target.value)} placeholder="e.g. 2.5" disabled={inflationBusy}/><button className="gold-button" disabled={inflationBusy||inflationRateDraft.trim()===''} onClick={()=>saveInflationMode('manual')}>{inflationBusy?'SAVING…':'PREVIEW & CONFIRM'}</button></div>
+            <p className="inflation-preview">Preview: {inflationRateDraft.trim()!==''&&Number.isFinite(Number(inflationRateDraft))?Number(inflationRateDraft).toFixed(2)+'% monthly':'Enter a rate to preview it.'} Existing player balances are never adjusted directly.</p>
+            {inflationMessage&&<p className="inflation-feedback" role="status">{inflationMessage}</p>}
+            <div className="inflation-auto-config">
+              <h4>AUTOMATIC ENGINE RULES</h4>
+              {!inflationSettings?.wallet_ledger_authoritative&&<p className="inflation-feedback">LOCKED: the game still has client-side cash flows. Automatic mode will unlock only after every income and expense is moved to the secure server wallet ledger.</p>}
+              <p className="inflation-preview">Set formula weights, rate limits and minimum data coverage. No assumed defaults are pre-filled. The engine requires real wallet transactions and traded-price records before applying a rate.</p>
+              <div className="inflation-config-grid">{inflationConfigFields.map(([key,label])=><label key={key}>{label}<input type="number" step="any" value={inflationConfigDraft[key]??''} onChange={e=>setInflationConfigDraft(v=>({...v,[key]:e.target.value}))} disabled={inflationBusy} placeholder="Required"/></label>)}</div>
+              <button type="button" className="gold-button" disabled={inflationBusy||inflationConfigFields.some(([key])=>inflationConfigDraft[key]===undefined||String(inflationConfigDraft[key]).trim()==='')} onClick={saveInflationConfig}>{inflationBusy?'SAVING…':'SAVE AUTOMATIC RULES'}</button>
+              {inflationSettings?.mode==='automatic'&&<p className="inflation-feedback">Automatic engine is enabled. Next scheduled run: {inflationSettings.next_calculation_at?new Date(inflationSettings.next_calculation_at).toLocaleString():'monthly schedule active'}. If data coverage is insufficient, the previous rate is retained.</p>}
+            </div>
+            <div className="inflation-auto-config">
+              <h4>MUNICIPAL COMMERCIAL CONVERSION FEE</h4>
+              <p className="inflation-preview">Set the fee charged when a player converts an owned residential unit into their one permitted commercial office. The fee is credited to the municipal treasury.</p>
+              <div className="inflation-rate-entry"><input type="number" min="0" step="1" value={conversionFeeDraft} onChange={e=>setConversionFeeDraft(e.target.value)} placeholder="Fee in game cash" disabled={inflationBusy}/><button className="gold-button" disabled={inflationBusy||conversionFeeDraft.trim()===''} onClick={saveCommercialConversionFee}>{inflationBusy?'SAVING…':'SAVE CONVERSION FEE'}</button></div>
+              {conversionFeeMessage&&<p className="inflation-feedback" role="status">{conversionFeeMessage}</p>}
+            </div>
+            <div className="inflation-auto-config">
+              <h4>TAXI COMPANY ECONOMY</h4>
+              <p className="inflation-preview">Configure daily base income per active taxi, the fare for each completed ride, and the share paid to the assigned driver. The remaining fare goes to the company.</p>
+              <div className="inflation-config-grid"><label>DAILY BASE / TAXI<input type="number" min="0" step="1" value={taxiDailyBaseDraft} onChange={e=>setTaxiDailyBaseDraft(e.target.value)} placeholder="Not configured"/></label><label>FARE / COMPLETED RIDE<input type="number" min="0" step="1" value={taxiRideFareDraft} onChange={e=>setTaxiRideFareDraft(e.target.value)} placeholder="Not configured"/></label><label>DRIVER SHARE (%)<input type="number" min="0" max="100" step="0.1" value={taxiDriverShareDraft} onChange={e=>setTaxiDriverShareDraft(e.target.value)} placeholder="Not configured"/></label></div>
+              <p className="inflation-preview">Each completed ride pays this percentage to the assigned driver; the remaining amount goes to the taxi company. The owner can also drive and receive the full fare.</p>
+              <button className="gold-button" disabled={inflationBusy||taxiDailyBaseDraft.trim()===''||taxiRideFareDraft.trim()===''||taxiDriverShareDraft.trim()===''} onClick={saveTaxiRates}>{inflationBusy?'SAVING…':'SAVE TAXI RATES'}</button>
+              {taxiRateMessage&&<p className="inflation-feedback" role="status">{taxiRateMessage}</p>}
+            </div>
+          </section>
+          <p className="muted">Select a building on the island. Assign its official use here; the change is stored centrally and appears for every player.</p><div className="admin-city-summary"><b>{cityStructures.filter(b=>publicCityBuildingTypes.includes(b.building_type)).length}</b><span>SHARED PUBLIC FACILITIES</span></div><button className="gold-button" onClick={()=>{setAdminEditing(true);setCityEditor(null);}}>START SELECTING ON THE MAP ↗</button></> : <>
+          <p className="muted">MAP LOT · X {Math.round(cityEditor.x)} / Y {Math.round(cityEditor.y)}</p>
+          <label>BUILDING CATEGORY</label>
+          <select value={cityEditorType} onChange={e=>setCityEditorType(e.target.value)}>{cityBuildingTypes.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select>
+          <label>PUBLIC BUILDING NAME</label>
+          <input value={cityEditorName} maxLength={48} onChange={e=>setCityEditorName(e.target.value)} placeholder="e.g. Central District Bank"/>
+          <p className="admin-city-note">Only your administrator account can make this change. All signed-in players receive the same building type and name.</p>
+          <button className="gold-button" disabled={cityEditorBusy} onClick={saveCityBuilding}>{cityEditorBusy?'PUBLISHING...':'CONFIRM & PUBLISH TO ALL PLAYERS'}</button>
+          {cityEditor.record&&<button className="admin-remove-building" disabled={cityEditorBusy} onClick={removeCityBuilding}>REMOVE CITY ASSIGNMENT</button>}
+        </>}
+      </section>
+    </div>}
+
+
+    <button type="button" aria-label="مدیریت" onClick={()=>setManagementOpen(true)} style={{position:'fixed',left:16,bottom:78,zIndex:70,width:62,height:62,borderRadius:17,border:'1px solid rgba(255,255,255,.34)',background:'linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.07))',backdropFilter:'blur(18px)',WebkitBackdropFilter:'blur(18px)',boxShadow:'0 8px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3)',color:'#f4e8cb',display:'grid',placeItems:'center',gap:0}}>
+      <span style={{fontSize:23,lineHeight:1}}>⚙</span><small style={{fontSize:10,fontWeight:800}}>مدیریت</small>
+    </button>
+    {managementOpen&&<div className="mf-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setManagementOpen(false);}}>
+      <section className="mf-profile-modal" style={{maxWidth:520}}>
+        <header className="mf-modal-head"><div><p className="eyebrow">NEXORA CITY · CONTROL</p><h2>مدیریت</h2></div><button onClick={()=>setManagementOpen(false)} aria-label="Close management">×</button></header>
+        <div style={{padding:16}}>
+          <button type="button" onClick={()=>{setMyJobsOpen(true);setManagementOpen(false);}} style={{width:'100%',display:'flex',alignItems:'center',gap:12,padding:'16px 18px',borderRadius:14,border:'1px solid rgba(212,175,92,.35)',background:'linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.035))',color:'inherit',textAlign:'right',fontSize:16,fontWeight:800}}>
+            <span style={{fontSize:24}}>▤</span><span>شغل من</span><span style={{marginInlineStart:'auto',opacity:.65}}>←</span>
+          </button>
+        </div>
+      </section>
+    </div>}
+    {myJobsOpen&&<div className="mf-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setMyJobsOpen(false);}}>
+      <GovernmentJobsPanel onClose={()=>setMyJobsOpen(false)} />
+    </div>}
+    {profileOpen&&<div className="mf-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setProfileOpen(false);}}>
+      <section className="mf-profile-modal">
+        <header className="mf-modal-head"><div><p className="eyebrow">NEXORA CITY · ACCOUNT</p><h2>PLAYER PROFILE</h2></div><button onClick={()=>setProfileOpen(false)} aria-label="Close profile">×</button></header>
+        <div className="mf-modal-tabs mf-profile-tabs"><button className={profileTab==='profile'?'active':''} onClick={()=>setProfileTab('profile')}>ACCOUNT SETTINGS</button><button className={profileTab==='social'?'active':''} onClick={()=>setProfileTab('social')}>SOCIAL</button><button className={profileTab==='family'?'active':''} onClick={()=>setProfileTab('family')}>FAMILY</button></div>
+        {profileTab==='profile'?<ProfilePanel profile={profile} session={session} cash={cash} buildings={buildings} ownedPropertyValue={ownedPropertyValue} usernameDraft={usernameDraft} setUsernameDraft={setUsernameDraft} saveUsername={saveUsername} profileBusy={profileBusy} profileMessage={profileMessage} setProfileMessage={setProfileMessage} language={language} languageDraft={languageDraft} onChangeLanguage={saveLanguage} languageBusy={languageBusy} />:profileTab==='social'?<div className="mf-social-content">
+          <div className="mf-section-title">FRIENDS · {friends.length}</div>
+          <div className="mf-search-row"><input value={friendSearch} onChange={e=>setFriendSearch(e.target.value)} placeholder="Search username (min 3 chars)"/><button onClick={searchPlayers}>SEARCH</button></div>
+          {friendResults.map(p=><div className="mf-list-row" key={p.id}><b>{p.username}</b><span>{p.relation?(p.relation.status==='accepted'?'FRIENDS':'REQUEST PENDING'):<button onClick={()=>sendFriendRequest(p.id)}>ADD FRIEND</button>}</span></div>)}
+          {friends.map(p=><div className="mf-list-row" key={p.id}><b>{p.username}</b><span>FRIEND</span></div>)}
+          {!friends.length&&!friendResults.length&&<p className="mf-empty">No friends yet. Search for a player above.</p>}
+          <div className="mf-section-title">FRIEND REQUESTS · {friendRequests.length}</div>
+          {friendRequests.map(r=><div className="mf-list-row" key={r.id}><b>{r.username}</b><span><button onClick={()=>answerFriendRequest(r.id,'accepted')}>ACCEPT</button><button className="muted-action" onClick={()=>answerFriendRequest(r.id,'rejected')}>DECLINE</button></span></div>)}
+          {!friendRequests.length&&<p className="mf-empty">No incoming friend requests.</p>}
+          <div className="mf-section-title">SENT REQUESTS · {sentFriendRequests.length}</div>
+          {sentFriendRequests.map(r=><div className="mf-list-row" key={r.id}><b>{r.username}</b><span>WAITING FOR RESPONSE</span></div>)}
+          {profileMessage&&<p className="mf-message">{profileMessage}</p>}
+        </div>:<div className="mf-social-content">
+          <div className="mf-section-title">FAMILY · {networkFamily?.name||'NO FAMILY'}</div>
+          {networkFamily?<><div className="mf-list-row"><b>YOUR ROLE</b><span>{networkFamily.myRole?.toUpperCase()}</span></div><div className="mf-section-title">FAMILY MEMBERS · {networkMembers.length}</div>{networkMembers.map((member,index)=><div className="mf-list-row" key={member.user_id||member.id||index}><b>{member.username||member.profiles?.username||member.profile?.username||'PLAYER'}</b><span>{(member.role||'MEMBER').toUpperCase()}</span></div>)}</>:<>{familyDirectory.slice(0,20).map(f=><div className="mf-list-row" key={f.id}><b>{f.name}</b><button onClick={()=>requestFamilyJoin(f.id)}>REQUEST TO JOIN</button></div>)}{!familyDirectory.length&&<p className="mf-empty">No families available yet.</p>}</>}
+          <div className="mf-section-title">MY FAMILY REQUESTS · {familyJoinRequests.filter(r=>r.requester_id===session.user.id).length}</div>
+          {familyJoinRequests.filter(r=>r.requester_id===session.user.id).map(r=><div className="mf-list-row" key={r.id}><b>{r.familyName}</b><span>WAITING FOR RESPONSE</span></div>)}
+          <div className="mf-section-title">FAMILY JOIN REQUESTS · {familyJoinRequests.filter(r=>networkFamily?.id===r.family_id&&networkFamily?.myRole==='leader').length}</div>
+          {familyJoinRequests.filter(r=>networkFamily?.id===r.family_id&&networkFamily?.myRole==='leader').map(r=><div className="mf-list-row" key={r.id}><b>{r.requesterName}</b><span><button onClick={()=>answerFamilyRequest(r.id,true)}>ACCEPT</button><button className="muted-action" onClick={()=>answerFamilyRequest(r.id,false)}>DECLINE</button></span></div>)}
+          {profileMessage&&<p className="mf-message">{profileMessage}</p>}
+        </div>}
+      </section>
+    </div>}
+    <button className="mf-chat-launcher" onClick={()=>setChatOpen(v=>!v)} aria-label={chatOpen?'Close chat':'Open chat'}><span>✉</span><small>{chatOpen?'CLOSE':'CHAT'}</small></button>
+    <aside className={'mf-chat-drawer '+(chatOpen?'is-open':'')} aria-hidden={!chatOpen}>
+      <header className="mf-modal-head"><div><p className="eyebrow">NEXORA CITY · LIVE</p><h2>CHAT</h2></div><button onClick={()=>setChatOpen(false)} aria-label="Close chat">×</button></header>
+      <div className="mf-modal-tabs"><button className={chatTab==='global'?'active':''} onClick={()=>setChatTab('global')}>GLOBAL CHAT</button><button className={chatTab==='family'?'active':''} onClick={()=>setChatTab('family')}>FAMILY CHAT</button></div>
+      {chatTab==='family'&&!networkFamily?<p className="mf-empty">Join a family to unlock Family Chat.</p>:<div className="mf-chat-messages">{chatMessages.map(m=><article className={'mf-chat-message '+(m.sender_id===session.user.id?'mine':'')} key={m.id}><b>{m.username}</b><p>{m.body}</p><small>{new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</small></article>)}{!chatMessages.length&&<p className="mf-empty">No messages yet. Start the conversation.</p>}</div>}
+      <form className="mf-chat-compose" onSubmit={sendChatMessage}><input value={chatDraft} onChange={e=>setChatDraft(e.target.value)} maxLength={1000} placeholder="Write a message..." disabled={chatTab==='family'&&!networkFamily}/><button disabled={chatBusy||!chatDraft.trim()|| (chatTab==='family'&&!networkFamily)}>{chatBusy?'…':'SEND'}</button></form>
+    </aside>
+
+    {tab !== 'city' && <footer><span>NEXORA CITY © 2026</span><span>BUILD YOUR CITY. SHAPE YOUR LEGACY.</span><span>EARLY DEVELOPMENT BUILD</span></footer>}
+  </main>;
+}+money(data?.fee||selectedBusiness.fee)+' از کیف پول کسر شد؛ سرمایه اولیه کسر نشده است.');
+    setMessageError(false);setBusinessName('');setUnitId('');await loadRequirements();
+  };
+  return <div style={{padding:'4px 0 12px'}}>
+    <p style={{fontSize:13,opacity:.72,margin:'0 0 12px'}}>نوع کسب‌وکار را انتخاب کن تا شرایط و فرم ثبت آن نمایش داده شود.</p>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8}}>
+      {choices.map(item=><button key={item.id} type="button" onClick={()=>{setKind(item.id);setMessage('');setUnitId('');}} aria-pressed={kind===item.id} style={{minWidth:0,padding:7,borderRadius:12,border:kind===item.id?'2px solid #d4b36c':'1px solid rgba(255,255,255,.14)',background:kind===item.id?'rgba(201,164,92,.13)':'rgba(255,255,255,.045)',color:'inherit',textAlign:'center'}}>
+        <StorefrontArt kind={item.art}/><strong style={{display:'block',fontSize:11,marginTop:7,lineHeight:1.5}}>{item.title}</strong>
+      </button>)}
+    </div>
+    <div style={{marginTop:14,padding:13,borderRadius:13,border:'1px solid rgba(212,175,92,.3)',background:'rgba(255,255,255,.035)'}}>
+      <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:12}}><div style={{width:48,flexShrink:0}}><StorefrontArt kind={selectedBusiness.art}/></div><div><strong>{selectedBusiness.title}</strong><div style={{fontSize:11,opacity:.65}}>فرم درخواست و ثبت کسب‌وکار</div></div></div>
+      <label style={{display:'block',fontSize:12,marginBottom:5}}>نام {kind==='general_shop'?'فروشگاه':kind==='gun_shop'?'گان شاپ':'نمایشگاه خودرو'}</label>
+      <input value={businessName} onChange={e=>setBusinessName(e.target.value)} maxLength={40} placeholder="نام کسب‌وکار را وارد کن" style={{width:'100%',boxSizing:'border-box',padding:11,borderRadius:9,border:'1px solid rgba(255,255,255,.17)',background:'rgba(0,0,0,.2)',color:'inherit',marginBottom:11}}/>
+      {kind==='general_shop'&&<><label style={{display:'block',fontSize:12,marginBottom:5}}>حوزه فروش</label><select value={shopType} onChange={e=>setShopType(e.target.value)} style={{width:'100%',padding:11,borderRadius:9,background:'#202a2e',color:'#fff',border:'1px solid rgba(255,255,255,.17)',marginBottom:11}}><option value="jewelry">جواهرات</option><option value="mobile">موبایل‌فروشی</option><option value="auto_accessories">لوازم خودرو</option><option value="grocery">هایپرمارکت</option></select></>}
+      <label style={{display:'block',fontSize:12,marginBottom:5}}>واحد تجاری متعلق به شما</label>
+      <select value={unitId} onChange={e=>setUnitId(e.target.value)} disabled={loading||!units.length} style={{width:'100%',padding:11,borderRadius:9,background:'#202a2e',color:'#fff',border:'1px solid rgba(255,255,255,.17)'}}>
+        <option value="">{loading?'در حال استعلام املاک...':units.length?'انتخاب واحد خالی شاپ':'واحد خالی واجد شرایط در املاک پیدا نشد'}</option>
+        {units.map(u=><option key={u.id} value={u.id}>{u.building?.name||'ساختمان تجاری'} · واحد {u.unit_number} · طبقه {u.floor_number}</option>)}
+      </select>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginTop:12}}>
+        <div style={{padding:10,borderRadius:9,background:'rgba(255,255,255,.045)'}}><small style={{opacity:.65}}>هزینه مجوز</small><strong style={{display:'block',color:'#e4c47d'}}$\{money(selectedBusiness.fee)}</strong><small style={{fontSize:10,opacity:.6}}>فقط هنگام تأیید کسر می‌شود</small></div>
+        <div style={{padding:10,borderRadius:9,background:'rgba(255,255,255,.045)'}}><small style={{opacity:.65}}>سرمایه موردنیاز</small><strong style={{display:'block'}}$\{money(selectedBusiness.capital)}</strong><small style={{fontSize:10,opacity:.6}}>فقط استعلام؛ بدون کسر</small></div>
+      </div>
+      <div style={{marginTop:9,fontSize:12,display:'flex',justifyContent:'space-between',gap:8}}><span>موجودی کیف پول</span><b>{walletBalance===null?'در حال استعلام...':'
+  const jobs=[
+    {id:'hospital',name:'بیمارستان',salary:800,degree:'پرستاری',icon:'✚',tone:'#3d9f91',desc:'خدمات درمانی و مراقبت از شهروندان'},
+    {id:'police',name:'کارمند پلیس',salary:800,degree:'افسری',icon:'★',tone:'#5b83bd',desc:'حفظ امنیت و اجرای قانون در شهر'},
+    {id:'municipality',name:'کارمند شهرداری',salary:900,degree:'مدیریت',icon:'🏛',tone:'#b68b4b',desc:'مدیریت خدمات و امور شهری'},
+    {id:'bank',name:'کارمند بانک',salary:700,degree:'مدیریت',icon:'▥',tone:'#8b79bd',desc:'ارائه خدمات مالی و بانکی'}
+  ];
+  const [selected,setSelected]=useState(()=>{try{return localStorage.getItem('mf-government-job')||'';}catch{return '';}});
+  const [accepted,setAccepted]=useState(false);
+  const [notice,setNotice]=useState('');
+  const [saved,setSaved]=useState(false);
+  useEffect(()=>{try{setSaved(Boolean(localStorage.getItem('mf-government-job')));}catch{}},[]);
+  const confirm=()=>{
+    if(!selected){setNotice('ابتدا یکی از مشاغل دولتی را انتخاب کن.');return;}
+    if(!accepted){setNotice('برای ثبت شغل، پذیرش قوانین الزامی است.');return;}
+    try{localStorage.setItem('mf-government-job',selected);}catch{}
+    setSaved(true);setNotice('درخواست شغل دولتی ثبت شد.');
+  };
+  const active=jobs.find(j=>j.id===selected);
+  return <section className="mf-profile-modal" style={{maxWidth:680,maxHeight:'90vh',overflowY:'auto'}}>
+    <header className="mf-modal-head"><div><p className="eyebrow">مدیریت من ← شغل من</p><h2>شغل من</h2></div><button onClick={onClose} aria-label="Close jobs">×</button></header>
+    <div style={{padding:'12px 16px 20px'}}>
+      <nav style={{display:'flex',gap:8,marginBottom:16,overflowX:'auto'}}>
+        <span style={{padding:'9px 14px',borderRadius:10,background:'rgba(198,158,82,.2)',border:'1px solid rgba(198,158,82,.5)',fontWeight:800,whiteSpace:'nowrap'}}>شغل دولتی</span>
+        <span style={{padding:'9px 14px',borderRadius:10,background:'rgba(255,255,255,.045)',opacity:.45,whiteSpace:'nowrap'}}>شغل غیردولتی</span>
+        <span style={{padding:'9px 14px',borderRadius:10,background:'rgba(255,255,255,.045)',opacity:.45,whiteSpace:'nowrap'}}>شغل غیرقانونی</span>
+      </nav>
+      <p style={{opacity:.72,fontSize:13,margin:'0 0 14px'}}>برای ثبت شغل دولتی، یکی از موقعیت‌های زیر را انتخاب کن.</p>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:10}}>
+        {jobs.map(job=><button key={job.id} type="button" onClick={()=>{setSelected(job.id);setNotice('');}} aria-pressed={selected===job.id} style={{textAlign:'right',padding:14,borderRadius:14,border:selected===job.id?'2px solid #c9a45c':'1px solid rgba(255,255,255,.13)',background:selected===job.id?'rgba(201,164,92,.13)':'rgba(255,255,255,.045)',color:'inherit'}}>
+          <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:10}}>
+            <span style={{width:52,height:52,display:'grid',placeItems:'center',borderRadius:12,background:job.tone+'28',border:'1px solid '+job.tone+'80',color:job.tone,fontSize:28}}>{job.icon}</span>
+            <span><strong style={{display:'block',fontSize:16}}>{job.name}</strong><small style={{opacity:.65}}>{job.desc}</small></span>
+          </div>
+          <div style={{display:'grid',gap:6,fontSize:13}}>
+            <span>حقوق روزانه: <b style={{color:'#d8b66d'}}>{job.salary.toLocaleString('fa-IR')} دلار</b></span>
+            <span>مدرک موردنیاز: <b>{job.degree}</b></span>
+            <span>امکان انتخاب شغل دوم غیردولتی: <b>دارد</b></span>
+          </div>
+          <div style={{marginTop:10,fontSize:12,color:selected===job.id?'#e5c77f':'#9ba4ad'}}>{selected===job.id?'✓ انتخاب‌شده':'برای انتخاب لمس کن'}</div>
+        </button>)}
+      </div>
+      <div style={{marginTop:14,padding:13,borderRadius:12,background:'rgba(255,255,255,.045)',border:'1px solid rgba(255,255,255,.1)',fontSize:13,lineHeight:1.9}}>
+        <b>شرط مدرک دانشگاهی</b>
+        <p style={{margin:'4px 0 0',opacity:.75}}>مدرک رشته مرتبط باید از سامانه دانشگاهی استعلام و تأیید شود. اتصال استعلام به سامانه آموزشی در مرحله بعدی یکپارچه‌سازی می‌شود.</p>
+      </div>
+      <div style={{marginTop:12,padding:13,borderRadius:12,background:'rgba(180,65,65,.09)',border:'1px solid rgba(190,90,90,.24)',fontSize:13,lineHeight:1.9}}>
+        <b>قانون تخلف</b>
+        <p style={{margin:'4px 0 0'}}>بازیکن دارای شغل دولتی، در صورت ارتکاب سرقت، با اولین دستگیری توسط پلیس از شغل دولتی اخراج می‌شود.</p>
+      </div>
+      <label style={{display:'flex',alignItems:'flex-start',gap:9,margin:'16px 2px',fontSize:13,lineHeight:1.8}}>
+        <input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)} style={{width:18,height:18,marginTop:3,accentColor:'#c9a45c'}}/>
+        <span>موارد بالا و قوانین مربوط به شغل دولتی را قبول دارم.</span>
+      </label>
+      {active&&<p style={{fontSize:12,opacity:.7}}>انتخاب فعلی: {active.name}{saved?' · ثبت‌شده در این مرورگر':''}</p>}
+      {notice&&<p role="status" style={{fontSize:13,color:notice.includes('ثبت شد')?'#8fd2a5':'#e5b978'}}>{notice}</p>}
+      <button type="button" onClick={confirm} style={{width:'100%',padding:13,border:0,borderRadius:12,background:'linear-gradient(135deg,#d4b36c,#96713a)',color:'#17130d',fontWeight:900,fontSize:15}}>تأیید و ثبت شغل</button>
+      <p style={{fontSize:11,opacity:.5,margin:'10px 0 0'}}>ثبت فعلی در همین مرورگر ذخیره می‌شود؛ ثبت سراسری حساب و استعلام واقعی مدرک هنوز به سرویس سمت سرور متصل نشده است.</p>
+    </div>
+  </section>;
+}
+
+export default function App() {
+  const [session, setSession] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [recoveryMode, setRecoveryMode] = useState(() => window.location.hash.includes('type=recovery'));
+  const [profile, setProfile] = useState(null);
+  const [language,setLanguage]=useState('en'), [languageDraft,setLanguageDraft]=useState('en'), [languageBusy,setLanguageBusy]=useState(false);
+  const translationOriginals=useRef({text:new WeakMap(),attrs:new WeakMap()});
+  useEffect(()=>{
+    document.documentElement.lang=language;
+    document.documentElement.dir=['fa','ar'].includes(language)?'rtl':'ltr';
+    const applyTranslations=()=>{
+      if(language!=='fa')return;
+      const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+      let node;
+      while((node=walker.nextNode())){
+        if(node.parentElement?.closest('script,style,textarea,input,select,option,[data-no-translate]'))continue;
+        const originals=translationOriginals.current.text;
+        if(!originals.has(node))originals.set(node,node.nodeValue||'');
+        const source=originals.get(node);
+        const translated=language==='fa'?translateText(source):source;
+        if(translated!==node.nodeValue)node.nodeValue=translated;
+      }
+      document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>{
+        for(const attr of ['placeholder','aria-label','title']){
+          const key=attr;
+          let saved=translationOriginals.current.attrs.get(el);
+          if(!saved){saved={};translationOriginals.current.attrs.set(el,saved);}
+          const current=el.getAttribute(attr);
+          if(current&&!Object.prototype.hasOwnProperty.call(saved,key))saved[key]=current;
+          const source=saved[key];
+          if(source){const translated=language==='fa'?translateText(source):source;if(translated!==current)el.setAttribute(attr,translated);}
+        }
+      });
+    };
+    applyTranslations();
+    if(language==='fa'){
+      const observer=new MutationObserver(()=>applyTranslations());
+      observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']});
+      return ()=>observer.disconnect();
+    }
+  },[language]);
+  const [profileOpen,setProfileOpen]=useState(false), [profileTab,setProfileTab]=useState('profile');
+  const [managementOpen,setManagementOpen]=useState(false), [myJobsOpen,setMyJobsOpen]=useState(false);
+  const [ownedPropertyValue,setOwnedPropertyValue]=useState(0);
+  const [usernameDraft,setUsernameDraft]=useState(''), [profileBusy,setProfileBusy]=useState(false), [profileMessage,setProfileMessage]=useState('');
+  const [friends,setFriends]=useState([]), [friendRequests,setFriendRequests]=useState([]), [sentFriendRequests,setSentFriendRequests]=useState([]), [friendSearch,setFriendSearch]=useState(''), [friendResults,setFriendResults]=useState([]);
+  const [familyJoinRequests,setFamilyJoinRequests]=useState([]);
+  const [chatOpen,setChatOpen]=useState(false), [chatTab,setChatTab]=useState('global'), [chatMessages,setChatMessages]=useState([]), [chatDraft,setChatDraft]=useState(''), [chatBusy,setChatBusy]=useState(false);
+  const [isCityAdmin, setIsCityAdmin] = useState(false);
+  const [adminEditing, setAdminEditing] = useState(false);
+  const [cityStructures, setCityStructures] = useState([]);
+  const [cityEditor, setCityEditor] = useState(null);
+  const [cityEditorType, setCityEditorType] = useState('police');
+  const [cityEditorName, setCityEditorName] = useState('');
+  const [cityEditorBusy, setCityEditorBusy] = useState(false);
+  const [inflationSettings,setInflationSettings]=useState(null);
+  const [inflationHistory,setInflationHistory]=useState([]);
+  const [inflationRateDraft,setInflationRateDraft]=useState('');
+  const [inflationBusy,setInflationBusy]=useState(false);
+  const [inflationMessage,setInflationMessage]=useState('');
+  const [inflationConfigDraft,setInflationConfigDraft]=useState({});
+  const [conversionFeeDraft,setConversionFeeDraft]=useState('');
+  const [conversionFeeMessage,setConversionFeeMessage]=useState('');
+  const [taxiDailyBaseDraft,setTaxiDailyBaseDraft]=useState('');
+  const [taxiRideFareDraft,setTaxiRideFareDraft]=useState('');
+  const [taxiDriverShareDraft,setTaxiDriverShareDraft]=useState('');
+  const [taxiRateMessage,setTaxiRateMessage]=useState('');
+  const inflationConfigFields=[
+    ['base_monthly_rate','Base monthly rate (%)'],['issuance_weight','Net issuance weight'],
+    ['velocity_weight','Money velocity weight'],['price_weight','Traded price index weight'],
+    ['target_velocity','Target monthly velocity proxy'],['min_monthly_rate','Minimum monthly rate (%)'],
+    ['max_monthly_rate','Maximum monthly rate (%)'],['max_change_per_period','Maximum rate change per month (%)'],
+    ['min_transaction_count','Minimum ledger transactions'],['min_active_wallet_count','Minimum active wallets'],
+    ['min_price_observations','Minimum traded-price records']
+  ];
+  // Admin assigns public/civic functions only. Player-owned homes and businesses stay personal assets.
+  const cityBuildingTypes = [
+    ['bank','Public Bank'],['police','Police Station'],['hospital','Hospital'],['city_hall','City Hall'],
+    ['office','Public Administration'],['park','Public Park'],['factory','Municipal / Industrial Facility'],
+    ['garage','Public Garage'],['warehouse','Public Warehouse']
+  ];
+  const [networkFamily,setNetworkFamily]=useState(null), [networkMembers,setNetworkMembers]=useState([]), [familyDirectory,setFamilyDirectory]=useState([]), [familyRankings,setFamilyRankings]=useState([]), [familyBattles,setFamilyBattles]=useState([]), [familyQuery,setFamilyQuery]=useState(''), [familyNotice,setFamilyNotice]=useState('Create a family or find one to join.');
+  const [criminalOrgStatus,setCriminalOrgStatus]=useState(null), [familySpecialtyDraft,setFamilySpecialtyDraft]=useState('theft'), [criminalOrgBusy,setCriminalOrgBusy]=useState(false);
+  const [saveReady, setSaveReady] = useState(false);
+  const [tab, setTab] = useState('city');
+  const [selected, setSelected] = useState(null);
+  const [cash, setCash] = useState(500);
+  const [economyMode, setEconomyMode] = useState('legacy');
+  const [respect, setRespect] = useState(0);
+  const [buildings, setBuildings] = useState(initialBuildings);
+  const [landPlots, setLandPlots] = useState([{id:1,x:15,y:38,owned:false,built:false},{id:2,x:78,y:38,owned:false,built:false},{id:3,x:49,y:58,owned:false,built:false},{id:4,x:64,y:58,owned:false,built:false},{id:5,x:15,y:78,owned:false,built:false}]);
+  const [selectedPlot, setSelectedPlot] = useState(null);
+  const [propertyDetailsOpen, setPropertyDetailsOpen] = useState(false);
+  const [residentialBuildings, setResidentialBuildings] = useState([]);
+  const [selectedResidentialBuilding, setSelectedResidentialBuilding] = useState(null);
+  const [selectedCityStructure, setSelectedCityStructure] = useState(null);
+  const [residentialUnits, setResidentialUnits] = useState([]);
+  const [showResidentialOwners, setShowResidentialOwners] = useState(false);
+  const [residentialBusy, setResidentialBusy] = useState(false);
+  const [territories, setTerritories] = useState([{id:'docks',name:'The Old Docks',rival:'Harbor Kings',defense:42,requiredRespect:20,cost:1500,reward:1800,respectReward:12,income:90,controlled:false},{id:'market',name:'Central Market',rival:'Red Crown',defense:85,requiredRespect:55,cost:5000,reward:6500,respectReward:25,income:260,controlled:false},{id:'uptown',name:'Uptown Heights',rival:'The Black Hand',defense:160,requiredRespect:110,cost:15000,reward:18000,respectReward:55,income:750,controlled:false}]);
+  const [territoryOperation, setTerritoryOperation] = useState(null);
+  const [pendingRaid, setPendingRaid] = useState(null);
+  const [activeFamilyBattle, setActiveFamilyBattle] = useState(null);
+  const [selectedBattleMembers, setSelectedBattleMembers] = useState([]);
+  const [battleHistory, setBattleHistory] = useState([]);
+  const [notice, setNotice] = useState('Welcome home, Don. Your empire starts here.');
+  const [activeJob, setActiveJob] = useState(null);
+  const [crimeCooldowns, setCrimeCooldowns] = useState({});
+  const [crimeArrests, setCrimeArrests] = useState(0);
+  const [jailUntil, setJailUntil] = useState(0);
+  const [criminalRecord, setCriminalRecord] = useState(false);
+  const [dealerCatalog,setDealerCatalog]=useState([]), [dealerInventory,setDealerInventory]=useState([]), [dealerAccount,setDealerAccount]=useState(null), [dealerLedger,setDealerLedger]=useState([]), [dealerCategory,setDealerCategory]=useState('economy'), [dealerBusy,setDealerBusy]=useState(false);
+  const [vehicleMarketListings,setVehicleMarketListings]=useState([]), [myMarketVehicles,setMyMarketVehicles]=useState([]), [vehicleMarketPrice,setVehicleMarketPrice]=useState({}), [vehicleMarketBusy,setVehicleMarketBusy]=useState(false);
+  const [bankTransactions,setBankTransactions]=useState([]), [bankBusinessSummary,setBankBusinessSummary]=useState([]), [bankAdminVehicles,setBankAdminVehicles]=useState([]), [bankDebts,setBankDebts]=useState([]), [bankLoans,setBankLoans]=useState([]), [bankCollateral,setBankCollateral]=useState([]), [bankProperties,setBankProperties]=useState([]), [bankVehicles,setBankVehicles]=useState([]), [bankSettings,setBankSettings]=useState(null), [bankTreasury,setBankTreasury]=useState(null), [bankAdminLoans,setBankAdminLoans]=useState([]), [bankAdminDebts,setBankAdminDebts]=useState([]), [bankOwnedAssets,setBankOwnedAssets]=useState([]), [bankProfession,setBankProfession]=useState('taxi'), [bankAssetType,setBankAssetType]=useState('property'), [bankAssetId,setBankAssetId]=useState(''), [bankVehiclePriceId,setBankVehiclePriceId]=useState(''), [bankVehiclePrice,setBankVehiclePrice]=useState(''), [bankDebtUserId,setBankDebtUserId]=useState(''), [bankDebtAmount,setBankDebtAmount]=useState(''), [bankBusy,setBankBusy]=useState(false);
+  const [taxiVehicles,setTaxiVehicles]=useState([]);
+  const [taxiFleet,setTaxiFleet]=useState([]);
+  const [taxiCompany,setTaxiCompany]=useState(false);
+  const [taxiCompanyName,setTaxiCompanyName]=useState('');
+  const [taxiTermsAccepted,setTaxiTermsAccepted]=useState(false);
+  const [taxiRegistrationStatus,setTaxiRegistrationStatus]=useState(null);
+  const [taxiModelDraft,setTaxiModelDraft]=useState('');
+  const [taxiPlateDraft,setTaxiPlateDraft]=useState('');
+  const [taxiBusy,setTaxiBusy]=useState(false);
+  const [taxiContracts,setTaxiContracts]=useState([]);
+  const [taxiTargetCompany,setTaxiTargetCompany]=useState('');
+  const [taxiSelectedVehicle,setTaxiSelectedVehicle]=useState('');
+  const [taxiDailyRent,setTaxiDailyRent]=useState('');
+  const [taxiDuration,setTaxiDuration]=useState('30');
+  const [taxiCompanies,setTaxiCompanies]=useState([]);
+  const [taxiRideRows,setTaxiRideRows]=useState([]);
+  const [taxiDrivers,setTaxiDrivers]=useState([]);
+  const [taxiDriverInvites,setTaxiDriverInvites]=useState([]);
+  const [taxiPendingDrivers,setTaxiPendingDrivers]=useState([]);
+  const [taxiDriverMembership,setTaxiDriverMembership]=useState([]);
+  const [taxiDriverDraft,setTaxiDriverDraft]=useState('');
+  const [taxiLedger,setTaxiLedger]=useState([]);
+  const [taxiPickup,setTaxiPickup]=useState('');
+  const [taxiDestination,setTaxiDestination]=useState('');
+  const [taxiSelectedCompany,setTaxiSelectedCompany]=useState('');
+  const [realEstateUnits,setRealEstateUnits]=useState([]);
+  const [realEstateAgents,setRealEstateAgents]=useState([]);
+  const [realEstateListings,setRealEstateListings]=useState([]);
+  const [realEstateLedger,setRealEstateLedger]=useState([]);
+  const [realEstateUnitId,setRealEstateUnitId]=useState('');
+  const [realEstateAgentId,setRealEstateAgentId]=useState('');
+  const [realEstatePrice,setRealEstatePrice]=useState('');
+  const [realEstateBusy,setRealEstateBusy]=useState(false);
+  const [realEstateMyAgency,setRealEstateMyAgency]=useState(false);
+  const [legalCases,setLegalCases]=useState([]);
+  const [legalLedger,setLegalLedger]=useState([]);
+  const [lawyerProgress,setLawyerProgress]=useState(null);
+  const [isLawyer,setIsLawyer]=useState(false);
+  const [legalDefendantId,setLegalDefendantId]=useState('');
+  const [legalClaimAmount,setLegalClaimAmount]=useState('');
+  const [legalSummary,setLegalSummary]=useState('');
+  const [legalAwardDrafts,setLegalAwardDrafts]=useState({});
+  const [legalBusy,setLegalBusy]=useState(false);
+  const [isJudge,setIsJudge]=useState(false);
+  const [isGunShop,setIsGunShop]=useState(false);
+  const [gunShopOwnerId,setGunShopOwnerId]=useState('');
+  const [isGunShopOwner,setIsGunShopOwner]=useState(false);
+  const [generalShops,setGeneralShops]=useState([]);
+  const [generalShopUnits,setGeneralShopUnits]=useState([]);
+  const [generalShopInvites,setGeneralShopInvites]=useState([]);
+  const [generalShopEmployees,setGeneralShopEmployees]=useState([]);
+  const [generalShopPayroll,setGeneralShopPayroll]=useState([]);
+  const [generalShopLedger,setGeneralShopLedger]=useState([]);
+  const [generalShopPayments,setGeneralShopPayments]=useState([]);
+  const [generalShopName,setGeneralShopName]=useState('');
+  const [generalShopType,setGeneralShopType]=useState('general');
+  const [generalShopUnitId,setGeneralShopUnitId]=useState('');
+  const [generalShopSelected,setGeneralShopSelected]=useState('');
+  const [generalShopEmployeeId,setGeneralShopEmployeeId]=useState('');
+  const [generalShopFundAmount,setGeneralShopFundAmount]=useState('');
+  const [generalShopLoanAssetType,setGeneralShopLoanAssetType]=useState('property');
+  const [generalShopLoanAssetId,setGeneralShopLoanAssetId]=useState('');
+  const [generalShopBusy,setGeneralShopBusy]=useState(false);
+  const [gunCatalog,setGunCatalog]=useState([]);
+  const [gunInventory,setGunInventory]=useState([]);
+  const [gunEmployees,setGunEmployees]=useState([]);
+  const [gunLedger,setGunLedger]=useState([]);
+  const [gunProductCodeDraft,setGunProductCodeDraft]=useState('');
+  const [gunPriceDraft,setGunPriceDraft]=useState('');
+  const [gunStockDraft,setGunStockDraft]=useState('');
+  const [gunEmployeeIdDraft,setGunEmployeeIdDraft]=useState('');
+  const [gunEmployeeRoleDraft,setGunEmployeeRoleDraft]=useState('sales');
+  const [gunBuyShopDraft,setGunBuyShopDraft]=useState('');
+  const [gunBuyCodeDraft,setGunBuyCodeDraft]=useState('');
+  const [gunBuyQtyDraft,setGunBuyQtyDraft]=useState('1');
+  const [gunAdminCode,setGunAdminCode]=useState('');
+  const [gunAdminName,setGunAdminName]=useState('');
+  const [gunAdminMin,setGunAdminMin]=useState('');
+  const [gunAdminMax,setGunAdminMax]=useState('');
+  const [gunAdminReduction,setGunAdminReduction]=useState('0');
+  const [gunAdminCriminal,setGunAdminCriminal]=useState(false);
+  const [gunAdminStockOwner,setGunAdminStockOwner]=useState('');
+  const [gunAdminStockCode,setGunAdminStockCode]=useState('');
+  const [gunAdminStockQty,setGunAdminStockQty]=useState('');
+  const [gunBusy,setGunBusy]=useState(false);
+  const [adminCatalogCars,setAdminCatalogCars]=useState([]);
+  const [adminCatalogGuns,setAdminCatalogGuns]=useState([]);
+  const [adminCatalogBusy,setAdminCatalogBusy]=useState(false);
+  const [adminCarId,setAdminCarId]=useState('');
+  const [adminCarBrand,setAdminCarBrand]=useState('');
+  const [adminCarModel,setAdminCarModel]=useState('');
+  const [adminCarCategory,setAdminCarCategory]=useState('economy');
+  const [adminCarPrice,setAdminCarPrice]=useState('');
+
+  const [judgeRequests,setJudgeRequests]=useState([]);
+  const [judgeAppointment,setJudgeAppointment]=useState(null);
+  const [activeJudges,setActiveJudges]=useState([]);
+  const [specialtyTask, setSpecialtyTask] = useState(null);
+  const [claimedSpecialtyTask, setClaimedSpecialtyTask] = useState(null);
+  const [specialtyBusy, setSpecialtyBusy] = useState(false);
+  const [familyMembers, setFamilyMembers] = useState([]);
+  const [jobNow, setJobNow] = useState(Date.now());
+  const [incomeCollectedAt, setIncomeCollectedAt] = useState(Date.now());
+  const [insideBuilding, setInsideBuilding] = useState(null);
+  const [interiorRoom, setInteriorRoom] = useState('main');
+  const handleMapSelect = useCallback(id => { setSelected(id); setSelectedPlot(null); setSelectedResidentialBuilding(null); setSelectedCityStructure(null); setPropertyDetailsOpen(true); }, []);
+  const handlePlotSelect = useCallback(id => { setSelected(null); setSelectedPlot(id); setSelectedResidentialBuilding(null); setSelectedCityStructure(null); setPropertyDetailsOpen(true); }, []);
+  const openSharedCityStructure = useCallback(building => {
+    setSelected(null); setSelectedPlot(null); setSelectedResidentialBuilding(null);
+    setSelectedCityStructure(building); setPropertyDetailsOpen(true); setInsideBuilding(null);
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!alive) return;
+      if (error) console.error('Session check failed:', error.message);
+      setSession(data?.session ?? null);
+      setAuthLoading(false);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
+      setSession(nextSession ?? null);
+      if (!nextSession) {
+        setProfile(null);
+        setSaveReady(false);
+      }
+    });
+    return () => { alive = false; subscription.unsubscribe(); };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadPlayer() {
+      if (!session?.user) { setSaveReady(false); return; }
+      setAuthLoading(true);
+      const user = session.user;
+      try {
+      let { data: playerProfile, error: profileError } = await supabase
+        .from('profiles').select('*').eq('id', user.id).maybeSingle();
+      if (profileError) console.error('Profile load failed:', profileError.message);
+      if (!playerProfile) {
+        const suggested = (user.user_metadata?.username || user.email?.split('@')[0] || 'Player')
+          .replace(/[^A-Za-z0-9_]/g, '').slice(0, 24) || 'Player';
+        const { data: created, error: createError } = await supabase.from('profiles')
+          .insert({ id: user.id, username: suggested, family_name: user.user_metadata?.family_name || 'New Family' })
+          .select().single();
+        if (createError) console.error('Profile creation failed:', createError.message);
+        playerProfile = created;
+      }
+      let { data: saved, error: saveError } = await supabase
+        .from('game_saves').select('save_data').eq('user_id', user.id).maybeSingle();
+      if (saveError) console.error('Save load failed:', saveError.message);
+      const {data:economySnapshot,error:economySnapshotError}=await supabase.rpc('get_player_economy_snapshot');
+      if(economySnapshotError) console.warn('Economy snapshot:',economySnapshotError.message);
+      const loadedEconomyMode=economySnapshot?.mode==='wallet'?'wallet':'legacy';
+      let economyBalance=Number(economySnapshot?.wallet_balance);
+      let loadedCrimeState=null;
+      if(loadedEconomyMode==='wallet'){
+        const {data:crimeState,error:crimeStateError}=await supabase.rpc('get_player_crime_state_wallet_v1');
+        if(crimeStateError)console.warn('Crime state:',crimeStateError.message); else loadedCrimeState=crimeState;
+      }
+      setEconomyMode(loadedEconomyMode);
+      // Rent is claimed through the active economy ledger; never use the legacy cash RPC in wallet mode.
+      const rentCall=loadedEconomyMode==='wallet'
+        ? await supabase.rpc('claim_residential_rent_wallet_v1',{p_request_id:crypto.randomUUID()})
+        : await supabase.rpc('claim_residential_rent');
+      const rentResult=rentCall.data;
+      const rentError=rentCall.error;
+      if(rentError) console.warn('Residential rent claim:',rentError.message);
+      if(Number(rentResult?.rent)>0){
+        if(loadedEconomyMode==='wallet' && Number.isFinite(Number(rentResult.balance))) economyBalance=Number(rentResult.balance);
+        const refreshed=await supabase.from('game_saves').select('save_data').eq('user_id',user.id).maybeSingle();
+        if(!refreshed.error) saved=refreshed.data;
+      }
+      if (cancelled) return;
+      const savedLanguage=supportedLanguages.some(item=>item.code===user.user_metadata?.language)?user.user_metadata.language:'en';setLanguage(savedLanguage);setLanguageDraft(savedLanguage);
+      setProfile(playerProfile ?? { username: user.email?.split('@')[0] || 'PLAYER', family_name: 'New Family', created_at:user.created_at });
+      setUsernameDraft(playerProfile?.username || user.email?.split('@')[0] || 'Player');
+      if (saved?.save_data) {
+        const data = saved.save_data;
+        if (loadedEconomyMode==='wallet') setCash(Number.isFinite(economyBalance)?economyBalance:0);
+        else if (Number.isFinite(data.cash)) setCash(data.cash);
+        if (loadedEconomyMode==='wallet') setRespect(Number(economySnapshot?.respect)||0);
+        else if (Number.isFinite(data.respect)) setRespect(data.respect);
+        if (Array.isArray(data.buildings)) setBuildings(data.buildings);
+        if (Array.isArray(data.landPlots)) setLandPlots(data.landPlots);
+        if (Array.isArray(data.territories)) setTerritories(data.territories);
+        if (data.territoryOperation && Number.isFinite(data.territoryOperation.endsAt)) setTerritoryOperation(data.territoryOperation);
+        if (data.pendingRaid && Number.isFinite(data.pendingRaid.deadline)) setPendingRaid(data.pendingRaid);
+        if (data.activeFamilyBattle && Number.isFinite(data.activeFamilyBattle.endsAt)) setActiveFamilyBattle(data.activeFamilyBattle);
+        if (Array.isArray(data.selectedBattleMembers)) setSelectedBattleMembers(data.selectedBattleMembers);
+        if (Array.isArray(data.battleHistory)) setBattleHistory(data.battleHistory);
+        if (typeof data.tab === 'string') setTab(data.tab);
+        if (data.activeJob && Number.isFinite(data.activeJob.endsAt)) setActiveJob(data.activeJob);
+        if (loadedEconomyMode==='wallet' && loadedCrimeState){
+          setCrimeCooldowns(loadedCrimeState.cooldowns||{});
+          setCrimeArrests(Number(loadedCrimeState.arrests)||0);
+          const op=loadedCrimeState.active_operation;
+          if(op)setActiveJob({id:'crime-'+op.crime_type,title:op.title,crimeType:op.crime_type,alertId:op.alert_id,scene:op.scene,startedAt:Date.parse(op.started_at),endsAt:Date.parse(op.ends_at)});
+          else setActiveJob(null);
+        }else{
+          if (data.crimeCooldowns) setCrimeCooldowns(data.crimeCooldowns);
+          if (Number.isFinite(data.crimeArrests)) setCrimeArrests(data.crimeArrests);
+        }
+        if (Number.isFinite(data.jailUntil)) setJailUntil(data.jailUntil);
+        setCriminalRecord(Boolean(data.criminalRecord));
+        if (Array.isArray(data.familyMembers)) setFamilyMembers(data.familyMembers);
+        if (Number.isFinite(data.incomeCollectedAt)) setIncomeCollectedAt(data.incomeCollectedAt);
+      }
+      setSaveReady(true);
+      } catch (loadError) {
+        console.error('Player initialization failed:', loadError);
+        setProfile(current => current ?? {
+          username: user.user_metadata?.username || user.email?.split('@')[0] || 'PLAYER',
+          family_name: user.user_metadata?.family_name || 'New Family',
+          created_at: user.created_at
+        });
+        setNotice('Some player data could not be loaded. You can enter the city; please refresh later.');
+        setSaveReady(true);
+      } finally {
+        if (!cancelled) setAuthLoading(false);
+      }
+    }
+    loadPlayer();
+    return () => { cancelled = true; };
+  }, [session?.user?.id]);
+
+  async function loadResidentialUnits(buildingId) {
+    setResidentialBusy(true);
+    const {data:units,error}=await supabase.from('residential_units').select('*').eq('building_id',buildingId).order('unit_number');
+    if(error){setNotice('Could not load apartment units: '+error.message);setResidentialBusy(false);return;}
+    const ownerIds=[...new Set((units||[]).map(u=>u.owner_id).filter(Boolean))];
+    const unitIds=(units||[]).map(u=>u.id);
+    let profilesById={},officeByUnit={},shopByUnit={};
+    const [ownersResult,officesResult,shopsResult]=await Promise.all([
+      ownerIds.length?supabase.from('profiles').select('id,username').in('id',ownerIds):Promise.resolve({data:[]}),
+      unitIds.length?supabase.from('player_commercial_offices').select('unit_id,office_type,status').in('unit_id',unitIds).eq('status','active'):Promise.resolve({data:[]}),
+      unitIds.length?supabase.from('player_general_shops').select('unit_id,shop_name,status').in('unit_id',unitIds).neq('status','closed'):Promise.resolve({data:[]})
+    ]);
+    if(ownersResult.error||officesResult.error||shopsResult.error){setNotice('Could not load property business details.');setResidentialBusy(false);return;}
+    profilesById=Object.fromEntries((ownersResult.data||[]).map(p=>[p.id,p.username]));
+    officeByUnit=Object.fromEntries((officesResult.data||[]).map(o=>[o.unit_id,o]));
+    shopByUnit=Object.fromEntries((shopsResult.data||[]).map(shop=>[shop.unit_id,shop]));
+    const officeNames={general:'GENERAL BUSINESS',real_estate:'REAL ESTATE AGENCY',taxi:'TAXI COMPANY',lawyer:'LAW OFFICE',judge:'JUDICIAL OFFICE',gun_shop:'GUN SHOP'};
+    setResidentialUnits((units||[]).map(u=>({...u,
+      owner_username:u.owner_id?(profilesById[u.owner_id]||'PLAYER'):null,
+      business_label:shopByUnit[u.id]?.shop_name||(officeByUnit[u.id]?officeNames[officeByUnit[u.id].office_type]||'REGISTERED BUSINESS':null)
+    })));
+    setResidentialBusy(false);
+  }
+
+  async function openResidentialBuilding(building) {
+    setSelectedCityStructure(null); setSelected(null); setSelectedPlot(null);
+    setSelectedResidentialBuilding(building);
+    setSelected(null); setSelectedPlot(null);
+    setShowResidentialOwners(true);
+    setPropertyDetailsOpen(true);
+    await loadResidentialUnits(building.id);
+    setPropertyDetailsOpen(true);
+  }
+
+  async function purchaseResidentialUnit(unit) {
+    if(!session?.user?.id || unit.owner_id || residentialBusy) return;
+    if(economyMode!=='wallet' && cash < Number(unit.price)){setNotice('Not enough cash to buy this property.');return;}
+    setResidentialBusy(true);
+    const purchaseRpc=unit.property_use==='shop'?'purchase_city_shop_wallet_v1':'purchase_residential_unit_wallet_v1';
+    const {data,error}=economyMode==='wallet'
+      ? await supabase.rpc(purchaseRpc,{p_unit_id:unit.id,p_request_id:crypto.randomUUID()})
+      : await supabase.rpc('purchase_residential_unit',{p_unit_id:unit.id});
+    if(error){
+      const message=error.message.includes('UNIT_ALREADY_SOLD')?'This property has just been purchased by another player.':
+        error.message.includes('NOT_ENOUGH_CASH')?'Not enough cash to buy this property.':
+        error.message.includes('NOT_A_CITY_SHOP')?'This shop is not available for purchase.':error.message;
+      setNotice(message); setResidentialBusy(false); await loadResidentialUnits(unit.building_id); return;
+    }
+    if(economyMode==='wallet' && Number.isFinite(Number(data?.balance))) setCash(Number(data.balance));
+    else if(economyMode!=='wallet') setCash(v=>Math.max(0,v-Number(data?.price??unit.price)));
+    setNotice('Unit #'+unit.unit_number+' is now registered in your name.');
+    await loadResidentialUnits(unit.building_id);
+  }
+
+  async function sellResidentialUnit(unit) {
+    if(!session?.user?.id || unit.owner_id!==session.user.id || residentialBusy || economyMode!=='wallet')return;
+    setResidentialBusy(true);
+    const {data,error}=await supabase.rpc('release_residential_unit_v1',{p_unit_id:unit.id,p_request_id:crypto.randomUUID()});
+    setResidentialBusy(false);
+    if(error){setNotice(error.message.includes('ACTIVE_AGENCY_MANDATE_EXISTS')?'Revoke the active agency mandate before immediate release.':error.message);await loadResidentialUnits(unit.building_id);return;}
+    const salePrice=Number(data?.refund||0);
+    if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+    setNotice('Property released to the city for 50% value: $'+salePrice.toLocaleString('en-US'));
+    await loadResidentialUnits(unit.building_id);
+  }
+
+  async function convertResidentialUnitToOffice(unit) {
+    if(!session?.user?.id || unit.owner_id!==session.user.id || residentialBusy || economyMode!=='wallet') return;
+    setResidentialBusy(true);
+    const {data,error}=await supabase.rpc('convert_residential_unit_to_commercial_v1',{
+      p_unit_id:unit.id,p_request_id:crypto.randomUUID()
+    });
+    setResidentialBusy(false);
+    if(error){
+      const msg=error.message||'';
+      setNotice(msg.includes('CONVERSION_FEE_NOT_CONFIGURED')
+        ? 'The city has not configured the commercial conversion fee yet.'
+        : msg.includes('COMMERCIAL_OFFICE_LIMIT_REACHED')
+          ? 'You can operate only one active commercial office.'
+          : msg.includes('INSUFFICIENT_FUNDS')
+            ? 'Not enough cash for the municipal conversion fee.'
+            : msg);
+      return;
+    }
+    if(Number.isFinite(Number(data?.balance))) setCash(Number(data.balance));
+    setNotice('Property converted to a commercial office. The municipal fee was transferred to the city treasury.');
+    await loadResidentialUnits(unit.building_id);
+  }
+
+  useEffect(() => {
+    if(!session?.user?.id){setResidentialBuildings([]);return;}
+    let alive=true;
+    const load=async()=>{
+      const {data,error}=await supabase.from('residential_buildings').select('*').order('base_unit_price');
+      if(!alive)return;
+      if(error){console.error('Residential buildings load failed:',error.message);return;}
+      setResidentialBuildings(data||[]);
+    };
+    load();
+    const channel=supabase.channel('mf-residential-unit-updates')
+      .on('postgres_changes',{event:'*',schema:'public',table:'residential_units'},payload=>{
+        if(selectedResidentialBuilding?.id) loadResidentialUnits(selectedResidentialBuilding.id);
+      }).subscribe();
+    return ()=>{alive=false;supabase.removeChannel(channel);};
+  },[session?.user?.id,selectedResidentialBuilding?.id]);
+
+  useEffect(() => {
+    if (!session?.user?.id) { setIsCityAdmin(false); setCityStructures([]); return; }
+    let alive = true;
+    const loadCityControl = async () => {
+      const [{data:adminFlag,error:adminError},{data:rows,error:rowsError},{data:inflation,error:inflationError},{data:history,error:historyError}] = await Promise.all([
+        supabase.rpc('is_city_admin'),
+        supabase.from('city_buildings').select('*').order('y').order('x'),
+        supabase.from('city_inflation_settings').select('mode,monthly_rate,automatic_engine_enabled,next_calculation_at,updated_at,automatic_config,wallet_ledger_authoritative').eq('singleton',true).maybeSingle(),
+        supabase.from('city_inflation_periods').select('period_start,mode,monthly_rate,status').eq('status','applied').order('period_start',{ascending:false}).limit(12)
+      ]);
+      if (!alive) return;
+      if (adminError) console.error('City admin check failed:',adminError.message);
+      if (rowsError) console.error('Shared city structures failed:',rowsError.message);
+      setIsCityAdmin(Boolean(adminFlag));
+      setCityStructures((rows||[]).filter(b=>publicCityBuildingTypes.includes(b.building_type)));
+      if(inflationError) console.error('Inflation settings failed:',inflationError.message);
+      if(historyError) console.error('Inflation history failed:',historyError.message);
+      if(inflation) {
+        setInflationSettings(inflation);
+        if(inflation.automatic_config) setInflationConfigDraft(Object.fromEntries(Object.entries(inflation.automatic_config).map(([key,value])=>[key,String(value)])));
+      }
+      if(history) setInflationHistory([...history].reverse());
+    };
+    loadCityControl();
+    const channel=supabase.channel('mf-shared-city-buildings')
+      .on('postgres_changes',{event:'*',schema:'public',table:'city_buildings'},loadCityControl)
+      .subscribe();
+    return ()=>{alive=false;supabase.removeChannel(channel);};
+  },[session?.user?.id]);
+
+
+  async function loadSocialData() {
+    const uid=session?.user?.id;
+    if(!uid)return;
+    const {data:links,error}=await supabase.from('player_friendships').select('*').or(`requester_id.eq.${uid},addressee_id.eq.${uid}`).order('created_at',{ascending:false});
+    if(error){setProfileMessage(error.message);return;}
+    const rows=links||[];
+    const ids=[...new Set(rows.flatMap(x=>[x.requester_id,x.addressee_id]).filter(x=>x!==uid))];
+    const {data:people}=ids.length?await supabase.from('profiles').select('id,username').in('id',ids):{data:[]};
+    const nameById=Object.fromEntries((people||[]).map(x=>[x.id,x.username]));
+    setFriends(rows.filter(x=>x.status==='accepted').map(x=>({id:x.id,userId:x.requester_id===uid?x.addressee_id:x.requester_id,username:nameById[x.requester_id===uid?x.addressee_id:x.requester_id]||'PLAYER'})));
+    setFriendRequests(rows.filter(x=>x.status==='pending'&&x.addressee_id===uid).map(x=>({...x,username:nameById[x.requester_id]||'PLAYER'})));
+    setSentFriendRequests(rows.filter(x=>x.status==='pending'&&x.requester_id===uid).map(x=>({...x,username:nameById[x.addressee_id]||'PLAYER'})));
+    const {data:familyReqs}=await supabase.from('family_join_requests').select('id,family_id,requester_id,status,created_at').eq('status','pending').order('created_at',{ascending:false});
+    const familyIds=[...new Set((familyReqs||[]).map(x=>x.family_id))];
+    const requesterIds=[...new Set((familyReqs||[]).map(x=>x.requester_id))];
+    const [{data:families},{data:requesters}]=await Promise.all([
+      familyIds.length?supabase.from('families').select('id,name').in('id',familyIds):Promise.resolve({data:[]}),
+      requesterIds.length?supabase.from('profiles').select('id,username').in('id',requesterIds):Promise.resolve({data:[]})
+    ]);
+    setFamilyJoinRequests((familyReqs||[]).map(x=>({...x,familyName:families?.find(f=>f.id===x.family_id)?.name||'FAMILY',requesterName:requesters?.find(p=>p.id===x.requester_id)?.username||'PLAYER'})));
+  }
+
+  async function searchPlayers() {
+    const q=friendSearch.trim();
+    if(q.length<3){setFriendResults([]);return;}
+    const {data,error}=await supabase.from('profiles').select('id,username').ilike('username',`%${q}%`).neq('id',session.user.id).limit(10);
+    if(error){setProfileMessage(error.message);return;}
+    const {data:existing}=await supabase.from('player_friendships').select('requester_id,addressee_id,status').or(`requester_id.eq.${session.user.id},addressee_id.eq.${session.user.id}`);
+    setFriendResults((data||[]).map(p=>({...p,relation:(existing||[]).find(x=>x.requester_id===p.id||x.addressee_id===p.id)})));
+  }
+
+  async function sendFriendRequest(playerId) {
+    const {error}=await supabase.from('player_friendships').insert({requester_id:session.user.id,addressee_id:playerId});
+    setProfileMessage(error?(error.code==='23505'?'A request already exists.':error.message):'Friend request sent.');
+    if(!error){setFriendResults([]);setFriendSearch('');await loadSocialData();}
+  }
+  async function answerFriendRequest(id,status) {
+    const {error}=await supabase.from('player_friendships').update({status,updated_at:new Date().toISOString()}).eq('id',id);
+    setProfileMessage(error?.message|| (status==='accepted'?'Friend request accepted.':'Request declined.'));
+    if(!error)await loadSocialData();
+  }
+  async function answerFamilyRequest(id,accept) {
+    const result=accept?await supabase.rpc('accept_family_join_request',{p_request_id:id}):await supabase.from('family_join_requests').update({status:'rejected',updated_at:new Date().toISOString()}).eq('id',id);
+    setProfileMessage(result.error?.message||(accept?'Player joined your family.':'Family request declined.'));
+    if(!result.error){await refreshFamilyNetwork();await loadSocialData();}
+  }
+  async function requestFamilyJoin(familyId) {
+    const {error}=await supabase.from('family_join_requests').insert({family_id:familyId,requester_id:session.user.id});
+    setProfileMessage(error?(error.code==='23505'?'You already requested this family.':error.message):'Family join request sent.');
+    if(!error)await loadSocialData();
+  }
+  async function saveLanguage(action) {
+    if(action!=='APPLY'){setLanguageDraft(action);return;}
+    const nextLanguage=languageDraft;
+    if(!supportedLanguages.some(item=>item.code===nextLanguage)||!session?.user)return;
+    setLanguageBusy(true);setProfileMessage('');
+    const {data,error}=await supabase.auth.updateUser({data:{language:nextLanguage}});
+    setLanguageBusy(false);
+    if(error){setProfileMessage(error.message);return;}
+    setLanguage(nextLanguage);
+    if(data?.user)setSession(current=>current?{...current,user:data.user}:current);
+    setProfileMessage('Language preference saved successfully.');
+  }
+  async function saveUsername() {
+    const username=usernameDraft.trim();
+    if(!/^[A-Za-z0-9_]{3,24}$/.test(username)){setProfileMessage('Username must be 3–24 characters: letters, numbers or underscore.');return;}
+    setProfileBusy(true);
+    const {data,error}=await supabase.from('profiles').update({username,updated_at:new Date().toISOString()}).eq('id',session.user.id).select().single();
+    setProfileBusy(false);
+    if(error){setProfileMessage(error.code==='23505'?'That username is already taken.':error.message);return;}
+    setProfile(data);setProfileMessage('Username updated successfully.');
+  }
+  async function loadChatMessages() {
+    if(!session?.user?.id)return;
+    let query=supabase.from('player_chat_messages').select('id,sender_id,channel,family_id,body,created_at').eq('channel',chatTab).order('created_at',{ascending:false}).limit(80);
+    if(chatTab==='global')query=query.is('family_id',null);
+    else if(networkFamily?.id)query=query.eq('family_id',networkFamily.id);
+    else {setChatMessages([]);return;}
+    const {data,error}=await query;
+    if(error){setNotice('Chat unavailable: '+error.message);return;}
+    const rows=data||[];
+    const ids=[...new Set(rows.map(x=>x.sender_id))];
+    const {data:senders}=ids.length?await supabase.from('profiles').select('id,username').in('id',ids):{data:[]};
+    const names=Object.fromEntries((senders||[]).map(x=>[x.id,x.username]));
+    setChatMessages(rows.reverse().map(x=>({...x,username:names[x.sender_id]||'PLAYER'})));
+  }
+  async function sendChatMessage(e) {
+    e.preventDefault();
+    const body=chatDraft.trim();
+    if(!body||chatBusy||!session?.user?.id)return;
+    if(chatTab==='family'&&!networkFamily?.id){setNotice('Join a family to use Family Chat.');return;}
+    setChatBusy(true);
+    const payload={sender_id:session.user.id,channel:chatTab,family_id:chatTab==='family'?networkFamily.id:null,body};
+    const {error}=await supabase.from('player_chat_messages').insert(payload);
+    setChatBusy(false);
+    if(error){setNotice('Message not sent: '+error.message);return;}
+    setChatDraft('');
+    await loadChatMessages();
+  }
+
+  useEffect(()=>{if(session?.user?.id){supabase.from('residential_units').select('price').eq('owner_id',session.user.id).then(({data,error})=>{if(!error)setOwnedPropertyValue((data||[]).reduce((sum,u)=>sum+Number(u.price||0),0));});}},[session?.user?.id]);
+  useEffect(()=>{if(profileOpen)loadSocialData();},[profileOpen,session?.user?.id]);
+  useEffect(()=>{
+    if(!chatOpen||!session?.user?.id)return;
+    loadChatMessages();
+    const channel=supabase.channel('mf-chat-'+chatTab+'-'+(chatTab==='family'?(networkFamily?.id||'none'):'global'))
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'player_chat_messages'},()=>loadChatMessages())
+      .subscribe();
+    return()=>{supabase.removeChannel(channel);};
+  },[chatOpen,chatTab,networkFamily?.id,session?.user?.id]);
+
+  function visitCityBuilding(building) {
+    const marketId={bank:'bank',jewelry:'jewelry',car_factory:'car-dealer',fashion_brand:'fashion'}[building.building_type];
+    setInsideBuilding({
+      id:building.id,name:building.display_name,type:'Business',cityType:building.building_type,
+      marketId,level:1,shared:true
+    });
+  }
+  function openCityEditor(lot) {
+    if (!isCityAdmin) return;
+    const record=lot.record || cityStructures.find(b=>Math.abs(Number(b.x)-Number((lot.x/2600*100).toFixed(3)))<.01&&Math.abs(Number(b.y)-Number((lot.y/3200*100).toFixed(3)))<.01);
+    setCityEditor({x:lot.x,y:lot.y,record:record||null});
+    setCityEditorType(cityBuildingTypes.some(([type])=>type===record?.building_type)?record.building_type:'police');
+    setCityEditorName(record?.display_name||'Public Facility');
+  }
+  async function saveCityBuilding() {
+    if (!isCityAdmin || !cityEditor || !session?.user?.id) return;
+    const px=Number((cityEditor.x/2600*100).toFixed(3));
+    const py=Number((cityEditor.y/3200*100).toFixed(3));
+    const display_name=cityEditorName.trim();
+    if(display_name.length<2){setNotice('Building name must contain at least 2 characters.');return;}
+    if(!cityBuildingTypes.some(([type])=>type===cityEditorType)){setNotice('Only public city facilities can be assigned by the administrator.');return;}
+    setCityEditorBusy(true);
+    const payload={x:px,y:py,building_type:cityEditorType,display_name,updated_by:session.user.id,updated_at:new Date().toISOString()};
+    const result=cityEditor.record
+      ? await supabase.from('city_buildings').update(payload).eq('id',cityEditor.record.id)
+      : await supabase.from('city_buildings').insert(payload);
+    setCityEditorBusy(false);
+    if(result.error){setNotice('Could not publish building: '+result.error.message);return;}
+    setCityEditor(null);
+    const {data,error}=await supabase.from('city_buildings').select('*').order('y').order('x');
+    if(!error)setCityStructures((data||[]).filter(b=>publicCityBuildingTypes.includes(b.building_type)));
+    setNotice('City building published to every player.');
+  }
+  async function removeCityBuilding() {
+    if(!isCityAdmin||!cityEditor?.record)return;
+    setCityEditorBusy(true);
+    const {error}=await supabase.from('city_buildings').delete().eq('id',cityEditor.record.id);
+    setCityEditorBusy(false);
+    if(error){setNotice('Could not remove building: '+error.message);return;}
+    setCityEditor(null);
+    const {data}=await supabase.from('city_buildings').select('*').order('y').order('x');
+    setCityStructures((data||[]).filter(b=>publicCityBuildingTypes.includes(b.building_type)));
+  }
+
+  useEffect(() => { if(session?.user?.id) refreshFamilyNetwork(); }, [session?.user?.id]);
+  useEffect(() => { if(tab==='family'&&session?.user?.id) refreshFamilyNetwork(); }, [tab]);
+
+  useEffect(() => {
+    if (!session?.user?.id) return;
+    const channel = supabase
+      .channel('mf-family-live-updates')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'family_battles' }, () => {
+        refreshFamilyNetwork();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'family_memberships' }, () => {
+        refreshFamilyNetwork();
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [session?.user?.id]);
+
+
+  useEffect(() => {
+    if (!session?.user?.id || !saveReady) return;
+    const timer = setTimeout(async () => {
+      const save_data = { cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, activeFamilyBattle, selectedBattleMembers, battleHistory, tab, activeJob, familyMembers, incomeCollectedAt, crimeCooldowns, crimeArrests, jailUntil, criminalRecord };
+      if (economyMode==='wallet') {
+        const { cash: ignoredCash, ...nonEconomicSaveData } = save_data;
+        const { error } = await supabase.rpc('save_player_non_economic_state',{p_save_data:nonEconomicSaveData});
+        if (error) console.error('Safe game save failed:', error.message);
+      } else {
+        const { error } = await supabase.from('game_saves').upsert({
+          user_id: session.user.id, save_data, updated_at: new Date().toISOString()
+        });
+        if (error) console.error('Game save failed:', error.message);
+      }
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [session?.user?.id, saveReady, economyMode, cash, respect, buildings, landPlots, territories, territoryOperation, pendingRaid, activeFamilyBattle, selectedBattleMembers, battleHistory, tab, activeJob, familyMembers, incomeCollectedAt, crimeCooldowns, crimeArrests, jailUntil, criminalRecord]);
+
+  useEffect(() => {
+    if (!activeJob && !territoryOperation && !pendingRaid && !activeFamilyBattle && !territories.some(t=>t.controlled) && jailUntil<=Date.now()) return;
+    const timer = setInterval(() => setJobNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [activeJob, territoryOperation, pendingRaid, activeFamilyBattle, territories, jailUntil]);
+
+  const incomeRateFor = building => {
+    const rates = { Business: 120, Operations: 80, Security: 45, Storage: 65, HQ: 0 };
+    return (building.marketRate ?? rates[building.type] ?? 50) * (building.level || 1);
+  };
+  const territoryIncomePerHour = territories.filter(t=>t.controlled).reduce((sum,t)=>sum+t.income,0);
+  const familyPower = respect + buildings.reduce((sum,b)=>sum+(b.level||1)*12,0) + familyMembers.reduce((sum,m)=>sum+(m.level||1)*10,0);
+  const incomePerHour = buildings.reduce((total, building) => total + incomeRateFor(building), 0) + territoryIncomePerHour;
+  useEffect(() => {
+    if (!saveReady) return;
+    if(economyMode==='wallet'){
+      let cancelled=false;
+      const syncTerritories=async()=>{
+        const {data,error}=await supabase.rpc('refresh_territory_state_wallet_v1');
+        if(cancelled)return;
+        if(error){console.warn('Territory state sync:',error.message);return;}
+        if(Array.isArray(data?.territories))setTerritories(current=>JSON.stringify(current)===JSON.stringify(data.territories)?current:data.territories);
+        if(data && 'pendingRaid' in data){
+          const nextRaid=data.pendingRaid&&data.pendingRaid!=='null'?data.pendingRaid:null;
+          setPendingRaid(current=>JSON.stringify(current)===JSON.stringify(nextRaid)?current:nextRaid);
+        }
+      };
+      syncTerritories();
+      const timer=setInterval(syncTerritories,10000);
+      return ()=>{cancelled=true;clearInterval(timer);};
+    }
+    const timer = setInterval(() => {
+      const now = Date.now();
+      if (pendingRaid) {
+        if (now >= pendingRaid.deadline) {
+          const lost = territories.find(t=>t.id===pendingRaid.territoryId);
+          setTerritories(list=>list.map(t=>t.id===pendingRaid.territoryId?{...t,controlled:false,nextRaidAt:null}:t));
+          setPendingRaid(null);
+          if (lost) setNotice('The '+lost.rival+' pushed your crew out of '+lost.name+'. You lost control and its hourly income.');
+        }
+        return;
+      }
+      const due = territories.find(t=>t.controlled && Number.isFinite(t.nextRaidAt) && t.nextRaidAt<=now);
+      if (due) {
+        const enemyPower = due.defense + 20 + Math.max(0,(due.defenseLevel||1)-1)*15;
+        setPendingRaid({territoryId:due.id,startedAt:now,deadline:now+90000,enemyPower});
+        setNotice('WARNING! '+due.rival+' is attacking '+due.name+'. Defend it within 90 seconds!');
+      }
+    },1000);
+    return () => clearInterval(timer);
+  }, [saveReady, economyMode, session?.user?.id]);
+
+  useEffect(() => {
+    if (!saveReady || economyMode==='wallet') return;
+    const legacy = territories.some(t=>t.controlled && !Number.isFinite(t.nextRaidAt));
+    if (legacy) setTerritories(list=>list.map(t=>t.controlled && !Number.isFinite(t.nextRaidAt)?{...t,nextRaidAt:Date.now()+180000}:t));
+  }, [saveReady, territories]);
+
+
+  useEffect(() => {
+    if (!session?.user?.id || !saveReady || incomePerHour <= 0) return;
+    if (economyMode === 'wallet') {
+      let cancelled = false;
+      const collectServerIncome = async () => {
+        const {data,error}=await supabase.rpc('claim_passive_income_wallet_v1',{p_request_id:crypto.randomUUID()});
+        if(cancelled)return;
+        if(error){console.warn('Server passive income claim:',error.message);return;}
+        if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+        if(Number(data?.amount)>0){
+          setNotice("Your businesses and territories generated $"+Number(data.amount).toLocaleString("en-US")+" while you were away.");
+        }
+      };
+      collectServerIncome();
+      const timer=setInterval(collectServerIncome,60*60*1000);
+      return ()=>{cancelled=true;clearInterval(timer);};
+    }
+    const collectIncome = () => {
+      const now = Date.now();
+      const elapsed = Math.min(Math.max(0, now - incomeCollectedAt), 8 * 60 * 60 * 1000);
+      const earned = Math.floor(elapsed * incomePerHour / 3600000);
+      if (earned > 0) {
+        setCash(value => value + earned);
+        setIncomeCollectedAt(now);
+        setNotice("Your businesses generated $" + earned.toLocaleString("en-US") + " while you were away.");
+      }
+    };
+    collectIncome();
+    const timer = setInterval(collectIncome, 10000);
+    return () => clearInterval(timer);
+  }, [session?.user?.id, saveReady, economyMode, incomePerHour, incomeCollectedAt]);
+
+
+  const active = buildings.find(b => b.id === selected);
+  const interiorProfile = insideBuilding ? getInteriorProfile(insideBuilding) : interiorProfiles.HQ;
+  const activeInteriorRoom = interiorProfile.rooms.find(room=>room.id===interiorRoom) || interiorProfile.rooms[0];
+  const plot = landPlots.find(p => p.id === selectedPlot);
+  const cost = active ? active.level * 2500 : 2500;
+  const landCost = 3000;
+  const buildingOptions = [{name:'Nightclub',type:'Business',icon:'♫',cost:4500},{name:'Garage',type:'Operations',icon:'⚒',cost:4000},{name:'Safehouse',type:'Security',icon:'◆',cost:3500},{name:'Warehouse',type:'Storage',icon:'▦',cost:5000}];
+  const marketOptions = [
+    {id:'laundromat',name:'Laundromat',type:'Business',icon:'◉',cost:6500,rate:190,requiredRespect:10,description:'A quiet cash business with steady neighborhood traffic.'},
+    {id:'jewelry',name:'Jewelry Workshop',type:'Business',icon:'◇',cost:14000,rate:420,requiredRespect:30,description:'Turn precious metals into a high-value family enterprise.'},
+    {id:'car-dealer',name:'Motor Company',type:'Operations',icon:'▰',cost:18000,rate:520,requiredRespect:45,description:'A legitimate showroom with a profitable service network.'},
+    {id:'fashion',name:'Tailor House',type:'Business',icon:'✂',cost:26000,rate:760,requiredRespect:65,description:'Build a respected clothing label across the district.'},
+    {id:'bank',name:'Private Bank',type:'Business',icon:'＄',cost:65000,rate:1800,requiredRespect:100,description:'The first pillar of a true financial empire.'}
+  ];
+  const freeOwnedPlot = landPlots.find(p=>p.owned && !p.built);
+  async function walletPropertyMutation(action,plotId=null,buildingId=null,assetCode=null) {
+    const {data,error}=await supabase.rpc('mutate_property_wallet_v1',{
+      p_action:action,p_plot_id:plotId,p_building_id:buildingId,p_asset_code:assetCode,p_request_id:crypto.randomUUID()
+    });
+    if(error){setNotice('Property transaction failed: '+error.message);return null;}
+    if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+    if(Array.isArray(data?.buildings))setBuildings(data.buildings);
+    if(Array.isArray(data?.landPlots))setLandPlots(data.landPlots);
+    return data;
+  }
+  async function buyLand() {
+    if (!plot) { setNotice('Select a land plot first.'); return; }
+    if(economyMode==='wallet'){
+      const result=await walletPropertyMutation('buy_land',plot.id);
+      if(result)setNotice('Land acquired. Choose a property to build.');
+      return;
+    }
+    if (cash < landCost) { setNotice('Not enough cash to buy this land.'); return; }
+    setCash(v => v - landCost);
+    setLandPlots(list => list.map(p => p.id === plot.id ? {...p, owned:true} : p));
+    setNotice('Land acquired. Choose a property to build.');
+  }
+  async function construct(option) {
+    if (!plot?.owned) { setNotice('Buy this land before constructing.'); return; }
+    if(economyMode==='wallet'){
+      const code=({Nightclub:'nightclub',Garage:'garage',Safehouse:'safehouse',Warehouse:'warehouse'})[option.name];
+      const result=await walletPropertyMutation('construct',plot.id,null,code);
+      if(result){const created=result.buildings?.[result.buildings.length-1];if(created)setSelected(created.id);setSelectedPlot(null);setNotice(`${option.name} is now under your control.`);}
+      return;
+    }
+    if (cash < option.cost) { setNotice('Not enough cash to construct this property.'); return; }
+    const id = Math.max(0,...buildings.map(b=>b.id))+1;
+    setCash(v => v - option.cost);
+    setBuildings(list => [...list,{id,name:option.name,type:option.type,level:1,x:plot.x,y:plot.y,icon:option.icon,purchasePrice:option.cost}]);
+    setLandPlots(list => list.map(p => p.id === plot.id ? {...p,built:true} : p));
+    setSelected(id); setSelectedPlot(null);
+    setNotice(`${option.name} is now under your control.`);
+  }
+  async function buyMarketBusiness(option) {
+    if(economyMode==='wallet'){
+      const targetPlot=freeOwnedPlot;
+      if(!targetPlot){setNotice('Buy and secure an empty plot on the city map first.');return;}
+      const result=await walletPropertyMutation('buy_market_business',targetPlot.id,null,option.id);
+      if(result){
+        const created=result.buildings?.[result.buildings.length-1];
+        if(created)setSelected(created.id);
+        if(Number.isFinite(Number(result.respect)))setRespect(Number(result.respect));
+        setTab('empire');
+        setNotice(option.name+' acquired. Your new asset is now part of the family portfolio.');
+      }
+      return;
+    }
+    const targetPlot = freeOwnedPlot;
+    if (respect < option.requiredRespect) { setNotice('Requires '+option.requiredRespect+' Respect to acquire '+option.name+'.'); return; }
+    if (!targetPlot) { setNotice('Buy and secure an empty plot on the city map first.'); return; }
+    if (cash < option.cost) { setNotice('Not enough cash to acquire this business.'); return; }
+    const id = Math.max(0,...buildings.map(b=>b.id))+1;
+    setCash(v=>v-option.cost);
+    setBuildings(list=>[...list,{id,name:option.name,type:option.type,level:1,x:targetPlot.x,y:targetPlot.y,icon:option.icon,purchasePrice:option.cost,marketId:option.id,marketRate:option.rate}]);
+    setLandPlots(list=>list.map(p=>p.id===targetPlot.id?{...p,built:true}:p));
+    setSelected(id); setTab('empire');
+    setNotice(option.name+' acquired. Your new asset is now part of the family portfolio.');
+  }
+  async function sellProperty(buildingId) {
+    const target=buildings.find(b=>b.id===buildingId);
+    if (!target || target.type==='HQ') return;
+    if(economyMode==='wallet'){
+      const result=await walletPropertyMutation('sell_property',null,buildingId);
+      if(result){if(selected===buildingId)setSelected(buildings.find(b=>b.type==='HQ')?.id ?? null);setNotice(target.name+' sold. The land remains in your control.');}
+      return;
+    }
+    const base=target.purchasePrice || ({Business:4500,Operations:4000,Security:3500,Storage:5000}[target.type] || 3000);
+    const resale=Math.max(500,Math.round(base*.55+Math.max(0,(target.level||1)-1)*1250));
+    setCash(v=>v+resale);
+    setBuildings(list=>list.filter(b=>b.id!==buildingId));
+    setLandPlots(list=>list.map(p=>p.x===target.x && p.y===target.y?{...p,owned:true,built:false}:p));
+    if(selected===buildingId)setSelected(buildings.find(b=>b.type==='HQ')?.id ?? null);
+    setNotice(target.name+' sold for $'+resale.toLocaleString('en-US')+'. The land remains in your control.');
+  }
+  async function challengeTerritory(territoryId) {
+    const target=territories.find(t=>t.id===territoryId);
+    if(!target || target.controlled || territoryOperation || activeJob || pendingRaid || activeFamilyBattle) return;
+    if(economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('mutate_territory_wallet_v1',{p_action:'start',p_territory_id:territoryId,p_request_id:crypto.randomUUID()});
+      if(error){setNotice(error.message);return;}
+      if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+      if(Array.isArray(data?.territories))setTerritories(data.territories);
+      setTerritoryOperation(data.territoryOperation&&data.territoryOperation!=='null'?data.territoryOperation:null);
+      setPendingRaid(data.pendingRaid&&data.pendingRaid!=='null'?data.pendingRaid:null);
+      setJobNow(Date.now());setNotice('Your crew is moving into '+target.name+'. Keep the operation alive until they report back.');return;
+    }
+    if(respect<target.requiredRespect){setNotice('You need '+target.requiredRespect+' Respect before challenging this district.');return;}
+    if(cash<target.cost){setNotice('Not enough cash to fund this territory operation.');return;}
+    if(familyMembers.length<1){setNotice('Recruit at least one family specialist before taking territory.');return;}
+    if(familyPower<target.defense){setNotice('The rival family is too strong. Build more power and return.');return;}
+    const startedAt=Date.now();
+    const durationMs=18000+Math.ceil(target.defense/20)*1000;
+    setCash(v=>v-target.cost);
+    setTerritoryOperation({territoryId,startedAt,endsAt:startedAt+durationMs,powerAtLaunch:familyPower});
+    setJobNow(startedAt);
+    setNotice('Your crew is moving into '+target.name+'. Keep the operation alive until they report back.');
+  }
+  async function claimTerritory() {
+    if(!territoryOperation || Date.now()<territoryOperation.endsAt) return;
+    const target=territories.find(t=>t.id===territoryOperation.territoryId);
+    if(economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('mutate_territory_wallet_v1',{
+        p_action:'claim',p_territory_id:null,p_request_id:crypto.randomUUID()
+      });
+      if(error){setNotice(error.message);return;}
+      if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+      if(Number.isFinite(Number(data?.respect)))setRespect(Number(data.respect));
+      if(Array.isArray(data?.territories))setTerritories(data.territories);
+      setTerritoryOperation(null);
+      setNotice('District secured! '+(target?.name||'Territory')+' now belongs to your family. +$'+Number(data?.reward||0).toLocaleString('en-US')+' and +'+Number(data?.respect_reward||0)+' Respect.');
+      return;
+    }
+    if(!target || target.controlled){setTerritoryOperation(null);return;}
+    setTerritories(list=>list.map(t=>t.id===target.id?{...t,controlled:true,defenseLevel:t.defenseLevel||1,localDefense:t.localDefense||t.defense,nextRaidAt:Date.now()+180000}:t));
+    setCash(v=>v+target.reward);
+    setRespect(v=>v+target.respectReward);
+    setTerritoryOperation(null);
+    setNotice('District secured! '+target.name+' now belongs to your family. +$'+target.reward.toLocaleString('en-US')+' and +'+target.respectReward+' Respect.');
+  }
+  async function defendTerritory() {
+    if(!pendingRaid) return;
+    const target=territories.find(t=>t.id===pendingRaid.territoryId);
+    if(economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('mutate_territory_wallet_v1',{p_action:'defend',p_territory_id:null,p_request_id:crypto.randomUUID()});
+      if(error){setNotice(error.message);return;}
+      if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+      if(Number.isFinite(Number(data?.respect)))setRespect(Number(data.respect));
+      if(Array.isArray(data?.territories))setTerritories(data.territories);
+      setPendingRaid(null);
+      if(Number(data?.respect_reward)>0)setNotice('Defense successful! '+(target?.name||'Your territory')+' held against '+(target?.rival||'the rival crew')+'. Your crew earned a defense bonus.');
+      else setNotice('Defense failed. '+(target?.rival||'The rival crew')+' seized '+(target?.name||'the territory')+'.');
+      return;
+    }
+    if(!target || !target.controlled){setPendingRaid(null);return;}
+    const defense=target.localDefense||target.defense||0;
+    if(defense>=pendingRaid.enemyPower){
+      setTerritories(list=>list.map(t=>t.id===target.id?{...t,nextRaidAt:Date.now()+300000}:t));
+      setCash(v=>v+Math.round(target.income*0.5));
+      setRespect(v=>v+3);
+      setNotice('Defense successful! '+target.name+' held against '+target.rival+'. Your crew earned a defense bonus.');
+    } else {
+      setTerritories(list=>list.map(t=>t.id===target.id?{...t,controlled:false,nextRaidAt:null}:t));
+      setNotice('Defense failed. '+target.rival+' seized '+target.name+'. Reinforce your districts before the next attack.');
+    }
+    setPendingRaid(null);
+  }
+  const battleOpponents = [
+    {id:'harbor',name:'Harbor Kings',district:'The Old Docks',power:55,requiredRespect:0,cost:500,reward:2200,respectReward:8},
+    {id:'redcrown',name:'Red Crown',district:'Central Market',power:105,requiredRespect:25,cost:1800,reward:6200,respectReward:22},
+    {id:'blackhand',name:'The Black Hand',district:'Uptown Heights',power:185,requiredRespect:70,cost:4500,reward:14500,respectReward:48}
+  ];
+  const combatPower = member => ({Enforcer:30,Driver:19,Accountant:13}[member.role]||10)*(member.level||1);
+  const selectedPower = familyMembers.filter(m=>selectedBattleMembers.includes(m.id)).reduce((n,m)=>n+combatPower(m),0)+Math.floor(respect*.15);
+  function toggleBattleMember(memberId) {
+    setSelectedBattleMembers(list=>list.includes(memberId)?list.filter(id=>id!==memberId):list.length>=3?list:[...list,memberId]);
+  }
+  async function launchFamilyBattle(opponent) {
+    if(activeFamilyBattle||activeJob||territoryOperation||pendingRaid)return;
+    if(economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('mutate_family_battle_wallet_v1',{p_action:'start',p_opponent_id:opponent.id,p_selected_member_ids:selectedBattleMembers,p_request_id:crypto.randomUUID()});
+      if(error){setNotice(error.message);return;}
+      if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+      setActiveFamilyBattle(data.activeFamilyBattle);
+      setJobNow(Date.now());setNotice('Your strike team is moving against '+opponent.name+'. The outcome will be ready in 16 seconds.');return;
+    }
+    const squad=familyMembers.filter(m=>selectedBattleMembers.includes(m.id));
+    if(!squad.length){setNotice('Choose at least one family member for the strike team.');return;}
+    if(respect<opponent.requiredRespect){setNotice('Your family needs '+opponent.requiredRespect+' Respect to challenge '+opponent.name+'.');return;}
+    if(cash<opponent.cost){setNotice('Not enough cash to prepare this family operation.');return;}
+    const power=squad.reduce((n,m)=>n+combatPower(m),0)+Math.floor(respect*.15);
+    const startedAt=Date.now();
+    const won=power>=opponent.power;
+    setCash(v=>v-opponent.cost);
+    setActiveFamilyBattle({opponentId:opponent.id,opponentName:opponent.name,startedAt,endsAt:startedAt+16000,teamIds:squad.map(m=>m.id),teamNames:squad.map(m=>m.name),teamPower:power,enemyPower:opponent.power,won,reward:opponent.reward,respectReward:opponent.respectReward});
+    setJobNow(startedAt);
+    setNotice('Your strike team is moving against '+opponent.name+'. The outcome will be ready in 16 seconds.');
+  }
+  async function claimFamilyBattle() {
+    if(!activeFamilyBattle || Date.now()<activeFamilyBattle.endsAt) return;
+    const battle=activeFamilyBattle;
+    if(economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('mutate_family_battle_wallet_v1',{
+        p_action:'claim',p_opponent_id:null,p_selected_member_ids:null,p_request_id:crypto.randomUUID()
+      });
+      if(error){setNotice(error.message);return;}
+      if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+      if(Number.isFinite(Number(data?.respect)))setRespect(Number(data.respect));
+      if(Array.isArray(data?.battleHistory))setBattleHistory(data.battleHistory);
+      setActiveFamilyBattle(null);
+      if(data?.won){
+        setNotice('Victory over '+battle.opponentName+'! The family earned $'+Number(data.reward||0).toLocaleString('en-US')+' and '+Number(data.respect_reward||0)+' Respect.');
+      }else{
+        setNotice('The strike team was pushed back by '+battle.opponentName+'. Your crew lost 2 Respect.');
+      }
+      return;
+    }
+    if(battle.won){
+      setCash(v=>v+battle.reward);
+      setRespect(v=>v+battle.respectReward);
+      setNotice('Victory over '+battle.opponentName+'! The family earned $'+battle.reward.toLocaleString('en-US')+' and '+battle.respectReward+' Respect.');
+    } else {
+      setRespect(v=>Math.max(0,v-2));
+      setNotice('The strike team was pushed back by '+battle.opponentName+'. Your crew escaped, but the family lost 2 Respect.');
+    }
+    setBattleHistory(list=>[{id:Date.now(),opponent:battle.opponentName,won:battle.won,power:battle.teamPower,enemyPower:battle.enemyPower,at:Date.now()},...list].slice(0,8));
+    setActiveFamilyBattle(null);
+  }
+  async function fortifyTerritory(territoryId) {
+    const target=territories.find(t=>t.id===territoryId);
+    if(!target || !target.controlled) return;
+    if(economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('mutate_territory_wallet_v1',{p_action:'fortify',p_territory_id:territoryId,p_request_id:crypto.randomUUID()});
+      if(error){setNotice(error.message);return;}
+      if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+      if(Array.isArray(data?.territories))setTerritories(data.territories);
+      setNotice(target.name+' reinforced. District defense increased by 25 PWR.');return;
+    }
+    const level=target.defenseLevel||1;
+    const cost=level*3000;
+    if(cash<cost){setNotice('Not enough cash to reinforce this district.');return;}
+    setCash(v=>v-cost);
+    setTerritories(list=>list.map(t=>t.id===territoryId?{...t,defenseLevel:level+1,localDefense:(t.localDefense||t.defense||25)+25}:t));
+    setNotice(target.name+' reinforced. District defense increased by 25 PWR.');
+  }
+  async function upgradeProperty(buildingId) {
+    const target = buildings.find(b => b.id === buildingId);
+    if (!target) return;
+    if(economyMode==='wallet'){
+      const result=await walletPropertyMutation('upgrade_property',null,buildingId);
+      if(result){setRespect(Number(result.respect)||0);setNotice(`${target.name} upgraded. The family grows stronger.`);}
+      return;
+    }
+    const upgradeCost = (target.level || 1) * 2500;
+    if (cash < upgradeCost) { setNotice('Not enough cash for this upgrade. Complete a job first.'); return; }
+    setCash(v => v - upgradeCost);
+    setBuildings(list => list.map(b => b.id === buildingId ? { ...b, level: (b.level || 1) + 1 } : b));
+    setNotice(`${target.name} upgraded. The family grows stronger.`);
+    setRespect(v => v + 10);
+  }
+  function upgrade() { upgradeProperty(selected); }
+  const recruitmentOptions = [
+    { role: 'Driver', title: 'Getaway Driver', cost: 2500, icon: '▰', perk: 'Cuts job time by 10%', description: 'Knows every alley and escape route.' },
+    { role: 'Enforcer', title: 'Street Enforcer', cost: 4000, icon: '◆', perk: '+20% respect from jobs', description: 'Makes the family name carry weight.' },
+    { role: 'Accountant', title: 'Family Accountant', cost: 5000, icon: '＄', perk: '+15% cash from jobs', description: 'Keeps the books and finds extra profit.' }
+  ];
+  async function recruitMember(option) {
+    if (familyMembers.length >= 5) { setNotice('Your crew is full. Five members maximum for now.'); return; }
+    if(economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('mutate_family_crew_wallet_v1',{p_action:'recruit',p_role:option.role,p_member_id:null,p_request_id:crypto.randomUUID()});
+      if(error){setNotice(error.message==='NOT_ENOUGH_CASH'?'Not enough cash to recruit this member.':error.message);return;}
+      if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+      if(Array.isArray(data?.familyMembers))setFamilyMembers(data.familyMembers);
+      setNotice((data?.member?.name||'A specialist')+' joined the family.');return;
+    }
+    if (cash < option.cost) { setNotice('Not enough cash to recruit this member.'); return; }
+    const names = { Driver: ['Louie Fastlane','Mickey Wheels','Joey Shortcut'], Enforcer: ['Big Sal','Rocco Iron','Vinnie Knuckles'], Accountant: ['Eddie Ledger','Frank Numbers','Nicky Books'] };
+    const used = familyMembers.filter(m => m.role === option.role).length;
+    const name = names[option.role][used % names[option.role].length];
+    setCash(v => v - option.cost);
+    setFamilyMembers(list => [...list, { id: Date.now(), name, role: option.role, icon: option.icon, level: 1 }]);
+    setNotice(`${name} joined the family.`);
+  }
+
+  async function trainMember(memberId) {
+    const member = familyMembers.find(m => m.id === memberId);
+    if (!member) return;
+    if(economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('mutate_family_crew_wallet_v1',{p_action:'train',p_role:null,p_member_id:Number(memberId),p_request_id:crypto.randomUUID()});
+      if(error){setNotice(error.message==='NOT_ENOUGH_CASH'?'Not enough cash to train this specialist.':error.message);return;}
+      if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+      if(Array.isArray(data?.familyMembers))setFamilyMembers(data.familyMembers);
+      setNotice(member.name+' training completed.');return;
+    }
+    const level = member.level || 1;
+    const trainingCost = 1500 * level;
+    if (cash < trainingCost) { setNotice('Not enough cash to train this specialist.'); return; }
+    setCash(v => v - trainingCost);
+    setFamilyMembers(list => list.map(m => m.id === memberId ? { ...m, level: level + 1 } : m));
+    setNotice(`${member.name} trained to level ${level + 1}. Their specialty is stronger now.`);
+  }
+
+  const availableJobs = [
+    { id: 'car-theft', title: 'Steal a Parked Car', description: 'Take a parked car across the district. Your first step into the city’s underworld.', duration: 18000, cashReward: 1200, respectReward: 3, difficulty: 'STARTER', icon: '▰', scene:'car' },
+    { id: 'protection-run', title: 'Collect Protection Money', description: "Collect the family's dues from a local business in Little Italy.", duration: 12000, cashReward: 1800, respectReward: 5, difficulty: 'LOW', icon: '◆', scene:'protection' },
+    { id: 'night-delivery', title: 'Night Delivery', description: 'Move a discreet package across the district before sunrise.', duration: 25000, cashReward: 3500, respectReward: 10, difficulty: 'MEDIUM', icon: '▣', scene:'delivery' },
+    { id: 'rival-surveillance', title: 'Watch the Rivals', description: 'Keep an eye on a rival crew and bring back useful information.', duration: 40000, cashReward: 6000, respectReward: 18, difficulty: 'HIGH', icon: '◉', scene:'surveillance' }
+  ];
+
+  function jobLock(job) {
+    if (job.id === 'protection-run' && respect < 3) return 'Requires 3 Respect · complete a street job first';
+    if (job.id === 'night-delivery' && (respect < 8 || !landPlots.some(p => p.owned || p.built))) return 'Requires 8 Respect and your first owned plot';
+    if (job.id === 'rival-surveillance' && (respect < 15 || familyMembers.length < 1)) return 'Requires 15 Respect and at least one crew member';
+    return '';
+  }
+
+  const storyObjective = (() => {
+    const ownsLand = landPlots.some(p => p.owned || p.built);
+    if (!ownsLand) return {
+      chapter: 'CHAPTER 01 · THE STREETS',
+      title: 'Earn $3,000 to buy your first plot',
+      detail: 'Make your name on the streets. Buy a piece of Little Italy and turn it into your first hideout.',
+      progress: Math.min(100, Math.round(cash / 3000 * 100)),
+      status: '$ ' + cash.toLocaleString('en-US') + ' / $ 3,000'
+    };
+    if (buildings.length < 2) return {
+      chapter: 'CHAPTER 02 · A PLACE TO CALL YOUR OWN',
+      title: 'Build your first street business',
+      detail: 'Your land is secured. Put it to work by constructing a business or operation.',
+      progress: 0,
+      status: '0 / 1 BUSINESS BUILT'
+    };
+    if (familyMembers.length === 0) return {
+      chapter: 'CHAPTER 03 · THE INNER CIRCLE',
+      title: 'Recruit your first specialist',
+      detail: 'A growing operation needs trusted people. Bring a driver, enforcer or accountant into the family.',
+      progress: 0,
+      status: '0 / 1 CREW RECRUITED'
+    };
+    if (respect < 50) return {
+      chapter: 'CHAPTER 04 · A NAME IN THE CITY',
+      title: 'Earn 50 Respect',
+      detail: 'Your first crew member is in. Complete jobs and make the other families take notice.',
+      progress: Math.min(100, Math.round(respect / 50 * 100)),
+      status: respect.toLocaleString('en-US') + ' / 50 RESPECT'
+    };
+    if (buildings.length < 5) return {
+      chapter: 'CHAPTER 05 · THE RISING FAMILY',
+      title: 'Expand to four family properties',
+      detail: 'The streets know your name. Secure more plots, expand your operations and build the infrastructure of a serious organisation.',
+      progress: Math.min(100, Math.round((buildings.length - 1) / 4 * 100)),
+      status: Math.max(0, buildings.length - 1) + ' / 4 PROPERTIES'
+    };
+    const empireAssets = ['jewelry','car-dealer','fashion','bank'];
+    const ownedEmpireAssets = empireAssets.filter(id => buildings.some(b => b.marketId === id)).length;
+    if (ownedEmpireAssets < empireAssets.length) return {
+      chapter: 'CHAPTER 06 · THE ECONOMIC EMPIRE',
+      title: 'Build your legitimate business empire',
+      detail: 'Move beyond the streets. Acquire a Jewelry Workshop, Motor Company, Tailor House and Private Bank. Each business needs an empty owned plot, enough cash and the required Respect.',
+      progress: Math.round(ownedEmpireAssets / empireAssets.length * 100),
+      status: ownedEmpireAssets + ' / 4 KEY BUSINESSES · JEWELRY · MOTOR · FASHION · BANK'
+    };
+    return {
+      chapter: 'CHAPTER 07 · THE DON OF NEW YORK',
+      title: 'Your empire is established',
+      detail: 'You own the four pillars of a legitimate empire. Keep expanding your portfolio, defending your districts and building your family’s influence across the city.',
+      progress: 100,
+      status: '4 / 4 KEY BUSINESSES · EMPIRE ESTABLISHED'
+    };
+  })();
+
+  async function saveInflationConfig() {
+    if(!isCityAdmin || inflationBusy) return;
+    const config={};
+    for(const [key,label] of inflationConfigFields){
+      const raw=inflationConfigDraft[key];
+      if(raw===undefined || String(raw).trim()==='' || !Number.isFinite(Number(raw))){
+        setInflationMessage('Complete every automatic setting with a valid number: '+label);return;
+      }
+      config[key]=Number(raw);
+    }
+    setInflationBusy(true);setInflationMessage('');
+    const {error}=await supabase.rpc('admin_configure_city_inflation_engine',{p_config:config});
+    if(error){setInflationMessage(error.message||'The server rejected the automatic configuration.');setInflationBusy(false);return;}
+    const {data:settings}=await supabase.from('city_inflation_settings').select('mode,monthly_rate,automatic_engine_enabled,next_calculation_at,updated_at,automatic_config,wallet_ledger_authoritative').eq('singleton',true).maybeSingle();
+    if(settings)setInflationSettings(settings);
+    setInflationMessage('Automatic calculation rules saved. You can now select Automatic mode; the engine will wait for sufficient real economic data.');
+    setInflationBusy(false);
+  }
+
+  useEffect(()=>{
+    if(!session?.user?.id||!isCityAdmin)return;
+    let alive=true;
+    supabase.from('municipal_economy_settings').select('commercial_conversion_fee').eq('singleton',true).maybeSingle()
+      .then(({data})=>{if(alive&&data)setConversionFeeDraft(data.commercial_conversion_fee==null?'':String(data.commercial_conversion_fee));});
+    return ()=>{alive=false;};
+  },[session?.user?.id,isCityAdmin]);
+
+  useEffect(()=>{
+    if(!session?.user?.id||!isCityAdmin)return;
+    let alive=true;
+    supabase.from('taxi_economy_settings').select('daily_base_per_active_taxi,completed_ride_fare,driver_share_percent').eq('singleton',true).maybeSingle()
+      .then(({data})=>{if(alive&&data){setTaxiDailyBaseDraft(data.daily_base_per_active_taxi==null?'':String(data.daily_base_per_active_taxi));setTaxiRideFareDraft(data.completed_ride_fare==null?'':String(data.completed_ride_fare));setTaxiDriverShareDraft(data.driver_share_percent==null?'':String(data.driver_share_percent));}});
+    return ()=>{alive=false;};
+  },[session?.user?.id,isCityAdmin]);
+
+  async function saveTaxiRates(){
+    if(!isCityAdmin||inflationBusy||taxiDailyBaseDraft.trim()===''||taxiRideFareDraft.trim()===''||taxiDriverShareDraft.trim()==='')return;
+    const base=Number(taxiDailyBaseDraft),fare=Number(taxiRideFareDraft),driverShare=Number(taxiDriverShareDraft);
+    if(!Number.isSafeInteger(base)||base<0||!Number.isSafeInteger(fare)||fare<0||!Number.isFinite(driverShare)||driverShare<0||driverShare>100){setTaxiRateMessage('Enter valid non-negative rates and a driver share from 0 to 100%.');return;}
+    setInflationBusy(true);setTaxiRateMessage('');
+    const {error}=await supabase.rpc('admin_set_taxi_economy_v2',{p_daily_base:base,p_ride_fare:fare,p_driver_share_percent:driverShare});
+    setInflationBusy(false);setTaxiRateMessage(error?error.message:'Taxi economy rates saved. Ride revenue is now split between the driver and company.');
+  }
+
+  async function saveCommercialConversionFee(){
+    if(!isCityAdmin||inflationBusy||conversionFeeDraft.trim()==='')return;
+    const fee=Number(conversionFeeDraft);
+    if(!Number.isSafeInteger(fee)||fee<0){setConversionFeeMessage('Enter a whole non-negative amount.');return;}
+    setInflationBusy(true);setConversionFeeMessage('');
+    const {data,error}=await supabase.rpc('admin_set_commercial_conversion_fee',{p_fee:fee});
+    if(error){setConversionFeeMessage(error.message||'The server rejected the fee.');setInflationBusy(false);return;}
+    setConversionFeeMessage('Municipal conversion fee saved.');
+    setInflationBusy(false);
+  }
+
+  async function saveInflationMode(mode) {
+    if(!isCityAdmin || inflationBusy) return;
+    const parsedRate=Number(inflationRateDraft);
+    if(mode==='manual' && (inflationRateDraft.trim()==='' || !Number.isFinite(parsedRate) || parsedRate<0)){
+      setInflationMessage('Enter a valid non-negative monthly percentage first.');
+      return;
+    }
+    setInflationBusy(true);
+    setInflationMessage('');
+    const {data,error}=await supabase.rpc('admin_set_city_inflation',{
+      p_mode:mode,
+      p_monthly_rate:mode==='manual'?parsedRate:null,
+      p_note:mode==='manual'?'Manual monthly inflation rate set from root admin panel':'Mode changed from root admin panel'
+    });
+    if(error){
+      setInflationMessage(error.message||'The server rejected the change. The previous mode remains active.');
+      setInflationBusy(false);
+      return;
+    }
+    const [{data:settings},{data:history}]=await Promise.all([
+      supabase.from('city_inflation_settings').select('mode,monthly_rate,automatic_engine_enabled,next_calculation_at,updated_at,automatic_config,wallet_ledger_authoritative').eq('singleton',true).maybeSingle(),
+      supabase.from('city_inflation_periods').select('period_start,mode,monthly_rate,status').eq('status','applied').order('period_start',{ascending:false}).limit(12)
+    ]);
+    if(settings) setInflationSettings(settings);
+    if(history) setInflationHistory([...history].reverse());
+    setInflationMessage(data?.success?'Inflation settings saved and confirmed by server.':'Settings saved.');
+    setInflationBusy(false);
+  }
+
+  async function refreshFamilyNetwork() {
+    if (!session?.user?.id) return;
+    const uid=session.user.id;
+    const {data:orgStatus}=await supabase.rpc('get_criminal_organization_status');
+    if(orgStatus)setCriminalOrgStatus(orgStatus);
+    const {data:membership,error:me}=await supabase.from('family_memberships').select('family_id,role').eq('user_id',uid).maybeSingle();
+    if(me){setFamilyNotice(me.message);return;}
+    if(!membership){setNetworkFamily(null);setNetworkMembers([]);}
+    else {
+      const {data:family,error:fe}=await supabase.from('families').select('*').eq('id',membership.family_id).maybeSingle();
+      if(fe){setFamilyNotice(fe.message);return;}
+      const {data:members,error:re}=await supabase.from('family_memberships').select('user_id,role,joined_at').eq('family_id',membership.family_id);
+      if(re){setFamilyNotice(re.message);return;}
+      const ids=(members||[]).map(x=>x.user_id);
+      const {data:profiles}=ids.length?await supabase.from('profiles').select('id,username').in('id',ids):{data:[]};
+      setNetworkFamily({...family,myRole:membership.role});
+      setFamilySpecialtyDraft(family.criminal_specialty||'theft');
+      setNetworkMembers((members||[]).map(x=>({...x,username:profiles?.find(p=>p.id===x.user_id)?.username||'PLAYER'})));
+    }
+    const {data:directory,error:de}=await supabase.from('families').select('id,name,leader_id,created_at').order('created_at',{ascending:false}).limit(30);
+    const {data:battles,error:be}=await supabase.from('family_battles').select('*').order('created_at',{ascending:false}).limit(30);
+    if(!be)setFamilyBattles(battles||[]);
+    if(!de){
+      setFamilyDirectory(directory||[]);
+      const familyIds=(directory||[]).map(x=>x.id);
+      if(familyIds.length){
+        const {data:allMemberships}=await supabase.from('family_memberships').select('family_id,user_id,role').in('family_id',familyIds);
+        const {data:leaders}=await supabase.from('profiles').select('id,username').in('id',(directory||[]).map(x=>x.leader_id));
+        const ranks=(directory||[]).map(x=>({id:x.id,name:x.name,leader:leaders?.find(p=>p.id===x.leader_id)?.username||'UNKNOWN',members:(allMemberships||[]).filter(m=>m.family_id===x.id).length})).sort((a,b)=>b.members-a.members||a.name.localeCompare(b.name));
+        setFamilyRankings(ranks);
+      } else setFamilyRankings([]);
+    }
+  }
+  async function saveFamilySpecialty(){
+    if(!networkFamily||networkFamily.myRole!=='leader'||criminalOrgBusy)return;
+    setCriminalOrgBusy(true);
+    const {error}=await supabase.rpc('set_family_criminal_specialty',{p_specialty:familySpecialtyDraft});
+    setCriminalOrgBusy(false);
+    if(error){setFamilyNotice(error.message);return;}
+    setFamilyNotice('Family criminal specialty updated.');await refreshFamilyNetwork();
+  }
+  async function formGangsterCrew(){
+    if(!networkFamily||criminalOrgBusy)return;
+    setCriminalOrgBusy(true);const {error}=await supabase.rpc('form_gangster_crew');setCriminalOrgBusy(false);
+    if(error){setFamilyNotice(error.message);return;}
+    setFamilyNotice('Gangster crew officially formed.');await refreshFamilyNetwork();
+  }
+  async function claimGodfather(){
+    if(criminalOrgBusy)return;setCriminalOrgBusy(true);
+    const {error}=await supabase.rpc('claim_family_godfather');setCriminalOrgBusy(false);
+    if(error){setFamilyNotice(error.message);return;}
+    setFamilyNotice('Godfather title confirmed by the server.');await refreshFamilyNetwork();
+  }
+  async function createOnlineFamily(){
+    if(!session?.user?.id)return;
+    const name=familyQuery.trim();
+    if(name.length<3||name.length>32){setFamilyNotice('Family name must contain 3 to 32 characters.');return;}
+    if(networkFamily){setFamilyNotice('Leave your current family before creating another.');return;}
+    const {data:family,error}=await supabase.from('families').insert({name,leader_id:session.user.id,created_by:session.user.id}).select().single();
+    if(error){setFamilyNotice(error.code==='23505'?'That family name is already taken.':error.message);return;}
+    const {error:je}=await supabase.from('family_memberships').insert({family_id:family.id,user_id:session.user.id,role:'leader'});
+    if(je){await supabase.from('families').delete().eq('id',family.id);setFamilyNotice(je.message);return;}
+    setFamilyQuery('');setFamilyNotice('Family created. You are its leader.');await refreshFamilyNetwork();
+  }
+  async function joinOnlineFamily(id){
+    if(!session?.user?.id||networkFamily)return;
+    const {error}=await supabase.from('family_memberships').insert({family_id:id,user_id:session.user.id,role:'member'});
+    if(error){setFamilyNotice(error.code==='23505'?'You already belong to a family.':error.message);return;}
+    setFamilyNotice('Welcome to your new family.');await refreshFamilyNetwork();
+  }
+  async function challengeOnlineFamily(targetId){
+    if(!networkFamily||networkFamily.myRole!=='leader'){setFamilyNotice('Only your online family leader can declare a war.');return;}
+    const {data,error}=await supabase.rpc('create_family_battle',{p_target_family_id:targetId});
+    if(error){setFamilyNotice(error.message);return;}
+    setFamilyNotice('War challenge sent. Waiting for the rival leader to respond.');
+    await refreshFamilyNetwork();
+  }
+  async function respondOnlineBattle(battleId,accept){
+    const {error}=await supabase.rpc('respond_family_battle',{p_battle_id:battleId,p_accept:accept});
+    if(error){setFamilyNotice(error.message);return;}
+    setFamilyNotice(accept?'War accepted. Battle result has been recorded.':'War challenge declined.');
+    await refreshFamilyNetwork();
+  }
+  async function manageOnlineMember(userId,action){
+    if(!networkFamily||networkFamily.myRole!=='leader')return;
+    const {error}=await supabase.rpc('manage_family_member',{p_family_id:networkFamily.id,p_target_user_id:userId,p_action:action});
+    if(error){setFamilyNotice(error.message);return;}
+    setFamilyNotice(action==='transfer'?'Leadership transferred successfully.':'Member removed from your family.');
+    await refreshFamilyNetwork();
+  }
+  async function leaveOnlineFamily(){
+    if(!networkFamily||networkFamily.myRole==='leader'){setFamilyNotice('The leader cannot leave yet. Leadership transfer is not available.');return;}
+    const {error}=await supabase.from('family_memberships').delete().eq('user_id',session.user.id).eq('family_id',networkFamily.id);
+    if(error){setFamilyNotice(error.message);return;}setFamilyNotice('You left the family.');await refreshFamilyNetwork();
+  }
+  async function claimJob() {
+    if (!activeJob || Date.now() < activeJob.endsAt) return;
+
+    if(activeJob.crimeType && economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('resolve_crime_operation_wallet_v1',{
+        p_operation_id:activeJob.id.replace('crime-',''),p_request_id:crypto.randomUUID()
+      });
+      if(error){setNotice(error.message||'Could not settle this operation.');return;}
+      if(Number.isFinite(Number(data.balance)))setCash(Number(data.balance));
+      if(Number.isFinite(Number(data.respect)))setRespect(Number(data.respect));
+      setCrimeArrests(Number(data.arrests)||0);
+      setCrimeCooldowns(data.cooldowns||{});
+      setJailUntil(data.jail_until?Date.parse(data.jail_until):0);
+      setCriminalRecord(Boolean(data.criminal_record));
+      setActiveJob(null);
+      if(data.caught){
+        const jailText=data.jailed
+          ? ' Prison sentence: '+Math.max(1,Math.round((Date.parse(data.jail_until)-Date.now())/3600000))+' hours.'
+          : data.police_intercepted
+            ? ' Police units intercepted the operation.'
+            : ' Fine: $'+Number(data.fine||0).toLocaleString('en-US')+'.';
+        setNotice('BUSTED BY THE POLICE · '+jailText);
+      }else{
+        setNotice('OPERATION SUCCESSFUL · +$'+Number(data.reward||0).toLocaleString('en-US')+' · +'+Number(data.respect||0)+' RESPECT.');
+      }
+      return;
+    }
+
+    if(activeJob.crimeType){
+      const crime=crimeOptions.find(x=>x.id===activeJob.crimeType);
+      if(!crime){setActiveJob(null);return;}
+      const caught=Math.random()*100<crime.chance;
+      setCrimeCooldowns(v=>({...v,[crime.id]:Date.now()+crime.cooldown}));
+      setActiveJob(null);
+      if(caught){
+        const arrests=crimeArrests+1;
+        const fine=Math.round(crime.fine*Math.min(5,1+(arrests-1)*0.65));
+        const jailed=Math.random()<0.5;
+        const jailHours=Math.min(72,Math.round((1+Math.random()*5)*Math.pow(1.55,Math.max(0,arrests-1))));
+        setCrimeArrests(arrests);
+        if(jailed){
+          setJailUntil(Date.now()+jailHours*60*60*1000);
+          setNotice('BUSTED BY THE POLICE · Prison sentence: '+jailHours+' hours. Repeat arrests increase the sentence.');
+        }else{
+          setCash(v=>Math.max(0,v-fine));
+          setNotice('BUSTED BY THE POLICE · Fine $ '+fine.toLocaleString('en-US')+'. Repeat arrests increase the penalty.');
+        }
+      }else{
+        setCash(v=>v+crime.reward);setRespect(v=>v+crime.respect);
+        setNotice(crime.title.toUpperCase()+' SUCCESSFUL · +'+crime.reward.toLocaleString('en-US')+' · +'+crime.respect+' RESPECT.');
+      }
+      return;
+    }
+
+    const cashReward=activeJob.cashReward??1800;
+    const respectReward=activeJob.respectReward??5;
+    setCash(v=>v+cashReward);
+    setRespect(v=>v+respectReward);
+    setActiveJob(null);
+    setNotice('Job completed. +'+cashReward.toLocaleString('en-US')+' cash and +'+respectReward+' respect.');
+  }
+
+  async function loadGeneralShopDashboard(){
+    if(!session?.user?.id)return;
+    const [{data:shops,error:shopError},{data:employees},{data:invites},{data:ownedUnits},{data:ownedProperties},{data:vehicles}]=await Promise.all([
+      supabase.from('player_general_shops').select('*,unit:residential_units(unit_number,price)').order('created_at',{ascending:false}),
+      supabase.from('player_general_shop_employees').select('*').order('invited_at',{ascending:false}),
+      supabase.from('player_general_shop_employees').select('*,shop:player_general_shops(id,shop_name,owner_id)').eq('employee_id',session.user.id).eq('status','invited'),
+      supabase.from('residential_units').select('id,unit_number,floor_number,price,property_use,building:residential_buildings(building_type,name)').eq('owner_id',session.user.id).eq('property_use','shop'),
+      supabase.from('residential_units').select('id,unit_number,floor_number,price,property_use').eq('owner_id',session.user.id),
+      supabase.from('player_vehicles').select('id,make_model,plate,base_price').eq('owner_id',session.user.id).eq('status','available')
+    ]);
+    if(shopError){setNotice(shopError.message);return;}
+    setGeneralShops(shops||[]);setGeneralShopEmployees(employees||[]);setGeneralShopInvites(invites||[]);setGeneralShopUnits(ownedUnits||[]);
+    const mine=(shops||[]).filter(x=>x.owner_id===session.user.id);const ids=mine.map(x=>x.id);
+    const [{data:pay},{data:ledger},{data:myPayments},{data:shopPayments}]=await Promise.all([
+      ids.length?supabase.from('player_general_shop_payroll').select('*').in('shop_id',ids).order('payroll_date',{ascending:false}).limit(30):Promise.resolve({data:[]}),
+      ids.length?supabase.from('player_general_shop_ledger').select('*').in('shop_id',ids).order('created_at',{ascending:false}).limit(50):Promise.resolve({data:[]}),
+      supabase.from('player_general_shop_payments').select('*,shop:player_general_shops(shop_name)').eq('payee_id',session.user.id).order('payroll_date',{ascending:false}).limit(20),
+      ids.length?supabase.from('player_general_shop_payments').select('*').in('shop_id',ids).order('payroll_date',{ascending:false}).limit(100):Promise.resolve({data:[]})
+    ]);
+    setGeneralShopPayroll(pay||[]);setGeneralShopLedger(ledger||[]);
+    const paymentMap=new Map();[...(myPayments||[]),...(shopPayments||[])].forEach(p=>paymentMap.set(p.id,p));setGeneralShopPayments([...paymentMap.values()]);
+    if(!generalShopSelected&&mine.length)setGeneralShopSelected(mine[0].id);
+    setBankProperties(ownedProperties||[]);setBankVehicles(vehicles||[]);
+  }
+  async function createGeneralShop(){
+    if(!generalShopUnitId||!generalShopName.trim())return;
+    setGeneralShopBusy(true);const {data,error}=await supabase.rpc('register_general_shop_v1',{p_unit_id:generalShopUnitId,p_shop_name:generalShopName.trim(),p_shop_type:generalShopType});setGeneralShopBusy(false);
+    if(error){setNotice(error.message);return;}setGeneralShopName('');setGeneralShopUnitId('');setGeneralShopSelected(data.shop_id);setNotice('Shop registered successfully.');await loadGeneralShopDashboard();
+  }
+  async function inviteGeneralShopEmployee(){
+    if(!generalShopSelected||!generalShopEmployeeId.trim())return;
+    setGeneralShopBusy(true);const {error}=await supabase.rpc('invite_general_shop_employee_v1',{p_shop_id:generalShopSelected,p_employee_id:generalShopEmployeeId.trim()});setGeneralShopBusy(false);
+    if(error){setNotice(error.message);return;}setGeneralShopEmployeeId('');setNotice('Invitation sent. Hiring fee: $300.');await loadGeneralShopDashboard();
+  }
+  async function respondGeneralShopInvite(inviteId,accept){
+    setGeneralShopBusy(true);const {error}=await supabase.rpc('respond_general_shop_invite_v1',{p_invite_id:inviteId,p_accept:accept});setGeneralShopBusy(false);
+    if(error){setNotice(error.message);return;}setNotice(accept?'You joined the shop.':'Invitation declined.');await loadGeneralShopDashboard();
+  }
+  async function leaveGeneralShop(shopId){
+    setGeneralShopBusy(true);const {error}=await supabase.rpc('leave_general_shop_v1',{p_shop_id:shopId});setGeneralShopBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('You left the shop.');await loadGeneralShopDashboard();
+  }
+  async function fundGeneralShop(){
+    const amount=Number(generalShopFundAmount);if(!generalShopSelected||!Number.isSafeInteger(amount)||amount<=0)return;
+    setGeneralShopBusy(true);const {error}=await supabase.rpc('fund_general_shop_v1',{p_shop_id:generalShopSelected,p_amount:amount,p_request_id:crypto.randomUUID()});setGeneralShopBusy(false);
+    if(error){setNotice(error.message);return;}setGeneralShopFundAmount('');setNotice('Shop treasury funded.');await loadGeneralShopDashboard();
+  }
+  async function settleGeneralShopArrears(){
+    if(!generalShopSelected)return;
+    setGeneralShopBusy(true);
+    const {data,error}=await supabase.rpc('settle_general_shop_arrears_v1',{p_shop_id:generalShopSelected,p_request_id:crypto.randomUUID()});
+    setGeneralShopBusy(false);
+    if(error){setNotice('Wage settlement failed: '+error.message);return;}
+    setNotice('Wage arrears processed. Outstanding: '+Number(data?.outstanding_debt||0).toLocaleString('en-US')+' · Status: '+String(data?.shop_status||'unknown').toUpperCase());
+    await loadGeneralShopDashboard();
+    await loadBankDashboard();
+  }
+  async function requestGeneralShopLoan(){
+    if(!generalShopSelected||!generalShopLoanAssetId)return;
+    setGeneralShopBusy(true);const {error}=await supabase.rpc('request_general_shop_loan_v1',{p_shop_id:generalShopSelected,p_asset_type:generalShopLoanAssetType,p_asset_id:generalShopLoanAssetId,p_request_id:crypto.randomUUID()});setGeneralShopBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Bank loan approved and transferred to shop treasury.');await loadGeneralShopDashboard();
+  }
+  async function loadGunShopDashboard(){
+    if(!session?.user?.id)return;
+    const [{data:catalog},{data:inventory},{data:employees},{data:office},{data:ledger}]=await Promise.all([
+      supabase.from('gun_shop_catalog').select('*').eq('active',true).order('display_name'),
+      supabase.from('gun_shop_inventory').select('*,catalog:gun_shop_catalog(*)').order('updated_at',{ascending:false}),
+      supabase.from('gun_shop_employees').select('*').or('shop_owner.eq.'+session.user.id+',employee_id.eq.'+session.user.id).order('invited_at',{ascending:false}),
+      supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',session.user.id).eq('status','active').maybeSingle(),
+      supabase.from('wallet_transactions').select('amount,transaction_type,created_at,metadata').eq('user_id',session.user.id).eq('reference_type','gun_shop_purchase').order('created_at',{ascending:false})
+    ]);
+    setGunCatalog(catalog||[]);setGunInventory(inventory||[]);setGunEmployees(employees||[]);setGunLedger(ledger||[]);const ownShop=office?.office_type==='gun_shop';const employeeShop=(employees||[]).find(e=>e.employee_id===session.user.id&&e.status==='active');setIsGunShop(ownShop||Boolean(employeeShop));setIsGunShopOwner(ownShop);setGunShopOwnerId(ownShop?session.user.id:(employeeShop?.shop_owner||''));
+  }
+  async function registerGunShop(){
+    setGunBusy(true);const {error}=await supabase.rpc('register_gun_shop_v1');setGunBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Gun shop registered. Ask city administration to seed approved catalogue stock.');await loadGunShopDashboard();
+  }
+  async function setGunShopPrice(){
+    const price=Number(gunPriceDraft);if(!gunProductCodeDraft||!Number.isSafeInteger(price)||price<=0)return;
+    setGunBusy(true);const {error}=await supabase.rpc('owner_set_gun_shop_price_v1',{p_product_code:gunProductCodeDraft,p_price:price});setGunBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Shop price updated.');await loadGunShopDashboard();
+  }
+  async function removeGunEmployee(employeeId){
+    setGunBusy(true);const {error}=await supabase.rpc('remove_gun_shop_employee_v1',{p_employee_id:employeeId});setGunBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Employee access removed.');await loadGunShopDashboard();
+  }
+  async function inviteGunEmployee(){
+    if(!gunEmployeeIdDraft.trim())return;setGunBusy(true);
+    const {error}=await supabase.rpc('invite_gun_shop_employee_v1',{p_employee_id:gunEmployeeIdDraft.trim(),p_role:gunEmployeeRoleDraft});setGunBusy(false);
+    if(error){setNotice(error.message);return;}setGunEmployeeIdDraft('');setNotice('Employee invitation sent.');await loadGunShopDashboard();
+  }
+  async function respondGunInvite(id,accept){
+    setGunBusy(true);const {error}=await supabase.rpc('respond_gun_shop_employee_invite_v1',{p_invite_id:id,p_accept:accept});setGunBusy(false);
+    if(error){setNotice(error.message);return;}setNotice(accept?'Employee invitation accepted.':'Employee invitation declined.');await loadGunShopDashboard();
+  }
+  async function acceptGunInvite(id){return respondGunInvite(id,true);}
+  async function leaveGunShop(){
+    setGunBusy(true);const {error}=await supabase.rpc('leave_gun_shop_v1');setGunBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('You left the gun shop.');await loadGunShopDashboard();
+  }
+  async function buyGunProduct(shopOwner=gunBuyShopDraft,productCode=gunBuyCodeDraft){
+    const qty=Number(gunBuyQtyDraft);if(!shopOwner||!productCode||!Number.isInteger(qty)||qty<1)return;
+    setGunBusy(true);const {data,error}=await supabase.rpc('buy_gun_shop_product_v1',{p_shop_owner:shopOwner,p_product_code:productCode,p_quantity:qty,p_request_id:crypto.randomUUID()});setGunBusy(false);
+    if(error){setNotice(error.message);return;}if(Number.isFinite(Number(data?.buyer_balance)))setCash(Number(data.buyer_balance));setNotice('Purchase complete. '+qty+' item(s) added to your inventory.');await loadGunShopDashboard();
+  }
+  async function adminSaveGunCatalog(){
+    const min=Number(gunAdminMin),max=Number(gunAdminMax),reduction=Number(gunAdminReduction);
+    if(!gunAdminCode.trim()||!gunAdminName.trim()||!Number.isSafeInteger(min)||!Number.isSafeInteger(max)||!Number.isInteger(reduction))return;
+    setGunBusy(true);const {error}=await supabase.rpc('admin_set_gun_shop_catalog_item_v1',{p_code:gunAdminCode.trim(),p_name:gunAdminName.trim(),p_min_price:min,p_max_price:max,p_criminal_only:gunAdminCriminal,p_mission_reduction_seconds:reduction});setGunBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Gun shop catalogue item saved.');await loadGunShopDashboard();await loadAdminBusinessCatalogs();
+  }
+
+  async function loadAdminBusinessCatalogs(){
+    setAdminCatalogBusy(true);
+    const {data,error}=await supabase.rpc('admin_get_business_catalogs_v1');
+    setAdminCatalogBusy(false);
+    if(error){setNotice('Could not load business catalogs: '+error.message);return;}
+    setAdminCatalogCars(data?.cars||[]);setAdminCatalogGuns(data?.guns||[]);
+  }
+  async function adminSaveCarCatalogItem(){
+    const price=Number(adminCarPrice);
+    if(!adminCarId.trim()||!adminCarBrand.trim()||!adminCarModel.trim()||!Number.isSafeInteger(price)||price<=0)return;
+    setAdminCatalogBusy(true);
+    const {error}=await supabase.rpc('admin_upsert_car_dealer_catalog_item_v1',{
+      p_id:adminCarId.trim(),p_brand:adminCarBrand.trim(),p_model:adminCarModel.trim(),
+      p_category:adminCarCategory,p_purchase_price:price,p_active:true
+    });
+    setAdminCatalogBusy(false);
+    if(error){setNotice('Vehicle catalog save failed: '+error.message);return;}
+    setNotice('Vehicle catalog item saved.');
+    setAdminCarId('');setAdminCarBrand('');setAdminCarModel('');setAdminCarPrice('');
+    await loadAdminBusinessCatalogs();await loadCarDealerDashboard();
+  }
+  async function adminToggleCatalogItem(kind,item){
+    setAdminCatalogBusy(true);
+    const {error}=kind==='car'
+      ?await supabase.rpc('admin_set_car_dealer_catalog_active_v1',{p_id:item.id,p_active:!item.active})
+      :await supabase.rpc('admin_set_gun_shop_catalog_active_v1',{p_product_code:item.product_code,p_active:!item.active});
+    setAdminCatalogBusy(false);
+    if(error){setNotice('Catalog update failed: '+error.message);return;}
+    setNotice('Catalog status updated.');
+    await loadAdminBusinessCatalogs();await loadCarDealerDashboard();await loadGunShopDashboard();
+  }
+  async function adminGrantGunStock(){
+    const qty=Number(gunAdminStockQty);if(!gunAdminStockOwner.trim()||!gunAdminStockCode||!Number.isInteger(qty)||qty<0)return;
+    setGunBusy(true);const {error}=await supabase.rpc('admin_grant_gun_shop_stock_v1',{p_shop_owner:gunAdminStockOwner.trim(),p_product_code:gunAdminStockCode,p_stock:qty});setGunBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Shop inventory stock updated.');await loadGunShopDashboard();
+  }
+
+  async function loadLegalDashboard(){
+    if(!session?.user?.id)return;
+    const [{data:cases},{data:progress},{data:office},{data:requests},{data:appointment},{data:judges},{data:ledger}]=await Promise.all([
+      supabase.from('legal_cases').select('*').order('created_at',{ascending:false}),
+      supabase.from('player_lawyer_progress').select('*').eq('user_id',session.user.id).maybeSingle(),
+      supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',session.user.id).eq('status','active').maybeSingle(),
+      supabase.from('judge_appointment_requests').select('*').order('requested_at',{ascending:false}),
+      supabase.from('player_judicial_appointments').select('*').eq('user_id',session.user.id).maybeSingle(),
+      supabase.from('player_judicial_appointments').select('*').eq('status','active'),
+      supabase.from('wallet_transactions').select('amount,metadata,reference_type').eq('user_id',session.user.id).eq('reference_type','legal_case')
+    ]);
+    setLegalCases(cases||[]);setLawyerProgress(progress||null);setIsLawyer(office?.office_type==='lawyer');setJudgeRequests(requests||[]);setJudgeAppointment(appointment||null);setIsJudge(appointment?.status==='active');setActiveJudges(judges||[]);setLegalLedger(ledger||[]);
+  }
+  async function registerLawyer(){
+    setLegalBusy(true);const {error}=await supabase.rpc('register_lawyer_v1');setLegalBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Lawyer practice activated. You can now review eligible complaints.');await loadLegalDashboard();
+  }
+  async function fileLegalComplaint(){
+    const amount=Number(legalClaimAmount);
+    if(!legalDefendantId.trim()||!Number.isSafeInteger(amount)||amount<=0||legalSummary.trim().length<10)return;
+    setLegalBusy(true);
+    const {error}=await supabase.rpc('file_legal_complaint_v1',{p_defendant_id:legalDefendantId.trim(),p_claim_amount:amount,p_summary:legalSummary.trim(),p_request_id:crypto.randomUUID()});
+    setLegalBusy(false);
+    if(error){setNotice(error.message);return;}
+    setLegalDefendantId('');setLegalClaimAmount('');setLegalSummary('');setNotice('Complaint filed and added to the case register.');await loadLegalDashboard();
+  }
+  async function acceptLegalCase(caseId){
+    setLegalBusy(true);const {error}=await supabase.rpc('accept_lawyer_case_v1',{p_case_id:caseId});setLegalBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Case accepted under the 30% success-fee contract.');await loadLegalDashboard();
+  }
+  async function submitJudgeRequest(){
+    setLegalBusy(true);const {error}=await supabase.rpc('submit_judge_appointment_request_v1');setLegalBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Judge appointment request submitted for root-admin review.');await loadLegalDashboard();
+  }
+  async function reviewJudgeRequest(id,approve){
+    setLegalBusy(true);const {error}=await supabase.rpc('admin_review_judge_appointment_v1',{p_request_id:id,p_approve:approve,p_note:''});setLegalBusy(false);
+    if(error){setNotice(error.message);return;}setNotice(approve?'Judge appointment approved; lawyer practice suspended.':'Judge appointment request rejected.');await loadLegalDashboard();
+  }
+  async function revokeJudge(userId){
+    setLegalBusy(true);const {error}=await supabase.rpc('admin_revoke_judicial_appointment_v1',{p_user_id:userId,p_note:'Administrative review'});setLegalBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Judicial appointment revoked.');await loadLegalDashboard();
+  }
+
+  async function decideLegalCase(caseId,approved){
+    const amount=approved?Number(legalAwardDrafts[caseId]||0):0;
+    if(approved&&(!Number.isSafeInteger(amount)||amount<=0))return;
+    setLegalBusy(true);const {error}=await supabase.rpc('admin_decide_legal_case_v1',{p_case_id:caseId,p_award_amount:amount,p_approve:approved});setLegalBusy(false);
+    if(error){setNotice(error.message);return;}setNotice(approved?'Ruling recorded and award distributed atomically.':'Complaint rejected and closed.');await loadLegalDashboard();
+  }
+
+  async function loadRealEstateDashboard(){
+    if(!session?.user?.id)return;
+    const userId=session.user.id;
+    const [unitsResult,agentsResult,listingsResult,officeResult,ledgerResult]=await Promise.all([
+      supabase.from('residential_units').select('id,unit_number,floor_number,price,property_use').eq('owner_id',userId).order('unit_number').limit(200),
+      supabase.from('player_commercial_offices').select('user_id,unit_id').eq('office_type','real_estate').eq('status','active').limit(200),
+      supabase.from('real_estate_mandates').select('*,unit:residential_units(id,unit_number,floor_number,building_id,property_use,owner_id,price,building:residential_buildings(name,neighborhood,building_type))').order('created_at',{ascending:false}).limit(200),
+      supabase.from('player_commercial_offices').select('office_type,status').eq('user_id',userId).eq('status','active').maybeSingle(),
+      supabase.from('wallet_transactions').select('amount,transaction_type,reference_id,metadata,created_at,idempotency_key').eq('user_id',userId).eq('reference_type','real_estate_mandate').order('created_at',{ascending:false}).limit(200)
+    ]);
+    const loadError=[unitsResult,agentsResult,listingsResult,officeResult,ledgerResult].find(result=>result.error)?.error;
+    if(loadError){setNotice('Could not load real-estate data: '+loadError.message);return;}
+    setRealEstateUnits(unitsResult.data||[]);
+    setRealEstateAgents(agentsResult.data||[]);
+    setRealEstateListings(listingsResult.data||[]);
+    setRealEstateMyAgency(officeResult.data?.office_type==='real_estate');
+    setRealEstateLedger(ledgerResult.data||[]);
+  }
+  async function registerRealEstateAgency(){
+    setRealEstateBusy(true);
+    const {error}=await supabase.rpc('register_real_estate_agent_v1');
+    setRealEstateBusy(false);
+    if(error){setNotice('Agency registration failed: '+error.message);return;}
+    setNotice('Your commercial office is now registered as a real-estate agency.');
+    await loadRealEstateDashboard();
+  }
+  async function grantRealEstateMandate(){
+    const askingPrice=Number(realEstatePrice);
+    if(!realEstateUnitId||!realEstateAgentId||!Number.isSafeInteger(askingPrice)||askingPrice<=0)return;
+    setRealEstateBusy(true);
+    const {error}=await supabase.rpc('grant_real_estate_mandate_v1',{
+      p_unit_id:realEstateUnitId,p_agent_id:realEstateAgentId,
+      p_asking_price:askingPrice,p_request_id:crypto.randomUUID()
+    });
+    setRealEstateBusy(false);
+    if(error){setNotice('Property mandate failed: '+error.message);return;}
+    setRealEstateUnitId('');setRealEstateAgentId('');setRealEstatePrice('');
+    setNotice('Exclusive sale mandate published to the city property market.');
+    await loadRealEstateDashboard();
+  }
+  async function revokeRealEstateMandate(mandateId){
+    if(!mandateId||realEstateBusy)return;
+    setRealEstateBusy(true);
+    const {error}=await supabase.rpc('revoke_real_estate_mandate_v1',{p_mandate_id:mandateId});
+    setRealEstateBusy(false);
+    if(error){setNotice('Mandate cancellation failed: '+error.message);return;}
+    setNotice('Property mandate revoked. The property remains in your ownership.');
+    await loadRealEstateDashboard();
+  }
+  async function buyRealEstateListing(mandateId){
+    if(!mandateId||realEstateBusy)return;
+    setRealEstateBusy(true);
+    const {data,error}=await supabase.rpc('buy_real_estate_listing_v1',{
+      p_mandate_id:mandateId,p_request_id:crypto.randomUUID()
+    });
+    setRealEstateBusy(false);
+    if(error){setNotice('Property purchase failed: '+error.message);await loadRealEstateDashboard();return;}
+    if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+    setNotice('Property purchased successfully. Ownership and the seller/agency payments have been updated.');
+    await loadRealEstateDashboard();
+  }
+  async function loadTaxiDashboard(){
+    if(!session?.user?.id)return;
+    const userId=session.user.id;
+    const [vehiclesResult,fleetResult,officeResult,contractsResult,companiesResult,ridesResult,driversResult,ledgerResult,registrationResult]=await Promise.all([
+      supabase.from('player_vehicles').select('*').eq('owner_id',userId).order('created_at',{ascending:false}),
+      supabase.from('taxi_fleet').select('*,vehicle:player_vehicles(*)').eq('company_id',userId).order('added_at',{ascending:false}),
+      supabase.from('player_commercial_offices').select('office_type,status,company_name').eq('user_id',userId).eq('status','active').maybeSingle(),
+      supabase.from('taxi_rental_contracts').select('*,vehicle:player_vehicles(*)').or('vehicle_owner_id.eq.'+userId+',taxi_company_id.eq.'+userId).order('created_at',{ascending:false}).limit(100),
+      supabase.from('player_commercial_offices').select('user_id').eq('office_type','taxi').eq('status','active'),
+      supabase.from('taxi_ride_dispatch').select('*').or('company_id.eq.'+userId+',passenger_id.eq.'+userId+',driver_id.eq.'+userId).order('requested_at',{ascending:false}).limit(200),
+      supabase.from('taxi_company_drivers').select('*').or('company_id.eq.'+userId+',driver_id.eq.'+userId).order('created_at',{ascending:false}).limit(100),
+      supabase.from('wallet_transactions').select('amount,transaction_type,reference_type,created_at,metadata,idempotency_key').eq('user_id',userId).in('reference_type',['taxi_ride','taxi_daily_base','taxi_rental']).order('created_at',{ascending:false}).limit(200),
+      supabase.rpc('get_taxi_registration_status_v1')
+    ]);
+    const loadError=[vehiclesResult,fleetResult,officeResult,contractsResult,companiesResult,ridesResult,driversResult,ledgerResult,registrationResult].find(result=>result.error)?.error;
+    if(loadError){setNotice('Could not load taxi company data: '+loadError.message);return;}
+    const vehicles=vehiclesResult.data||[],fleet=fleetResult.data||[],office=officeResult.data;
+    setTaxiRegistrationStatus(registrationResult.data||null);
+    if(office?.company_name)setTaxiCompanyName(office.company_name);
+    const contracts=contractsResult.data||[],companies=companiesResult.data||[],rides=ridesResult.data||[],drivers=driversResult.data||[],ledger=ledgerResult.data||[];
+    setTaxiVehicles(vehicles);setTaxiFleet(fleet);setTaxiCompany(office?.office_type==='taxi');setTaxiContracts(contracts);setTaxiCompanies(companies);setTaxiRideRows(rides);
+    setTaxiDrivers(drivers.filter(d=>d.company_id===userId&&d.status==='active'));
+    setTaxiPendingDrivers(drivers.filter(d=>d.company_id===userId&&d.status==='invited'));
+    setTaxiDriverMembership(drivers.filter(d=>d.driver_id===userId&&d.status==='active'));
+    setTaxiDriverInvites(drivers.filter(d=>d.driver_id===userId&&d.status==='invited'));
+    setTaxiLedger(ledger);
+  }
+  async function loadBankDashboard(){
+    if(!session?.user?.id)return;
+    const [{data:debts},{data:loans},{data:collateral},{data:properties},{data:vehicles},{data:settings},{data:treasury},{data:transactions,error:transactionsError},{data:businessSummary,error:businessSummaryError}]=await Promise.all([
+      supabase.from('profession_debts').select('*').eq('user_id',session.user.id).order('updated_at',{ascending:false}),
+      supabase.from('bank_loans').select('*').eq('borrower_id',session.user.id).order('created_at',{ascending:false}),
+      supabase.from('bank_loan_collateral').select('*').eq('owner_id',session.user.id).order('pledged_at',{ascending:false}),
+      supabase.from('residential_units').select('id,unit_number,floor_number,price,property_use').eq('owner_id',session.user.id).order('unit_number'),
+      supabase.from('player_vehicles').select('id,make_model,plate,base_price,status').eq('owner_id',session.user.id).order('created_at',{ascending:false}),
+      supabase.from('bank_economy_settings').select('*').eq('singleton',true).maybeSingle(),
+      isCityAdmin?supabase.from('bank_treasury').select('*').eq('singleton',true).maybeSingle():Promise.resolve({data:null}),
+      supabase.from('wallet_transactions').select('id,transaction_type,amount,balance_after,reference_type,reference_id,metadata,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(100),
+      supabase.from('player_business_economy_summary_v1').select('*').order('reference_type').order('transaction_type')
+    ]);
+    if(transactionsError||businessSummaryError){setNotice('Could not load central economy report: '+(transactionsError||businessSummaryError).message);return;}
+    setBankTransactions(transactions||[]);setBankBusinessSummary(businessSummary||[]);
+    setBankDebts((debts||[]).filter(d=>!String(d.profession||'').startsWith('shop:')));setBankLoans(loans||[]);setBankCollateral(collateral||[]);setBankProperties(properties||[]);setBankVehicles(vehicles||[]);setBankSettings(settings||null);setBankTreasury(treasury||null);
+    if(isCityAdmin){
+      const [{data:allLoans},{data:allDebts},{data:ownedAssets},{data:allVehicles}]=await Promise.all([
+        supabase.from('bank_loans').select('*').order('created_at',{ascending:false}).limit(100),
+        supabase.from('profession_debts').select('*').order('updated_at',{ascending:false}).limit(100),
+        supabase.from('bank_owned_assets').select('*').order('acquired_at',{ascending:false}).limit(100),
+        supabase.from('player_vehicles').select('id,make_model,plate,base_price').order('created_at',{ascending:false}).limit(200)
+      ]);
+      setBankAdminLoans(allLoans||[]);setBankAdminDebts(allDebts||[]);setBankOwnedAssets(ownedAssets||[]);setBankAdminVehicles(allVehicles||[]);
+    }
+  }
+  async function requestBankLoan(){
+    if(!bankProfession||!bankAssetId)return;
+    setBankBusy(true);
+    const {data,error}=await supabase.rpc('request_profession_loan_v1',{p_profession:bankProfession,p_asset_type:bankAssetType,p_asset_id:bankAssetId,p_request_id:crypto.randomUUID()});
+    setBankBusy(false);
+    if(error){setNotice(error.message);return;}
+    setNotice('Bank loan issued: $'+Number(data.principal||0).toLocaleString('en-US')+' · repayment due in '+data.due_days+' days.');
+    setBankAssetId('');await loadBankDashboard();
+  }
+  async function settleBankDebt(profession){
+    setBankBusy(true);
+    const {data,error}=await supabase.rpc('settle_profession_debt_v1',{p_profession:profession,p_request_id:crypto.randomUUID()});
+    setBankBusy(false);
+    if(error){setNotice(error.message);return;}
+    setNotice('Debt settled: $'+Number(data.total_paid||0).toLocaleString('en-US')+' including fee.');await loadBankDashboard();
+  }
+  async function repayBankLoan(loanId){
+    setBankBusy(true);
+    const {data,error}=await supabase.rpc('repay_bank_loan_v1',{p_loan_id:loanId,p_request_id:crypto.randomUUID()});
+    setBankBusy(false);
+    if(error){setNotice(error.message);return;}
+    setNotice('Loan repaid. Collateral has been released.');await loadBankDashboard();
+  }
+  async function adminSetBankVehiclePrice(){
+    const price=Number(bankVehiclePrice);
+    if(!bankVehiclePriceId||!Number.isSafeInteger(price)||price<=0)return;
+    setBankBusy(true);
+    const {error}=await supabase.rpc('admin_set_vehicle_base_price_v1',{p_vehicle_id:bankVehiclePriceId,p_base_price:price});
+    setBankBusy(false);
+    if(error){setNotice(error.message);return;}
+    setNotice('Vehicle base price updated.');setBankVehiclePrice('');setBankVehiclePriceId('');await loadBankDashboard();
+  }
+  async function adminAddProfessionDebt(){
+    const amount=Number(bankDebtAmount);
+    if(!bankDebtUserId.trim()||!bankProfession||!Number.isSafeInteger(amount)||amount<=0)return;
+    setBankBusy(true);
+    const {error}=await supabase.rpc('admin_record_profession_debt_v1',{p_user_id:bankDebtUserId.trim(),p_profession:bankProfession,p_amount:amount,p_creditor_id:null,p_reference_type:'admin_adjustment',p_reference_id:crypto.randomUUID(),p_request_id:crypto.randomUUID()});
+    setBankBusy(false);
+    if(error){setNotice(error.message);return;}
+    setNotice('Profession debt recorded.');setBankDebtAmount('');await loadBankDashboard();
+  }
+  async function registerTaxiCompany(){
+    if(!taxiCompanyName.trim()||!taxiTermsAccepted)return;
+    setTaxiBusy(true);
+    const {data,error}=await supabase.rpc('register_taxi_company_wallet_v2',{
+      p_company_name:taxiCompanyName.trim(),p_request_id:crypto.randomUUID(),p_accept_terms:taxiTermsAccepted
+    });
+    setTaxiBusy(false);
+    if(error){
+      const code=String(error.message||'').match(/[A-Z_]{4,}/)?.[0]||'';
+      const messages={
+        TAXI_STRUCTURE_UNIT_REQUIRED:'You need to own an eligible commercial unit first.',
+        MINIMUM_FIVE_OWNED_VEHICLES_REQUIRED:'At least five available vehicles must be registered to your property.',
+        DRIVING_LICENSE_REQUIRED:'A valid driving licence is required.',
+        INSUFFICIENT_FUNDS:'Your wallet balance is not enough for the $1,000 licence fee.',
+        TERMS_NOT_ACCEPTED:'Please accept the conditions before continuing.',
+        INVALID_COMPANY_NAME:'Company name must contain 2 to 40 characters.'
+      };
+      setNotice(messages[code]||error.message);await loadTaxiDashboard();return;
+    }
+    if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+    setTaxiCompanyName(data?.company_name||taxiCompanyName);
+    setTaxiTermsAccepted(false);
+    setNotice('Taxi company registered successfully. The $1,000 licence fee has been paid.');
+    await loadTaxiDashboard();
+  }
+  async function addTaxiVehicle(){
+    if(!taxiModelDraft.trim()||!taxiPlateDraft.trim())return;
+    setTaxiBusy(true);const {data,error}=await supabase.rpc('register_player_vehicle_v1',{p_make_model:taxiModelDraft.trim(),p_plate:taxiPlateDraft.trim()});
+    if(error){setTaxiBusy(false);setNotice(error.message);return;}
+    const added=await supabase.rpc('add_owned_vehicle_to_taxi_fleet_v1',{p_vehicle_id:data.vehicle_id});setTaxiBusy(false);
+    if(added.error){setNotice('Vehicle registered, but could not join fleet: '+added.error.message);await loadTaxiDashboard();return;}
+    setTaxiModelDraft('');setTaxiPlateDraft('');setNotice('Vehicle added to the active taxi fleet.');await loadTaxiDashboard();
+  }
+  async function offerTaxiRental(){
+    const rent=Number(taxiDailyRent),days=Number(taxiDuration);
+    if(!taxiSelectedVehicle||!taxiTargetCompany.trim()||!Number.isSafeInteger(rent)||rent<0||!Number.isInteger(days)||days<1||days>365)return;
+    setTaxiBusy(true);
+    const {error}=await supabase.rpc('offer_taxi_vehicle_rental_v1',{p_vehicle_id:taxiSelectedVehicle,p_taxi_company_id:taxiTargetCompany.trim(),p_daily_rent:rent,p_duration_days:days});
+    setTaxiBusy(false);
+    if(error){setNotice(error.message);return;}
+    setTaxiTargetCompany('');setTaxiDailyRent('');setNotice('Rental offer created. The taxi company must accept it before the vehicle enters its fleet.');await loadTaxiDashboard();
+  }
+  async function settleTaxiRent(contractId){
+    setTaxiBusy(true);
+    const {data,error}=await supabase.rpc('settle_taxi_rental_day_v1',{p_contract_id:contractId,p_request_id:crypto.randomUUID()});
+    setTaxiBusy(false);
+    if(error){setNotice(error.message);return;}
+    setCash(v=>Math.max(0,v-Number(data.paid||0)));
+    setNotice('Daily vehicle rent paid: $'+Number(data.paid||0).toLocaleString('en-US'));
+    await loadTaxiDashboard();
+  }
+
+  async function acceptTaxiRental(contractId){
+    setTaxiBusy(true);
+    const {error}=await supabase.rpc('accept_taxi_vehicle_rental_v1',{p_contract_id:contractId});
+    setTaxiBusy(false);
+    if(error){setNotice(error.message);return;}
+    setNotice('Rental accepted. The vehicle is now in your active fleet.');
+    await loadTaxiDashboard();
+  }
+  async function inviteTaxiDriver(){
+    if(!taxiDriverDraft.trim())return;
+    setTaxiBusy(true);const {error}=await supabase.rpc('invite_taxi_driver_v1',{p_driver_id:taxiDriverDraft.trim()});setTaxiBusy(false);
+    if(error){setNotice(error.message);return;}setTaxiDriverDraft('');setNotice('Driver invitation sent.');await loadTaxiDashboard();
+  }
+  async function acceptTaxiDriverInvite(id){
+    setTaxiBusy(true);const {error}=await supabase.rpc('accept_taxi_driver_invite_v1',{p_invite_id:id});setTaxiBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Taxi driver invitation accepted.');await loadTaxiDashboard();
+  }
+
+  async function requestTaxiRide(){
+    if(!taxiSelectedCompany||!taxiPickup.trim()||!taxiDestination.trim())return;
+    setTaxiBusy(true);
+    const {error}=await supabase.rpc('request_taxi_ride_v1',{p_company_id:taxiSelectedCompany,p_pickup:taxiPickup.trim(),p_destination:taxiDestination.trim(),p_request_id:crypto.randomUUID()});
+    setTaxiBusy(false);
+    if(error){setNotice(error.message);return;}
+    setTaxiPickup('');setTaxiDestination('');setNotice('Taxi request sent. The company will assign an available vehicle.');await loadTaxiDashboard();
+  }
+  async function acceptTaxiRide(rideId,vehicleId,driverId){
+    setTaxiBusy(true);const {error}=await supabase.rpc('accept_taxi_ride_v1',{p_ride_id:rideId,p_vehicle_id:vehicleId,p_driver_id:driverId});setTaxiBusy(false);
+    if(error){setNotice(error.message);return;}setNotice('Ride accepted. Complete it after the required trip duration.');await loadTaxiDashboard();
+  }
+  async function completeTaxiRide(rideId){
+    setTaxiBusy(true);
+    const {data,error}=await supabase.rpc('complete_taxi_ride_v1',{p_ride_id:rideId});
+    setTaxiBusy(false);
+    if(error){setNotice(error.message);return;}
+    setNotice('Ride completed. Fare received: $'+Number(data.fare||0).toLocaleString('en-US'));
+    await loadTaxiDashboard();
+  }
+  async function claimTaxiBase(){
+    setTaxiBusy(true);const {data,error}=await supabase.rpc('claim_taxi_daily_base_v1',{p_request_id:crypto.randomUUID()});setTaxiBusy(false);
+    if(error){setNotice(error.message);return;}if(Number.isFinite(Number(data?.balance)))setCash(Number(data.balance));
+    setNotice('Daily taxi base revenue claimed: $' + Number(data.amount || 0).toLocaleString('en-US'));
+  }
+
+  async function loadVehicleMarket(){
+    if(!session?.user?.id)return;
+    const [listings,vehicles]=await Promise.all([
+      supabase.from('player_vehicle_market_listings').select('*').eq('status','active').order('created_at',{ascending:false}).limit(100),
+      supabase.from('player_vehicles').select('id,make_model,plate,condition_percent,base_price,status').eq('owner_id',session.user.id).eq('status','available').order('created_at',{ascending:false})
+    ]);
+    if(listings.error||vehicles.error){setNotice('Vehicle market could not load: '+(listings.error||vehicles.error).message);return;}
+    setVehicleMarketListings(listings.data||[]);setMyMarketVehicles(vehicles.data||[]);
+  }
+  async function listMyVehicle(vehicle){
+    const price=Number(vehicleMarketPrice[vehicle.id]);
+    if(!Number.isSafeInteger(price)||price<=0){setNotice('Enter a valid asking price.');return;}
+    setVehicleMarketBusy(true);
+    const {error}=await supabase.rpc('list_player_vehicle_v1',{p_vehicle_id:vehicle.id,p_asking_price:price});
+    setVehicleMarketBusy(false);
+    if(error){setNotice('Vehicle listing failed: '+error.message);return;}
+    setNotice(vehicle.make_model+' listed for $'+price.toLocaleString('en-US')+'.');
+    await loadVehicleMarket();
+  }
+  async function buyMarketVehicle(listing){
+    setVehicleMarketBusy(true);
+    const {data,error}=await supabase.rpc('buy_player_vehicle_listing_v1',{p_listing_id:listing.id,p_request_id:crypto.randomUUID()});
+    setVehicleMarketBusy(false);
+    if(error){setNotice('Vehicle purchase failed: '+error.message);return;}
+    if(Number.isFinite(Number(data.balance)))setCash(Number(data.balance));
+    setNotice(listing.make_model+' purchased and transferred to your garage.');
+    await loadVehicleMarket();
+  }
+  async function cancelMarketListing(listing){
+    setVehicleMarketBusy(true);
+    const {error}=await supabase.rpc('cancel_player_vehicle_listing_v1',{p_listing_id:listing.id});
+    setVehicleMarketBusy(false);
+    if(error){setNotice('Listing cancellation failed: '+error.message);return;}
+    setNotice('Vehicle listing cancelled.');
+    await loadVehicleMarket();
+  }
+  async function loadCarDealerDashboard(){
+    if(!session?.user?.id)return;
+    const [catalog,inventory,account,ledger]=await Promise.all([
+      supabase.from('car_dealer_catalog').select('*').eq('active',true).order('purchase_price'),
+      supabase.from('car_dealer_inventory').select('*').eq('owner_id',session.user.id).order('purchased_at',{ascending:false}),
+      supabase.from('car_dealer_accounts').select('*').eq('user_id',session.user.id).maybeSingle(),
+      supabase.from('wallet_transactions').select('amount,transaction_type,created_at,metadata,reference_type').eq('user_id',session.user.id).in('reference_type',['car_dealer_catalog','car_dealer_inventory']).order('created_at',{ascending:false}).limit(100)
+    ]);
+    if(catalog.error||inventory.error||account.error||ledger.error){setNotice('Could not load showroom: '+(catalog.error||inventory.error||account.error||ledger.error).message);return;}
+    setDealerCatalog(catalog.data||[]);setDealerInventory(inventory.data||[]);setDealerAccount(account.data||null);setDealerLedger(ledger.data||[]);
+  }
+  async function buyDealerCar(car,source){
+    setDealerBusy(true);
+    const {data,error}=await supabase.rpc('car_dealer_purchase_v1',{p_catalog_id:car.id,p_source:'wallet',p_request_id:crypto.randomUUID()});
+    setDealerBusy(false);
+    if(error){setNotice('Vehicle purchase failed: '+error.message);return;}
+    setNotice(car.brand+' '+car.model+' added to your showroom. Sale price: $'+Number(data.sale_price).toLocaleString('en-US'));
+    await loadCarDealerDashboard();
+    if(Number.isFinite(Number(data.balance)))setCash(Number(data.balance));
+  }
+  async function sellDealerCar(car){
+    setDealerBusy(true);
+    const {data,error}=await supabase.rpc('car_dealer_sell_v1',{p_inventory_id:car.id,p_request_id:crypto.randomUUID()});
+    setDealerBusy(false);
+    if(error){setNotice('Vehicle sale failed: '+error.message);return;}
+    setNotice('Vehicle sold. $'+Number(data.sale_price).toLocaleString('en-US')+' deposited · Profit $'+Number(data.profit).toLocaleString('en-US'));
+    if(Number.isFinite(Number(data.balance)))setCash(Number(data.balance));
+    await loadCarDealerDashboard();
+  }
+  async function startCrime(crime){
+    if(activeJob||territoryOperation||activeFamilyBattle||pendingRaid||Date.now()<jailUntil)return;
+    if(crime.familySpecialty&&economyMode!=='wallet'){setNotice('This family trade operation is locked until the secure wallet economy is activated.');return;}
+    if(economyMode==='wallet'){
+      const {data,error}=await supabase.rpc('start_crime_operation_wallet_v1',{
+        p_crime_type:crime.id,p_request_id:crypto.randomUUID()
+      });
+      if(error){setNotice(error.message||'Could not start this operation.');return;}
+      setActiveJob({id:'crime-'+data.id,title:data.title,crimeType:data.crime_type,alertId:data.alert_id,scene:data.scene,startedAt:Date.parse(data.started_at),endsAt:Date.parse(data.ends_at)});
+      setJobNow(Date.now());setNotice(data.title.toUpperCase()+' STARTED. Police units have been alerted.');
+      return;
+    }
+    if((crimeCooldowns[crime.id]||0)>Date.now()){setNotice('This operation is cooling down.');return;}
+    const startedAt=Date.now();
+    const begin=async()=>{
+      const {data,error}=await supabase.rpc('create_theft_alert',{p_title:crime.title+' in progress',p_description:'Police response requested: reported '+crime.title.toLowerCase()+'.',p_reward:crime.rank===3?1200:crime.rank===2?700:350,p_duration_seconds:Math.round(crime.duration/1000)});
+      const alertId=error?null:data;if(error)console.warn('Police alert was not created:',error.message);
+      setActiveJob({id:'crime-'+crime.id,title:crime.title,crimeType:crime.id,alertId,scene:crime.id==='bank-heist'?'surveillance':crime.id==='home-robbery'?'car':'street',startedAt,endsAt:startedAt+crime.duration,cashReward:crime.reward,respectReward:crime.respect});
+      setJobNow(startedAt);setNotice(crime.title.toUpperCase()+' STARTED. Police units have been alerted.');
+    };
+    begin();
+  }
+
+  if (recoveryMode) return <ResetPassword onComplete={() => { window.history.replaceState({}, document.title, window.location.pathname + window.location.search); setRecoveryMode(false); }} />;
+  if (authLoading) return <div className="auth-screen"><div className="auth-card"><div className="brand-mark">NC</div><h1>NEXORA CITY</h1><p>CONNECTING TO THE FAMILY...</p></div></div>;
+  if (!session) return <AuthGate />;
+
+  return <main className={`app ${tab === 'city' ? 'game-app' : 'menu-app'}`}>
+    <header className="topbar">
+      <div className="brand"><div className="brand-mark">NC</div><div><strong>NEXORA CITY</strong><span>BUILD YOUR CITY. SHAPE YOUR LEGACY.</span></div></div>
+      
+    </header>
+    {tab !== 'city' && <section className="hero">
+      <div><p className="eyebrow">THE CITY IS YOURS TO TAKE</p><h1>WELCOME BACK, <em>DON.</em></h1><p className="sub">Build your family. Control the streets. Become a legend.</p></div>
+      <div className="season"><span>SEASON 01</span><strong>THE RISE</strong><small>NEW YORK · 1928</small></div>
+    </section>}
+
+    <nav className="tabs game-nav">{[['city','🏠','CITY'],['empire','🏛️','EMPIRE'],['market','🏘️','HOUSING'],['territory','🚩','TERRITORY'],['family','♟️','FAMILY'],['wars','⚔️','WARS'],['rankings','🏆','RANKINGS']].map(([id,icon,label])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}><span>{icon}</span><small>{label}</small></button>)}</nav>
+    {tab === 'city' && <section className="content-grid city-screen">
+      <div className="city-panel map-full-panel">
+        <div className="mf-game-hud">
+          <div className="mf-profile-hud-card">
+            <button type="button" className="mf-player-card profile-island-trigger" onClick={()=>{setProfileTab("profile");setProfileMessage("");setProfileOpen(true);}} aria-label="Open player profile">
+              <span className="mf-player-avatar">{(profile?.username||'D').slice(0,1).toUpperCase()}</span>
+              <span className="mf-player-info"><b>{profile?.username||'PLAYER'}</b><small>{networkFamily?.name||profile?.family_name||'INDEPENDENT'} · DON</small><span className="mf-level-line"><strong>PROGRESS</strong><i><em style={{width:storyObjective.progress+'%'}}/></i><small>{storyObjective.progress}%</small></span></span>
+            </button>
+            <button className="mf-profile-settings" aria-label="Settings" title="Settings" onClick={()=>{setProfileTab('profile');setProfileMessage('');setProfileOpen(true);}}>⚙</button>
+          </div>
+          <div className="mf-resource-bar">
+            <div className="mf-resource cash"><span className="mf-resource-icon">💵</span><span><small>CASH</small><b>$ {cash.toLocaleString('en-US')}</b></span><button aria-label="Cash options" onClick={()=>setTab('market')}>+</button></div>
+            <div className="mf-resource respect"><span className="mf-resource-icon">⭐</span><span><small>RESPECT</small><b>{respect.toLocaleString('en-US')}</b></span><button aria-label="Respect options" onClick={()=>setTab('family')}>+</button></div>
+            <div className="mf-resource power"><span className="mf-resource-icon">⚡</span><span><small>POWER</small><b>{buildings.reduce((n,b)=>n+b.level*100,0).toLocaleString('en-US')}</b></span><button aria-label="Power options" onClick={()=>setTab('empire')}>+</button></div>
+            <div className="mf-resource income"><span className="mf-resource-icon">📈</span><span><small>INCOME / H</small><b>$ {incomePerHour.toLocaleString('en-US')}</b></span><button aria-label="Income options" onClick={()=>setTab('empire')}>+</button></div>
+          </div>
+          <div className="mf-hud-actions">
+            <button aria-label="Feedback and chat" title="Feedback / Chat" onClick={()=>setChatOpen(true)}>✉</button>
+            <button className="mf-ranking-shortcut" onClick={()=>setTab('rankings')} aria-label="Player rankings" title="Player rankings">🏆</button>
+          </div>
+        </div>
+        <div className="panel-heading map-heading"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Little Italy District</h2></div><span className="district-tag">{isCityAdmin&&adminEditing?'ADMIN EDIT MODE':'SHARED CITY'}</span></div>
+        <CityMap buildings={buildings} selected={selected} onSelect={handleMapSelect} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={handlePlotSelect} cityStructures={cityStructures} residentialBuildings={residentialBuildings} onSelectResidentialBuilding={openResidentialBuilding} adminMode={isCityAdmin&&adminEditing} onSelectCityLot={openCityEditor} onVisitCityBuilding={openSharedCityStructure} session={session} profile={profile} />
+        <div className="map-legend"><span><i className="legend-gold"/> STRUCTURES</span><span><i className="legend-home"/> HOMES</span><span><i className="legend-civic"/> CIVIC</span><span><i className="legend-park"/> PARKS</span><span><i className="legend-tree"/> TREES</span><span><i className="legend-people"/> PEOPLE</span><span><i className="legend-road"/> STREETS</span><span><i className="legend-alley"/> ALLEYS</span><span><i className="legend-vehicle"/> VEHICLES</span></div>
+      </div>
+      <aside className={"side-panel property-sheet "+(propertyDetailsOpen?"property-sheet-open":"property-sheet-compact")}><div className="sheet-grip"/>
+        {selectedResidentialBuilding ? <>
+          <button className="residential-back-button" onClick={()=>{setPropertyDetailsOpen(false);setSelectedResidentialBuilding(null);setResidentialUnits([]);setShowResidentialOwners(false);}}>← BACK TO MAP</button>
+          <div className="property-title"><div><p className="eyebrow">{selectedResidentialBuilding.building_type==='commercial'?'COMMERCIAL PROPERTY MARKET':'RESIDENTIAL PROPERTY MARKET'}</p><h2>{selectedResidentialBuilding.name}</h2><p className="muted">{selectedResidentialBuilding.neighborhood} · {selectedResidentialBuilding.floors} FLOORS</p></div><span className="district-tag">FOR SALE</span></div>
+          <div className="detail-row"><span>{selectedResidentialBuilding.building_type==='commercial'?'SHOPS':'APARTMENTS'}</span><b>{residentialUnits.length}</b></div>
+          <div className="detail-row"><span>LOCATION PRICE INDEX</span><b>×{Number(selectedResidentialBuilding.location_multiplier).toFixed(2)}</b></div>
+          <button className="property-manage-toggle" onClick={()=>setShowResidentialOwners(v=>!v)}>{showResidentialOwners?"HIDE UNIT REGISTER":"SHOW UNIT OWNERS"} <span>{showResidentialOwners?"×":"↗"}</span></button>
+          {showResidentialOwners && <div className="residential-unit-list">
+            {residentialBusy && <p className="muted">UPDATING UNIT REGISTER...</p>}
+            {residentialUnits.map(unit=><article className={"residential-unit-row "+(unit.owner_id?"unit-owned":"unit-available")} key={unit.id}>
+              <div className="residential-unit-main"><b>{unit.property_use==='shop'?'SHOP':'UNIT'} {String(unit.unit_number).padStart(2,'0')}</b><small>{unit.property_use==='shop'?'COMMERCIAL SPACE': 'FLOOR '+unit.floor_number+' · APT '+unit.unit_in_floor}</small>{(unit.property_use==='commercial'||unit.property_use==='shop'||unit.business_label)&&<small className="commercial-use-tag">{unit.business_label||'COMMERCIAL SPACE'}{unit.business_label?' · REGISTERED':' · AVAILABLE FOR BUSINESS'}</small>}</div>
+              <div className="residential-unit-owner"><strong>$ {Number(unit.price).toLocaleString('en-US')}</strong><small>{unit.owner_id===session.user.id?'YOUR PROPERTY':unit.owner_id?(unit.owner_username||'PLAYER'):'AVAILABLE'}</small></div>
+              {unit.owner_id===session.user.id?<div className="residential-unit-actions">{selectedResidentialBuilding.building_type!=='commercial'&&unit.property_use==='residential'&&<button className="residential-buy-button office-convert-button" disabled={residentialBusy||economyMode!=='wallet'} onClick={()=>convertResidentialUnitToOffice(unit)}>CONVERT TO OFFICE</button>}<button className="residential-buy-button" disabled={residentialBusy} onClick={()=>sellResidentialUnit(unit)}>SELL</button></div>:<button className={'residential-buy-button '+(unit.owner_id?'is-owned':'')} disabled={Boolean(unit.owner_id)||residentialBusy||cash<Number(unit.price)} onClick={()=>purchaseResidentialUnit(unit)}>{unit.owner_id?'SOLD':cash<Number(unit.price)?'LOCKED':'BUY'}</button>}
+            </article>)}
+          </div>}
+          <div className="notice">{notice}</div>
+        </> : selectedCityStructure ? <>
+          <button className="residential-back-button" onClick={()=>{setSelectedCityStructure(null);setPropertyDetailsOpen(false);}}>← BACK TO MAP</button>
+          <div className="property-title"><div><p className="eyebrow">SHARED CITY FACILITY</p><h2>{selectedCityStructure.display_name}</h2><p className="muted">{selectedCityStructure.building_type.replaceAll('_',' ').toUpperCase()} · LITTLE ITALY</p></div><span className="district-tag">CITY</span></div>
+          <div className="detail-row"><span>FACILITY TYPE</span><b>{selectedCityStructure.building_type.replaceAll('_',' ').toUpperCase()}</b></div>
+          <p className="land-description">{({city_hall:'The municipal administration center. Public city services and civic administration.',police:'Police station responsible for public safety and law enforcement.',hospital:'Emergency care and medical services for city residents.',park:'Public recreation and green space.',bank:'Financial services and secure deposits.',office:'Commercial and administrative offices.',factory:'Industrial production and city employment.',garage:'Vehicle storage and maintenance facility.',warehouse:'Logistics and storage facility.',nightclub:'Nightlife and entertainment venue.',jewelry:'Luxury jewelry and valuables district.',car_factory:'Automotive industry and vehicle services.',fashion_brand:'Fashion and retail headquarters.',safehouse:'A secure location for private operations.',tower:'A major city landmark.',apartment:'Residential apartment building.',residential:'Residential housing.'})[selectedCityStructure.building_type]||'A shared public facility in Little Italy.'}</p>
+          {['bank','jewelry','car_factory','fashion_brand','nightclub','garage','warehouse','factory','office'].includes(selectedCityStructure.building_type)&&<button className="gold-button" onClick={()=>visitCityBuilding(selectedCityStructure)}>ENTER BUILDING ↗</button>}
+          <div className="notice">This facility is part of the shared city and is visible to every player.</div>
+        </> : plot ? <><div className="property-title"><div><p className="eyebrow">DISTRICT EXPANSION</p><h2>Vacant Land</h2><p className="muted">Little Italy · Plot #{plot.id}</p></div><span className="district-tag">{plot.owned ? 'OWNED' : 'FOR SALE'}</span></div><button className="property-manage-toggle" onClick={()=>setPropertyDetailsOpen(v=>!v)}>{propertyDetailsOpen?"CLOSE DETAILS":"MANAGE LAND"} <span>{propertyDetailsOpen?"×":"↗"}</span></button>{!plot.owned ? <><p className="land-description">Residential property sales are currently limited to apartments in designated residential buildings. This plot is not available for purchase yet.</p><span className="district-tag">RESIDENTIAL UNITS ONLY</span></> : <><p className="land-description">Only residential apartments are available for purchase at this stage. Other property types will unlock in later game stages.</p></>}<div className="notice">{notice}</div></> : active ? <><div className="property-title"><div><p className="eyebrow">PROPERTY MANAGEMENT</p><h2>{active.name}</h2><p className="muted">{active.type} · Little Italy</p></div><span className="district-tag">LVL {active.level}</span></div><button className="property-manage-toggle" onClick={()=>setPropertyDetailsOpen(v=>!v)}>{propertyDetailsOpen?"CLOSE DETAILS":"MANAGE PROPERTY"} <span>{propertyDetailsOpen?"×":"↗"}</span></button>
+        <div className="level-row"><span>BUILDING LEVEL</span><strong>LVL {active?.level}</strong></div><div className="level-track"><i style={{width:Math.min(100,active?.level*20)+'%'}}/></div>
+        <div className="detail-row"><span>Upgrade cost</span><b>$ {cost.toLocaleString('en-US')}</b></div><div className="detail-row"><span>Daily influence</span><b>+{active?.level*10}</b></div>
+        <button className="gold-button" onClick={upgrade}>UPGRADE PROPERTY <span>↗</span></button>
+        <button className="interior-entry-button" onClick={()=>{setInsideBuilding(active);setInteriorRoom("main");}}>ENTER PROPERTY <span>⌂</span></button>
+        <div className="notice">{notice}</div>
+      </> : <></>}</aside>
+    </section>}
+    {tab === 'city' && insideBuilding && <div className="interior-overlay">
+      <div className="interior-topline"><div><p className="eyebrow">PRIVATE PROPERTY · LITTLE ITALY</p><h2>{insideBuilding.name}</h2><span>{interiorProfile.subtitle} · LEVEL {insideBuilding.level||1} · FAMILY CONTROLLED</span></div><button onClick={()=>setInsideBuilding(null)}>← BACK TO CITY</button></div>
+      <div className="interior-scene">
+        <div className="interior-art-wrap">
+          <div className="interior-wall">
+            <span className="wall-sign">{interiorProfile.sign}</span><span className="wall-lamp">✦</span><span className="wall-lamp second">✦</span>
+            <span className="interior-wall-label">{activeInteriorRoom.title.toUpperCase()}</span>
+          </div>
+          <div className={'interior-art '+(insideBuilding.marketId==='bank'?'bank':insideBuilding.marketId==='jewelry'?'jewelry':insideBuilding.marketId==='car-dealer'?'motor':insideBuilding.marketId==='fashion'?'fashion':insideBuilding.name==='Garage'?'garage':insideBuilding.name==='Nightclub'?'club':insideBuilding.name==='Warehouse'?'warehouse':insideBuilding.name==='Safehouse'?'safehouse':insideBuilding.type==='HQ'?'hq':'business')+(insideBuilding.cityType?' citytype-'+insideBuilding.cityType:'')+' room-'+interiorRoom}>
+            <div className="interior-art-window"><i/><i/><i/></div>
+            <div className="interior-art-wall-clock">◷</div>
+            <div className="interior-art-sign">{interiorProfile.sign}<small>{insideBuilding.name.toUpperCase()}</small></div>
+            <div className="interior-art-object"><i/><b/><span/></div>
+            <div className="interior-art-furniture"><i/><b/><span/></div>
+            <div className="interior-art-floor-lines"/>
+            <div className="interior-art-light"/>
+            <div className="interior-art-npc npc-one"><i/><b/><span/><em/></div>
+            <div className="interior-art-npc npc-two"><i/><b/><span/><em/></div>
+            <div className="interior-art-caption"><span>ROOM {String(interiorProfile.rooms.findIndex(r=>r.id===interiorRoom)+1).padStart(2,'0')}</span><b>{activeInteriorRoom.title}</b><small>{activeInteriorRoom.desc}</small></div>
+          </div>
+          <div className="interior-art-controls"><span>EXPLORE PROPERTY</span><b>{interiorProfile.rooms.length} AREAS</b></div>
+        </div>
+        <div className="interior-floor">
+          <div className="interior-room-grid">{interiorProfile.rooms.map((room,index)=><button key={room.id} className={'interior-room '+(interiorRoom===room.id?'selected':'')} onClick={()=>setInteriorRoom(room.id)}><span>{room.icon}</span><b>{room.label}</b><small>{room.desc}</small><em>0{index+1}</em></button>)}</div>
+          <div className="interior-detail"><p className="eyebrow">CURRENT ROOM · {insideBuilding.type}</p><h3>{activeInteriorRoom.title}</h3><p>{activeInteriorRoom.detail}</p>{(insideBuilding.marketId==='bank'||insideBuilding.cityType==='bank'||insideBuilding.building_type==='bank')&&<section className="bank-inflation-panel"><p className="eyebrow">CITY ECONOMY REPORT</p><h3>MONTHLY INFLATION</h3><strong className="bank-inflation-rate">{Number(inflationSettings?.mode==='disabled'?0:inflationSettings?.monthly_rate||0).toFixed(2)}%</strong><span className="bank-inflation-source">{inflationSettings?.mode==='manual'?'MANUAL RATE':inflationSettings?.mode==='automatic'?'AUTOMATIC RATE':'INFLATION DISABLED · FIXED ECONOMY'}</span><div className="bank-inflation-chart">{inflationHistory.length?inflationHistory.map(item=><div className="bank-inflation-column" key={item.period_start}><div className="bank-inflation-bar-wrap"><i style={{height:Math.max(5,Math.min(100,(Number(item.monthly_rate)/Math.max(1,...inflationHistory.map(x=>Number(x.monthly_rate))))*100))+'%'}}/></div><b>{Number(item.monthly_rate).toFixed(1)}%</b><small>{new Date(item.period_start+'T00:00:00').toLocaleDateString('en-US',{month:'short',year:'2-digit'})}</small></div>):<p className="bank-inflation-empty">No inflation history recorded yet.</p>}</div></section>}<div className="interior-building-stat"><span>PROPERTY LEVEL</span><b>LVL {insideBuilding.level||1}</b></div><div className="interior-building-stat"><span>HOURLY CONTRIBUTION</span><b>$ {incomeRateFor(insideBuilding).toLocaleString('en-US')} / H</b></div><strong>$ {cash.toLocaleString('en-US')} <small>FAMILY CASH</small></strong><button onClick={()=>{setInsideBuilding(null);setTab(activeInteriorRoom.tab);}}>{activeInteriorRoom.action} ↗</button></div>
+        </div>
+      </div>
+    </div>}
+    {tab === 'family' && <section className="simple-panel">
+      <p className="eyebrow">THE INNER CIRCLE · ONLINE NETWORK</p><h2>Your Family</h2><p className="muted">Connect with real players across the city.</p>
+      {networkFamily&&criminalOrgStatus?.criminal_family_access&&<section className="criminal-family-control"><div className="online-war-heading"><div><span className="eyebrow">UNDERWORLD ORGANIZATION</span><h3>Criminal Family</h3></div><span>♛</span></div><p className="muted">Choose one primary specialty for your family. Members can pursue their own roles while sharing the family’s criminal identity.</p><div className="detail-row"><span>FAMILY SPECIALTY</span><b>{({theft:'THEFT',weapons:'WEAPONS TRADE',drugs:'DRUG TRADE'}[networkFamily.criminal_specialty]||'NOT SET')}</b></div>{networkFamily.myRole==='leader'&&<div className="family-create-row"><select value={familySpecialtyDraft} onChange={e=>setFamilySpecialtyDraft(e.target.value)}><option value="theft">Theft & Robbery</option><option value="weapons">Weapons Trade</option><option value="drugs">Drug Trade</option></select><button className="gold-button" disabled={criminalOrgBusy} onClick={saveFamilySpecialty}>SAVE SPECIALTY</button></div>}<div className="detail-row"><span>GANGSTER CREW</span><b>{networkFamily.is_gangster_crew?'FORMED':'NOT FORMED'} · {networkMembers.length}/5 MINIMUM</b></div>{!networkFamily.is_gangster_crew&&networkFamily.myRole==='leader'&&<button className="gold-button" disabled={criminalOrgBusy||networkMembers.length<5||!networkFamily.criminal_specialty} onClick={formGangsterCrew}>FORM GANGSTER CREW · 5 MEMBERS</button>}<div className="detail-row"><span>CRIMINAL LEVEL</span><b>LVL {criminalOrgStatus?.criminal_level||1} / 20 · {criminalOrgStatus?.criminal_xp||0} XP</b></div><div className="detail-row"><span>GODFATHER REQUIREMENTS</span><b>{criminalOrgStatus?.godfather_eligible?'ELIGIBLE':'NOT YET ELIGIBLE'}</b></div><small className="family-network-note">Godfather: criminal level 20, $1,000,000 personal balance and at least 20 family members.</small>{criminalOrgStatus?.godfather_eligible&&<button className="gold-button" disabled={criminalOrgBusy} onClick={claimGodfather}>CLAIM GODFATHER TITLE</button>}</section>}
+      <div className="online-family-panel">
+      {networkFamily ? <><div className="online-family-heading"><div><span className="eyebrow">YOUR ONLINE FAMILY</span><h3>{networkFamily.name}</h3><small>{networkMembers.length} MEMBERS · {networkFamily.myRole.toUpperCase()}</small></div><span className="online-family-crest">MF</span></div>
+      <div className="online-family-roster">{networkMembers.map(m=><div className="online-family-member" key={m.user_id}><span>{m.role==='leader'?'♛':'♟'}</span><b>{m.username}</b><small>{m.role.toUpperCase()}</small>{networkFamily.myRole==='leader'&&m.role!=='leader'&&<div className="online-family-actions"><button onClick={()=>manageOnlineMember(m.user_id,'transfer')}>MAKE LEADER</button><button onClick={()=>manageOnlineMember(m.user_id,'kick')}>REMOVE</button></div>}</div>)}</div>
+      {networkFamily.myRole==='member'&&<button className="train-member-button" onClick={leaveOnlineFamily}>LEAVE FAMILY</button>}
+      {networkFamily.myRole==='leader'&&<p className="family-network-note">As leader, you can transfer leadership or remove a member. These actions are verified securely by the server.</p>}</>
+      : <><span className="eyebrow">START YOUR ORGANISATION</span><h3>No online family yet</h3>
+      <div className="family-create-row"><input value={familyQuery} maxLength={32} placeholder="Enter a unique family name" onChange={e=>setFamilyQuery(e.target.value)}/><button className="gold-button" onClick={createOnlineFamily}>CREATE FAMILY</button></div>
+      <p className="family-network-note">Or join an existing family. Each player can belong to one online family.</p>
+      <div className="family-directory">{familyDirectory.filter(f=>f.name.toLowerCase().includes(familyQuery.trim().toLowerCase())).map(f=><div className="family-directory-row" key={f.id}><div><b>{f.name}</b><small>{new Date(f.created_at).toLocaleDateString()}</small></div><button onClick={()=>joinOnlineFamily(f.id)}>JOIN ↗</button></div>)}{familyDirectory.length===0&&<p className="muted">No families found yet. Create the first one.</p>}</div></>}
+      <p className="family-network-notice">{familyNotice}</p></div>
+      <div className="online-war-room">
+        <div className="online-war-heading"><div><span className="eyebrow">LIVE PLAYER CONFLICT</span><h3>Family War Room</h3></div><span>⚔</span></div>
+        {networkFamily?.myRole==='leader'&&<div className="online-war-challenge"><p>DECLARE WAR ON ANOTHER FAMILY</p>{familyDirectory.filter(f=>f.id!==networkFamily.id).map(f=><div className="family-directory-row" key={f.id}><b>{f.name}</b><button onClick={()=>challengeOnlineFamily(f.id)}>CHALLENGE ⚔</button></div>)}{familyDirectory.length<=1&&<small>Another family must register before you can challenge it.</small>}</div>}
+        {!networkFamily&&<p className="family-network-note">Join or create an online family to participate in player wars.</p>}
+        <div className="online-war-list">{familyBattles.filter(b=>networkFamily&&(b.challenger_family_id===networkFamily.id||b.defender_family_id===networkFamily.id)).map(b=>{const challenger=familyDirectory.find(f=>f.id===b.challenger_family_id)?.name||'UNKNOWN FAMILY';const defender=familyDirectory.find(f=>f.id===b.defender_family_id)?.name||'UNKNOWN FAMILY';const incoming=b.defender_family_id===networkFamily.id&&b.status==='pending';const outgoing=b.challenger_family_id===networkFamily.id&&b.status==='pending';const winner=familyDirectory.find(f=>f.id===b.winner_family_id)?.name;return <article className="online-war-card" key={b.id}><div><b>{challenger} <span>VS</span> {defender}</b><small>{new Date(b.created_at).toLocaleString()}</small></div><strong className={'online-war-status '+b.status}>{b.status==='completed'?'COMPLETED':b.status==='declined'?'DECLINED':incoming?'INCOMING CHALLENGE':outgoing?'AWAITING RESPONSE':'PENDING'}</strong>{b.status==='completed'&&<p>Winner: <b>{winner||'UNKNOWN'}</b> · {b.challenger_power} : {b.defender_power} power</p>}{incoming&&networkFamily.myRole==='leader'&&<div className="online-war-actions"><button onClick={()=>respondOnlineBattle(b.id,true)}>ACCEPT WAR</button><button onClick={()=>respondOnlineBattle(b.id,false)}>DECLINE</button></div>}</article>;})}{networkFamily&&familyBattles.filter(b=>b.challenger_family_id===networkFamily.id||b.defender_family_id===networkFamily.id).length===0&&<p className="family-network-note">No family wars yet. Challenge a rival to begin.</p>}</div>
+      </div>
+      <div className="family-summary"><strong>{familyMembers.length} / 5</strong><span>CREW MEMBERS</span><strong>{familyMembers.filter(m=>m.role==='Driver').length}</strong><span>DRIVERS</span><strong>{familyMembers.filter(m=>m.role==='Enforcer').length}</strong><span>ENFORCERS</span><strong>{familyMembers.filter(m=>m.role==='Accountant').length}</strong><span>ACCOUNTANTS</span></div>
+      <h3 className="family-section-title">RECRUIT NEW MEMBERS</h3><div className="recruit-grid">{recruitmentOptions.map(option=><article className="recruit-card" key={option.role}><div className="recruit-icon">{option.icon}</div><span className="job-type">{option.role.toUpperCase()}</span><h3>{option.title}</h3><p className="muted">{option.description}</p><b className="recruit-perk">{option.perk}</b><button className="gold-button" disabled={familyMembers.length>=5||cash<option.cost} onClick={()=>recruitMember(option)}>{familyMembers.length>=5?'CREW FULL':cash<option.cost?'NOT ENOUGH CASH':`RECRUIT · ${option.cost.toLocaleString('en-US')}`}</button></article>)}</div>
+      <h3 className="family-section-title">YOUR CREW</h3>{familyMembers.length===0?<div className="empty-crew">You are on your own for now. Earn money before recruiting your first specialist.</div>:<div className="crew-list">{familyMembers.map(member=><div className="crew-member" key={member.id}><span>{member.icon}</span><div className="crew-member-info"><b>{member.name}</b><small>{member.role} · LEVEL {member.level||1}</small></div><button className="train-member-button" disabled={cash<1500*(member.level||1)} onClick={()=>trainMember(member.id)}>TRAIN · $ {(1500*(member.level||1)).toLocaleString('en-US')}</button></div>)}</div>}<div className="notice">{notice}</div>
+    </section>}
+    {tab === 'wars' && <section className="simple-panel battle-panel">
+      <p className="eyebrow">FAMILY WAR ROOM</p><h2>Rival Families</h2>
+      <p className="muted">Pick up to three specialists for a strike team. Their roles and training levels determine your combat power.</p>
+      <div className="battle-team-head"><div><span>STRIKE TEAM</span><strong>{selectedBattleMembers.length} / 3 SELECTED</strong></div><b>{selectedPower} PWR</b></div>
+      {familyMembers.length===0?<div className="empty-crew">Recruit family specialists before entering a family battle.</div>:<div className="battle-roster">{familyMembers.map(m=><button key={m.id} className={'battle-member '+(selectedBattleMembers.includes(m.id)?'chosen':'')} onClick={()=>toggleBattleMember(m.id)} disabled={Boolean(activeFamilyBattle||activeJob||territoryOperation||pendingRaid)||(!selectedBattleMembers.includes(m.id)&&selectedBattleMembers.length>=3)}><span className="battle-member-icon">{m.icon}</span><span><b>{m.name}</b><small>{m.role} · LVL {m.level||1}</small></span><strong>{combatPower(m)} PWR</strong><i>{selectedBattleMembers.includes(m.id)?'✓':'+'}</i></button>)}</div>}
+      {activeFamilyBattle&&<div className="family-battle-active"><div className="job-progress-label"><span>FAMILY OPERATION · {activeFamilyBattle.opponentName}</span><strong>{Math.max(0,Math.ceil((activeFamilyBattle.endsAt-jobNow)/1000))}s</strong></div><div className="job-progress"><i style={{width:Math.min(100,Math.max(0,((jobNow-activeFamilyBattle.startedAt)/(activeFamilyBattle.endsAt-activeFamilyBattle.startedAt))*100))+'%'}}/></div><p>{activeFamilyBattle.teamNames.join(' · ')} vs {activeFamilyBattle.opponentName}</p><button className="gold-button" disabled={jobNow<activeFamilyBattle.endsAt} onClick={claimFamilyBattle}>{jobNow<activeFamilyBattle.endsAt?'OPERATION IN PROGRESS…':'REVEAL BATTLE RESULT ↗'}</button></div>}
+      <h3 className="family-section-title">CHALLENGE A RIVAL</h3><div className="battle-opponents">{battleOpponents.map(o=><article className="battle-opponent" key={o.id}><div className="battle-opponent-top"><span className="job-type">RIVAL FAMILY</span><b>{o.power} PWR</b></div><h3>{o.name}</h3><p className="muted">Territory: {o.district}</p><div className="detail-row"><span>Required Respect</span><b>{o.requiredRespect}</b></div><div className="detail-row"><span>Operation cost</span><b>$ {o.cost.toLocaleString('en-US')}</b></div><div className="battle-reward">VICTORY REWARD <strong>$ {o.reward.toLocaleString('en-US')} + {o.respectReward} RESPECT</strong></div><button className="gold-button" disabled={Boolean(activeFamilyBattle||activeJob||territoryOperation||pendingRaid)||!selectedBattleMembers.length||respect<o.requiredRespect||cash<o.cost} onClick={()=>launchFamilyBattle(o)}>{activeFamilyBattle||activeJob||territoryOperation||pendingRaid?'CREW BUSY':!selectedBattleMembers.length?'SELECT A STRIKE TEAM':respect<o.requiredRespect?'NEED MORE RESPECT':cash<o.cost?'NOT ENOUGH CASH':'START FAMILY BATTLE ↗'}</button></article>)}</div>
+      {battleHistory.length>0&&<><h3 className="family-section-title">RECENT BATTLES</h3><div className="battle-history">{battleHistory.map(b=><div key={b.id}><span>{b.won?'VICTORY':'DEFEAT'}</span><b>{b.opponent}</b><small>{b.power} vs {b.enemyPower} PWR</small></div>)}</div></>}
+      <div className="notice">{notice}</div>
+    </section>}
+    {tab === 'empire' && <section className="simple-panel empire-panel">
+      <p className="eyebrow">YOUR HOLDINGS · LITTLE ITALY</p><h2>The Family Portfolio</h2>
+      <p className="muted">Every property is an asset. Upgrade your holdings to increase their hourly income and strengthen your control of the district.</p>
+      <div className="empire-overview">
+        <article><span>TOTAL HOURLY INCOME</span><strong>$ {incomePerHour.toLocaleString('en-US')}</strong><small>Collected automatically while you are away</small></article>
+        <article><span>PROPERTIES OWNED</span><strong>{buildings.length}</strong><small>{landPlots.filter(p=>p.owned||p.built).length} plots secured</small></article>
+        <article><span>PORTFOLIO POWER</span><strong>{buildings.reduce((sum,b)=>sum+(b.level||1)*100,0).toLocaleString('en-US')}</strong><small>Combined property strength</small></article>
+      </div>
+      <h3 className="family-section-title">YOUR PROPERTIES</h3>
+      <div className="portfolio-grid">{buildings.map(building => {
+        const rate = incomeRateFor(building);
+        const upgradeCost = (building.level || 1) * 2500;
+        return <article className="portfolio-card" key={building.id}>
+          <div className="portfolio-card-head"><span className="portfolio-icon">{building.icon}</span><span className="job-type">{building.type.toUpperCase()}</span></div>
+          <h3>{building.name}</h3><p className="muted">LEVEL {building.level || 1} · LITTLE ITALY</p>
+          <div className="portfolio-income"><span>HOURLY INCOME</span><b>$ {rate.toLocaleString('en-US')}<small> / hour</small></b></div>
+          <div className="detail-row"><span>Next upgrade</span><b>$ {upgradeCost.toLocaleString('en-US')}</b></div>
+          <button className="gold-button" disabled={cash < upgradeCost} onClick={()=>upgradeProperty(building.id)}>{cash < upgradeCost ? 'NOT ENOUGH CASH' : 'UPGRADE ASSET ↗'}</button>{building.type!=='HQ' && <button className="sell-asset-button" onClick={()=>sellProperty(building.id)}>SELL ASSET · $ {Math.max(500,Math.round((building.purchasePrice || ({Business:4500,Operations:4000,Security:3500,Storage:5000}[building.type] || 3000))*.55+Math.max(0,(building.level||1)-1)*1250)).toLocaleString('en-US')}</button>}
+        </article>;
+      })}</div>
+      <div className="notice">{notice}</div>
+    </section>}
+    {tab === 'market' && <section className="simple-panel market-panel">
+      <p className="eyebrow">CITY PROPERTY EXCHANGE</p><h2>Property Market</h2>
+      <p className="muted">Buy residential apartments and vacant commercial shop buildings. Each property can have only one owner and is visible to every player on the shared city map.</p>
+      <h3 className="market-section-heading">RESIDENTIAL APARTMENTS · $10,000–$100,000</h3>
+      <div className="market-grid residential-market-grid">{residentialBuildings.filter(building=>building.building_type!=='commercial').map(building=><article className="market-card residential-market-card" key={building.id}><div className="market-card-top"><span className="market-icon">⌂</span><span className="job-type">{building.neighborhood.toUpperCase()}</span></div><h3>{building.name}</h3><p className="muted">{building.floors} floors · {building.units_per_floor} apartments per floor</p><div className="market-stats"><span>LOCATION INDEX</span><b>×{Number(building.location_multiplier).toFixed(2)}</b></div><div className="detail-row"><span>Starting price</span><b>$ {Number(building.base_unit_price).toLocaleString('en-US')}</b></div><button className="gold-button" onClick={()=>openResidentialBuilding(building)}>VIEW APARTMENTS ↗</button></article>)}</div>
+      <h3 className="market-section-heading">COMMERCIAL SHOP BUILDINGS · $20,000–$50,000</h3>
+      <div className="market-grid residential-market-grid">{residentialBuildings.filter(building=>building.building_type==='commercial').map(building=><article className="market-card residential-market-card commercial-market-card" key={building.id}><div className="market-card-top"><span className="market-icon">▣</span><span className="job-type">{building.neighborhood.toUpperCase()}</span></div><h3>{building.name}</h3><p className="muted">Vacant shop · Ready for purchase</p><div className="detail-row"><span>Shop purchase price</span><b>$ {Number(building.base_unit_price).toLocaleString('en-US')}</b></div><button className="gold-button" onClick={()=>openResidentialBuilding(building)}>VIEW SHOP & BUY ↗</button></article>)}</div>
+      <div className="notice">{notice}</div>
+    </section>}
+    {tab === 'territory' && <section className="simple-panel territory-panel">
+      <p className="eyebrow">THE CITY IS DIVIDED</p><h2>Territory Wars</h2>
+      <p className="muted">Rival families control the districts. Build your reputation, recruit a specialist and take their territory to earn permanent influence and hourly income.</p>
+      {pendingRaid&&(()=>{const target=territories.find(t=>t.id===pendingRaid.territoryId);if(!target)return null;const remaining=Math.max(0,Math.ceil((pendingRaid.deadline-jobNow)/1000));return <div className="raid-alert"><div><span className="eyebrow">INCOMING RIVAL ATTACK</span><h3>{target.rival} is attacking {target.name}</h3><p>Your defense: <b>{target.localDefense||target.defense} PWR</b> · Enemy force: <b>{pendingRaid.enemyPower} PWR</b></p><strong className="raid-countdown">{remaining}s TO DEFEND</strong></div><button className="gold-button" onClick={defendTerritory}>DEFEND DISTRICT ↗</button></div>;})()}
+      <div className="territory-overview"><article><span>DISTRICTS CONTROLLED</span><strong>{territories.filter(t=>t.controlled).length} / {territories.length}</strong></article><article><span>TERRITORY INCOME</span><strong>$ {territoryIncomePerHour.toLocaleString('en-US')}<small> / hour</small></strong></article><article><span>YOUR FAMILY POWER</span><strong>{familyPower}</strong></article></div>
+      <div className="territory-grid">{territories.map(t=>{const operation=territoryOperation?.territoryId===t.id;const progress=operation?Math.min(100,Math.max(0,((jobNow-territoryOperation.startedAt)/(territoryOperation.endsAt-territoryOperation.startedAt))*100)):0;const level=t.defenseLevel||1;const fortifyCost=level*3000;return <article className={'territory-card '+(t.controlled?'territory-owned':'')} key={t.id}><div className="territory-card-head"><span className="territory-emblem">{t.controlled?'⚑':'♜'}</span><span className="job-type">{t.controlled?'FAMILY CONTROL':operation?'OPERATION ACTIVE':'RIVAL CONTROL'}</span></div><h3>{t.name}</h3><p className="muted">Rival family: <b>{t.rival}</b></p><div className="territory-meter"><span>{t.controlled?'YOUR DISTRICT DEFENSE':'RIVAL DEFENSE'}</span><strong>{t.controlled?(t.localDefense||25)+' PWR':t.defense+' PWR'}</strong></div>{t.controlled?<><div className="detail-row"><span>Fortification level</span><b>LVL {level}</b></div><div className="territory-reward"><span>PERMANENT HOURLY INCOME</span><b>$ {t.income.toLocaleString('en-US')} / H</b></div><button className="gold-button" disabled={cash<fortifyCost||Boolean(territoryOperation)||Boolean(activeJob)||Boolean(activeFamilyBattle)||Boolean(pendingRaid)} onClick={()=>fortifyTerritory(t.id)}>REINFORCE · $ {fortifyCost.toLocaleString('en-US')} (+25 DEF)</button></>:<><div className="detail-row"><span>Required respect</span><b>{t.requiredRespect}</b></div><div className="detail-row"><span>Operation cost</span><b>$ {t.cost.toLocaleString('en-US')}</b></div><div className="territory-reward"><span>PERMANENT HOURLY INCOME</span><b>$ {t.income.toLocaleString('en-US')} / H</b></div>{operation&&<div className="territory-operation"><div className="job-progress-label"><span>{jobNow>=territoryOperation.endsAt?'CREW RETURNED':'TAKING THE DISTRICT'}</span><strong>{Math.max(0,Math.ceil((territoryOperation.endsAt-jobNow)/1000))}s</strong></div><div className="job-progress"><i style={{width:progress+'%'}} /></div></div>}<button className="gold-button" disabled={operation?jobNow<territoryOperation.endsAt:Boolean(territoryOperation||activeJob)||respect<t.requiredRespect||cash<t.cost||familyMembers.length<1||familyPower<t.defense} onClick={()=>operation?claimTerritory():challengeTerritory(t.id)}>{operation?(jobNow<territoryOperation.endsAt?'CREW IN THE FIELD…':'CLAIM DISTRICT ↗'):territoryOperation||activeJob?'CREW BUSY':respect<t.requiredRespect?'NEED MORE RESPECT':familyMembers.length<1?'NEED A FAMILY CREW':cash<t.cost?'NOT ENOUGH CASH':familyPower<t.defense?'OUTPOWERED BY RIVALS':'LAUNCH TERRITORY ATTACK ↗'}</button></>}</article>})}</div>
+      <div className="notice">{notice}</div>
+    </section>}
+    {tab === 'rankings' && <section className="simple-panel"><p className="eyebrow">WHO RULES THE CITY?</p><h2>Online Family Rankings</h2><p className="muted">Live standings for families registered in Nexora City, ranked by verified member count.</p>{familyRankings.length ? familyRankings.map((family,index)=><div className={'rank-row '+(networkFamily?.id===family.id?'you':'')} key={family.id}><b>{String(index+1).padStart(2,'0')}</b><span>{family.name}<small className="rank-leader">LEADER · {family.leader}</small></span><strong>{family.members} MEMBERS</strong></div>) : <div className="empty-crew">No online families have registered yet. Create one in the FAMILY section to enter the rankings.</div>}</section>}
+    {cityEditor && isCityAdmin && <div className="city-admin-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setCityEditor(null);}}>
+      <section className="city-admin-panel">
+        <div className="city-admin-head"><div><p className="eyebrow">ROOT ADMINISTRATION</p><h2>CITY STRUCTURE CONTROL</h2></div><button onClick={()=>setCityEditor(null)} aria-label="Close">×</button></div>
+        {cityEditor.mode==="instructions" ? <>
+          <section className="inflation-admin-card">
+            <div className="inflation-admin-heading"><div><p className="eyebrow">CITY ECONOMY</p><h3>ECONOMY & INFLATION</h3></div><span className={'inflation-status '+(inflationSettings?.mode||'disabled')}>{(inflationSettings?.mode||'disabled').toUpperCase()}</span></div>
+            <p className="muted">Manage the monthly city-wide inflation rate. Changes are validated and saved by the server.</p>
+            <div className="inflation-mode-grid">
+              <button type="button" className={'inflation-mode '+(inflationSettings?.mode==='manual'?'active':'')} disabled={inflationBusy} onClick={()=>setInflationMessage('Enter a monthly rate below, review it, then confirm Manual mode.')}><b>MANUAL</b><small>Admin-set monthly rate</small></button>
+              <button type="button" className={'inflation-mode '+(inflationSettings?.mode==='automatic'?'active':'')} disabled={inflationBusy||!inflationSettings?.wallet_ledger_authoritative||!inflationSettings?.automatic_config||Object.keys(inflationSettings?.automatic_config||{}).length!==11} onClick={()=>saveInflationMode('automatic')} title="Requires all automatic calculation settings"><b>AUTOMATIC</b><small>Server-calculated · monthly</small></button>
+              <button type="button" className={'inflation-mode '+(inflationSettings?.mode==='disabled'?'active':'')} disabled={inflationBusy||inflationSettings?.mode==='disabled'} onClick={()=>saveInflationMode('disabled')}><b>DISABLED / FIXED</b><small>Pause inflation; gameplay continues</small></button>
+            </div>
+            <div className="inflation-current-rate"><span>CONFIRMED MONTHLY RATE</span><strong>{Number(inflationSettings?.monthly_rate||0).toFixed(2)}%</strong></div>
+            <label className="inflation-rate-label" htmlFor="inflation-monthly-rate">MANUAL MONTHLY INFLATION (%)</label>
+            <div className="inflation-rate-entry"><input id="inflation-monthly-rate" type="number" min="0" step="0.01" value={inflationRateDraft} onChange={e=>setInflationRateDraft(e.target.value)} placeholder="e.g. 2.5" disabled={inflationBusy}/><button className="gold-button" disabled={inflationBusy||inflationRateDraft.trim()===''} onClick={()=>saveInflationMode('manual')}>{inflationBusy?'SAVING…':'PREVIEW & CONFIRM'}</button></div>
+            <p className="inflation-preview">Preview: {inflationRateDraft.trim()!==''&&Number.isFinite(Number(inflationRateDraft))?Number(inflationRateDraft).toFixed(2)+'% monthly':'Enter a rate to preview it.'} Existing player balances are never adjusted directly.</p>
+            {inflationMessage&&<p className="inflation-feedback" role="status">{inflationMessage}</p>}
+            <div className="inflation-auto-config">
+              <h4>AUTOMATIC ENGINE RULES</h4>
+              {!inflationSettings?.wallet_ledger_authoritative&&<p className="inflation-feedback">LOCKED: the game still has client-side cash flows. Automatic mode will unlock only after every income and expense is moved to the secure server wallet ledger.</p>}
+              <p className="inflation-preview">Set formula weights, rate limits and minimum data coverage. No assumed defaults are pre-filled. The engine requires real wallet transactions and traded-price records before applying a rate.</p>
+              <div className="inflation-config-grid">{inflationConfigFields.map(([key,label])=><label key={key}>{label}<input type="number" step="any" value={inflationConfigDraft[key]??''} onChange={e=>setInflationConfigDraft(v=>({...v,[key]:e.target.value}))} disabled={inflationBusy} placeholder="Required"/></label>)}</div>
+              <button type="button" className="gold-button" disabled={inflationBusy||inflationConfigFields.some(([key])=>inflationConfigDraft[key]===undefined||String(inflationConfigDraft[key]).trim()==='')} onClick={saveInflationConfig}>{inflationBusy?'SAVING…':'SAVE AUTOMATIC RULES'}</button>
+              {inflationSettings?.mode==='automatic'&&<p className="inflation-feedback">Automatic engine is enabled. Next scheduled run: {inflationSettings.next_calculation_at?new Date(inflationSettings.next_calculation_at).toLocaleString():'monthly schedule active'}. If data coverage is insufficient, the previous rate is retained.</p>}
+            </div>
+            <div className="inflation-auto-config">
+              <h4>MUNICIPAL COMMERCIAL CONVERSION FEE</h4>
+              <p className="inflation-preview">Set the fee charged when a player converts an owned residential unit into their one permitted commercial office. The fee is credited to the municipal treasury.</p>
+              <div className="inflation-rate-entry"><input type="number" min="0" step="1" value={conversionFeeDraft} onChange={e=>setConversionFeeDraft(e.target.value)} placeholder="Fee in game cash" disabled={inflationBusy}/><button className="gold-button" disabled={inflationBusy||conversionFeeDraft.trim()===''} onClick={saveCommercialConversionFee}>{inflationBusy?'SAVING…':'SAVE CONVERSION FEE'}</button></div>
+              {conversionFeeMessage&&<p className="inflation-feedback" role="status">{conversionFeeMessage}</p>}
+            </div>
+            <div className="inflation-auto-config">
+              <h4>TAXI COMPANY ECONOMY</h4>
+              <p className="inflation-preview">Configure daily base income per active taxi, the fare for each completed ride, and the share paid to the assigned driver. The remaining fare goes to the company.</p>
+              <div className="inflation-config-grid"><label>DAILY BASE / TAXI<input type="number" min="0" step="1" value={taxiDailyBaseDraft} onChange={e=>setTaxiDailyBaseDraft(e.target.value)} placeholder="Not configured"/></label><label>FARE / COMPLETED RIDE<input type="number" min="0" step="1" value={taxiRideFareDraft} onChange={e=>setTaxiRideFareDraft(e.target.value)} placeholder="Not configured"/></label><label>DRIVER SHARE (%)<input type="number" min="0" max="100" step="0.1" value={taxiDriverShareDraft} onChange={e=>setTaxiDriverShareDraft(e.target.value)} placeholder="Not configured"/></label></div>
+              <p className="inflation-preview">Each completed ride pays this percentage to the assigned driver; the remaining amount goes to the taxi company. The owner can also drive and receive the full fare.</p>
+              <button className="gold-button" disabled={inflationBusy||taxiDailyBaseDraft.trim()===''||taxiRideFareDraft.trim()===''||taxiDriverShareDraft.trim()===''} onClick={saveTaxiRates}>{inflationBusy?'SAVING…':'SAVE TAXI RATES'}</button>
+              {taxiRateMessage&&<p className="inflation-feedback" role="status">{taxiRateMessage}</p>}
+            </div>
+          </section>
+          <p className="muted">Select a building on the island. Assign its official use here; the change is stored centrally and appears for every player.</p><div className="admin-city-summary"><b>{cityStructures.filter(b=>publicCityBuildingTypes.includes(b.building_type)).length}</b><span>SHARED PUBLIC FACILITIES</span></div><button className="gold-button" onClick={()=>{setAdminEditing(true);setCityEditor(null);}}>START SELECTING ON THE MAP ↗</button></> : <>
+          <p className="muted">MAP LOT · X {Math.round(cityEditor.x)} / Y {Math.round(cityEditor.y)}</p>
+          <label>BUILDING CATEGORY</label>
+          <select value={cityEditorType} onChange={e=>setCityEditorType(e.target.value)}>{cityBuildingTypes.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select>
+          <label>PUBLIC BUILDING NAME</label>
+          <input value={cityEditorName} maxLength={48} onChange={e=>setCityEditorName(e.target.value)} placeholder="e.g. Central District Bank"/>
+          <p className="admin-city-note">Only your administrator account can make this change. All signed-in players receive the same building type and name.</p>
+          <button className="gold-button" disabled={cityEditorBusy} onClick={saveCityBuilding}>{cityEditorBusy?'PUBLISHING...':'CONFIRM & PUBLISH TO ALL PLAYERS'}</button>
+          {cityEditor.record&&<button className="admin-remove-building" disabled={cityEditorBusy} onClick={removeCityBuilding}>REMOVE CITY ASSIGNMENT</button>}
+        </>}
+      </section>
+    </div>}
+
+
+    <button type="button" aria-label="مدیریت" onClick={()=>setManagementOpen(true)} style={{position:'fixed',left:16,bottom:78,zIndex:70,width:62,height:62,borderRadius:17,border:'1px solid rgba(255,255,255,.34)',background:'linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.07))',backdropFilter:'blur(18px)',WebkitBackdropFilter:'blur(18px)',boxShadow:'0 8px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3)',color:'#f4e8cb',display:'grid',placeItems:'center',gap:0}}>
+      <span style={{fontSize:23,lineHeight:1}}>⚙</span><small style={{fontSize:10,fontWeight:800}}>مدیریت</small>
+    </button>
+    {managementOpen&&<div className="mf-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setManagementOpen(false);}}>
+      <section className="mf-profile-modal" style={{maxWidth:520}}>
+        <header className="mf-modal-head"><div><p className="eyebrow">NEXORA CITY · CONTROL</p><h2>مدیریت</h2></div><button onClick={()=>setManagementOpen(false)} aria-label="Close management">×</button></header>
+        <div style={{padding:16}}>
+          <button type="button" onClick={()=>{setMyJobsOpen(true);setManagementOpen(false);}} style={{width:'100%',display:'flex',alignItems:'center',gap:12,padding:'16px 18px',borderRadius:14,border:'1px solid rgba(212,175,92,.35)',background:'linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.035))',color:'inherit',textAlign:'right',fontSize:16,fontWeight:800}}>
+            <span style={{fontSize:24}}>▤</span><span>شغل من</span><span style={{marginInlineStart:'auto',opacity:.65}}>←</span>
+          </button>
+        </div>
+      </section>
+    </div>}
+    {myJobsOpen&&<div className="mf-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setMyJobsOpen(false);}}>
+      <GovernmentJobsPanel onClose={()=>setMyJobsOpen(false)} />
+    </div>}
+    {profileOpen&&<div className="mf-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setProfileOpen(false);}}>
+      <section className="mf-profile-modal">
+        <header className="mf-modal-head"><div><p className="eyebrow">NEXORA CITY · ACCOUNT</p><h2>PLAYER PROFILE</h2></div><button onClick={()=>setProfileOpen(false)} aria-label="Close profile">×</button></header>
+        <div className="mf-modal-tabs mf-profile-tabs"><button className={profileTab==='profile'?'active':''} onClick={()=>setProfileTab('profile')}>ACCOUNT SETTINGS</button><button className={profileTab==='social'?'active':''} onClick={()=>setProfileTab('social')}>SOCIAL</button><button className={profileTab==='family'?'active':''} onClick={()=>setProfileTab('family')}>FAMILY</button></div>
+        {profileTab==='profile'?<ProfilePanel profile={profile} session={session} cash={cash} buildings={buildings} ownedPropertyValue={ownedPropertyValue} usernameDraft={usernameDraft} setUsernameDraft={setUsernameDraft} saveUsername={saveUsername} profileBusy={profileBusy} profileMessage={profileMessage} setProfileMessage={setProfileMessage} language={language} languageDraft={languageDraft} onChangeLanguage={saveLanguage} languageBusy={languageBusy} />:profileTab==='social'?<div className="mf-social-content">
+          <div className="mf-section-title">FRIENDS · {friends.length}</div>
+          <div className="mf-search-row"><input value={friendSearch} onChange={e=>setFriendSearch(e.target.value)} placeholder="Search username (min 3 chars)"/><button onClick={searchPlayers}>SEARCH</button></div>
+          {friendResults.map(p=><div className="mf-list-row" key={p.id}><b>{p.username}</b><span>{p.relation?(p.relation.status==='accepted'?'FRIENDS':'REQUEST PENDING'):<button onClick={()=>sendFriendRequest(p.id)}>ADD FRIEND</button>}</span></div>)}
+          {friends.map(p=><div className="mf-list-row" key={p.id}><b>{p.username}</b><span>FRIEND</span></div>)}
+          {!friends.length&&!friendResults.length&&<p className="mf-empty">No friends yet. Search for a player above.</p>}
+          <div className="mf-section-title">FRIEND REQUESTS · {friendRequests.length}</div>
+          {friendRequests.map(r=><div className="mf-list-row" key={r.id}><b>{r.username}</b><span><button onClick={()=>answerFriendRequest(r.id,'accepted')}>ACCEPT</button><button className="muted-action" onClick={()=>answerFriendRequest(r.id,'rejected')}>DECLINE</button></span></div>)}
+          {!friendRequests.length&&<p className="mf-empty">No incoming friend requests.</p>}
+          <div className="mf-section-title">SENT REQUESTS · {sentFriendRequests.length}</div>
+          {sentFriendRequests.map(r=><div className="mf-list-row" key={r.id}><b>{r.username}</b><span>WAITING FOR RESPONSE</span></div>)}
+          {profileMessage&&<p className="mf-message">{profileMessage}</p>}
+        </div>:<div className="mf-social-content">
+          <div className="mf-section-title">FAMILY · {networkFamily?.name||'NO FAMILY'}</div>
+          {networkFamily?<><div className="mf-list-row"><b>YOUR ROLE</b><span>{networkFamily.myRole?.toUpperCase()}</span></div><div className="mf-section-title">FAMILY MEMBERS · {networkMembers.length}</div>{networkMembers.map((member,index)=><div className="mf-list-row" key={member.user_id||member.id||index}><b>{member.username||member.profiles?.username||member.profile?.username||'PLAYER'}</b><span>{(member.role||'MEMBER').toUpperCase()}</span></div>)}</>:<>{familyDirectory.slice(0,20).map(f=><div className="mf-list-row" key={f.id}><b>{f.name}</b><button onClick={()=>requestFamilyJoin(f.id)}>REQUEST TO JOIN</button></div>)}{!familyDirectory.length&&<p className="mf-empty">No families available yet.</p>}</>}
+          <div className="mf-section-title">MY FAMILY REQUESTS · {familyJoinRequests.filter(r=>r.requester_id===session.user.id).length}</div>
+          {familyJoinRequests.filter(r=>r.requester_id===session.user.id).map(r=><div className="mf-list-row" key={r.id}><b>{r.familyName}</b><span>WAITING FOR RESPONSE</span></div>)}
+          <div className="mf-section-title">FAMILY JOIN REQUESTS · {familyJoinRequests.filter(r=>networkFamily?.id===r.family_id&&networkFamily?.myRole==='leader').length}</div>
+          {familyJoinRequests.filter(r=>networkFamily?.id===r.family_id&&networkFamily?.myRole==='leader').map(r=><div className="mf-list-row" key={r.id}><b>{r.requesterName}</b><span><button onClick={()=>answerFamilyRequest(r.id,true)}>ACCEPT</button><button className="muted-action" onClick={()=>answerFamilyRequest(r.id,false)}>DECLINE</button></span></div>)}
+          {profileMessage&&<p className="mf-message">{profileMessage}</p>}
+        </div>}
+      </section>
+    </div>}
+    <button className="mf-chat-launcher" onClick={()=>setChatOpen(v=>!v)} aria-label={chatOpen?'Close chat':'Open chat'}><span>✉</span><small>{chatOpen?'CLOSE':'CHAT'}</small></button>
+    <aside className={'mf-chat-drawer '+(chatOpen?'is-open':'')} aria-hidden={!chatOpen}>
+      <header className="mf-modal-head"><div><p className="eyebrow">NEXORA CITY · LIVE</p><h2>CHAT</h2></div><button onClick={()=>setChatOpen(false)} aria-label="Close chat">×</button></header>
+      <div className="mf-modal-tabs"><button className={chatTab==='global'?'active':''} onClick={()=>setChatTab('global')}>GLOBAL CHAT</button><button className={chatTab==='family'?'active':''} onClick={()=>setChatTab('family')}>FAMILY CHAT</button></div>
+      {chatTab==='family'&&!networkFamily?<p className="mf-empty">Join a family to unlock Family Chat.</p>:<div className="mf-chat-messages">{chatMessages.map(m=><article className={'mf-chat-message '+(m.sender_id===session.user.id?'mine':'')} key={m.id}><b>{m.username}</b><p>{m.body}</p><small>{new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</small></article>)}{!chatMessages.length&&<p className="mf-empty">No messages yet. Start the conversation.</p>}</div>}
+      <form className="mf-chat-compose" onSubmit={sendChatMessage}><input value={chatDraft} onChange={e=>setChatDraft(e.target.value)} maxLength={1000} placeholder="Write a message..." disabled={chatTab==='family'&&!networkFamily}/><button disabled={chatBusy||!chatDraft.trim()|| (chatTab==='family'&&!networkFamily)}>{chatBusy?'…':'SEND'}</button></form>
+    </aside>
+
+    {tab !== 'city' && <footer><span>NEXORA CITY © 2026</span><span>BUILD YOUR CITY. SHAPE YOUR LEGACY.</span><span>EARLY DEVELOPMENT BUILD</span></footer>}
+  </main>;
+}+money(walletBalance)}</b></div>
+      <div style={{fontSize:11,marginTop:5,color:walletBalance!==null&&walletBalance>=selectedBusiness.capital?'#8fd2a5':'#e5b978'}}>{walletBalance===null?'وضعیت سرمایه در حال بررسی است.':walletBalance>=selectedBusiness.capital?'✓ سرمایه اولیه تأیید می‌شود.':'✕ سرمایه اولیه کافی نیست.'}</div>
+      <div style={{marginTop:12,padding:10,borderRadius:9,background:'rgba(255,255,255,.035)',fontSize:11,lineHeight:1.8,opacity:.8}}><b>شرط مالکیت:</b> باید یک واحد تجاری خالی از نوع شاپ در املاک خود داشته باشی. برای خرید واحد، روی سازه شاپ در نقشه شهر بزن و واحد موردنظر را خریداری کن.</div>
+      <label style={{display:'flex',alignItems:'flex-start',gap:9,margin:'13px 0',fontSize:12,lineHeight:1.8}}><input id="storefront-accept" type="checkbox" style={{width:17,height:17,marginTop:3,accentColor:'#c9a45c'}}/><span>موارد بالا و شرایط ثبت این کسب‌وکار را قبول دارم.</span></label>
+      <button type="button" disabled={busy||loading||!unitId||!businessName.trim()||walletBalance===null} onClick={async()=>{const accepted=document.getElementById('storefront-accept')?.checked;if(!accepted){setMessage('برای ثبت شغل، ابتدا پذیرش شرایط را علامت بزن.');setMessageError(true);return;}await confirm();}} style={{width:'100%',padding:12,border:0,borderRadius:10,background:busy?'#776747':'linear-gradient(135deg,#d4b36c,#96713a)',color:'#17130d',fontWeight:900,fontSize:14,opacity:busy||loading||!unitId||!businessName.trim()||walletBalance===null?0.65:1}}>
+        {busy?'در حال ثبت...':'تأیید و ثبت شغل'}
+      </button>
+      {message&&<p role="status" style={{fontSize:12,lineHeight:1.8,color:messageError?'#e5b978':'#8fd2a5',margin:'10px 0 0'}}>{message}</p>}
+    </div>
+  </div>;
+}
+
 function GovernmentJobsPanel({onClose}) {
   const jobs=[
     {id:'hospital',name:'بیمارستان',salary:800,degree:'پرستاری',icon:'✚',tone:'#3d9f91',desc:'خدمات درمانی و مراقبت از شهروندان'},
