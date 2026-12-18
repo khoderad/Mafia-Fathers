@@ -17,6 +17,8 @@ export default function LandscapePreview() {
   const [selectedPlot, setSelectedPlot] = useState(null);
   const [renderer, setRenderer] = useState('three');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatTab, setChatTab] = useState('family');
   const [themeMode, setThemeMode] = useState(() => localStorage.getItem('mf-theme-mode') || 'auto');
   const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('mf-sound-enabled') !== 'false');
   const [soundLevels, setSoundLevels] = useState(readLevels);
@@ -50,7 +52,28 @@ export default function LandscapePreview() {
         </div>
       </section>
 
-      <button type="button" className="mf-preview-settings-trigger" aria-label={fa?'تنظیمات':'Settings'} title={fa?'تنظیمات':'Settings'} onClick={() => setSettingsOpen(true)}>⚙</button>
+      <div className="mf-preview-quick-actions">
+        <button type="button" className="mf-preview-action mf-preview-chat-trigger" aria-label={fa?'چت':'Chat'} title={fa?'چت':'Chat'} onClick={() => setChatOpen(v => !v)}><span>✉</span></button>
+        <button type="button" className="mf-preview-action mf-preview-settings-trigger" aria-label={fa?'تنظیمات':'Settings'} title={fa?'تنظیمات':'Settings'} onClick={() => setSettingsOpen(true)}><span>⚙</span></button>
+      </div>
+
+      {chatOpen && <aside className="mf-preview-chat-drawer" role="dialog" aria-modal="false" aria-label={fa?'پنل چت':'Chat panel'}>
+        <header className="mf-preview-chat-head">
+          <div><small>NEXORA CITY · LIVE</small><h2>{fa?'گفت‌وگو':'CHAT'}</h2></div>
+          <button type="button" onClick={() => setChatOpen(false)} aria-label={fa?'بستن':'Close'}>×</button>
+        </header>
+        <div className="mf-preview-chat-tabs">
+          <button type="button" className={chatTab==='family'?'active':''} onClick={() => setChatTab('family')}>{fa?'چت فمیلی':'FAMILY CHAT'}</button>
+          <button type="button" className={chatTab==='global'?'active':''} onClick={() => setChatTab('global')}>{fa?'چت گلوبال':'GLOBAL CHAT'}</button>
+        </div>
+        <div className="mf-preview-chat-messages">
+          <p className="mf-preview-chat-unavailable">{fa?'این نسخه پیش‌نمایش به سرور و حساب بازیکن متصل نیست. چت واقعی پس از اتصال نسخه آنلاین فعال می‌شود.':'This preview is not connected to player accounts or the live chat server. Live chat becomes available in the connected game build.'}</p>
+        </div>
+        <form className="mf-preview-chat-compose" onSubmit={e=>e.preventDefault()}>
+          <input disabled placeholder={fa?'چت در پیش‌نمایش غیرفعال است':'Chat unavailable in preview'} />
+          <button type="submit" disabled>{fa?'ارسال':'SEND'}</button>
+        </form>
+      </aside>
 
       {settingsOpen && <div className="mf-settings-overlay" onMouseDown={e => { if (e.target === e.currentTarget) setSettingsOpen(false); }}>
         <section className="mf-settings-modal" role="dialog" aria-modal="true" aria-labelledby="mf-settings-title">
