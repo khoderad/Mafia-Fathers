@@ -19,6 +19,9 @@ export default function LandscapePreview() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [managementOpen, setManagementOpen] = useState(false);
+  const [myPropertiesOpen, setMyPropertiesOpen] = useState(false);
+  const [propertyAction, setPropertyAction] = useState(null);
+  const [transferUsername, setTransferUsername] = useState('');
   const [chatTab, setChatTab] = useState('family');
   const [themeMode, setThemeMode] = useState(() => localStorage.getItem('mf-theme-mode') || 'auto');
   const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('mf-sound-enabled') !== 'false');
@@ -116,10 +119,10 @@ export default function LandscapePreview() {
               <img src="/management/job.svg" alt={fa?'دفتر شغل':'Business office'} />
               <div className="mf-management-card-title">{fa?'شغل من':'MY JOB'}</div>
             </article>
-            <article className="mf-management-card">
+            <button type="button" className="mf-management-card" onClick={()=>{setManagementOpen(false);setMyPropertiesOpen(true);}}>
               <img src="/management/real-estate.svg" alt={fa?'ساختمان املاک':'Real estate building'} />
               <div className="mf-management-card-title">{fa?'املاک من':'MY REAL ESTATE'}</div>
-            </article>
+            </button>
             <article className="mf-management-card">
               <img src="/management/parking.svg" alt={fa?'پارکینگ خودروها':'Parking garage'} />
               <div className="mf-management-card-title">{fa?'پارکینگ من':'MY PARKING'}</div>
@@ -128,6 +131,41 @@ export default function LandscapePreview() {
         </section>
       </div>}
 
+      {myPropertiesOpen && <div className="mf-management-overlay mf-properties-overlay" onMouseDown={e=>{if(e.target===e.currentTarget){setMyPropertiesOpen(false);setPropertyAction(null);}}}>
+        <section className="mf-management-panel mf-properties-panel" role="dialog" aria-modal="true" aria-label={fa?'املاک من':'My properties'}>
+          <header className="mf-management-header">
+            <div><span className="mf-management-kicker">MAFIA FATHERS · REAL ESTATE</span><h2>{fa?'املاک من':'MY PROPERTIES'}</h2></div>
+            <button type="button" className="mf-management-close" onClick={()=>{setMyPropertiesOpen(false);setPropertyAction(null);}} aria-label={fa?'بستن':'Close'}>×</button>
+          </header>
+          <div className="mf-properties-list">
+            {[
+              {id:1,type:'residential',name:fa?'برج رزیدنس نخبگان':'Elite Residence Tower',buy:'8,500,000',now:'9,200,000',address:fa?'مرکز شهر - خیابان آزادی - پلاک ۱۲ - طبقه ۴ - واحد ۸':'City Center · Azadi St · No. 12 · Floor 4 · Unit 8',image:'/management/property-residential.svg'},
+              {id:2,type:'shop',name:fa?'مرکز تجاری الماس':'Diamond Shopping Center',buy:'12,000,000',now:'13,750,000',address:fa?'منطقه تجاری - خیابان بازار - پلاک ۲۸ - طبقه ۱ - واحد ۳':'Business District · Bazaar St · No. 28 · Floor 1 · Unit 3',image:'/management/property-shop.svg'},
+              {id:3,type:'office',name:fa?'برج اداری امپریال':'Imperial Office Tower',buy:'6,800,000',now:'7,100,000',address:fa?'منطقه اداری - بلوار اصلی - پلاک ۶ - طبقه ۹ - واحد ۲':'Office District · Main Blvd · No. 6 · Floor 9 · Unit 2',image:'/management/property-office.svg'}
+            ].map(item=><article className="mf-property-row" key={item.id}>
+              <img className="mf-property-image" src={item.image} alt={item.type}/>
+              <div className="mf-property-info">
+                <h3>{item.name}</h3>
+                <div className="mf-property-values"><span>{fa?'قیمت خرید':'Purchase'}: <b>{item.buy}</b></span><span>{fa?'ارزش فعلی':'Current value'}: <b>{item.now}</b></span></div>
+                <p className="mf-property-address">{fa?'آدرس':'Address'}: {item.address}</p>
+                <div className="mf-property-actions">
+                  <button type="button" className="mf-property-sell" onClick={()=>setPropertyAction({kind:'sell',item})}>{fa?'فروش توسط مشاور املاک':'SELL VIA REALTOR'}</button>
+                  <button type="button" className="mf-property-transfer" onClick={()=>{setTransferUsername('');setPropertyAction({kind:'transfer',item});}}>{fa?'انتقال سند به شخص':'TRANSFER DEED'}</button>
+                </div>
+              </div>
+            </article>)}
+          </div>
+          <p className="mf-properties-preview-note">{fa?'این موارد نمونه نمایشی هستند؛ اتصال به موجودی واقعی املاک بازیکن در مرحله اتصال دیتابیس انجام می‌شود.':'Demo entries only. Live player-owned properties will load after database integration.'}</p>
+        </section>
+      </div>}
+      {propertyAction && <div className="mf-management-overlay mf-property-action-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setPropertyAction(null);}}>
+        <section className="mf-property-action-modal" role="dialog" aria-modal="true">
+          <button type="button" className="mf-management-close" onClick={()=>setPropertyAction(null)}>×</button>
+          <h3>{propertyAction.kind==='sell'?(fa?'ثبت درخواست فروش ملک':'LIST PROPERTY WITH REALTOR'):(fa?'انتقال سند به بازیکن':'TRANSFER PROPERTY DEED')}</h3>
+          <p>{propertyAction.item.name}</p>
+          {propertyAction.kind==='sell'?<><p>{fa?'با تأیید، درخواست فروش این ملک برای مشاور املاک ثبت می‌شود. در نسخه پیش‌نمایش عملیات واقعی انجام نمی‌شود.':'This is a preview-only confirmation; no live listing will be created.'}</p><button type="button" onClick={()=>setPropertyAction(null)}>{fa?'متوجه شدم':'GOT IT'}</button></>:<><label>{fa?'نام کاربری بازیکن مقصد':'Recipient player username'}</label><input value={transferUsername} onChange={e=>setTransferUsername(e.target.value)} placeholder={fa?'نام کاربری دقیق را وارد کنید':'Enter exact username'}/><p>{fa?'انتقال سند فقط پس از تأیید دو بازیکن و اتصال به سرور بازی انجام خواهد شد.':'A deed transfer requires both players’ confirmation and the live game server.'}</p><button type="button" disabled={!transferUsername.trim()} onClick={()=>setPropertyAction(null)}>{fa?'بررسی بازیکن (پیش‌نمایش)':'CHECK PLAYER (PREVIEW)'}</button></>}
+        </section>
+      </div>}
       {chatOpen && <aside className="mf-preview-chat-drawer" role="dialog" aria-modal="false" aria-label={fa?'پنل چت':'Chat panel'}>
         <header className="mf-preview-chat-head">
           <div><small>NEXORA CITY · LIVE</small><h2>{fa?'گفت‌وگو':'CHAT'}</h2></div>
