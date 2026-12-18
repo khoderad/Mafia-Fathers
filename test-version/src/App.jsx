@@ -6637,7 +6637,7 @@ export default function App() {
           <div className="mf-profile-hud-card">
             <button type="button" className="mf-player-card profile-island-trigger" onClick={()=>{setProfileTab("profile");setProfileMessage("");setProfileOpen(true);}} aria-label="Open player profile">
               <span className="mf-player-avatar">{(profile?.username||'D').slice(0,1).toUpperCase()}</span>
-              <span className="mf-player-info"><b>{profile?.username||'PLAYER'}</b><small>{networkFamily?.name||profile?.family_name||'INDEPENDENT'} · DON</small><span className="mf-level-line"><strong>PROGRESS</strong><i><em style={{width:storyObjective.progress+'%'}}/></i><small>{storyObjective.progress}%</small></span></span>
+              <span className="mf-player-info"><span className="mf-player-name-line"><b>{profile?.username||'PLAYER'}</b><strong>LEVEL {profile?.level||1}</strong></span><small className="mf-player-membership">{networkFamily?.name||profile?.family_name||'INDEPENDENT'} · {(career?.title||career?.name||'NO POSITION')}</small><span className="mf-level-line"><strong>XP</strong><i><em style={{width:storyObjective.progress+'%'}}/></i><small>{storyObjective.progress}%</small></span></span>
             </button>
             <button className="mf-profile-settings" aria-label="Settings" title="Settings" onClick={()=>setSettingsOpen(true)}>⚙</button>
           </div>
