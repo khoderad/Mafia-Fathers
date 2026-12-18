@@ -138,11 +138,7 @@ export default function LandscapePreview() {
             <button type="button" className="mf-management-close" onClick={()=>{setMyPropertiesOpen(false);setPropertyAction(null);}} aria-label={fa?'بستن':'Close'}>×</button>
           </header>
           <div className="mf-properties-list">
-            {[
-              {id:1,type:'residential',name:fa?'برج رزیدنس نخبگان':'Elite Residence Tower',buy:'8,500,000',now:'9,200,000',address:fa?'مرکز شهر - خیابان آزادی - پلاک ۱۲ - طبقه ۴ - واحد ۸':'City Center · Azadi St · No. 12 · Floor 4 · Unit 8',image:'/management/property-residential.svg'},
-              {id:2,type:'shop',name:fa?'مرکز تجاری الماس':'Diamond Shopping Center',buy:'12,000,000',now:'13,750,000',address:fa?'منطقه تجاری - خیابان بازار - پلاک ۲۸ - طبقه ۱ - واحد ۳':'Business District · Bazaar St · No. 28 · Floor 1 · Unit 3',image:'/management/property-shop.svg'},
-              {id:3,type:'office',name:fa?'برج اداری امپریال':'Imperial Office Tower',buy:'6,800,000',now:'7,100,000',address:fa?'منطقه اداری - بلوار اصلی - پلاک ۶ - طبقه ۹ - واحد ۲':'Office District · Main Blvd · No. 6 · Floor 9 · Unit 2',image:'/management/property-office.svg'}
-            ].map(item=><article className="mf-property-row" key={item.id}>
+            {([]).map(item=><article className="mf-property-row" key={item.id}>
               <img className="mf-property-image" src={item.image} alt={item.type}/>
               <div className="mf-property-info">
                 <h3>{item.name}</h3>
@@ -155,7 +151,7 @@ export default function LandscapePreview() {
               </div>
             </article>)}
           </div>
-          <p className="mf-properties-preview-note">{fa?'این موارد نمونه نمایشی هستند؛ اتصال به موجودی واقعی املاک بازیکن در مرحله اتصال دیتابیس انجام می‌شود.':'Demo entries only. Live player-owned properties will load after database integration.'}</p>
+          {<div className="mf-properties-empty" role="status">{fa?'هنوز ملکی خریداری نکرده‌اید. املاک خریداری‌شده شما در این بخش نمایش داده می‌شوند.':'You have not purchased any properties yet. Your purchased properties will appear here.'}</div>}
         </section>
       </div>}
       {propertyAction && <div className="mf-management-overlay mf-property-action-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setPropertyAction(null);}}>
