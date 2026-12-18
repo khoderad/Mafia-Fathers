@@ -328,10 +328,10 @@
 
 .landscape-preview-app .mf-preview-stat-card{
   box-sizing:border-box!important;
-  flex:0 0 33px!important;
-  width:33px!important;
-  min-width:33px!important;
-  max-width:33px!important;
+  flex:0 0 200px!important;
+  width:200px!important;
+  min-width:200px!important;
+  max-width:200px!important;
   height:19px!important;
   min-height:19px!important;
   max-height:19px!important;
