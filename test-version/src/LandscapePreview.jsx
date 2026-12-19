@@ -21,11 +21,6 @@ export default function LandscapePreview() {
   const [managementOpen, setManagementOpen] = useState(false);
   const [myPropertiesOpen, setMyPropertiesOpen] = useState(false);
   const [myParkingOpen, setMyParkingOpen] = useState(false);
-  const [myJobOpen, setMyJobOpen] = useState(false);
-  const [jobTab, setJobTab] = useState('government');
-  const [selectedGovernmentJob, setSelectedGovernmentJob] = useState('');
-  const [jobTermsAccepted, setJobTermsAccepted] = useState(false);
-  const [registeredGovernmentJob, setRegisteredGovernmentJob] = useState(() => localStorage.getItem('mf-government-job') || '');
   const [vehicleAction, setVehicleAction] = useState(null);
   const [vehicleRecipient, setVehicleRecipient] = useState('');
   const [propertyAction, setPropertyAction] = useState(null);
@@ -123,10 +118,6 @@ export default function LandscapePreview() {
             <button type="button" className="mf-management-close" onClick={()=>setManagementOpen(false)} aria-label={fa?'بستن':'Close'}>×</button>
           </header>
           <div className="mf-management-cards">
-            <button type="button" className="mf-management-card" onClick={()=>{setManagementOpen(false);setMyJobOpen(true);}}>
-              <img src="/management/job.svg" alt={fa?'دفتر شغل':'Business office'} />
-              <div className="mf-management-card-title">{fa?'شغل من':'MY JOB'}</div>
-            </button>
             <button type="button" className="mf-management-card" onClick={()=>{setManagementOpen(false);setMyPropertiesOpen(true);}}>
               <img src="/management/real-estate.svg" alt={fa?'ساختمان املاک':'Real estate building'} />
               <div className="mf-management-card-title">{fa?'املاک من':'MY REAL ESTATE'}</div>
@@ -139,44 +130,6 @@ export default function LandscapePreview() {
         </section>
       </div>}
 
-      {myJobOpen && <div className="mf-management-overlay mf-job-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setMyJobOpen(false);}}>
-        <section className="mf-management-panel mf-job-panel" role="dialog" aria-modal="true" aria-label={fa?'شغل من':'My job'}>
-          <header className="mf-management-header">
-            <div><span className="mf-management-kicker">MAFIA FATHERS · CAREER CENTER</span><h2>{fa?'شغل من':'MY CAREER'}</h2></div>
-            <button type="button" className="mf-management-close" onClick={()=>setMyJobOpen(false)} aria-label={fa?'بستن':'Close'}>×</button>
-          </header>
-          <div className="mf-job-tabs" role="tablist" aria-label={fa?'دسته‌بندی مشاغل':'Job categories'}>
-            <button type="button" role="tab" aria-selected={jobTab==='government'} className={jobTab==='government'?'active':''} onClick={()=>setJobTab('government')}>{fa?'شغل دولتی':'GOVERNMENT JOBS'}</button>
-            <button type="button" role="tab" aria-selected={jobTab==='private'} className={jobTab==='private'?'active':''} onClick={()=>setJobTab('private')}>{fa?'شغل غیر دولتی':'PRIVATE JOBS'}</button>
-          </div>
-          {jobTab==='government' ? <>
-            {registeredGovernmentJob && <div className="mf-job-registered" role="status">{fa?'شغل دولتی ثبت‌شده شما:':'Your registered government job:'} <b>{registeredGovernmentJob}</b></div>}
-            <div className="mf-government-jobs">
-              {[
-                {id:'hospital',title:fa?'بیمارستان':'HOSPITAL',salary:'$800',image:'/management/job-hospital.svg',requirements:[fa?'نیازمند مدرک دانشگاهی پرستاری':'Requires a university degree in Nursing']},
-                {id:'police',title:fa?'کارمند پلیس':'POLICE OFFICER',salary:'$800',image:'/management/job-police.svg',requirements:[fa?'نیازمند مدرک دانشگاهی افسری':'Requires a university degree in Police / Officer Studies',fa?'نیازمند خرید یک اسلحه از گان‌شاپ':'Requires purchasing one weapon from the Gun Shop']},
-                {id:'municipality',title:fa?'کارمند شهرداری':'MUNICIPALITY EMPLOYEE',salary:'$900',image:'/management/job-municipality.svg',requirements:[fa?'نیازمند مدرک دانشگاهی مدیریت':'Requires a university degree in Management']},
-                {id:'bank',title:fa?'کارمند بانک':'BANK EMPLOYEE',salary:'$700',image:'/management/job-bank.svg',requirements:[fa?'نیازمند مدرک دانشگاهی مدیریت':'Requires a university degree in Management']}
-              ].map(job=><article className={'mf-government-job '+(selectedGovernmentJob===job.id?'selected':'')} key={job.id}>
-                <img className="mf-government-job-image" src={job.image} alt={job.id}/>
-                <div className="mf-government-job-info">
-                  <h3>{job.title}</h3>
-                  <div className="mf-government-job-salary">{fa?'حقوق روزانه':'DAILY SALARY'}: <b>{job.salary}</b></div>
-                  <div className="mf-government-job-secondary">{fa?'امکان انتخاب شغل دوم غیر دولتی':'Eligible for a second, non-government job'}</div>
-                  <div className="mf-government-job-requirements"><strong>{fa?'شرایط و مدارک لازم':'REQUIREMENTS'}</strong>{job.requirements.map((req,i)=><div key={i}><span>•</span> {req} <em>{fa?'(استعلام از سیستم بازی)':'(verify with game systems)'}</em></div>)}</div>
-                  <button type="button" className="mf-job-select" onClick={()=>{setSelectedGovernmentJob(job.id);setJobTermsAccepted(false);}}>{selectedGovernmentJob===job.id?(fa?'انتخاب شده':'SELECTED'):(fa?'انتخاب این شغل':'SELECT JOB')}</button>
-                </div>
-              </article>)}
-            </div>
-            <div className="mf-job-legal">
-              <p>{fa?'نکته مهم: بازیکنی که شغل دولتی دارد، در صورت انجام سرقت و اولین دستگیری توسط پلیس، از شغل دولتی اخراج می‌شود.':'IMPORTANT: A government employee caught by police for a robbery for the first time will be dismissed from their government job.'}</p>
-              <label className="mf-job-accept"><input type="checkbox" checked={jobTermsAccepted} onChange={e=>setJobTermsAccepted(e.target.checked)}/><span>{fa?'موارد و شرایط بالا را قبول دارم.':'I accept all the terms and conditions above.'}</span></label>
-              <button type="button" className="mf-job-confirm" disabled={!selectedGovernmentJob||!jobTermsAccepted} onClick={()=>{const labels={hospital:fa?'بیمارستان':'HOSPITAL',police:fa?'کارمند پلیس':'POLICE OFFICER',municipality:fa?'کارمند شهرداری':'MUNICIPALITY EMPLOYEE',bank:fa?'کارمند بانک':'BANK EMPLOYEE'};const label=labels[selectedGovernmentJob];setRegisteredGovernmentJob(label);localStorage.setItem('mf-government-job',label);setSelectedGovernmentJob('');setJobTermsAccepted(false);}}>{fa?'تأیید و ثبت شغل':'CONFIRM & REGISTER JOB'}</button>
-            </div>
-          </> : <div className="mf-job-coming-soon">{fa?'مشاغل غیر دولتی در این بخش اضافه خواهند شد.':'Private job listings will be added here.'}</div>}
-          <p className="mf-job-preview-note">{fa?'توجه: این نسخه پیش‌نمایش است؛ استعلام مدرک، مالکیت اسلحه و ثبت نهایی شغل هنوز به دیتابیس و سامانه‌های بازی متصل نشده‌اند.':'Preview only: degree checks, weapon ownership checks, and final job registration are not yet connected to the game database.'}</p>
-        </section>
-      </div>}
       {myPropertiesOpen && <div className="mf-management-overlay mf-properties-overlay" onMouseDown={e=>{if(e.target===e.currentTarget){setMyPropertiesOpen(false);setPropertyAction(null);}}}>
         <section className="mf-management-panel mf-properties-panel" role="dialog" aria-modal="true" aria-label={fa?'املاک من':'My properties'}>
           <header className="mf-management-header">
