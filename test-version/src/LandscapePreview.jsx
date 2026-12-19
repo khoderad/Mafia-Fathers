@@ -19,6 +19,7 @@ export default function LandscapePreview() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [managementOpen, setManagementOpen] = useState(false);
+  const [managementSection, setManagementSection] = useState('home');
   const [myPropertiesOpen, setMyPropertiesOpen] = useState(false);
   const [myParkingOpen, setMyParkingOpen] = useState(false);
   const [vehicleAction, setVehicleAction] = useState(null);
@@ -109,23 +110,25 @@ export default function LandscapePreview() {
         <button type="button" className="mf-preview-action mf-preview-chat-trigger" aria-label={fa?'چت':'Chat'} title={fa?'چت':'Chat'} onClick={() => setChatOpen(v => !v)}><span>✉</span></button>
         <button type="button" className="mf-preview-action mf-preview-settings-trigger" aria-label={fa?'تنظیمات':'Settings'} title={fa?'تنظیمات':'Settings'} onClick={(e) => { e.preventDefault(); e.stopPropagation(); setSettingsOpen(true); }}><span>⚙</span></button>
       </div>
-      <button type="button" className="mf-preview-action mf-preview-management-trigger" aria-label={fa?'مدیریت':'Management'} title={fa?'مدیریت':'Management'} onClick={() => setManagementOpen(true)}><span aria-hidden="true">📋</span><small>{fa?'مدیریت':'MANAGEMENT'}</small></button>
+      <button type="button" className="mf-management-shortcut" aria-label={fa?'مدیریت':'Management'} title={fa?'مدیریت':'Management'} onClick={() => {setManagementSection('home');setManagementOpen(true);}}><span aria-hidden="true">📋</span></button>
 
       {managementOpen && <div className="mf-management-overlay" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setManagementOpen(false);}}>
-        <section className="mf-management-panel" role="dialog" aria-modal="true" aria-label={fa?'پنل مدیریت':'Management panel'}>
-          <header className="mf-management-header">
-            <div><span className="mf-management-kicker">MAFIA FATHERS</span><h2>{fa?'مدیریت':'MANAGEMENT'}</h2></div>
-            <button type="button" className="mf-management-close" onClick={()=>setManagementOpen(false)} aria-label={fa?'بستن':'Close'}>×</button>
-          </header>
-          <div className="mf-management-cards">
-            <button type="button" className="mf-management-card" onClick={()=>{setManagementOpen(false);setMyPropertiesOpen(true);}}>
-              <img src="/management/real-estate.svg" alt={fa?'ساختمان املاک':'Real estate building'} />
-              <div className="mf-management-card-title">{fa?'املاک من':'MY REAL ESTATE'}</div>
-            </button>
-            <button type="button" className="mf-management-card" onClick={()=>{setManagementOpen(false);setMyParkingOpen(true);}}>
-              <img src="/management/parking.svg" alt={fa?'پارکینگ خودروها':'Parking garage'} />
-              <div className="mf-management-card-title">{fa?'پارکینگ من':'MY PARKING'}</div>
-            </button>
+        <section className="simple-panel manage-career-shell" role="dialog" aria-modal="true" aria-label={fa?'پنل مدیریت':'Management panel'} dir="rtl">
+          <div className="manage-home-menu">
+            <p className="eyebrow">NEXORA CITY · PLAYER HUB</p>
+            <div className="manage-panel-title-row">
+              <h2>{fa?'پنل مدیریت':'MANAGEMENT'}</h2>
+              <button type="button" className="manage-return-city" onClick={()=>setManagementOpen(false)}>{fa?'بازگشت به شهر':'BACK TO CITY'} <span>←</span></button>
+            </div>
+            {managementSection==='home' ? <div className="manage-home-grid">
+              <button type="button" className="manage-home-card" onClick={()=>setManagementSection('job')} aria-label={fa?'شغل من':'My jobs'}><img src="/management/job.svg" alt="" /><b>{fa?'شغل من':'MY JOBS'}</b></button>
+              <button type="button" className="manage-home-card" onClick={()=>{setManagementOpen(false);setMyPropertiesOpen(true);}} aria-label={fa?'املاک من':'My properties'}><img src="/management/real-estate.svg" alt="" /><b>{fa?'املاک من':'MY PROPERTIES'}</b></button>
+              <button type="button" className="manage-home-card" onClick={()=>{setManagementOpen(false);setMyParkingOpen(true);}} aria-label={fa?'پارکینگ من':'My parking'}><img src="/management/parking.svg" alt="" /><b>{fa?'پارکینگ من':'MY PARKING'}</b></button>
+            </div> : <div className="manage-placeholder">
+              <button type="button" className="manage-back-button" onClick={()=>setManagementSection('home')}>{fa?'بازگشت به پنل':'BACK TO PANEL'}</button>
+              <h2>{fa?'شغل من':'MY JOBS'}</h2>
+              <p>{fa?'اطلاعات شغل بازیکن در این بخش نمایش داده می‌شود.':'Player job information will appear here.'}</p>
+            </div>}
           </div>
         </section>
       </div>}
