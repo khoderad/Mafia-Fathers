@@ -5899,3 +5899,58 @@
   .game-app .manage-home-grid button.manage-home-card img{width:42%!important;height:112px!important;min-height:112px!important;max-height:112px!important;flex:0 0 42%!important}
   .game-app .manage-home-grid button.manage-home-card>b{width:auto!important;flex:1!important;font-size:17px!important}
 }
+
+
+/* Management panel header: centered title and icon-only return control */
+.game-app .manage-home-menu>.eyebrow{display:none!important}
+.game-app .manage-panel-title-row{
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:44px!important;
+  margin:0 0 26px!important;
+  gap:0!important;
+}
+.game-app .manage-panel-title-row h2{
+  width:100%!important;
+  margin:0!important;
+  text-align:center!important;
+  font-size:34px!important;
+}
+.game-app .manage-return-city{
+  position:absolute!important;
+  left:0!important;
+  right:auto!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+  width:42px!important;
+  height:42px!important;
+  min-width:42px!important;
+  padding:0!important;
+  display:grid!important;
+  place-items:center!important;
+  border:1px solid #368fc0!important;
+  border-radius:10px!important;
+  background:#11283a!important;
+  color:#e7f6ff!important;
+  font-size:0!important;
+}
+.game-app .manage-return-city span{
+  display:block!important;
+  font-size:27px!important;
+  line-height:1!important;
+}
+@media(max-width:700px){
+  .game-app .manage-panel-title-row{margin-bottom:22px!important}
+  .game-app .manage-panel-title-row h2{font-size:28px!important}
+  .game-app .manage-return-city{
+    position:absolute!important;
+    left:0!important;
+    right:auto!important;
+    top:50%!important;
+    width:38px!important;
+    height:38px!important;
+    margin:0!important;
+  }
+}
