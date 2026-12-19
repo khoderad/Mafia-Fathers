@@ -115,10 +115,9 @@ export default function LandscapePreview() {
       {managementOpen && <div className="mf-management-overlay" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setManagementOpen(false);}}>
         <section className="simple-panel manage-career-shell" role="dialog" aria-modal="true" aria-label={fa?'پنل مدیریت':'Management panel'} dir="rtl">
           <div className="manage-home-menu">
-            <p className="eyebrow">NEXORA CITY · PLAYER HUB</p>
             <div className="manage-panel-title-row">
-              <h2>{fa?'پنل مدیریت':'MANAGEMENT'}</h2>
-              <button type="button" className="manage-return-city" onClick={()=>setManagementOpen(false)}>{fa?'بازگشت به شهر':'BACK TO CITY'} <span>←</span></button>
+              <h2>{fa?'مدیریت':'MANAGEMENT'}</h2>
+              <button type="button" className="manage-return-city" onClick={()=>setManagementOpen(false)} aria-label={fa?'بازگشت به شهر':'Back to city'} title={fa?'بازگشت به شهر':'Back to city'}><span aria-hidden="true">↶</span></button>
             </div>
             {managementSection==='home' ? <div className="manage-home-grid">
               <button type="button" className="manage-home-card" onClick={()=>setManagementSection('job')} aria-label={fa?'شغل من':'My jobs'}><img src="/management/job.svg" alt="" /><b>{fa?'شغل من':'MY JOBS'}</b></button>
