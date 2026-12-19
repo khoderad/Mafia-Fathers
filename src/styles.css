@@ -5537,3 +5537,14 @@
     width:52%;min-height:48px;font-size:20px;margin:0 0 0 4px;
   }
 }
+
+
+.admin-edit-toggle{
+  width:30px;height:30px;margin-left:8px;
+  border:1px solid rgba(85,199,255,.55);
+  border-radius:8px;background:rgba(10,31,49,.8);
+  color:#9bdcff;font-size:16px;cursor:pointer;
+}
+.admin-edit-toggle[aria-pressed="true"]{
+  border-color:#55C7FF;background:rgba(37,141,204,.28);
+}
