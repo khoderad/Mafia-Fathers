@@ -5777,3 +5777,72 @@
 @media(max-width:700px){
   .landscape-preview-app .mf-preview-settings-trigger:active{transform:translateY(-50%)!important}
 }
+
+
+/* Nexora City management panel — based on the supplied Figma SVG */
+.manage-career-shell{
+  width:min(1165px,calc(100% - 32px));
+  min-height:min(692px,calc(100dvh - 100px));
+  margin:24px auto 36px;
+  padding:42px clamp(18px,4vw,72px)!important;
+  border:1px solid #258DCC!important;
+  border-radius:20px!important;
+  background:rgba(24,42,56,.94)!important;
+  box-shadow:0 0 0 1px rgba(37,141,204,.08),inset 0 1px 0 rgba(255,255,255,.035)!important;
+  backdrop-filter:blur(12px);
+}
+.manage-home-menu{width:100%;max-width:none;margin:0 auto;padding:0;text-align:center}
+.manage-home-menu>.eyebrow{color:#55C7FF;font-size:10px;letter-spacing:2px;margin:0 0 12px}
+.manage-panel-title-row{display:flex;align-items:center;justify-content:center;position:relative;margin:0 0 clamp(28px,5vh,54px)}
+.manage-panel-title-row h2{color:#F2F6FA;font-family:inherit;font-size:clamp(28px,3vw,40px);font-weight:700;letter-spacing:0;margin:0}
+.manage-return-city{position:absolute;right:0;top:50%;transform:translateY(-50%);border:1px solid rgba(85,199,255,.45);border-radius:9px;background:rgba(5,24,43,.72);color:#b9e7ff;padding:9px 12px;font-size:11px;cursor:pointer}
+.manage-home-grid{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2.2vw,28px);align-items:stretch}
+.manage-home-grid button.manage-home-card{
+  position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:clamp(210px,27vw,310px);
+  padding:0 12px 14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;
+  border:1px solid rgba(85,199,255,.8);border-radius:20px;background:#061a31;color:#F2F6FA;
+  box-shadow:0 0 13px rgba(0,153,255,.32),inset 0 0 18px rgba(0,153,255,.18);
+  cursor:pointer;text-align:center;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.manage-home-grid button.manage-home-card>img{
+  position:absolute;z-index:-1;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+  border-radius:19px;filter:saturate(1.05) brightness(.92);
+}
+.manage-home-grid button.manage-home-card::after{
+  content:"";position:absolute;z-index:0;left:6%;right:6%;bottom:12px;height:58px;
+  border:1px solid rgba(85,199,255,.95);border-radius:999px;
+  background:linear-gradient(180deg,rgba(4,43,78,.96),rgba(2,18,39,.97));
+  box-shadow:0 0 14px rgba(0,153,255,.45),inset 0 0 12px rgba(0,153,255,.2);
+}
+.manage-home-grid button.manage-home-card>b{
+  position:relative;z-index:1;width:78%;min-height:42px;display:grid;place-items:center;
+  margin:0 0 7px;padding:5px 10px;border-radius:999px;color:#F2F6FA;
+  font-family:inherit;font-size:clamp(16px,1.7vw,22px);font-weight:800;letter-spacing:0;
+  text-shadow:0 2px 8px #00152b;
+}
+.manage-home-grid button.manage-home-card:hover{transform:translateY(-4px);border-color:#8cddff;box-shadow:0 0 22px rgba(0,153,255,.5),inset 0 0 20px rgba(0,153,255,.22)}
+.manage-home-grid button.manage-home-card:focus-visible{outline:2px solid #F2F6FA;outline-offset:4px}
+.manage-placeholder{max-width:920px;margin:0 auto;padding:10px 0;text-align:right}
+.manage-placeholder h2{font:700 27px inherit;color:#F2F6FA;margin:22px 0 10px}
+.manage-placeholder p{font-size:12px;color:#9AAAB8}
+.manage-back-button{border:1px solid rgba(85,199,255,.5);background:#102b42;color:#d8f1ff;padding:9px 12px;border-radius:8px;font-size:11px;cursor:pointer}
+.game-app .mf-management-shortcut{
+  position:fixed!important;z-index:180!important;left:max(12px,env(safe-area-inset-left))!important;
+  bottom:max(14px,env(safe-area-inset-bottom))!important;width:50px!important;height:50px!important;
+  min-width:50px!important;min-height:50px!important;display:grid!important;place-items:center!important;
+  border:1px solid rgba(85,199,255,.65)!important;border-radius:12px!important;
+  background:rgba(24,42,56,.78)!important;color:#eaf8ff!important;
+  box-shadow:0 0 15px rgba(37,141,204,.28),inset 0 0 12px rgba(85,199,255,.1)!important;
+  backdrop-filter:blur(12px);cursor:pointer!important;touch-action:manipulation;
+}
+.game-app .mf-management-shortcut span{width:40px!important;height:40px!important;display:grid!important;place-items:center!important;font-size:32px!important;line-height:1!important}
+@media(max-width:700px){
+  .manage-career-shell{width:calc(100% - 20px);min-height:0;margin:12px auto 22px;padding:24px 14px!important;border-radius:16px!important}
+  .manage-panel-title-row{margin-bottom:22px}
+  .manage-panel-title-row h2{font-size:28px}
+  .manage-return-city{position:static;transform:none;margin-right:auto;padding:7px 9px;font-size:10px}
+  .manage-home-grid{grid-template-columns:1fr;gap:14px}
+  .manage-home-grid button.manage-home-card{min-height:178px;max-height:210px;flex-direction:row;justify-content:flex-end;padding:12px 18px}
+  .manage-home-grid button.manage-home-card>b{width:55%;min-height:48px;font-size:20px;margin:0}
+  .manage-home-grid button.manage-home-card::after{left:38%;right:5%;bottom:12px;height:54px}
+}

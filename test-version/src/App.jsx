@@ -4587,6 +4587,7 @@ export default function App() {
   const [criminalOrgStatus,setCriminalOrgStatus]=useState(null), [familySpecialtyDraft,setFamilySpecialtyDraft]=useState('theft'), [criminalOrgBusy,setCriminalOrgBusy]=useState(false);
   const [saveReady, setSaveReady] = useState(false);
   const [tab, setTab] = useState('city');
+  const [managementSection, setManagementSection] = useState('home');
   const [selected, setSelected] = useState(null);
   const [cash, setCash] = useState(500);
   const [economyMode, setEconomyMode] = useState('legacy');
@@ -6607,12 +6608,27 @@ export default function App() {
       <div className="brand"><div className="brand-mark">NC</div><div><strong>NEXORA CITY</strong><span>BUILD YOUR CITY. SHAPE YOUR LEGACY.</span></div></div>
 
     </header>
-    {tab !== 'city' && <section className="hero">
+    {tab !== 'city' && tab !== 'management' && <section className="hero">
       <div><p className="eyebrow">THE CITY IS YOURS TO TAKE</p><h1>WELCOME BACK, <em>DON.</em></h1><p className="sub">Build your family. Control the streets. Become a legend.</p></div>
       <div className="season"><span>SEASON 01</span><strong>THE RISE</strong><small>NEW YORK · 1928</small></div>
     </section>}
 
-    <nav className="tabs game-nav">{[['city','🏠','CITY'],['empire','🏛️','EMPIRE'],['market','🏘️','HOUSING'],['territory','🚩','TERRITORY'],['family','♟️','FAMILY'],['wars','⚔️','WARS'],['rankings','🏆','RANKINGS']].map(([id,icon,label])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}><span>{icon}</span><small>{label}</small></button>)}</nav>
+    {tab !== 'management' && <nav className="tabs game-nav">{[['city','🏠','CITY'],['empire','🏛️','EMPIRE'],['market','🏘️','HOUSING'],['territory','🚩','TERRITORY'],['family','♟️','FAMILY'],['wars','⚔️','WARS'],['rankings','🏆','RANKINGS']].map(([id,icon,label])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}><span>{icon}</span><small>{label}</small></button>)}</nav>}
+    {tab === 'management' && <section className="simple-panel manage-career-shell" dir="rtl">
+      <div className="manage-home-menu">
+        <p className="eyebrow">NEXORA CITY · PLAYER HUB</p>
+        <div className="manage-panel-title-row"><h2>پنل مدیریت</h2><button className="manage-return-city" onClick={()=>setTab('city')}>بازگشت به شهر <span>←</span></button></div>
+        {managementSection==='home' ? <div className="manage-home-grid">
+          <button className="manage-home-card manage-home-card-job" onClick={()=>setManagementSection('job')} aria-label="شغل من"><img src="/management/job.svg" alt="" /><b>شغل من</b></button>
+          <button className="manage-home-card manage-home-card-property" onClick={()=>setManagementSection('properties')} aria-label="املاک من"><img src="/management/real-estate.svg" alt="" /><b>املاک من</b></button>
+          <button className="manage-home-card manage-home-card-parking" onClick={()=>setManagementSection('parking')} aria-label="پارکینگ من"><img src="/management/parking.svg" alt="" /><b>پارکینگ من</b></button>
+        </div> : <div className="manage-placeholder">
+          <button className="manage-back-button" onClick={()=>setManagementSection('home')}>بازگشت به پنل</button>
+          <h2>{managementSection==='job'?'شغل من':managementSection==='properties'?'املاک من':'پارکینگ من'}</h2>
+          <p>این بخش از پنل مدیریت در مرحله بعدی تکمیل می‌شود.</p>
+        </div>}
+      </div>
+    </section>}
     {tab === 'city' && <section className="content-grid city-screen">
       <div className="city-panel map-full-panel">
         <div className="mf-game-hud">
@@ -6634,6 +6650,7 @@ export default function App() {
             <button className="mf-ranking-shortcut" onClick={()=>setTab('rankings')} aria-label="Player rankings" title="Player rankings">🏆</button>
           </div>
         </div>
+        <button className="mf-management-shortcut" onClick={()=>{setManagementSection('home');setTab('management');}} aria-label="باز کردن پنل مدیریت" title="پنل مدیریت"><span aria-hidden="true">📋</span></button>
         <div className="panel-heading map-heading"><div><p className="eyebrow">YOUR EMPIRE</p><h2>Little Italy District</h2></div><span className="district-tag">{isCityAdmin&&adminEditing?'ADMIN EDIT MODE':'SHARED CITY'}</span></div>
         <CityMap themeMode={themeMode} buildings={buildings} selected={selected} onSelect={handleMapSelect} plots={landPlots} selectedPlot={selectedPlot} onSelectPlot={handlePlotSelect} cityStructures={cityStructures} residentialBuildings={residentialBuildings} onSelectResidentialBuilding={openResidentialBuilding} adminMode={isCityAdmin&&adminEditing} onSelectCityLot={openCityEditor} onVisitCityBuilding={openSharedCityStructure} session={session} profile={profile} />
         <div className="map-legend"><span><i className="legend-gold"/> STRUCTURES</span><span><i className="legend-home"/> HOMES</span><span><i className="legend-civic"/> CIVIC</span><span><i className="legend-park"/> PARKS</span><span><i className="legend-tree"/> TREES</span><span><i className="legend-people"/> PEOPLE</span><span><i className="legend-road"/> STREETS</span><span><i className="legend-alley"/> ALLEYS</span><span><i className="legend-vehicle"/> VEHICLES</span></div>
