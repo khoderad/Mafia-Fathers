@@ -243,9 +243,6 @@ const faTranslations = {
   "HOURLY INCOME": "درآمد ساعتی",
   "Next upgrade": "ارتقای بعدی",
   "VIEW": "مشاهده",
-  "Municipal Employee": "کارمند شهرداری",
-  "Bank Employee": "کارمند بانک",
-  "Police Officer": "افسر پلیس",
   "Street Criminal": "خلافکار خیابانی",
   "Real Estate Agent": "مشاور املاک",
   "Taxi Company Owner": "مدیر شرکت تاکسیرانی","Gun Shop Owner": "مدیر اسلحه‌فروشی",
@@ -386,9 +383,7 @@ const faTranslations = {
   "You left the family.": "از خانواده خارج شدی.",
   "Your crew is on the move. Stay sharp, Don.": "گروهت در حرکت است. هوشیار باش رئیس.",
   "BUSTED · Police intercepted your operation. Your arrest and sentence have been recorded.": "دستگیر شدی · پلیس عملیاتت را متوقف کرد و دستگیری و محکومیتت ثبت شد.",
-  "A criminal record permanently blocks government employment.": "سابقه کیفری برای همیشه استخدام دولتی را مسدود می‌کند.",
   "Task assigned. Complete the duty to receive your bonus.": "وظیفه تعیین شد. برای دریافت پاداش آن را کامل کن.",
-  "Police officers cannot take part in criminal operations.": "افسران پلیس نمی‌توانند در عملیات مجرمانه شرکت کنند.",
   "Advance through the previous criminal stage first.": "ابتدا مرحله قبلی مسیر خلافکاری را تکمیل کن.",
   "Only the criminal career can progress to home and bank robberies.": "فقط مسیر خلافکاری امکان پیشرفت به سرقت خانه و بانک را دارد.",
   "This operation is cooling down.": "این عملیات در دوره انتظار است.",
@@ -400,7 +395,6 @@ const faTranslations = {
   "NOT SELECTED": "انتخاب نشده",
   "SECONDARY · RESIDENTIAL PROPERTY TRADER": "شغل دوم · معامله‌گر املاک مسکونی",
   "UNDERWORLD PATH · RANK": "مسیر زیرزمینی · رتبه",
-  "GOVERNMENT SERVICE": "خدمات دولتی",
   "CAREER STATUS": "وضعیت شغلی",
   "NO FIXED SALARY · CRIME PROFITS": "بدون حقوق ثابت · درآمد از جرم",
   "NOT AVAILABLE": "در دسترس نیست",
@@ -6585,7 +6579,6 @@ export default function App() {
       setJobNow(Date.now());setNotice(data.title.toUpperCase()+' STARTED. Police units have been alerted.');
       return;
     }
-    if(career.id==='police'){setNotice('Police officers cannot take part in criminal operations.');return;}
     if(crime.rank>1&&(career.id!=='criminal'||(career.rank||1)<crime.rank)){setNotice('Advance through the previous criminal stage first.');return;}
     if(career.id!=='criminal'&&crime.rank>1){setNotice('Only the criminal career can progress to home and bank robberies.');return;}
     if((crimeCooldowns[crime.id]||0)>Date.now()){setNotice('This operation is cooling down.');return;}
@@ -7184,7 +7177,7 @@ export default function App() {
         </div>}
       </section>
     </div>}
-    {false&&policeAlerts.length>0&&<div className="mf-police-alerts" aria-live="polite">{policeAlerts.slice(0,2).map(task=><article className="mf-police-alert" key={task.id}><span>🚨 POLICE DISPATCH</span><b>{task.title}</b><button onClick={()=>respondToPoliceAlert(task)}>RESPOND · ${Number(task.reward).toLocaleString('en-US')}</button></article>)}</div>}
+
     <button className="mf-chat-launcher" onClick={()=>setChatOpen(v=>!v)} aria-label={chatOpen?'Close chat':'Open chat'}><span>✉</span><small>{chatOpen?'CLOSE':'CHAT'}</small></button>
     <aside className={'mf-chat-drawer '+(chatOpen?'is-open':'')} aria-hidden={!chatOpen}>
       <header className="mf-modal-head"><div><p className="eyebrow">NEXORA CITY · LIVE</p><h2>CHAT</h2></div><button onClick={()=>setChatOpen(false)} aria-label="Close chat">×</button></header>
