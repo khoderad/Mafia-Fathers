@@ -5846,3 +5846,56 @@
   .manage-home-grid button.manage-home-card>b{width:55%;min-height:48px;font-size:20px;margin:0}
   .manage-home-grid button.manage-home-card::after{left:38%;right:5%;bottom:12px;height:54px}
 }
+
+
+/* Management home cards: render the supplied artwork as visible card imagery */
+.game-app .mf-management-overlay{
+  position:fixed!important;inset:0!important;z-index:1000!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  padding:24px!important;background:rgba(3,9,16,.76)!important;
+  backdrop-filter:blur(9px)!important;
+}
+.game-app .manage-career-shell{
+  width:min(1165px,calc(100% - 32px))!important;max-height:calc(100dvh - 48px)!important;
+  overflow:auto!important;padding:30px!important;border:1px solid #258dcc!important;
+  border-radius:20px!important;background:linear-gradient(145deg,rgba(24,42,56,.97),rgba(7,18,30,.98))!important;
+  box-shadow:0 24px 80px #000b!important;color:#eef7ff!important;
+}
+.game-app .manage-home-menu{width:100%}
+.game-app .manage-panel-title-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}
+.game-app .manage-panel-title-row h2{font-size:34px!important;letter-spacing:.04em;color:#f0f8ff}
+.game-app .manage-return-city,.game-app .manage-back-button{
+  border:1px solid #368fc0!important;background:#11283a!important;color:#e7f6ff!important;
+  border-radius:9px!important;padding:10px 15px!important;cursor:pointer!important
+}
+.game-app .manage-home-grid{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:20px!important;
+}
+.game-app .manage-home-grid button.manage-home-card{
+  position:relative!important;display:flex!important;flex-direction:column!important;
+  align-items:stretch!important;justify-content:flex-end!important;gap:12px!important;
+  min-width:0!important;min-height:260px!important;padding:12px!important;overflow:hidden!important;
+  border:1px solid rgba(83,174,222,.65)!important;border-radius:14px!important;
+  background:linear-gradient(180deg,#1a3850,#0b1c2c)!important;color:#f4f9ff!important;
+  cursor:pointer!important;text-align:center!important;
+}
+.game-app .manage-home-grid button.manage-home-card img{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  width:100%!important;height:190px!important;min-height:190px!important;max-height:190px!important;
+  object-fit:cover!important;object-position:center!important;border-radius:9px!important;
+  flex:0 0 190px!important;background:#0a1725!important;
+}
+.game-app .manage-home-grid button.manage-home-card>b{
+  display:block!important;width:100%!important;margin:0!important;padding:8px 4px!important;
+  color:#f2f8ff!important;font-size:18px!important;line-height:1.35!important;
+}
+.game-app .manage-home-grid button.manage-home-card::after{display:none!important;content:none!important}
+.game-app .manage-home-grid button.manage-home-card:hover{border-color:#70caff!important;transform:translateY(-3px)!important;filter:brightness(1.08)!important}
+@media(max-width:700px){
+  .game-app .mf-management-overlay{padding:10px!important}
+  .game-app .manage-career-shell{width:100%!important;max-height:calc(100dvh - 20px)!important;padding:18px 14px!important}
+  .game-app .manage-home-grid{grid-template-columns:1fr!important;gap:12px!important}
+  .game-app .manage-home-grid button.manage-home-card{min-height:120px!important;max-height:140px!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;padding:9px!important}
+  .game-app .manage-home-grid button.manage-home-card img{width:42%!important;height:112px!important;min-height:112px!important;max-height:112px!important;flex:0 0 42%!important}
+  .game-app .manage-home-grid button.manage-home-card>b{width:auto!important;flex:1!important;font-size:17px!important}
+}
