@@ -5375,3 +5375,23 @@
   border-color:rgba(235,197,122,.8)!important;
   background:rgba(188,145,72,.25)!important;
 }
+
+
+/* Resource HUD sizing: widen every value card by one third without reducing the gaps. */
+.game-app .mf-game-hud .mf-resource-bar{
+  width:133.333%!important;
+  margin-left:-16.666%!important;
+  gap:5px!important;
+}
+.game-app .mf-game-hud .mf-resource{
+  flex:1 1 0!important;
+  max-width:none!important;
+  min-width:0!important;
+}
+.game-app .mf-game-hud .mf-resource>button{
+  width:7px!important;height:7px!important;font-size:5.5px!important;
+}
+@media(max-width:900px){
+  .game-app .mf-game-hud .mf-resource-bar{width:133.333%!important;margin-left:-16.666%!important;gap:5px!important}
+  .game-app .mf-game-hud .mf-resource>button{width:6px!important;height:6px!important;font-size:4.5px!important}
+}
