@@ -13,16 +13,16 @@ create table if not exists public.city_streets (
 
 insert into public.city_streets (id,label,street_type,orientation,sequence_no,map_x,map_y)
 values
- ('main_h_01','Ocean Boulevard','boulevard','horizontal',1,1300,740),
- ('main_h_02','Royal Avenue','avenue','horizontal',2,1300,1170),
- ('main_h_03','Liberty Street','street','horizontal',3,1300,1600),
- ('main_h_04','Sunset Avenue','avenue','horizontal',4,1300,2030),
- ('main_h_05','Victory Avenue','avenue','horizontal',5,1300,2460),
- ('main_v_01','Garden Street','street','vertical',1,630,1600),
- ('main_v_02','Silver Lane','lane','vertical',2,962,1600),
- ('main_v_03','Central Boulevard','boulevard','vertical',3,1294,1600),
- ('main_v_04','Crystal Street','street','vertical',4,1626,1600),
- ('main_v_05','Rose Lane','lane','vertical',5,1958,1600)
+ ('main_h_01','Ocean Boulevard','boulevard','horizontal',1,1300,760),
+ ('main_h_02','Royal Avenue','avenue','horizontal',2,1300,1190),
+ ('main_h_03','Liberty Street','street','horizontal',3,1300,1620),
+ ('main_h_04','Sunset Avenue','avenue','horizontal',4,1300,2050),
+ ('main_h_05','Victory Avenue','avenue','horizontal',5,1300,2480),
+ ('main_v_01','Garden Street','street','vertical',1,646,1600),
+ ('main_v_02','Silver Lane','lane','vertical',2,978,1600),
+ ('main_v_03','Central Boulevard','boulevard','vertical',3,1310,1600),
+ ('main_v_04','Crystal Street','street','vertical',4,1642,1600),
+ ('main_v_05','Rose Lane','lane','vertical',5,1974,1600)
 on conflict (id) do update set
  label=excluded.label, street_type=excluded.street_type, orientation=excluded.orientation,
  sequence_no=excluded.sequence_no, map_x=excluded.map_x, map_y=excluded.map_y, is_active=true;
