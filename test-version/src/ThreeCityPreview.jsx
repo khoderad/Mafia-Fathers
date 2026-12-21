@@ -1146,7 +1146,7 @@ function addOilTanker(scene, isNight = false) {
   return ship;
 }
 
-export default function ThreeCityPreview({ onSelect, themeMode = 'auto' }) {
+export default function ThreeCityPreview({ onSelect, themeMode = 'auto', silent = false }) {
   const hostRef = useRef(null);
   const compassNeedleRef = useRef(null);
   const [selected, setSelected] = useState(null);
@@ -2342,7 +2342,7 @@ export default function ThreeCityPreview({ onSelect, themeMode = 'auto' }) {
         <span style={{fontSize:6,fontWeight:800,letterSpacing:0.9,lineHeight:1,opacity:0.88}}>S</span>
         </div>
       </div>
-      <GameAudio isNight={isNight} />
+      {!silent && <GameAudio isNight={isNight} />}
     </section>
   );
 }
