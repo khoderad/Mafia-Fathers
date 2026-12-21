@@ -59,3 +59,59 @@
   .nexora-login-or{font-size:10px}
   .nexora-login-forgot{font-size:10px}
 }
+
+
+/* Login visual refresh: restrained glass surfaces and high-contrast actions. */
+.nexora-language-wrap{
+  border:1px solid rgba(205,239,255,.42);
+  background:rgba(224,244,255,.16);
+  box-shadow:0 8px 28px rgba(0,20,48,.18),inset 0 1px 0 rgba(255,255,255,.22);
+  backdrop-filter:blur(18px) saturate(145%);
+  -webkit-backdrop-filter:blur(18px) saturate(145%);
+}
+.nexora-login-panel{
+  border:1px solid rgba(210,240,255,.48);
+  background:rgba(225,243,255,.17);
+  box-shadow:0 12px 38px rgba(0,16,42,.22),inset 0 1px 0 rgba(255,255,255,.2);
+  backdrop-filter:blur(22px) saturate(150%);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);
+}
+.nexora-login-primary{
+  border:1px solid rgba(215,246,255,.85);
+  color:#fff;
+  background:linear-gradient(180deg,#75d8ff 0%,#38b9f4 55%,#1596df 100%);
+  box-shadow:0 5px 18px rgba(30,165,235,.3),inset 0 1px 0 rgba(255,255,255,.55);
+  text-shadow:0 1px 2px rgba(0,72,125,.3);
+}
+.nexora-login-register{
+  border:1px solid rgba(255,255,255,.9);
+  color:#167fc0;
+  background:linear-gradient(180deg,#fff 0%,#edf8ff 100%);
+  box-shadow:0 5px 16px rgba(0,25,60,.18),inset 0 1px 0 #fff;
+  text-shadow:none;
+}
+.nexora-login-version{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:3px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  color:#fff;
+  text-shadow:0 2px 8px rgba(0,15,35,.75);
+}
+.nexora-login-version b{font-size:15px;letter-spacing:1.8px;font-weight:900}
+.nexora-login-version small{font-size:11px;margin-top:0;color:rgba(239,249,255,.9)}
+@media(max-width:700px){
+  .nexora-login-version{padding:0;gap:2px}
+  .nexora-login-version b{font-size:12px;letter-spacing:1.2px}
+  .nexora-login-version small{font-size:9px}
+}
+@media (orientation:landscape) and (max-height:600px){
+  .nexora-login-version{padding:0;gap:2px}
+  .nexora-login-version b{font-size:11px}
+  .nexora-login-version small{font-size:8px}
+}
