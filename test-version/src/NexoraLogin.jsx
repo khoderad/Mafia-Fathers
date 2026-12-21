@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { supabase } from './supabaseClient';
+import ThreeCityPreview from './ThreeCityPreview.jsx';
 
 const copy = {
   en: {
@@ -80,6 +81,7 @@ export default function NexoraLogin() {
   }
 
   return <main className="nexora-login-screen" dir={fa ? 'rtl' : 'ltr'}>
+    <div className="nexora-login-world"><ThreeCityPreview onSelect={() => {}} themeMode="day" /></div>
     <div className="nexora-login-shade" />
     <div className="nexora-language-wrap">
       <span aria-hidden="true">◎</span>
