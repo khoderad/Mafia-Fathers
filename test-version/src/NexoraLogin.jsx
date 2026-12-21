@@ -13,7 +13,7 @@ const copy = {
     version: 'Version 1.0.0', or: 'or'
   },
   fa: {
-    tagline: 'بساز • رشد کن • بدرخش', email: 'آدرس ایمیل', password: 'رمز عبور',
+    tagline: 'بساز، رشد کن، بدرخش', email: 'آدرس ایمیل', password: 'رمز عبور',
     login: 'ورود به شهر', register: 'ساخت حساب جدید', forgot: 'رمز عبور را فراموش کرده‌اید؟',
     create: 'ساخت حساب نکساورا', back: 'بازگشت به ورود', send: 'ارسال لینک بازیابی',
     name: 'نام بازیکن', family: 'نام خانواده', busy: 'لطفاً صبر کنید…',
@@ -81,7 +81,7 @@ export default function NexoraLogin() {
   }
 
   return <main className="nexora-login-screen" dir={fa ? 'rtl' : 'ltr'}>
-    <div className="nexora-login-world"><ThreeCityPreview onSelect={() => {}} themeMode="day" silent /></div>
+    <div className="nexora-login-world"><ThreeCityPreview onSelect={() => {}} themeMode="day" silent showCompass={false} /></div>
     <div className="nexora-login-shade" />
     <div className="nexora-language-wrap">
       <span aria-hidden="true">◎</span>
@@ -111,9 +111,9 @@ export default function NexoraLogin() {
             <span className="nexora-password-eye" aria-hidden="true">◉</span>
           </label>
         </>}
-        <button className="nexora-login-primary" disabled={busy}>{busy ? t.busy : mode === 'forgot' ? t.send : mode === 'register' ? t.register : t.login}<span>↗</span></button>
+        <button className="nexora-login-primary" disabled={busy}>{busy ? t.busy : mode === 'forgot' ? t.send : mode === 'register' ? t.register : t.login}</button>
         {mode === 'login' && <div className="nexora-login-or"><i/>{t.or}<i/></div>}
-        {mode !== 'register' && mode !== 'forgot' && <button type="button" className="nexora-login-register" onClick={()=>{setMode('register');setMessage('');}}><span>♟</span>{t.register}</button>}
+        {mode !== 'register' && mode !== 'forgot' && <button type="button" className="nexora-login-register" onClick={()=>{setMode('register');setMessage('');}}>{t.register}</button>}
         {mode === 'register' && <button type="button" className="nexora-login-secondary" onClick={()=>{setMode('login');setMessage('');}}>{t.back}</button>}
         {mode === 'login' && <button type="button" className="nexora-login-forgot" onClick={()=>{setMode('forgot');setMessage('');}}>ⓘ　{t.forgot}</button>}
         {mode === 'forgot' && <button type="button" className="nexora-login-forgot" onClick={()=>{setMode('login');setMessage('');}}>{t.back}</button>}
