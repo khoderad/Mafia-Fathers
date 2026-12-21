@@ -120,7 +120,7 @@ export default function NexoraLogin() {
         {message && <p className="nexora-login-message" role="status">{message}</p>}
       </form>
     </section>
-    <div className="nexora-login-version"><span>🎮</span><div><b>Nexora City</b><small>{t.version}</small></div></div>
+    <div className="nexora-login-version"><b>NEXORA CITY</b><small>{t.version}</small></div>
     <p className="nexora-login-footer">{t.loginTitle}<i/></p>
   </main>;
 }
