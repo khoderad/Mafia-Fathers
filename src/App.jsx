@@ -3746,17 +3746,17 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               {name:'Royal Avenue',y:1190},
               {name:'Liberty Street',y:1620},
               {name:'Sunset Avenue',y:2050},
-              {name:'Harbor Avenue',y:2480}
+              {name:'Victory Avenue',y:2480}
             ].map((street)=><g key={street.name} transform={'translate(500 '+street.y+')'}>
               <rect x="-82" y="-13" width="164" height="26" rx="7" fill="#14251f" fillOpacity=".94" stroke="#dfc28c" strokeWidth="1.8"/>
               <text x="0" y="4.5" textAnchor="middle" fontSize="13" fontWeight="800" letterSpacing=".5" fill="#fff0cc">{street.name}</text>
             </g>)}
             {[
               {name:'Garden Street',x:646},
-              {name:'Royal Street',x:978},
+              {name:'Silver Lane',x:978},
               {name:'Central Boulevard',x:1310},
               {name:'Crystal Street',x:1642},
-              {name:'Victory Avenue',x:1974}
+              {name:'Rose Lane',x:1974}
             ].map((street)=><g key={street.name} transform={'translate('+street.x+' 930) rotate(-90)'}>
               <rect x="-82" y="-13" width="164" height="26" rx="7" fill="#14251f" fillOpacity=".94" stroke="#dfc28c" strokeWidth="1.8"/>
               <text x="0" y="4.5" textAnchor="middle" fontSize="13" fontWeight="800" letterSpacing=".5" fill="#fff0cc">{street.name}</text>
