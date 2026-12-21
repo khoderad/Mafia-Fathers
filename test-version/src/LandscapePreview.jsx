@@ -91,17 +91,17 @@ export default function LandscapePreview() {
         </div>
         <div className="mf-preview-stat-card mf-preview-money-card">
           <span className="mf-preview-stat-icon mf-coin-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#ffca36" stroke="#fff0a0" strokeWidth="2"/><circle cx="20" cy="20" r="12" fill="none" stroke="#d88a08" strokeWidth="2"/><path d="m20 9 3.2 7 7.5.8-5.6 5 1.6 7.3-6.7-3.8-6.7 3.8 1.6-7.3-5.6-5 7.5-.8z" fill="#fff3a1" stroke="#d88a08" strokeWidth="1"/></svg></span>
-          <strong>125,750</strong>
+          <strong style={{"--value-length":7}}>125,750</strong>
           <button type="button" aria-label={fa?'افزودن پول':'Add money'} title={fa?'افزودن':'Add'}>+</button>
         </div>
         <div className="mf-preview-stat-card mf-preview-credit-card">
           <span className="mf-preview-stat-icon mf-gem-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M10 4h20l8 11-18 22L2 15z" fill="#9e32ff" stroke="#e9b8ff" strokeWidth="2"/><path d="M10 4 2 15h36L30 4z" fill="#d78cff"/><path d="m10 4 10 33L2 15z" fill="#7422d5"/><path d="m30 4-10 33 18-22z" fill="#c85bff"/></svg></span>
-          <strong>2,850</strong>
+          <strong style={{"--value-length":5}}>2,850</strong>
           <button type="button" aria-label={fa?'افزودن اعتبار':'Add credit'} title={fa?'افزودن':'Add'}>+</button>
         </div>
         <div className="mf-preview-stat-card mf-preview-income-card">
           <span className="mf-preview-stat-icon mf-energy-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M22 2 7 22h10l-2 16 18-23H22z" fill="#ffd52e" stroke="#ff9e00" strokeWidth="2" strokeLinejoin="round"/></svg></span>
-          <strong>85/100</strong>
+          <strong style={{"--value-length":6}}>85/100</strong>
           <button type="button" aria-label={fa?'افزودن انرژی':'Add energy'} title={fa?'افزودن':'Add'}>+</button>
         </div>
       </section>
