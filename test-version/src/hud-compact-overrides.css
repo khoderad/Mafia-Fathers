@@ -1088,3 +1088,40 @@
     flex-basis:17px!important;width:17px!important;height:17px!important;
   }
 }
+
+
+/* Chat, settings and management shortcuts: +25% button footprint and
+   mathematically centered icon alignment across the deployed preview. */
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-chat-trigger,
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-settings-trigger{
+  box-sizing:border-box!important;
+  width:37.5px!important;min-width:37.5px!important;max-width:37.5px!important;
+  height:37.5px!important;min-height:37.5px!important;max-height:37.5px!important;
+  padding:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  line-height:0!important;
+}
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-chat-trigger>span,
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-settings-trigger>span{
+  position:static!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 25px!important;width:25px!important;height:25px!important;
+  min-width:25px!important;min-height:25px!important;
+  margin:0!important;padding:0!important;
+  line-height:25px!important;text-align:center!important;
+  transform:none!important;
+}
+.landscape-preview-app .mf-preview-management-trigger{
+  box-sizing:border-box!important;
+  width:62.5px!important;min-width:62.5px!important;max-width:62.5px!important;
+  height:62.5px!important;min-height:62.5px!important;max-height:62.5px!important;
+  padding:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+}
+.landscape-preview-app .mf-preview-management-trigger>span{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 50px!important;width:50px!important;height:50px!important;
+  min-width:50px!important;min-height:50px!important;
+  margin:0!important;padding:0!important;
+  line-height:50px!important;text-align:center!important;
+}
