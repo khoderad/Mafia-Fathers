@@ -5166,7 +5166,7 @@ export default function App() {
     setCityEditorBusy(false);
     if(error){setNotice('Could not remove building: '+error.message);return;}
     setCityEditor(null);
-    const {data}=await supabase.from('city_buildings').select('*').order('y').order('x');
+    const {data}=await supabase.from('city_buildings').select('*,street:city_streets(label,street_type)').order('y').order('x');
     setCityStructures((data||[]).filter(b=>publicCityBuildingTypes.includes(b.building_type)));
   }
 
