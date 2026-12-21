@@ -5377,21 +5377,42 @@
 }
 
 
-/* Resource HUD sizing: widen every value card by one third without reducing the gaps. */
+/
+
+/* Resource HUD sizing: each of the four cards is 33% wider; keep 5px gaps.
+   Preserve the plus button's tap target and halve only the plus glyph. */
 .game-app .mf-game-hud .mf-resource-bar{
+  display:flex!important;
   width:133.333%!important;
   margin-left:-16.666%!important;
   gap:5px!important;
+  min-width:0!important;
 }
 .game-app .mf-game-hud .mf-resource{
   flex:1 1 0!important;
+  width:auto!important;
   max-width:none!important;
   min-width:0!important;
 }
 .game-app .mf-game-hud .mf-resource>button{
-  width:7px!important;height:7px!important;font-size:5.5px!important;
+  width:14px!important;
+  height:14px!important;
+  min-width:14px!important;
+  min-height:14px!important;
+  font-size:5.5px!important;
+  line-height:1!important;
 }
 @media(max-width:900px){
-  .game-app .mf-game-hud .mf-resource-bar{width:133.333%!important;margin-left:-16.666%!important;gap:5px!important}
-  .game-app .mf-game-hud .mf-resource>button{width:6px!important;height:6px!important;font-size:4.5px!important}
+  .game-app .mf-game-hud .mf-resource-bar{
+    width:133.333%!important;
+    margin-left:-16.666%!important;
+    gap:5px!important;
+  }
+  .game-app .mf-game-hud .mf-resource>button{
+    width:12px!important;
+    height:12px!important;
+    min-width:12px!important;
+    min-height:12px!important;
+    font-size:4.5px!important;
+  }
 }
