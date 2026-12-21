@@ -5148,7 +5148,13 @@ export default function App() {
     if(display_name.length<2){setNotice('Building name must contain at least 2 characters.');return;}
     if(!cityBuildingTypes.some(([type])=>type===cityEditorType)){setNotice('Only public city facilities can be assigned by the administrator.');return;}
     setCityEditorBusy(true);
-    const colNo=Math.min(5,Math.max(0,Math.floor(px/(100/6))));\n    const rowNo=Math.min(5,Math.max(0,Math.floor(py/(100/6))));\n    const blockIndex=rowNo*6+colNo;\n    const street_id=blockIndex===2?'main_v_03':'alley_'+String((blockIndex-(blockIndex>2?1:0))*2+(px-colNo*(100/6)<100/12?1:2)).padStart(2,'0');\n    const existingAddressNumbers=cityStructures.filter(item=>item.street_id===street_id&&item.id!==cityEditor.record?.id).map(item=>Number(item.building_number)||0);\n    const building_number=cityEditor.record?.street_id===street_id?cityEditor.record.building_number:Math.max(0,...existingAddressNumbers)+1;\n    const payload={x:px,y:py,building_type:cityEditorType,display_name,street_id,building_number,updated_by:session.user.id,updated_at:new Date().toISOString()};
+    const colNo=Math.min(5,Math.max(0,Math.floor(px/(100/6))));
+    const rowNo=Math.min(5,Math.max(0,Math.floor(py/(100/6))));
+    const blockIndex=rowNo*6+colNo;
+    const street_id=blockIndex===2?'main_v_03':'alley_'+String((blockIndex-(blockIndex>2?1:0))*2+(px-colNo*(100/6)<100/12?1:2)).padStart(2,'0');
+    const existingAddressNumbers=cityStructures.filter(item=>item.street_id===street_id&&item.id!==cityEditor.record?.id).map(item=>Number(item.building_number)||0);
+    const building_number=cityEditor.record?.street_id===street_id?cityEditor.record.building_number:Math.max(0,...existingAddressNumbers)+1;
+    const payload={x:px,y:py,building_type:cityEditorType,display_name,street_id,building_number,updated_by:session.user.id,updated_at:new Date().toISOString()};
     const result=cityEditor.record
       ? await supabase.from('city_buildings').update(payload).eq('id',cityEditor.record.id)
       : await supabase.from('city_buildings').insert(payload);
