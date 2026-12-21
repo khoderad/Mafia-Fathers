@@ -5148,14 +5148,14 @@ export default function App() {
     if(display_name.length<2){setNotice('Building name must contain at least 2 characters.');return;}
     if(!cityBuildingTypes.some(([type])=>type===cityEditorType)){setNotice('Only public city facilities can be assigned by the administrator.');return;}
     setCityEditorBusy(true);
-    const payload={x:px,y:py,building_type:cityEditorType,display_name,updated_by:session.user.id,updated_at:new Date().toISOString()};
+    const colNo=Math.min(5,Math.max(0,Math.floor(px/(100/6))));\n    const rowNo=Math.min(5,Math.max(0,Math.floor(py/(100/6))));\n    const blockIndex=rowNo*6+colNo;\n    const street_id=blockIndex===2?'main_v_03':'alley_'+String((blockIndex-(blockIndex>2?1:0))*2+(px-colNo*(100/6)<100/12?1:2)).padStart(2,'0');\n    const existingAddressNumbers=cityStructures.filter(item=>item.street_id===street_id&&item.id!==cityEditor.record?.id).map(item=>Number(item.building_number)||0);\n    const building_number=cityEditor.record?.street_id===street_id?cityEditor.record.building_number:Math.max(0,...existingAddressNumbers)+1;\n    const payload={x:px,y:py,building_type:cityEditorType,display_name,street_id,building_number,updated_by:session.user.id,updated_at:new Date().toISOString()};
     const result=cityEditor.record
       ? await supabase.from('city_buildings').update(payload).eq('id',cityEditor.record.id)
       : await supabase.from('city_buildings').insert(payload);
     setCityEditorBusy(false);
     if(result.error){setNotice('Could not publish building: '+result.error.message);return;}
     setCityEditor(null);
-    const {data,error}=await supabase.from('city_buildings').select('*').order('y').order('x');
+    const {data,error}=await supabase.from('city_buildings').select('*,street:city_streets(label,street_type)').order('y').order('x');
     if(!error)setCityStructures((data||[]).filter(b=>publicCityBuildingTypes.includes(b.building_type)));
     setNotice('City building published to every player.');
   }
@@ -6686,7 +6686,7 @@ export default function App() {
           {showResidentialOwners && <div className="residential-unit-list">
             {residentialBusy && <p className="muted">UPDATING UNIT REGISTER...</p>}
             {residentialUnits.map(unit=><article className={"residential-unit-row "+(unit.owner_id?"unit-owned":"unit-available")} key={unit.id}>
-              <div className="residential-unit-main"><b>{unit.property_use==='shop'?'SHOP':'UNIT'} {String(unit.unit_number).padStart(2,'0')}</b><small>{unit.property_use==='shop'?'COMMERCIAL SPACE': 'FLOOR '+unit.floor_number+' · APT '+unit.unit_in_floor}</small>{(unit.property_use==='commercial'||unit.property_use==='shop'||unit.business_label)&&<small className="commercial-use-tag">{unit.business_label||'COMMERCIAL SPACE'}{unit.business_label?' · REGISTERED':' · AVAILABLE FOR BUSINESS'}</small>}</div>
+              <div className="residential-unit-main"><b>{unit.property_use==='shop'?'SHOP':'UNIT'} {String(unit.unit_number).padStart(2,'0')}</b><small>{unit.property_use==='shop'?'COMMERCIAL SPACE': 'FLOOR '+unit.floor_number+' · APT '+unit.unit_in_floor}</small><small>{selectedResidentialBuilding.street?.label||'ADDRESS PENDING'} · #{String(selectedResidentialBuilding.building_number||'').padStart(2,'0')} · UNIT {String(unit.unit_number).padStart(2,'0')}</small>{(unit.property_use==='commercial'||unit.property_use==='shop'||unit.business_label)&&<small className="commercial-use-tag">{unit.business_label||'COMMERCIAL SPACE'}{unit.business_label?' · REGISTERED':' · AVAILABLE FOR BUSINESS'}</small>}</div>
               <div className="residential-unit-owner"><strong>$ {Number(unit.price).toLocaleString('en-US')}</strong><small>{unit.owner_id===session.user.id?'YOUR PROPERTY':unit.owner_id?(unit.owner_username||'PLAYER'):'AVAILABLE'}</small></div>
               {unit.owner_id===session.user.id?<div className="residential-unit-actions">{selectedResidentialBuilding.building_type!=='commercial'&&unit.property_use==='residential'&&<button className="residential-buy-button office-convert-button" disabled={residentialBusy||economyMode!=='wallet'} onClick={()=>convertResidentialUnitToOffice(unit)}>CONVERT TO OFFICE</button>}<button className="residential-buy-button" disabled={residentialBusy} onClick={()=>sellResidentialUnit(unit)}>SELL</button></div>:<button className={'residential-buy-button '+(unit.owner_id?'is-owned':'')} disabled={Boolean(unit.owner_id)||residentialBusy||cash<Number(unit.price)} onClick={()=>purchaseResidentialUnit(unit)}>{unit.owner_id?'SOLD':cash<Number(unit.price)?'LOCKED':'BUY'}</button>}
             </article>)}
