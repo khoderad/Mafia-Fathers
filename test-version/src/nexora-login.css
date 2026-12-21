@@ -1,155 +1,26 @@
-.nexora-login-screen{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;overflow:auto;min-height:100dvh;color:#f5fbff;font-family:Arial,sans-serif;background:linear-gradient(180deg,#0b4679,#071a36)}
-.nexora-login-world{position:absolute;inset:0;overflow:hidden;background:linear-gradient(135deg,#0b4679,#071a36)}
-.nexora-login-world>div{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
-.nexora-login-world canvas{width:100%!important;height:100%!important;display:block!important}
-.nexora-login-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,20,45,.38),rgba(0,18,42,.08) 50%,rgba(0,20,45,.38)),linear-gradient(0deg,rgba(1,13,30,.48),transparent 40%,rgba(1,13,30,.25));pointer-events:none}
-.nexora-language-wrap{position:absolute;top:24px;right:26px;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 16px;border:1px solid #68cfff;border-radius:28px;background:rgba(0,58,112,.82);box-shadow:0 0 18px #00aaff55;font-size:20px}
-.nexora-language-wrap select{appearance:none;border:0;outline:0;background:transparent;color:#fff;font-size:15px;font-weight:700;cursor:pointer}.nexora-language-wrap option{color:#102b48}
-.nexora-login-content{position:relative;z-index:1;width:min(660px,calc(100% - 28px));display:flex;flex-direction:column;align-items:center;padding:46px 0 25px}
-.nexora-login-brand{width:min(560px,100%);display:flex;flex-direction:column;align-items:center;margin-bottom:16px;filter:drop-shadow(0 9px 14px #00132d99)}
-.nexora-brand-emblem{display:block;width:100%;height:auto;max-height:190px;overflow:visible}
-.nexora-login-brand>p{margin:0;color:#e8f7ff;font-size:14px;font-weight:900;letter-spacing:0;text-shadow:0 2px 8px #001b3a}
-.nexora-login-panel{width:min(590px,100%);box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:24px 30px 18px;border:1.5px solid #72d9ff;border-radius:28px;background:linear-gradient(145deg,rgba(16,93,154,.72),rgba(3,37,83,.86));box-shadow:0 0 0 1px #8ee5ff44,0 0 34px #00aaff66,inset 0 1px 18px #d5f5ff2b;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.nexora-login-field{height:58px;min-width:0;display:flex;align-items:center;gap:15px;padding:0 15px;border:1px solid #79cfff;border-radius:18px;background:rgba(0,37,83,.74);box-shadow:inset 0 2px 8px #001a3a66}
-.nexora-field-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:10px;background:rgba(112,202,255,.17);color:#e4f7ff;font-size:27px}
-.nexora-login-field input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font-size:17px}.nexora-login-field input::placeholder{color:#d7eaff;opacity:.92}.nexora-password-eye{color:#d9f3ff;font-size:24px}
-.nexora-login-primary,.nexora-login-register,.nexora-login-secondary{height:60px;border-radius:19px;font-size:20px;font-weight:900;cursor:pointer}
-.nexora-login-primary{display:flex;align-items:center;justify-content:center;gap:12px;border:2px solid #80e6ff;color:#fff;background:linear-gradient(180deg,#13c8ff,#0060ed 72%,#0346b9);box-shadow:0 0 20px #00aaff99,inset 0 2px 4px #fff8;text-shadow:0 2px 4px #00408b}.nexora-login-primary:disabled{opacity:.65;cursor:wait}
-.nexora-login-or{display:flex;align-items:center;justify-content:center;gap:18px;color:#fff;font-weight:800;font-size:15px}.nexora-login-or i{height:1px;flex:1;background:linear-gradient(90deg,transparent,#9bdfff)}.nexora-login-or i:last-child{transform:scaleX(-1)}
-.nexora-login-register{display:flex;align-items:center;justify-content:center;gap:12px;border:2px solid #a6ff61;color:#fff;background:linear-gradient(180deg,#69ed25,#0c9d09 78%,#08700b);box-shadow:0 0 17px #4aff3d77,inset 0 2px 4px #fff8;text-shadow:0 2px 4px #155d08}
-.nexora-login-secondary{border:1px solid #8bdcff;background:#0a4b83;color:#fff}.nexora-login-forgot{align-self:flex-start;border:0;background:transparent;color:#f1f8ff;font-size:14px;font-weight:700;padding:3px 8px;cursor:pointer;text-shadow:0 1px 5px #001a35}
-.nexora-login-message{margin:2px 0 0;padding:9px 12px;border:1px solid #9edfff66;border-radius:10px;background:#001d3e99;color:#fff;text-align:center;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
-.nexora-login-version{position:absolute;left:18px;bottom:18px;z-index:2;display:flex;align-items:center;gap:12px;padding:9px 17px;border:1px solid #8bdcff;border-radius:28px;background:rgba(0,65,122,.78);box-shadow:0 0 15px #00aaff55}.nexora-login-version>span{font-size:30px}.nexora-login-version b,.nexora-login-version small{display:block}.nexora-login-version b{font-size:14px}.nexora-login-version small{font-size:11px;margin-top:3px;color:#d9edff}
-.nexora-login-footer{position:absolute;right:24px;bottom:25px;z-index:2;margin:0;font-size:17px;font-weight:900;font-style:italic;text-shadow:0 2px 8px #00152d}.nexora-login-footer i{display:block;width:90%;height:4px;margin:6px auto 0;background:#ffca45;transform:skewX(-35deg);border-radius:8px}
-@media(max-width:700px){.nexora-language-wrap{top:12px;right:12px;padding:7px 11px;font-size:17px}.nexora-login-content{width:calc(100% - 24px);padding:56px 0 82px}.nexora-login-brand{margin-bottom:10px}.nexora-brand-emblem{max-height:125px}.nexora-login-brand>p{font-size:9px;letter-spacing:2.5px}.nexora-login-panel{padding:16px 13px 13px;gap:10px;border-radius:20px}.nexora-login-field{height:49px;gap:10px;padding:0 9px;border-radius:13px}.nexora-field-icon{width:34px;height:34px;flex-basis:34px;font-size:21px}.nexora-login-field input{font-size:14px}.nexora-login-primary,.nexora-login-register,.nexora-login-secondary{height:50px;border-radius:14px;font-size:16px}.nexora-login-forgot{font-size:12px}.nexora-login-version{left:10px;bottom:10px;padding:6px 10px;gap:7px}.nexora-login-version>span{font-size:23px}.nexora-login-version b{font-size:11px}.nexora-login-version small{font-size:9px}.nexora-login-footer{right:10px;bottom:17px;font-size:11px;max-width:45%;text-align:right}}
-@media(max-height:700px) and (min-width:701px){.nexora-login-content{padding:15px 0}.nexora-brand-emblem{max-height:120px}.nexora-login-panel{padding:14px 22px;gap:8px}.nexora-login-field{height:48px}.nexora-login-primary,.nexora-login-register{height:49px}}
-
-
-/* Landscape phones and short landscape viewports: keep the form clear of corner labels. */
-@media (orientation: landscape) and (max-height: 600px) {
-  .nexora-login-screen{align-items:flex-start;justify-content:center;overflow-y:auto;overflow-x:hidden}
-  .nexora-login-content{width:min(560px,calc(100% - 32px));padding:7px 0 58px;flex:0 0 auto}
-  .nexora-login-brand{width:min(330px,72%);margin-bottom:5px}
-  .nexora-brand-emblem{max-height:76px}
-  .nexora-login-brand>p{font-size:10px;letter-spacing:0;margin-top:1px}
-  .nexora-login-panel{width:50%;max-width:420px;min-width:280px;align-self:center;padding:10px 16px 8px;gap:6px;border-radius:18px}
-  .nexora-login-field{height:36px;gap:8px;padding:0 9px;border-radius:11px}
-  .nexora-field-icon{width:27px;height:27px;flex-basis:27px;font-size:18px;border-radius:7px}
-  .nexora-login-field input{font-size:13px}
-  .nexora-password-eye{font-size:19px}
-  .nexora-login-primary,.nexora-login-register,.nexora-login-secondary{height:38px;border-radius:11px;font-size:15px}
-  .nexora-login-or{font-size:12px;gap:10px}
-  .nexora-login-forgot{font-size:11px;padding:1px 5px}
-  .nexora-login-version{left:10px;bottom:7px;padding:4px 9px;gap:6px}
-  .nexora-login-version>span{font-size:19px}
-  .nexora-login-version b{font-size:10px}
-  .nexora-login-version small{font-size:8px;margin-top:1px}
-  .nexora-login-footer{right:10px;bottom:10px;max-width:38%;font-size:11px}
-  .nexora-login-footer i{height:3px;margin-top:4px}
-}
-@media (orientation: landscape) and (max-height: 420px) {
-  .nexora-login-content{padding-top:4px;padding-bottom:49px}
-  .nexora-login-brand{width:min(270px,60%);margin-bottom:2px}
-  .nexora-brand-emblem{max-height:58px}
-  .nexora-login-brand>p{font-size:9px}
-  .nexora-login-panel{padding:7px 13px 6px;gap:5px}
-  .nexora-login-field{height:32px}
-  .nexora-field-icon{width:23px;height:23px;flex-basis:23px;font-size:15px}
-  .nexora-login-primary,.nexora-login-register,.nexora-login-secondary{height:33px;font-size:13px}
-  .nexora-login-or{font-size:10px}
-  .nexora-login-forgot{font-size:10px}
-}
-
-
-/* Login visual refresh: restrained glass surfaces and high-contrast actions. */
-.nexora-language-wrap{
-  border:1px solid rgba(205,239,255,.42);
-  background:rgba(224,244,255,.16);
-  box-shadow:0 8px 28px rgba(0,20,48,.18),inset 0 1px 0 rgba(255,255,255,.22);
-  backdrop-filter:blur(18px) saturate(145%);
-  -webkit-backdrop-filter:blur(18px) saturate(145%);
-}
-.nexora-login-panel{
-  border:1px solid rgba(210,240,255,.48);
-  background:rgba(225,243,255,.17);
-  box-shadow:0 12px 38px rgba(0,16,42,.22),inset 0 1px 0 rgba(255,255,255,.2);
-  backdrop-filter:blur(22px) saturate(150%);
-  -webkit-backdrop-filter:blur(22px) saturate(150%);
-}
-.nexora-login-primary{
-  border:1px solid rgba(215,246,255,.85);
-  color:#fff;
-  background:linear-gradient(180deg,#75d8ff 0%,#38b9f4 55%,#1596df 100%);
-  box-shadow:0 5px 18px rgba(30,165,235,.3),inset 0 1px 0 rgba(255,255,255,.55);
-  text-shadow:0 1px 2px rgba(0,72,125,.3);
-}
-.nexora-login-register{
-  border:1px solid rgba(255,255,255,.9);
-  color:#167fc0;
-  background:linear-gradient(180deg,#fff 0%,#edf8ff 100%);
-  box-shadow:0 5px 16px rgba(0,25,60,.18),inset 0 1px 0 #fff;
-  text-shadow:none;
-}
-.nexora-login-version{
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  gap:3px;
-  padding:0;
-  border:0;
-  border-radius:0;
-  background:transparent;
-  box-shadow:none;
-  color:#fff;
-  text-shadow:0 2px 8px rgba(0,15,35,.75);
-}
-.nexora-login-version b{font-size:15px;letter-spacing:1.8px;font-weight:900}
-.nexora-login-version small{font-size:11px;margin-top:0;color:rgba(239,249,255,.9)}
-@media(max-width:700px){
-  .nexora-login-version{padding:0;gap:2px}
-  .nexora-login-version b{font-size:12px;letter-spacing:1.2px}
-  .nexora-login-version small{font-size:9px}
-}
-@media (orientation:landscape) and (max-height:600px){
-  .nexora-login-version{padding:0;gap:2px}
-  .nexora-login-version b{font-size:11px}
-  .nexora-login-version small{font-size:8px}
-}
-
-
-/* Compact language selector anchored to the upper-right screen corner. */
-.nexora-language-wrap{
-  top:8px;
-  right:8px;
-  left:auto;
-  gap:5px;
-  padding:5px 8px;
-  border-radius:16px;
-  font-size:10px;
-}
-.nexora-language-wrap select{
-  font-size:8px;
-  line-height:1.2;
-}
-@media(max-width:700px){
-  .nexora-language-wrap{
-    top:8px;
-    right:8px;
-    left:auto;
-    gap:5px;
-    padding:4px 7px;
-    border-radius:14px;
-    font-size:9px;
-  }
-  .nexora-language-wrap select{font-size:8px}
-}
-@media (orientation:landscape) and (max-height:600px){
-  .nexora-language-wrap{
-    top:7px;
-    right:7px;
-    gap:4px;
-    padding:4px 7px;
-    font-size:9px;
-  }
-  .nexora-language-wrap select{font-size:8px}
-}
+.nexora-login-screen{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;overflow:auto;min-height:100dvh;color:#f5fbff;font-family:Arial,sans-serif;background:#0876c7}
+.nexora-login-world{position:absolute;inset:0;background-image:url('/6668D026-9BFC-4AB3-A4B6-E81F973E295B.png');background-size:cover;background-position:center center;background-repeat:no-repeat}
+.nexora-login-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,20,45,.22),rgba(0,18,42,.03) 50%,rgba(0,20,45,.22)),linear-gradient(0deg,rgba(1,13,30,.28),transparent 44%,rgba(1,13,30,.12));pointer-events:none}
+.nexora-language-wrap{position:absolute;top:14px;right:16px;z-index:3;display:flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid rgba(220,244,255,.45);border-radius:24px;background:rgba(220,240,255,.2);box-shadow:0 6px 22px rgba(0,20,48,.15);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);font-size:12px}
+.nexora-language-wrap select{appearance:none;border:0;outline:0;background:transparent;color:#fff;font-size:12px;font-weight:800;cursor:pointer}.nexora-language-wrap option{color:#102b48}
+.nexora-login-content{position:relative;z-index:1;width:min(560px,calc(100% - 28px));display:flex;flex-direction:column;align-items:center;padding:35px 0 58px}
+.nexora-login-brand{width:min(420px,100%);display:flex;flex-direction:column;align-items:center;margin-bottom:12px;filter:drop-shadow(0 8px 12px rgba(0,20,50,.5))}
+.nexora-auth-logo{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:.83;padding:8px 28px 13px;min-width:245px;border:3px solid #65d8ff;border-radius:20px 20px 34px 34px;background:linear-gradient(160deg,rgba(5,61,125,.96),rgba(0,119,190,.94) 55%,rgba(3,34,81,.98));box-shadow:0 7px 0 #052b5b,0 12px 25px rgba(0,20,50,.42),inset 0 2px 0 rgba(255,255,255,.55);transform:perspective(500px) rotateX(3deg)}
+.nexora-auth-logo span{font-size:clamp(36px,6vw,58px);font-weight:1000;letter-spacing:-2px;color:#f5fbff;-webkit-text-stroke:1px #174c8a;text-shadow:0 3px 0 #5287bc,0 5px 8px #001c46}
+.nexora-auth-logo strong{margin-top:5px;font-size:clamp(29px,4.7vw,43px);font-weight:1000;letter-spacing:5px;color:#ffd44f;-webkit-text-stroke:1px #9b5b0a;text-shadow:0 3px 0 #79430a,0 5px 8px #001c46}
+.nexora-login-panel{width:min(520px,100%);box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:22px 26px 20px;border:1px solid rgba(224,246,255,.62);border-radius:28px;background:rgba(225,243,255,.22);box-shadow:0 12px 38px rgba(0,16,42,.28),inset 0 1px 0 rgba(255,255,255,.35);backdrop-filter:blur(20px) saturate(155%);-webkit-backdrop-filter:blur(20px) saturate(155%)}
+.nexora-login-field{height:58px;min-width:0;display:flex;align-items:center;gap:13px;padding:0 13px;border:1px solid rgba(221,243,255,.22);border-radius:30px;background:rgba(18,65,103,.48);box-shadow:inset 0 2px 8px rgba(0,20,48,.16)}
+.nexora-field-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:9px;background:rgba(239,249,255,.94);color:#345b79;font-size:23px}
+.nexora-login-field input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font-size:17px}.nexora-login-field input::placeholder{color:#edf7ff;opacity:.92}
+.nexora-login-primary,.nexora-login-register,.nexora-login-secondary{min-height:56px;border-radius:30px;font-size:19px;font-weight:900;cursor:pointer}
+.nexora-login-primary{display:flex;align-items:center;justify-content:center;border:1px solid rgba(215,246,255,.9);color:#fff;background:linear-gradient(180deg,#19c4ff 0%,#078ff0 55%,#0870df 100%);box-shadow:0 5px 18px rgba(0,123,238,.36),inset 0 1px 0 rgba(255,255,255,.6);text-shadow:0 1px 2px rgba(0,72,125,.3)}
+.nexora-login-primary:disabled{opacity:.65;cursor:wait}
+.nexora-login-register{display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.95);color:#167fc0;background:linear-gradient(180deg,#fff 0%,#edf8ff 100%);box-shadow:0 5px 16px rgba(0,25,60,.18),inset 0 1px 0 #fff}
+.nexora-login-secondary{border:1px solid rgba(230,248,255,.75);background:rgba(17,91,145,.65);color:#fff}
+.nexora-login-forgot{align-self:flex-end;border:0;background:transparent;color:#53dcff;font-size:14px;font-weight:800;padding:0 4px;cursor:pointer;text-shadow:0 1px 5px #00345b}
+.nexora-login-message{margin:2px 0 0;padding:9px 12px;border:1px solid rgba(220,245,255,.5);border-radius:12px;background:rgba(0,35,70,.5);color:#fff;text-align:center;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.nexora-login-version{position:absolute;left:20px;bottom:18px;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:3px;color:#fff;text-shadow:0 2px 8px rgba(0,15,35,.75)}
+.nexora-login-version b{font-size:15px;letter-spacing:1.8px;font-weight:900}.nexora-login-version small{font-size:11px;color:rgba(239,249,255,.95)}
+.nexora-auth-resend{align-self:center;text-align:center;font-size:11px;color:#fff}
+@media(max-width:700px){.nexora-login-world{background-position:center center}.nexora-login-shade{background:linear-gradient(0deg,rgba(0,20,48,.38),rgba(0,24,55,.05) 58%,rgba(0,20,48,.16))}.nexora-language-wrap{top:9px;right:9px;padding:5px 8px}.nexora-login-content{width:calc(100% - 26px);padding:48px 0 68px}.nexora-login-brand{margin-bottom:11px}.nexora-auth-logo{min-width:205px;padding:7px 22px 11px;border-radius:16px 16px 26px 26px}.nexora-auth-logo span{font-size:42px}.nexora-auth-logo strong{font-size:32px}.nexora-login-panel{padding:16px 13px 15px;gap:10px;border-radius:23px}.nexora-login-field{height:49px;gap:10px;padding:0 10px}.nexora-field-icon{width:30px;height:30px;flex-basis:30px;font-size:20px}.nexora-login-field input{font-size:14px}.nexora-login-primary,.nexora-login-register,.nexora-login-secondary{min-height:49px;font-size:16px}.nexora-login-forgot{font-size:12px}.nexora-login-version{left:12px;bottom:10px}.nexora-login-version b{font-size:11px}.nexora-login-version small{font-size:9px}}
+@media(orientation:landscape) and (max-height:600px){.nexora-login-screen{align-items:flex-start}.nexora-login-content{width:min(450px,calc(100% - 28px));padding:8px 0 48px}.nexora-auth-logo{min-width:155px;padding:5px 18px 8px}.nexora-auth-logo span{font-size:30px}.nexora-auth-logo strong{font-size:23px}.nexora-login-brand{margin-bottom:6px}.nexora-login-panel{width:min(390px,100%);padding:9px 14px;gap:6px;border-radius:18px}.nexora-login-field{height:34px}.nexora-field-icon{width:24px;height:24px;flex-basis:24px;font-size:16px}.nexora-login-field input{font-size:12px}.nexora-login-primary,.nexora-login-register,.nexora-login-secondary{min-height:35px;font-size:13px}.nexora-login-forgot{font-size:10px}.nexora-login-version{left:9px;bottom:7px}.nexora-login-version b{font-size:10px}.nexora-login-version small{font-size:8px}}
