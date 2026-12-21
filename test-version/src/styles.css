@@ -5991,3 +5991,57 @@
     font-size:4.5px!important;
   }
 }
+
+
+/* Live Nexora chat: authenticated message stream and account sign-in. */
+.landscape-preview-app .mf-preview-chat-account{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  color:#bcd3e2;font-size:9px;flex:0 0 auto;
+}
+.landscape-preview-app .mf-preview-chat-account>span{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.landscape-preview-app .mf-preview-chat-account>button{
+  flex:0 0 auto;padding:4px 7px;border:1px solid #a8c3d144;border-radius:7px;
+  background:#ffffff0b;color:#c5d5df;font-size:8px;font-weight:800;
+}
+.landscape-preview-app .mf-preview-chat-messages{
+  align-items:stretch;justify-content:flex-start;flex-direction:column;gap:7px;
+}
+.landscape-preview-app .mf-preview-chat-message{
+  align-self:flex-start;max-width:90%;padding:8px 10px;border:1px solid #a8c3d133;
+  border-radius:10px 10px 10px 3px;background:#ffffff0d;overflow-wrap:anywhere;
+}
+.landscape-preview-app .mf-preview-chat-message.mine{
+  align-self:flex-end;border-color:#d4b77b66;border-radius:10px 10px 3px 10px;
+  background:#b58d4c22;
+}
+.landscape-preview-app .mf-preview-chat-message>b{
+  display:block;color:#f0d39a;font-size:9px;margin-bottom:3px;
+}
+.landscape-preview-app .mf-preview-chat-message>p{
+  margin:0;color:#f0f3f5;font-size:11px;line-height:1.55;white-space:pre-wrap;
+}
+.landscape-preview-app .mf-preview-chat-message>time{
+  display:block;margin-top:4px;color:#aab8c2;font-size:8px;text-align:right;
+}
+.landscape-preview-app .mf-preview-chat-auth{
+  flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:9px;
+}
+.landscape-preview-app .mf-preview-chat-auth>p{
+  margin:0 0 4px;color:#d4e0e8;font-size:11px;line-height:1.8;text-align:center;
+}
+.landscape-preview-app .mf-preview-chat-auth>input{
+  box-sizing:border-box;width:100%;height:38px;padding:0 10px;border:1px solid #a8c3d144;
+  border-radius:9px;background:#ffffff0c;color:#f2f5f7;font-size:11px;
+}
+.landscape-preview-app .mf-preview-chat-auth>button{
+  min-height:38px;border:1px solid #b79b6a;border-radius:9px;
+  background:#8d7042;color:#fff0d0;font-size:10px;font-weight:800;
+}
+.landscape-preview-app .mf-preview-chat-auth>small,
+.landscape-preview-app .mf-preview-chat-error{
+  margin:0;color:#ffb8a8;font-size:9px;line-height:1.6;overflow-wrap:anywhere;
+}
+.landscape-preview-app .mf-preview-chat-auth>button:disabled,
+.landscape-preview-app .mf-preview-chat-compose>button:disabled{opacity:.5}
