@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CityMap } from './App.jsx';
 import ThreeCityPreview from './ThreeCityPreview.jsx';
+import { supabase } from './supabaseClient';
 
 const noAction = () => {};
 const readLevels = () => {
@@ -27,11 +28,156 @@ export default function LandscapePreview() {
   const [propertyAction, setPropertyAction] = useState(null);
   const [transferUsername, setTransferUsername] = useState('');
   const [chatTab, setChatTab] = useState('family');
+  const [chatSession, setChatSession] = useState(null);
+  const [chatProfile, setChatProfile] = useState(null);
+  const [chatFamily, setChatFamily] = useState(null);
+  const [chatMessages, setChatMessages] = useState([]);
+  const [chatDraft, setChatDraft] = useState('');
+  const [chatEmail, setChatEmail] = useState('');
+  const [chatPassword, setChatPassword] = useState('');
+  const [chatAuthBusy, setChatAuthBusy] = useState(false);
+  const [chatBusy, setChatBusy] = useState(false);
+  const [chatLoading, setChatLoading] = useState(false);
+  const [chatError, setChatError] = useState('');
   const [themeMode, setThemeMode] = useState(() => localStorage.getItem('mf-theme-mode') || 'auto');
   const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('mf-sound-enabled') !== 'false');
   const [soundLevels, setSoundLevels] = useState(readLevels);
   const [language, setLanguage] = useState(() => localStorage.getItem('mf-language') || 'fa');
   const fa = language === 'fa';
+
+  useEffect(() => {
+    if (!supabase) return undefined;
+    let alive = true;
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!alive) return;
+      if (error) setChatError(error.message);
+      setChatSession(data?.session || null);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setChatSession(session || null);
+      if (!session) {
+        setChatProfile(null);
+        setChatFamily(null);
+        setChatMessages([]);
+      }
+    });
+    return () => { alive = false; subscription.unsubscribe(); };
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    async function loadChatIdentity() {
+      if (!supabase || !chatSession?.user?.id) {
+        setChatProfile(null);
+        setChatFamily(null);
+        return;
+      }
+      const userId = chatSession.user.id;
+      const [{ data: profile }, { data: membership, error: membershipError }] = await Promise.all([
+        supabase.from('profiles').select('id,username').eq('id', userId).maybeSingle(),
+        supabase.from('family_memberships').select('family_id,role').eq('user_id', userId).maybeSingle()
+      ]);
+      if (!alive) return;
+      setChatProfile(profile || { id: userId, username: chatSession.user.email?.split('@')[0] || 'PLAYER' });
+      if (membershipError) {
+        setChatError(membershipError.message);
+        setChatFamily(null);
+        return;
+      }
+      if (!membership?.family_id) {
+        setChatFamily(null);
+        return;
+      }
+      const { data: family, error } = await supabase.from('families').select('id,name').eq('id', membership.family_id).maybeSingle();
+      if (!alive) return;
+      if (error) setChatError(error.message);
+      setChatFamily(family ? { ...family, role: membership.role } : null);
+    }
+    loadChatIdentity();
+    return () => { alive = false; };
+  }, [chatSession?.user?.id]);
+
+  useEffect(() => {
+    if (!supabase || !chatOpen || !chatSession?.user?.id) return undefined;
+    let alive = true;
+    async function loadMessages() {
+      if (chatTab === 'family' && !chatFamily?.id) {
+        setChatMessages([]);
+        setChatLoading(false);
+        return;
+      }
+      setChatLoading(true);
+      let query = supabase.from('player_chat_messages')
+        .select('id,sender_id,channel,family_id,body,created_at')
+        .eq('channel', chatTab)
+        .order('created_at', { ascending: false })
+        .limit(80);
+      query = chatTab === 'global' ? query.is('family_id', null) : query.eq('family_id', chatFamily.id);
+      const { data, error } = await query;
+      if (!alive) return;
+      if (error) {
+        setChatError(error.message);
+        setChatLoading(false);
+        return;
+      }
+      const rows = data || [];
+      const senderIds = [...new Set(rows.map(row => row.sender_id))];
+      const { data: senders, error: senderError } = senderIds.length
+        ? await supabase.from('profiles').select('id,username').in('id', senderIds)
+        : { data: [], error: null };
+      if (!alive) return;
+      if (senderError) setChatError(senderError.message);
+      const names = Object.fromEntries((senders || []).map(sender => [sender.id, sender.username]));
+      setChatMessages(rows.reverse().map(row => ({
+        ...row,
+        username: names[row.sender_id] || (row.sender_id === chatSession.user.id ? chatProfile?.username : 'PLAYER') || 'PLAYER'
+      })));
+      setChatLoading(false);
+    }
+    loadMessages();
+    const channel = supabase.channel('nexora-preview-chat-' + chatTab + '-' + (chatTab === 'family' ? chatFamily?.id || 'none' : 'global'))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'player_chat_messages' }, () => loadMessages())
+      .subscribe();
+    return () => { alive = false; supabase.removeChannel(channel); };
+  }, [chatOpen, chatTab, chatSession?.user?.id, chatFamily?.id, chatProfile?.username]);
+
+  async function signInForChat(event) {
+    event.preventDefault();
+    if (!supabase || chatAuthBusy) return;
+    setChatAuthBusy(true);
+    setChatError('');
+    const { error } = await supabase.auth.signInWithPassword({
+      email: chatEmail.trim(),
+      password: chatPassword
+    });
+    setChatAuthBusy(false);
+    if (error) setChatError(error.message);
+    else setChatPassword('');
+  }
+
+  async function sendChatMessage(event) {
+    event.preventDefault();
+    const body = chatDraft.trim();
+    if (!supabase || !chatSession?.user?.id || !body || chatBusy || body.length > 1000) return;
+    if (chatTab === 'family' && !chatFamily?.id) {
+      setChatError(fa ? 'برای استفاده از چت فمیلی ابتدا عضو یک خانواده شو.' : 'Join a family to use Family Chat.');
+      return;
+    }
+    setChatBusy(true);
+    setChatError('');
+    const { error } = await supabase.from('player_chat_messages').insert({
+      sender_id: chatSession.user.id,
+      channel: chatTab,
+      family_id: chatTab === 'family' ? chatFamily.id : null,
+      body
+    });
+    setChatBusy(false);
+    if (error) {
+      setChatError(error.message);
+      return;
+    }
+    setChatDraft('');
+  }
 
   useEffect(() => { localStorage.setItem('mf-theme-mode', themeMode); }, [themeMode]);
   useEffect(() => { localStorage.setItem('mf-sound-enabled', String(soundEnabled)); }, [soundEnabled]);
@@ -202,13 +348,42 @@ export default function LandscapePreview() {
           <button type="button" className={chatTab==='family'?'active':''} onClick={() => setChatTab('family')}>{fa?'چت فمیلی':'FAMILY CHAT'}</button>
           <button type="button" className={chatTab==='global'?'active':''} onClick={() => setChatTab('global')}>{fa?'چت گلوبال':'GLOBAL CHAT'}</button>
         </div>
-        <div className="mf-preview-chat-messages">
-          <p className="mf-preview-chat-unavailable">{fa?'این نسخه پیش‌نمایش به سرور و حساب بازیکن متصل نیست. چت واقعی پس از اتصال نسخه آنلاین فعال می‌شود.':'This preview is not connected to player accounts or the live chat server. Live chat becomes available in the connected game build.'}</p>
-        </div>
-        <form className="mf-preview-chat-compose" onSubmit={e=>e.preventDefault()}>
-          <input disabled placeholder={fa?'چت در پیش‌نمایش غیرفعال است':'Chat unavailable in preview'} />
-          <button type="submit" disabled>{fa?'ارسال':'SEND'}</button>
-        </form>
+        {!chatSession ? (
+          <form className="mf-preview-chat-auth" onSubmit={signInForChat}>
+            <p>{fa?'برای ارسال و دریافت پیام، وارد حساب بازیکن خودت شو.':'Sign in to your player account to send and receive messages.'}</p>
+            <input type="email" autoComplete="email" value={chatEmail} onChange={e=>setChatEmail(e.target.value)} placeholder={fa?'ایمیل حساب':'Account email'} required />
+            <input type="password" autoComplete="current-password" value={chatPassword} onChange={e=>setChatPassword(e.target.value)} placeholder={fa?'رمز عبور':'Password'} required />
+            <button type="submit" disabled={chatAuthBusy || !chatEmail.trim() || !chatPassword}>{chatAuthBusy?(fa?'در حال ورود…':'SIGNING IN…'):(fa?'ورود به چت':'SIGN IN TO CHAT')}</button>
+            {chatError && <small role="alert">{chatError}</small>}
+          </form>
+        ) : (
+          <>
+            <div className="mf-preview-chat-account">
+              <span>{chatProfile?.username || chatSession.user.email}</span>
+              <button type="button" onClick={async()=>{await supabase.auth.signOut();setChatError('');}}>{fa?'خروج':'SIGN OUT'}</button>
+            </div>
+            <div className="mf-preview-chat-messages">
+              {chatTab==='family' && !chatFamily ? (
+                <p className="mf-preview-chat-unavailable">{fa?'برای استفاده از چت فمیلی باید عضو یک خانواده باشی.':'Join a family to unlock Family Chat.'}</p>
+              ) : chatLoading && !chatMessages.length ? (
+                <p className="mf-preview-chat-unavailable">{fa?'در حال دریافت پیام‌ها…':'Loading messages…'}</p>
+              ) : chatMessages.length ? chatMessages.map(message => (
+                <article className={'mf-preview-chat-message '+(message.sender_id===chatSession.user.id?'mine':'')} key={message.id}>
+                  <b>{message.username}</b>
+                  <p>{message.body}</p>
+                  <time>{new Date(message.created_at).toLocaleTimeString(fa?'fa-IR':undefined,{hour:'2-digit',minute:'2-digit'})}</time>
+                </article>
+              )) : (
+                <p className="mf-preview-chat-unavailable">{fa?'هنوز پیامی وجود ندارد. اولین پیام را بفرست.':'No messages yet. Start the conversation.'}</p>
+              )}
+            </div>
+            {chatError && <p className="mf-preview-chat-error" role="alert">{chatError}</p>}
+            <form className="mf-preview-chat-compose" onSubmit={sendChatMessage}>
+              <input value={chatDraft} onChange={e=>setChatDraft(e.target.value)} maxLength={1000} placeholder={fa?'پیامت را بنویس…':'Write a message…'} disabled={chatTab==='family'&&!chatFamily} />
+              <button type="submit" disabled={chatBusy || !chatDraft.trim() || (chatTab==='family'&&!chatFamily)}>{chatBusy?(fa?'…':'…'):(fa?'ارسال':'SEND')}</button>
+            </form>
+          </>
+        )}
       </aside>}
 
       {settingsOpen && <div className="mf-settings-overlay" onMouseDown={e => { if (e.target === e.currentTarget) setSettingsOpen(false); }}>
