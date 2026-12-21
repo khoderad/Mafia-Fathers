@@ -6,7 +6,7 @@ const labels = {
   fa: {
     email: 'ایمیل شما', password: 'رمز عبور شما', login: 'ورود', register: 'ایجاد حساب جدید',
     forgot: 'رمز عبور را فراموش کرده‌اید؟', back: 'بازگشت به ورود', username: 'نام بازیکن',
-    family: 'نام خانواده', send: 'ارسال لینک بازیابی', wait: 'لطفاً صبر کنید…',
+    send: 'ارسال لینک بازیابی', wait: 'لطفاً صبر کنید…',
     resend: 'ارسال مجدد ایمیل تأیید', resendHint: 'ایمیل تأیید را دریافت نکرده‌اید؟',
     version: 'نسخه ۱.۰.۰', checkEmail: 'برای ادامه، ایمیل خود را بررسی کنید.',
     created: 'حساب ساخته شد. ایمیل خود را برای تأیید بررسی کنید.',
@@ -16,7 +16,7 @@ const labels = {
   en: {
     email: 'Email Address', password: 'Password', login: 'Sign In', register: 'Create Account',
     forgot: 'Forgot Password?', back: 'Back to Sign In', username: 'Player Name',
-    family: 'Family Name', send: 'Send Reset Link', wait: 'Please wait…',
+    send: 'Send Reset Link', wait: 'Please wait…',
     resend: 'Resend confirmation', resendHint: "Didn't receive the confirmation email?",
     version: 'Version 1.0.0', checkEmail: 'Check your email for the next step.',
     created: 'Account created. Check your email to confirm it.',
@@ -31,7 +31,6 @@ export default function AuthGate() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
-  const [familyName, setFamilyName] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const t = labels[language] || labels.fa;
@@ -69,7 +68,7 @@ export default function AuthGate() {
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(), password,
           options: {
-            data: { username: cleanUsername, family_name: familyName.trim() || 'New Family' },
+            data: { username: cleanUsername, family_name: 'New Family' },
             emailRedirectTo: window.location.origin + '/',
           },
         });
@@ -102,7 +101,6 @@ export default function AuthGate() {
       <form className="nexora-login-panel nexora-auth-panel" onSubmit={submit}>
         {mode === 'register' && <>
           <label className="nexora-login-field"><span className="nexora-field-icon">♟</span><input value={username} onChange={e=>setUsername(e.target.value)} placeholder={t.username} minLength={3} maxLength={24} autoComplete="username" required /></label>
-          <label className="nexora-login-field"><span className="nexora-field-icon">⌂</span><input value={familyName} onChange={e=>setFamilyName(e.target.value)} placeholder={t.family} maxLength={32} /></label>
         </>}
         <label className="nexora-login-field">
           <span className="nexora-field-icon">✉</span>
