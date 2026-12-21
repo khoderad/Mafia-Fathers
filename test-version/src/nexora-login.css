@@ -23,3 +23,39 @@
 .nexora-login-footer{position:absolute;right:24px;bottom:25px;z-index:2;margin:0;font-size:17px;font-weight:900;font-style:italic;text-shadow:0 2px 8px #00152d}.nexora-login-footer i{display:block;width:90%;height:4px;margin:6px auto 0;background:#ffca45;transform:skewX(-35deg);border-radius:8px}
 @media(max-width:700px){.nexora-language-wrap{top:12px;right:12px;padding:7px 11px;font-size:17px}.nexora-login-content{width:calc(100% - 24px);padding:56px 0 82px}.nexora-login-brand{margin-bottom:10px}.nexora-brand-emblem{max-height:125px}.nexora-login-brand>p{font-size:9px;letter-spacing:2.5px}.nexora-login-panel{padding:16px 13px 13px;gap:10px;border-radius:20px}.nexora-login-field{height:49px;gap:10px;padding:0 9px;border-radius:13px}.nexora-field-icon{width:34px;height:34px;flex-basis:34px;font-size:21px}.nexora-login-field input{font-size:14px}.nexora-login-primary,.nexora-login-register,.nexora-login-secondary{height:50px;border-radius:14px;font-size:16px}.nexora-login-forgot{font-size:12px}.nexora-login-version{left:10px;bottom:10px;padding:6px 10px;gap:7px}.nexora-login-version>span{font-size:23px}.nexora-login-version b{font-size:11px}.nexora-login-version small{font-size:9px}.nexora-login-footer{right:10px;bottom:17px;font-size:11px;max-width:45%;text-align:right}}
 @media(max-height:700px) and (min-width:701px){.nexora-login-content{padding:15px 0}.nexora-brand-emblem{max-height:120px}.nexora-login-panel{padding:14px 22px;gap:8px}.nexora-login-field{height:48px}.nexora-login-primary,.nexora-login-register{height:49px}}
+
+
+/* Landscape phones and short landscape viewports: keep the form clear of corner labels. */
+@media (orientation: landscape) and (max-height: 600px) {
+  .nexora-login-screen{align-items:flex-start;justify-content:center;overflow-y:auto;overflow-x:hidden}
+  .nexora-login-content{width:min(560px,calc(100% - 32px));padding:7px 0 58px;flex:0 0 auto}
+  .nexora-login-brand{width:min(330px,72%);margin-bottom:5px}
+  .nexora-brand-emblem{max-height:76px}
+  .nexora-login-brand>p{font-size:10px;letter-spacing:0;margin-top:1px}
+  .nexora-login-panel{width:100%;padding:10px 16px 8px;gap:6px;border-radius:18px}
+  .nexora-login-field{height:36px;gap:8px;padding:0 9px;border-radius:11px}
+  .nexora-field-icon{width:27px;height:27px;flex-basis:27px;font-size:18px;border-radius:7px}
+  .nexora-login-field input{font-size:13px}
+  .nexora-password-eye{font-size:19px}
+  .nexora-login-primary,.nexora-login-register,.nexora-login-secondary{height:38px;border-radius:11px;font-size:15px}
+  .nexora-login-or{font-size:12px;gap:10px}
+  .nexora-login-forgot{font-size:11px;padding:1px 5px}
+  .nexora-login-version{left:10px;bottom:7px;padding:4px 9px;gap:6px}
+  .nexora-login-version>span{font-size:19px}
+  .nexora-login-version b{font-size:10px}
+  .nexora-login-version small{font-size:8px;margin-top:1px}
+  .nexora-login-footer{right:10px;bottom:10px;max-width:38%;font-size:11px}
+  .nexora-login-footer i{height:3px;margin-top:4px}
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  .nexora-login-content{padding-top:4px;padding-bottom:49px}
+  .nexora-login-brand{width:min(270px,60%);margin-bottom:2px}
+  .nexora-brand-emblem{max-height:58px}
+  .nexora-login-brand>p{font-size:9px}
+  .nexora-login-panel{padding:7px 13px 6px;gap:5px}
+  .nexora-login-field{height:32px}
+  .nexora-field-icon{width:23px;height:23px;flex-basis:23px;font-size:15px}
+  .nexora-login-primary,.nexora-login-register,.nexora-login-secondary{height:33px;font-size:13px}
+  .nexora-login-or{font-size:10px}
+  .nexora-login-forgot{font-size:10px}
+}
