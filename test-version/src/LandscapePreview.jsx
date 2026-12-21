@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import ThreeCityPreview from './ThreeCityPreview.jsx';
 import { supabase } from './supabaseClient';
 import AuthGate, { ResetPassword } from './AuthGate.jsx';
-import { ResetPassword } from './AuthGate.jsx';
 import './nexora-login.css';
 const readLevels = () => {
   try { return { master:70, city:60, music:80, ...JSON.parse(localStorage.getItem('mf-sound-levels') || '{}') }; }
