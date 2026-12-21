@@ -1004,3 +1004,40 @@
     font-size:6.5px!important;
   }
 }
+
+
+/* Fix inherited 25px minimum height that stretched the reduced plus controls
+   into vertical pills. Force true square circular controls at half-size. */
+@media(min-width:1101px){
+  .landscape-preview-app .mf-preview-stat-card>button{
+    width:13px!important;height:13px!important;
+    min-width:13px!important;min-height:13px!important;
+    max-width:13px!important;max-height:13px!important;
+    aspect-ratio:1/1!important;box-sizing:border-box!important;
+    padding:0!important;border-radius:50%!important;
+    display:grid!important;place-items:center!important;
+    line-height:1!important;font-size:11px!important;
+  }
+}
+@media(max-width:1100px) and (min-width:601px){
+  .landscape-preview-app .mf-preview-stat-card>button{
+    width:10px!important;height:10px!important;
+    min-width:10px!important;min-height:10px!important;
+    max-width:10px!important;max-height:10px!important;
+    aspect-ratio:1/1!important;box-sizing:border-box!important;
+    padding:0!important;border-radius:50%!important;
+    display:grid!important;place-items:center!important;
+    line-height:1!important;font-size:8px!important;
+  }
+}
+@media(max-width:600px){
+  .landscape-preview-app .mf-preview-stat-card>button{
+    width:8px!important;height:8px!important;
+    min-width:8px!important;min-height:8px!important;
+    max-width:8px!important;max-height:8px!important;
+    aspect-ratio:1/1!important;box-sizing:border-box!important;
+    padding:0!important;border-radius:50%!important;
+    display:grid!important;place-items:center!important;
+    line-height:1!important;font-size:6px!important;
+  }
+}
