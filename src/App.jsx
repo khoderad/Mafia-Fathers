@@ -3740,7 +3740,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             </g>
           </g>
           {/* Official street names: fixed labels attached to the existing road grid. */}
-          <g className="city-street-name-labels" pointerEvents="none" style={{opacity:view.zoom>=0.20?1:0,transition:'opacity .2s'}}>
+          <g className="city-street-name-labels" pointerEvents="none" style={{opacity:view.zoom>=0.30?1:0,transition:'opacity .2s'}}>
             {[
               {name:'Ocean Boulevard',y:760},
               {name:'Royal Avenue',y:1190},
@@ -3748,8 +3748,8 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               {name:'Sunset Avenue',y:2050},
               {name:'Victory Avenue',y:2480}
             ].map((street)=><g key={street.name} transform={'translate(500 '+street.y+')'}>
-              <rect x="-82" y="-13" width="164" height="26" rx="7" fill="#14251f" fillOpacity=".94" stroke="#dfc28c" strokeWidth="1.8"/>
-              <text x="0" y="4.5" textAnchor="middle" fontSize="13" fontWeight="800" letterSpacing=".5" fill="#fff0cc">{street.name}</text>
+              <rect x="-130" y="-18" width="260" height="36" rx="8" fill="#14251f" fillOpacity=".94" stroke="#dfc28c" strokeWidth="2"/>
+              <text x="0" y="4.5" textAnchor="middle" fontSize="26" fontWeight="800" letterSpacing=".5" fill="#fff0cc">{street.name}</text>
             </g>)}
             {[
               {name:'Garden Street',x:646},
@@ -3758,12 +3758,12 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               {name:'Crystal Street',x:1642},
               {name:'Rose Lane',x:1974}
             ].map((street)=><g key={street.name} transform={'translate('+street.x+' 930) rotate(-90)'}>
-              <rect x="-82" y="-13" width="164" height="26" rx="7" fill="#14251f" fillOpacity=".94" stroke="#dfc28c" strokeWidth="1.8"/>
-              <text x="0" y="4.5" textAnchor="middle" fontSize="13" fontWeight="800" letterSpacing=".5" fill="#fff0cc">{street.name}</text>
+              <rect x="-130" y="-18" width="260" height="36" rx="8" fill="#14251f" fillOpacity=".94" stroke="#dfc28c" strokeWidth="2"/>
+              <text x="0" y="4.5" textAnchor="middle" fontSize="26" fontWeight="800" letterSpacing=".5" fill="#fff0cc">{street.name}</text>
             </g>)}
           </g>
           {/* Numbered alleys appear only at close zoom to keep the overview uncluttered. */}
-          <g className="city-numbered-alley-labels" pointerEvents="none" style={{opacity:view.zoom>=0.38?1:0,transition:'opacity .2s'}}>
+          <g className="city-numbered-alley-labels" pointerEvents="none" style={{opacity:view.zoom>=0.44?1:0,transition:'opacity .2s'}}>
             {Array.from({length:6},(_,r)=>Array.from({length:6},(_,c)=>{
               if(r===0&&c===2)return null;
               const x=330+c*332,y=350+r*430;
@@ -3772,12 +3772,12 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               const horizontalNumber=String(blockIndex*2+2).padStart(2,'0');
               return <g key={'numbered-alley-'+r+'-'+c}>
                 <g transform={'translate('+(x+150)+' '+(y+105)+')'}>
-                  <rect x="-14" y="-9" width="28" height="18" rx="5" fill="#14251f" fillOpacity=".96" stroke="#dfc28c" strokeWidth="1.2"/>
-                  <text x="0" y="3.5" textAnchor="middle" fontSize="10" fontWeight="800" fill="#fff0cc">{verticalNumber}</text>
+                  <rect x="-17" y="-11" width="34" height="22" rx="6" fill="#14251f" fillOpacity=".96" stroke="#dfc28c" strokeWidth="1.4"/>
+                  <text x="0" y="3.5" textAnchor="middle" fontSize="18" fontWeight="800" fill="#fff0cc">{verticalNumber}</text>
                 </g>
                 <g transform={'translate('+(x+75)+' '+(y+195)+')'}>
-                  <rect x="-14" y="-9" width="28" height="18" rx="5" fill="#14251f" fillOpacity=".96" stroke="#dfc28c" strokeWidth="1.2"/>
-                  <text x="0" y="3.5" textAnchor="middle" fontSize="10" fontWeight="800" fill="#fff0cc">{horizontalNumber}</text>
+                  <rect x="-17" y="-11" width="34" height="22" rx="6" fill="#14251f" fillOpacity=".96" stroke="#dfc28c" strokeWidth="1.4"/>
+                  <text x="0" y="3.5" textAnchor="middle" fontSize="18" fontWeight="800" fill="#fff0cc">{horizontalNumber}</text>
                 </g>
               </g>;
             }))}
