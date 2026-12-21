@@ -5954,3 +5954,40 @@
     margin:0!important;
   }
 }
+
+
+/* Nexora City resource HUD width correction — applied to the deployed test-version app. */
+.game-app .mf-game-hud .mf-resource-bar{
+  width:133.333%!important;
+  margin-left:-16.666%!important;
+  gap:5px!important;
+  min-width:0!important;
+}
+.game-app .mf-game-hud .mf-resource{
+  flex:1 1 0!important;
+  min-width:0!important;
+  max-width:none!important;
+  box-sizing:border-box!important;
+}
+.game-app .mf-game-hud .mf-resource>button{
+  width:14px!important;
+  height:14px!important;
+  min-width:14px!important;
+  min-height:14px!important;
+  font-size:5.5px!important;
+  line-height:1!important;
+}
+@media(max-width:900px){
+  .game-app .mf-game-hud .mf-resource-bar{
+    width:133.333%!important;
+    margin-left:-16.666%!important;
+    gap:5px!important;
+  }
+  .game-app .mf-game-hud .mf-resource>button{
+    width:12px!important;
+    height:12px!important;
+    min-width:12px!important;
+    min-height:12px!important;
+    font-size:4.5px!important;
+  }
+}
