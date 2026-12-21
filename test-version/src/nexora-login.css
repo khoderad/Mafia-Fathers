@@ -32,7 +32,7 @@
   .nexora-login-brand{width:min(330px,72%);margin-bottom:5px}
   .nexora-brand-emblem{max-height:76px}
   .nexora-login-brand>p{font-size:10px;letter-spacing:0;margin-top:1px}
-  .nexora-login-panel{width:100%;padding:10px 16px 8px;gap:6px;border-radius:18px}
+  .nexora-login-panel{width:50%;max-width:420px;min-width:280px;align-self:center;padding:10px 16px 8px;gap:6px;border-radius:18px}
   .nexora-login-field{height:36px;gap:8px;padding:0 9px;border-radius:11px}
   .nexora-field-icon{width:27px;height:27px;flex-basis:27px;font-size:18px;border-radius:7px}
   .nexora-login-field input{font-size:13px}
