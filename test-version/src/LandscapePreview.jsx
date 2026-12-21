@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { CityMap } from './App.jsx';
 import ThreeCityPreview from './ThreeCityPreview.jsx';
 import { supabase } from './supabaseClient';
+import NexoraLogin from './NexoraLogin.jsx';
+import { ResetPassword } from './AuthGate.jsx';
+import './nexora-login.css';
 
 const noAction = () => {};
 const readLevels = () => {
@@ -29,6 +32,8 @@ export default function LandscapePreview() {
   const [transferUsername, setTransferUsername] = useState('');
   const [chatTab, setChatTab] = useState('family');
   const [chatSession, setChatSession] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [recoveryMode, setRecoveryMode] = useState(false);
   const [chatProfile, setChatProfile] = useState(null);
   const [chatFamily, setChatFamily] = useState(null);
   const [chatMessages, setChatMessages] = useState([]);
@@ -52,9 +57,13 @@ export default function LandscapePreview() {
       if (!alive) return;
       if (error) setChatError(error.message);
       setChatSession(data?.session || null);
+      setAuthReady(true);
     });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setChatSession(session || null);
+      setAuthReady(true);
+      if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
+      else if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') setRecoveryMode(false);
       if (!session) {
         setChatProfile(null);
         setChatFamily(null);
@@ -186,6 +195,10 @@ export default function LandscapePreview() {
     window.dispatchEvent(new CustomEvent('mf-audio-settings-change', { detail: { enabled: soundEnabled, levels: soundLevels } }));
   }, [soundEnabled, soundLevels]);
   useEffect(() => { localStorage.setItem('mf-language', language); document.documentElement.lang = language; }, [language]);
+
+  if (!authReady) return <main className="nexora-login-screen"><div className="nexora-login-shade"/><div style={{position:'relative',zIndex:1,color:'#fff',fontWeight:800}}>NEXORA CITY</div></main>;
+  if (recoveryMode) return <ResetPassword onComplete={() => setRecoveryMode(false)} />;
+  if (!chatSession) return <NexoraLogin />;
 
   return (
     <main className="app game-app landscape-preview-app">
