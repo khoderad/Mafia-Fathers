@@ -81,7 +81,7 @@ export default function NexoraLogin() {
   }
 
   return <main className="nexora-login-screen" dir={fa ? 'rtl' : 'ltr'}>
-    <div className="nexora-login-world"><ThreeCityPreview onSelect={() => {}} themeMode="day" /></div>
+    <div className="nexora-login-world"><ThreeCityPreview onSelect={() => {}} themeMode="day" silent /></div>
     <div className="nexora-login-shade" />
     <div className="nexora-language-wrap">
       <span aria-hidden="true">◎</span>
