@@ -3739,6 +3739,49 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
               })}
             </g>
           </g>
+          {/* Official street names: fixed labels attached to the existing road grid. */}
+          <g className="city-street-name-labels" pointerEvents="none" style={{opacity:view.zoom>=0.62?1:0,transition:'opacity .2s'}}>
+            {[
+              {name:'Ocean Boulevard',y:760},
+              {name:'Royal Avenue',y:1190},
+              {name:'Liberty Street',y:1620},
+              {name:'Sunset Avenue',y:2050},
+              {name:'Harbor Avenue',y:2480}
+            ].map((street)=><g key={street.name} transform={'translate(500 '+street.y+')'}>
+              <rect x="-82" y="-13" width="164" height="26" rx="7" fill="#14251f" fillOpacity=".94" stroke="#dfc28c" strokeWidth="1.8"/>
+              <text x="0" y="4.5" textAnchor="middle" fontSize="13" fontWeight="800" letterSpacing=".5" fill="#fff0cc">{street.name}</text>
+            </g>)}
+            {[
+              {name:'Garden Street',x:646},
+              {name:'Royal Street',x:978},
+              {name:'Central Boulevard',x:1310},
+              {name:'Crystal Street',x:1642},
+              {name:'Victory Avenue',x:1974}
+            ].map((street)=><g key={street.name} transform={'translate('+street.x+' 930) rotate(-90)'}>
+              <rect x="-82" y="-13" width="164" height="26" rx="7" fill="#14251f" fillOpacity=".94" stroke="#dfc28c" strokeWidth="1.8"/>
+              <text x="0" y="4.5" textAnchor="middle" fontSize="13" fontWeight="800" letterSpacing=".5" fill="#fff0cc">{street.name}</text>
+            </g>)}
+          </g>
+          {/* Numbered alleys appear only at close zoom to keep the overview uncluttered. */}
+          <g className="city-numbered-alley-labels" pointerEvents="none" style={{opacity:view.zoom>=1.12?1:0,transition:'opacity .2s'}}>
+            {Array.from({length:6},(_,r)=>Array.from({length:6},(_,c)=>{
+              if(r===0&&c===2)return null;
+              const x=330+c*332,y=350+r*430;
+              const blockIndex=r*6+c-(r*6+c>2?1:0);
+              const verticalNumber=String(blockIndex*2+1).padStart(2,'0');
+              const horizontalNumber=String(blockIndex*2+2).padStart(2,'0');
+              return <g key={'numbered-alley-'+r+'-'+c}>
+                <g transform={'translate('+(x+150)+' '+(y+105)+')'}>
+                  <rect x="-14" y="-9" width="28" height="18" rx="5" fill="#14251f" fillOpacity=".96" stroke="#dfc28c" strokeWidth="1.2"/>
+                  <text x="0" y="3.5" textAnchor="middle" fontSize="10" fontWeight="800" fill="#fff0cc">{verticalNumber}</text>
+                </g>
+                <g transform={'translate('+(x+75)+' '+(y+195)+')'}>
+                  <rect x="-14" y="-9" width="28" height="18" rx="5" fill="#14251f" fillOpacity=".96" stroke="#dfc28c" strokeWidth="1.2"/>
+                  <text x="0" y="3.5" textAnchor="middle" fontSize="10" fontWeight="800" fill="#fff0cc">{horizontalNumber}</text>
+                </g>
+              </g>;
+            }))}
+          </g>
           <path d="M470 105 Q650 55 820 105 Q1010 50 1190 95 Q1380 45 1570 100 Q1770 55 1940 120 Q2290 170 2440 470 Q2500 650 2450 850 Q2510 1040 2455 1240 Q2510 1450 2450 1660 Q2500 1880 2440 2070 Q2500 2320 2350 2580 Q2240 2800 1980 2920 Q1780 3020 1570 2990 Q1350 3080 1160 3015 Q950 3090 770 3015 Q500 3060 290 2860 Q95 2670 145 2420 Q80 2200 140 1990 Q80 1780 140 1570 Q75 1360 135 1150 Q70 920 150 710 Q120 420 300 230 Q380 145 470 105Z" fill="none" stroke="#f3e7c6" strokeWidth="7" strokeLinejoin="round" opacity=".72" pointerEvents="none"/>
           <g fill="none" stroke="#d8eee4" strokeWidth="5" opacity=".35">
             <path d="M80 520q60 -38 120 0M2390 610q70 -40 130 0M70 2520q70 -42 140 0M2280 2860q80 -38 160 0"/>
