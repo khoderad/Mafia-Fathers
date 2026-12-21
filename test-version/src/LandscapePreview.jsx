@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react';
-import { CityMap } from './App.jsx';
 import ThreeCityPreview from './ThreeCityPreview.jsx';
 import { supabase } from './supabaseClient';
-import NexoraLogin from './NexoraLogin.jsx';
+import AuthGate, { ResetPassword } from './AuthGate.jsx';
 import { ResetPassword } from './AuthGate.jsx';
 import './nexora-login.css';
-
-const noAction = () => {};
 const readLevels = () => {
   try { return { master:70, city:60, music:80, ...JSON.parse(localStorage.getItem('mf-sound-levels') || '{}') }; }
   catch { return { master:70, city:60, music:80 }; }
@@ -19,7 +16,6 @@ const iranNight = () => {
 export default function LandscapePreview() {
   const [selected, setSelected] = useState(null);
   const [selectedPlot, setSelectedPlot] = useState(null);
-  const [renderer, setRenderer] = useState('three');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [managementOpen, setManagementOpen] = useState(false);
@@ -198,23 +194,17 @@ export default function LandscapePreview() {
 
   if (!authReady) return <main className="nexora-login-screen"><div className="nexora-login-shade"/><div style={{position:'relative',zIndex:1,color:'#fff',fontWeight:800}}>NEXORA CITY</div></main>;
   if (recoveryMode) return <ResetPassword onComplete={() => setRecoveryMode(false)} />;
-  if (!chatSession) return <NexoraLogin />;
+  if (!chatSession) return <AuthGate />;
 
   return (
     <main className="app game-app landscape-preview-app">
       <section className="content-grid city-screen">
         <div className="city-panel map-full-panel">
-          <div className="panel-heading map-heading" style={{ position: 'absolute', zIndex: 100, pointerEvents: 'auto' }}>
-            <div><p className="eyebrow">RENDERER COMPARISON</p><h2>Little Italy District</h2></div>
-            <div style={{ display: 'flex', gap: 6 }}>
-              <button type="button" style={{ position: 'relative', zIndex: 101, pointerEvents: 'auto' }} className={renderer === 'three' ? 'gold-button' : 'muted-action'} onClick={() => setRenderer('three')}>THREE.JS 3D</button>
-              <button type="button" style={{ position: 'relative', zIndex: 101, pointerEvents: 'auto' }} className={renderer === 'svg' ? 'gold-button' : 'muted-action'} onClick={() => setRenderer('svg')}>CURRENT SVG</button>
-            </div>
+          <div className="panel-heading map-heading" style={{ position: 'absolute', zIndex: 100, pointerEvents: 'none' }}>
+            <div><p className="eyebrow">NEXORA CITY · THREE.JS</p><h2>YOUR CITY</h2></div>
           </div>
           <div className="landscape-renderer-viewport">
-            {renderer === 'three' ? <ThreeCityPreview key="three-renderer" onSelect={setSelected} themeMode={themeMode} /> : (
-              <CityMap buildings={[]} selected={selected} onSelect={setSelected} plots={[]} selectedPlot={selectedPlot} onSelectPlot={setSelectedPlot} cityStructures={[]} residentialBuildings={[]} onSelectResidentialBuilding={noAction} adminMode={false} onSelectCityLot={noAction} onVisitCityBuilding={noAction} session={null} profile={{ username: 'PREVIEW' }} />
-            )}
+            <ThreeCityPreview onSelect={setSelected} themeMode={themeMode} />
           </div>
         </div>
       </section>
