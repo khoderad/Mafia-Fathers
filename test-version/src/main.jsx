@@ -1,15 +1,9 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App.jsx';
 import LandscapePreview from './LandscapePreview.jsx';
 import './styles.css';
 import './hud-compact-overrides.css';
 
-const hasSupabaseConfig = Boolean(
-  import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-);
-const useLandscapePreview = import.meta.env.VITE_LANDSCAPE_PREVIEW === 'true' || !hasSupabaseConfig;
-const AppEntry = useLandscapePreview ? LandscapePreview : App;
 
 class AppErrorBoundary extends React.Component {
   constructor(props) {
@@ -37,5 +31,5 @@ class AppErrorBoundary extends React.Component {
 }
 
 createRoot(document.getElementById('root')).render(
-  <React.StrictMode><AppErrorBoundary><AppEntry /></AppErrorBoundary></React.StrictMode>
+  <React.StrictMode><AppErrorBoundary><LandscapePreview /></AppErrorBoundary></React.StrictMode>
 );
