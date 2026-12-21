@@ -1146,7 +1146,7 @@ function addOilTanker(scene, isNight = false) {
   return ship;
 }
 
-export default function ThreeCityPreview({ onSelect, themeMode = 'auto', silent = false }) {
+export default function ThreeCityPreview({ onSelect, themeMode = 'auto', silent = false, showCompass = true }) {
   const hostRef = useRef(null);
   const compassNeedleRef = useRef(null);
   const [selected, setSelected] = useState(null);
@@ -2328,6 +2328,7 @@ export default function ThreeCityPreview({ onSelect, themeMode = 'auto', silent 
   return (
     <section style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: isNight?'#101b31':'#8eb6bd' }}>
       <div ref={hostRef} aria-label="Interactive Three.js isometric city map" style={{ position: 'absolute', inset: 0 }} />
+      {showCompass && (
       <div aria-label="قطب‌نما" title="جهت شمال؛ ساحل در سمت شمال نقشه است" style={{position:'absolute',top:14,right:14,zIndex:9,width:46,height:50,borderRadius:0,border:'none',background:'transparent',backdropFilter:'none',WebkitBackdropFilter:'none',boxShadow:'none',display:'flex',alignItems:'center',justifyContent:'center',pointerEvents:'none',color:'#fff4d6',fontFamily:'inherit'}}>
         <div style={{width:50,height:46,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:1,transform:'rotate(90deg)',transformOrigin:'center'}}>
 
@@ -2342,6 +2343,7 @@ export default function ThreeCityPreview({ onSelect, themeMode = 'auto', silent 
         <span style={{fontSize:6,fontWeight:800,letterSpacing:0.9,lineHeight:1,opacity:0.88}}>S</span>
         </div>
       </div>
+      )}
       {!silent && <GameAudio isNight={isNight} />}
     </section>
   );
