@@ -3740,7 +3740,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             </g>
           </g>
           {/* Official street names: fixed labels attached to the existing road grid. */}
-          <g className="city-street-name-labels" pointerEvents="none" style={{opacity:view.zoom>=0.62?1:0,transition:'opacity .2s'}}>
+          <g className="city-street-name-labels" pointerEvents="none" style={{opacity:view.zoom>=0.20?1:0,transition:'opacity .2s'}}>
             {[
               {name:'Ocean Boulevard',y:760},
               {name:'Royal Avenue',y:1190},
@@ -3763,7 +3763,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
             </g>)}
           </g>
           {/* Numbered alleys appear only at close zoom to keep the overview uncluttered. */}
-          <g className="city-numbered-alley-labels" pointerEvents="none" style={{opacity:view.zoom>=1.12?1:0,transition:'opacity .2s'}}>
+          <g className="city-numbered-alley-labels" pointerEvents="none" style={{opacity:view.zoom>=0.38?1:0,transition:'opacity .2s'}}>
             {Array.from({length:6},(_,r)=>Array.from({length:6},(_,c)=>{
               if(r===0&&c===2)return null;
               const x=330+c*332,y=350+r*430;
@@ -4460,7 +4460,7 @@ const CityMap = memo(function CityMap({ buildings, selected, onSelect, plots, se
 </svg>}
       </div>
       <div className="map-buildings">
-        {cityStructures.filter(b=>publicCityBuildingTypes.includes(b.building_type)).map(b => {const p=cityStructurePositions.get(b.id);if(!p)return null;return <button key={b.id} className={'shared-city-building type-'+b.building_type} style={{left:(p.x/2600*100)+'%',top:(p.y/3200*100)+'%'}} title={b.display_name} onClick={()=>adminMode?onSelectCityLot({x:p.x,y:p.y,record:b}):onVisitCityBuilding(b)}><span>{({bank:'＄',police:'★',hospital:'✚',city_hall:'✦',office:'▤',park:'♣',factory:'⚙',garage:'⚒',nightclub:'♫',warehouse:'▦',jewelry:'◇',car_factory:'▰',fashion_brand:'✂',safehouse:'◆',tower:'▥',apartment:'▤',residential:'⌂'})[b.building_type]||'⌂'}</span><small>{b.display_name}</small></button>;})}
+        {cityStructures.filter(b=>publicCityBuildingTypes.includes(b.building_type)).map(b => {const p=cityStructurePositions.get(b.id);if(!p)return null;return <button key={b.id} className={'shared-city-building type-'+b.building_type} style={{left:(p.x/2600*100)+'%',top:(p.y/3200*100)+'%'}} title={b.display_name+' · '+(b.street?.label||'ADDRESS PENDING')+' #'+String(b.building_number||'').padStart(2,'0')} onClick={()=>adminMode?onSelectCityLot({x:p.x,y:p.y,record:b}):onVisitCityBuilding(b)}><span>{({bank:'＄',police:'★',hospital:'✚',city_hall:'✦',office:'▤',park:'♣',factory:'⚙',garage:'⚒',nightclub:'♫',warehouse:'▦',jewelry:'◇',car_factory:'▰',fashion_brand:'✂',safehouse:'◆',tower:'▥',apartment:'▤',residential:'⌂'})[b.building_type]||'⌂'}</span><small>{b.display_name}</small></button>;})}
         {adminMode && cityAdminBuildSlots.map((p,i)=><button key={'admin-safe-slot-'+i} className="admin-building-hit admin-special-hit" style={{left:(p.x/2600*100)+'%',top:(p.y/3200*100)+'%'}} onClick={()=>onSelectCityLot({x:p.x,y:p.y,record:null})} aria-label="Assign building to an empty off-street city parcel"><span>＋</span></button>)}
         {plots.filter(p => !p.built).map(p => {const position=plotPositions.get(p.id);if(!position)return null;return <button key={p.id} className={'land-plot '+(p.owned ? 'owned ' : '')+(selectedPlot === p.id ? 'chosen' : '')} style={{ left: (position.x / 2600 * 100) + '%', top: (position.y / 3200 * 100) + '%' }} onClick={() => onSelectPlot(p.id)}><span>{p.owned ? '⌂' : '+'}</span><small>{p.owned ? 'OWNED LAND' : 'FOR SALE'}</small></button>;})}
         {buildings.map(b => {const position=personalBuildingPositions.get(b.id);if(!position)return null;return <button key={b.id} className={'building '+(selected === b.id ? 'chosen' : '')} style={{ left: (position.x/2600*100)+'%', top: (position.y/3200*100)+'%' }} onClick={() => onSelect(b.id)}>
@@ -4971,7 +4971,7 @@ export default function App() {
     if(!session?.user?.id){setResidentialBuildings([]);return;}
     let alive=true;
     const load=async()=>{
-      const {data,error}=await supabase.from('residential_buildings').select('*').order('base_unit_price');
+      const {data,error}=await supabase.from('residential_buildings').select('*,street:city_streets(label,street_type)').order('base_unit_price');
       if(!alive)return;
       if(error){console.error('Residential buildings load failed:',error.message);return;}
       setResidentialBuildings(data||[]);
@@ -4990,7 +4990,7 @@ export default function App() {
     const loadCityControl = async () => {
       const [{data:adminFlag,error:adminError},{data:rows,error:rowsError},{data:inflation,error:inflationError},{data:history,error:historyError}] = await Promise.all([
         supabase.rpc('is_city_admin'),
-        supabase.from('city_buildings').select('*').order('y').order('x'),
+        supabase.from('city_buildings').select('*,street:city_streets(label,street_type)').order('y').order('x'),
         supabase.from('city_inflation_settings').select('mode,monthly_rate,automatic_engine_enabled,next_calculation_at,updated_at,automatic_config,wallet_ledger_authoritative').eq('singleton',true).maybeSingle(),
         supabase.from('city_inflation_periods').select('period_start,mode,monthly_rate,status').eq('status','applied').order('period_start',{ascending:false}).limit(12)
       ]);
@@ -6679,9 +6679,9 @@ export default function App() {
       <aside className={"side-panel property-sheet "+(propertyDetailsOpen?"property-sheet-open":"property-sheet-compact")}><div className="sheet-grip"/>
         {selectedResidentialBuilding ? <>
           <button className="residential-back-button" onClick={()=>{setPropertyDetailsOpen(false);setSelectedResidentialBuilding(null);setResidentialUnits([]);setShowResidentialOwners(false);}}>← BACK TO MAP</button>
-          <div className="property-title"><div><p className="eyebrow">{selectedResidentialBuilding.building_type==='commercial'?'COMMERCIAL PROPERTY MARKET':'RESIDENTIAL PROPERTY MARKET'}</p><h2>{selectedResidentialBuilding.name}</h2><p className="muted">{selectedResidentialBuilding.neighborhood} · {selectedResidentialBuilding.floors} FLOORS</p></div><span className="district-tag">FOR SALE</span></div>
+          <div className="property-title"><div><p className="eyebrow">{selectedResidentialBuilding.building_type==='commercial'?'COMMERCIAL PROPERTY MARKET':'RESIDENTIAL PROPERTY MARKET'}</p><h2>{selectedResidentialBuilding.name}</h2><p className="muted">{selectedResidentialBuilding.neighborhood} · {selectedResidentialBuilding.floors} FLOORS</p><p className="muted">{selectedResidentialBuilding.street?.label||'ADDRESS PENDING'} · #{String(selectedResidentialBuilding.building_number||'').padStart(2,'0')}</p></div><span className="district-tag">FOR SALE</span></div>
           <div className="detail-row"><span>{selectedResidentialBuilding.building_type==='commercial'?'SHOPS':'APARTMENTS'}</span><b>{residentialUnits.length}</b></div>
-          <div className="detail-row"><span>LOCATION PRICE INDEX</span><b>×{Number(selectedResidentialBuilding.location_multiplier).toFixed(2)}</b></div>
+          <div className="detail-row"><span>OFFICIAL ADDRESS</span><b>{selectedResidentialBuilding.street?.label||'ADDRESS PENDING'} · #{String(selectedResidentialBuilding.building_number||'').padStart(2,'0')}</b></div><div className="detail-row"><span>LOCATION PRICE INDEX</span><b>×{Number(selectedResidentialBuilding.location_multiplier).toFixed(2)}</b></div>
           <button className="property-manage-toggle" onClick={()=>setShowResidentialOwners(v=>!v)}>{showResidentialOwners?"HIDE UNIT REGISTER":"SHOW UNIT OWNERS"} <span>{showResidentialOwners?"×":"↗"}</span></button>
           {showResidentialOwners && <div className="residential-unit-list">
             {residentialBusy && <p className="muted">UPDATING UNIT REGISTER...</p>}
@@ -6694,7 +6694,7 @@ export default function App() {
           <div className="notice">{notice}</div>
         </> : selectedCityStructure ? <>
           <button className="residential-back-button" onClick={()=>{setSelectedCityStructure(null);setPropertyDetailsOpen(false);}}>← BACK TO MAP</button>
-          <div className="property-title"><div><p className="eyebrow">SHARED CITY FACILITY</p><h2>{selectedCityStructure.display_name}</h2><p className="muted">{selectedCityStructure.building_type.replaceAll('_',' ').toUpperCase()} · LITTLE ITALY</p></div><span className="district-tag">CITY</span></div>
+          <div className="property-title"><div><p className="eyebrow">SHARED CITY FACILITY</p><h2>{selectedCityStructure.display_name}</h2><p className="muted">{selectedCityStructure.building_type.replaceAll('_',' ').toUpperCase()} · LITTLE ITALY</p><p className="muted">{selectedCityStructure.street?.label||'ADDRESS PENDING'} · #{String(selectedCityStructure.building_number||'').padStart(2,'0')}</p></div><span className="district-tag">CITY</span></div>
           <div className="detail-row"><span>FACILITY TYPE</span><b>{selectedCityStructure.building_type.replaceAll('_',' ').toUpperCase()}</b></div>
           <p className="land-description">{({city_hall:'The municipal administration center. Public city services and civic administration.',police:'Police station responsible for public safety and law enforcement.',hospital:'Emergency care and medical services for city residents.',park:'Public recreation and green space.',bank:'Financial services and secure deposits.',office:'Commercial and administrative offices.',factory:'Industrial production and city employment.',garage:'Vehicle storage and maintenance facility.',warehouse:'Logistics and storage facility.',nightclub:'Nightlife and entertainment venue.',jewelry:'Luxury jewelry and valuables district.',car_factory:'Automotive industry and vehicle services.',fashion_brand:'Fashion and retail headquarters.',safehouse:'A secure location for private operations.',tower:'A major city landmark.',apartment:'Residential apartment building.',residential:'Residential housing.'})[selectedCityStructure.building_type]||'A shared public facility in Little Italy.'}</p>
           {['bank','jewelry','car_factory','fashion_brand','nightclub','garage','warehouse','factory','office'].includes(selectedCityStructure.building_type)&&<button className="gold-button" onClick={()=>visitCityBuilding(selectedCityStructure)}>ENTER BUILDING ↗</button>}
@@ -6800,9 +6800,9 @@ export default function App() {
       <p className="eyebrow">CITY PROPERTY EXCHANGE</p><h2>Property Market</h2>
       <p className="muted">Buy residential apartments and vacant commercial shop buildings. Each property can have only one owner and is visible to every player on the shared city map.</p>
       <h3 className="market-section-heading">RESIDENTIAL APARTMENTS · $10,000–$100,000</h3>
-      <div className="market-grid residential-market-grid">{residentialBuildings.filter(building=>building.building_type!=='commercial').map(building=><article className="market-card residential-market-card" key={building.id}><div className="market-card-top"><span className="market-icon">⌂</span><span className="job-type">{building.neighborhood.toUpperCase()}</span></div><h3>{building.name}</h3><p className="muted">{building.floors} floors · {building.units_per_floor} apartments per floor</p><div className="market-stats"><span>LOCATION INDEX</span><b>×{Number(building.location_multiplier).toFixed(2)}</b></div><div className="detail-row"><span>Starting price</span><b>$ {Number(building.base_unit_price).toLocaleString('en-US')}</b></div><button className="gold-button" onClick={()=>openResidentialBuilding(building)}>VIEW APARTMENTS ↗</button></article>)}</div>
+      <div className="market-grid residential-market-grid">{residentialBuildings.filter(building=>building.building_type!=='commercial').map(building=><article className="market-card residential-market-card" key={building.id}><div className="market-card-top"><span className="market-icon">⌂</span><span className="job-type">{building.neighborhood.toUpperCase()}</span></div><h3>{building.name}</h3><p className="muted">{building.floors} floors · {building.units_per_floor} apartments per floor</p><p className="muted">{building.street?.label||'ADDRESS PENDING'} · #{String(building.building_number||'').padStart(2,'0')}</p><div className="market-stats"><span>LOCATION INDEX</span><b>×{Number(building.location_multiplier).toFixed(2)}</b></div><div className="detail-row"><span>Starting price</span><b>$ {Number(building.base_unit_price).toLocaleString('en-US')}</b></div><button className="gold-button" onClick={()=>openResidentialBuilding(building)}>VIEW APARTMENTS ↗</button></article>)}</div>
       <h3 className="market-section-heading">COMMERCIAL SHOP BUILDINGS · $20,000–$50,000</h3>
-      <div className="market-grid residential-market-grid">{residentialBuildings.filter(building=>building.building_type==='commercial').map(building=><article className="market-card residential-market-card commercial-market-card" key={building.id}><div className="market-card-top"><span className="market-icon">▣</span><span className="job-type">{building.neighborhood.toUpperCase()}</span></div><h3>{building.name}</h3><p className="muted">Vacant shop · Ready for purchase</p><div className="detail-row"><span>Shop purchase price</span><b>$ {Number(building.base_unit_price).toLocaleString('en-US')}</b></div><button className="gold-button" onClick={()=>openResidentialBuilding(building)}>VIEW SHOP & BUY ↗</button></article>)}</div>
+      <div className="market-grid residential-market-grid">{residentialBuildings.filter(building=>building.building_type==='commercial').map(building=><article className="market-card residential-market-card commercial-market-card" key={building.id}><div className="market-card-top"><span className="market-icon">▣</span><span className="job-type">{building.neighborhood.toUpperCase()}</span></div><h3>{building.name}</h3><p className="muted">Vacant shop · Ready for purchase</p><p className="muted">{building.street?.label||'ADDRESS PENDING'} · #{String(building.building_number||'').padStart(2,'0')}</p><div className="detail-row"><span>Shop purchase price</span><b>$ {Number(building.base_unit_price).toLocaleString('en-US')}</b></div><button className="gold-button" onClick={()=>openResidentialBuilding(building)}>VIEW SHOP & BUY ↗</button></article>)}</div>
       <div className="notice">{notice}</div>
     </section>}
     {tab === 'territory' && <section className="simple-panel territory-panel">
