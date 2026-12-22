@@ -206,12 +206,10 @@ export default function LandscapePreview() {
           <div className="landscape-renderer-viewport">
             <ThreeCityPreview onSelect={detail => { setSelected(detail?.index ?? null); setSelectedBuilding(detail); }} themeMode={themeMode} />
           </div>
-          {selectedBuilding && <aside role="dialog" aria-label={fa?'اطلاعات سازه':'Building information'} style={{position:'absolute',zIndex:120,left:'50%',bottom:18,transform:'translateX(-50%)',width:'min(310px,calc(100% - 28px))',padding:'13px 15px',border:'1px solid rgba(75,225,239,.58)',borderRadius:15,background:'rgba(8,24,39,.88)',backdropFilter:'blur(14px)',boxShadow:'0 8px 30px rgba(0,0,0,.28)',color:'#effcff',direction:fa?'rtl':'ltr'}}>
-            <button type="button" onClick={()=>setSelectedBuilding(null)} aria-label={fa?'بستن':'Close'} style={{position:'absolute',top:6,right:fa?'auto':8,left:fa?8:'auto',border:0,background:'transparent',color:'#b8eaf0',fontSize:21,cursor:'pointer'}}>×</button>
-            <div style={{fontSize:9,letterSpacing:1.2,color:'#66dce8',fontWeight:800}}>{fa?'اطلاعات سازه':'BUILDING INFORMATION'}</div>
-            <div style={{fontSize:15,fontWeight:800,marginTop:5}}>{({home:fa?'ساختمان مسکونی':'Residential building',largeHome:fa?'ساختمان مسکونی بزرگ':'Large residence',skylineHome:fa?'برج مسکونی':'Residential tower',shop:fa?'فروشگاه':'Shop',police:fa?'اداره پلیس':'Police station',hospital:fa?'بیمارستان':'Hospital',bank:fa?'بانک':'Bank',townhall:fa?'شهرداری':'Municipality',club:fa?'کلاب':'Club',casino:fa?'کازینو':'Casino',tower:fa?'برج':'Tower',gunshop:fa?'فروشگاه اسلحه':'Gun shop',court:fa?'دادگاه':'Court',taxi:fa?'تاکسی‌رانی':'Taxi service',realtor:fa?'مشاور املاک':'Real estate office',factory:fa?'کارخانه':'Factory'}[selectedBuilding.type] || (fa?'ساختمان':'Building'))}</div>
-            <div style={{fontSize:10,opacity:.72,marginTop:4}}>{fa?'شناسه سازه':'Structure ID'} · {selectedBuilding.index}</div>
-          </aside>}
+          {selectedBuilding && <button type="button" className="mf-building-enter-button" aria-label={fa?'ورود به ملک مسکونی':'Enter residential property'} onClick={() => window.dispatchEvent(new CustomEvent('mf-building-enter', { detail: selectedBuilding }))}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9.1a1.1 1.1 0 0 1-1.1 1.1H4.1A1.1 1.1 0 0 1 3 19.9z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="M9 21v-6.2h6V21" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/></svg>
+            <span>{fa?'ورود':'ENTER'}</span>
+          </button>}
         </div>
       </section>
 
