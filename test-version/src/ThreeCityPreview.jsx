@@ -910,7 +910,7 @@ function addInstancedCity(scene, isNight = false) {
       glow.position.set(lx,2.08,lz);scene.add(glow);
     }
   });
-  return {buildings,buildingColors,residentialMeshes,buildingCount:buildingIndices.length,toWorld};
+  return {buildings,buildingColors,buildingSpecs,residentialMeshes,buildingCount:buildingIndices.length,toWorld};
 }
 
 
@@ -2032,7 +2032,39 @@ export default function ThreeCityPreview({ onSelect, themeMode = 'auto', silent 
     const pointer = new THREE.Vector2();
     let pointerStart = null;
     let selectedIndex = null;
+    let selectedResidential = null;
+    const selectionGlow = new THREE.Group();
+    const selectionRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1, 0.075, 8, 48),
+      new THREE.MeshBasicMaterial({ color: '#38e8f4', transparent: true, opacity: 0.95 })
+    );
+    selectionRing.rotation.x = -Math.PI / 2;
+    selectionGlow.add(selectionRing);
+    const selectionCore = new THREE.Mesh(
+      new THREE.CircleGeometry(1, 40),
+      new THREE.MeshBasicMaterial({ color: '#26dbe9', transparent: true, opacity: 0.13, depthWrite: false })
+    );
+    selectionCore.rotation.x = -Math.PI / 2;
+    selectionCore.position.y = 0.015;
+    selectionGlow.add(selectionCore);
+    selectionGlow.visible = false;
+    scene.add(selectionGlow);
 
+    const clearSelection = () => {
+      if (selectedIndex !== null && selectedIndex >= 0 && selectedIndex < city.buildingColors.length) {
+        city.buildings.setColorAt(selectedIndex, city.buildingColors[selectedIndex]);
+        city.buildings.instanceColor.needsUpdate = true;
+      }
+      if (selectedResidential) {
+        selectedResidential.material.emissive?.set('#000000');
+        selectedResidential.material.emissiveIntensity = 0;
+      }
+      selectedIndex = null;
+      selectedResidential = null;
+      selectionGlow.visible = false;
+      setSelected(null);
+      onSelect?.(null);
+    };
     const handlePointerDown = event => {
       pointerStart = { x: event.clientX, y: event.clientY };
     };
@@ -2049,19 +2081,32 @@ export default function ThreeCityPreview({ onSelect, themeMode = 'auto', silent 
       const buildingHit = raycaster.intersectObject(city.buildings, false)[0];
       const residentialHit = raycaster.intersectObjects(city.residentialMeshes, false)[0];
       const hit = residentialHit && (!buildingHit || residentialHit.distance < buildingHit.distance) ? residentialHit : buildingHit;
-      if (!hit) return;
-      if (selectedIndex !== null) city.buildings.setColorAt(selectedIndex, city.buildingColors[selectedIndex]);
+      if (!hit) { clearSelection(); return; }
+      clearSelection();
       selectedIndex = hit.object.userData.buildingIndex ?? hit.instanceId;
-      if (selectedIndex === undefined) return;
+      if (selectedIndex === undefined || selectedIndex === null) { clearSelection(); return; }
+      const spec = city.buildingSpecs[selectedIndex];
+      const lot = spec?.lot;
       if (hit.object === city.buildings) {
-        city.buildings.setColorAt(hit.instanceId, new THREE.Color('#ffe1a0'));
+        city.buildings.setColorAt(hit.instanceId, new THREE.Color('#63eaf2'));
         city.buildings.instanceColor.needsUpdate = true;
       } else {
-        hit.object.material.emissive.set('#6b5425');
-        hit.object.material.emissiveIntensity = 0.45;
+        selectedResidential = hit.object;
+        if (hit.object.material.emissive) {
+          hit.object.material.emissive.set('#167f91');
+          hit.object.material.emissiveIntensity = 0.28;
+        }
       }
-      setSelected(selectedIndex + 1);
-      onSelect?.(selectedIndex + 1);
+      const width = spec?.width ?? 5;
+      const depth = spec?.depth ?? 5;
+      selectionGlow.position.set(lot?.x ?? hit.point.x, 0.82, lot?.z ?? hit.point.z);
+      selectionRing.scale.set(Math.max(width, depth) * 0.72, Math.max(width, depth) * 0.72, 1);
+      selectionCore.scale.set(Math.max(width, depth) * 0.65, Math.max(width, depth) * 0.65, 1);
+      selectionGlow.visible = true;
+      const detail = { index: selectedIndex + 1, type: spec?.type ?? 'building', x: lot?.x ?? hit.point.x, z: lot?.z ?? hit.point.z };
+      setSelected(detail.index);
+      onSelect?.(detail);
+      renderer.domElement.dispatchEvent(new CustomEvent('mf-building-select', { detail: { ...detail, isNight: nightRef.current } }));
     };
     renderer.domElement.addEventListener('pointerdown', handlePointerDown);
     renderer.domElement.addEventListener('pointerup', handlePointerUp);
@@ -2300,6 +2345,7 @@ export default function ThreeCityPreview({ onSelect, themeMode = 'auto', silent 
         const heading=-controls.getAzimuthalAngle()*180/Math.PI;
         compassNeedleRef.current.style.transform=`rotate(${heading}deg)`;
       }
+      if (selectionGlow.visible) { const pulse = 1 + Math.sin(performance.now() * 0.004) * 0.035; selectionRing.scale.setScalar(selectionRing.scale.x * 0.0 + pulse * Math.max(1, selectionRing.scale.x)); }
       updateShoreWaves(performance.now() * 0.001);
       renderer.render(scene, camera);
     };
