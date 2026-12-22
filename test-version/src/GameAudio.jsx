@@ -274,40 +274,50 @@ export default function GameAudio({ isNight = false }) {
   }, []);
 
   useEffect(() => {
-    const handleBuildingSelect = event => {
-      const detail = event.detail || {};
-      const type = detail.type || 'building';
-      const night = Boolean(detail.isNight);
-      if (night && (type === 'bank' || type === 'townhall')) return;
+    const playTone = (frequencies, { duration = 0.3, volume = 0.055, wave = 'sine', spacing = 0.045 } = {}) => {
       const engine = engineRef.current;
       if (!engine || engine.context.state !== 'running') return;
       const context = engine.context;
       const now = context.currentTime;
-      const patterns = {
-        home: [440, 554], largeHome: [392, 523], skylineHome: [494, 622],
-        shop: [660, 784], police: [523, 698], hospital: [587, 740],
-        bank: [440, 660], townhall: [392, 587], club: [330, 494, 659],
-        casino: [370, 554, 740], tower: [494, 740], gunshop: [349, 440],
-        court: [415, 554], taxi: [587, 784], realtor: [466, 622],
-        factory: [294, 392], building: [440, 587]
-      };
-      const notes = patterns[type] || patterns.building;
       const gain = context.createGain();
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.075, now + 0.025);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
       gain.connect(engine.effects);
-      notes.forEach((frequency, index) => {
+      frequencies.forEach((frequency, index) => {
         const oscillator = context.createOscillator();
-        oscillator.type = 'sine';
-        oscillator.frequency.setValueAtTime(frequency, now + index * 0.055);
+        oscillator.type = wave;
+        oscillator.frequency.setValueAtTime(frequency, now + index * spacing);
         oscillator.connect(gain);
-        oscillator.start(now + index * 0.055);
-        oscillator.stop(now + 0.38);
+        oscillator.start(now + index * spacing);
+        oscillator.stop(now + duration + 0.02);
       });
     };
+    // 1) Futuristic, restrained two-note confirmation when a structure is selected.
+    const handleBuildingSelect = event => {
+      const type = event.detail?.type || 'building';
+      const patterns = {
+        home: [520, 780], largeHome: [490, 735], skylineHome: [560, 840],
+        shop: [620, 930], police: [540, 810], hospital: [590, 885],
+        bank: [500, 750], townhall: [470, 705], club: [420, 630],
+        casino: [450, 675], tower: [560, 840], gunshop: [390, 585],
+        court: [480, 720], taxi: [600, 900], realtor: [530, 795],
+        factory: [360, 540], building: [520, 780]
+      };
+      playTone(patterns[type] || patterns.building, { duration: 0.24, volume: 0.045, spacing: 0.035 });
+    };
+    // 2) A warmer, lower confirmation when the player presses ENTER.
+    const handleBuildingEnter = () => playTone([392, 523, 659], { duration: 0.42, volume: 0.065, spacing: 0.065 });
+    // 3) A very soft descending tick when the current selection is cleared.
+    const handleBuildingClear = () => playTone([520, 390], { duration: 0.19, volume: 0.025, spacing: 0.055 });
     window.addEventListener('mf-building-select', handleBuildingSelect);
-    return () => window.removeEventListener('mf-building-select', handleBuildingSelect);
+    window.addEventListener('mf-building-enter', handleBuildingEnter);
+    window.addEventListener('mf-building-deselect', handleBuildingClear);
+    return () => {
+      window.removeEventListener('mf-building-select', handleBuildingSelect);
+      window.removeEventListener('mf-building-enter', handleBuildingEnter);
+      window.removeEventListener('mf-building-deselect', handleBuildingClear);
+    };
   }, []);
 
   useEffect(() => () => stopSoundscape(engineRef.current), []);
