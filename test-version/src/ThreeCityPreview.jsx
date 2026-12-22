@@ -2061,11 +2061,13 @@ export default function ThreeCityPreview({ onSelect, themeMode = 'auto', silent 
         selectedResidential.material.emissive?.set('#000000');
         selectedResidential.material.emissiveIntensity = 0;
       }
+      const hadSelection = selectedIndex !== null;
       selectedIndex = null;
       selectedResidential = null;
       selectionGlow.visible = false;
       setSelected(null);
       onSelectRef.current?.(null);
+      if (hadSelection) window.dispatchEvent(new CustomEvent('mf-building-deselect'));
     };
     const handleExternalClear = () => clearSelection();
     window.addEventListener('mf-building-clear', handleExternalClear);
