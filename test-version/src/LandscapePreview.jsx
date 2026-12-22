@@ -276,7 +276,7 @@ export default function LandscapePreview() {
           {selectedBuilding && <button type="button" className="mf-building-enter-button" aria-label={fa?'ورود':'Enter'} onClick={() => {
             const residential = ['home','largeHome','skylineHome'].includes(selectedBuilding.type);
             const record = residentialCatalog.find(item => Number(item.visual_lot_index) === Number(selectedBuilding.lotIndex));
-            if (residential && record) openApartmentBuilding(record);
+            if (residential && record) { window.dispatchEvent(new CustomEvent('mf-building-enter', { detail: selectedBuilding })); openApartmentBuilding(record); }
             else window.dispatchEvent(new CustomEvent('mf-building-enter', { detail: selectedBuilding }));
           }}>
             {(() => {
