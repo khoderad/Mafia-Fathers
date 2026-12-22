@@ -1,15 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
-const AudioContextClass = typeof window !== 'undefined'
-  ? (window.AudioContext || window.webkitAudioContext)
-  : null;
+const AudioContextClass =
+  typeof window !== 'undefined'
+    ? window.AudioContext || window.webkitAudioContext
+    : null;
 
 function makeNoise(context, seconds = 3) {
   const length = Math.max(1, Math.floor(context.sampleRate * seconds));
   const buffer = context.createBuffer(1, length, context.sampleRate);
   const data = buffer.getChannelData(0);
   let last = 0;
-  for (let i = 0; i < length; i++) {
+  for (let i = 0; i < length; i += 1) {
     const white = Math.random() * 2 - 1;
     last = last * 0.72 + white * 0.28;
     data[i] = last;
@@ -46,11 +47,28 @@ function startSoundscape() {
   const ambience = makeGain(context, master, 0.65);
   const music = makeGain(context, master, 0);
   const effects = makeGain(context, master, 0.7);
-  const nodes = { context, master, ambience, music, effects, timers: [], oscillators: [], nightTimer: null, night: false };
+  // Pre-generate shared noise buffers once (zero per-beat / per-car GC churn).
+  const noiseLong = makeNoise(context, 4);
+  const noiseMid = makeNoise(context, 2);
+  const noiseShort = makeNoise(context, 0.25);
 
-  // Soft ocean surf: filtered, slowly swelling noise, never a harsh white-noise loop.
+  const nodes = {
+    context,
+    master,
+    ambience,
+    music,
+    effects,
+    timers: [],
+    oscillators: [],
+    nightTimer: null,
+    night: false,
+    musicLevel: 0.8,
+    enabled: true,
+  };
+
+  // Soft ocean surf.
   const surfSource = context.createBufferSource();
-  surfSource.buffer = makeNoise(context, 4);
+  surfSource.buffer = noiseLong;
   surfSource.loop = true;
   const surfFilter = context.createBiquadFilter();
   surfFilter.type = 'lowpass';
@@ -62,12 +80,11 @@ function startSoundscape() {
   surfGain.connect(ambience);
   surfSource.start();
   const surfLfo = makeOscillator(context, surfGain, 'sine', 0.11, 0.025);
-  surfLfo.gain.gain.value = 0.025;
   nodes.oscillators.push(surfLfo.oscillator);
 
-  // Distant city bed: quiet low-frequency traffic and coastal wind.
+  // Distant city bed.
   const citySource = context.createBufferSource();
-  citySource.buffer = makeNoise(context, 3);
+  citySource.buffer = noiseLong;
   citySource.loop = true;
   const cityFilter = context.createBiquadFilter();
   cityFilter.type = 'lowpass';
@@ -79,8 +96,9 @@ function startSoundscape() {
   cityGain.connect(ambience);
   citySource.start();
 
+  // Coastal wind.
   const windSource = context.createBufferSource();
-  windSource.buffer = makeNoise(context, 5);
+  windSource.buffer = noiseMid;
   windSource.loop = true;
   const windFilter = context.createBiquadFilter();
   windFilter.type = 'bandpass';
@@ -93,7 +111,7 @@ function startSoundscape() {
   windGain.connect(ambience);
   windSource.start();
 
-  // Deep, restrained tanker engine rumble.
+  // Deep tanker engine rumble.
   const shipOsc = makeOscillator(context, ambience, 'sawtooth', 43, 0.012);
   const shipFilter = context.createBiquadFilter();
   shipFilter.type = 'lowpass';
@@ -107,7 +125,8 @@ function startSoundscape() {
     if (context.state !== 'running') return;
     const now = context.currentTime;
     const source = context.createBufferSource();
-    source.buffer = makeNoise(context, 1.8);
+    source.buffer = noiseMid;
+    source.loop = true;
     const filter = context.createBiquadFilter();
     filter.type = 'bandpass';
     filter.Q.value = 0.7;
@@ -135,7 +154,6 @@ function startSoundscape() {
   };
   nodes.timers.push(window.setTimeout(scheduleCar, 3500));
 
-  // Occasional low marine horn, kept sparse so it does not become repetitive.
   const playShipHorn = () => {
     if (context.state !== 'running') return;
     const now = context.currentTime;
@@ -173,78 +191,125 @@ function startSoundscape() {
     gain.gain.setValueAtTime(0.0001, time);
     gain.gain.linearRampToValueAtTime(0.16, time + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.22);
-    osc.connect(gain); gain.connect(music);
-    osc.start(time); osc.stop(time + 0.23);
+    osc.connect(gain);
+    gain.connect(music);
+    osc.start(time);
+    osc.stop(time + 0.23);
   };
   const playSnare = (time) => {
     const source = context.createBufferSource();
-    source.buffer = makeNoise(context, 0.22);
+    source.buffer = noiseShort;
     const filter = context.createBiquadFilter();
-    filter.type = 'highpass'; filter.frequency.value = 1300;
+    filter.type = 'highpass';
+    filter.frequency.value = 1300;
     const gain = context.createGain();
     gain.gain.setValueAtTime(0.0001, time);
     gain.gain.linearRampToValueAtTime(0.055, time + 0.004);
     gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.13);
-    source.connect(filter); filter.connect(gain); gain.connect(music);
-    source.start(time); source.stop(time + 0.14);
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(music);
+    source.start(time);
+    source.stop(time + 0.14);
   };
   const playHat = (time) => {
     const source = context.createBufferSource();
-    source.buffer = makeNoise(context, 0.08);
+    source.buffer = noiseShort;
     const filter = context.createBiquadFilter();
-    filter.type = 'highpass'; filter.frequency.value = 6500;
+    filter.type = 'highpass';
+    filter.frequency.value = 6500;
     const gain = context.createGain();
     gain.gain.setValueAtTime(0.018, time);
     gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.045);
-    source.connect(filter); filter.connect(gain); gain.connect(music);
-    source.start(time); source.stop(time + 0.05);
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(music);
+    source.start(time);
+    source.stop(time + 0.05);
   };
+
+  // Lookahead scheduler keeps night groove steady without setInterval jitter.
+  let nextBeatTime = 0;
+  let beat = 0;
   const startNightMusic = () => {
     if (nodes.nightTimer) return;
-    let beat = 0;
+    nextBeatTime = context.currentTime + 0.05;
     nodes.nightTimer = window.setInterval(() => {
       if (context.state !== 'running') return;
-      const at = context.currentTime + 0.025;
-      if (beat % 4 === 0 || beat % 4 === 2) playKick(at);
-      if (beat % 4 === 1 || beat % 4 === 3) playSnare(at);
-      playHat(at);
-      if (beat % 2 === 0) playHat(at + 0.29);
-      beat = (beat + 1) % 16;
-    }, 300);
-    music.gain.setTargetAtTime((nodes.musicLevel ?? 0.48) * 0.52, context.currentTime, 0.8);
+      while (nextBeatTime < context.currentTime + 0.15) {
+        if (beat % 4 === 0 || beat % 4 === 2) playKick(nextBeatTime);
+        if (beat % 4 === 1 || beat % 4 === 3) playSnare(nextBeatTime);
+        playHat(nextBeatTime);
+        if (beat % 2 === 0) playHat(nextBeatTime + 0.15);
+        nextBeatTime += 0.3;
+        beat = (beat + 1) % 16;
+      }
+    }, 50);
+    music.gain.setTargetAtTime(nodes.musicLevel * 0.52, context.currentTime, 0.8);
   };
   const stopNightMusic = () => {
     if (nodes.nightTimer) window.clearInterval(nodes.nightTimer);
     nodes.nightTimer = null;
     music.gain.setTargetAtTime(0, context.currentTime, 0.45);
   };
-  nodes.setNight = enabled => {
+
+  nodes.setNight = (enabled) => {
     nodes.night = enabled;
     if (enabled) startNightMusic();
     else stopNightMusic();
   };
   nodes.setVolumes = ({ master: m, ambience: a, music: mu, effects: e }) => {
+    nodes.musicLevel = mu;
     const now = context.currentTime;
     master.gain.setTargetAtTime(m, now, 0.08);
     ambience.gain.setTargetAtTime(a, now, 0.08);
     music.gain.setTargetAtTime(nodes.night ? mu * 0.52 : 0, now, 0.08);
     effects.gain.setTargetAtTime(e, now, 0.08);
   };
+
   return nodes;
 }
 
 function stopSoundscape(nodes) {
   if (!nodes) return;
-  nodes.timers.forEach(timer => window.clearTimeout(timer));
+  nodes.timers.forEach((timer) => window.clearTimeout(timer));
   if (nodes.nightTimer) window.clearInterval(nodes.nightTimer);
-  nodes.oscillators.forEach(oscillator => { try { oscillator.stop(); } catch {} });
-  try { nodes.context.close(); } catch {}
+  nodes.oscillators.forEach((oscillator) => {
+    try {
+      oscillator.stop();
+    } catch {
+      // Oscillator may already be stopped.
+    }
+  });
+  try {
+    nodes.context.close()?.catch?.(() => {});
+  } catch {
+    // Ignore close errors during unmount.
+  }
 }
 
 export default function GameAudio({ isNight = false }) {
   const engineRef = useRef(null);
   const nightRef = useRef(isNight);
-  useEffect(() => { nightRef.current = isNight; if (engineRef.current) engineRef.current.setNight(isNight); }, [isNight]);
+
+  useEffect(() => {
+    nightRef.current = isNight;
+    if (engineRef.current) engineRef.current.setNight(isNight);
+  }, [isNight]);
+
+  useEffect(() => {
+    const handleVisibility = () => {
+      const engine = engineRef.current;
+      if (!engine) return;
+      if (document.hidden && engine.context.state === 'running') {
+        engine.context.suspend().catch(() => {});
+      } else if (!document.hidden && engine.enabled && engine.context.state === 'suspended') {
+        engine.context.resume().catch(() => {});
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, []);
 
   useEffect(() => {
     const handleSettings = async (event) => {
@@ -254,14 +319,22 @@ export default function GameAudio({ isNight = false }) {
       const city = Math.max(0, Math.min(100, Number(levels.city ?? 60))) / 100;
       const music = Math.max(0, Math.min(100, Number(levels.music ?? 80))) / 100;
       if (!detail.enabled) {
-        if (engineRef.current && engineRef.current.context.state === 'running') {
-          try { await engineRef.current.context.suspend(); } catch {}
+        if (engineRef.current) {
+          engineRef.current.enabled = false;
+          if (engineRef.current.context.state === 'running') {
+            try {
+              await engineRef.current.context.suspend();
+            } catch {
+              // Ignore suspend errors.
+            }
+          }
         }
         return;
       }
       try {
         if (!engineRef.current) engineRef.current = startSoundscape();
         if (!engineRef.current) return;
+        engineRef.current.enabled = true;
         await engineRef.current.context.resume();
         engineRef.current.setNight(nightRef.current);
         engineRef.current.setVolumes({ master, ambience: city, music, effects: master });
@@ -293,8 +366,7 @@ export default function GameAudio({ isNight = false }) {
         oscillator.stop(now + duration + 0.02);
       });
     };
-    // 1) Futuristic, restrained two-note confirmation when a structure is selected.
-    const handleBuildingSelect = event => {
+    const handleBuildingSelect = (event) => {
       const type = event.detail?.type || 'building';
       const patterns = {
         home: [520, 780], largeHome: [490, 735], skylineHome: [560, 840],
@@ -302,14 +374,13 @@ export default function GameAudio({ isNight = false }) {
         bank: [500, 750], townhall: [470, 705], club: [420, 630],
         casino: [450, 675], tower: [560, 840], gunshop: [390, 585],
         court: [480, 720], taxi: [600, 900], realtor: [530, 795],
-        factory: [360, 540], building: [520, 780]
+        factory: [360, 540], building: [520, 780],
       };
       playTone(patterns[type] || patterns.building, { duration: 0.24, volume: 0.045, spacing: 0.035 });
     };
-    // 2) A warmer, lower confirmation when the player presses ENTER.
     const handleBuildingEnter = () => playTone([392, 523, 659], { duration: 0.42, volume: 0.065, spacing: 0.065 });
-    // 3) A very soft descending tick when the current selection is cleared.
     const handleBuildingClear = () => playTone([520, 390], { duration: 0.19, volume: 0.025, spacing: 0.055 });
+
     window.addEventListener('mf-building-select', handleBuildingSelect);
     window.addEventListener('mf-building-enter', handleBuildingEnter);
     window.addEventListener('mf-building-deselect', handleBuildingClear);

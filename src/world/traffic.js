@@ -1,0 +1,353 @@
+import * as THREE from 'three';
+import { HORIZONTAL_ROADS, VERTICAL_ROADS, toWorld } from './cityPlan.js';
+
+export function addTrafficSystem(scene, innerIslandPoints) {
+  let randomSeed = 20261215;
+  const random = () => {
+    randomSeed = (randomSeed * 1664525 + 1013904223) >>> 0;
+    return randomSeed / 4294967296;
+  };
+
+  const isInsideIsland = (x, z) => {
+    let inside = false;
+    for (let i = 0, j = innerIslandPoints.length - 1; i < innerIslandPoints.length; j = i++) {
+      const a = innerIslandPoints[i];
+      const b = innerIslandPoints[j];
+      const crosses =
+        (a.y > z) !== (b.y > z) &&
+        x < ((b.x - a.x) * (z - a.y)) / (b.y - a.y + 1e-9) + a.x;
+      if (crosses) inside = !inside;
+    }
+    return inside;
+  };
+
+  const routeDefinitions = [];
+  HORIZONTAL_ROADS.forEach((y, row) => {
+    routeDefinitions.push({ x1: 520, y1: y, x2: 2100, y2: y, laneSide: 1, axis: 'mainA', row });
+    routeDefinitions.push({ x1: 2100, y1: y, x2: 520, y2: y, laneSide: 1, axis: 'mainA', row });
+  });
+  VERTICAL_ROADS.forEach((x, col) => {
+    routeDefinitions.push({ x1: x, y1: 620, x2: x, y2: 2580, laneSide: 1, axis: 'mainB', col });
+    routeDefinitions.push({ x1: x, y1: 2580, x2: x, y2: 620, laneSide: 1, axis: 'mainB', col });
+  });
+  for (let i = routeDefinitions.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [routeDefinitions[i], routeDefinitions[j]] = [routeDefinitions[j], routeDefinitions[i]];
+  }
+
+  // Signalized 5 x 5 intersections using shared geometries and state-cached material updates.
+  const signalGroup = new THREE.Group();
+  signalGroup.name = '25-signalized-intersections';
+  const trafficSignals = [];
+  const signalPostGeo = new THREE.CylinderGeometry(0.055, 0.07, 2.45, 7);
+  const signalHousingGeo = new THREE.BoxGeometry(0.42, 1.05, 0.34);
+  const signalBulbGeo = new THREE.SphereGeometry(0.115, 10, 8);
+  const signalHousingMat = new THREE.MeshStandardMaterial({ color: '#20252a', roughness: 0.72, metalness: 0.18 });
+  const signalPoleMat = new THREE.MeshStandardMaterial({ color: '#4d5558', roughness: 0.7, metalness: 0.35 });
+
+  // Off/On shared bulb materials per color and day/night state (6 x 2 = 12 materials vs 150 clones!).
+  const offBulbMat = new THREE.MeshStandardMaterial({ color: '#292d30', emissive: '#000000', emissiveIntensity: 0 });
+  const activeDayMats = {
+    red: new THREE.MeshStandardMaterial({ color: '#ff3328', emissive: '#ff1c12', emissiveIntensity: 2.1 }),
+    yellow: new THREE.MeshStandardMaterial({ color: '#ffd33d', emissive: '#ffc21a', emissiveIntensity: 2.1 }),
+    green: new THREE.MeshStandardMaterial({ color: '#39f58a', emissive: '#25f078', emissiveIntensity: 2.1 }),
+  };
+  const activeNightMats = {
+    red: new THREE.MeshStandardMaterial({ color: '#ff3328', emissive: '#ff1c12', emissiveIntensity: 3.4 }),
+    yellow: new THREE.MeshStandardMaterial({ color: '#ffd33d', emissive: '#ffc21a', emissiveIntensity: 3.4 }),
+    green: new THREE.MeshStandardMaterial({ color: '#39f58a', emissive: '#25f078', emissiveIntensity: 3.4 }),
+  };
+
+  const buildSignalHead = (x, z, rotation = 0) => {
+    const post = new THREE.Mesh(signalPostGeo, signalPoleMat);
+    post.position.set(x, 1.65, z);
+    signalGroup.add(post);
+    const housing = new THREE.Mesh(signalHousingGeo, signalHousingMat);
+    housing.position.set(x, 2.95, z);
+    housing.rotation.y = rotation;
+    signalGroup.add(housing);
+    const bulbs = {};
+    [['red', 3.27], ['yellow', 2.96], ['green', 2.65]].forEach(([name, y]) => {
+      const bulb = new THREE.Mesh(signalBulbGeo, offBulbMat);
+      bulb.position.set(x, y, z + 0.19);
+      signalGroup.add(bulb);
+      bulbs[name] = bulb;
+    });
+    return bulbs;
+  };
+
+  for (let row = 0; row < HORIZONTAL_ROADS.length; row += 1) {
+    for (let col = 0; col < VERTICAL_ROADS.length; col += 1) {
+      const point = toWorld(VERTICAL_ROADS[col], HORIZONTAL_ROADS[row]);
+      trafficSignals.push({
+        row,
+        col,
+        index: row * VERTICAL_ROADS.length + col,
+        mainABulbs: buildSignalHead(point.x + 0.78, point.z + 0.78, 0),
+        mainBBulbs: buildSignalHead(point.x - 0.78, point.z - 0.78, Math.PI / 2),
+        lastA: null,
+        lastB: null,
+        lastNight: null,
+      });
+    }
+  }
+  scene.add(signalGroup);
+
+  // Shared car geometries & palette materials across all 90 vehicles.
+  const trafficGroup = new THREE.Group();
+  trafficGroup.name = 'animated-visible-traffic';
+  const carBodyGeo = new THREE.BoxGeometry(2.55, 0.68, 1.22);
+  const carCabinGeo = new THREE.BoxGeometry(1.34, 0.58, 1.02);
+  const carWheelGeo = new THREE.CylinderGeometry(0.25, 0.25, 0.18, 10);
+  const carLampGeo = new THREE.BoxGeometry(0.12, 0.13, 0.16);
+
+  const carPaletteMats = [
+    { color: '#f0c94b', emissive: '#6b4a12' },
+    { color: '#2678c9', emissive: '#123d69' },
+    { color: '#e84b3c', emissive: '#641c16' },
+    { color: '#e7e0d1', emissive: '#625b4b' },
+    { color: '#3c9b68', emissive: '#174a2d' },
+    { color: '#d27b38', emissive: '#623412' },
+    { color: '#a9b5c2', emissive: '#46505c' },
+  ].map((paint) => {
+    const mat = new THREE.MeshStandardMaterial({
+      color: paint.color,
+      emissive: paint.emissive,
+      emissiveIntensity: 0.12,
+      roughness: 0.52,
+      metalness: 0.08,
+    });
+    mat.name = 'mf-car-paint';
+    return mat;
+  });
+
+  const glassMaterial = new THREE.MeshStandardMaterial({
+    color: '#526b78',
+    emissive: '#203746',
+    emissiveIntensity: 0.08,
+    roughness: 0.22,
+    metalness: 0.12,
+  });
+  glassMaterial.name = 'mf-car-glass';
+  const tireMaterial = new THREE.MeshStandardMaterial({ color: '#25282b', roughness: 0.95 });
+  const headlampMaterial = new THREE.MeshBasicMaterial({ color: '#fff0c4', transparent: true, opacity: 0.12 });
+  headlampMaterial.name = 'mf-car-headlamp';
+  const taillampMaterial = new THREE.MeshBasicMaterial({ color: '#ff3028' });
+
+  const trafficVehicles = [];
+  const routeGroups = []; // Pre-grouped once (zero per-frame Map allocation!).
+
+  for (const [routeIndex, definition] of routeDefinitions.entries()) {
+    const { x1, y1, x2, y2, laneSide } = definition;
+    const a = toWorld(x1, y1);
+    const b = toWorld(x2, y2);
+    const dx = b.x - a.x;
+    const dz = b.z - a.z;
+    const length = Math.hypot(dx, dz) || 1;
+    const nx = -dz / length;
+    const nz = dx / length;
+    const laneOffset = laneSide * 0.22;
+    const route = {
+      startX: a.x + nx * laneOffset,
+      startZ: a.z + nz * laneOffset,
+      endX: b.x + nx * laneOffset,
+      endZ: b.z + nz * laneOffset,
+      length,
+      angle: Math.atan2(-dz, dx),
+      axis: definition.axis,
+      crossings: [],
+      safeStart: 0,
+      safeEnd: 1,
+    };
+
+    const safeSamples = [];
+    for (let sample = 0; sample <= 200; sample += 1) {
+      const t = sample / 200;
+      if (isInsideIsland(route.startX + (route.endX - route.startX) * t, route.startZ + (route.endZ - route.startZ) * t)) {
+        safeSamples.push(t);
+      }
+    }
+    if (safeSamples.length < 20) continue;
+    route.safeStart = Math.max(0, safeSamples[0] + 0.006);
+    route.safeEnd = Math.min(1, safeSamples[safeSamples.length - 1] - 0.006);
+    if (route.safeEnd - route.safeStart < 0.2) continue;
+
+    if (definition.axis === 'mainA') {
+      VERTICAL_ROADS.forEach((crossX, col) => {
+        const t = (crossX - definition.x1) / (definition.x2 - definition.x1);
+        if (t > 0.025 && t < 0.975) route.crossings.push({ t, signalIndex: definition.row * VERTICAL_ROADS.length + col });
+      });
+    } else {
+      HORIZONTAL_ROADS.forEach((crossY, row) => {
+        const t = (crossY - definition.y1) / (definition.y2 - definition.y1);
+        if (t > 0.025 && t < 0.975) route.crossings.push({ t, signalIndex: row * VERTICAL_ROADS.length + definition.col });
+      });
+    }
+    route.crossings.sort((left, right) => left.t - right.t);
+
+    const vehiclesOnRoute = [];
+    const count = routeIndex < 10 ? 5 : 4;
+    for (let i = 0; i < count; i += 1) {
+      const car = new THREE.Group();
+      const bodyMaterial = carPaletteMats[Math.floor(random() * carPaletteMats.length)];
+      const body = new THREE.Mesh(carBodyGeo, bodyMaterial);
+      body.position.y = 0.62;
+      car.add(body);
+      const cabin = new THREE.Mesh(carCabinGeo, glassMaterial);
+      cabin.position.set(-0.08, 1.19, 0);
+      car.add(cabin);
+      const wheels = [];
+      [-0.78, 0.78].forEach((x) =>
+        [-0.55, 0.55].forEach((z) => {
+          const wheel = new THREE.Mesh(carWheelGeo, tireMaterial);
+          wheel.rotation.x = Math.PI / 2;
+          wheel.position.set(x, 0.32, z);
+          car.add(wheel);
+          wheels.push(wheel);
+        })
+      );
+      [-0.43, 0.43].forEach((z) => {
+        const frontLamp = new THREE.Mesh(carLampGeo, headlampMaterial);
+        frontLamp.position.set(1.29, 0.66, z);
+        car.add(frontLamp);
+        const rearLamp = new THREE.Mesh(carLampGeo, taillampMaterial);
+        rearLamp.position.set(-1.29, 0.66, z);
+        car.add(rearLamp);
+      });
+      car.scale.set(0.78, 0.9, 0.72);
+      const progress = route.safeStart + random() * (route.safeEnd - route.safeStart);
+      const lateralJitter = (random() - 0.5) * 0.08;
+      car.position.set(
+        route.startX + (route.endX - route.startX) * progress + nx * lateralJitter,
+        0.94,
+        route.startZ + (route.endZ - route.startZ) * progress + nz * lateralJitter
+      );
+      car.rotation.y = route.angle;
+      car.userData.isTrafficVehicle = true;
+      car.traverse((part) => {
+        part.renderOrder = 10;
+      });
+      trafficGroup.add(car);
+      const vehicle = {
+        car,
+        route,
+        progress,
+        nextProgress: progress,
+        speed: 2.4 + random() * 1.8,
+        wheels,
+        stopped: false,
+      };
+      trafficVehicles.push(vehicle);
+      vehiclesOnRoute.push(vehicle);
+    }
+    routeGroups.push({ route, vehicles: vehiclesOnRoute, gap: 2.35 / route.length });
+  }
+  scene.add(trafficGroup);
+
+  const cycleLength = 24;
+  const getSignalState = (elapsed, axis, index) => {
+    const phase = (elapsed + (index % 5) * 1.35 + Math.floor(index / 5) * 0.85) % cycleLength;
+    if (axis === 'mainA') return phase < 9 ? 'green' : phase < 11 ? 'yellow' : 'red';
+    return phase >= 13 && phase < 22 ? 'green' : phase >= 22 ? 'yellow' : 'red';
+  };
+
+  const paintHead = (bulbs, state, isNight) => {
+    const activeSet = isNight ? activeNightMats : activeDayMats;
+    bulbs.red.material = state === 'red' ? activeSet.red : offBulbMat;
+    bulbs.yellow.material = state === 'yellow' ? activeSet.yellow : offBulbMat;
+    bulbs.green.material = state === 'green' ? activeSet.green : offBulbMat;
+  };
+
+  const updateTraffic = (delta, elapsed, isNight) => {
+    for (let i = 0; i < trafficSignals.length; i += 1) {
+      const signal = trafficSignals[i];
+      const aState = getSignalState(elapsed, 'mainA', signal.index);
+      const bState = getSignalState(elapsed, 'mainB', signal.index);
+      if (signal.lastA !== aState || signal.lastNight !== isNight) {
+        paintHead(signal.mainABulbs, aState, isNight);
+        signal.lastA = aState;
+      }
+      if (signal.lastB !== bState || signal.lastNight !== isNight) {
+        paintHead(signal.mainBBulbs, bState, isNight);
+        signal.lastB = bState;
+      }
+      signal.lastNight = isNight;
+    }
+
+    let stoppedCount = 0;
+    let totalProgress = 0;
+
+    for (let r = 0; r < routeGroups.length; r += 1) {
+      const { route, vehicles, gap } = routeGroups[r];
+      for (let i = 0; i < vehicles.length; i += 1) {
+        const vehicle = vehicles[i];
+        let nextProgress = vehicle.progress + (vehicle.speed * delta) / route.length;
+        if (nextProgress > route.safeEnd) nextProgress = route.safeStart;
+        let stopAt = null;
+        for (let c = 0; c < route.crossings.length; c += 1) {
+          const crossing = route.crossings[c];
+          if (crossing.t >= vehicle.progress - 0.002) {
+            if (getSignalState(elapsed, route.axis, crossing.signalIndex) !== 'green') {
+              stopAt = crossing.t - 1.35 / route.length;
+              break;
+            }
+            if (crossing.t > vehicle.progress + 0.015) break;
+          }
+        }
+        if (stopAt !== null && nextProgress > stopAt) {
+          nextProgress = Math.max(vehicle.progress, stopAt);
+          vehicle.stopped = true;
+        } else {
+          vehicle.stopped = false;
+        }
+        vehicle.nextProgress = nextProgress;
+        vehicle.progress = nextProgress;
+      }
+
+      vehicles.sort((a, b) => a.progress - b.progress);
+      for (let pass = 0; pass < 2; pass += 1) {
+        for (let i = vehicles.length - 1; i > 0; i -= 1) {
+          const front = vehicles[i];
+          const behind = vehicles[i - 1];
+          if (front.progress - behind.progress < gap) {
+            behind.progress = Math.max(route.safeStart, front.progress - gap);
+          }
+        }
+      }
+      const first = vehicles[0];
+      const last = vehicles[vehicles.length - 1];
+      if (first.progress + 1 - last.progress < gap) {
+        last.progress = Math.max(first.progress, last.progress - gap);
+      }
+
+      for (let i = 0; i < vehicles.length; i += 1) {
+        const vehicle = vehicles[i];
+        if (vehicle.progress < vehicle.nextProgress - 0.00001) vehicle.stopped = true;
+        const t = vehicle.progress;
+        vehicle.car.position.x = route.startX + (route.endX - route.startX) * t;
+        vehicle.car.position.y = 0.94;
+        vehicle.car.position.z = route.startZ + (route.endZ - route.startZ) * t;
+        if (vehicle.stopped) stoppedCount += 1;
+        totalProgress += t;
+        const spin = vehicle.stopped ? 0 : vehicle.speed * delta * 1.7;
+        if (spin) {
+          for (let w = 0; w < vehicle.wheels.length; w += 1) {
+            vehicle.wheels[w].rotation.z -= spin;
+          }
+        }
+      }
+    }
+
+    return {
+      stoppedCount,
+      totalProgress,
+      primaryPhase: getSignalState(elapsed, 'mainA', 0),
+    };
+  };
+
+  return {
+    vehicleCount: trafficVehicles.length,
+    signalCount: trafficSignals.length,
+    updateTraffic,
+  };
+}

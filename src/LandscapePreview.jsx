@@ -8,21 +8,17 @@ const readLevels = () => {
   try { return { master:70, city:60, music:80, ...JSON.parse(localStorage.getItem('mf-sound-levels') || '{}') }; }
   catch { return { master:70, city:60, music:80 }; }
 };
-const iranNight = () => {
-  const hour = Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tehran',hour:'2-digit',hourCycle:'h23'}).format(new Date()));
-  return hour >= 19 || hour < 6;
-};
+const isPreviewBypass = import.meta.env.VITE_LANDSCAPE_PREVIEW === 'true';
 
 export default function LandscapePreview() {
-  const [selected, setSelected] = useState(null);
   const [selectedBuilding, setSelectedBuilding] = useState(null);
   const [residentialCatalog, setResidentialCatalog] = useState([]);
   const [apartmentBuilding, setApartmentBuilding] = useState(null);
   const [apartmentUnits, setApartmentUnits] = useState([]);
   const [apartmentBusy, setApartmentBusy] = useState(false);
   const [apartmentNotice, setApartmentNotice] = useState('');
-  const [selectedPlot, setSelectedPlot] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [infoModal, setInfoModal] = useState(null);
   const [chatOpen, setChatOpen] = useState(false);
   const [managementOpen, setManagementOpen] = useState(false);
   const [managementSection, setManagementSection] = useState('home');
@@ -34,7 +30,7 @@ export default function LandscapePreview() {
   const [transferUsername, setTransferUsername] = useState('');
   const [chatTab, setChatTab] = useState('family');
   const [chatSession, setChatSession] = useState(null);
-  const [authReady, setAuthReady] = useState(false);
+  const [authReady, setAuthReady] = useState(() => !supabase);
   const [recoveryMode, setRecoveryMode] = useState(false);
   const [chatProfile, setChatProfile] = useState(null);
   const [chatFamily, setChatFamily] = useState(null);
@@ -53,7 +49,27 @@ export default function LandscapePreview() {
   const fa = language === 'fa';
 
   useEffect(() => {
-    if (!supabase) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key !== 'Escape') return;
+      if (infoModal) setInfoModal(null);
+      else if (vehicleAction) setVehicleAction(null);
+      else if (propertyAction) setPropertyAction(null);
+      else if (apartmentBuilding) setApartmentBuilding(null);
+      else if (settingsOpen) setSettingsOpen(false);
+      else if (myPropertiesOpen) setMyPropertiesOpen(false);
+      else if (myParkingOpen) setMyParkingOpen(false);
+      else if (managementOpen) setManagementOpen(false);
+      else if (chatOpen) setChatOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [infoModal, vehicleAction, propertyAction, apartmentBuilding, settingsOpen, myPropertiesOpen, myParkingOpen, managementOpen, chatOpen]);
+
+  useEffect(() => {
+    if (!supabase) {
+      setAuthReady(true);
+      return undefined;
+    }
     let alive = true;
     supabase.auth.getSession().then(({ data, error }) => {
       if (!alive) return;
@@ -146,8 +162,23 @@ export default function LandscapePreview() {
       setChatLoading(false);
     }
     loadMessages();
-    const channel = supabase.channel('nexora-preview-chat-' + chatTab + '-' + (chatTab === 'family' ? chatFamily?.id || 'none' : 'global'))
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'player_chat_messages' }, () => loadMessages())
+    const filter = chatTab === 'family' && chatFamily?.id
+      ? `family_id=eq.${chatFamily.id}`
+      : `channel=eq.${chatTab}`;
+    const channel = supabase.channel('nexora-chat-' + chatTab + '-' + (chatTab === 'family' ? chatFamily?.id || 'none' : 'global'))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'player_chat_messages', filter }, async (payload) => {
+        const row = payload?.new;
+        if (!row || !alive) return;
+        if (chatTab === 'global' && (row.channel !== 'global' || row.family_id !== null)) return;
+        if (chatTab === 'family' && (row.channel !== 'family' || row.family_id !== chatFamily?.id)) return;
+        let username = row.sender_id === chatSession.user.id ? chatProfile?.username : null;
+        if (!username) {
+          const { data: sender } = await supabase.from('profiles').select('username').eq('id', row.sender_id).maybeSingle();
+          username = sender?.username || 'PLAYER';
+        }
+        if (!alive) return;
+        setChatMessages((prev) => prev.some((m) => m.id === row.id) ? prev : [...prev.slice(-79), { ...row, username }]);
+      })
       .subscribe();
     return () => { alive = false; supabase.removeChannel(channel); };
   }, [chatOpen, chatTab, chatSession?.user?.id, chatFamily?.id, chatProfile?.username]);
@@ -205,11 +236,11 @@ export default function LandscapePreview() {
     return () => { alive = false; };
   }, [chatSession?.user?.id]);
 
-  async function openApartmentBuilding(building) {
+  async function openApartmentBuilding(building, { preserveNotice = false } = {}) {
     if (!building || !supabase) return;
     setApartmentBuilding(building);
     setApartmentBusy(true);
-    setApartmentNotice('');
+    if (!preserveNotice) setApartmentNotice('');
     const {data,error} = await supabase.from('residential_units')
       .select('id,building_id,unit_number,floor_number,price,owner_id,property_use')
       .eq('building_id',building.id)
@@ -234,27 +265,22 @@ export default function LandscapePreview() {
     if (!chatSession?.user?.id || unit.owner_id || apartmentBusy) return;
     setApartmentBusy(true);
     setApartmentNotice('');
-    const {data,error}=await supabase.rpc('purchase_residential_unit_wallet_v1',{
+    const {error}=await supabase.rpc('purchase_residential_unit_wallet_v1',{
       p_unit_id:unit.id,p_request_id:crypto.randomUUID()
     });
     if (error) {
       const message=error.message||'';
-      setApartmentNotice(message.includes('UNIT_ALREADY_SOLD')
+      const notice = message.includes('UNIT_ALREADY_SOLD')
         ? (fa?'این واحد به‌تازگی خریداری شده است.':'This unit was just purchased.')
         : message.includes('NOT_ENOUGH_CASH')
           ? (fa?'موجودی کافی نیست.':'Insufficient balance.')
-          : (fa?'خرید انجام نشد: ':'Purchase failed: ')+message);
-      await openApartmentBuilding(apartmentBuilding);
-      setApartmentNotice(message.includes('UNIT_ALREADY_SOLD')
-        ? (fa?'این واحد به‌تازگی خریداری شده است.':'This unit was just purchased.')
-        : message.includes('NOT_ENOUGH_CASH')
-          ? (fa?'موجودی کافی نیست.':'Insufficient balance.')
-          : (fa?'خرید انجام نشد: ':'Purchase failed: ')+message);
+          : (fa?'خرید انجام نشد: ':'Purchase failed: ')+message;
+      setApartmentNotice(notice);
+      await openApartmentBuilding(apartmentBuilding, { preserveNotice: true });
       return;
     }
     setApartmentNotice(fa?'واحد با موفقیت به نام شما ثبت شد.':'Unit successfully registered to your account.');
-    await openApartmentBuilding(apartmentBuilding);
-    setApartmentNotice(fa?'واحد با موفقیت به نام شما ثبت شد.':'Unit successfully registered to your account.');
+    await openApartmentBuilding(apartmentBuilding, { preserveNotice: true });
   }
 
   useEffect(() => { localStorage.setItem('mf-theme-mode', themeMode); }, [themeMode]);
@@ -266,8 +292,19 @@ export default function LandscapePreview() {
   useEffect(() => { localStorage.setItem('mf-language', language); document.documentElement.lang = language; }, [language]);
 
   if (!authReady) return <main className="nexora-login-screen"><div className="nexora-login-shade"/><div style={{position:'relative',zIndex:1,color:'#fff',fontWeight:800}}>NEXORA CITY</div></main>;
+  if (!supabase && !isPreviewBypass) {
+    return (
+      <main className="nexora-login-screen" dir={fa?'rtl':'ltr'}>
+        <div className="nexora-login-shade"/>
+        <section style={{position:'relative',zIndex:1,maxWidth:420,padding:24,borderRadius:14,background:'rgba(8,22,36,0.9)',border:'1px solid rgba(116,202,255,0.45)',color:'#fff',textAlign:'center'}}>
+          <h1 style={{margin:'0 0 10px',color:'#ffd15c'}}>NEXORA CITY</h1>
+          <p style={{margin:0,lineHeight:1.7}}>{fa?'تنظیمات اتصال به سرور (Supabase) یافت نشد. متغیرهای VITE_SUPABASE_URL و VITE_SUPABASE_PUBLISHABLE_KEY را بررسی کنید.':'Server configuration (Supabase) is missing. Check VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.'}</p>
+        </section>
+      </main>
+    );
+  }
   if (recoveryMode) return <ResetPassword onComplete={() => setRecoveryMode(false)} />;
-  if (!chatSession) return <AuthGate />;
+  if (!chatSession && !isPreviewBypass) return <AuthGate />;
 
   return (
     <main className="app game-app landscape-preview-app">
@@ -277,7 +314,7 @@ export default function LandscapePreview() {
             <div><p className="eyebrow">NEXORA CITY · THREE.JS</p><h2>YOUR CITY</h2></div>
           </div>
           <div className="landscape-renderer-viewport">
-            <ThreeCityPreview onSelect={detail => { setSelected(detail?.index ?? null); setSelectedBuilding(detail); }} themeMode={themeMode} />
+            <ThreeCityPreview onSelect={detail => { setSelectedBuilding(detail); }} themeMode={themeMode} />
           </div>
           {selectedBuilding && <button type="button" className="mf-building-enter-button" aria-label={fa?'ورود':'Enter'} onClick={() => {
             const residential = ['home','largeHome','skylineHome'].includes(selectedBuilding.type);
@@ -309,7 +346,7 @@ export default function LandscapePreview() {
               return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[type] || fallback}</svg>;
             })()}
             <span>{fa?'ورود':'ENTER'}</span>
-          </button>}}
+          </button>}
         </div>
       </section>
 
@@ -429,7 +466,7 @@ export default function LandscapePreview() {
       {myPropertiesOpen && <div className="mf-management-overlay mf-properties-overlay" onMouseDown={e=>{if(e.target===e.currentTarget){setMyPropertiesOpen(false);setPropertyAction(null);}}}>
         <section className="mf-management-panel mf-properties-panel" role="dialog" aria-modal="true" aria-label={fa?'املاک من':'My properties'}>
           <header className="mf-management-header">
-            <div><span className="mf-management-kicker">MAFIA FATHERS · REAL ESTATE</span><h2>{fa?'املاک من':'MY PROPERTIES'}</h2></div>
+            <div><span className="mf-management-kicker">NEXORA CITY · REAL ESTATE</span><h2>{fa?'املاک من':'MY PROPERTIES'}</h2></div>
             <button type="button" className="mf-management-close" onClick={()=>{setMyPropertiesOpen(false);setPropertyAction(null);}} aria-label={fa?'بستن':'Close'}>×</button>
           </header>
           <div className="mf-properties-list">
@@ -452,7 +489,7 @@ export default function LandscapePreview() {
       {myParkingOpen && <div className="mf-management-overlay mf-properties-overlay mf-parking-overlay" onMouseDown={e=>{if(e.target===e.currentTarget){setMyParkingOpen(false);setVehicleAction(null);}}}>
         <section className="mf-management-panel mf-properties-panel mf-parking-panel" role="dialog" aria-modal="true" aria-label={fa?'پارکینگ من':'My parking'}>
           <header className="mf-management-header">
-            <div><span className="mf-management-kicker">MAFIA FATHERS · VEHICLE GARAGE</span><h2>{fa?'پارکینگ من':'MY PARKING'}</h2></div>
+            <div><span className="mf-management-kicker">NEXORA CITY · VEHICLE GARAGE</span><h2>{fa?'پارکینگ من':'MY PARKING'}</h2></div>
             <button type="button" className="mf-management-close" onClick={()=>{setMyParkingOpen(false);setVehicleAction(null);}} aria-label={fa?'بستن':'Close'}>×</button>
           </header>
           <div className="mf-vehicles-list">
@@ -557,11 +594,23 @@ export default function LandscapePreview() {
           </div>
           <footer className="mf-settings-footer">
             <button type="button" onClick={()=>{setSettingsOpen(false);window.dispatchEvent(new CustomEvent('mf-open-contact'));}}>✉<span>{fa?'پیام به ما':'CONTACT'}</span></button>
-            <button type="button" onClick={()=>window.alert(fa?'Mafia Fathers · نسخه آزمایشی':'Mafia Fathers · Preview build')}>ⓘ<span>{fa?'درباره ما':'ABOUT'}</span></button>
-            <button type="button" onClick={()=>window.alert(fa?'قوانین و مقررات بازی':'Game terms and rules')}>§<span>{fa?'قوانین و مقررات':'TERMS'}</span></button>
+            <button type="button" onClick={()=>setInfoModal('about')}>ⓘ<span>{fa?'درباره ما':'ABOUT'}</span></button>
+            <button type="button" onClick={()=>setInfoModal('terms')}>§<span>{fa?'قوانین و مقررات':'TERMS'}</span></button>
           </footer>
           </div>
-          <div className="mf-settings-version">MF · v1.0.0</div>
+          <div className="mf-settings-version">Nexora City · v1.0.0</div>
+        </section>
+      </div>}
+
+      {infoModal && <div className="mf-management-overlay mf-property-action-overlay" onMouseDown={e => { if (e.target === e.currentTarget) setInfoModal(null); }}>
+        <section className="mf-property-action-modal" role="dialog" aria-modal="true" dir={fa?'rtl':'ltr'}>
+          <button type="button" className="mf-management-close" onClick={() => setInfoModal(null)} aria-label={fa?'بستن':'Close'}>×</button>
+          <h3>{infoModal === 'about' ? (fa?'درباره Nexora City':'About Nexora City') : (fa?'قوانین و مقررات':'Terms & Rules')}</h3>
+          <p>{infoModal === 'about'
+            ? (fa?'Nexora City — نسخه سه‌بعدی Three.js آماده برای توسعه و خروجی اندروید.':'Nexora City — Three.js 3D edition prepared for active development and Android builds.')
+            : (fa?'قوانین و مقررات رسمی بازی پیش از انتشار عمومی در این بخش قرار می‌گیرد.':'Official game terms and rules will be published here prior to public release.')}
+          </p>
+          <button type="button" onClick={() => setInfoModal(null)}>{fa?'بستن':'CLOSE'}</button>
         </section>
       </div>}
     </main>

@@ -1,7 +1,9 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App.jsx';
+import LandscapePreview from './LandscapePreview.jsx';
 import './styles.css';
+import './hud-compact-overrides.css';
+
 
 class AppErrorBoundary extends React.Component {
   constructor(props) {
@@ -29,5 +31,5 @@ class AppErrorBoundary extends React.Component {
 }
 
 createRoot(document.getElementById('root')).render(
-  <React.StrictMode><AppErrorBoundary><App /></AppErrorBoundary></React.StrictMode>
+  <React.StrictMode><AppErrorBoundary><LandscapePreview /></AppErrorBoundary></React.StrictMode>
 );

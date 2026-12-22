@@ -3,10 +3,15 @@ name: Test Version Cloudflare Pages Preview
 on:
   push:
     branches:
-      - arena/f717dac8-mafia-fathers
-      - migration/threejs-world
+      - threejs-migration-preview
     paths:
-      - 'test-version/**'
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.*'
+      - 'scripts/**'
       - '.github/workflows/test-version-cloudflare-preview.yml'
   workflow_dispatch:
 
@@ -26,7 +31,7 @@ jobs:
       CF_PAGES_BRANCH: threejs-migration-preview
       PREVIEW_URL: https://threejs-migration-preview.mafia-fathers-landscape-test.pages.dev
     steps:
-      - name: Check out test branch
+      - name: Check out target branch
         uses: actions/checkout@v4
 
       - name: Set up Node.js
@@ -34,13 +39,11 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install test-version dependencies
-        run: npm install --no-audit --no-fund
-        working-directory: test-version
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
 
-      - name: Build backend-free landscape preview
+      - name: Build Three.js landscape preview
         run: npm run build
-        working-directory: test-version
         env:
           VITE_LANDSCAPE_PREVIEW: 'true'
 
@@ -58,7 +61,6 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright
           npx playwright install --with-deps chromium
-        working-directory: test-version
 
       - name: Create the isolated Pages project if needed
         run: |
@@ -68,15 +70,14 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.TEST_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.TEST_CLOUDFLARE_ACCOUNT_ID }}
 
-      - name: Deploy only the test-version build as a preview branch
-        run: npx --yes wrangler@4 pages deploy test-version/dist --project-name "$CF_PAGES_PROJECT" --branch "$CF_PAGES_BRANCH"
+      - name: Deploy build as preview branch
+        run: npx --yes wrangler@4 pages deploy dist --project-name "$CF_PAGES_PROJECT" --branch "$CF_PAGES_BRANCH"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.TEST_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.TEST_CLOUDFLARE_ACCOUNT_ID }}
 
       - name: Verify the public preview in mobile landscape Chromium
         run: node scripts/verify-mobile-preview.mjs
-        working-directory: test-version
         env:
           PREVIEW_URL: ${{ env.PREVIEW_URL }}
 
@@ -85,7 +86,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: landscape-map-mobile-preview
-          path: test-version/landscape-preview-mobile.png
+          path: landscape-preview-mobile.png
           if-no-files-found: ignore
 
       - name: Publish preview URL
