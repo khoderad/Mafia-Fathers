@@ -14,7 +14,9 @@ try {
   });
   const page = await context.newPage();
   const pageErrors = [];
+  const consoleErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('console', msg => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
 
   let response;
   let lastNavigationError;
@@ -32,9 +34,14 @@ try {
     throw new Error(`Preview did not return HTTP 2xx: ${lastNavigationError?.message ?? 'unknown error'}`);
   }
 
-  // The graphics-lab badge was intentionally removed; do not require it in the smoke test.
+  // Wait for the Three.js viewport, logging page/console diagnostics if it does not appear.
   const viewport = page.locator('.landscape-renderer-viewport');
-  await viewport.waitFor({ state: 'visible', timeout: 30_000 });
+  try {
+    await viewport.waitFor({ state: 'visible', timeout: 30_000 });
+  } catch (err) {
+    const bodyText = await page.locator('body').innerText().catch(() => '');
+    throw new Error(`Viewport timeout. url=${page.url()} body=${JSON.stringify(bodyText.slice(0, 300))} pageErrors=${JSON.stringify(pageErrors)} consoleErrors=${JSON.stringify(consoleErrors)} :: ${err.message}`);
+  }
   const canvas = viewport.locator('canvas');
   await canvas.waitFor({ state: 'visible', timeout: 30_000 });
   const trafficCount = await canvas.getAttribute('data-traffic-vehicles');

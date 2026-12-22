@@ -30,7 +30,7 @@ export default function LandscapePreview() {
   const [transferUsername, setTransferUsername] = useState('');
   const [chatTab, setChatTab] = useState('family');
   const [chatSession, setChatSession] = useState(null);
-  const [authReady, setAuthReady] = useState(() => !supabase);
+  const [authReady, setAuthReady] = useState(() => !supabase || isPreviewBypass);
   const [recoveryMode, setRecoveryMode] = useState(false);
   const [chatProfile, setChatProfile] = useState(null);
   const [chatFamily, setChatFamily] = useState(null);
@@ -71,12 +71,18 @@ export default function LandscapePreview() {
       return undefined;
     }
     let alive = true;
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (!alive) return;
-      if (error) setChatError(error.message);
-      setChatSession(data?.session || null);
-      setAuthReady(true);
-    });
+    supabase.auth.getSession()
+      .then(({ data, error }) => {
+        if (!alive) return;
+        if (error) setChatError(error.message);
+        setChatSession(data?.session || null);
+        setAuthReady(true);
+      })
+      .catch((error) => {
+        if (!alive) return;
+        setChatError(error?.message || 'Auth initialization failed.');
+        setAuthReady(true);
+      });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setChatSession(session || null);
       setAuthReady(true);
