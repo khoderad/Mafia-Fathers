@@ -5420,3 +5420,27 @@ svg text{font-family:'Estedad',sans-serif}body{margin:0;min-width:320px;backgrou
     font-size:4.5px!important;
   }
 }
+
+
+/* Management panel: keep all four entries visible in a stable 2x2 layout. */
+.manage-career-shell .manage-home-menu{width:100%;max-width:920px;margin:0 auto;box-sizing:border-box}
+.manage-career-shell .manage-home-grid{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  width:100%!important;
+  max-width:100%!important;
+  gap:12px!important;
+  overflow:visible!important;
+}
+.manage-career-shell .manage-home-grid>button{
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  box-sizing:border-box!important;
+}
+.manage-career-shell .manage-card-art{width:100%!important;min-width:0!important}
+.manage-career-shell .manage-card-art>img{
+  max-width:none!important;max-height:none!important;
+}
+@media(max-width:640px){
+  .manage-career-shell .manage-home-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+}
