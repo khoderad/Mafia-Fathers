@@ -6775,10 +6775,16 @@ export default function App() {
       <div className="notice">{notice}</div>
     </section>}
     {tab === 'jobs' && <section className="simple-panel manage-career-shell">
-      {manageSection==='home' && <div className="manage-home-menu"><p className="eyebrow">PLAYER MANAGEMENT</p><h2>MANAGE</h2><div className="manage-home-grid"><button onClick={()=>setManageSection('garage')}><img src="/management/parking.svg" alt="" /><b>GARAGE</b><small>Your vehicles and collection</small></button><button onClick={()=>setManageSection('properties')}><img src="/management/real-estate.svg" alt="" /><b>MY PROPERTIES</b><small>Your homes and real estate</small></button><button onClick={()=>setManageSection('job')}><img src="/management/job.svg" alt="" /><b>MY JOB</b><small>Your profession and work</small></button></div></div>}
-      {manageSection==='garage' && <div className="manage-placeholder"><button className="manage-back-button" onClick={()=>setManageSection('home')}>← BACK</button><h2>GARAGE</h2><p>Garage management will be designed in a later update.</p></div>}
-      {manageSection==='properties' && <div className="manage-placeholder"><button className="manage-back-button" onClick={()=>setManageSection('home')}>← BACK</button><h2>MY PROPERTIES</h2><p>Property management will be designed in a later update.</p></div>}
-      {manageSection==='job' && <div className="manage-placeholder"><button className="manage-back-button" onClick={()=>setManageSection('home')}>← BACK</button><h2>MY JOB</h2><p>Your profession and work management will be designed in a later update.</p></div>}
+      {manageSection==='home' && <div className="manage-home-menu"><p className="eyebrow">PLAYER MANAGEMENT</p><h2>MANAGE</h2><div className="manage-home-grid">
+        <button onClick={()=>setManageSection('job')}><span className="manage-card-art manage-art-job" style={{backgroundImage:"url('/6668D026-9BFC-4AB3-A4B6-E81F973E295B.png')"}} aria-hidden="true" /><b>MY JOB</b><small>Your profession and work</small></button>
+        <button onClick={()=>setManageSection('garage')}><span className="manage-card-art manage-art-parking" style={{backgroundImage:"url('/6668D026-9BFC-4AB3-A4B6-E81F973E295B.png')"}} aria-hidden="true" /><b>MY PARKING</b><small>Your vehicles and collection</small></button>
+        <button onClick={()=>setManageSection('safe')}><span className="manage-card-art manage-art-safe" style={{backgroundImage:"url('/6668D026-9BFC-4AB3-A4B6-E81F973E295B.png')"}} aria-hidden="true" /><b>MY SAFE</b><small>Your valuables and documents</small></button>
+        <button onClick={()=>setManageSection('properties')}><span className="manage-card-art manage-art-properties" style={{backgroundImage:"url('/6668D026-9BFC-4AB3-A4B6-E81F973E295B.png')"}} aria-hidden="true" /><b>MY REAL ESTATE</b><small>Your homes and properties</small></button>
+      </div></div>}
+      {manageSection==='garage' && <div className="manage-placeholder"><button className="manage-back-button" onClick={()=>setManageSection('home')}>← BACK</button><h2>MY PARKING</h2><p>Parking and vehicle management.</p></div>}
+      {manageSection==='properties' && <div className="manage-placeholder"><button className="manage-back-button" onClick={()=>setManageSection('home')}>← BACK</button><h2>MY REAL ESTATE</h2><p>Real estate and property management.</p></div>}
+      {manageSection==='job' && <div className="manage-placeholder"><button className="manage-back-button" onClick={()=>setManageSection('home')}>← BACK</button><h2>MY JOB</h2><p>Your profession and work management.</p></div>}
+      {manageSection==='safe' && <div className="manage-placeholder"><button className="manage-back-button" onClick={()=>setManageSection('home')}>← BACK</button><h2>MY SAFE</h2><p>Your valuables, gold, cash and documents.</p></div>}
     </section>}
     {tab === 'empire' && <section className="simple-panel empire-panel">
       <p className="eyebrow">YOUR HOLDINGS · LITTLE ITALY</p><h2>The Family Portfolio</h2>
