@@ -538,10 +538,10 @@ export default function LandscapePreview() {
       </section>
 
       <div className="mf-preview-quick-actions">
-        <button type="button" className="mf-preview-action mf-preview-chat-trigger" aria-label={fa?'چت':'Chat'} title={fa?'چت':'Chat'} onClick={() => setChatOpen(v => !v)}><span>✉</span></button>
-        <button type="button" className="mf-preview-action mf-preview-settings-trigger" aria-label={fa?'تنظیمات':'Settings'} title={fa?'تنظیمات':'Settings'} onClick={(e) => { e.preventDefault(); e.stopPropagation(); setSettingsOpen(true); }}><span>⚙</span></button>
+        <button type="button" className="mf-preview-action mf-preview-chat-trigger" aria-label={fa?'چت':'Chat'} title={fa?'چت':'Chat'} onClick={() => setChatOpen(v => !v)}><img src="/buttons/btn-chat.png" alt="" draggable="false" /></button>
+        <button type="button" className="mf-preview-action mf-preview-settings-trigger" aria-label={fa?'تنظیمات':'Settings'} title={fa?'تنظیمات':'Settings'} onClick={(e) => { e.preventDefault(); e.stopPropagation(); setSettingsOpen(true); }}><img src="/buttons/btn-settings.png" alt="" draggable="false" /></button>
       </div>
-      <button type="button" className="mf-management-shortcut" aria-label={fa?'مدیریت':'Management'} title={fa?'مدیریت':'Management'} onClick={() => {setManagementSection('home');setManagementOpen(true);}}><span aria-hidden="true">📋</span></button>
+      <button type="button" className="mf-management-shortcut" aria-label={fa?'مدیریت':'Management'} title={fa?'مدیریت':'Management'} onClick={() => {setManagementSection('home');setManagementOpen(true);}}><img src="/buttons/btn-manage.png" alt="" draggable="false" /></button>
 
       {managementOpen && <div className="mf-management-overlay mf-glass-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setManagementOpen(false);}}>
         <section className="simple-panel manage-career-shell mf-glass-panel" role="dialog" aria-modal="true" aria-label={fa?'پنل مدیریت':'Management panel'} dir={fa?'rtl':'ltr'}>
