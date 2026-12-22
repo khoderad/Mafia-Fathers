@@ -1150,6 +1150,8 @@ export default function ThreeCityPreview({ onSelect, themeMode = 'auto', silent 
   const hostRef = useRef(null);
   const compassNeedleRef = useRef(null);
   const [selected, setSelected] = useState(null);
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
   const [isNight,setIsNight] = useState(false);
   const nightRef = useRef(false);
   useEffect(() => {
@@ -2063,7 +2065,7 @@ export default function ThreeCityPreview({ onSelect, themeMode = 'auto', silent 
       selectedResidential = null;
       selectionGlow.visible = false;
       setSelected(null);
-      onSelect?.(null);
+      onSelectRef.current?.(null);
     };
     const handlePointerDown = event => {
       pointerStart = { x: event.clientX, y: event.clientY };
@@ -2105,7 +2107,7 @@ export default function ThreeCityPreview({ onSelect, themeMode = 'auto', silent 
       selectionGlow.visible = true;
       const detail = { index: selectedIndex + 1, type: spec?.type ?? 'building', x: lot?.x ?? hit.point.x, z: lot?.z ?? hit.point.z };
       setSelected(detail.index);
-      onSelect?.(detail);
+      onSelectRef.current?.(detail);
       window.dispatchEvent(new CustomEvent('mf-building-select', { detail: { ...detail, isNight: nightRef.current } }));
     };
     renderer.domElement.addEventListener('pointerdown', handlePointerDown);
@@ -2368,7 +2370,7 @@ export default function ThreeCityPreview({ onSelect, themeMode = 'auto', silent 
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [onSelect]);
+  }, []);
 
   return (
     <section style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: isNight?'#101b31':'#8eb6bd' }}>
