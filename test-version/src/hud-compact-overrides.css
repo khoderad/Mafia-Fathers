@@ -1219,3 +1219,90 @@
  .landscape-preview-app .mf-apartment-unit{grid-template-columns:64px minmax(0,1fr);padding:7px;min-height:58px}
  .landscape-preview-app .mf-apartment-unit-info button{padding:7px 9px;font-size:10px}
 }
+
+
+/* Residential cutaway: one unified building view with floor controls overlaid. */
+.landscape-preview-app .mf-apartment-overlay{
+  overflow-y:auto!important;overscroll-behavior:contain!important;
+  align-items:flex-start!important;padding:clamp(6px,1.5vw,18px)!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+.landscape-preview-app .mf-apartment-panel{
+  width:min(1120px,98vw)!important;max-height:none!important;height:auto!important;
+  overflow:visible!important;display:flex!important;flex-direction:column!important;
+  margin:auto!important;
+}
+.landscape-preview-app .mf-apartment-header{
+  position:sticky!important;top:0!important;z-index:10!important;flex:0 0 auto!important;
+}
+.landscape-preview-app .mf-apartment-content{
+  display:block!important;min-height:0!important;max-height:76vh!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  padding:12px!important;-webkit-overflow-scrolling:touch!important;
+  overscroll-behavior:contain!important;
+}
+.landscape-preview-app .mf-apartment-visual{
+  position:relative!important;width:100%!important;min-height:520px!important;
+  height:auto!important;overflow:hidden!important;border-radius:16px!important;
+  background:radial-gradient(ellipse at 68% 48%,#17445a 0%,#071a2b 68%)!important;
+}
+.landscape-preview-app .mf-residential-cutaway-canvas{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+}
+.landscape-preview-app .mf-residential-cutaway-canvas canvas{
+  width:100%!important;height:100%!important;display:block!important;
+}
+.landscape-preview-app .mf-apartment-units-overlay{
+  position:absolute!important;inset:0!important;z-index:3!important;
+  pointer-events:none!important;
+}
+.landscape-preview-app .mf-apartment-units-overlay .mf-apartment-units-heading{
+  position:absolute!important;top:10px!important;left:12px!important;z-index:4!important;
+  padding:7px 12px!important;border:1px solid #53d9f4aa!important;border-radius:9px!important;
+  background:#061b2de8!important;box-shadow:0 4px 18px #0008!important;
+  color:#e7faff!important;font-size:12px!important;
+}
+.landscape-preview-app .mf-apartment-units-overlay .mf-apartment-unit{
+  position:absolute!important;left:2%!important;width:47%!important;
+  min-height:52px!important;box-sizing:border-box!important;
+  grid-template-columns:58px minmax(0,1fr)!important;gap:7px!important;
+  padding:6px 8px!important;border-radius:10px!important;
+  background:linear-gradient(110deg,rgba(5,29,46,.96),rgba(7,42,59,.86))!important;
+  box-shadow:0 4px 16px #0008!important;backdrop-filter:blur(8px)!important;
+  pointer-events:auto!important;transform:translateY(-50%)!important;
+}
+.landscape-preview-app .mf-apartment-units-overlay .mf-apartment-floor{
+  font-size:10px!important;padding:6px 3px!important;
+}
+.landscape-preview-app .mf-apartment-units-overlay .mf-apartment-unit-info{
+  gap:3px 6px!important;
+}
+.landscape-preview-app .mf-apartment-units-overlay .mf-apartment-unit-info strong{
+  font-size:10px!important;
+}
+.landscape-preview-app .mf-apartment-units-overlay .mf-apartment-unit-info span{
+  font-size:9px!important;
+}
+.landscape-preview-app .mf-apartment-units-overlay .mf-apartment-unit-info button{
+  padding:6px 8px!important;font-size:10px!important;
+}
+.landscape-preview-app .mf-apartment-units-overlay .mf-apartment-notice,
+.landscape-preview-app .mf-apartment-units-overlay .mf-apartment-loading{
+  position:relative!important;display:inline-block!important;margin:54px 10px 0!important;
+  padding:8px 10px!important;border-radius:8px!important;background:#061b2de8!important;
+  pointer-events:auto!important;
+}
+.landscape-preview-app .mf-apartment-visual-caption{z-index:2!important;right:12px!important;left:auto!important}
+@media(max-width:700px){
+ .landscape-preview-app .mf-apartment-overlay{padding:5px!important}
+ .landscape-preview-app .mf-apartment-panel{width:100%!important;max-height:none!important;border-radius:14px!important}
+ .landscape-preview-app .mf-apartment-header{padding:12px 48px 10px 12px!important}
+ .landscape-preview-app .mf-apartment-content{max-height:calc(100dvh - 150px)!important;padding:7px!important}
+ .landscape-preview-app .mf-apartment-visual{min-height:520px!important}
+ .landscape-preview-app .mf-apartment-units-overlay .mf-apartment-unit{
+   left:1.5%!important;width:51%!important;grid-template-columns:49px minmax(0,1fr)!important;
+   gap:4px!important;padding:5px!important;min-height:48px!important;
+ }
+ .landscape-preview-app .mf-apartment-units-overlay .mf-apartment-unit-info button{padding:5px 6px!important;font-size:9px!important}
+ .landscape-preview-app .mf-apartment-units-overlay .mf-apartment-unit-info span{font-size:8px!important}
+}
