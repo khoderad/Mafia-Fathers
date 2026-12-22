@@ -324,28 +324,32 @@ export default function LandscapePreview() {
             </div>
           </header>
           <div className="mf-apartment-content">
-            <div className="mf-apartment-visual">
+            <div className="mf-apartment-visual" style={{height:`min(\${Math.max(520,Number(apartmentBuilding.floors||1)*76)}px, 72vh)`}}>
               <ResidentialCutaway floors={apartmentBuilding.floors} units={apartmentUnits} />
               <div className="mf-apartment-visual-caption">{fa?'نمای سه‌بعدی برش‌خورده ساختمان':'3D BUILDING CUTAWAY'}</div>
-            </div>
-            <div className="mf-apartment-units">
-              <div className="mf-apartment-units-heading">{fa?'واحدهای ساختمان':'APARTMENT UNITS'} <span>{apartmentBuilding.floors} {fa?'طبقه':'FLOORS'}</span></div>
-              {apartmentBusy && <div className="mf-apartment-loading">{fa?'در حال بارگذاری…':'Loading units…'}</div>}
-              {!apartmentBusy && apartmentUnits.map(unit=><article className={'mf-apartment-unit '+(unit.owner_id?'is-owned':'is-vacant')} key={unit.id}>
-                <div className="mf-apartment-floor">{fa?'طبقه':'FLOOR'} {unit.floor_number}</div>
-                <div className="mf-apartment-unit-info">
-                  {unit.owner_id ? <>
-                    <strong className="mf-apartment-owned">{fa?'مالک دارد':'OWNED'}</strong>
-                    <span>{fa?'مالک: ':'Owner: '}{unit.owner_username}</span>
-                  </> : <>
-                    <strong>{fa?'واحد خالی':'AVAILABLE'}</strong>
-                    <span>{Number(unit.price).toLocaleString(fa?'fa-IR':'en-US')} {fa?'دلار':'USD'}</span>
-                    <button type="button" disabled={apartmentBusy} onClick={()=>buyApartmentUnit(unit)}>{fa?'خرید واحد':'BUY UNIT'}</button>
-                  </>}
-                </div>
-              </article>)}
-              {!apartmentBusy && !apartmentUnits.length && <div className="mf-apartment-loading">{fa?'واحدی برای این ساختمان ثبت نشده است.':'No units are registered for this building.'}</div>}
-              {apartmentNotice && <p className="mf-apartment-notice">{apartmentNotice}</p>}
+              <div className="mf-apartment-units-overlay">
+                <div className="mf-apartment-units-heading">{fa?'وضعیت واحدها':'UNIT STATUS'} <span>{apartmentBuilding.floors} {fa?'طبقه':'FLOORS'}</span></div>
+                {apartmentBusy && <div className="mf-apartment-loading">{fa?'در حال بارگذاری…':'Loading units…'}</div>}
+                {!apartmentBusy && apartmentUnits.map(unit=><article
+                  className={'mf-apartment-unit '+(unit.owner_id?'is-owned':'is-vacant')}
+                  key={unit.id}
+                  style={{top:`calc(\${((Number(apartmentBuilding.floors)-Number(unit.floor_number))/Math.max(1,Number(apartmentBuilding.floors)))*100}% + 28px)`}}
+                >
+                  <div className="mf-apartment-floor">{fa?'طبقه':'FLOOR'} {unit.floor_number}</div>
+                  <div className="mf-apartment-unit-info">
+                    {unit.owner_id ? <>
+                      <strong className="mf-apartment-owned">{fa?'مالک دارد':'OWNED'}</strong>
+                      <span>{fa?'مالک: ':'Owner: '}{unit.owner_username}</span>
+                    </> : <>
+                      <strong>{fa?'واحد خالی':'AVAILABLE'}</strong>
+                      <span>{Number(unit.price).toLocaleString(fa?'fa-IR':'en-US')} {fa?'دلار':'USD'}</span>
+                      <button type="button" disabled={apartmentBusy} onClick={()=>buyApartmentUnit(unit)}>{fa?'خرید واحد':'BUY UNIT'}</button>
+                    </>}
+                  </div>
+                </article>)}
+                {!apartmentBusy && !apartmentUnits.length && <div className="mf-apartment-loading">{fa?'واحدی برای این ساختمان ثبت نشده است.':'No units are registered for this building.'}</div>}
+                {apartmentNotice && <p className="mf-apartment-notice">{apartmentNotice}</p>}
+              </div>
             </div>
           </div>
         </div>
