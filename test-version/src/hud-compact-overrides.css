@@ -1125,3 +1125,54 @@
   margin:0!important;padding:0!important;
   line-height:50px!important;text-align:center!important;
 }
+
+
+/* Compact selected-building action: fixed 50x50 glass button at bottom center. */
+.landscape-preview-app .mf-building-enter-button{
+  position:absolute!important;
+  z-index:125!important;
+  left:50%!important;
+  bottom:18px!important;
+  transform:translateX(-50%)!important;
+  width:50px!important;
+  height:50px!important;
+  min-width:50px!important;
+  min-height:50px!important;
+  max-width:50px!important;
+  max-height:50px!important;
+  box-sizing:border-box!important;
+  padding:5px 2px 4px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:1px!important;
+  border:1px solid rgba(112,226,242,.68)!important;
+  border-radius:13px!important;
+  background:linear-gradient(145deg,rgba(24,70,91,.76),rgba(7,25,42,.78))!important;
+  color:#e8fdff!important;
+  -webkit-backdrop-filter:blur(12px)!important;
+  backdrop-filter:blur(12px)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 5px 18px rgba(0,0,0,.28),0 0 12px rgba(54,211,230,.12)!important;
+  cursor:pointer!important;
+  line-height:1!important;
+  font-family:inherit!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+.landscape-preview-app .mf-building-enter-button svg{
+  display:block!important;
+  width:23px!important;
+  height:23px!important;
+  flex:0 0 23px!important;
+}
+.landscape-preview-app .mf-building-enter-button span{
+  display:block!important;
+  font-size:8px!important;
+  font-weight:900!important;
+  letter-spacing:.15px!important;
+  line-height:10px!important;
+}
+.landscape-preview-app .mf-building-enter-button:active{
+  transform:translateX(-50%) scale(.96)!important;
+  background:rgba(35,91,111,.9)!important;
+}
