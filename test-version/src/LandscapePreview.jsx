@@ -206,10 +206,32 @@ export default function LandscapePreview() {
           <div className="landscape-renderer-viewport">
             <ThreeCityPreview onSelect={detail => { setSelected(detail?.index ?? null); setSelectedBuilding(detail); }} themeMode={themeMode} />
           </div>
-          {selectedBuilding && <button type="button" className="mf-building-enter-button" aria-label={fa?'ورود به ملک مسکونی':'Enter residential property'} onClick={() => window.dispatchEvent(new CustomEvent('mf-building-enter', { detail: selectedBuilding }))}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9.1a1.1 1.1 0 0 1-1.1 1.1H4.1A1.1 1.1 0 0 1 3 19.9z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="M9 21v-6.2h6V21" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/></svg>
+          {selectedBuilding && <button type="button" className="mf-building-enter-button" aria-label={fa?'ورود':'Enter'} onClick={() => window.dispatchEvent(new CustomEvent('mf-building-enter', { detail: selectedBuilding }))}>
+            {(() => {
+              const type = selectedBuilding.type;
+              const paths = {
+                home: <><path d="M3 10.8 12 3l9 7.8v9.1a1.1 1.1 0 0 1-1.1 1.1H4.1A1.1 1.1 0 0 1 3 19.9z"/><path d="M9 21v-6.2h6V21"/></>,
+                largeHome: <><path d="M2.5 10.5 12 3l9.5 7.5v10h-19z"/><path d="M8 20.5v-7h8v7M5 8l7-5 7 5"/></>,
+                skylineHome: <><path d="M4 21V5h10v16M14 10h6v11M7 8h2m-2 4h2m-2 4h2m8-1h2m-2 4h2"/></>,
+                bank: <><path d="m2 9 10-6 10 6zM4 10v9m5-9v9m6-9v9m5-9v9M2 21h20M3 19h18"/></>,
+                hospital: <><path d="M4 21V5h16v16M2 21h20M12 8v8m-4-4h8"/></>,
+                police: <><path d="m12 2 8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/><path d="m8 12 2.5 2.5L16 9"/></>,
+                shop: <><path d="M3 9h18l-1.5-6h-15zM4 9v12h16V9M9 21v-7h6v7"/></>,
+                townhall: <><path d="M3 21V8l9-5 9 5v13M2 21h20M8 21v-7h8v7M12 3v5"/></>,
+                club: <><path d="M9 18V5l11-2v13M9 9l11-2"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></>,
+                casino: <><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/></>,
+                tower: <><path d="M8 21V3h8v18M5 21h14M11 7h2m-2 4h2m-2 4h2m-2 4h2"/></>,
+                gunshop: <><path d="m3 13 4-4h6l2 2h6v4h-7l-2 2H7l-4-4zM7 9V6h5"/></>,
+                court: <><path d="M2 9h20M4 21h16M6 9v10m4-10v10m4-10v10m4-10v10M12 3 3 8h18z"/></>,
+                taxi: <><path d="m5 11 2-5h10l2 5 2 2v5H3v-5zM5 11h14M7 18v2m10-2v2"/><path d="M9 3h6"/></>,
+                realtor: <><path d="m3 11 9-8 9 8v10H3zM9 21v-7h6v7"/></>,
+                factory: <><path d="M3 21V10l6 4v-4l6 4V7h6v14zM6 6V3h4v5"/></>
+              };
+              const fallback = <><path d="M3 10.8 12 3l9 7.8v9.1a1.1 1.1 0 0 1-1.1 1.1H4.1A1.1 1.1 0 0 1 3 19.9z"/><path d="M9 21v-6.2h6V21"/></>;
+              return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[type] || fallback}</svg>;
+            })()}
             <span>{fa?'ورود':'ENTER'}</span>
-          </button>}
+          </button>}}
         </div>
       </section>
 
