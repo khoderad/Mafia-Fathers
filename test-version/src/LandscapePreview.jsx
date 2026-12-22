@@ -324,7 +324,7 @@ export default function LandscapePreview() {
             </div>
           </header>
           <div className="mf-apartment-content">
-            <div className="mf-apartment-visual" style={{height:`min(\${Math.max(520,Number(apartmentBuilding.floors||1)*76)}px, 72vh)`}}>
+            <div className="mf-apartment-visual" style={{height:`\${Math.max(520,Number(apartmentBuilding.floors||1)*76)}px`}}>
               <ResidentialCutaway floors={apartmentBuilding.floors} units={apartmentUnits} />
               <div className="mf-apartment-visual-caption">{fa?'نمای سه‌بعدی برش‌خورده ساختمان':'3D BUILDING CUTAWAY'}</div>
               <div className="mf-apartment-units-overlay">
