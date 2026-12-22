@@ -1307,23 +1307,31 @@
  .landscape-preview-app .mf-apartment-units-overlay .mf-apartment-unit-info span{font-size:8px!important}
 }
 
-/* Compact 4-card management panel: all 4 items + labels fit in one view without scrolling. */
-.landscape-preview-app .mf-management-overlay{
-  padding:8px 10px!important;
+/* Frosted-glass management panel: 2x2 grid, max ~half screen width, live blurred 3D island behind. */
+.landscape-preview-app .mf-management-overlay.mf-glass-backdrop{
+  padding:8px!important;
   align-items:center!important;
   justify-content:center!important;
   overflow:hidden!important;
+  background:rgba(5,16,28,.22)!important;
+  -webkit-backdrop-filter:blur(7px) saturate(1.15)!important;
+  backdrop-filter:blur(7px) saturate(1.15)!important;
 }
-.landscape-preview-app .manage-career-shell{
-  width:min(880px,calc(100vw - 20px))!important;
-  max-width:880px!important;
+.landscape-preview-app .manage-career-shell.mf-glass-panel{
+  width:min(410px,50vw)!important;
+  max-width:50vw!important;
   min-height:0!important;
-  max-height:calc(100dvh - 16px)!important;
+  max-height:calc(100dvh - 18px)!important;
   margin:0!important;
-  padding:12px 14px 14px!important;
+  padding:10px 11px 11px!important;
   overflow:hidden!important;
   box-sizing:border-box!important;
-  border-radius:16px!important;
+  border-radius:18px!important;
+  border:1px solid rgba(170,225,255,.38)!important;
+  background:linear-gradient(155deg,rgba(15,38,60,.64),rgba(6,19,33,.74))!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.35)!important;
+  backdrop-filter:blur(18px) saturate(1.35)!important;
+  box-shadow:0 18px 48px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.22)!important;
   display:flex!important;
   flex-direction:column!important;
   justify-content:center!important;
@@ -1339,16 +1347,18 @@
   display:flex!important;
   align-items:center!important;
   justify-content:center!important;
-  margin:0 0 10px!important;
-  min-height:32px!important;
+  margin:0 0 8px!important;
+  min-height:26px!important;
   flex:0 0 auto!important;
 }
 .landscape-preview-app .manage-panel-title-row h2{
   margin:0!important;
-  font-size:clamp(16px,2.6vw,24px)!important;
+  font-size:clamp(14px,1.8vw,18px)!important;
   line-height:1.15!important;
   font-weight:900!important;
-  color:#f5f9ff!important;
+  letter-spacing:.3px!important;
+  color:#f4f9ff!important;
+  text-shadow:0 1px 6px rgba(0,0,0,.45)!important;
 }
 .landscape-preview-app .manage-return-city{
   position:absolute!important;
@@ -1356,25 +1366,28 @@
   right:auto!important;
   top:50%!important;
   transform:translateY(-50%)!important;
-  width:34px!important;
-  height:34px!important;
-  min-width:34px!important;
-  min-height:34px!important;
+  width:26px!important;
+  height:26px!important;
+  min-width:26px!important;
+  min-height:26px!important;
   margin:0!important;
   padding:0!important;
   display:grid!important;
   place-items:center!important;
-  border-radius:10px!important;
+  border-radius:50%!important;
+  border:1px solid rgba(255,255,255,.3)!important;
+  background:rgba(255,255,255,.1)!important;
+  color:#f2f8ff!important;
 }
 .landscape-preview-app .manage-return-city span{
-  font-size:20px!important;
+  font-size:16px!important;
   line-height:1!important;
 }
 .landscape-preview-app .manage-home-grid{
   width:100%!important;
   display:grid!important;
-  grid-template-columns:repeat(4,minmax(0,1fr))!important;
-  gap:10px!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:8px!important;
   align-items:stretch!important;
   min-height:0!important;
 }
@@ -1390,24 +1403,24 @@
   margin:0!important;
   overflow:hidden!important;
   border-radius:12px!important;
-  border:1.5px solid rgba(95,186,255,.55)!important;
-  background:linear-gradient(175deg,rgba(19,47,74,.96),rgba(7,21,36,.98))!important;
-  box-shadow:0 6px 18px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.16)!important;
+  border:1px solid rgba(175,222,255,.36)!important;
+  background:rgba(12,30,48,.52)!important;
+  box-shadow:0 6px 16px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.16)!important;
   cursor:pointer!important;
-  transition:transform .16s ease,border-color .16s ease,filter .16s ease!important;
+  transition:transform .15s ease,border-color .15s ease,filter .15s ease!important;
 }
 .landscape-preview-app .manage-home-grid button.manage-home-card:hover{
-  transform:translateY(-2px)!important;
-  border-color:#90d9ff!important;
-  filter:brightness(1.06)!important;
+  transform:translateY(-1.5px)!important;
+  border-color:#9ee0ff!important;
+  filter:brightness(1.07)!important;
 }
 .landscape-preview-app .manage-home-grid button.manage-home-card .manage-card-media{
   display:block!important;
   width:100%!important;
-  height:min(165px,calc(100dvh - 118px))!important;
-  min-height:78px!important;
+  height:min(96px,calc((100dvh - 122px) / 2))!important;
+  min-height:50px!important;
   overflow:hidden!important;
-  background:#091726!important;
+  background:rgba(8,22,36,.6)!important;
   flex:0 0 auto!important;
 }
 .landscape-preview-app .manage-home-grid button.manage-home-card img{
@@ -1428,59 +1441,115 @@
   align-items:center!important;
   justify-content:center!important;
   width:100%!important;
-  min-height:30px!important;
+  min-height:22px!important;
   margin:0!important;
-  padding:6px 4px 7px!important;
+  padding:4px 4px 5px!important;
   box-sizing:border-box!important;
-  color:#f5d58c!important;
-  font-size:clamp(11px,1.5vw,15px)!important;
-  line-height:1.15!important;
-  font-weight:900!important;
+  color:#ffe29d!important;
+  font-size:clamp(10px,1.25vw,12.5px)!important;
+  line-height:1.1!important;
+  font-weight:800!important;
   text-align:center!important;
   white-space:nowrap!important;
   overflow:hidden!important;
   text-overflow:ellipsis!important;
-  background:linear-gradient(180deg,rgba(8,25,43,.9),rgba(4,14,27,.98))!important;
-  border-top:1px solid rgba(110,185,245,.28)!important;
+  background:rgba(6,18,32,.68)!important;
+  border-top:1px solid rgba(155,212,255,.22)!important;
 }
 .landscape-preview-app .manage-home-grid button.manage-home-card::after{
   display:none!important;
   content:none!important;
 }
+
+/* Sub-panel frosted-glass style (My Job, My Safe, My Properties, My Parking) */
+.landscape-preview-app .mf-management-panel.mf-glass-panel{
+  width:min(540px,82vw)!important;
+  max-height:calc(100dvh - 20px)!important;
+  padding:12px 14px!important;
+  border-radius:18px!important;
+  border:1px solid rgba(170,225,255,.38)!important;
+  background:linear-gradient(155deg,rgba(15,38,60,.68),rgba(6,19,33,.78))!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.35)!important;
+  backdrop-filter:blur(18px) saturate(1.35)!important;
+  box-shadow:0 18px 48px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.22)!important;
+}
+.landscape-preview-app .mf-management-header{
+  margin:0 0 10px!important;
+  padding:0 0 8px!important;
+}
+.landscape-preview-app .mf-management-header h2{font-size:clamp(15px,2vw,19px)!important;}
+.landscape-preview-app .mf-header-btn-group{display:flex!important;align-items:center!important;gap:6px!important;}
+.landscape-preview-app .mf-management-close{
+  width:28px!important;height:28px!important;min-width:28px!important;font-size:18px!important;
+}
+.landscape-preview-app .mf-row-title-line{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;flex-wrap:wrap!important;
+}
+.landscape-preview-app .mf-use-badge{
+  padding:2px 7px!important;border-radius:999px!important;
+  background:rgba(82,190,255,.18)!important;border:1px solid rgba(130,210,255,.4)!important;
+  color:#c6ebff!important;font-size:9px!important;font-weight:800!important;white-space:nowrap!important;
+}
+.landscape-preview-app .mf-property-row,.landscape-preview-app .mf-vehicle-row{
+  background:rgba(10,26,42,.56)!important;
+  border-color:rgba(155,215,255,.32)!important;
+  padding:8px!important;
+  gap:10px!important;
+  border-radius:12px!important;
+}
+.landscape-preview-app .mf-property-image,.landscape-preview-app .mf-vehicle-image{
+  width:80px!important;height:66px!important;flex:0 0 80px!important;border-radius:9px!important;
+}
+.landscape-preview-app .mf-property-info h3,.landscape-preview-app .mf-vehicle-info h3{font-size:12.5px!important;}
+.landscape-preview-app .mf-mini-data-view{display:flex!important;flex-direction:column!important;gap:8px!important;}
+.landscape-preview-app .mf-mini-stat-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;}
+.landscape-preview-app .mf-mini-stat-box{
+  padding:8px 9px!important;border-radius:11px!important;
+  background:rgba(255,255,255,.06)!important;border:1px solid rgba(170,220,255,.24)!important;
+  display:flex!important;flex-direction:column!important;gap:3px!important;text-align:right!important;
+}
+.landscape-preview-app .mf-mini-stat-box small{color:#b6d3ea!important;font-size:9.5px!important;font-weight:700!important;}
+.landscape-preview-app .mf-mini-stat-box strong{color:#f5fbff!important;font-size:clamp(11px,1.5vw,13.5px)!important;font-weight:900!important;font-variant-numeric:tabular-nums!important;}
+.landscape-preview-app .mf-mini-stat-box.accent-gold{border-color:rgba(255,210,115,.48)!important;background:rgba(255,198,84,.09)!important;}
+.landscape-preview-app .mf-mini-stat-box.accent-gold strong{color:#ffe296!important;}
+.landscape-preview-app .mf-mini-stat-box.accent-cyan{border-color:rgba(100,218,255,.45)!important;background:rgba(70,195,255,.09)!important;}
+.landscape-preview-app .mf-mini-stat-box.accent-cyan strong{color:#9ce8ff!important;}
+.landscape-preview-app .mf-mini-chip-row{display:flex!important;flex-wrap:wrap!important;gap:5px!important;}
+.landscape-preview-app .mf-mini-chip{
+  padding:3px 8px!important;border-radius:999px!important;font-size:10px!important;font-weight:700!important;
+  background:rgba(120,200,255,.15)!important;border:1px solid rgba(140,210,255,.32)!important;color:#dff3ff!important;
+}
+.landscape-preview-app .mf-mini-status{
+  margin:4px 0!important;padding:12px 10px!important;border-radius:10px!important;
+  background:rgba(255,255,255,.05)!important;color:#cde0ef!important;font-size:11px!important;line-height:1.6!important;text-align:center!important;
+}
 @media(max-height:430px){
-  .landscape-preview-app .mf-management-overlay{padding:6px 8px!important}
-  .landscape-preview-app .manage-career-shell{
-    padding:8px 10px 10px!important;
-    border-radius:14px!important;
-    max-height:calc(100dvh - 12px)!important;
+  .landscape-preview-app .manage-career-shell.mf-glass-panel{
+    width:min(380px,49vw)!important;
+    max-width:49vw!important;
+    padding:8px 9px 9px!important;
+    border-radius:15px!important;
   }
-  .landscape-preview-app .manage-panel-title-row{
-    margin:0 0 7px!important;
-    min-height:26px!important;
-  }
-  .landscape-preview-app .manage-panel-title-row h2{font-size:16px!important}
-  .landscape-preview-app .manage-return-city{
-    width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;
-  }
-  .landscape-preview-app .manage-return-city span{font-size:17px!important}
-  .landscape-preview-app .manage-home-grid{gap:8px!important}
-  .landscape-preview-app .manage-home-grid button.manage-home-card{border-radius:10px!important}
+  .landscape-preview-app .manage-panel-title-row{margin:0 0 6px!important;min-height:22px!important;}
+  .landscape-preview-app .manage-panel-title-row h2{font-size:14px!important;}
+  .landscape-preview-app .manage-home-grid{gap:6px!important;}
+  .landscape-preview-app .manage-home-grid button.manage-home-card{border-radius:10px!important;}
   .landscape-preview-app .manage-home-grid button.manage-home-card .manage-card-media{
-    height:min(126px,calc(100dvh - 96px))!important;
-    min-height:68px!important;
+    height:min(76px,calc((100dvh - 102px) / 2))!important;
+    min-height:46px!important;
   }
   .landscape-preview-app .manage-home-grid button.manage-home-card>b{
-    min-height:24px!important;
-    padding:4px 3px 5px!important;
-    font-size:11.5px!important;
+    min-height:19px!important;
+    padding:3px 3px 4px!important;
+    font-size:10.5px!important;
   }
 }
 @media(max-width:560px) and (orientation:portrait){
-  .landscape-preview-app .manage-home-grid{
-    grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    gap:8px!important;
+  .landscape-preview-app .manage-career-shell.mf-glass-panel{
+    width:min(320px,84vw)!important;
+    max-width:84vw!important;
   }
   .landscape-preview-app .manage-home-grid button.manage-home-card .manage-card-media{
-    height:min(150px,28dvh)!important;
+    height:min(115px,22dvh)!important;
   }
 }

@@ -3,6 +3,15 @@ import ThreeCityPreview from './ThreeCityPreview.jsx';
 import ResidentialCutaway from './ResidentialCutaway.jsx';
 import { supabase } from './supabaseClient';
 import AuthGate, { ResetPassword } from './AuthGate.jsx';
+import {
+  formatMoney,
+  loadEconomySnapshot,
+  loadJobSummary,
+  loadOwnedProperties,
+  loadOwnedVehicles,
+  propertyUseLabel,
+  vehicleStatusLabel,
+} from './services/playerData.js';
 import './nexora-login.css';
 const readLevels = () => {
   try { return { master:70, city:60, music:80, ...JSON.parse(localStorage.getItem('mf-sound-levels') || '{}') }; }
@@ -24,6 +33,15 @@ export default function LandscapePreview() {
   const [managementSection, setManagementSection] = useState('home');
   const [myPropertiesOpen, setMyPropertiesOpen] = useState(false);
   const [myParkingOpen, setMyParkingOpen] = useState(false);
+  const [ownedProperties, setOwnedProperties] = useState([]);
+  const [propertiesLoading, setPropertiesLoading] = useState(false);
+  const [propertiesError, setPropertiesError] = useState('');
+  const [ownedVehicles, setOwnedVehicles] = useState([]);
+  const [vehiclesLoading, setVehiclesLoading] = useState(false);
+  const [vehiclesError, setVehiclesError] = useState('');
+  const [economySnapshot, setEconomySnapshot] = useState(null);
+  const [jobSummary, setJobSummary] = useState(null);
+  const [jobLoading, setJobLoading] = useState(false);
   const [vehicleAction, setVehicleAction] = useState(null);
   const [vehicleRecipient, setVehicleRecipient] = useState('');
   const [propertyAction, setPropertyAction] = useState(null);
@@ -242,6 +260,73 @@ export default function LandscapePreview() {
     return () => { alive = false; };
   }, [chatSession?.user?.id]);
 
+  async function refreshOwnedProperties(catalogOverride = residentialCatalog) {
+    const userId = chatSession?.user?.id;
+    if (!supabase || !userId) { setOwnedProperties([]); return; }
+    setPropertiesLoading(true);
+    setPropertiesError('');
+    const { data, error } = await loadOwnedProperties(userId, catalogOverride);
+    if (error) setPropertiesError(error);
+    else setOwnedProperties(data);
+    setPropertiesLoading(false);
+  }
+
+  async function refreshOwnedVehicles() {
+    const userId = chatSession?.user?.id;
+    if (!supabase || !userId) { setOwnedVehicles([]); return; }
+    setVehiclesLoading(true);
+    setVehiclesError('');
+    const { data, error } = await loadOwnedVehicles(userId);
+    if (error) setVehiclesError(error);
+    else setOwnedVehicles(data);
+    setVehiclesLoading(false);
+  }
+
+  async function refreshEconomyAndJobs() {
+    const userId = chatSession?.user?.id;
+    if (!supabase || !userId) { setEconomySnapshot(null); setJobSummary(null); return; }
+    setJobLoading(true);
+    const [eco, jobs] = await Promise.all([loadEconomySnapshot(), loadJobSummary(userId)]);
+    if (!eco.error && eco.data) setEconomySnapshot(eco.data);
+    if (!jobs.error && jobs.data) setJobSummary(jobs.data);
+    setJobLoading(false);
+  }
+
+  useEffect(() => {
+    if (!chatSession?.user?.id) {
+      setOwnedProperties([]);
+      setOwnedVehicles([]);
+      setEconomySnapshot(null);
+      setJobSummary(null);
+      return;
+    }
+    refreshOwnedProperties();
+    refreshOwnedVehicles();
+    refreshEconomyAndJobs();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatSession?.user?.id]);
+
+  useEffect(() => {
+    if (myPropertiesOpen && chatSession?.user?.id) refreshOwnedProperties();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [myPropertiesOpen]);
+
+  useEffect(() => {
+    if (myParkingOpen && chatSession?.user?.id) refreshOwnedVehicles();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [myParkingOpen]);
+
+  useEffect(() => {
+    if (managementOpen && (managementSection === 'safe' || managementSection === 'job') && chatSession?.user?.id) {
+      refreshEconomyAndJobs();
+      if (managementSection === 'safe') {
+        refreshOwnedProperties();
+        refreshOwnedVehicles();
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [managementOpen, managementSection]);
+
   async function openApartmentBuilding(building, { preserveNotice = false } = {}) {
     if (!building || !supabase) return;
     setApartmentBuilding(building);
@@ -286,7 +371,11 @@ export default function LandscapePreview() {
       return;
     }
     setApartmentNotice(fa?'واحد با موفقیت به نام شما ثبت شد.':'Unit successfully registered to your account.');
-    await openApartmentBuilding(apartmentBuilding, { preserveNotice: true });
+    await Promise.all([
+      openApartmentBuilding(apartmentBuilding, { preserveNotice: true }),
+      refreshOwnedProperties(),
+      refreshEconomyAndJobs(),
+    ]);
   }
 
   useEffect(() => { localStorage.setItem('mf-theme-mode', themeMode); }, [themeMode]);
@@ -418,18 +507,23 @@ export default function LandscapePreview() {
           </div>
           <div className="mf-preview-profile-info" dir="ltr">
             <div className="mf-preview-profile-top">
-              <strong>MOHAMMAD</strong>
+              <strong>{chatProfile?.username || 'MOHAMMAD'}</strong>
               <span className="mf-preview-player-level">1</span>
             </div>
             <div className="mf-preview-profile-meta">
-              <span>FAMILY NAME</span><i> - </i><span>JOB TITLE</span>
+              <span>{chatFamily?.name || 'FAMILY'}</span><i> - </i><span>{jobSummary?.regularJob?.title || jobSummary?.savedCareer?.title || (fa?'آزاد':'FREE')}</span>
             </div>
           </div>
         </div>
         <div className="mf-preview-stat-card mf-preview-money-card">
           <span className="mf-preview-stat-icon mf-coin-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#ffca36" stroke="#fff0a0" strokeWidth="2"/><circle cx="20" cy="20" r="12" fill="none" stroke="#d88a08" strokeWidth="2"/><path d="m20 9 3.2 7 7.5.8-5.6 5 1.6 7.3-6.7-3.8-6.7 3.8 1.6-7.3-5.6-5 7.5-.8z" fill="#fff3a1" stroke="#d88a08" strokeWidth="1"/></svg></span>
-          <strong style={{"--value-length":7}}>125,750</strong>
-          <button type="button" aria-label={fa?'افزودن پول':'Add money'} title={fa?'افزودن':'Add'}>+</button>
+          {(() => {
+            const cashText = economySnapshot?.wallet_balance != null
+              ? Number(economySnapshot.wallet_balance).toLocaleString('en-US')
+              : '125,750';
+            return <strong style={{"--value-length": cashText.length}}>{cashText}</strong>;
+          })()}
+          <button type="button" aria-label={fa?'افزودن پول':'Add money'} title={fa?'افزودن':'Add'} onClick={() => { setManagementSection('safe'); setManagementOpen(true); }}>+</button>
         </div>
         <div className="mf-preview-stat-card mf-preview-credit-card">
           <span className="mf-preview-stat-icon mf-gem-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M10 4h20l8 11-18 22L2 15z" fill="#9e32ff" stroke="#e9b8ff" strokeWidth="2"/><path d="M10 4 2 15h36L30 4z" fill="#d78cff"/><path d="m10 4 10 33L2 15z" fill="#7422d5"/><path d="m30 4-10 33 18-22z" fill="#c85bff"/></svg></span>
@@ -449,12 +543,24 @@ export default function LandscapePreview() {
       </div>
       <button type="button" className="mf-management-shortcut" aria-label={fa?'مدیریت':'Management'} title={fa?'مدیریت':'Management'} onClick={() => {setManagementSection('home');setManagementOpen(true);}}><span aria-hidden="true">📋</span></button>
 
-      {managementOpen && <div className="mf-management-overlay" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setManagementOpen(false);}}>
-        <section className="simple-panel manage-career-shell" role="dialog" aria-modal="true" aria-label={fa?'پنل مدیریت':'Management panel'} dir={fa?'rtl':'ltr'}>
+      {managementOpen && <div className="mf-management-overlay mf-glass-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setManagementOpen(false);}}>
+        <section className="simple-panel manage-career-shell mf-glass-panel" role="dialog" aria-modal="true" aria-label={fa?'پنل مدیریت':'Management panel'} dir={fa?'rtl':'ltr'}>
           <div className="manage-home-menu">
             <div className="manage-panel-title-row">
-              <h2>{fa?'مدیریت':'MANAGEMENT'}</h2>
-              <button type="button" className="manage-return-city" onClick={()=>setManagementOpen(false)} aria-label={fa?'بازگشت به شهر':'Back to city'} title={fa?'بازگشت به شهر':'Back to city'}><span aria-hidden="true">↶</span></button>
+              <h2>{managementSection==='home'
+                ? (fa?'مدیریت':'MANAGEMENT')
+                : managementSection==='job'
+                  ? (fa?'شغل من':'MY JOB')
+                  : (fa?'گاو صندوق من':'MY SAFE')}</h2>
+              <button
+                type="button"
+                className="manage-return-city"
+                onClick={()=>managementSection==='home'?setManagementOpen(false):setManagementSection('home')}
+                aria-label={managementSection==='home'?(fa?'بازگشت به شهر':'Back to city'):(fa?'بازگشت به پنل':'Back to panel')}
+                title={managementSection==='home'?(fa?'بازگشت به شهر':'Back to city'):(fa?'بازگشت به پنل':'Back to panel')}
+              >
+                <span aria-hidden="true">{managementSection==='home'?'×':'↶'}</span>
+              </button>
             </div>
             {managementSection==='home' ? <div className="manage-home-grid">
               <button type="button" className="manage-home-card" onClick={()=>setManagementSection('job')} aria-label={fa?'شغل من':'My job'}>
@@ -473,62 +579,162 @@ export default function LandscapePreview() {
                 <span className="manage-card-media"><img src="/management/card-safe.jpg" alt="" /></span>
                 <b>{fa?'گاو صندوق من':'MY SAFE'}</b>
               </button>
-            </div> : managementSection==='job' ? <div className="manage-placeholder">
-              <button type="button" className="manage-back-button" onClick={()=>setManagementSection('home')}>{fa?'بازگشت به پنل':'BACK TO PANEL'}</button>
-              <h2>{fa?'شغل من':'MY JOB'}</h2>
-              <p>{fa?'اطلاعات شغل بازیکن در این بخش نمایش داده می‌شود.':'Player job information will appear here.'}</p>
-            </div> : <div className="manage-placeholder">
-              <button type="button" className="manage-back-button" onClick={()=>setManagementSection('home')}>{fa?'بازگشت به پنل':'BACK TO PANEL'}</button>
-              <h2>{fa?'گاو صندوق من':'MY SAFE'}</h2>
-              <p>{fa?'طلا، پول نقد، جواهرات و اسناد ارزشمند شما در این بخش نگهداری می‌شود.':'Your gold, cash, valuables and important documents will appear here.'}</p>
-            </div>}
+            </div> : managementSection==='job' ? (
+              <div className="mf-mini-data-view">
+                {jobLoading ? (
+                  <p className="mf-mini-status">{fa?'در حال دریافت اطلاعات شغل…':'Loading job info…'}</p>
+                ) : !chatSession ? (
+                  <p className="mf-mini-status">{fa?'برای مشاهده شغل خود وارد حساب شوید.':'Sign in to view your jobs.'}</p>
+                ) : (
+                  <>
+                    <div className="mf-mini-stat-grid">
+                      <div className="mf-mini-stat-box">
+                        <small>{fa?'شغل اصلی':'Primary Job'}</small>
+                        <strong>{jobSummary?.regularJob?.title || jobSummary?.savedCareer?.title || (fa?'انتخاب نشده':'None')}</strong>
+                      </div>
+                      <div className="mf-mini-stat-box">
+                        <small>{fa?'کار پاره‌وقت امروز':'Part-time Today'}</small>
+                        <strong>{`${formatMoney(jobSummary?.completedToday ?? 0, fa)} / ${formatMoney(jobSummary?.dailyLimit ?? 10, fa)}`}</strong>
+                      </div>
+                    </div>
+                    {jobSummary?.partTimeJobs?.length > 0 && (
+                      <div className="mf-mini-chip-row">
+                        {jobSummary.partTimeJobs.map((j, idx) => (
+                          <span className="mf-mini-chip" key={j.job_id || j.id || idx}>{j.title || j.job_id || (fa?'شغل پاره‌وقت':'Part-time')}</span>
+                        ))}
+                      </div>
+                    )}
+                    {!jobSummary?.regularJob && !jobSummary?.savedCareer && !jobSummary?.partTimeJobs?.length && (
+                      <p className="mf-mini-status">{fa?'هنوز شغلی برای این حساب ثبت نشده است.':'No active job is registered on this account yet.'}</p>
+                    )}
+                  </>
+                )}
+              </div>
+            ) : (
+              <div className="mf-mini-data-view">
+                {!chatSession ? (
+                  <p className="mf-mini-status">{fa?'برای مشاهده گاو صندوق وارد حساب شوید.':'Sign in to view your safe.'}</p>
+                ) : (() => {
+                  const cashVal = Number(economySnapshot?.wallet_balance ?? 0);
+                  const propVal = ownedProperties.reduce((s, p) => s + p.price, 0);
+                  const vehVal = ownedVehicles.reduce((s, v) => s + v.price, 0);
+                  const netWorth = cashVal + propVal + vehVal;
+                  return (
+                    <div className="mf-mini-stat-grid">
+                      <div className="mf-mini-stat-box accent-gold">
+                        <small>{fa?'موجودی نقد':'Cash Balance'}</small>
+                        <strong>$ {formatMoney(cashVal, fa)}</strong>
+                      </div>
+                      <div className="mf-mini-stat-box accent-cyan">
+                        <small>{fa?'ارزش کل دارایی':'Net Worth'}</small>
+                        <strong>$ {formatMoney(netWorth, fa)}</strong>
+                      </div>
+                      <div className="mf-mini-stat-box">
+                        <small>{fa?`املاک (${ownedProperties.length})`:`Properties (${ownedProperties.length})`}</small>
+                        <strong>$ {formatMoney(propVal, fa)}</strong>
+                      </div>
+                      <div className="mf-mini-stat-box">
+                        <small>{fa?`خودروها (${ownedVehicles.length})`:`Vehicles (${ownedVehicles.length})`}</small>
+                        <strong>$ {formatMoney(vehVal, fa)}</strong>
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
           </div>
         </section>
       </div>}
 
-      {myPropertiesOpen && <div className="mf-management-overlay mf-properties-overlay" onMouseDown={e=>{if(e.target===e.currentTarget){setMyPropertiesOpen(false);setPropertyAction(null);}}}>
-        <section className="mf-management-panel mf-properties-panel" role="dialog" aria-modal="true" aria-label={fa?'املاک من':'My properties'}>
+      {myPropertiesOpen && <div className="mf-management-overlay mf-glass-backdrop mf-properties-overlay" onMouseDown={e=>{if(e.target===e.currentTarget){setMyPropertiesOpen(false);setPropertyAction(null);}}}>
+        <section className="mf-management-panel mf-properties-panel mf-glass-panel" role="dialog" aria-modal="true" aria-label={fa?'املاک من':'My properties'} dir={fa?'rtl':'ltr'}>
           <header className="mf-management-header">
-            <div><span className="mf-management-kicker">NEXORA CITY · REAL ESTATE</span><h2>{fa?'املاک من':'MY PROPERTIES'}</h2></div>
-            <button type="button" className="mf-management-close" onClick={()=>{setMyPropertiesOpen(false);setPropertyAction(null);}} aria-label={fa?'بستن':'Close'}>×</button>
+            <div>
+              <span className="mf-management-kicker">NEXORA CITY · REAL ESTATE</span>
+              <h2>{fa?`املاک من (${ownedProperties.length})`:`MY PROPERTIES (${ownedProperties.length})`}</h2>
+            </div>
+            <div className="mf-header-btn-group">
+              <button type="button" className="mf-management-close" onClick={()=>{setMyPropertiesOpen(false);setPropertyAction(null);setManagementSection('home');setManagementOpen(true);}} aria-label={fa?'بازگشت':'Back'}>↶</button>
+              <button type="button" className="mf-management-close" onClick={()=>{setMyPropertiesOpen(false);setPropertyAction(null);}} aria-label={fa?'بستن':'Close'}>×</button>
+            </div>
           </header>
-          <div className="mf-properties-list">
-            {([]).map(item=><article className="mf-property-row" key={item.id}>
-              <img className="mf-property-image" src={item.image} alt={item.type}/>
-              <div className="mf-property-info">
-                <h3>{item.name}</h3>
-                <div className="mf-property-values"><span>{fa?'قیمت خرید':'Purchase'}: <b>{item.buy}</b></span><span>{fa?'ارزش فعلی':'Current value'}: <b>{item.now}</b></span></div>
-                <p className="mf-property-address">{fa?'آدرس':'Address'}: {item.address}</p>
-                <div className="mf-property-actions">
-                  <button type="button" className="mf-property-sell" onClick={()=>setPropertyAction({kind:'sell',item})}>{fa?'فروش توسط مشاور املاک':'SELL VIA REALTOR'}</button>
-                  <button type="button" className="mf-property-transfer" onClick={()=>{setTransferUsername('');setPropertyAction({kind:'transfer',item});}}>{fa?'انتقال سند به شخص':'TRANSFER DEED'}</button>
+          {propertiesLoading ? (
+            <div className="mf-properties-empty" role="status">{fa?'در حال بارگذاری املاک…':'Loading your properties…'}</div>
+          ) : propertiesError ? (
+            <div className="mf-properties-empty" role="alert">{fa?'خطا در بارگذاری املاک: ':'Failed to load properties: '}{propertiesError}</div>
+          ) : ownedProperties.length > 0 ? (
+            <div className="mf-properties-list">
+              {ownedProperties.map(item=><article className="mf-property-row" key={item.id}>
+                <img className="mf-property-image" src={item.image} alt={item.use}/>
+                <div className="mf-property-info">
+                  <div className="mf-row-title-line">
+                    <h3>{fa ? item.name : item.nameEn}</h3>
+                    <span className="mf-use-badge">{propertyUseLabel(item.use, fa)}</span>
+                  </div>
+                  <div className="mf-property-values">
+                    <span>{fa?'ارزش / قیمت':'Value'}: <b>$ {formatMoney(item.price, fa)}</b></span>
+                  </div>
+                  <p className="mf-property-address">{fa?'آدرس':'Address'}: {fa ? item.address : item.addressEn}</p>
+                  <div className="mf-property-actions">
+                    <button type="button" className="mf-property-sell" onClick={()=>setPropertyAction({kind:'sell',item})}>{fa?'فروش توسط مشاور املاک':'SELL VIA REALTOR'}</button>
+                    <button type="button" className="mf-property-transfer" onClick={()=>{setTransferUsername('');setPropertyAction({kind:'transfer',item});}}>{fa?'انتقال سند':'TRANSFER DEED'}</button>
+                  </div>
                 </div>
-              </div>
-            </article>)}
-          </div>
-          {<div className="mf-properties-empty" role="status">{fa?'هنوز ملکی خریداری نکرده‌اید. املاک خریداری‌شده شما در این بخش نمایش داده می‌شوند.':'You have not purchased any properties yet. Your purchased properties will appear here.'}</div>}
+              </article>)}
+            </div>
+          ) : (
+            <div className="mf-properties-empty" role="status">
+              {!chatSession
+                ? (fa?'برای مشاهده املاک خریداری‌شده وارد حساب شوید.':'Sign in to see your purchased properties.')
+                : (fa?'هنوز ملکی خریداری نکرده‌اید. املاک خریداری‌شده شما در این بخش نمایش داده می‌شوند.':'You have not purchased any properties yet.')}
+            </div>
+          )}
         </section>
       </div>}
-      {myParkingOpen && <div className="mf-management-overlay mf-properties-overlay mf-parking-overlay" onMouseDown={e=>{if(e.target===e.currentTarget){setMyParkingOpen(false);setVehicleAction(null);}}}>
-        <section className="mf-management-panel mf-properties-panel mf-parking-panel" role="dialog" aria-modal="true" aria-label={fa?'پارکینگ من':'My parking'}>
+      {myParkingOpen && <div className="mf-management-overlay mf-glass-backdrop mf-properties-overlay mf-parking-overlay" onMouseDown={e=>{if(e.target===e.currentTarget){setMyParkingOpen(false);setVehicleAction(null);}}}>
+        <section className="mf-management-panel mf-properties-panel mf-parking-panel mf-glass-panel" role="dialog" aria-modal="true" aria-label={fa?'پارکینگ من':'My parking'} dir={fa?'rtl':'ltr'}>
           <header className="mf-management-header">
-            <div><span className="mf-management-kicker">NEXORA CITY · VEHICLE GARAGE</span><h2>{fa?'پارکینگ من':'MY PARKING'}</h2></div>
-            <button type="button" className="mf-management-close" onClick={()=>{setMyParkingOpen(false);setVehicleAction(null);}} aria-label={fa?'بستن':'Close'}>×</button>
+            <div>
+              <span className="mf-management-kicker">NEXORA CITY · VEHICLE GARAGE</span>
+              <h2>{fa?`پارکینگ من (${ownedVehicles.length})`:`MY PARKING (${ownedVehicles.length})`}</h2>
+            </div>
+            <div className="mf-header-btn-group">
+              <button type="button" className="mf-management-close" onClick={()=>{setMyParkingOpen(false);setVehicleAction(null);setManagementSection('home');setManagementOpen(true);}} aria-label={fa?'بازگشت':'Back'}>↶</button>
+              <button type="button" className="mf-management-close" onClick={()=>{setMyParkingOpen(false);setVehicleAction(null);}} aria-label={fa?'بستن':'Close'}>×</button>
+            </div>
           </header>
-          <div className="mf-vehicles-list">
-            {([]).map(item=><article className="mf-vehicle-row" key={item.id}>
-              <img className="mf-vehicle-image" src={item.image} alt={item.type}/>
-              <div className="mf-vehicle-info">
-                <h3>{item.model}</h3>
-                <div className="mf-vehicle-values"><span>{fa?'قیمت خرید':'Purchase price'}: <b>{item.buy}</b></span><span>{fa?'ارزش فعلی':'Current value'}: <b>{item.now}</b></span></div>
-                <div className="mf-vehicle-actions">
-                  <button type="button" className="mf-vehicle-sell" onClick={()=>setVehicleAction({kind:'sell',item})}>{fa?'فروش توسط نمایشگاه خودرو':'SELL VIA DEALERSHIP'}</button>
-                  <button type="button" className="mf-vehicle-transfer" onClick={()=>{setVehicleRecipient('');setVehicleAction({kind:'transfer',item});}}>{fa?'انتقال سند به شخص':'TRANSFER OWNERSHIP'}</button>
+          {vehiclesLoading ? (
+            <div className="mf-vehicles-empty" role="status">{fa?'در حال بارگذاری خودروها…':'Loading your vehicles…'}</div>
+          ) : vehiclesError ? (
+            <div className="mf-vehicles-empty" role="alert">{fa?'خطا در بارگذاری خودروها: ':'Failed to load vehicles: '}{vehiclesError}</div>
+          ) : ownedVehicles.length > 0 ? (
+            <div className="mf-vehicles-list">
+              {ownedVehicles.map(item=><article className="mf-vehicle-row" key={item.id}>
+                <img className="mf-vehicle-image" src={item.image} alt={item.model}/>
+                <div className="mf-vehicle-info">
+                  <div className="mf-row-title-line">
+                    <h3>{item.model}</h3>
+                    <span className="mf-use-badge">{vehicleStatusLabel(item.status, fa)}</span>
+                  </div>
+                  <div className="mf-vehicle-values">
+                    <span>{fa?'پلاک':'Plate'}: <b>{item.plate}</b></span>
+                    <span>{fa?'ارزش':'Value'}: <b>$ {formatMoney(item.price, fa)}</b></span>
+                    {item.condition != null && <span>{fa?'سلامت':'Condition'}: <b>{item.condition}%</b></span>}
+                  </div>
+                  <div className="mf-vehicle-actions">
+                    <button type="button" className="mf-vehicle-sell" onClick={()=>setVehicleAction({kind:'sell',item})}>{fa?'فروش در نمایشگاه':'SELL VIA DEALERSHIP'}</button>
+                    <button type="button" className="mf-vehicle-transfer" onClick={()=>{setVehicleRecipient('');setVehicleAction({kind:'transfer',item});}}>{fa?'انتقال سند':'TRANSFER OWNERSHIP'}</button>
+                  </div>
                 </div>
-              </div>
-            </article>)}
-          </div>
-          <div className="mf-vehicles-empty" role="status">{fa?'هنوز وسیله نقلیه‌ای خریداری نکرده‌اید. وسایل نقلیه خریداری‌شده شما در این بخش نمایش داده می‌شوند.':'You have not purchased any vehicles yet. Your purchased vehicles will appear here.'}</div>
+              </article>)}
+            </div>
+          ) : (
+            <div className="mf-vehicles-empty" role="status">
+              {!chatSession
+                ? (fa?'برای مشاهده خودروهای خود وارد حساب شوید.':'Sign in to see your vehicles.')
+                : (fa?'هنوز وسیله نقلیه‌ای خریداری نکرده‌اید. وسایل نقلیه خریداری‌شده شما در این بخش نمایش داده می‌شوند.':'You have not purchased any vehicles yet.')}
+            </div>
+          )}
         </section>
       </div>}
       {vehicleAction && <div className="mf-management-overlay mf-property-action-overlay mf-vehicle-action-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setVehicleAction(null);}}>
