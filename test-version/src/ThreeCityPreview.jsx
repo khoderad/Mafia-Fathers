@@ -2119,7 +2119,7 @@ export default function ThreeCityPreview({ onSelect, themeMode = 'auto', silent 
       selectionRing.scale.set(Math.max(width, depth) * 0.72, Math.max(width, depth) * 0.72, 1);
       selectionCore.scale.set(Math.max(width, depth) * 0.65, Math.max(width, depth) * 0.65, 1);
       selectionGlow.visible = true;
-      const detail = { index: selectedIndex + 1, type: spec?.type ?? 'building', x: lot?.x ?? hit.point.x, z: lot?.z ?? hit.point.z };
+      const detail = { index: selectedIndex + 1, lotIndex: lot?.index ?? null, type: spec?.type ?? 'building', x: lot?.x ?? hit.point.x, z: lot?.z ?? hit.point.z };
       setSelected(detail.index);
       onSelectRef.current?.(detail);
       window.dispatchEvent(new CustomEvent('mf-building-select', { detail: { ...detail, isNight: nightRef.current } }));
