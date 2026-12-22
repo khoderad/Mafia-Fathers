@@ -5289,11 +5289,12 @@ svg text{font-family:'Estedad',sans-serif}body{margin:0;min-width:320px;backgrou
 .manage-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .manage-home-grid button{min-width:0;min-height:150px;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;padding:10px;border:1px solid rgba(95,164,255,.55);border-radius:13px;background:linear-gradient(145deg,rgba(18,43,78,.92),rgba(7,18,37,.96));color:#e8efff;text-align:left;cursor:pointer;overflow:hidden;transition:border-color .15s,transform .15s,box-shadow .15s}
 .manage-home-grid button:hover{border-color:#69b8ff;transform:translateY(-2px);box-shadow:0 5px 18px rgba(0,112,255,.18)}
-.manage-card-art{display:block;width:100%;aspect-ratio:3/2;border-radius:9px;background-size:200% 200%;background-repeat:no-repeat;background-color:#10284a;box-shadow:inset 0 0 0 1px rgba(180,220,255,.28)}
-.manage-art-job{background-position:0 0}
-.manage-art-parking{background-position:100% 0}
-.manage-art-safe{background-position:0 100%}
-.manage-art-properties{background-position:100% 100%}
+.manage-card-art{position:relative;display:block;width:100%;aspect-ratio:3/2;border-radius:9px;overflow:hidden;background:#10284a;box-shadow:inset 0 0 0 1px rgba(180,220,255,.28)}
+.manage-card-art>img{position:absolute;display:block;width:200%;height:200%;max-width:none;object-fit:fill}
+.manage-art-job>img{left:0;top:0}
+.manage-art-parking>img{left:-100%;top:0}
+.manage-art-safe>img{left:0;top:-100%}
+.manage-art-properties>img{left:-100%;top:-100%}
 .manage-home-grid button>b{font:600 16px 'Estedad';letter-spacing:.5px;padding:0 3px}
 .manage-home-grid button>small{font-size:10px;line-height:1.4;color:#aabbd3;padding:0 3px 3px}
 .manage-placeholder{max-width:920px;margin:0 auto;padding:10px 0}
