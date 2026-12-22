@@ -2106,7 +2106,7 @@ export default function ThreeCityPreview({ onSelect, themeMode = 'auto', silent 
       const detail = { index: selectedIndex + 1, type: spec?.type ?? 'building', x: lot?.x ?? hit.point.x, z: lot?.z ?? hit.point.z };
       setSelected(detail.index);
       onSelect?.(detail);
-      renderer.domElement.dispatchEvent(new CustomEvent('mf-building-select', { detail: { ...detail, isNight: nightRef.current } }));
+      window.dispatchEvent(new CustomEvent('mf-building-select', { detail: { ...detail, isNight: nightRef.current } }));
     };
     renderer.domElement.addEventListener('pointerdown', handlePointerDown);
     renderer.domElement.addEventListener('pointerup', handlePointerUp);
@@ -2345,7 +2345,7 @@ export default function ThreeCityPreview({ onSelect, themeMode = 'auto', silent 
         const heading=-controls.getAzimuthalAngle()*180/Math.PI;
         compassNeedleRef.current.style.transform=`rotate(${heading}deg)`;
       }
-      if (selectionGlow.visible) { const pulse = 1 + Math.sin(performance.now() * 0.004) * 0.035; selectionRing.scale.setScalar(selectionRing.scale.x * 0.0 + pulse * Math.max(1, selectionRing.scale.x)); }
+      if (selectionGlow.visible) selectionRing.material.opacity = 0.78 + Math.sin(performance.now() * 0.004) * 0.17;
       updateShoreWaves(performance.now() * 0.001);
       renderer.render(scene, camera);
     };
