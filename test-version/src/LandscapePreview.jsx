@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import ThreeCityPreview from './ThreeCityPreview.jsx';
+import ResidentialCutaway from './ResidentialCutaway.jsx';
 import { supabase } from './supabaseClient';
 import AuthGate, { ResetPassword } from './AuthGate.jsx';
 import './nexora-login.css';
@@ -15,6 +16,11 @@ const iranNight = () => {
 export default function LandscapePreview() {
   const [selected, setSelected] = useState(null);
   const [selectedBuilding, setSelectedBuilding] = useState(null);
+  const [residentialCatalog, setResidentialCatalog] = useState([]);
+  const [apartmentBuilding, setApartmentBuilding] = useState(null);
+  const [apartmentUnits, setApartmentUnits] = useState([]);
+  const [apartmentBusy, setApartmentBusy] = useState(false);
+  const [apartmentNotice, setApartmentNotice] = useState('');
   const [selectedPlot, setSelectedPlot] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
@@ -184,6 +190,67 @@ export default function LandscapePreview() {
     setChatDraft('');
   }
 
+  useEffect(() => {
+    if (!supabase || !chatSession?.user?.id) { setResidentialCatalog([]); return undefined; }
+    let alive = true;
+    supabase.from('residential_buildings')
+      .select('*, city_streets(label)')
+      .eq('building_type','residential')
+      .not('visual_lot_index','is',null)
+      .then(({data,error}) => {
+        if (!alive) return;
+        if (error) { console.error('Residential catalog load failed:', error.message); return; }
+        setResidentialCatalog(data || []);
+      });
+    return () => { alive = false; };
+  }, [chatSession?.user?.id]);
+
+  async function openApartmentBuilding(building) {
+    if (!building || !supabase) return;
+    setApartmentBuilding(building);
+    setApartmentBusy(true);
+    setApartmentNotice('');
+    const {data,error} = await supabase.from('residential_units')
+      .select('id,building_id,unit_number,floor_number,price,owner_id,property_use')
+      .eq('building_id',building.id)
+      .lte('floor_number',building.floors)
+      .order('floor_number',{ascending:false});
+    if (error) {
+      setApartmentNotice(fa ? 'بارگذاری واحدها ناموفق بود.' : 'Could not load apartment units.');
+      setApartmentUnits([]);
+      setApartmentBusy(false);
+      return;
+    }
+    const ownerIds=[...new Set((data||[]).map(unit=>unit.owner_id).filter(Boolean))];
+    const owners=ownerIds.length
+      ? await supabase.from('profiles').select('id,username').in('id',ownerIds)
+      : {data:[]};
+    const ownerNames=Object.fromEntries((owners.data||[]).map(owner=>[owner.id,owner.username]));
+    setApartmentUnits((data||[]).map(unit=>({...unit,owner_username:unit.owner_id?(ownerNames[unit.owner_id]||'PLAYER'):null})));
+    setApartmentBusy(false);
+  }
+
+  async function buyApartmentUnit(unit) {
+    if (!chatSession?.user?.id || unit.owner_id || apartmentBusy) return;
+    setApartmentBusy(true);
+    setApartmentNotice('');
+    const {data,error}=await supabase.rpc('purchase_residential_unit_wallet_v1',{
+      p_unit_id:unit.id,p_request_id:crypto.randomUUID()
+    });
+    if (error) {
+      const message=error.message||'';
+      setApartmentNotice(message.includes('UNIT_ALREADY_SOLD')
+        ? (fa?'این واحد به‌تازگی خریداری شده است.':'This unit was just purchased.')
+        : message.includes('NOT_ENOUGH_CASH')
+          ? (fa?'موجودی کافی نیست.':'Insufficient balance.')
+          : (fa?'خرید انجام نشد: ':'Purchase failed: ')+message);
+      await openApartmentBuilding(apartmentBuilding);
+      return;
+    }
+    setApartmentNotice(fa?'واحد با موفقیت به نام شما ثبت شد.':'Unit successfully registered to your account.');
+    await openApartmentBuilding(apartmentBuilding);
+  }
+
   useEffect(() => { localStorage.setItem('mf-theme-mode', themeMode); }, [themeMode]);
   useEffect(() => { localStorage.setItem('mf-sound-enabled', String(soundEnabled)); }, [soundEnabled]);
   useEffect(() => {
@@ -206,7 +273,12 @@ export default function LandscapePreview() {
           <div className="landscape-renderer-viewport">
             <ThreeCityPreview onSelect={detail => { setSelected(detail?.index ?? null); setSelectedBuilding(detail); }} themeMode={themeMode} />
           </div>
-          {selectedBuilding && <button type="button" className="mf-building-enter-button" aria-label={fa?'ورود':'Enter'} onClick={() => window.dispatchEvent(new CustomEvent('mf-building-enter', { detail: selectedBuilding }))}>
+          {selectedBuilding && <button type="button" className="mf-building-enter-button" aria-label={fa?'ورود':'Enter'} onClick={() => {
+            const residential = ['home','largeHome','skylineHome'].includes(selectedBuilding.type);
+            const record = residentialCatalog.find(item => Number(item.visual_lot_index) === Number(selectedBuilding.lotIndex));
+            if (residential && record) openApartmentBuilding(record);
+            else window.dispatchEvent(new CustomEvent('mf-building-enter', { detail: selectedBuilding }));
+          }}>
             {(() => {
               const type = selectedBuilding.type;
               const paths = {
@@ -235,6 +307,43 @@ export default function LandscapePreview() {
         </div>
       </section>
 
+      {apartmentBuilding && <div className="mf-apartment-overlay" role="dialog" aria-modal="true" aria-label={apartmentBuilding.name}>
+        <div className="mf-apartment-panel" dir={fa?'rtl':'ltr'}>
+          <button className="mf-apartment-close" type="button" onClick={()=>setApartmentBuilding(null)} aria-label={fa?'بستن':'Close'}>×</button>
+          <header className="mf-apartment-header">
+            <div className="mf-apartment-brand">NEXORA CITY</div>
+            <div className="mf-apartment-title-wrap">
+              <h2>{apartmentBuilding.name}</h2>
+              <p>{fa?'سازه':'BUILDING'} #{String(apartmentBuilding.building_number ?? apartmentBuilding.visual_lot_index+1).padStart(3,'0')} · {apartmentBuilding.city_streets?.label || apartmentBuilding.neighborhood || (fa?'خیابان مرکزی':'Central Avenue')}</p>
+            </div>
+          </header>
+          <div className="mf-apartment-content">
+            <div className="mf-apartment-visual">
+              <ResidentialCutaway floors={apartmentBuilding.floors} units={apartmentUnits} />
+              <div className="mf-apartment-visual-caption">{fa?'نمای سه‌بعدی برش‌خورده ساختمان':'3D BUILDING CUTAWAY'}</div>
+            </div>
+            <div className="mf-apartment-units">
+              <div className="mf-apartment-units-heading">{fa?'واحدهای ساختمان':'APARTMENT UNITS'} <span>{apartmentBuilding.floors} {fa?'طبقه':'FLOORS'}</span></div>
+              {apartmentBusy && <div className="mf-apartment-loading">{fa?'در حال بارگذاری…':'Loading units…'}</div>}
+              {!apartmentBusy && apartmentUnits.map(unit=><article className={'mf-apartment-unit '+(unit.owner_id?'is-owned':'is-vacant')} key={unit.id}>
+                <div className="mf-apartment-floor">{fa?'طبقه':'FLOOR'} {unit.floor_number}</div>
+                <div className="mf-apartment-unit-info">
+                  {unit.owner_id ? <>
+                    <strong className="mf-apartment-owned">{fa?'مالک دارد':'OWNED'}</strong>
+                    <span>{fa?'مالک: ':'Owner: '}{unit.owner_username}</span>
+                  </> : <>
+                    <strong>{fa?'واحد خالی':'AVAILABLE'}</strong>
+                    <span>{Number(unit.price).toLocaleString(fa?'fa-IR':'en-US')} {fa?'دلار':'USD'}</span>
+                    <button type="button" disabled={apartmentBusy} onClick={()=>buyApartmentUnit(unit)}>{fa?'خرید واحد':'BUY UNIT'}</button>
+                  </>}
+                </div>
+              </article>)}
+              {!apartmentBusy && !apartmentUnits.length && <div className="mf-apartment-loading">{fa?'واحدی برای این ساختمان ثبت نشده است.':'No units are registered for this building.'}</div>}
+              {apartmentNotice && <p className="mf-apartment-notice">{apartmentNotice}</p>}
+            </div>
+          </div>
+        </div>
+      </div>}
       <section className="mf-preview-player-hud" aria-label={fa?'اطلاعات بازیکن و دارایی‌ها':'Player and resources'}>
         <div className="mf-preview-profile-card">
           <div className="mf-preview-avatar" aria-hidden="true">
