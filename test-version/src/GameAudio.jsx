@@ -273,6 +273,43 @@ export default function GameAudio({ isNight = false }) {
     return () => window.removeEventListener('mf-audio-settings-change', handleSettings);
   }, []);
 
+  useEffect(() => {
+    const handleBuildingSelect = event => {
+      const detail = event.detail || {};
+      const type = detail.type || 'building';
+      const night = Boolean(detail.isNight);
+      if (night && (type === 'bank' || type === 'townhall')) return;
+      const engine = engineRef.current;
+      if (!engine || engine.context.state !== 'running') return;
+      const context = engine.context;
+      const now = context.currentTime;
+      const patterns = {
+        home: [440, 554], largeHome: [392, 523], skylineHome: [494, 622],
+        shop: [660, 784], police: [523, 698], hospital: [587, 740],
+        bank: [440, 660], townhall: [392, 587], club: [330, 494, 659],
+        casino: [370, 554, 740], tower: [494, 740], gunshop: [349, 440],
+        court: [415, 554], taxi: [587, 784], realtor: [466, 622],
+        factory: [294, 392], building: [440, 587]
+      };
+      const notes = patterns[type] || patterns.building;
+      const gain = context.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.075, now + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+      gain.connect(engine.effects);
+      notes.forEach((frequency, index) => {
+        const oscillator = context.createOscillator();
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(frequency, now + index * 0.055);
+        oscillator.connect(gain);
+        oscillator.start(now + index * 0.055);
+        oscillator.stop(now + 0.38);
+      });
+    };
+    window.addEventListener('mf-building-select', handleBuildingSelect);
+    return () => window.removeEventListener('mf-building-select', handleBuildingSelect);
+  }, []);
+
   useEffect(() => () => stopSoundscape(engineRef.current), []);
   return null;
 }
