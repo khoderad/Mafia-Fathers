@@ -324,7 +324,7 @@ export default function LandscapePreview() {
             </div>
           </header>
           <div className="mf-apartment-content">
-            <div className="mf-apartment-visual" style={{height:`\${Math.max(520,Number(apartmentBuilding.floors||1)*76)}px`}}>
+            <div className="mf-apartment-visual" style={{height:`${Math.max(520,Number(apartmentBuilding.floors||1)*76)}px`}}>
               <ResidentialCutaway floors={apartmentBuilding.floors} units={apartmentUnits} />
               <div className="mf-apartment-visual-caption">{fa?'نمای سه‌بعدی برش‌خورده ساختمان':'3D BUILDING CUTAWAY'}</div>
               <div className="mf-apartment-units-overlay">
@@ -333,7 +333,7 @@ export default function LandscapePreview() {
                 {!apartmentBusy && apartmentUnits.map(unit=><article
                   className={'mf-apartment-unit '+(unit.owner_id?'is-owned':'is-vacant')}
                   key={unit.id}
-                  style={{top:`calc(\${((Number(apartmentBuilding.floors)-Number(unit.floor_number))/Math.max(1,Number(apartmentBuilding.floors)))*100}% + 28px)`}}
+                  style={{top:`calc(${((Number(apartmentBuilding.floors)-Number(unit.floor_number))/Math.max(1,Number(apartmentBuilding.floors)))*100}% + 28px)`}}
                 >
                   <div className="mf-apartment-floor">{fa?'طبقه':'FLOOR'} {unit.floor_number}</div>
                   <div className="mf-apartment-unit-info">
