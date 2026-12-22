@@ -245,10 +245,16 @@ export default function LandscapePreview() {
           ? (fa?'موجودی کافی نیست.':'Insufficient balance.')
           : (fa?'خرید انجام نشد: ':'Purchase failed: ')+message);
       await openApartmentBuilding(apartmentBuilding);
+      setApartmentNotice(message.includes('UNIT_ALREADY_SOLD')
+        ? (fa?'این واحد به‌تازگی خریداری شده است.':'This unit was just purchased.')
+        : message.includes('NOT_ENOUGH_CASH')
+          ? (fa?'موجودی کافی نیست.':'Insufficient balance.')
+          : (fa?'خرید انجام نشد: ':'Purchase failed: ')+message);
       return;
     }
     setApartmentNotice(fa?'واحد با موفقیت به نام شما ثبت شد.':'Unit successfully registered to your account.');
     await openApartmentBuilding(apartmentBuilding);
+    setApartmentNotice(fa?'واحد با موفقیت به نام شما ثبت شد.':'Unit successfully registered to your account.');
   }
 
   useEffect(() => { localStorage.setItem('mf-theme-mode', themeMode); }, [themeMode]);
