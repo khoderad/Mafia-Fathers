@@ -6054,3 +6054,12 @@
 }
 .landscape-preview-app .mf-preview-chat-auth>button:disabled,
 .landscape-preview-app .mf-preview-chat-compose>button:disabled{opacity:.5}
+
+
+/* Persian shaping fix: tracking between Arabic-script glyphs breaks connected letter forms. */
+.game-app .mf-settings-modal,
+.game-app .mf-settings-modal *{
+  letter-spacing:normal!important;
+  font-kerning:normal!important;
+  font-feature-settings:normal!important;
+}
