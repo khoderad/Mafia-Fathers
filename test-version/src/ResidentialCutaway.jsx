@@ -93,6 +93,6 @@ export default function ResidentialCutaway({ floors = 5, units = [], isNight = f
     const animate=()=>{raf=requestAnimationFrame(animate);root.rotation.y=Math.sin(frame++*.002)*.025;renderer.render(scene,camera);};
     animate();
     return ()=>{cancelAnimationFrame(raf);observer.disconnect();renderer.dispose();host.removeChild(renderer.domElement);scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});};
-  }, []);
+  }, [floors, units, isNight]);
   return <div ref={hostRef} className="mf-residential-cutaway-canvas" aria-label="3D apartment building cutaway" />;
 }
