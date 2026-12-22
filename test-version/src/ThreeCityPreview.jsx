@@ -2067,14 +2067,26 @@ export default function ThreeCityPreview({ onSelect, themeMode = 'auto', silent 
       setSelected(null);
       onSelectRef.current?.(null);
     };
+    const handleExternalClear = () => clearSelection();
+    window.addEventListener('mf-building-clear', handleExternalClear);
     const handlePointerDown = event => {
-      pointerStart = { x: event.clientX, y: event.clientY };
+      pointerStart = {
+        x: event.clientX,
+        y: event.clientY,
+        cameraPosition: camera.position.clone(),
+        controlsTarget: controls.target.clone()
+      };
     };
     const handlePointerUp = event => {
       if (!pointerStart || Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y) > 5) {
         pointerStart = null;
         return;
       }
+      // A tap is a selection, not a pan. Restore the exact view from pointer-down
+      // so OrbitControls damping cannot nudge the camera after a building click.
+      camera.position.copy(pointerStart.cameraPosition);
+      controls.target.copy(pointerStart.controlsTarget);
+      controls.update();
       pointerStart = null;
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
@@ -2359,6 +2371,7 @@ export default function ThreeCityPreview({ onSelect, themeMode = 'auto', silent 
       window.removeEventListener('resize', resize);
       renderer.domElement.removeEventListener('pointerdown', handlePointerDown);
       renderer.domElement.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('mf-building-clear', handleExternalClear);
       controls.dispose();
       scene.traverse(object => {
         if (object.geometry) object.geometry.dispose();
