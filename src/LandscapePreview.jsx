@@ -450,20 +450,37 @@ export default function LandscapePreview() {
       <button type="button" className="mf-management-shortcut" aria-label={fa?'مدیریت':'Management'} title={fa?'مدیریت':'Management'} onClick={() => {setManagementSection('home');setManagementOpen(true);}}><span aria-hidden="true">📋</span></button>
 
       {managementOpen && <div className="mf-management-overlay" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setManagementOpen(false);}}>
-        <section className="simple-panel manage-career-shell" role="dialog" aria-modal="true" aria-label={fa?'پنل مدیریت':'Management panel'} dir="rtl">
+        <section className="simple-panel manage-career-shell" role="dialog" aria-modal="true" aria-label={fa?'پنل مدیریت':'Management panel'} dir={fa?'rtl':'ltr'}>
           <div className="manage-home-menu">
             <div className="manage-panel-title-row">
               <h2>{fa?'مدیریت':'MANAGEMENT'}</h2>
               <button type="button" className="manage-return-city" onClick={()=>setManagementOpen(false)} aria-label={fa?'بازگشت به شهر':'Back to city'} title={fa?'بازگشت به شهر':'Back to city'}><span aria-hidden="true">↶</span></button>
             </div>
             {managementSection==='home' ? <div className="manage-home-grid">
-              <button type="button" className="manage-home-card" onClick={()=>setManagementSection('job')} aria-label={fa?'شغل من':'My jobs'}><img src="/management/job.svg" alt="" /><b>{fa?'شغل من':'MY JOBS'}</b></button>
-              <button type="button" className="manage-home-card" onClick={()=>{setManagementOpen(false);setMyPropertiesOpen(true);}} aria-label={fa?'املاک من':'My properties'}><img src="/management/real-estate.svg" alt="" /><b>{fa?'املاک من':'MY PROPERTIES'}</b></button>
-              <button type="button" className="manage-home-card" onClick={()=>{setManagementOpen(false);setMyParkingOpen(true);}} aria-label={fa?'پارکینگ من':'My parking'}><img src="/management/parking.svg" alt="" /><b>{fa?'پارکینگ من':'MY PARKING'}</b></button>
+              <button type="button" className="manage-home-card" onClick={()=>setManagementSection('job')} aria-label={fa?'شغل من':'My job'}>
+                <span className="manage-card-media"><img src="/management/card-job.jpg" alt="" /></span>
+                <b>{fa?'شغل من':'MY JOB'}</b>
+              </button>
+              <button type="button" className="manage-home-card" onClick={()=>{setManagementOpen(false);setMyParkingOpen(true);}} aria-label={fa?'پارکینگ من':'My parking'}>
+                <span className="manage-card-media"><img src="/management/card-parking.jpg" alt="" /></span>
+                <b>{fa?'پارکینگ من':'MY PARKING'}</b>
+              </button>
+              <button type="button" className="manage-home-card" onClick={()=>{setManagementOpen(false);setMyPropertiesOpen(true);}} aria-label={fa?'املاک من':'My real estate'}>
+                <span className="manage-card-media"><img src="/management/card-real-estate.jpg" alt="" /></span>
+                <b>{fa?'املاک من':'MY REAL ESTATE'}</b>
+              </button>
+              <button type="button" className="manage-home-card" onClick={()=>setManagementSection('safe')} aria-label={fa?'گاو صندوق من':'My safe'}>
+                <span className="manage-card-media"><img src="/management/card-safe.jpg" alt="" /></span>
+                <b>{fa?'گاو صندوق من':'MY SAFE'}</b>
+              </button>
+            </div> : managementSection==='job' ? <div className="manage-placeholder">
+              <button type="button" className="manage-back-button" onClick={()=>setManagementSection('home')}>{fa?'بازگشت به پنل':'BACK TO PANEL'}</button>
+              <h2>{fa?'شغل من':'MY JOB'}</h2>
+              <p>{fa?'اطلاعات شغل بازیکن در این بخش نمایش داده می‌شود.':'Player job information will appear here.'}</p>
             </div> : <div className="manage-placeholder">
               <button type="button" className="manage-back-button" onClick={()=>setManagementSection('home')}>{fa?'بازگشت به پنل':'BACK TO PANEL'}</button>
-              <h2>{fa?'شغل من':'MY JOBS'}</h2>
-              <p>{fa?'اطلاعات شغل بازیکن در این بخش نمایش داده می‌شود.':'Player job information will appear here.'}</p>
+              <h2>{fa?'گاو صندوق من':'MY SAFE'}</h2>
+              <p>{fa?'طلا، پول نقد، جواهرات و اسناد ارزشمند شما در این بخش نگهداری می‌شود.':'Your gold, cash, valuables and important documents will appear here.'}</p>
             </div>}
           </div>
         </section>
