@@ -16,6 +16,7 @@ import {
   vehicleStatusLabel,
 } from './services/playerData.js';
 import './nexora-login.css';
+import ProfilePanel from './components/ProfilePanel.jsx';
 const readLevels = () => {
   try { return { master:70, city:60, music:80, ...JSON.parse(localStorage.getItem('mf-sound-levels') || '{}') }; }
   catch { return { master:70, city:60, music:80 }; }
@@ -36,6 +37,7 @@ export default function LandscapePreview() {
   const [managementSection, setManagementSection] = useState('home');
   const [myPropertiesOpen, setMyPropertiesOpen] = useState(false);
   const [myParkingOpen, setMyParkingOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [myJobOpen, setMyJobOpen] = useState(false);
   const [jobPortalTab, setJobPortalTab] = useState('government');
   const [selectedGovJob, setSelectedGovJob] = useState('hospital');
@@ -92,6 +94,7 @@ export default function LandscapePreview() {
       else if (propertyAction) setPropertyAction(null);
       else if (apartmentBuilding) setApartmentBuilding(null);
       else if (settingsOpen) setSettingsOpen(false);
+      else if (profileOpen) setProfileOpen(false);
       else if (myJobOpen) setMyJobOpen(false);
       else if (myPropertiesOpen) setMyPropertiesOpen(false);
       else if (myParkingOpen) setMyParkingOpen(false);
@@ -100,7 +103,7 @@ export default function LandscapePreview() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [infoModal, vehicleAction, propertyAction, apartmentBuilding, settingsOpen, myJobOpen, myPropertiesOpen, myParkingOpen, managementOpen, chatOpen]);
+  }, [infoModal, vehicleAction, propertyAction, apartmentBuilding, settingsOpen, profileOpen, myJobOpen, myPropertiesOpen, myParkingOpen, managementOpen, chatOpen]);
 
   useEffect(() => {
     if (!supabase) {
@@ -144,11 +147,15 @@ export default function LandscapePreview() {
       }
       const userId = chatSession.user.id;
       const [{ data: profile }, { data: membership, error: membershipError }] = await Promise.all([
-        supabase.from('profiles').select('id,username').eq('id', userId).maybeSingle(),
+        supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
         supabase.from('family_memberships').select('family_id,role').eq('user_id', userId).maybeSingle()
       ]);
       if (!alive) return;
-      setChatProfile(profile || { id: userId, username: chatSession.user.email?.split('@')[0] || 'PLAYER' });
+      const meta = chatSession.user.user_metadata || {};
+      setChatProfile({
+        ...(profile || { id: userId, username: chatSession.user.email?.split('@')[0] || 'PLAYER' }),
+        avatar_url: profile?.avatar_url || meta.avatar_url || null,
+      });
       if (membershipError) {
         setChatError(membershipError.message);
         setChatFamily(null);
@@ -560,6 +567,7 @@ export default function LandscapePreview() {
       {(() => {
         const anyPanelOpen = Boolean(
           managementOpen ||
+          profileOpen ||
           myJobOpen ||
           myPropertiesOpen ||
           myParkingOpen ||
@@ -572,11 +580,15 @@ export default function LandscapePreview() {
         );
         if (anyPanelOpen) return null;
 
-        const playerName = (chatProfile?.username || 'KHODERAD').toUpperCase();
+        const playerName = (chatProfile?.username || 'PLAYER').toUpperCase();
         const familyTag = (chatFamily?.name || 'RAD').replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, '').slice(0, 3).toUpperCase() || 'RAD';
         const roleLabel = (chatFamily?.role || (jobSummary?.regularJob?.title ? 'PRO' : 'DON')).toUpperCase().slice(0, 10);
-        const playerLevel = Number(economySnapshot?.level ?? economySnapshot?.player_level ?? 1) || 1;
-        const levelPct = Math.min(100, Math.max(8, Number(economySnapshot?.xp_percent ?? 78)));
+        const playerLevel = Number(chatProfile?.level ?? economySnapshot?.level ?? economySnapshot?.player_level ?? 1) || 1;
+        const rawXp = Number(chatProfile?.xp ?? 0) || 0;
+        const xpNext = Math.max(100, playerLevel * 100);
+        const levelPct = rawXp > 0
+          ? Math.min(100, Math.max(5, Math.round((rawXp % xpNext) / xpNext * 100)))
+          : Math.min(100, Math.max(8, Number(economySnapshot?.xp_percent ?? 0)));
 
         const isSignedIn = Boolean(chatSession?.user?.id);
         const rawCash = economySnapshot?.wallet_balance;
@@ -602,25 +614,38 @@ export default function LandscapePreview() {
         return (
           <>
             <section className="nx-hud-bar" aria-label={fa ? 'اطلاعات بازیکن و دارایی‌ها' : 'Player and resources'} dir="ltr">
-              <div className="nx-profile-card">
+              <div
+                className="nx-profile-card"
+                role="button"
+                tabIndex={0}
+                aria-label={fa ? 'باز کردن پروفایل' : 'Open profile'}
+                title={fa ? 'مشاهده پروفایل' : 'Open profile'}
+                onClick={() => setProfileOpen(true)}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setProfileOpen(true); } }}
+                style={{ cursor: 'pointer' }}
+              >
                 <div className="nx-avatar-wrap" aria-hidden="true">
                   <div className="nx-avatar-circle">
-                    <svg viewBox="0 0 100 100" role="img">
-                      <defs>
-                        <linearGradient id="nxAvatarBg" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#2f5675"/><stop offset="1" stopColor="#0a1626"/></linearGradient>
-                        <linearGradient id="nxSkin" x1="0" y1="0" x2="0.8" y2="1"><stop stopColor="#f0bf96"/><stop offset="1" stopColor="#9c5e3f"/></linearGradient>
-                      </defs>
-                      <circle cx="50" cy="50" r="49" fill="url(#nxAvatarBg)"/>
-                      <path d="M10 102c5-24 19-34 40-34s35 10 40 34" fill="#141923"/>
-                      <path d="M36 72l14 20 14-20" fill="#232c3b"/>
-                      <path d="M44 68l6 14 6-14" fill="#0d1118"/>
-                      <path d="M32 40c0-18 8-28 19-28 14 0 21 11 20 29l-4 20c-4 9-10 13-17 13s-13-4-16-14z" fill="url(#nxSkin)"/>
-                      <path d="M29 41c-3-20 10-31 24-30 16 1 23 13 18 31l-4-11-9-9c-8 6-18 8-29 19z" fill="#151920"/>
-                      <path d="M33 58c3 13 10 19 17 19 8 0 14-6 18-19-5 4-11 6-18 6s-12-2-17-6z" fill="#26252b" opacity=".72"/>
-                      <path d="M38 45h10M54 45h10" stroke="#181c24" strokeWidth="3.2" strokeLinecap="round"/>
-                      <path d="M41 50h4M57 50h4" stroke="#12161d" strokeWidth="2.8" strokeLinecap="round"/>
-                      <path d="M43 65c4 2.5 10 2.5 14 0" fill="none" stroke="#c98566" strokeWidth="1.9" strokeLinecap="round"/>
-                    </svg>
+                    {chatProfile?.avatar_url ? (
+                      <img src={chatProfile.avatar_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                    ) : (
+                      <svg viewBox="0 0 100 100" role="img">
+                        <defs>
+                          <linearGradient id="nxAvatarBg" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#2f5675"/><stop offset="1" stopColor="#0a1626"/></linearGradient>
+                          <linearGradient id="nxSkin" x1="0" y1="0" x2="0.8" y2="1"><stop stopColor="#f0bf96"/><stop offset="1" stopColor="#9c5e3f"/></linearGradient>
+                        </defs>
+                        <circle cx="50" cy="50" r="49" fill="url(#nxAvatarBg)"/>
+                        <path d="M10 102c5-24 19-34 40-34s35 10 40 34" fill="#141923"/>
+                        <path d="M36 72l14 20 14-20" fill="#232c3b"/>
+                        <path d="M44 68l6 14 6-14" fill="#0d1118"/>
+                        <path d="M32 40c0-18 8-28 19-28 14 0 21 11 20 29l-4 20c-4 9-10 13-17 13s-13-4-16-14z" fill="url(#nxSkin)"/>
+                        <path d="M29 41c-3-20 10-31 24-30 16 1 23 13 18 31l-4-11-9-9c-8 6-18 8-29 19z" fill="#151920"/>
+                        <path d="M33 58c3 13 10 19 17 19 8 0 14-6 18-19-5 4-11 6-18 6s-12-2-17-6z" fill="#26252b" opacity=".72"/>
+                        <path d="M38 45h10M54 45h10" stroke="#181c24" strokeWidth="3.2" strokeLinecap="round"/>
+                        <path d="M41 50h4M57 50h4" stroke="#12161d" strokeWidth="2.8" strokeLinecap="round"/>
+                        <path d="M43 65c4 2.5 10 2.5 14 0" fill="none" stroke="#c98566" strokeWidth="1.9" strokeLinecap="round"/>
+                      </svg>
+                    )}
                   </div>
                   <div className="nx-lvl-shield">
                     <span className="nx-lvl-k">LVL</span>
@@ -1269,6 +1294,20 @@ export default function LandscapePreview() {
           <button type="button" onClick={() => setInfoModal(null)}>{fa?'بستن':'CLOSE'}</button>
         </section>
       </div>}
+      {profileOpen && (
+        <ProfilePanel
+          session={chatSession}
+          fa={fa}
+          onClose={() => setProfileOpen(false)}
+          onSignOut={async () => {
+            if (supabase) await supabase.auth.signOut();
+            setProfileOpen(false);
+          }}
+          onProfileUpdated={(patch) => {
+            setChatProfile((prev) => ({ ...(prev || {}), ...patch }));
+          }}
+        />
+      )}
     </main>
   );
 }
