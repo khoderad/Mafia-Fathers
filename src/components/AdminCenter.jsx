@@ -410,7 +410,16 @@ export default function AdminCenter({ session, onClose }) {
             </span>
             <div>
               <h1>مرکز مدیریت Nexora City</h1>
-              <small>{authState.email || session?.user?.email || '—'} · {authState.role || 'در حال بررسی مجوز'}</small>
+              <small dir="ltr">
+                {authState.email || session?.user?.email || '—'} ·{' '}
+                {authState.checking
+                  ? 'در حال بررسی مجوز'
+                  : authState.authorized
+                    ? authState.role
+                    : authState.missingMigration
+                      ? 'نیاز به Migration'
+                      : 'دسترسی غیرمجاز'}
+              </small>
             </div>
           </div>
 
@@ -441,7 +450,7 @@ export default function AdminCenter({ session, onClose }) {
             <h2>دسترسی غیرمجاز یا نیازمند اجرای Migration</h2>
             <p>
               {authState.missingMigration
-                ? 'برای فعال‌سازی کامل سیستم مجوزهای سمت سرور، فایل migration پنل ادمین (20261223073000_admin_center_v1.sql) را روی Supabase اجرا کنید.'
+                ? <>برای فعال‌سازی کامل سیستم مجوزهای سمت سرور، فایل migration پنل ادمین <code dir="ltr">20261223073000_admin_center_v1.sql</code> را در SQL Editor پنل Supabase اجرا کنید.</>
                 : 'دسترسی به پنل مدیریت فقط پس از تأیید سمت سرور (جدول admin_members) مجاز است.'}
             </p>
             <button type="button" className="nx-adm-btn" onClick={onClose}>بازگشت</button>
@@ -465,6 +474,11 @@ export default function AdminCenter({ session, onClose }) {
 
             {/* Central Content */}
             <main className="nx-adm-main">
+              {authState.missingMigration && (
+                <div className="nx-adm-banner" role="status">
+                  حالت موقت فقط‌خواندنی (تأیید‌شده با <code dir="ltr">is_city_admin()</code>): برای فعال‌سازی کامل لاگ‌ها، حضور آنلاین، نمودار اقتصاد و عملیات مدیریتی، فایل <code dir="ltr">supabase/migrations/20261223073000_admin_center_v1.sql</code> را روی Supabase اجرا کنید.
+                </div>
+              )}
               {notice && (
                 <div className={`nx-adm-notice ${notice.type === 'ok' ? 'is-ok' : 'is-err'}`} role="status">
                   {notice.text}
