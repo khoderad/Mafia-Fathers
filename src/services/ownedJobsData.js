@@ -307,11 +307,21 @@ export async function loadOwnedJobsBundle(userId) {
   }
   if (storesRes.data?.length) {
     storesRes.data.forEach((s) => {
+      const kind = s.store_type === 'gun_shop'
+        ? 'gun_shop'
+        : s.store_type === 'car_dealer'
+          ? 'car_dealer'
+          : 'regular_store';
+      const fallbackLabel = s.store_type === 'gun_shop'
+        ? 'گان شاپ'
+        : s.store_type === 'car_dealer'
+          ? 'نمایشگاه خودرو'
+          : 'فروشگاه';
       jobs.push({
         id: `store:${s.id}`,
-        kind: s.store_type === 'gun_shop' ? 'gun_shop' : 'regular_store',
+        kind,
         key: s.store_type,
-        label: s.store_name || (s.store_type === 'gun_shop' ? 'گان شاپ' : 'فروشگاه'),
+        label: s.store_name || fallbackLabel,
         store: s,
       });
     });

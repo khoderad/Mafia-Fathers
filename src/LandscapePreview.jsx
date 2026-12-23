@@ -539,6 +539,10 @@ export default function LandscapePreview() {
       });
       return;
     }
+    if ((ownedJobsBundle?.jobs?.length || 0) >= 2) {
+      setStoreNotice({ type: 'error', text: fa ? 'حداکثر ۲ شغل قابل ثبت است.' : 'Maximum 2 jobs allowed.' });
+      return;
+    }
     setStoreConfirmBusy(true);
     setStoreNotice(null);
     const res = await registerStoreJob({
@@ -552,7 +556,8 @@ export default function LandscapePreview() {
       setStoreNotice({ type: 'error', text: res.error });
       return;
     }
-    const fee = selectedStoreType === 'gun_shop' ? 2000 : 1000;
+    const chosenStore = STORE_JOB_TYPES.find((s) => s.id === selectedStoreType);
+    const fee = chosenStore?.licenseFee || (selectedStoreType === 'gun_shop' ? 2000 : selectedStoreType === 'car_dealer' ? 15000 : 1000);
     setStoreNotice({
       type: 'success',
       text: fa
@@ -1375,7 +1380,7 @@ export default function LandscapePreview() {
               <span className="nx-job-title-sep" aria-hidden="true">|</span>
               <small>
                 {jobPortalTab === 'store'
-                  ? (fa ? 'ثبت فروشگاه و گان شاپ' : 'Store & Gun Shop')
+                  ? (fa ? 'ثبت فروشگاه، گان شاپ و نمایشگاه خودرو' : 'Store, Gun Shop & Dealership')
                   : jobPortalTab === 'taxi'
                     ? (fa ? 'تأسیس شرکت تاکسیرانی' : 'Taxi Company')
                     : jobPortalTab === 'illegal'
@@ -1643,6 +1648,7 @@ export default function LandscapePreview() {
             const isSignedIn = Boolean(chatSession?.user?.id);
             const activeStore = STORE_JOB_TYPES.find((s) => s.id === selectedStoreType) || STORE_JOB_TYPES[0];
             const isGun = activeStore.id === 'gun_shop';
+            const isCarDealer = activeStore.id === 'car_dealer';
             const unitPool = isGun ? (storeInquiry?.gunShopUnits || []) : (storeInquiry?.shopUnits || []);
             const hasVacantUnit = unitPool.length > 0;
             const walletBal = Number(storeInquiry?.walletBalance ?? economySnapshot?.wallet_balance ?? 0);
@@ -1652,7 +1658,7 @@ export default function LandscapePreview() {
 
             return (
               <div className="nx-store-tab">
-                {/* Two boxes in one row */}
+                {/* Three boxes in one row */}
                 <div className="nx-store-choices">
                   {STORE_JOB_TYPES.map((st) => {
                     const selected = selectedStoreType === st.id;
@@ -1685,18 +1691,30 @@ export default function LandscapePreview() {
                     <img src={activeStore.image} alt="" className="nx-store-form-thumb" />
                     <div className="nx-store-form-fields">
                       <h3>{fa ? activeStore.titleFa : activeStore.titleEn}</h3>
-                      <div className={`nx-store-input-grid ${isGun ? 'is-single' : ''}`}>
+                      <div className={`nx-store-input-grid ${(isGun || isCarDealer) ? 'is-single' : ''}`}>
                         <label>
-                          <span>{isGun ? (fa ? 'نام گان شاپ:' : 'Gun shop name:') : (fa ? 'نام فروشگاه:' : 'Store name:')}</span>
+                          <span>
+                            {isGun
+                              ? (fa ? 'نام گان شاپ:' : 'Gun shop name:')
+                              : isCarDealer
+                                ? (fa ? 'نام نمایشگاه خودرو:' : 'Dealership name:')
+                                : (fa ? 'نام فروشگاه:' : 'Store name:')}
+                          </span>
                           <input
                             type="text"
                             maxLength={48}
                             value={storeName}
                             onChange={(e) => setStoreName(e.target.value)}
-                            placeholder={isGun ? (fa ? 'مثلاً: آرموری نکسورا' : 'e.g. Nexora Armory') : (fa ? 'مثلاً: بوتیک راد' : 'e.g. Rad Boutique')}
+                            placeholder={
+                              isGun
+                                ? (fa ? 'مثلاً: آرموری نکسورا' : 'e.g. Nexora Armory')
+                                : isCarDealer
+                                  ? (fa ? 'مثلاً: اتوگالری نکسورا' : 'e.g. Nexora Motors')
+                                  : (fa ? 'مثلاً: بوتیک راد' : 'e.g. Rad Boutique')
+                            }
                           />
                         </label>
-                        {!isGun && (
+                        {!isGun && !isCarDealer && (
                           <label>
                             <span>{fa ? 'حوزه فروش:' : 'Category:'}</span>
                             <select value={storeCategory} onChange={(e) => setStoreCategory(e.target.value)}>
@@ -1764,7 +1782,7 @@ export default function LandscapePreview() {
                     <div className="mf-mini-chip-row">
                       {storeInquiry.registeredStores.map((s) => (
                         <span className="mf-mini-chip" key={s.id}>
-                          {s.store_type === 'gun_shop' ? '🔫 ' : '🏪 '}{s.store_name}
+                          {s.store_type === 'gun_shop' ? '🔫 ' : s.store_type === 'car_dealer' ? '🚗 ' : '🏪 '}{s.store_name}
                         </span>
                       ))}
                     </div>

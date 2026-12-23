@@ -355,6 +355,16 @@ export const STORE_JOB_TYPES = [
     unitHintFa: 'برای خرید روی سازه گان شاپ کلیک می‌کنید و واحد مورد نظر را خرید می‌کنید.',
     unitHintEn: 'Click the Gun Shop building on the map to purchase a unit.',
   },
+  {
+    id: 'car_dealer',
+    titleFa: 'نمایشگاه خودرو',
+    titleEn: 'Car Dealership',
+    licenseFee: 15000,
+    requiredCapital: 50000,
+    image: '/management/job-cardealer.jpg',
+    unitHintFa: 'برای خرید روی سازه شاپ کلیک می‌کنید و واحد مورد نظر را خرید می‌کنید.',
+    unitHintEn: 'Click the Shop building on the map to purchase a unit.',
+  },
 ];
 
 function isGunShopUnit(unit, buildingLookup) {

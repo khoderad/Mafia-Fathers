@@ -679,7 +679,6 @@ export default function OwnedJobView({
   const [notice, setNotice] = useState(null);
   const [busy, setBusy] = useState(false);
   const [bmOpen, setBmOpen] = useState(false);
-  const [showCarDealer, setShowCarDealer] = useState(false);
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
@@ -689,24 +688,20 @@ export default function OwnedJobView({
 
   useEffect(() => {
     setNotice(null);
-    setShowCarDealer(false);
   }, [job?.id]);
 
   if (!job) return null;
 
-  if (showCarDealer) {
+  if (job.kind === 'car_dealer') {
     return (
       <div className="nx-owned-wrap">
-        <button type="button" className="nx-mini-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setShowCarDealer(false)}>
-          {fa ? '← بازگشت به پنل شغل' : '← Back'}
-        </button>
         {notice && <div className={`nx-job-notice ${notice.type === 'success' ? 'is-ok' : 'is-err'}`}>{notice.text}</div>}
         <ShopManageView
           shopType="car_dealer"
-          shopRef="main"
-          title={fa ? 'نمایشگاه خودرو نکسورا' : 'Nexora Car Dealership'}
+          shopRef={job.store?.id || 'default'}
+          title={job.store?.store_name || (fa ? 'نمایشگاه خودرو' : 'Car Dealership')}
           subtitle={fa ? 'سوپر لاکچری · لاکچری · مناسب · اقتصادی' : 'Dealership'}
-          image="/management/card-parking.jpg"
+          image="/management/job-cardealer.jpg"
           catalog={CAR_DEALER_CATALOG}
           inventories={bundle?.inventories || []}
           employees={[]}
@@ -748,11 +743,6 @@ export default function OwnedJobView({
     return (
       <div className="nx-owned-wrap">
         {notice && <div className={`nx-job-notice ${notice.type === 'success' ? 'is-ok' : 'is-err'}`}>{notice.text}</div>}
-        <div className="nx-owned-actions-row">
-          <button type="button" className="nx-mini-btn" onClick={() => setShowCarDealer(true)}>
-            🚗 {fa ? 'مدیریت نمایشگاه خودرو' : 'Car Dealership'}
-          </button>
-        </div>
         <ShopManageView
           shopType="regular_store"
           shopRef={job.store?.id || 'default'}
