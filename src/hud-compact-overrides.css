@@ -3662,4 +3662,382 @@
   .landscape-preview-app .nx-illegal-box-foot b{font-size:8px!important}
 }
 
+/* =========================================================================
+   Real Estate Agent (مشاور املاک) — Tab 5, Dashboard, Marketplace & Modals
+   ========================================================================= */
+.landscape-preview-app .nx-realtor-subtabs{
+  display:flex!important;
+  gap:6px!important;
+}
+.landscape-preview-app .nx-realtor-subtabs button{
+  height:24px!important;
+  padding:0 11px!important;
+  border-radius:8px!important;
+  border:1px solid rgba(155,212,255,.32)!important;
+  background:rgba(12,26,46,.52)!important;
+  color:#d9eeff!important;
+  font-size:8.4px!important;
+  font-weight:800!important;
+  cursor:pointer!important;
+}
+.landscape-preview-app .nx-realtor-subtabs button.active{
+  background:linear-gradient(135deg,rgba(24,152,255,.78),rgba(12,92,190,.74))!important;
+  border-color:rgba(165,228,255,.9)!important;
+  color:#ffffff!important;
+  box-shadow:0 0 10px rgba(45,175,255,.4)!important;
+}
+
+.landscape-preview-app .nx-realtor-banner-img{
+  width:100%!important;
+  height:92px!important;
+  object-fit:cover!important;
+  border-radius:9px!important;
+  border:1px solid rgba(130,205,255,.45)!important;
+}
+.landscape-preview-app .nx-realtor-head-meta{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  flex-wrap:wrap!important;
+}
+.landscape-preview-app .nx-realtor-head-meta h3{
+  margin:0!important;
+  font-size:11px!important;
+  font-weight:900!important;
+  color:#f4faff!important;
+}
+
+.landscape-preview-app .nx-realtor-hero-row{
+  display:flex!important;
+  align-items:center!important;
+  gap:10px!important;
+}
+.landscape-preview-app .nx-realtor-hero-img{
+  flex:0 0 108px!important;
+  width:108px!important;
+  height:60px!important;
+  border-radius:8px!important;
+  object-fit:cover!important;
+  border:1px solid rgba(130,205,255,.45)!important;
+}
+.landscape-preview-app .nx-realtor-hero-copy{
+  flex:1 1 auto!important;
+  min-width:0!important;
+}
+.landscape-preview-app .nx-realtor-subline{
+  margin:3px 0 0!important;
+  font-size:7.6px!important;
+  color:#c5e1f7!important;
+  line-height:1.35!important;
+}
+
+.landscape-preview-app .nx-realtor-kpis{
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  gap:6px!important;
+}
+.landscape-preview-app .nx-realtor-kpi{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:2px!important;
+  padding:5px 7px!important;
+  border-radius:8px!important;
+  background:rgba(9,24,44,.58)!important;
+  border:1px solid rgba(135,205,255,.28)!important;
+  text-align:center!important;
+}
+.landscape-preview-app .nx-realtor-kpi small{
+  font-size:6.5px!important;
+  color:#a8cbe6!important;
+}
+.landscape-preview-app .nx-realtor-kpi b{
+  font-size:8.6px!important;
+  font-weight:900!important;
+  color:#ffffff!important;
+}
+.landscape-preview-app .nx-star-row{
+  color:#ffd15c!important;
+  font-style:normal!important;
+  letter-spacing:1px!important;
+}
+.landscape-preview-app .nx-star-inline{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:4px!important;
+  font-size:7.6px!important;
+  color:#f5e4b0!important;
+}
+
+.landscape-preview-app .nx-realtor-list-wrap{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:4px!important;
+}
+.landscape-preview-app .nx-realtor-list-row{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  padding:5px 8px!important;
+  border-radius:8px!important;
+  background:rgba(9,24,44,.5)!important;
+  border:1px solid rgba(135,205,255,.25)!important;
+}
+.landscape-preview-app .nx-realtor-list-row b{display:block;font-size:8.2px;color:#fff}
+.landscape-preview-app .nx-realtor-list-row small{display:block;font-size:7px;color:#b2d4ec}
+.landscape-preview-app .nx-realtor-comm-pill{
+  font-size:7.2px!important;
+  font-weight:900!important;
+  padding:2px 7px!important;
+  border-radius:999px!important;
+  background:rgba(255,198,74,.2)!important;
+  border:1px solid rgba(255,212,102,.6)!important;
+  color:#ffe494!important;
+  white-space:nowrap!important;
+}
+
+.landscape-preview-app .nx-realtor-market-grid{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:7px!important;
+}
+.landscape-preview-app .nx-realtor-listing-card{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:4px!important;
+  padding:7px 9px!important;
+  border-radius:9px!important;
+  background:rgba(9,24,44,.56)!important;
+  border:1px solid rgba(135,205,255,.32)!important;
+}
+.landscape-preview-app .nx-realtor-listing-top,
+.landscape-preview-app .nx-realtor-listing-meta{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:6px!important;
+}
+.landscape-preview-app .nx-realtor-listing-top b{font-size:8.5px;color:#f4faff}
+.landscape-preview-app .nx-realtor-listing-meta span{font-size:7.2px;color:#bad8f0}
+.landscape-preview-app .nx-realtor-listing-price{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:6px!important;
+  padding:4px 6px!important;
+  border-radius:6px!important;
+  background:rgba(16,42,68,.55)!important;
+}
+.landscape-preview-app .nx-realtor-listing-price small{font-size:6.9px;color:#9fc4de}
+.landscape-preview-app .nx-realtor-listing-price strong{font-size:8px;color:#8cf5bf}
+.landscape-preview-app .nx-realtor-listing-actions button{
+  width:100%!important;
+  height:24px!important;
+  border-radius:7px!important;
+  border:1px solid rgba(135,220,255,.78)!important;
+  background:linear-gradient(135deg,rgba(24,158,255,.82),rgba(14,104,196,.82))!important;
+  color:#fff!important;
+  font-size:8px!important;
+  font-weight:900!important;
+  cursor:pointer!important;
+}
+.landscape-preview-app .nx-realtor-listing-actions button.is-cancel{
+  border-color:rgba(255,140,130,.65)!important;
+  background:rgba(180,48,44,.55)!important;
+}
+.landscape-preview-app .nx-realtor-listing-actions button:disabled{opacity:.48!important;cursor:not-allowed!important}
+
+.landscape-preview-app .nx-realtor-pending-rate{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  padding:5px 9px!important;
+  border-radius:8px!important;
+  background:rgba(255,198,64,.16)!important;
+  border:1px solid rgba(255,212,102,.5)!important;
+  font-size:7.6px!important;
+  color:#ffebb0!important;
+}
+.landscape-preview-app .nx-realtor-pending-rate button{
+  padding:3px 9px!important;
+  border-radius:6px!important;
+  border:1px solid rgba(255,220,120,.8)!important;
+  background:rgba(220,152,22,.6)!important;
+  color:#fff!important;
+  font-size:7.4px!important;
+  font-weight:900!important;
+  cursor:pointer!important;
+}
+
+.landscape-preview-app .nx-open-market-btn{
+  height:24px!important;
+  padding:0 10px!important;
+  border-radius:7px!important;
+  border:1px solid rgba(135,215,255,.65)!important;
+  background:rgba(24,142,235,.42)!important;
+  color:#eaf6ff!important;
+  font-size:8px!important;
+  font-weight:800!important;
+  cursor:pointer!important;
+}
+.landscape-preview-app .nx-listed-pill{
+  font-size:6.8px!important;
+  font-weight:900!important;
+  padding:1.5px 6px!important;
+  border-radius:999px!important;
+  background:rgba(255,194,64,.22)!important;
+  border:1px solid rgba(255,210,102,.65)!important;
+  color:#ffe699!important;
+}
+
+.landscape-preview-app .nx-realtor-pick-modal{
+  max-width:520px!important;
+  width:min(94vw,520px)!important;
+  max-height:82vh!important;
+  overflow-y:auto!important;
+}
+.landscape-preview-app .nx-pick-subtitle{
+  margin:2px 0 8px!important;
+  font-size:8.5px!important;
+  color:#bddcf2!important;
+}
+.landscape-preview-app .nx-pricing-strip{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:6px!important;
+  margin-bottom:8px!important;
+}
+.landscape-preview-app .nx-pricing-strip > div{
+  padding:6px 8px!important;
+  border-radius:8px!important;
+  background:rgba(8,22,42,.62)!important;
+  border:1px solid rgba(135,205,255,.28)!important;
+  text-align:center!important;
+}
+.landscape-preview-app .nx-pricing-strip small{display:block;font-size:6.8px;color:#9fc2dc}
+.landscape-preview-app .nx-pricing-strip b{display:block;margin-top:2px;font-size:9px;color:#fff}
+.landscape-preview-app .nx-pricing-strip b.is-green{color:#86f5b9!important}
+.landscape-preview-app .nx-pricing-strip b.is-gold{color:#ffd978!important}
+
+.landscape-preview-app .nx-dir-top-bar{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  margin-bottom:7px!important;
+}
+.landscape-preview-app .nx-random-realtor-btn{
+  padding:5px 12px!important;
+  border-radius:8px!important;
+  border:1px solid rgba(130,220,255,.85)!important;
+  background:linear-gradient(135deg,rgba(24,158,255,.82),rgba(12,96,192,.8))!important;
+  color:#fff!important;
+  font-size:8.4px!important;
+  font-weight:900!important;
+  cursor:pointer!important;
+}
+.landscape-preview-app .nx-random-realtor-btn:disabled{opacity:.48!important;cursor:not-allowed!important}
+.landscape-preview-app .nx-realtor-dir-list{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:5px!important;
+  max-height:190px!important;
+  overflow-y:auto!important;
+}
+.landscape-preview-app .nx-realtor-dir-row{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  width:100%!important;
+  padding:7px 10px!important;
+  border-radius:9px!important;
+  border:1px solid rgba(135,205,255,.32)!important;
+  background:rgba(10,25,46,.62)!important;
+  color:#f0f8ff!important;
+  cursor:pointer!important;
+  text-align:start!important;
+}
+.landscape-preview-app .nx-realtor-dir-row:hover{
+  border-color:rgba(120,215,255,.85)!important;
+  background:rgba(20,52,88,.72)!important;
+}
+.landscape-preview-app .nx-realtor-dir-info b{display:block;font-size:8.5px;color:#fff}
+.landscape-preview-app .nx-realtor-dir-info span{display:block;font-size:7.3px;color:#b2d4ec;margin-top:2px}
+.landscape-preview-app .nx-realtor-dir-rating{text-align:end;white-space:nowrap}
+.landscape-preview-app .nx-realtor-dir-rating small{display:block;font-size:6.8px;color:#f5df9c}
+
+.landscape-preview-app .nx-realtor-confirm-card{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:7px!important;
+  padding:9px 11px!important;
+  border-radius:9px!important;
+  background:rgba(10,28,52,.66)!important;
+  border:1px solid rgba(125,212,255,.52)!important;
+}
+.landscape-preview-app .nx-realtor-confirm-card h4{margin:0;font-size:9.5px;color:#fff}
+.landscape-preview-app .nx-no-pay-note{
+  margin:0!important;
+  font-size:7.4px!important;
+  line-height:1.45!important;
+  color:#ffdf9c!important;
+}
+.landscape-preview-app .nx-confirm-row{
+  display:flex!important;
+  gap:8px!important;
+  justify-content:flex-end!important;
+}
+.landscape-preview-app .nx-confirm-row .is-ghost{
+  padding:5px 11px!important;
+  border-radius:7px!important;
+  border:1px solid rgba(255,255,255,.32)!important;
+  background:rgba(18,32,52,.5)!important;
+  color:#d9ecfa!important;
+  font-size:8px!important;
+  font-weight:800!important;
+  cursor:pointer!important;
+}
+
+.landscape-preview-app .nx-rating-modal{
+  text-align:center!important;
+  max-width:340px!important;
+}
+.landscape-preview-app .nx-star-picker{
+  display:flex!important;
+  justify-content:center!important;
+  gap:8px!important;
+  margin:8px 0 4px!important;
+}
+.landscape-preview-app .nx-star-picker button{
+  background:none!important;
+  border:none!important;
+  padding:2px!important;
+  font-size:26px!important;
+  color:rgba(255,255,255,.28)!important;
+  cursor:pointer!important;
+  transition:transform .12s ease,color .12s ease!important;
+}
+.landscape-preview-app .nx-star-picker button.is-on{
+  color:#ffd15c!important;
+  transform:scale(1.1)!important;
+}
+.landscape-preview-app .nx-rating-caption{
+  display:block!important;
+  margin-bottom:8px!important;
+  font-size:7.8px!important;
+  color:#cce5f8!important;
+}
+@media(max-height:430px){
+  .landscape-preview-app .nx-realtor-banner-img{height:62px!important}
+}
+@media(max-width:640px){
+  .landscape-preview-app .nx-realtor-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .landscape-preview-app .nx-realtor-market-grid{grid-template-columns:1fr!important}
+  .landscape-preview-app .nx-pricing-strip{grid-template-columns:1fr!important}
+}
+
+
 

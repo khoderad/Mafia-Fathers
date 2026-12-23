@@ -25,6 +25,18 @@ import {
   registerTaxiJob,
   vehicleStatusLabel,
 } from './services/playerData.js';
+import {
+  REALTOR_JOB_CONFIG,
+  buyRealtorListing,
+  cancelRealtorListing,
+  createRealtorListing,
+  formatStarString,
+  loadRealtorDirectory,
+  loadRealtorInquiry,
+  loadRealtorMarketplace,
+  rateRealtorListing,
+  registerRealtorJob,
+} from './services/realtorData.js';
 import './nexora-login.css';
 import ProfilePanel from './components/ProfilePanel.jsx';
 import AdminCenter from './components/AdminCenter.jsx';
@@ -81,6 +93,24 @@ export default function LandscapePreview() {
   const [illegalLoading, setIllegalLoading] = useState(false);
   const [illegalConfirmBusy, setIllegalConfirmBusy] = useState(false);
   const [illegalNotice, setIllegalNotice] = useState(null);
+  const [realtorSubTab, setRealtorSubTab] = useState('office');
+  const [selectedRealtorUnitId, setSelectedRealtorUnitId] = useState('');
+  const [acceptedRealtorTerms, setAcceptedRealtorTerms] = useState(false);
+  const [realtorInquiry, setRealtorInquiry] = useState(null);
+  const [realtorLoading, setRealtorLoading] = useState(false);
+  const [realtorConfirmBusy, setRealtorConfirmBusy] = useState(false);
+  const [realtorNotice, setRealtorNotice] = useState(null);
+  const [realtorMarket, setRealtorMarket] = useState({ activeListings: [], myListedUnitIds: [], unratedPurchases: [], myAgentListings: [], realtors: [], tableReady: false });
+  const [realtorMarketLoading, setRealtorMarketLoading] = useState(false);
+  const [realtorDir, setRealtorDir] = useState([]);
+  const [realtorDirLoading, setRealtorDirLoading] = useState(false);
+  const [pickedRealtor, setPickedRealtor] = useState(null);
+  const [listingConfirmBusy, setListingConfirmBusy] = useState(false);
+  const [listingNotice, setListingNotice] = useState(null);
+  const [buyBusyId, setBuyBusyId] = useState('');
+  const [ratingModal, setRatingModal] = useState(null);
+  const [ratingValue, setRatingValue] = useState(5);
+  const [ratingBusy, setRatingBusy] = useState(false);
   const [ownedProperties, setOwnedProperties] = useState([]);
   const [propertiesLoading, setPropertiesLoading] = useState(false);
   const [propertiesError, setPropertiesError] = useState('');
@@ -573,6 +603,147 @@ export default function LandscapePreview() {
     await refreshIllegalStatus();
   }
 
+  async function refreshRealtorAll() {
+    const userId = chatSession?.user?.id;
+    if (!supabase || !userId) {
+      setRealtorInquiry(null);
+      setRealtorMarket({ activeListings: [], myListedUnitIds: [], unratedPurchases: [], myAgentListings: [], realtors: [], tableReady: false });
+      return;
+    }
+    setRealtorLoading(true);
+    setRealtorMarketLoading(true);
+    const [inq, mkt] = await Promise.all([
+      loadRealtorInquiry(userId, residentialCatalog),
+      loadRealtorMarketplace(userId, residentialCatalog),
+    ]);
+    setRealtorInquiry(inq);
+    setSelectedRealtorUnitId((prev) => (inq.realtorUnits.some((u) => u.id === prev) ? prev : (inq.realtorUnits[0]?.id || '')));
+    setRealtorMarket(mkt);
+    setRealtorLoading(false);
+    setRealtorMarketLoading(false);
+  }
+
+  async function handleConfirmRealtorJob() {
+    if (!acceptedRealtorTerms || realtorConfirmBusy) return;
+    if (!chatSession?.user?.id) {
+      setRealtorNotice({ type: 'error', text: fa ? 'ابتدا وارد حساب کاربری خود شوید.' : 'Sign in first.' });
+      return;
+    }
+    const pool = realtorInquiry?.realtorUnits || [];
+    const chosenUnitId = pool.some((u) => u.id === selectedRealtorUnitId) ? selectedRealtorUnitId : (pool[0]?.id || '');
+    if (!chosenUnitId) {
+      setRealtorNotice({ type: 'error', text: fa ? 'ابتدا یک واحد خالی در ساختمان مشاور املاک خریداری کنید.' : 'Own a vacant Realtor Office unit first.' });
+      return;
+    }
+    setRealtorConfirmBusy(true);
+    setRealtorNotice(null);
+    const res = await registerRealtorJob({ unitId: chosenUnitId, acceptedTerms: acceptedRealtorTerms }, fa);
+    setRealtorConfirmBusy(false);
+    if (!res.ok) {
+      setRealtorNotice({ type: 'error', text: res.error });
+      return;
+    }
+    setRealtorNotice({
+      type: 'success',
+      text: fa
+        ? `شغل «مشاور املاک» ثبت شد و مبلغ ${formatMoney(REALTOR_JOB_CONFIG.licenseFee, true)} دلار کارمزد از حساب شما کسر گردید. موجودی جدید: $${Number(res.data?.balance ?? 0).toLocaleString('en-US')}`
+        : `Realtor job registered. $${REALTOR_JOB_CONFIG.licenseFee} deducted.`,
+    });
+    setAcceptedRealtorTerms(false);
+    await Promise.all([refreshRealtorAll(), refreshEconomyAndJobs(), refreshOwnedProperties()]);
+  }
+
+  async function handleOpenSellViaRealtor(item) {
+    setPickedRealtor(null);
+    setListingNotice(null);
+    setPropertyAction({ kind: 'sell', item });
+    setRealtorDirLoading(true);
+    const { realtors } = await loadRealtorDirectory();
+    const myId = chatSession?.user?.id;
+    setRealtorDir((realtors || []).filter((r) => r.user_id !== myId));
+    setRealtorDirLoading(false);
+  }
+
+  function handlePickRandomRealtor() {
+    if (!realtorDir.length) {
+      setListingNotice({ type: 'error', text: fa ? 'در حال حاضر مشاور املاک واجد شرایط فعالی در شهر وجود ندارد.' : 'No eligible active realtors found.' });
+      return;
+    }
+    const chosen = realtorDir[Math.floor(Math.random() * realtorDir.length)];
+    setPickedRealtor(chosen);
+    setListingNotice(null);
+  }
+
+  async function handleConfirmListing() {
+    if (!propertyAction?.item || !pickedRealtor || listingConfirmBusy) return;
+    setListingConfirmBusy(true);
+    setListingNotice(null);
+    const res = await createRealtorListing({ unitId: propertyAction.item.id, realtorId: pickedRealtor.user_id }, fa);
+    setListingConfirmBusy(false);
+    if (!res.ok) {
+      setListingNotice({ type: 'error', text: res.error });
+      return;
+    }
+    setListingNotice({
+      type: 'success',
+      text: fa
+        ? `ملک «${propertyAction.item.name}» با موفقیت به مشاور «${pickedRealtor.display_name}» سپرده شد. پرداخت پس از خرید توسط بازیکن دیگر انجام می‌شود.`
+        : `Listed with ${pickedRealtor.display_name}. Payment settles when another player buys.`,
+    });
+    setPickedRealtor(null);
+    await refreshRealtorAll();
+  }
+
+  async function handleCancelListing(listingId) {
+    setBuyBusyId(listingId);
+    const res = await cancelRealtorListing(listingId, fa);
+    setBuyBusyId('');
+    if (!res.ok) {
+      setRealtorNotice({ type: 'error', text: res.error });
+      return;
+    }
+    setRealtorNotice({ type: 'success', text: fa ? 'آگهی فروش با موفقیت لغو شد.' : 'Listing cancelled.' });
+    await refreshRealtorAll();
+  }
+
+  async function handleBuyListing(listing) {
+    if (buyBusyId) return;
+    setBuyBusyId(listing.id);
+    setRealtorNotice(null);
+    const res = await buyRealtorListing(listing.id, fa);
+    setBuyBusyId('');
+    if (!res.ok) {
+      setRealtorNotice({ type: 'error', text: res.error });
+      return;
+    }
+    setRealtorNotice({
+      type: 'success',
+      text: fa
+        ? `خرید ملک با موفقیت انجام شد! مبلغ $${Number(listing.sale_price).toLocaleString('en-US')} کسر و سند ملک به نام شما منتقل گردید.`
+        : `Purchased! $${Number(listing.sale_price).toLocaleString('en-US')} paid and deed transferred.`,
+    });
+    setRatingValue(5);
+    setRatingModal({ listingId: listing.id, realtorName: listing.realtorName, buildingName: listing.buildingName });
+    await Promise.all([refreshRealtorAll(), refreshOwnedProperties(), refreshEconomyAndJobs()]);
+  }
+
+  async function handleSubmitRating() {
+    if (!ratingModal || ratingBusy) return;
+    setRatingBusy(true);
+    const res = await rateRealtorListing(ratingModal.listingId, ratingValue, fa);
+    setRatingBusy(false);
+    if (!res.ok) {
+      setRealtorNotice({ type: 'error', text: res.error });
+      return;
+    }
+    setRealtorNotice({
+      type: 'success',
+      text: fa ? `امتیاز ${formatMoney(ratingValue, true)} ستاره برای مشاور «${ratingModal.realtorName}» ثبت شد.` : `Rated ${ratingValue} stars!`,
+    });
+    setRatingModal(null);
+    await refreshRealtorAll();
+  }
+
   useEffect(() => {
     if (!chatSession?.user?.id) {
       setOwnedProperties([]);
@@ -583,6 +754,8 @@ export default function LandscapePreview() {
       setStoreInquiry(null);
       setTaxiInquiry(null);
       setIllegalStatus(null);
+      setRealtorInquiry(null);
+      setRealtorMarket({ activeListings: [], myListedUnitIds: [], unratedPurchases: [], myAgentListings: [], realtors: [], tableReady: false });
       return;
     }
     refreshOwnedProperties();
@@ -597,15 +770,18 @@ export default function LandscapePreview() {
       setStoreNotice(null);
       setTaxiNotice(null);
       setIllegalNotice(null);
+      setRealtorNotice(null);
       setAcceptedGovTerms(false);
       setAcceptedStoreTerms(false);
       setAcceptedTaxiTerms(false);
       setAcceptedIllegalTerms(false);
+      setAcceptedRealtorTerms(false);
       if (chatSession?.user?.id) {
         refreshJobInquiry();
         refreshStoreInquiry();
         refreshTaxiInquiry();
         refreshIllegalStatus();
+        refreshRealtorAll();
         refreshEconomyAndJobs();
       }
     }
@@ -622,7 +798,10 @@ export default function LandscapePreview() {
   }, [selectedStoreType, jobPortalTab, myJobOpen]);
 
   useEffect(() => {
-    if (myPropertiesOpen && chatSession?.user?.id) refreshOwnedProperties();
+    if (myPropertiesOpen && chatSession?.user?.id) {
+      refreshOwnedProperties();
+      refreshRealtorAll();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [myPropertiesOpen]);
 
@@ -1137,7 +1316,9 @@ export default function LandscapePreview() {
                     ? (fa ? 'تأسیس شرکت تاکسیرانی' : 'Taxi Company')
                     : jobPortalTab === 'illegal'
                       ? (fa ? 'مشاغل غیرقانونی شهر' : 'Illegal Jobs')
-                      : (fa ? 'سامانه استخدام مشاغل دولتی' : 'Government Employment Portal')}
+                      : jobPortalTab === 'realtor'
+                        ? (fa ? 'مشاور املاک و بازار معاملات' : 'Real Estate & Market')
+                        : (fa ? 'سامانه استخدام مشاغل دولتی' : 'Government Employment Portal')}
               </small>
             </div>
             <div className="nx-job-head-spacer" aria-hidden="true" />
@@ -1159,6 +1340,10 @@ export default function LandscapePreview() {
             <button type="button" className={jobPortalTab==='illegal'?'active':''} onClick={()=>setJobPortalTab('illegal')}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.4 8.4 8 9.5 4.6-1.1 8-4.5 8-9.5V7l-8-4z"/><path d="m9.5 11 5 5M14.5 11l-5 5"/></svg>
               <span>{fa?'شغل غیر قانونی':'Illegal'}</span>
+            </button>
+            <button type="button" className={jobPortalTab==='realtor'?'active':''} onClick={()=>setJobPortalTab('realtor')}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m3 11 9-8 9 8v10H3zM9 21v-7h6v7"/></svg>
+              <span>{fa?'مشاور املاک':'Realtor'}</span>
             </button>
           </div>
 
@@ -1625,7 +1810,7 @@ export default function LandscapePreview() {
                 </div>
               </div>
             );
-          })() : (() => {
+          })() : jobPortalTab === 'illegal' ? (() => {
             const isSignedIn = Boolean(chatSession?.user?.id);
             const activeMeta = ILLEGAL_JOBS.find((j) => j.id === selectedIllegalJob) || null;
             const registered = illegalStatus?.activeJob || null;
@@ -1742,6 +1927,242 @@ export default function LandscapePreview() {
                 )}
               </div>
             );
+          })() : (() => {
+            const isSignedIn = Boolean(chatSession?.user?.id);
+            const units = realtorInquiry?.realtorUnits || [];
+            const hasUnit = units.length > 0;
+            const walletBal = Number(realtorInquiry?.walletBalance ?? economySnapshot?.wallet_balance ?? 0);
+            const capitalOk = walletBal >= REALTOR_JOB_CONFIG.minCapital;
+            const isAgent = Boolean(realtorInquiry?.profile);
+            const prof = realtorInquiry?.profile || null;
+            const canSubmit = isSignedIn && !isAgent && acceptedRealtorTerms && !realtorConfirmBusy && hasUnit && capitalOk;
+
+            return (
+              <div className="nx-store-tab nx-realtor-tab">
+                <div className="nx-realtor-subtabs">
+                  <button type="button" className={realtorSubTab === 'office' ? 'active' : ''} onClick={() => setRealtorSubTab('office')}>
+                    {isAgent ? (fa ? 'دفتر مشاور املاک من' : 'My Realtor Office') : (fa ? 'استخدام مشاور املاک' : 'Become a Realtor')}
+                  </button>
+                  <button type="button" className={realtorSubTab === 'market' ? 'active' : ''} onClick={() => { setRealtorSubTab('market'); if (chatSession?.user?.id) refreshRealtorAll(); }}>
+                    {fa ? `بازار املاک مشاوران (${formatMoney(realtorMarket.activeListings.length, true)})` : `Listings (${realtorMarket.activeListings.length})`}
+                  </button>
+                </div>
+
+                {realtorSubTab === 'office' ? (
+                  isAgent && prof ? (
+                    <div className="nx-store-form-card nx-realtor-dashboard">
+                      <div className="nx-realtor-hero-row">
+                        <img src={REALTOR_JOB_CONFIG.image} alt={fa ? 'مشاور املاک' : 'Realtor'} className="nx-realtor-hero-img" />
+                        <div className="nx-realtor-hero-copy">
+                          <div className="nx-illegal-title-row">
+                            <h3>{fa ? 'مشاور املاک' : 'Real Estate Agent'}</h3>
+                            <span className="nx-job-current-badge">{fa ? 'فعال' : 'ACTIVE'}</span>
+                          </div>
+                          <p className="nx-realtor-subline">
+                            {fa ? 'کمیسیون فروش هر ملک: ۱۰٪ ارزش واقعی ملک (پرداخت پس از خرید موفق توسط خریدار).' : 'Commission: 10% of property value, paid upon completed sale.'}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="nx-realtor-kpis">
+                        <div className="nx-realtor-kpi">
+                          <small>{fa ? 'املاک در حال فروش' : 'Active Listings'}</small>
+                          <b>{formatMoney(realtorInquiry?.activeListingsCount ?? 0, fa)}</b>
+                        </div>
+                        <div className="nx-realtor-kpi">
+                          <small>{fa ? 'معاملات موفق' : 'Completed Deals'}</small>
+                          <b>{formatMoney(prof.successful_deals ?? 0, fa)}</b>
+                        </div>
+                        <div className="nx-realtor-kpi">
+                          <small>{fa ? 'ارزش فروخته‌شده' : 'Total Volume'}</small>
+                          <b>${Number(prof.total_sold_value ?? 0).toLocaleString('en-US')}</b>
+                        </div>
+                        <div className="nx-realtor-kpi">
+                          <small>{fa ? 'مجموع کارمزد دریافتی' : 'Total Commission'}</small>
+                          <b>${Number(prof.total_commission_earned ?? 0).toLocaleString('en-US')}</b>
+                        </div>
+                        <div className="nx-realtor-kpi is-rating">
+                          <small>{fa ? 'امتیاز مشاور' : 'Agent Rating'}</small>
+                          <b><span className="nx-star-row">{formatStarString(prof.rating_avg)}</span> {Number(prof.rating_avg || 0).toFixed(1)} / 5</b>
+                        </div>
+                      </div>
+
+                      {realtorMarket.myAgentListings?.length > 0 ? (
+                        <div className="nx-realtor-list-wrap">
+                          <div className="nx-taxi-req-title">{fa ? 'املاک سپرده‌شده به شما' : 'Properties Assigned to You'}</div>
+                          {realtorMarket.myAgentListings.map((l) => (
+                            <div className="nx-realtor-list-row" key={l.id}>
+                              <div>
+                                <b>{l.buildingName} · {fa ? `واحد ${l.unitNumber}` : `Unit ${l.unitNumber}`}</b>
+                                <small>{fa ? `ارزش: $${Number(l.property_value).toLocaleString('en-US')} · قیمت فروش: $${Number(l.sale_price).toLocaleString('en-US')}` : `Value: $${Number(l.property_value).toLocaleString('en-US')}`}</small>
+                              </div>
+                              <span className="nx-realtor-comm-pill">
+                                {fa ? `کمیسیون: $${Number(l.commission_amount).toLocaleString('en-US')}` : `Fee: $${Number(l.commission_amount).toLocaleString('en-US')}`}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="nx-illegal-empty">{fa ? 'هنوز ملکی برای فروش به شما سپرده نشده است.' : 'No active listings assigned yet.'}</div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="nx-store-form-card nx-realtor-hire">
+                      <img src={REALTOR_JOB_CONFIG.image} alt={fa ? 'مشاور املاک' : 'Real Estate Agent'} className="nx-realtor-banner-img" />
+                      <div className="nx-realtor-head-meta">
+                        <h3>{fa ? 'مشاور املاک' : 'Real Estate Agent'}</h3>
+                        <span className="nx-job-secondary-pill">{fa ? 'نام شغل: مشاور املاک' : 'Role: Real Estate Agent'}</span>
+                      </div>
+
+                      <div className="nx-job-reqs nx-store-reqs">
+                        <div className="nx-job-req-row">
+                          <span>• {fa ? 'واحد ملکی در ساختمان مشاور املاک' : 'Owned unit in Realtor building'}</span>
+                          {!isSignedIn ? (
+                            <em className="is-pending">{fa ? 'نیاز به ورود' : 'Sign in'}</em>
+                          ) : realtorLoading ? (
+                            <em className="is-pending">{fa ? 'در حال استعلام…' : 'Checking…'}</em>
+                          ) : hasUnit ? (
+                            <em className="is-ok">{fa ? `تایید شده (${formatMoney(units.length, true)} واحد) ✓` : `Verified (${units.length}) ✓`}</em>
+                          ) : (
+                            <em className="is-missing">{fa ? 'واحد خالی یافت نشد ✕' : 'No vacant unit ✕'}</em>
+                          )}
+                        </div>
+
+                        {hasUnit && (
+                          <label className="nx-store-unit-select">
+                            <span>{fa ? 'انتخاب واحد:' : 'Select unit:'}</span>
+                            <select value={selectedRealtorUnitId} onChange={(e) => setSelectedRealtorUnitId(e.target.value)}>
+                              {units.map((u) => (
+                                <option key={u.id} value={u.id}>{fa ? u.label : u.labelEn}</option>
+                              ))}
+                            </select>
+                          </label>
+                        )}
+
+                        <div className="nx-job-req-row">
+                          <span>• {fa ? 'سرمایه اولیه: ۱۰٬۰۰۰ دلار (کسر نمی‌شود)' : 'Initial capital: $10,000 (not deducted)'}</span>
+                          {!isSignedIn ? (
+                            <em className="is-pending">{fa ? 'نیاز به ورود' : 'Sign in'}</em>
+                          ) : capitalOk ? (
+                            <em className="is-ok">{fa ? `تایید شده ($${walletBal.toLocaleString('en-US')}) ✓` : `Verified ✓`}</em>
+                          ) : (
+                            <em className="is-missing">{fa ? `کمتر از ۱۰٬۰۰۰ دلار ($${walletBal.toLocaleString('en-US')}) ✕` : `Insufficient ✕`}</em>
+                          )}
+                        </div>
+
+                        <div className="nx-job-req-row">
+                          <span>• {fa ? 'کارمزد ثبت شغل: ۱٬۰۰۰ دلار (هنگام تأیید نهایی کسر می‌شود)' : 'Registration fee: $1,000 (deducted on confirm)'}</span>
+                          {!isSignedIn ? (
+                            <em className="is-pending">{fa ? 'نیاز به ورود' : 'Sign in'}</em>
+                          ) : walletBal >= REALTOR_JOB_CONFIG.licenseFee ? (
+                            <em className="is-ok">{fa ? 'موجودی کافی ✓' : 'Sufficient ✓'}</em>
+                          ) : (
+                            <em className="is-missing">{fa ? 'موجودی ناکافی ✕' : 'Insufficient ✕'}</em>
+                          )}
+                        </div>
+                      </div>
+
+                      {realtorNotice && (
+                        <div className={`nx-job-notice ${realtorNotice.type === 'success' ? 'is-ok' : 'is-err'}`} role="status">
+                          {realtorNotice.text}
+                        </div>
+                      )}
+
+                      <footer className="nx-job-footer">
+                        <label className="nx-job-terms-check">
+                          <input
+                            type="checkbox"
+                            checked={acceptedRealtorTerms}
+                            onChange={(e) => setAcceptedRealtorTerms(e.target.checked)}
+                          />
+                          <span>{fa ? 'شرایط و قوانین فعالیت به‌عنوان مشاور املاک را قبول دارم.' : 'I accept the terms and rules to work as a Real Estate Agent.'}</span>
+                        </label>
+                        <button
+                          type="button"
+                          className="nx-job-confirm-btn"
+                          disabled={!canSubmit}
+                          onClick={handleConfirmRealtorJob}
+                        >
+                          {realtorConfirmBusy
+                            ? (fa ? 'در حال ثبت…' : 'SUBMITTING…')
+                            : (fa ? 'تأیید نهایی' : 'CONFIRM')}
+                        </button>
+                      </footer>
+                    </div>
+                  )
+                ) : (
+                  <div className="nx-store-form-card nx-realtor-market">
+                    {realtorNotice && (
+                      <div className={`nx-job-notice ${realtorNotice.type === 'success' ? 'is-ok' : 'is-err'}`} role="status">
+                        {realtorNotice.text}
+                      </div>
+                    )}
+
+                    {realtorMarket.unratedPurchases?.length > 0 && (
+                      <div className="nx-realtor-pending-rate">
+                        <span>{fa ? `شما ${formatMoney(realtorMarket.unratedPurchases.length, true)} معامله بدون امتیاز دارید.` : `${realtorMarket.unratedPurchases.length} unrated purchase(s).`}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const p = realtorMarket.unratedPurchases[0];
+                            setRatingValue(5);
+                            setRatingModal({ listingId: p.id, realtorName: p.realtorName, buildingName: p.buildingName });
+                          }}
+                        >
+                          {fa ? 'ثبت امتیاز ★' : 'Rate ★'}
+                        </button>
+                      </div>
+                    )}
+
+                    {realtorMarketLoading ? (
+                      <div className="nx-illegal-empty">{fa ? 'در حال دریافت فهرست املاک مشاوران…' : 'Loading listings…'}</div>
+                    ) : !realtorMarket.tableReady ? (
+                      <div className="nx-illegal-empty">{fa ? 'برای نمایش بازار املاک، مایگریشن 20261223143000_real_estate_agent_system_v1.sql را روی Supabase اجرا کنید.' : 'Run migration 20261223143000_real_estate_agent_system_v1.sql first.'}</div>
+                    ) : realtorMarket.activeListings.length === 0 ? (
+                      <div className="nx-illegal-empty">{fa ? 'در حال حاضر ملکی برای فروش توسط مشاوران ثبت نشده است.' : 'No active listings right now.'}</div>
+                    ) : (
+                      <div className="nx-realtor-market-grid">
+                        {realtorMarket.activeListings.map((l) => {
+                          const myId = chatSession?.user?.id;
+                          const isSeller = myId === l.seller_id;
+                          const isAgentSelf = myId === l.realtor_id;
+                          const canBuy = Boolean(myId) && !isSeller && !isAgentSelf && walletBal >= Number(l.sale_price);
+                          return (
+                            <article className="nx-realtor-listing-card" key={l.id}>
+                              <div className="nx-realtor-listing-top">
+                                <b>{l.buildingName} · {fa ? `واحد ${l.unitNumber}` : `Unit ${l.unitNumber}`}</b>
+                                <span className="mf-use-badge">{propertyUseLabel(l.propertyUse, fa)}</span>
+                              </div>
+                              <div className="nx-realtor-listing-meta">
+                                <span>{fa ? `مشاور: ${l.realtorName}` : `Agent: ${l.realtorName}`}</span>
+                                <span className="nx-star-inline"><span className="nx-star-row">{formatStarString(l.realtorRating)}</span> {l.realtorRating.toFixed(1)}</span>
+                              </div>
+                              <div className="nx-realtor-listing-price">
+                                <small>{fa ? `ارزش پایه: $${Number(l.property_value).toLocaleString('en-US')}` : `Value: $${Number(l.property_value).toLocaleString('en-US')}`}</small>
+                                <strong>{fa ? `قیمت فروش (۹۰٪): $${Number(l.sale_price).toLocaleString('en-US')}` : `Price (90%): $${Number(l.sale_price).toLocaleString('en-US')}`}</strong>
+                              </div>
+                              <div className="nx-realtor-listing-actions">
+                                {isSeller ? (
+                                  <button type="button" className="is-cancel" disabled={buyBusyId === l.id} onClick={() => handleCancelListing(l.id)}>
+                                    {buyBusyId === l.id ? '…' : (fa ? 'لغو آگهی' : 'Cancel')}
+                                  </button>
+                                ) : isAgentSelf ? (
+                                  <span className="nx-realtor-comm-pill">{fa ? `کمیسیون شما: $${Number(l.commission_amount).toLocaleString('en-US')}` : `Your fee: $${Number(l.commission_amount).toLocaleString('en-US')}`}</span>
+                                ) : (
+                                  <button type="button" disabled={!canBuy || buyBusyId === l.id} onClick={() => handleBuyListing(l)}>
+                                    {buyBusyId === l.id ? (fa ? 'در حال خرید…' : 'Buying…') : (fa ? 'تأیید و خرید ملک' : 'BUY PROPERTY')}
+                                  </button>
+                                )}
+                              </div>
+                            </article>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
           })()}
         </section>
       </div>}
@@ -1754,6 +2175,19 @@ export default function LandscapePreview() {
               <h2>{fa?`املاک من (${ownedProperties.length})`:`MY PROPERTIES (${ownedProperties.length})`}</h2>
             </div>
             <div className="mf-header-btn-group">
+              <button
+                type="button"
+                className="nx-open-market-btn"
+                onClick={() => {
+                  setMyPropertiesOpen(false);
+                  setPropertyAction(null);
+                  setJobPortalTab('realtor');
+                  setRealtorSubTab('market');
+                  setMyJobOpen(true);
+                }}
+              >
+                {fa ? 'بازار املاک' : 'Market'}
+              </button>
               <button type="button" className="mf-management-close" onClick={()=>{setMyPropertiesOpen(false);setPropertyAction(null);setManagementSection('home');setManagementOpen(true);}} aria-label={fa?'بازگشت':'Back'}>↶</button>
               <button type="button" className="mf-management-close" onClick={()=>{setMyPropertiesOpen(false);setPropertyAction(null);}} aria-label={fa?'بستن':'Close'}>×</button>
             </div>
@@ -1764,23 +2198,35 @@ export default function LandscapePreview() {
             <div className="mf-properties-empty" role="alert">{fa?'خطا در بارگذاری املاک: ':'Failed to load properties: '}{propertiesError}</div>
           ) : ownedProperties.length > 0 ? (
             <div className="mf-properties-list">
-              {ownedProperties.map(item=><article className="mf-property-row" key={item.id}>
-                <img className="mf-property-image" src={item.image} alt={item.use}/>
-                <div className="mf-property-info">
-                  <div className="mf-row-title-line">
-                    <h3>{fa ? item.name : item.nameEn}</h3>
-                    <span className="mf-use-badge">{propertyUseLabel(item.use, fa)}</span>
+              {ownedProperties.map(item => {
+                const alreadyListed = realtorMarket.myListedUnitIds?.includes(item.id);
+                return (
+                <article className="mf-property-row" key={item.id}>
+                  <img className="mf-property-image" src={item.image} alt={item.use}/>
+                  <div className="mf-property-info">
+                    <div className="mf-row-title-line">
+                      <h3>{fa ? item.name : item.nameEn}</h3>
+                      <span className="mf-use-badge">{propertyUseLabel(item.use, fa)}</span>
+                      {alreadyListed && <span className="nx-listed-pill">{fa ? 'در حال فروش' : 'LISTED'}</span>}
+                    </div>
+                    <div className="mf-property-values">
+                      <span>{fa?'ارزش / قیمت':'Value'}: <b>$ {formatMoney(item.price, fa)}</b></span>
+                    </div>
+                    <p className="mf-property-address">{fa?'آدرس':'Address'}: {fa ? item.address : item.addressEn}</p>
+                    <div className="mf-property-actions">
+                      <button
+                        type="button"
+                        className="mf-property-sell"
+                        disabled={alreadyListed}
+                        onClick={() => handleOpenSellViaRealtor(item)}
+                      >
+                        {alreadyListed ? (fa ? 'آگهی فعال است' : 'ACTIVE LISTING') : (fa ? 'فروش توسط مشاور املاک' : 'SELL VIA REALTOR')}
+                      </button>
+                      <button type="button" className="mf-property-transfer" onClick={()=>{setTransferUsername('');setPropertyAction({kind:'transfer',item});}}>{fa?'انتقال سند':'TRANSFER DEED'}</button>
+                    </div>
                   </div>
-                  <div className="mf-property-values">
-                    <span>{fa?'ارزش / قیمت':'Value'}: <b>$ {formatMoney(item.price, fa)}</b></span>
-                  </div>
-                  <p className="mf-property-address">{fa?'آدرس':'Address'}: {fa ? item.address : item.addressEn}</p>
-                  <div className="mf-property-actions">
-                    <button type="button" className="mf-property-sell" onClick={()=>setPropertyAction({kind:'sell',item})}>{fa?'فروش توسط مشاور املاک':'SELL VIA REALTOR'}</button>
-                    <button type="button" className="mf-property-transfer" onClick={()=>{setTransferUsername('');setPropertyAction({kind:'transfer',item});}}>{fa?'انتقال سند':'TRANSFER DEED'}</button>
-                  </div>
-                </div>
-              </article>)}
+                </article>);
+              })}
             </div>
           ) : (
             <div className="mf-properties-empty" role="status">
@@ -1845,12 +2291,102 @@ export default function LandscapePreview() {
           {vehicleAction.kind==='sell'?<><p>{fa?'در نسخه پیش‌نمایش، درخواست فروش فقط نمایشی است و هنوز به نمایشگاه یا سرور بازی ارسال نمی‌شود.':'Preview only: this request is not yet sent to a dealership or the live game server.'}</p><button type="button" onClick={()=>setVehicleAction(null)}>{fa?'متوجه شدم':'GOT IT'}</button></>:<><label>{fa?'نام کاربری بازیکن مقصد':'Recipient player username'}</label><input value={vehicleRecipient} onChange={e=>setVehicleRecipient(e.target.value)} placeholder={fa?'نام کاربری دقیق را وارد کنید':'Enter exact username'}/><p>{fa?'انتقال مالکیت پس از بررسی بازیکن، تأیید دو طرف و اتصال به سرور بازی انجام می‌شود.':'Ownership transfer requires player verification, both players’ confirmation, and live game-server integration.'}</p><button type="button" disabled={!vehicleRecipient.trim()} onClick={()=>setVehicleAction(null)}>{fa?'بررسی بازیکن (پیش‌نمایش)':'CHECK PLAYER (PREVIEW)'}</button></>}
         </section>
       </div>}
-      {propertyAction && <div className="mf-management-overlay mf-property-action-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setPropertyAction(null);}}>
-        <section className="mf-property-action-modal" role="dialog" aria-modal="true">
-          <button type="button" className="mf-management-close" onClick={()=>setPropertyAction(null)}>×</button>
-          <h3>{propertyAction.kind==='sell'?(fa?'ثبت درخواست فروش ملک':'LIST PROPERTY WITH REALTOR'):(fa?'انتقال سند به بازیکن':'TRANSFER PROPERTY DEED')}</h3>
-          <p>{propertyAction.item.name}</p>
-          {propertyAction.kind==='sell'?<><p>{fa?'با تأیید، درخواست فروش این ملک برای مشاور املاک ثبت می‌شود. در نسخه پیش‌نمایش عملیات واقعی انجام نمی‌شود.':'This is a preview-only confirmation; no live listing will be created.'}</p><button type="button" onClick={()=>setPropertyAction(null)}>{fa?'متوجه شدم':'GOT IT'}</button></>:<><label>{fa?'نام کاربری بازیکن مقصد':'Recipient player username'}</label><input value={transferUsername} onChange={e=>setTransferUsername(e.target.value)} placeholder={fa?'نام کاربری دقیق را وارد کنید':'Enter exact username'}/><p>{fa?'انتقال سند فقط پس از تأیید دو بازیکن و اتصال به سرور بازی انجام خواهد شد.':'A deed transfer requires both players’ confirmation and the live game server.'}</p><button type="button" disabled={!transferUsername.trim()} onClick={()=>setPropertyAction(null)}>{fa?'بررسی بازیکن (پیش‌نمایش)':'CHECK PLAYER (PREVIEW)'}</button></>}
+      {propertyAction && <div className="mf-management-overlay mf-property-action-overlay" onMouseDown={e=>{if(e.target===e.currentTarget){setPropertyAction(null);setPickedRealtor(null);setListingNotice(null);}}}>
+        <section className={`mf-property-action-modal ${propertyAction.kind === 'sell' ? 'nx-realtor-pick-modal' : ''}`} role="dialog" aria-modal="true" dir={fa?'rtl':'ltr'}>
+          <button type="button" className="mf-management-close" onClick={()=>{setPropertyAction(null);setPickedRealtor(null);setListingNotice(null);}}>×</button>
+          <h3>{propertyAction.kind==='sell'?(fa?'فروش توسط مشاور املاک':'SELL VIA REALTOR'):(fa?'انتقال سند به بازیکن':'TRANSFER PROPERTY DEED')}</h3>
+          <p className="nx-pick-subtitle">{fa ? propertyAction.item.name : propertyAction.item.nameEn}</p>
+          {propertyAction.kind==='sell' ? (() => {
+            const val = Number(propertyAction.item.price || 0);
+            const salePrice = Math.round(val * REALTOR_JOB_CONFIG.saleRatio);
+            const commission = Math.round(val * REALTOR_JOB_CONFIG.commissionRatio);
+            return (
+              <div className="nx-sell-realtor-body">
+                <div className="nx-pricing-strip">
+                  <div><small>{fa ? 'ارزش فعلی ملک' : 'Property Value'}</small><b>${val.toLocaleString('en-US')}</b></div>
+                  <div><small>{fa ? 'قیمت فروش / دریافتی مالک (۹۰٪)' : 'Sale / Owner (90%)'}</small><b className="is-green">${salePrice.toLocaleString('en-US')}</b></div>
+                  <div><small>{fa ? 'کارمزد مشاور (۱۰٪)' : 'Realtor Fee (10%)'}</small><b className="is-gold">${commission.toLocaleString('en-US')}</b></div>
+                </div>
+
+                {listingNotice && (
+                  <div className={`nx-job-notice ${listingNotice.type === 'success' ? 'is-ok' : 'is-err'}`} role="status">
+                    {listingNotice.text}
+                  </div>
+                )}
+
+                {pickedRealtor ? (
+                  <div className="nx-realtor-confirm-card">
+                    <h4>{fa ? 'تأیید انتخاب مشاور املاک' : 'Confirm Selected Realtor'}</h4>
+                    <div className="nx-realtor-dir-info">
+                      <b>{fa ? `نام: ${pickedRealtor.display_name}` : pickedRealtor.display_name}</b>
+                      <span>{fa ? `املاک در حال فروش: ${formatMoney(pickedRealtor.active_listings_count, true)}` : `Active listings: ${pickedRealtor.active_listings_count}`}</span>
+                      <span>{fa ? 'امتیاز: ' : 'Rating: '}<em className="nx-star-row">{formatStarString(pickedRealtor.rating_avg)}</em> {Number(pickedRealtor.rating_avg || 0).toFixed(1)} {fa ? 'از ۵' : '/ 5'}</span>
+                    </div>
+                    <p className="nx-no-pay-note">
+                      {fa
+                        ? 'هنگام ثبت آگهی هیچ مبلغی پرداخت نمی‌شود. پرداخت فقط پس از خرید ملک توسط بازیکن دیگر و به‌صورت اتمیک انجام خواهد شد.'
+                        : 'No payment occurs upon listing. Settlement happens atomically when another player buys.'}
+                    </p>
+                    <div className="nx-confirm-row">
+                      <button type="button" className="is-ghost" onClick={() => setPickedRealtor(null)}>{fa ? 'بازگشت به فهرست' : 'Back'}</button>
+                      <button type="button" className="nx-job-confirm-btn" disabled={listingConfirmBusy} onClick={handleConfirmListing}>
+                        {listingConfirmBusy ? (fa ? 'در حال ثبت…' : 'Listing…') : (fa ? 'تأیید و ثبت آگهی' : 'CONFIRM LISTING')}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="nx-dir-top-bar">
+                      <button type="button" className="nx-random-realtor-btn" onClick={handlePickRandomRealtor} disabled={realtorDirLoading || !realtorDir.length}>
+                        {fa ? '🎲 انتخاب تصادفی' : '🎲 Random Pick'}
+                      </button>
+                      <small>{fa ? `${formatMoney(realtorDir.length, true)} مشاور فعال` : `${realtorDir.length} active`}</small>
+                    </div>
+
+                    {realtorDirLoading ? (
+                      <div className="nx-illegal-empty">{fa ? 'در حال دریافت فهرست مشاوران فعال…' : 'Loading realtors…'}</div>
+                    ) : realtorDir.length === 0 ? (
+                      <div className="nx-illegal-empty">{fa ? 'هیچ مشاور املاک فعال دیگری برای انتخاب وجود ندارد.' : 'No other active realtors available.'}</div>
+                    ) : (
+                      <div className="nx-realtor-dir-list">
+                        {realtorDir.map((r) => (
+                          <button type="button" className="nx-realtor-dir-row" key={r.user_id} onClick={() => { setPickedRealtor(r); setListingNotice(null); }}>
+                            <div className="nx-realtor-dir-info">
+                              <b>{fa ? `نام: ${r.display_name}` : r.display_name}</b>
+                              <span>{fa ? `املاک در حال فروش: ${formatMoney(r.active_listings_count, true)}` : `Active listings: ${r.active_listings_count}`}</span>
+                            </div>
+                            <div className="nx-realtor-dir-rating">
+                              <span className="nx-star-row">{formatStarString(r.rating_avg)}</span>
+                              <small>{fa ? `${Number(r.rating_avg || 0).toFixed(1)} از ۵` : `${Number(r.rating_avg || 0).toFixed(1)} / 5`}</small>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            );
+          })() : <><label>{fa?'نام کاربری بازیکن مقصد':'Recipient player username'}</label><input value={transferUsername} onChange={e=>setTransferUsername(e.target.value)} placeholder={fa?'نام کاربری دقیق را وارد کنید':'Enter exact username'}/><p>{fa?'انتقال سند فقط پس از تأیید دو بازیکن و اتصال به سرور بازی انجام خواهد شد.':'A deed transfer requires both players’ confirmation and the live game server.'}</p><button type="button" disabled={!transferUsername.trim()} onClick={()=>setPropertyAction(null)}>{fa?'بررسی بازیکن (پیش‌نمایش)':'CHECK PLAYER (PREVIEW)'}</button></>}
+        </section>
+      </div>}
+
+      {ratingModal && <div className="mf-management-overlay mf-property-action-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setRatingModal(null);}}>
+        <section className="mf-property-action-modal nx-rating-modal" role="dialog" aria-modal="true" dir={fa?'rtl':'ltr'}>
+          <button type="button" className="mf-management-close" onClick={()=>setRatingModal(null)}>×</button>
+          <h3>{fa ? 'امتیازدهی به مشاور املاک' : 'Rate Real Estate Agent'}</h3>
+          <p>{fa ? `معامله ملک «${ratingModal.buildingName}» با مشاور «${ratingModal.realtorName}» تکمیل شد.` : `Deal completed with ${ratingModal.realtorName}.`}</p>
+          <div className="nx-star-picker">
+            {[1, 2, 3, 4, 5].map((st) => (
+              <button key={st} type="button" className={st <= ratingValue ? 'is-on' : ''} onClick={() => setRatingValue(st)} aria-label={`${st} stars`}>
+                ★
+              </button>
+            ))}
+          </div>
+          <small className="nx-rating-caption">{fa ? `امتیاز انتخابی: ${formatMoney(ratingValue, true)} از ۵` : `Selected: ${ratingValue} / 5`}</small>
+          <button type="button" className="nx-job-confirm-btn" disabled={ratingBusy} onClick={handleSubmitRating}>
+            {ratingBusy ? (fa ? 'در حال ثبت…' : 'Saving…') : (fa ? 'ثبت امتیاز' : 'SUBMIT RATING')}
+          </button>
         </section>
       </div>}
       {chatOpen && <div className="mf-chat-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) setChatOpen(false); }}>
