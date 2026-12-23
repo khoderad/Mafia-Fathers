@@ -15,33 +15,60 @@ import {
   toWorld,
 } from './cityPlan.js';
 
-function addLandmarkArchitecture(scene, specs, isNight, unitBox) {
+function addLandmarkArchitecture(scene, specs, isNight, unitBox, textures = null) {
   const mats = {
-    stone: new THREE.MeshStandardMaterial({ color: '#d9c5a5', roughness: 0.86 }),
-    trim: new THREE.MeshStandardMaterial({ color: '#f0dfc2', roughness: 0.72 }),
-    brick: new THREE.MeshStandardMaterial({ color: '#b86e4e', roughness: 0.9 }),
-    blue: new THREE.MeshStandardMaterial({ color: '#315b91', roughness: 0.5, metalness: 0.12 }),
-    glass: new THREE.MeshStandardMaterial({ color: '#75bac7', roughness: 0.28, metalness: 0.12 }),
-    dark: new THREE.MeshStandardMaterial({ color: '#39434a', roughness: 0.8 }),
-    gold: new THREE.MeshStandardMaterial({ color: '#d7a63d', roughness: 0.38, metalness: 0.55 }),
-    green: new THREE.MeshStandardMaterial({ color: '#477d49', roughness: 1 }),
+    stone: new THREE.MeshStandardMaterial({
+      color: '#decbb0',
+      map: textures?.facadeMap || null,
+      bumpMap: textures?.facadeBump || null,
+      bumpScale: 0.06,
+      roughness: 0.78,
+    }),
+    trim: new THREE.MeshStandardMaterial({ color: '#f3e5cc', roughness: 0.65 }),
+    brick: new THREE.MeshStandardMaterial({
+      color: '#bc6f4d',
+      map: textures?.roofMap || null,
+      bumpMap: textures?.roofBump || null,
+      bumpScale: 0.08,
+      roughness: 0.88,
+    }),
+    blue: new THREE.MeshStandardMaterial({ color: '#2b5d99', roughness: 0.36, metalness: 0.32 }),
+    glass: new THREE.MeshStandardMaterial({
+      color: '#9ad8e8',
+      map: textures?.windowMap || null,
+      emissive: isNight ? '#ffbf58' : '#000000',
+      emissiveMap: textures?.windowEmissiveMap || null,
+      emissiveIntensity: isNight ? 1.1 : 0,
+      roughness: 0.14,
+      metalness: 0.52,
+    }),
+    dark: new THREE.MeshStandardMaterial({ color: '#2f3a44', roughness: 0.62, metalness: 0.25 }),
+    gold: new THREE.MeshStandardMaterial({ color: '#e0b044', roughness: 0.26, metalness: 0.82 }),
+    green: new THREE.MeshStandardMaterial({ color: '#3f7c46', roughness: 0.92 }),
     neon: new THREE.MeshStandardMaterial({
-      color: '#a64cff',
-      emissive: '#8b32ff',
-      emissiveIntensity: isNight ? 3.4 : 0.12,
-      roughness: 0.25,
+      color: '#b45aff',
+      emissive: '#8f2fff',
+      emissiveIntensity: isNight ? 3.8 : 0.18,
+      roughness: 0.2,
     }),
     neonBlue: new THREE.MeshStandardMaterial({
-      color: '#39d7ff',
-      emissive: '#16a9ff',
-      emissiveIntensity: isNight ? 3.1 : 0.08,
-      roughness: 0.24,
+      color: '#3ce2ff',
+      emissive: '#14b4ff',
+      emissiveIntensity: isNight ? 3.6 : 0.16,
+      roughness: 0.2,
     }),
-    red: new THREE.MeshStandardMaterial({ color: '#b94d48', roughness: 0.75 }),
-    concrete: new THREE.MeshStandardMaterial({ color: '#aaa99d', roughness: 0.95 }),
+    red: new THREE.MeshStandardMaterial({ color: '#c44943', roughness: 0.62, metalness: 0.1 }),
+    concrete: new THREE.MeshStandardMaterial({
+      color: '#b2b0a4',
+      map: textures?.sidewalkMap || null,
+      bumpMap: textures?.sidewalkBump || null,
+      bumpScale: 0.05,
+      roughness: 0.92,
+    }),
   };
   mats.neon.name = 'mf-neon-purple';
   mats.neonBlue.name = 'mf-neon-blue';
+  mats.glass.name = 'mf-apartment-windows';
 
   const unitSphere = new THREE.IcosahedronGeometry(1, 1);
   const cylCache = new Map();
@@ -56,6 +83,8 @@ function addLandmarkArchitecture(scene, specs, isNight, unitBox) {
     m.position.set(x, y, z);
     m.scale.set(sx, sy, sz);
     m.rotation.y = ry;
+    m.castShadow = true;
+    m.receiveShadow = true;
     scene.add(m);
     return m;
   };
@@ -261,16 +290,30 @@ function addLandmarkArchitecture(scene, specs, isNight, unitBox) {
   });
 }
 
-export function addCityDistrict(scene, isNight = false) {
+export function addCityDistrict(scene, isNight = false, textures = null) {
   const { lotCenters, townHallAnchor } = buildLotLayout();
   const unitBox = new THREE.BoxGeometry(1, 1, 1);
 
-  const roadMaterial = new THREE.MeshStandardMaterial({ color: '#343a38', roughness: 0.96 });
-  const sidewalkMaterial = new THREE.MeshStandardMaterial({ color: '#b8b6a7', roughness: 1 });
-  const lanePaint = new THREE.MeshStandardMaterial({ color: '#e8d9a8', roughness: 0.9 });
-  const curbMaterial = new THREE.MeshStandardMaterial({ color: '#ded8c5', roughness: 1 });
+  const roadMaterial = new THREE.MeshStandardMaterial({
+    color: '#2d3338',
+    map: textures?.asphaltMap || null,
+    bumpMap: textures?.asphaltBump || null,
+    bumpScale: 0.04,
+    roughness: 0.9,
+    metalness: 0.04,
+  });
+  const sidewalkMaterial = new THREE.MeshStandardMaterial({
+    color: '#d4cfc1',
+    map: textures?.sidewalkMap || null,
+    bumpMap: textures?.sidewalkBump || null,
+    bumpScale: 0.05,
+    roughness: 0.94,
+  });
+  const lanePaint = new THREE.MeshStandardMaterial({ color: '#eedda4', roughness: 0.85 });
+  const crosswalkPaint = new THREE.MeshStandardMaterial({ color: '#f2eee2', roughness: 0.82 });
+  const curbMaterial = new THREE.MeshStandardMaterial({ color: '#e2dcd0', roughness: 0.95 });
 
-  // Build visible streets directly (removed redundant clone layer).
+  // Build visible streets directly with shadow reception.
   const streetGroup = new THREE.Group();
   streetGroup.name = 'street-layer-visible';
   const addRoad = (x1, y1, x2, y2, width, material, height, thickness) => {
@@ -281,25 +324,26 @@ export function addCityDistrict(scene, isNight = false) {
     mesh.scale.set(width, thickness, length);
     mesh.position.set((a.x + b.x) / 2, height, (a.z + b.z) / 2);
     mesh.rotation.y = -Math.atan2(b.x - a.x, b.z - a.z);
+    mesh.receiveShadow = true;
     streetGroup.add(mesh);
   };
 
   const { x1: rx1, x2: rx2, y1: ry1, y2: ry2 } = ROAD_BOUNDS;
   const drawStreet = (x1, y1, x2, y2) => {
-    addRoad(x1, y1, x2, y2, ROAD_WIDTH + 0.42, sidewalkMaterial, 0.78, 0.16);
+    addRoad(x1, y1, x2, y2, ROAD_WIDTH + 0.56, sidewalkMaterial, 0.78, 0.16);
     addRoad(x1, y1, x2, y2, ROAD_WIDTH, roadMaterial, 0.91, 0.18);
     const dx = x2 - x1;
     const dy = y2 - y1;
     const len = Math.hypot(dx, dy);
-    const nx = (-dy / len) * ROAD_WIDTH * 0.43;
-    const ny = (dx / len) * ROAD_WIDTH * 0.43;
-    addRoad(x1 + nx, y1 + ny, x2 + nx, y2 + ny, 0.045, curbMaterial, 0.99, 0.045);
-    addRoad(x1 - nx, y1 - ny, x2 - nx, y2 - ny, 0.045, curbMaterial, 0.88, 0.045);
+    const nx = (-dy / len) * ROAD_WIDTH * 0.44;
+    const ny = (dx / len) * ROAD_WIDTH * 0.44;
+    addRoad(x1 + nx, y1 + ny, x2 + nx, y2 + ny, 0.055, curbMaterial, 0.99, 0.045);
+    addRoad(x1 - nx, y1 - ny, x2 - nx, y2 - ny, 0.055, curbMaterial, 0.99, 0.045);
     const steps = Math.max(1, Math.floor(len / 150));
     for (let i = 0; i < steps; i += 1) {
       const t = i / steps;
       const t2 = Math.min(1, t + 62 / len);
-      addRoad(x1 + dx * t, y1 + dy * t, x1 + dx * t2, y1 + dy * t2, 0.055, lanePaint, 1.005, 0.025);
+      addRoad(x1 + dx * t, y1 + dy * t, x1 + dx * t2, y1 + dy * t2, 0.055, lanePaint, 1.006, 0.02);
     }
   };
   HORIZONTAL_ROADS.forEach((y) => drawStreet(rx1, y, rx2, y));
@@ -310,7 +354,36 @@ export function addCityDistrict(scene, isNight = false) {
   drawStreet(rx1, ry2, rx1, ry1);
   scene.add(streetGroup);
 
-  // Instanced street lamps.
+  // Crisp instanced zebra crosswalks at all 25 major intersections.
+  const cwMatrices = [];
+  const cwDummy = new THREE.Object3D();
+  HORIZONTAL_ROADS.forEach((hy) => {
+    VERTICAL_ROADS.forEach((vx) => {
+      const p = toWorld(vx, hy);
+      for (const offset of [-0.95, 0.95]) {
+        for (let s = -2; s <= 2; s += 1) {
+          // Across horizontal road (bars along x)
+          cwDummy.position.set(p.x + s * 0.21, 1.01, p.z + offset);
+          cwDummy.scale.set(0.11, 0.015, 0.42);
+          cwDummy.rotation.set(0, 0, 0);
+          cwDummy.updateMatrix();
+          cwMatrices.push(cwDummy.matrix.clone());
+          // Across vertical road (bars along z)
+          cwDummy.position.set(p.x + offset, 1.01, p.z + s * 0.21);
+          cwDummy.scale.set(0.42, 0.015, 0.11);
+          cwDummy.updateMatrix();
+          cwMatrices.push(cwDummy.matrix.clone());
+        }
+      }
+    });
+  });
+  const crosswalkMesh = new THREE.InstancedMesh(unitBox, crosswalkPaint, cwMatrices.length);
+  cwMatrices.forEach((m, i) => crosswalkMesh.setMatrixAt(i, m));
+  crosswalkMesh.instanceMatrix.needsUpdate = true;
+  crosswalkMesh.receiveShadow = true;
+  scene.add(crosswalkMesh);
+
+  // Instanced street lamps with soft radial light pools at night.
   const lampLocations = [];
   const addLampRun = (x1, y1, x2, y2) => {
     const a = toWorld(x1, y1);
@@ -342,25 +415,28 @@ export function addCityDistrict(scene, isNight = false) {
   addLampRun(rx1, ry2, rx1, ry1);
 
   const lampGlowMaterial = new THREE.MeshStandardMaterial({
-    color: isNight ? '#fff0bd' : '#e6d7ae',
+    color: isNight ? '#fff3c4' : '#e6d7ae',
     emissive: isNight ? '#ffd36a' : '#6d6249',
-    emissiveIntensity: isNight ? 3.2 : 0.16,
+    emissiveIntensity: isNight ? 3.4 : 0.16,
     roughness: 0.28,
   });
   lampGlowMaterial.name = 'mf-street-lamp';
   const lampPoolMaterial = new THREE.MeshBasicMaterial({
-    color: '#ffd98a',
+    color: '#ffdb8a',
+    map: textures?.lampGlowMap || null,
     transparent: true,
-    opacity: isNight ? 0.28 : 0,
+    opacity: isNight ? 0.42 : 0,
+    blending: THREE.AdditiveBlending,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
   lampPoolMaterial.name = 'mf-street-light-pool';
 
-  const lampPoleMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.055, 0.09, 3.8, 7), new THREE.MeshStandardMaterial({ color: '#66736f', roughness: 0.72, metalness: 0.35 }), lampLocations.length);
-  const lampArmMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.9, 0.075, 0.09), new THREE.MeshStandardMaterial({ color: '#89918a', roughness: 0.65, metalness: 0.38 }), lampLocations.length);
+  const lampPoleMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.055, 0.095, 3.85, 8), new THREE.MeshStandardMaterial({ color: '#465258', roughness: 0.48, metalness: 0.65 }), lampLocations.length);
+  const lampArmMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.92, 0.075, 0.09), new THREE.MeshStandardMaterial({ color: '#616f75', roughness: 0.45, metalness: 0.65 }), lampLocations.length);
   const lampHeadMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.62, 0.16, 0.38), lampGlowMaterial, lampLocations.length);
-  const lampPoolMesh = new THREE.InstancedMesh(new THREE.CircleGeometry(1.35, 16), lampPoolMaterial, lampLocations.length);
+  const lampPoolMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(3.9, 3.9), lampPoolMaterial, lampLocations.length);
+  lampPoleMesh.castShadow = true;
   const dummy = new THREE.Object3D();
 
   lampLocations.forEach((lamp, i) => {
@@ -370,16 +446,16 @@ export function addCityDistrict(scene, isNight = false) {
     dummy.updateMatrix();
     lampPoleMesh.setMatrixAt(i, dummy.matrix);
 
-    dummy.position.set(lamp.x, 4.68, lamp.z);
+    dummy.position.set(lamp.x, 4.7, lamp.z);
     dummy.rotation.set(0, lamp.angle, 0);
     dummy.updateMatrix();
     lampArmMesh.setMatrixAt(i, dummy.matrix);
 
-    dummy.position.set(lamp.x, 4.61, lamp.z);
+    dummy.position.set(lamp.x, 4.62, lamp.z);
     dummy.updateMatrix();
     lampHeadMesh.setMatrixAt(i, dummy.matrix);
 
-    dummy.position.set(lamp.x, 1.025, lamp.z);
+    dummy.position.set(lamp.x, 1.03, lamp.z);
     dummy.rotation.set(-Math.PI / 2, 0, 0);
     dummy.updateMatrix();
     lampPoolMesh.setMatrixAt(i, dummy.matrix);
@@ -390,78 +466,163 @@ export function addCityDistrict(scene, isNight = false) {
   lampPoolMesh.instanceMatrix.needsUpdate = true;
   scene.add(lampPoleMesh, lampArmMesh, lampHeadMesh, lampPoolMesh);
 
-  // Landscaped parks and civic plaza with shared geometries/materials.
+  // Landscaped parks and civic plaza with PBR textures & multi-species foliage.
   const parkMaterials = {
-    grass: new THREE.MeshStandardMaterial({ color: '#4f8a4d', roughness: 1 }),
-    path: new THREE.MeshStandardMaterial({ color: '#d8cfb9', roughness: 1 }),
-    hedge: new THREE.MeshStandardMaterial({ color: '#2f6d3b', roughness: 1 }),
-    trunk: new THREE.MeshStandardMaterial({ color: '#76543a', roughness: 1 }),
-    branch: new THREE.MeshStandardMaterial({ color: '#60452f', roughness: 1 }),
-    leaves: ['#285f35', '#347641', '#438b43', '#5b9c4a', '#79ad54'].map(
-      (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.96 })
+    grass: new THREE.MeshStandardMaterial({
+      color: '#6ca85a',
+      map: textures?.parkGrassMap || null,
+      bumpMap: textures?.grassBump || null,
+      bumpScale: 0.06,
+      roughness: 0.94,
+    }),
+    path: new THREE.MeshStandardMaterial({
+      color: '#e5ddca',
+      map: textures?.sidewalkMap || null,
+      bumpMap: textures?.sidewalkBump || null,
+      bumpScale: 0.04,
+      roughness: 0.88,
+    }),
+    hedge: new THREE.MeshStandardMaterial({ color: '#2b6b38', roughness: 0.92 }),
+    trunk: new THREE.MeshStandardMaterial({ color: '#6b4c32', roughness: 0.96 }),
+    branch: new THREE.MeshStandardMaterial({ color: '#593f29', roughness: 0.96 }),
+    leaves: ['#255c31', '#31763d', '#3f8a42', '#579c4a', '#75b054'].map(
+      (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.9 })
     ),
-    flower: new THREE.MeshStandardMaterial({ color: '#e6a5bd', roughness: 0.8 }),
-    water: new THREE.MeshStandardMaterial({ color: '#62b9cf', roughness: 0.22, metalness: 0.1 }),
-    bench: new THREE.MeshStandardMaterial({ color: '#79543a', roughness: 0.9 }),
-    gazeboRoof: new THREE.MeshStandardMaterial({ color: '#9b6946', roughness: 0.9 }),
-    flowerBed: new THREE.MeshStandardMaterial({ color: '#557b45', roughness: 1 }),
-    blooms: ['#e58b9b', '#f0c45e', '#d7a4d8'].map((color) => new THREE.MeshStandardMaterial({ color })),
+    cypress: new THREE.MeshStandardMaterial({ color: '#214d2e', roughness: 0.9 }),
+    palmFrond: new THREE.MeshStandardMaterial({ color: '#3b8338', roughness: 0.82, side: THREE.DoubleSide }),
+    rock: new THREE.MeshStandardMaterial({ color: '#9c9687', bumpMap: textures?.rockBump || null, bumpScale: 0.1, roughness: 0.92 }),
+    flower: new THREE.MeshStandardMaterial({ color: '#e69ab8', roughness: 0.8 }),
+    water: new THREE.MeshStandardMaterial({ color: '#47b8d4', roughness: 0.14, metalness: 0.35 }),
+    bench: new THREE.MeshStandardMaterial({
+      color: '#8f633f',
+      map: textures?.woodMap || null,
+      bumpMap: textures?.woodBump || null,
+      bumpScale: 0.04,
+      roughness: 0.84,
+    }),
+    iron: new THREE.MeshStandardMaterial({ color: '#2a3338', roughness: 0.5, metalness: 0.72 }),
+    gazeboRoof: new THREE.MeshStandardMaterial({
+      color: '#a36442',
+      map: textures?.roofMap || null,
+      bumpMap: textures?.roofBump || null,
+      bumpScale: 0.06,
+      roughness: 0.86,
+    }),
+    flowerBed: new THREE.MeshStandardMaterial({ color: '#4e7840', roughness: 0.96 }),
+    blooms: ['#ec7c96', '#f7ca57', '#d88fe8', '#ff9966'].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.72 })),
     parkLamp: new THREE.MeshStandardMaterial({
       color: isNight ? '#fff0b0' : '#b0a77e',
       emissive: isNight ? '#ffd36a' : '#000000',
-      emissiveIntensity: isNight ? 1.8 : 0,
+      emissiveIntensity: isNight ? 2.4 : 0,
     }),
   };
   parkMaterials.parkLamp.name = 'mf-park-lamp';
 
-  const treeTrunkGeo = new THREE.CylinderGeometry(0.075, 0.14, 1.35, 7);
-  const treeBranchGeo = new THREE.CylinderGeometry(0.025, 0.065, 1, 6);
-  const treeLeafGeo = new THREE.IcosahedronGeometry(0.34, 1);
-  const shrubGeo = new THREE.IcosahedronGeometry(0.22, 1);
-  const bloomGeo = new THREE.IcosahedronGeometry(0.13, 0);
-  const parkLampPoleGeo = new THREE.CylinderGeometry(0.045, 0.07, 1.55, 7);
-  const parkLampGlowGeo = new THREE.SphereGeometry(0.16, 8, 8);
-  const gazeboRoofGeo = new THREE.ConeGeometry(1.25, 0.62, 4);
-  const basinGeo = new THREE.CylinderGeometry(0.48, 0.58, 0.16, 12);
-  const jetGeo = new THREE.CylinderGeometry(0.07, 0.11, 0.62, 8);
-  const parkFountainGeo = new THREE.CylinderGeometry(0.58, 0.68, 0.18, 18);
+  const treeTrunkGeo = new THREE.CylinderGeometry(0.07, 0.145, 1.38, 7);
+  const treeBranchGeo = new THREE.CylinderGeometry(0.025, 0.062, 1, 6);
+  const treeLeafGeo = new THREE.IcosahedronGeometry(0.36, 1);
+  const cypressGeoA = new THREE.ConeGeometry(0.46, 1.75, 8);
+  const cypressGeoB = new THREE.ConeGeometry(0.34, 1.55, 8);
+  const palmSegGeo = new THREE.CylinderGeometry(0.075, 0.115, 0.55, 7);
+  const palmFrondGeo = new THREE.BoxGeometry(0.24, 0.035, 1.25);
+  const shrubGeo = new THREE.IcosahedronGeometry(0.24, 1);
+  const bloomGeo = new THREE.IcosahedronGeometry(0.12, 0);
+  const boulderParkGeo = new THREE.DodecahedronGeometry(0.28, 1);
+  const parkLampPoleGeo = new THREE.CylinderGeometry(0.045, 0.07, 1.6, 8);
+  const parkLampGlowGeo = new THREE.SphereGeometry(0.17, 10, 8);
+  const gazeboRoofGeo = new THREE.ConeGeometry(1.32, 0.68, 6);
+  const basinGeo = new THREE.CylinderGeometry(0.56, 0.68, 0.18, 20);
+  const rimGeo = new THREE.TorusGeometry(0.6, 0.07, 8, 20);
+  const jetGeo = new THREE.CylinderGeometry(0.06, 0.12, 0.72, 10);
+  const parkFountainGeo = new THREE.CylinderGeometry(0.62, 0.74, 0.2, 20);
+  const shadowPlaneGeo = new THREE.PlaneGeometry(1, 1);
+  const contactShadowMat = new THREE.MeshBasicMaterial({
+    color: '#000000',
+    map: textures?.softShadowMap || null,
+    transparent: true,
+    opacity: 0.42,
+    depthWrite: false,
+  });
 
   const upVec = new THREE.Vector3(0, 1, 0);
-  const makeParkTree = (x, z, groundY, size = 1, seed = 0) => {
+  const addShadowMesh = (mesh) => {
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    return mesh;
+  };
+
+  const makeParkTree = (x, z, groundY, size = 1, seed = 0, species = 'auto') => {
+    const pick = species === 'auto' ? (seed % 5 === 0 ? 'palm' : seed % 3 === 0 ? 'cypress' : 'oak') : species;
     const tree = new THREE.Group();
     tree.position.set(x, groundY, z);
     tree.scale.setScalar(size);
-    const trunk = new THREE.Mesh(treeTrunkGeo, parkMaterials.trunk);
-    trunk.position.y = 0.68;
-    tree.add(trunk);
-    const branchEnds = [
-      [-0.48, 1.32, -0.12], [0.46, 1.42, 0.12], [-0.18, 1.72, 0.38],
-      [0.24, 1.82, -0.36], [0.02, 2.02, 0.08],
-    ];
-    branchEnds.forEach(([bx, by, bz]) => {
-      const end = new THREE.Vector3(bx, by, bz);
-      const start = new THREE.Vector3(0, 0.78, 0);
-      const dir = end.clone().sub(start);
-      const branch = new THREE.Mesh(treeBranchGeo, parkMaterials.branch);
-      branch.position.copy(start).add(end).multiplyScalar(0.5);
-      branch.scale.set(1, dir.length(), 1);
-      branch.quaternion.setFromUnitVectors(upVec, dir.normalize());
-      tree.add(branch);
-    });
-    const clusters = [
-      [-0.48, 1.3, -0.12, 0.92], [0.45, 1.4, 0.1, 0.96], [-0.2, 1.66, 0.38, 0.88],
-      [0.22, 1.78, -0.35, 0.92], [0.02, 2.02, 0.06, 0.94], [-0.66, 1.62, 0.22, 0.72],
-      [0.66, 1.72, -0.18, 0.76], [-0.34, 2.02, -0.32, 0.7], [0.38, 2.12, 0.3, 0.72],
-      [-0.04, 1.34, 0.54, 0.7], [0.05, 1.55, -0.58, 0.72], [-0.28, 2.3, 0.04, 0.66],
-      [0.3, 2.34, -0.08, 0.66], [-0.72, 1.94, -0.18, 0.62], [0.72, 1.98, 0.18, 0.64],
-    ];
-    clusters.forEach(([cx, cy, cz, r], ci) => {
-      const leaf = new THREE.Mesh(treeLeafGeo, parkMaterials.leaves[(seed + ci) % parkMaterials.leaves.length]);
-      leaf.position.set(cx, cy, cz);
-      leaf.scale.set(r * (0.88 + (ci % 4) * 0.045), r * 0.88, r * (0.9 + (ci % 3) * 0.05));
-      leaf.rotation.set(cx * 0.45, cz * 0.4, cy * 0.08);
-      tree.add(leaf);
-    });
+
+    if (pick === 'cypress') {
+      const trunk = addShadowMesh(new THREE.Mesh(treeTrunkGeo, parkMaterials.trunk));
+      trunk.scale.set(0.85, 0.55, 0.85);
+      trunk.position.y = 0.36;
+      const lower = addShadowMesh(new THREE.Mesh(cypressGeoA, parkMaterials.cypress));
+      lower.position.y = 1.48;
+      const upper = addShadowMesh(new THREE.Mesh(cypressGeoB, parkMaterials.leaves[1]));
+      upper.position.y = 2.45;
+      tree.add(trunk, lower, upper);
+    } else if (pick === 'palm') {
+      let px = 0;
+      let py = 0;
+      for (let s = 0; s < 5; s += 1) {
+        const seg = addShadowMesh(new THREE.Mesh(palmSegGeo, parkMaterials.trunk));
+        const tilt = 0.08 + s * 0.04;
+        seg.position.set(px + Math.sin(seed) * 0.04 * s, py + 0.27, Math.cos(seed) * 0.04 * s);
+        seg.rotation.z = -tilt * Math.sin(seed);
+        seg.rotation.x = tilt * Math.cos(seed);
+        tree.add(seg);
+        px += Math.sin(seed) * 0.085;
+        py += 0.49;
+      }
+      for (let f = 0; f < 7; f += 1) {
+        const ang = (f / 7) * Math.PI * 2 + seed * 0.3;
+        const frondPivot = new THREE.Group();
+        frondPivot.position.set(px, py + 0.05, Math.cos(seed) * 0.16);
+        frondPivot.rotation.y = ang;
+        const frond = addShadowMesh(new THREE.Mesh(palmFrondGeo, parkMaterials.palmFrond));
+        frond.position.set(0, 0.06, 0.58);
+        frond.rotation.x = 0.38;
+        frondPivot.add(frond);
+        tree.add(frondPivot);
+      }
+    } else {
+      const trunk = addShadowMesh(new THREE.Mesh(treeTrunkGeo, parkMaterials.trunk));
+      trunk.position.y = 0.68;
+      tree.add(trunk);
+      const branchEnds = [
+        [-0.48, 1.32, -0.12], [0.46, 1.42, 0.12], [-0.18, 1.72, 0.38],
+        [0.24, 1.82, -0.36], [0.02, 2.02, 0.08],
+      ];
+      branchEnds.forEach(([bx, by, bz]) => {
+        const end = new THREE.Vector3(bx, by, bz);
+        const start = new THREE.Vector3(0, 0.78, 0);
+        const dir = end.clone().sub(start);
+        const branch = addShadowMesh(new THREE.Mesh(treeBranchGeo, parkMaterials.branch));
+        branch.position.copy(start).add(end).multiplyScalar(0.5);
+        branch.scale.set(1, dir.length(), 1);
+        branch.quaternion.setFromUnitVectors(upVec, dir.normalize());
+        tree.add(branch);
+      });
+      const clusters = [
+        [-0.48, 1.32, -0.12, 0.94], [0.45, 1.4, 0.1, 0.98], [-0.2, 1.66, 0.38, 0.9],
+        [0.22, 1.78, -0.35, 0.92], [0.02, 2.02, 0.06, 0.96], [-0.66, 1.62, 0.22, 0.74],
+        [0.66, 1.72, -0.18, 0.78], [-0.34, 2.02, -0.32, 0.72], [0.38, 2.12, 0.3, 0.74],
+        [-0.04, 1.34, 0.54, 0.72], [0.05, 1.55, -0.58, 0.74], [-0.28, 2.32, 0.04, 0.68],
+        [0.3, 2.34, -0.08, 0.68],
+      ];
+      clusters.forEach(([cx, cy, cz, r], ci) => {
+        const leaf = addShadowMesh(new THREE.Mesh(treeLeafGeo, parkMaterials.leaves[(seed + ci) % parkMaterials.leaves.length]));
+        leaf.position.set(cx, cy, cz);
+        leaf.scale.set(r * (0.9 + (ci % 4) * 0.045), r * 0.88, r * (0.92 + (ci % 3) * 0.05));
+        leaf.rotation.set(cx * 0.45, cz * 0.4, cy * 0.08);
+        tree.add(leaf);
+      });
+    }
     scene.add(tree);
   };
 
@@ -474,77 +635,126 @@ export function addCityDistrict(scene, isNight = false) {
       const garden = new THREE.Mesh(unitBox, parkMaterials.grass);
       garden.scale.set(pw, 0.16, pd);
       garden.position.set(lot.x, y, lot.z);
+      garden.receiveShadow = true;
       scene.add(garden);
 
       const walkX = new THREE.Mesh(unitBox, parkMaterials.path);
-      walkX.scale.set(pw * 0.82, 0.055, 0.62);
+      walkX.scale.set(pw * 0.84, 0.055, 0.68);
       walkX.position.set(lot.x, y + 0.11, lot.z);
+      walkX.receiveShadow = true;
       const walkZ = new THREE.Mesh(unitBox, parkMaterials.path);
-      walkZ.scale.set(0.62, 0.06, pd * 0.82);
+      walkZ.scale.set(0.68, 0.06, pd * 0.84);
       walkZ.position.set(lot.x, y + 0.12, lot.z);
+      walkZ.receiveShadow = true;
       scene.add(walkX, walkZ);
 
-      const fountain = new THREE.Mesh(parkFountainGeo, parkMaterials.water);
+      const fountain = addShadowMesh(new THREE.Mesh(parkFountainGeo, parkMaterials.water));
       fountain.position.set(lot.x, y + 0.25, lot.z);
-      scene.add(fountain);
+      const fRim = new THREE.Mesh(rimGeo, curbMaterial);
+      fRim.rotation.x = Math.PI / 2;
+      fRim.position.set(lot.x, y + 0.34, lot.z);
+      scene.add(fountain, fRim);
 
-      [[-pw * 0.34, -pd * 0.3], [pw * 0.34, -pd * 0.3], [-pw * 0.34, pd * 0.3], [pw * 0.34, pd * 0.3]].forEach(
-        ([dx, dz], ti) => makeParkTree(lot.x + dx, lot.z + dz, y + 0.16, 0.78 + (ti % 2) * 0.12, parkIndex * 5 + ti)
+      [
+        [-pw * 0.35, -pd * 0.31, 'oak'],
+        [pw * 0.35, -pd * 0.31, parkIndex % 2 ? 'palm' : 'cypress'],
+        [-pw * 0.35, pd * 0.31, parkIndex % 2 ? 'cypress' : 'oak'],
+        [pw * 0.35, pd * 0.31, 'oak'],
+        [0, -pd * 0.36, 'cypress'],
+      ].forEach(([dx, dz, sp], ti) =>
+        makeParkTree(lot.x + dx, lot.z + dz, y + 0.16, 0.82 + (ti % 2) * 0.14, parkIndex * 7 + ti, sp)
       );
+
+      // Decorative limestone boulders
+      [[-pw * 0.18, pd * 0.18], [pw * 0.22, -pd * 0.16]].forEach(([bx, bz], bi) => {
+        const rock = addShadowMesh(new THREE.Mesh(boulderParkGeo, parkMaterials.rock));
+        rock.position.set(lot.x + bx, y + 0.22, lot.z + bz);
+        rock.scale.set(1.1 + bi * 0.2, 0.65, 0.85);
+        rock.rotation.set(0.2, bi * 1.4, 0.1);
+        scene.add(rock);
+      });
+
       for (let i = 0; i < 6; i += 1) {
-        const shrub = new THREE.Mesh(shrubGeo, i % 2 ? parkMaterials.hedge : parkMaterials.flower);
-        shrub.position.set(lot.x - pw * 0.35 + i * pw * 0.14, y + 0.34, lot.z + pd * 0.4);
-        shrub.scale.set(1, 0.7, 1);
+        const shrub = addShadowMesh(new THREE.Mesh(shrubGeo, i % 2 ? parkMaterials.hedge : parkMaterials.blooms[i % parkMaterials.blooms.length]));
+        shrub.position.set(lot.x - pw * 0.35 + i * pw * 0.14, y + 0.32, lot.z + pd * 0.41);
+        shrub.scale.set(1.08, 0.72, 1.05);
         scene.add(shrub);
       }
     });
 
   // Civic plaza around Town Hall.
   const civicCenter = toWorld(TOWN_HALL_MAP_POINT.x, TOWN_HALL_MAP_POINT.y);
-  const civicPlaza = new THREE.Mesh(unitBox, new THREE.MeshStandardMaterial({ color: '#527d4e', roughness: 1 }));
+  const civicPlaza = new THREE.Mesh(unitBox, parkMaterials.grass);
   civicPlaza.scale.set(390 * MAP_SCALE, 0.2, 300 * MAP_SCALE);
   civicPlaza.position.set(civicCenter.x, 0.6, civicCenter.z);
+  civicPlaza.receiveShadow = true;
   scene.add(civicPlaza);
 
   const civicPathA = new THREE.Mesh(unitBox, parkMaterials.path);
-  civicPathA.scale.set(390 * MAP_SCALE * 0.88, 0.045, 1.05);
+  civicPathA.scale.set(390 * MAP_SCALE * 0.88, 0.045, 1.15);
   civicPathA.position.set(civicCenter.x, 0.84, civicCenter.z);
+  civicPathA.receiveShadow = true;
   const civicPathB = new THREE.Mesh(unitBox, parkMaterials.path);
-  civicPathB.scale.set(1.05, 0.045, 300 * MAP_SCALE * 0.86);
+  civicPathB.scale.set(1.15, 0.045, 300 * MAP_SCALE * 0.86);
   civicPathB.position.set(civicCenter.x, 0.85, civicCenter.z);
+  civicPathB.receiveShadow = true;
   scene.add(civicPathA, civicPathB);
 
   const civicFountain = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.05, 1.2, 0.24, 20),
-    new THREE.MeshStandardMaterial({ color: '#76b9c5', roughness: 0.25, metalness: 0.12 })
+    new THREE.CylinderGeometry(1.05, 1.2, 0.24, 24),
+    parkMaterials.water
   );
   civicFountain.position.set(civicCenter.x, 1.0, civicCenter.z);
-  scene.add(civicFountain);
+  const civicRim = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.1, 10, 28), curbMaterial);
+  civicRim.rotation.x = Math.PI / 2;
+  civicRim.position.set(civicCenter.x, 1.12, civicCenter.z);
+  scene.add(civicFountain, civicRim);
 
-  [[-5.8, -4.2], [-5.8, 4.2], [5.8, -4.2], [5.8, 4.2], [-5.8, 0], [5.8, 0], [0, -4.2], [0, 4.2]].forEach(
-    ([dx, dz], ti) => makeParkTree(civicCenter.x + dx, civicCenter.z + dz, 0.78, 0.96 + (ti % 3) * 0.08, 30 + ti)
-  );
+  [
+    [-5.8, -4.2, 'palm'], [-5.8, 4.2, 'palm'], [5.8, -4.2, 'palm'], [5.8, 4.2, 'palm'],
+    [-5.8, 0, 'oak'], [5.8, 0, 'oak'], [0, -4.2, 'cypress'], [0, 4.2, 'cypress'],
+  ].forEach(([dx, dz, sp], ti) => makeParkTree(civicCenter.x + dx, civicCenter.z + dz, 0.78, 0.96 + (ti % 3) * 0.08, 30 + ti, sp));
   [[-4.1, -1.7], [4.1, 1.7]].forEach(([dx, dz]) => {
-    const bench = new THREE.Mesh(unitBox, parkMaterials.bench);
-    bench.scale.set(1.15, 0.13, 0.34);
+    const bench = addShadowMesh(new THREE.Mesh(unitBox, parkMaterials.bench));
+    bench.scale.set(1.2, 0.12, 0.34);
     bench.position.set(civicCenter.x + dx, 1.02, civicCenter.z + dz);
-    scene.add(bench);
+    const back = addShadowMesh(new THREE.Mesh(unitBox, parkMaterials.bench));
+    back.scale.set(1.2, 0.24, 0.06);
+    back.position.set(civicCenter.x + dx, 1.18, civicCenter.z + dz - 0.14);
+    scene.add(bench, back);
   });
 
-  // Instanced civic buildings & roofs.
+  // Instanced civic buildings & roofs with PBR textures & shadow casting.
   const buildingIndices = lotCenters
     .filter((lot) => !['park', 'green', 'empty', 'occupied'].includes(lot.type))
     .map((lot) => lot.index);
   const buildings = new THREE.InstancedMesh(
     unitBox,
-    new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.84, metalness: 0.02 }),
+    new THREE.MeshStandardMaterial({
+      color: '#ffffff',
+      map: textures?.facadeMap || null,
+      bumpMap: textures?.facadeBump || null,
+      bumpScale: 0.06,
+      roughness: 0.76,
+      metalness: 0.06,
+    }),
     buildingIndices.length
   );
+  buildings.castShadow = true;
+  buildings.receiveShadow = true;
   const roofs = new THREE.InstancedMesh(
     unitBox,
-    new THREE.MeshStandardMaterial({ color: '#b66b4b', roughness: 0.88 }),
+    new THREE.MeshStandardMaterial({
+      color: '#c47550',
+      map: textures?.roofMap || null,
+      bumpMap: textures?.roofBump || null,
+      bumpScale: 0.08,
+      roughness: 0.84,
+    }),
     buildingIndices.length
   );
+  roofs.castShadow = true;
+  roofs.receiveShadow = true;
   const buildingColors = [];
   const buildingSpecs = [];
 
@@ -703,7 +913,7 @@ export function addCityDistrict(scene, isNight = false) {
     }
   });
 
-  const makeDetails = (material, matrices, colors) => {
+  const makeDetails = (material, matrices, colors, cast = false) => {
     if (!matrices.length) return;
     const mesh = new THREE.InstancedMesh(unitBox, material, matrices.length);
     matrices.forEach((m, i) => {
@@ -712,36 +922,40 @@ export function addCityDistrict(scene, isNight = false) {
     });
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.castShadow = cast;
+    mesh.receiveShadow = true;
     scene.add(mesh);
   };
 
   const windowMaterial = new THREE.MeshStandardMaterial({
     color: '#ffffff',
-    roughness: 0.3,
-    metalness: 0.08,
+    map: textures?.windowMap || null,
+    roughness: 0.14,
+    metalness: 0.52,
     emissive: isNight ? '#ffbf58' : '#000000',
-    emissiveIntensity: isNight ? 0.95 : 0,
+    emissiveMap: textures?.windowEmissiveMap || null,
+    emissiveIntensity: isNight ? 1.25 : 0,
   });
   windowMaterial.name = 'mf-apartment-windows';
-  const railMat = new THREE.MeshStandardMaterial({ color: '#dce4df', roughness: 0.36, metalness: 0.18 });
+  const railMat = new THREE.MeshStandardMaterial({ color: '#dce4df', roughness: 0.3, metalness: 0.52 });
 
   makeDetails(windowMaterial, buckets.window, buckets.windowColor);
-  makeDetails(new THREE.MeshStandardMaterial({ color: '#e4ddce', roughness: 0.82 }), buckets.frame);
-  makeDetails(new THREE.MeshStandardMaterial({ color: '#b8ad99', roughness: 0.88 }), buckets.sill);
-  makeDetails(new THREE.MeshStandardMaterial({ color: '#d8d0c0', roughness: 0.82 }), buckets.band);
-  makeDetails(new THREE.MeshStandardMaterial({ color: '#b8a58d', roughness: 0.88 }), buckets.balconySlab);
-  makeDetails(new THREE.MeshStandardMaterial({ color: '#d7c6a9', roughness: 0.82 }), buckets.resCol);
-  makeDetails(new THREE.MeshStandardMaterial({ color: '#8c684b', roughness: 0.78 }), buckets.canopy);
-  makeDetails(new THREE.MeshStandardMaterial({ color: '#557b4b', roughness: 1 }), buckets.planter);
-  makeDetails(new THREE.MeshStandardMaterial({ color: '#294b59', roughness: 0.35, metalness: 0.25 }), buckets.solar);
+  makeDetails(new THREE.MeshStandardMaterial({ color: '#e4ddce', roughness: 0.78 }), buckets.frame);
+  makeDetails(new THREE.MeshStandardMaterial({ color: '#b8ad99', roughness: 0.86 }), buckets.sill);
+  makeDetails(new THREE.MeshStandardMaterial({ color: '#d8d0c0', roughness: 0.8 }), buckets.band, null, true);
+  makeDetails(new THREE.MeshStandardMaterial({ color: '#b8a58d', roughness: 0.84 }), buckets.balconySlab, null, true);
+  makeDetails(new THREE.MeshStandardMaterial({ color: '#d7c6a9', roughness: 0.8 }), buckets.resCol, null, true);
+  makeDetails(new THREE.MeshStandardMaterial({ color: '#8c684b', roughness: 0.74 }), buckets.canopy, null, true);
+  makeDetails(new THREE.MeshStandardMaterial({ color: '#557b4b', roughness: 0.96 }), buckets.planter);
+  makeDetails(new THREE.MeshStandardMaterial({ color: '#1b3e54', roughness: 0.18, metalness: 0.72 }), buckets.solar);
   makeDetails(railMat, buckets.rail);
   makeDetails(railMat, buckets.post);
-  makeDetails(new THREE.MeshStandardMaterial({ color: '#6e9860', roughness: 1 }), buckets.roofGarden);
-  makeDetails(new THREE.MeshStandardMaterial({ color: '#9b7952', roughness: 0.7 }), buckets.pergola);
-  makeDetails(new THREE.MeshStandardMaterial({ color: '#594638', roughness: 0.8 }), buckets.door);
-  makeDetails(new THREE.MeshStandardMaterial({ color: '#d7c49b', roughness: 0.8 }), buckets.trim);
-  makeDetails(new THREE.MeshStandardMaterial({ color: '#8a9890', roughness: 0.75 }), buckets.roofDetail);
-  makeDetails(new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.5, metalness: 0.12 }), buckets.sign, buckets.signColor);
+  makeDetails(new THREE.MeshStandardMaterial({ color: '#5f9452', roughness: 0.95 }), buckets.roofGarden);
+  makeDetails(new THREE.MeshStandardMaterial({ color: '#9b7952', map: textures?.woodMap || null, roughness: 0.74 }), buckets.pergola, null, true);
+  makeDetails(new THREE.MeshStandardMaterial({ color: '#594638', roughness: 0.76 }), buckets.door);
+  makeDetails(new THREE.MeshStandardMaterial({ color: '#d7c49b', roughness: 0.78 }), buckets.trim);
+  makeDetails(new THREE.MeshStandardMaterial({ color: '#7e8c8b', roughness: 0.58, metalness: 0.42 }), buckets.roofDetail, null, true);
+  makeDetails(new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4, metalness: 0.25 }), buckets.sign, buckets.signColor);
 
   buildings.instanceMatrix.needsUpdate = true;
   roofs.instanceMatrix.needsUpdate = true;
@@ -749,10 +963,23 @@ export function addCityDistrict(scene, isNight = false) {
   if (roofs.instanceColor) roofs.instanceColor.needsUpdate = true;
   scene.add(buildings, roofs);
 
-  // Extruded residential building silhouettes.
+  // Soft AO contact-shadow grounding pads under every building footprint.
+  const aoPadMesh = new THREE.InstancedMesh(shadowPlaneGeo, contactShadowMat, buildingSpecs.length);
+  const aoDummy = new THREE.Object3D();
+  buildingSpecs.forEach(({ lot, width, depth }, i) => {
+    aoDummy.position.set(lot.x, 0.735, lot.z);
+    aoDummy.rotation.set(-Math.PI / 2, 0, 0);
+    aoDummy.scale.set(width * 1.48, depth * 1.48, 1);
+    aoDummy.updateMatrix();
+    aoPadMesh.setMatrixAt(i, aoDummy.matrix);
+  });
+  aoPadMesh.instanceMatrix.needsUpdate = true;
+  scene.add(aoPadMesh);
+
+  // Extruded residential building silhouettes with PBR facade bump & shadows.
   const residentialMeshes = [];
-  const residentialFacadePalette = ['#d8d0bd', '#c7c1b2', '#b9b7a9', '#d5c7aa', '#b7c3b4', '#aebdc0', '#c9b9a1', '#ded8ca', '#a9b0aa', '#c3b9a9', '#b5c5c2', '#cfc4b4'];
-  const skylinePalette = ['#7f9eaa', '#b7a58d', '#879d91', '#9cabb8', '#c0b9ad', '#718b9b', '#b6a08b', '#8b929b', '#c4c0b5'];
+  const residentialFacadePalette = ['#e6d5b8', '#d4c3aa', '#c9b29a', '#dfd0b2', '#b9cbb8', '#adc2cc', '#d4ba96', '#e8dfd0', '#b2bab2', '#ccbca6', '#acc4c4', '#d8c7b0'];
+  const skylinePalette = ['#5f8da3', '#b89f82', '#6f9188', '#7d9ab5', '#b8b0a3', '#52788f', '#b5977d', '#758594', '#a8b5bd'];
 
   buildingSpecs.forEach(({ lot, width, depth, height, type, seed }, index) => {
     if (type !== 'home' && type !== 'largeHome' && type !== 'skylineHome') return;
@@ -783,18 +1010,32 @@ export function addCityDistrict(scene, isNight = false) {
     points.forEach(([px, py], i) => (i === 0 ? profile.moveTo(px, py) : profile.lineTo(px, py)));
     profile.closePath();
     const geometry = new THREE.ExtrudeGeometry(profile, { depth, bevelEnabled: true, bevelSegments: 1, steps: 1, bevelSize: 0.045, bevelThickness: 0.045, curveSegments: 2 });
+    // Center extrusion around local z=0 so facade, windows, balconies, roofs, and shadows align flush!
+    geometry.translate(0, 0, -depth / 2);
     const facadeColor = type === 'skylineHome' ? skylinePalette[seed % skylinePalette.length] : residentialFacadePalette[(seed * 7 + Math.floor(seed / 5)) % residentialFacadePalette.length];
-    const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: facadeColor, roughness: 0.9, metalness: 0.005 }));
-    mesh.position.set(lot.x, 0.72, lot.z - depth / 2);
-    mesh.rotation.y = ((seed % 4) * Math.PI) / 2;
+    const mesh = new THREE.Mesh(
+      geometry,
+      new THREE.MeshStandardMaterial({
+        color: facadeColor,
+        map: textures?.facadeMap || null,
+        bumpMap: textures?.facadeBump || null,
+        bumpScale: 0.06,
+        roughness: type === 'skylineHome' ? 0.56 : 0.84,
+        metalness: type === 'skylineHome' ? 0.22 : 0.02,
+      })
+    );
+    mesh.position.set(lot.x, 0.72, lot.z);
+    mesh.rotation.y = 0;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
     mesh.userData.buildingIndex = index;
     scene.add(mesh);
     residentialMeshes.push(mesh);
   });
 
-  addLandmarkArchitecture(scene, buildingSpecs, isNight, unitBox);
+  addLandmarkArchitecture(scene, buildingSpecs, isNight, unitBox, textures);
 
-  // Permanent park footprints and furniture with shared geometries/materials.
+  // Permanent park footprints and lush multi-species park furniture (removed old ball-on-stick trees!).
   const parkLots = [
     ...lotCenters.filter((lot) => lot.isPark),
     ...FIXED_PARK_FOOTPRINTS.map((park, index) => ({
@@ -805,7 +1046,8 @@ export function addCityDistrict(scene, isNight = false) {
       radius: park.rx * MAP_SCALE,
     })),
   ];
-  const parkPads = new THREE.InstancedMesh(unitBox, new THREE.MeshStandardMaterial({ color: '#567f52', roughness: 1 }), FIXED_PARK_FOOTPRINTS.length);
+  const parkPads = new THREE.InstancedMesh(unitBox, parkMaterials.grass, FIXED_PARK_FOOTPRINTS.length);
+  parkPads.receiveShadow = true;
   FIXED_PARK_FOOTPRINTS.forEach((park, index) => {
     const p = toWorld(park.x, park.y);
     dummy.position.set(p.x, 0.58, p.z);
@@ -817,95 +1059,96 @@ export function addCityDistrict(scene, isNight = false) {
   parkPads.instanceMatrix.needsUpdate = true;
   scene.add(parkPads);
 
-  const treeTrunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.18, 0.9, 6), new THREE.MeshStandardMaterial({ color: '#76553a' }), Math.max(1, parkLots.length * 2));
-  const treeCanopy = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.72, 1), new THREE.MeshStandardMaterial({ color: '#477a4a', roughness: 1 }), Math.max(1, parkLots.length * 2));
-  let treeIndex = 0;
-  parkLots.forEach((lot) => {
-    for (let i = 0; i < 2; i += 1) {
-      const tx = lot.x + (i ? 1 : -1);
-      const tz = lot.z + (i ? -0.8 : 0.8);
-      dummy.position.set(tx, 1.1, tz);
-      dummy.scale.set(1, 1, 1);
-      dummy.rotation.set(0, 0, 0);
-      dummy.updateMatrix();
-      treeTrunk.setMatrixAt(treeIndex, dummy.matrix);
-      dummy.position.set(tx, 1.9, tz);
-      dummy.scale.set(1, 1.15, 1);
-      dummy.updateMatrix();
-      treeCanopy.setMatrixAt(treeIndex, dummy.matrix);
-      treeCanopy.setColorAt(treeIndex, new THREE.Color(i ? '#5d9650' : '#3f7546'));
-      treeIndex += 1;
-    }
+  // Replace primitive lollipop trees with varied natural oaks, cypress & palms on fixed parks.
+  FIXED_PARK_FOOTPRINTS.forEach((park, pIdx) => {
+    const p = toWorld(park.x, park.y);
+    const r = park.rx * MAP_SCALE;
+    [
+      [-r * 0.58, -r * 0.52, 'oak'],
+      [r * 0.58, -r * 0.48, pIdx % 2 ? 'palm' : 'cypress'],
+      [-r * 0.54, r * 0.52, 'cypress'],
+      [r * 0.54, r * 0.54, 'oak'],
+    ].forEach(([dx, dz, sp], ti) =>
+      makeParkTree(p.x + dx, p.z + dz, 0.68, 0.78 + (ti % 2) * 0.14, 100 + pIdx * 9 + ti, sp)
+    );
   });
-  treeTrunk.count = treeIndex;
-  treeCanopy.count = treeIndex;
-  treeTrunk.instanceMatrix.needsUpdate = true;
-  treeCanopy.instanceMatrix.needsUpdate = true;
-  if (treeCanopy.instanceColor) treeCanopy.instanceColor.needsUpdate = true;
-  scene.add(treeTrunk, treeCanopy);
 
   parkLots.forEach((park, index) => {
     const r = park.radius || 5.2;
     const pathA = new THREE.Mesh(unitBox, parkMaterials.path);
-    pathA.scale.set(r * 1.65, 0.035, 0.22);
+    pathA.scale.set(r * 1.65, 0.035, 0.28);
     pathA.position.set(park.x, 0.7, park.z);
+    pathA.receiveShadow = true;
     const pathB = new THREE.Mesh(unitBox, parkMaterials.path);
-    pathB.scale.set(0.22, 0.035, r * 1.65);
+    pathB.scale.set(0.28, 0.035, r * 1.65);
     pathB.position.set(park.x, 0.705, park.z);
-    const basin = new THREE.Mesh(basinGeo, parkMaterials.water);
+    pathB.receiveShadow = true;
+    const basin = addShadowMesh(new THREE.Mesh(basinGeo, parkMaterials.water));
     basin.position.set(park.x, 0.82, park.z);
+    const fRim = new THREE.Mesh(rimGeo, curbMaterial);
+    fRim.rotation.x = Math.PI / 2;
+    fRim.position.set(park.x, 0.9, park.z);
     const jet = new THREE.Mesh(jetGeo, parkMaterials.water);
-    jet.position.set(park.x, 1.15, park.z);
-    scene.add(pathA, pathB, basin, jet);
+    jet.position.set(park.x, 1.18, park.z);
+    scene.add(pathA, pathB, basin, fRim, jet);
 
     for (let side = 0; side < 4; side += 1) {
       const angle = (side * Math.PI) / 2 + Math.PI / 4;
-      const shrub = new THREE.Mesh(shrubGeo, parkMaterials.hedge);
-      shrub.position.set(park.x + Math.cos(angle) * r * 0.78, 0.9, park.z + Math.sin(angle) * r * 0.78);
-      shrub.scale.set(1.55, 1.08, 1.55);
+      const shrub = addShadowMesh(new THREE.Mesh(shrubGeo, parkMaterials.hedge));
+      shrub.position.set(park.x + Math.cos(angle) * r * 0.78, 0.86, park.z + Math.sin(angle) * r * 0.78);
+      shrub.scale.set(1.5, 1.0, 1.45);
       scene.add(shrub);
     }
     for (let side = -1; side <= 1; side += 2) {
-      const bench = new THREE.Mesh(unitBox, parkMaterials.bench);
-      bench.scale.set(0.9, 0.12, 0.28);
-      bench.position.set(park.x + side * r * 0.72, 0.83, park.z - r * 0.72);
-      const seatLeg = new THREE.Mesh(unitBox, parkMaterials.bench);
-      seatLeg.scale.set(0.08, 0.34, 0.08);
-      seatLeg.position.set(park.x + side * r * 0.72, 0.63, park.z - r * 0.72);
-      scene.add(bench, seatLeg);
+      const bx = park.x + side * r * 0.68;
+      const bz = park.z - r * 0.68;
+      const bench = addShadowMesh(new THREE.Mesh(unitBox, parkMaterials.bench));
+      bench.scale.set(0.95, 0.1, 0.3);
+      bench.position.set(bx, 0.84, bz);
+      const back = addShadowMesh(new THREE.Mesh(unitBox, parkMaterials.bench));
+      back.scale.set(0.95, 0.22, 0.05);
+      back.position.set(bx, 0.98, bz - 0.13);
+      for (const ls of [-0.36, 0.36]) {
+        const seatLeg = new THREE.Mesh(unitBox, parkMaterials.iron);
+        seatLeg.scale.set(0.06, 0.3, 0.26);
+        seatLeg.position.set(bx + ls, 0.7, bz);
+        scene.add(seatLeg);
+      }
+      scene.add(bench, back);
     }
     if (index % 3 === 0) {
       const gx = park.x - r * 0.42;
       const gz = park.z + r * 0.34;
       for (let post = 0; post < 4; post += 1) {
-        const pillar = new THREE.Mesh(unitBox, curbMaterial);
-        pillar.scale.set(0.12, 1.35, 0.12);
+        const pillar = addShadowMesh(new THREE.Mesh(unitBox, curbMaterial));
+        pillar.scale.set(0.12, 1.38, 0.12);
         pillar.position.set(gx + (post % 2 ? 1 : -1) * 0.72, 1.35, gz + (post < 2 ? 1 : -1) * 0.72);
         scene.add(pillar);
       }
-      const roof = new THREE.Mesh(gazeboRoofGeo, parkMaterials.gazeboRoof);
-      roof.position.set(gx, 2.2, gz);
+      const roof = addShadowMesh(new THREE.Mesh(gazeboRoofGeo, parkMaterials.gazeboRoof));
+      roof.position.set(gx, 2.25, gz);
       roof.rotation.y = Math.PI / 4;
       scene.add(roof);
     }
     for (let bed = 0; bed < 3; bed += 1) {
       const flowerBed = new THREE.Mesh(unitBox, parkMaterials.flowerBed);
-      flowerBed.scale.set(0.8, 0.18, 0.48);
-      flowerBed.position.set(park.x + (bed - 1) * r * 0.48, 0.78, park.z + r * 0.62);
+      flowerBed.scale.set(0.84, 0.16, 0.5);
+      flowerBed.position.set(park.x + (bed - 1) * r * 0.48, 0.76, park.z + r * 0.62);
+      flowerBed.receiveShadow = true;
       scene.add(flowerBed);
       for (let flower = 0; flower < 3; flower += 1) {
-        const bloom = new THREE.Mesh(bloomGeo, parkMaterials.blooms[flower]);
-        bloom.position.set(park.x + (bed - 1) * r * 0.48 + (flower - 1) * 0.18, 0.94, park.z + r * 0.62);
+        const bloom = new THREE.Mesh(bloomGeo, parkMaterials.blooms[(bed + flower) % parkMaterials.blooms.length]);
+        bloom.position.set(park.x + (bed - 1) * r * 0.48 + (flower - 1) * 0.2, 0.91, park.z + r * 0.62);
         scene.add(bloom);
       }
     }
     for (let lamp = 0; lamp < 2; lamp += 1) {
       const lx = park.x + (lamp ? 1 : -1) * r * 0.88;
       const lz = park.z - r * 0.2;
-      const pole = new THREE.Mesh(parkLampPoleGeo, roadMaterial);
+      const pole = addShadowMesh(new THREE.Mesh(parkLampPoleGeo, parkMaterials.iron));
       pole.position.set(lx, 1.25, lz);
       const glow = new THREE.Mesh(parkLampGlowGeo, parkMaterials.parkLamp);
-      glow.position.set(lx, 2.08, lz);
+      glow.position.set(lx, 2.1, lz);
       scene.add(pole, glow);
     }
   });

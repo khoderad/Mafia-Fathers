@@ -8,6 +8,7 @@ import { addOilTanker } from './world/tanker.js';
 import { addCityDistrict } from './world/buildings.js';
 import { addTrafficSystem } from './world/traffic.js';
 import { applyNightMode, createCityLights, isTehranNight } from './world/lighting.js';
+import { createCityEnvironment, createCityTextureLibrary, createSkyDome } from './world/materials.js';
 
 export default function ThreeCityPreview({
   onSelect,
@@ -40,19 +41,25 @@ export default function ThreeCityPreview({
     const host = hostRef.current;
     if (!host) return undefined;
 
+    const isMobile = typeof window !== 'undefined' && (
+      window.matchMedia?.('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) < 600
+    );
+
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#8eb6bd');
-    scene.fog = new THREE.Fog('#8eb6bd', 115, 245);
+    scene.background = new THREE.Color(nightRef.current ? '#0f1d36' : '#a9d0dc');
+    scene.fog = new THREE.Fog(nightRef.current ? '#0f1d36' : '#a9d0dc', 148, 320);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
       alpha: false,
       powerPreference: 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 1.75));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.06;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.setSize(host.clientWidth || 800, host.clientHeight || 600);
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
@@ -70,7 +77,7 @@ export default function ThreeCityPreview({
     renderer.domElement.addEventListener('webglcontextlost', handleContextLost, false);
     renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored, false);
 
-    const camera = new THREE.OrthographicCamera(-55, 55, 55, -55, 0.1, 500);
+    const camera = new THREE.OrthographicCamera(-55, 55, 55, -55, 0.1, 600);
     camera.position.set(72, 88, 92);
     camera.lookAt(0, 0, 0);
 
@@ -95,12 +102,43 @@ export default function ThreeCityPreview({
     controls.screenSpacePanning = true;
     controls.update();
 
-    const lights = createCityLights(scene);
-    const terrain = addIslandAndOcean(scene);
-    const mine = addMountainAndMine(scene, terrain.landMaterial);
-    const tanker = addOilTanker(scene, nightRef.current);
-    const city = addCityDistrict(scene, nightRef.current);
-    const traffic = addTrafficSystem(scene, terrain.innerIslandPoints);
+    const textures = createCityTextureLibrary(isMobile);
+    const environments = {
+      day: createCityEnvironment(renderer, false),
+      night: createCityEnvironment(renderer, true),
+    };
+    const skyDome = createSkyDome(nightRef.current);
+    scene.add(skyDome.mesh);
+
+    // Subtle high-altitude edge clouds (kept light so water stays crystal clear).
+    const cloudMat = new THREE.MeshBasicMaterial({
+      color: '#ffffff',
+      map: textures.cloudMap,
+      transparent: true,
+      opacity: nightRef.current ? 0.04 : 0.09,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    cloudMat.name = 'mf-cloud-puff';
+    const cloudGeo = new THREE.PlaneGeometry(1, 1);
+    const clouds = [];
+    for (let i = 0; i < 6; i += 1) {
+      const puff = new THREE.Mesh(cloudGeo, cloudMat);
+      const scale = 22 + (i % 3) * 10;
+      puff.scale.set(scale * 1.6, scale * 0.85, 1);
+      puff.rotation.x = -Math.PI / 2;
+      puff.position.set(-105 + i * 42, 48 + (i % 2) * 8, i % 2 === 0 ? -96 : 82);
+      puff.userData.speed = 0.55 + (i % 3) * 0.25;
+      scene.add(puff);
+      clouds.push(puff);
+    }
+
+    const lights = createCityLights(scene, isMobile);
+    const terrain = addIslandAndOcean(scene, textures, nightRef.current);
+    const mine = addMountainAndMine(scene, terrain.landMaterial, textures);
+    const tanker = addOilTanker(scene, nightRef.current, textures);
+    const city = addCityDistrict(scene, nightRef.current, textures);
+    const traffic = addTrafficSystem(scene, terrain.innerIslandPoints, textures);
 
     renderer.domElement.dataset.trafficVehicles = String(traffic.vehicleCount);
     renderer.domElement.dataset.trafficSignals = String(traffic.signalCount);
@@ -251,7 +289,7 @@ export default function ThreeCityPreview({
     observer?.observe(host);
     window.addEventListener('resize', resize);
 
-    applyNightMode(scene, renderer, lights, terrain.oceanMaterial, nightRef.current);
+    applyNightMode(scene, renderer, lights, terrain.oceanMaterial, nightRef.current, skyDome.material, environments);
     let lastNightApplied = nightRef.current;
 
     let frame = 0;
@@ -274,7 +312,7 @@ export default function ThreeCityPreview({
       const elapsed = clock.getElapsedTime();
 
       if (lastNightApplied !== nightRef.current) {
-        applyNightMode(scene, renderer, lights, terrain.oceanMaterial, nightRef.current);
+        applyNightMode(scene, renderer, lights, terrain.oceanMaterial, nightRef.current, skyDome.material, environments);
         lastNightApplied = nightRef.current;
       }
 
@@ -282,6 +320,12 @@ export default function ThreeCityPreview({
       mine.updateMineCarts(delta);
       const stats = traffic.updateTraffic(delta, elapsed, nightRef.current);
       terrain.updateShoreWaves(elapsed);
+
+      for (let i = 0; i < clouds.length; i += 1) {
+        const puff = clouds[i];
+        puff.position.x += puff.userData.speed * delta;
+        if (puff.position.x > 135) puff.position.x = -135;
+      }
 
       if (!markedMoving && traffic.vehicleCount > 0 && elapsed > 0.05) {
         renderer.domElement.setAttribute('data-traffic-moving', 'true');
@@ -320,7 +364,7 @@ export default function ThreeCityPreview({
       window.removeEventListener('mf-building-clear', handleExternalClear);
       controls.dispose();
 
-      // Dispose deduplicated geometries, materials, and textures (including grassTexture!).
+      // Dispose deduplicated geometries, materials, textures, and PMREM envmaps.
       const geometries = new Set();
       const materials = new Set();
       scene.traverse((object) => {
@@ -331,11 +375,10 @@ export default function ThreeCityPreview({
         }
       });
       geometries.forEach((g) => g.dispose());
-      materials.forEach((m) => {
-        if (m.map) m.map.dispose();
-        m.dispose();
-      });
-      terrain.grassTexture.dispose();
+      materials.forEach((m) => m.dispose());
+      textures.dispose();
+      environments.day.dispose();
+      environments.night.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     };

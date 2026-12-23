@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import { fbm2, ridgedFbm2, hash2 } from './materials.js';
 
-export function addMountainAndMine(scene, landMaterial) {
+export function addMountainAndMine(scene, landMaterial, textures = null) {
   const mountainPeninsulaShape = new THREE.Shape();
   mountainPeninsulaShape.moveTo(42, 38);
   mountainPeninsulaShape.bezierCurveTo(49, 48, 57, 65, 73, 78);
@@ -10,12 +11,16 @@ export function addMountainAndMine(scene, landMaterial) {
   mountainPeninsulaShape.quadraticCurveTo(41, 31, 42, 38);
   const mountainPeninsulaGeometry = new THREE.ExtrudeGeometry(mountainPeninsulaShape, {
     depth: 0.42,
-    bevelEnabled: false,
+    bevelEnabled: true,
+    bevelSize: 0.35,
+    bevelThickness: 0.14,
+    bevelSegments: 2,
     curveSegments: 20,
   });
   mountainPeninsulaGeometry.rotateX(-Math.PI / 2);
   const mountainPeninsula = new THREE.Mesh(mountainPeninsulaGeometry, landMaterial);
   mountainPeninsula.position.y = -1.17;
+  mountainPeninsula.receiveShadow = true;
   scene.add(mountainPeninsula);
 
   const mountainCenter = new THREE.Vector2(77, -55);
@@ -47,11 +52,11 @@ export function addMountainAndMine(scene, landMaterial) {
     mountainPeaks.forEach((p, index) => {
       const dx = (x - p.x) / p.width;
       const dz = (z - p.z) / p.depth;
-      const sharpPeak = Math.exp(-(Math.abs(dx) ** 1.65) - Math.abs(dz) ** 1.7);
+      const sharpPeak = Math.exp(-(Math.abs(dx) ** 1.52) - Math.abs(dz) ** 1.58);
       const subsidiaryRidge =
-        0.16 *
+        0.2 *
         Math.exp(
-          -(((x - p.x - (index - 1) * 3.2) / 4.2) ** 2) - ((z - p.z + 7) / 8) ** 2
+          -(((x - p.x - (index - 1) * 3.4) / 4.0) ** 2) - ((z - p.z + 7.2) / 7.8) ** 2
         );
       peaks += p.height * (sharpPeak + subsidiaryRidge);
     });
@@ -59,70 +64,89 @@ export function addMountainAndMine(scene, landMaterial) {
     oreFoothills.forEach((hill) => {
       const dx = (x - hill.x) / hill.width;
       const dz = (z - hill.z) / hill.depth;
-      oreRidges += hill.height * Math.exp(-(Math.abs(dx) ** 1.65) - Math.abs(dz) ** 1.7);
+      oreRidges += hill.height * Math.exp(-(Math.abs(dx) ** 1.6) - Math.abs(dz) ** 1.65);
     });
     const foothill = 2.8 * Math.exp(-(((z - 2) / 20) ** 2)) * Math.exp(-((x / 33) ** 6));
-    const rockRidges =
-      1.0 * Math.sin(x * 1.16 + z * 0.52) +
-      0.62 * Math.sin(x * 2.05 - z * 1.13) +
-      0.34 * Math.cos(z * 1.82 + x * 0.31);
-    const relief =
-      backbone +
-      foothill +
-      peaks +
-      oreRidges +
-      rockRidges * (0.35 + Math.min(1, (backbone + peaks + oreRidges) / 22) * 1.5);
+    // Ridged FBM crags + geological terracing for natural jagged mountain silhouettes.
+    const ridgeA = ridgedFbm2(x * 0.085 + 3.1, z * 0.085 - 1.7, 3, 12.4);
+    const ridgeB = fbm2(x * 0.21 - 5.2, z * 0.21 + 4.3, 3, 27.8);
+    const cragStrength = 0.25 + Math.min(1, (backbone + peaks + oreRidges) / 18) * 3.4;
+    const rawRelief = backbone + foothill + peaks + oreRidges;
+    const strataStep = rawRelief > 7 ? Math.sin(rawRelief * 0.58 + ridgeB * 1.4) * 0.28 : 0;
+    // Keep mine corridor near z=17 relatively calm so rails hug cleanly.
+    const railCalm = 1 - smoothMountain(4.0, 0.5, Math.abs(z - 17)) * 0.68;
+    const relief = rawRelief + (ridgeA * 1.35 + (ridgeB - 0.5) * 0.95) * cragStrength * railCalm + strataStep * railCalm;
     return baseY + Math.max(0, relief) * footprint;
   };
 
-  // Reduced vertex density slightly (96x138 vs 128x184) for smoother mobile load/FPS.
-  const mountainColumns = 96;
-  const mountainRows = 138;
+  // High-detail geological mesh (108 x 148) with UVs for rock strata bump & crisp shading.
+  const mountainColumns = 108;
+  const mountainRows = 148;
   const mountainPositions = [];
   const mountainColors = [];
+  const mountainUvs = [];
   const mountainIndices = [];
-  const grassColor = new THREE.Color('#607d4f');
-  const mossColor = new THREE.Color('#7f9859');
-  const limestoneColor = new THREE.Color('#c3b79a');
-  const shadowRockColor = new THREE.Color('#626c68');
-  const shallowWaterColor = new THREE.Color('#73aeb0');
-  const deepWaterColor = new THREE.Color('#397b8b');
-  const sandColor = new THREE.Color('#c0b38c');
+
+  const grassColor = new THREE.Color('#4f7443');
+  const darkPineSlope = new THREE.Color('#395c34');
+  const mossColor = new THREE.Color('#6f8b4e');
+  const screeColor = new THREE.Color('#8e8673');
+  const limestoneColor = new THREE.Color('#c6baa0');
+  const slateColor = new THREE.Color('#626a6d');
+  const graniteCapColor = new THREE.Color('#e1dbd0');
+  const shallowWaterColor = new THREE.Color('#4c9da5');
+  const deepWaterColor = new THREE.Color('#195d74');
+  const sandColor = new THREE.Color('#ceb98e');
+
   const tmpRock = new THREE.Color();
   const tmpColor = new THREE.Color();
   const tmpShore = new THREE.Color();
 
   for (let row = 0; row < mountainRows; row += 1) {
-    const z = -30 + (row / (mountainRows - 1)) * 92;
+    const vr = row / (mountainRows - 1);
+    const z = -30 + vr * 92;
     for (let col = 0; col < mountainColumns; col += 1) {
-      const x = -34 + (col / (mountainColumns - 1)) * 68;
+      const uc = col / (mountainColumns - 1);
+      const x = -34 + uc * 68;
       const world = mountainPoint(x, z);
       const radial = Math.sqrt((x / 31) ** 2 + (z / 60) ** 2);
       const rawY = mountainHeightAt(x, z);
       const edgeFade = 1 - smoothMountain(0.88, 1.12, radial);
       const y = THREE.MathUtils.lerp(-2.39, rawY, edgeFade);
       mountainPositions.push(world.x, y, world.y);
+      mountainUvs.push(uc, vr);
 
-      const dx = (mountainHeightAt(x + 0.3, z) - mountainHeightAt(x - 0.3, z)) / 0.6;
-      const dz = (mountainHeightAt(x, z + 0.3) - mountainHeightAt(x, z - 0.3)) / 0.6;
+      const dx = (mountainHeightAt(x + 0.32, z) - mountainHeightAt(x - 0.32, z)) / 0.64;
+      const dz = (mountainHeightAt(x, z + 0.32) - mountainHeightAt(x, z - 0.32)) / 0.64;
       const slope = Math.hypot(dx, dz);
       const localRelief = Math.max(0, y - (-2.52 + smoothMountain(-27, -9, z) * 2.62));
+      const strataBand = Math.sin(localRelief * 1.1 + fbm2(x * 0.16, z * 0.16, 2, 5.1) * 3.0) * 0.5 + 0.5;
       const rockMix = THREE.MathUtils.clamp(
         Math.max(
-          smoothMountain(4, 13, localRelief) * 0.96,
-          smoothMountain(0.48, 1.25, slope) * 0.82
+          smoothMountain(3.2, 12.0, localRelief) * 0.96,
+          smoothMountain(0.45, 1.15, slope) * 0.88
         ),
         0,
-        0.98
+        0.99
       );
-      const detail = (Math.sin(x * 2.2 + z * 0.9) + Math.cos(x * 0.84 - z * 2.4)) * 0.5;
-      tmpRock.copy(limestoneColor).lerp(shadowRockColor, 0.28 + 0.17 * detail);
-      tmpColor.copy(grassColor).lerp(tmpRock, rockMix);
-      const mossPatch =
-        Math.sin(x * 0.46 + Math.sin(z * 0.31) * 2.1) * Math.cos(z * 0.57 - x * 0.17);
-      if (localRelief > 3 && localRelief < 25 && mossPatch > 0.12) {
-        tmpColor.lerp(mossColor, 0.2 + 0.2 * mossPatch);
+
+      tmpRock.copy(limestoneColor).lerp(slateColor, 0.25 + 0.42 * strataBand);
+      if (localRelief > 2.5 && localRelief < 11 && slope > 0.4) {
+        tmpRock.lerp(screeColor, 0.35);
       }
+      // Subtle ambient occlusion darkening in deep gullies.
+      const gullyAo = THREE.MathUtils.clamp(0.84 + (slope * 0.08) + smoothMountain(8, 28, localRelief) * 0.12, 0.72, 1.0);
+      tmpColor.copy(grassColor).lerp(darkPineSlope, smoothMountain(1.5, 6.5, localRelief) * 0.55);
+      tmpColor.lerp(tmpRock, rockMix);
+      const mossPatch = fbm2(x * 0.2 + 1.3, z * 0.2 - 2.1, 2, 41.2);
+      if (localRelief > 2.2 && localRelief < 20 && mossPatch > 0.52 && slope < 1.15) {
+        tmpColor.lerp(mossColor, (mossPatch - 0.52) * 0.85);
+      }
+      // High pale-limestone / dusted ridge caps on the tall peaks.
+      const capMix = smoothMountain(24, 38, localRelief) * (1 - smoothMountain(1.2, 2.2, slope) * 0.35);
+      tmpColor.lerp(graniteCapColor, capMix * 0.82);
+      tmpColor.multiplyScalar(gullyAo);
+
       const seaMix = smoothMountain(0.82, 1.12, radial);
       if (z < -21) {
         tmpShore.copy(deepWaterColor).lerp(shallowWaterColor, smoothMountain(-30, -20, z));
@@ -145,38 +169,162 @@ export function addMountainAndMine(scene, landMaterial) {
   const mountainGeometry = new THREE.BufferGeometry();
   mountainGeometry.setAttribute('position', new THREE.Float32BufferAttribute(mountainPositions, 3));
   mountainGeometry.setAttribute('color', new THREE.Float32BufferAttribute(mountainColors, 3));
+  mountainGeometry.setAttribute('uv', new THREE.Float32BufferAttribute(mountainUvs, 2));
   mountainGeometry.setIndex(mountainIndices);
   mountainGeometry.computeVertexNormals();
   const mountainRange = new THREE.Mesh(
     mountainGeometry,
     new THREE.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.96,
-      metalness: 0.01,
+      map: textures?.rockDetailMap || null,
+      bumpMap: textures?.rockBump || null,
+      bumpScale: 0.42,
+      roughness: 0.92,
+      metalness: 0.03,
       side: THREE.DoubleSide,
     })
   );
   mountainRange.name = 'limestone-peaks-and-ore-foothills';
+  mountainRange.castShadow = true;
+  mountainRange.receiveShadow = true;
   scene.add(mountainRange);
+
+  // Scatter natural rock boulders & alpine pines across the lower mountain slopes (InstancedMesh).
+  const boulderGeo = new THREE.DodecahedronGeometry(0.65, 1);
+  // Perturb boulder vertices once for organic angular rocks.
+  const bPos = boulderGeo.attributes.position;
+  for (let i = 0; i < bPos.count; i += 1) {
+    const vx = bPos.getX(i);
+    const vy = bPos.getY(i);
+    const vz = bPos.getZ(i);
+    const n = 0.78 + hash2(vx * 3.1, vz * 2.7 + vy, 88) * 0.42;
+    bPos.setXYZ(i, vx * n, vy * n * 0.78, vz * n);
+  }
+  boulderGeo.computeVertexNormals();
+  const boulderMat = new THREE.MeshStandardMaterial({
+    color: '#9e9788',
+    bumpMap: textures?.rockBump || null,
+    bumpScale: 0.16,
+    roughness: 0.94,
+  });
+
+  const pineTrunkGeo = new THREE.CylinderGeometry(0.08, 0.15, 0.95, 6);
+  const pineTierGeoA = new THREE.ConeGeometry(0.75, 1.4, 7);
+  const pineTierGeoB = new THREE.ConeGeometry(0.56, 1.25, 7);
+  const pineTierGeoC = new THREE.ConeGeometry(0.36, 1.0, 7);
+  const pineTrunkMat = new THREE.MeshStandardMaterial({ color: '#5c4028', roughness: 0.96 });
+  const pineLeafMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9 });
+
+  const boulderMatrices = [];
+  const boulderColors = [];
+  const pineTransforms = [];
+  const tmpDummy = new THREE.Object3D();
+
+  for (let i = 0; i < 62; i += 1) {
+    const lx = (hash2(i, 1, 301) - 0.5) * 56;
+    const lz = -16 + hash2(i, 2, 302) * 66;
+    if (Math.abs(lz - 17) < 4.5 && Math.abs(lx) < 22) continue;
+    const rad = Math.sqrt((lx / 30) ** 2 + (lz / 56) ** 2);
+    if (rad > 0.92) continue;
+    const h = mountainHeightAt(lx, lz);
+    if (h < 0.25 || h > 16) continue;
+    const wp = mountainPoint(lx, lz);
+    const s = 0.55 + hash2(i, 3, 303) * 1.45;
+    tmpDummy.position.set(wp.x, h - 0.12 * s, wp.y);
+    tmpDummy.rotation.set(hash2(i, 4, 304) * 0.5, hash2(i, 5, 305) * Math.PI * 2, hash2(i, 6, 306) * 0.5);
+    tmpDummy.scale.set(s * 1.15, s * 0.72, s * 0.95);
+    tmpDummy.updateMatrix();
+    boulderMatrices.push(tmpDummy.matrix.clone());
+    boulderColors.push(new THREE.Color(i % 3 === 0 ? '#787b78' : i % 2 === 0 ? '#a89f8d' : '#c0b49c'));
+  }
+
+  for (let i = 0; i < 72; i += 1) {
+    const lx = (hash2(i, 1, 411) - 0.5) * 52;
+    const lz = -12 + hash2(i, 2, 412) * 62;
+    if (Math.abs(lz - 17) < 5.2 && Math.abs(lx) < 22) continue;
+    if (Math.abs(lx) < 12 && lz > 20 && lz < 54) continue; // Keep mine switchback clear
+    const rad = Math.sqrt((lx / 29) ** 2 + (lz / 54) ** 2);
+    if (rad > 0.88) continue;
+    const h = mountainHeightAt(lx, lz);
+    if (h < 0.35 || h > 12.5) continue;
+    const wp = mountainPoint(lx, lz);
+    const scale = 0.78 + hash2(i, 3, 413) * 0.75;
+    pineTransforms.push({ x: wp.x, y: h - 0.12, z: wp.y, scale, seed: i });
+  }
+
+  if (boulderMatrices.length) {
+    const boulders = new THREE.InstancedMesh(boulderGeo, boulderMat, boulderMatrices.length);
+    boulderMatrices.forEach((m, i) => {
+      boulders.setMatrixAt(i, m);
+      boulders.setColorAt(i, boulderColors[i]);
+    });
+    boulders.instanceMatrix.needsUpdate = true;
+    boulders.instanceColor.needsUpdate = true;
+    boulders.castShadow = true;
+    boulders.receiveShadow = true;
+    scene.add(boulders);
+  }
+
+  if (pineTransforms.length) {
+    const n = pineTransforms.length;
+    const trunks = new THREE.InstancedMesh(pineTrunkGeo, pineTrunkMat, n);
+    const tierA = new THREE.InstancedMesh(pineTierGeoA, pineLeafMat, n);
+    const tierB = new THREE.InstancedMesh(pineTierGeoB, pineLeafMat, n);
+    const tierC = new THREE.InstancedMesh(pineTierGeoC, pineLeafMat, n);
+    const pineShades = ['#2d5630', '#386839', '#244729', '#42703f'];
+
+    pineTransforms.forEach((pt, i) => {
+      const col = new THREE.Color(pineShades[pt.seed % pineShades.length]);
+      tmpDummy.position.set(pt.x, pt.y + 0.45 * pt.scale, pt.z);
+      tmpDummy.rotation.set(0, pt.seed * 0.7, 0);
+      tmpDummy.scale.setScalar(pt.scale);
+      tmpDummy.updateMatrix();
+      trunks.setMatrixAt(i, tmpDummy.matrix);
+
+      tmpDummy.position.set(pt.x, pt.y + 1.35 * pt.scale, pt.z);
+      tmpDummy.updateMatrix();
+      tierA.setMatrixAt(i, tmpDummy.matrix);
+      tierA.setColorAt(i, col);
+
+      tmpDummy.position.set(pt.x, pt.y + 2.15 * pt.scale, pt.z);
+      tmpDummy.updateMatrix();
+      tierB.setMatrixAt(i, tmpDummy.matrix);
+      tierB.setColorAt(i, col.clone().multiplyScalar(1.08));
+
+      tmpDummy.position.set(pt.x, pt.y + 2.85 * pt.scale, pt.z);
+      tmpDummy.updateMatrix();
+      tierC.setMatrixAt(i, tmpDummy.matrix);
+      tierC.setColorAt(i, col.clone().multiplyScalar(1.16));
+    });
+    [trunks, tierA, tierB, tierC].forEach((m) => {
+      m.instanceMatrix.needsUpdate = true;
+      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      m.castShadow = true;
+      m.receiveShadow = true;
+      scene.add(m);
+    });
+  }
 
   // Shared geometries & materials for mines, rails, and ore wagons.
   const unitBox = new THREE.BoxGeometry(1, 1, 1);
   const unitRock = new THREE.DodecahedronGeometry(1, 1);
-  const unitLamp = new THREE.SphereGeometry(0.13, 10, 8);
+  const unitLamp = new THREE.SphereGeometry(0.14, 10, 8);
   const wheelGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.18, 12);
   const axleGeo = new THREE.CylinderGeometry(0.11, 0.11, 1.95, 10);
 
-  const mineStone = new THREE.MeshStandardMaterial({ color: '#827d70', roughness: 1 });
-  const mineStoneLight = new THREE.MeshStandardMaterial({ color: '#aaa18c', roughness: 1 });
-  const mineStoneShadow = new THREE.MeshStandardMaterial({ color: '#514f48', roughness: 1 });
-  const mineDark = new THREE.MeshStandardMaterial({ color: '#090f12', roughness: 1, side: THREE.DoubleSide });
-  const mineRail = new THREE.MeshStandardMaterial({ color: '#343b3a', metalness: 0.48, roughness: 0.72 });
-  const mineSleeper = new THREE.MeshStandardMaterial({ color: '#554735', roughness: 1 });
-  const mineCartMetal = new THREE.MeshStandardMaterial({ color: '#493d31', metalness: 0.32, roughness: 0.82 });
-  const mineOreMaterial = new THREE.MeshStandardMaterial({ color: '#77766d', roughness: 1 });
-  const mineLampMaterial = new THREE.MeshStandardMaterial({ color: '#ffd27a', emissive: '#ff9d32', emissiveIntensity: 0.85 });
-  const spoilLeftMat = new THREE.MeshStandardMaterial({ color: '#77766b', roughness: 1 });
-  const spoilRightMat = new THREE.MeshStandardMaterial({ color: '#9a907a', roughness: 1 });
+  const mineStone = new THREE.MeshStandardMaterial({ color: '#827d70', bumpMap: textures?.rockBump || null, bumpScale: 0.14, roughness: 0.96 });
+  const mineStoneLight = new THREE.MeshStandardMaterial({ color: '#aaa18c', bumpMap: textures?.rockBump || null, bumpScale: 0.12, roughness: 0.94 });
+  const mineStoneShadow = new THREE.MeshStandardMaterial({ color: '#514f48', roughness: 0.98 });
+  const mineDark = new THREE.MeshStandardMaterial({ color: '#070c10', roughness: 1, side: THREE.DoubleSide });
+  const mineRail = new THREE.MeshStandardMaterial({ color: '#3b4548', metalness: 0.65, roughness: 0.42 });
+  const mineSleeper = new THREE.MeshStandardMaterial({ color: '#59442e', map: textures?.woodMap || null, roughness: 0.94 });
+  const mineTimber = new THREE.MeshStandardMaterial({ color: '#6b4c30', map: textures?.woodMap || null, bumpMap: textures?.woodBump || null, bumpScale: 0.08, roughness: 0.92 });
+  const mineCartMetal = new THREE.MeshStandardMaterial({ color: '#4d3e31', metalness: 0.45, roughness: 0.68 });
+  const mineOreMaterial = new THREE.MeshStandardMaterial({ color: '#8b8a7d', roughness: 0.72, metalness: 0.22 });
+  const mineLampMaterial = new THREE.MeshStandardMaterial({ color: '#ffdf8c', emissive: '#ffa133', emissiveIntensity: 0.95 });
+  mineLampMaterial.name = 'mf-mine-lamp';
+  const spoilLeftMat = new THREE.MeshStandardMaterial({ color: '#77766b', roughness: 0.96 });
+  const spoilRightMat = new THREE.MeshStandardMaterial({ color: '#9a907a', roughness: 0.96 });
 
   const caveShape = new THREE.Shape();
   caveShape.moveTo(-1.72, 0);
@@ -201,6 +349,20 @@ export function addMountainAndMine(scene, landMaterial) {
     caveVolume.position.set(point.x, portalBase, point.y - 5.7);
     scene.add(caveVolume);
 
+    // Timber mine entrance bracing beams for authentic industrial craft.
+    for (const side of [-1, 1]) {
+      const post = new THREE.Mesh(unitBox, mineTimber);
+      post.scale.set(0.32, 2.7, 0.34);
+      post.position.set(point.x + side * 1.48, portalBase + 1.32, point.y + 0.16);
+      post.castShadow = true;
+      scene.add(post);
+    }
+    const headerBeam = new THREE.Mesh(unitBox, mineTimber);
+    headerBeam.scale.set(3.45, 0.32, 0.4);
+    headerBeam.position.set(point.x, portalBase + 2.68, point.y + 0.18);
+    headerBeam.castShadow = true;
+    scene.add(headerBeam);
+
     const rimRocks = [
       [-1.9, 0.42, 0.62], [-1.88, 1.35, 0.52], [-1.45, 2.34, 0.58],
       [-0.62, 2.88, 0.52], [0.42, 2.94, 0.58], [1.35, 2.48, 0.62],
@@ -211,6 +373,8 @@ export function addMountainAndMine(scene, landMaterial) {
       rock.position.set(point.x + rx, portalBase + ry, point.y + 0.05 + (rockIndex % 2) * 0.12);
       rock.scale.set(1.08 * scale, 1.22 * scale, 0.72 * scale);
       rock.rotation.set(0.12 * rockIndex, 0.31 * rockIndex, 0.18 * (rockIndex % 3));
+      rock.castShadow = true;
+      rock.receiveShadow = true;
       scene.add(rock);
     });
     const caveLintel = new THREE.Mesh(unitRock, mineStoneShadow);
@@ -220,11 +384,11 @@ export function addMountainAndMine(scene, landMaterial) {
 
     for (const side of [-1, 1]) {
       const lamp = new THREE.Mesh(unitLamp, mineLampMaterial);
-      lamp.position.set(point.x + side * 1.52, portalBase + 1.75, point.y + 0.42);
+      lamp.position.set(point.x + side * 1.52, portalBase + 1.75, point.y + 0.44);
       scene.add(lamp);
       const bracket = new THREE.Mesh(unitBox, mineRail);
       bracket.scale.set(0.12, 0.38, 0.12);
-      bracket.position.set(point.x + side * 1.52, portalBase + 1.48, point.y + 0.42);
+      bracket.position.set(point.x + side * 1.52, portalBase + 1.48, point.y + 0.44);
       scene.add(bracket);
     }
 
@@ -261,6 +425,7 @@ export function addMountainAndMine(scene, landMaterial) {
       const m = new THREE.Mesh(unitBox, mat);
       m.scale.set(sx, sy, sz);
       m.position.set(px, py, pz);
+      m.castShadow = true;
       oreCartGroup.add(m);
     };
     addPart(mineCartMetal, 0, 0, 0, 1.82, 0.2, 2.1);
@@ -309,6 +474,7 @@ export function addMountainAndMine(scene, landMaterial) {
       const heapPoint = mountainPoint(heapX, heapZ);
       heap.position.set(heapPoint.x, mountainHeightAt(heapX, heapZ) + 0.25, heapPoint.y);
       heap.scale.set(1.35 * s, 0.72 * s, 1.05 * s);
+      heap.receiveShadow = true;
       scene.add(heap);
     }
   });
@@ -367,15 +533,18 @@ export function addMountainAndMine(scene, landMaterial) {
   const depotY = mountainHeightAt(0, 52.2);
   const depotPlatform = new THREE.Mesh(
     new THREE.BoxGeometry(13, 0.55, 9),
-    new THREE.MeshStandardMaterial({ color: '#77796f', roughness: 0.94 })
+    new THREE.MeshStandardMaterial({ color: '#77796f', map: textures?.sidewalkMap || null, roughness: 0.94 })
   );
   depotPlatform.position.set(depotLocal.x, depotY - 0.38, depotLocal.y + 2.2);
+  depotPlatform.receiveShadow = true;
   scene.add(depotPlatform);
   const hopper = new THREE.Mesh(
     new THREE.BoxGeometry(4.4, 1.8, 3.8),
-    new THREE.MeshStandardMaterial({ color: '#555d5d', metalness: 0.35, roughness: 0.78 })
+    new THREE.MeshStandardMaterial({ color: '#4d5b61', metalness: 0.55, roughness: 0.52 })
   );
   hopper.position.set(depotLocal.x + 3.6, depotY + 0.75, depotLocal.y + 2.2);
+  hopper.castShadow = true;
+  hopper.receiveShadow = true;
   scene.add(hopper);
   const hopperMouth = new THREE.Mesh(
     new THREE.BoxGeometry(3.1, 0.12, 2.7),

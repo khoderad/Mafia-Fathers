@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { HORIZONTAL_ROADS, VERTICAL_ROADS, toWorld } from './cityPlan.js';
 
-export function addTrafficSystem(scene, innerIslandPoints) {
+export function addTrafficSystem(scene, innerIslandPoints, textures = null) {
   let randomSeed = 20261215;
   const random = () => {
     randomSeed = (randomSeed * 1664525 + 1013904223) >>> 0;
@@ -42,8 +42,8 @@ export function addTrafficSystem(scene, innerIslandPoints) {
   const signalPostGeo = new THREE.CylinderGeometry(0.055, 0.07, 2.45, 7);
   const signalHousingGeo = new THREE.BoxGeometry(0.42, 1.05, 0.34);
   const signalBulbGeo = new THREE.SphereGeometry(0.115, 10, 8);
-  const signalHousingMat = new THREE.MeshStandardMaterial({ color: '#20252a', roughness: 0.72, metalness: 0.18 });
-  const signalPoleMat = new THREE.MeshStandardMaterial({ color: '#4d5558', roughness: 0.7, metalness: 0.35 });
+  const signalHousingMat = new THREE.MeshStandardMaterial({ color: '#1b2025', roughness: 0.55, metalness: 0.45 });
+  const signalPoleMat = new THREE.MeshStandardMaterial({ color: '#4d5558', roughness: 0.48, metalness: 0.65 });
 
   // Off/On shared bulb materials per color and day/night state (6 x 2 = 12 materials vs 150 clones!).
   const offBulbMat = new THREE.MeshStandardMaterial({ color: '#292d30', emissive: '#000000', emissiveIntensity: 0 });
@@ -61,6 +61,7 @@ export function addTrafficSystem(scene, innerIslandPoints) {
   const buildSignalHead = (x, z, rotation = 0) => {
     const post = new THREE.Mesh(signalPostGeo, signalPoleMat);
     post.position.set(x, 1.65, z);
+    post.castShadow = true;
     signalGroup.add(post);
     const housing = new THREE.Mesh(signalHousingGeo, signalHousingMat);
     housing.position.set(x, 2.95, z);
@@ -93,46 +94,68 @@ export function addTrafficSystem(scene, innerIslandPoints) {
   }
   scene.add(signalGroup);
 
-  // Shared car geometries & palette materials across all 90 vehicles.
+  // Shared car geometries & metallic glossy paint materials across all vehicles.
   const trafficGroup = new THREE.Group();
   trafficGroup.name = 'animated-visible-traffic';
-  const carBodyGeo = new THREE.BoxGeometry(2.55, 0.68, 1.22);
-  const carCabinGeo = new THREE.BoxGeometry(1.34, 0.58, 1.02);
-  const carWheelGeo = new THREE.CylinderGeometry(0.25, 0.25, 0.18, 10);
-  const carLampGeo = new THREE.BoxGeometry(0.12, 0.13, 0.16);
+  const carBodyGeo = new THREE.BoxGeometry(2.58, 0.62, 1.24);
+  const carHoodGeo = new THREE.BoxGeometry(0.82, 0.12, 1.18);
+  const carCabinGeo = new THREE.BoxGeometry(1.38, 0.56, 1.04);
+  const carRoofGeo = new THREE.BoxGeometry(1.18, 0.08, 0.98);
+  const carWheelGeo = new THREE.CylinderGeometry(0.25, 0.25, 0.19, 10);
+  const carHubGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.205, 8);
+  const carLampGeo = new THREE.BoxGeometry(0.12, 0.13, 0.18);
+  const carShadowGeo = new THREE.PlaneGeometry(3.2, 1.8);
+  const carBeamGeo = new THREE.PlaneGeometry(2.1, 1.2);
 
   const carPaletteMats = [
-    { color: '#f0c94b', emissive: '#6b4a12' },
-    { color: '#2678c9', emissive: '#123d69' },
-    { color: '#e84b3c', emissive: '#641c16' },
-    { color: '#e7e0d1', emissive: '#625b4b' },
-    { color: '#3c9b68', emissive: '#174a2d' },
-    { color: '#d27b38', emissive: '#623412' },
-    { color: '#a9b5c2', emissive: '#46505c' },
+    { color: '#f2ca44', emissive: '#6b4a12' },
+    { color: '#2174cf', emissive: '#123d69' },
+    { color: '#e64538', emissive: '#641c16' },
+    { color: '#f0eae0', emissive: '#625b4b' },
+    { color: '#339e68', emissive: '#174a2d' },
+    { color: '#de7930', emissive: '#623412' },
+    { color: '#9eaec0', emissive: '#46505c' },
   ].map((paint) => {
     const mat = new THREE.MeshStandardMaterial({
       color: paint.color,
       emissive: paint.emissive,
-      emissiveIntensity: 0.12,
-      roughness: 0.52,
-      metalness: 0.08,
+      emissiveIntensity: 0.08,
+      roughness: 0.26,
+      metalness: 0.42,
     });
     mat.name = 'mf-car-paint';
     return mat;
   });
 
   const glassMaterial = new THREE.MeshStandardMaterial({
-    color: '#526b78',
-    emissive: '#203746',
-    emissiveIntensity: 0.08,
-    roughness: 0.22,
-    metalness: 0.12,
+    color: '#2e4e63',
+    emissive: '#28526e',
+    emissiveIntensity: 0.1,
+    roughness: 0.1,
+    metalness: 0.72,
   });
   glassMaterial.name = 'mf-car-glass';
-  const tireMaterial = new THREE.MeshStandardMaterial({ color: '#25282b', roughness: 0.95 });
-  const headlampMaterial = new THREE.MeshBasicMaterial({ color: '#fff0c4', transparent: true, opacity: 0.12 });
+  const tireMaterial = new THREE.MeshStandardMaterial({ color: '#1f2326', roughness: 0.92 });
+  const rimMaterial = new THREE.MeshStandardMaterial({ color: '#cfd6dc', roughness: 0.25, metalness: 0.8 });
+  const headlampMaterial = new THREE.MeshBasicMaterial({ color: '#fff6cc', transparent: true, opacity: 0.18 });
   headlampMaterial.name = 'mf-car-headlamp';
   const taillampMaterial = new THREE.MeshBasicMaterial({ color: '#ff3028' });
+  const carShadowMat = new THREE.MeshBasicMaterial({
+    color: '#000000',
+    map: textures?.softShadowMap || null,
+    transparent: true,
+    opacity: 0.46,
+    depthWrite: false,
+  });
+  const headlightConeMat = new THREE.MeshBasicMaterial({
+    color: '#ffe9a8',
+    map: textures?.lampGlowMap || null,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  headlightConeMat.name = 'mf-car-headlight-cone';
 
   const trafficVehicles = [];
   const routeGroups = []; // Pre-grouped once (zero per-frame Map allocation!).
@@ -191,29 +214,52 @@ export function addTrafficSystem(scene, innerIslandPoints) {
       const car = new THREE.Group();
       const bodyMaterial = carPaletteMats[Math.floor(random() * carPaletteMats.length)];
       const body = new THREE.Mesh(carBodyGeo, bodyMaterial);
-      body.position.y = 0.62;
+      body.position.y = 0.58;
+      body.castShadow = true;
       car.add(body);
+      const hood = new THREE.Mesh(carHoodGeo, bodyMaterial);
+      hood.position.set(0.84, 0.9, 0);
+      hood.rotation.z = -0.14;
+      car.add(hood);
       const cabin = new THREE.Mesh(carCabinGeo, glassMaterial);
-      cabin.position.set(-0.08, 1.19, 0);
+      cabin.position.set(-0.08, 1.15, 0);
+      cabin.castShadow = true;
       car.add(cabin);
+      const roof = new THREE.Mesh(carRoofGeo, bodyMaterial);
+      roof.position.set(-0.1, 1.44, 0);
+      car.add(roof);
       const wheels = [];
-      [-0.78, 0.78].forEach((x) =>
-        [-0.55, 0.55].forEach((z) => {
+      [-0.8, 0.8].forEach((x) =>
+        [-0.56, 0.56].forEach((z) => {
           const wheel = new THREE.Mesh(carWheelGeo, tireMaterial);
           wheel.rotation.x = Math.PI / 2;
-          wheel.position.set(x, 0.32, z);
+          wheel.position.set(x, 0.3, z);
           car.add(wheel);
+          const hub = new THREE.Mesh(carHubGeo, rimMaterial);
+          hub.rotation.x = Math.PI / 2;
+          hub.position.set(x, 0.3, z);
+          car.add(hub);
           wheels.push(wheel);
         })
       );
-      [-0.43, 0.43].forEach((z) => {
+      [-0.44, 0.44].forEach((z) => {
         const frontLamp = new THREE.Mesh(carLampGeo, headlampMaterial);
-        frontLamp.position.set(1.29, 0.66, z);
+        frontLamp.position.set(1.3, 0.62, z);
         car.add(frontLamp);
         const rearLamp = new THREE.Mesh(carLampGeo, taillampMaterial);
-        rearLamp.position.set(-1.29, 0.66, z);
+        rearLamp.position.set(-1.3, 0.62, z);
         car.add(rearLamp);
       });
+      // Soft contact shadow blob & subtle night headlight glow pool.
+      const blob = new THREE.Mesh(carShadowGeo, carShadowMat);
+      blob.rotation.x = -Math.PI / 2;
+      blob.position.set(0, 0.08, 0);
+      car.add(blob);
+      const beam = new THREE.Mesh(carBeamGeo, headlightConeMat);
+      beam.rotation.x = -Math.PI / 2;
+      beam.position.set(2.35, 0.11, 0);
+      car.add(beam);
+
       car.scale.set(0.78, 0.9, 0.72);
       const progress = route.safeStart + random() * (route.safeEnd - route.safeStart);
       const lateralJitter = (random() - 0.5) * 0.08;
