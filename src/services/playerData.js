@@ -326,3 +326,181 @@ export async function confirmGovernmentJob(jobId, fa = true) {
   return { ok: true, data };
 }
 
+export const STORE_CATEGORIES = [
+  { id: 'jewelry', labelFa: 'جواهرات', labelEn: 'Jewelry' },
+  { id: 'mobile', labelFa: 'موبایل فروشی', labelEn: 'Mobile Store' },
+  { id: 'fashion', labelFa: 'بوتیک لباس', labelEn: 'Fashion Boutique' },
+  { id: 'auto_parts', labelFa: 'لوازم خودرو', labelEn: 'Auto Parts' },
+  { id: 'grocery', labelFa: 'مواد غذایی', labelEn: 'Grocery' },
+];
+
+export const STORE_JOB_TYPES = [
+  {
+    id: 'regular_store',
+    titleFa: 'فروشگاه معمولی',
+    titleEn: 'Regular Store',
+    licenseFee: 1000,
+    requiredCapital: 50000,
+    image: '/management/job-store.jpg',
+    unitHintFa: 'برای خرید روی سازه شاپ کلیک می‌کنید و واحد مورد نظر را خرید می‌کنید.',
+    unitHintEn: 'Click the Shop building on the map to purchase a unit.',
+  },
+  {
+    id: 'gun_shop',
+    titleFa: 'گان شاپ',
+    titleEn: 'Gun Shop',
+    licenseFee: 2000,
+    requiredCapital: 50000,
+    image: '/management/job-gunshop.jpg',
+    unitHintFa: 'برای خرید روی سازه گان شاپ کلیک می‌کنید و واحد مورد نظر را خرید می‌کنید.',
+    unitHintEn: 'Click the Gun Shop building on the map to purchase a unit.',
+  },
+];
+
+function isGunShopUnit(unit, buildingLookup) {
+  const b = unit.building || buildingLookup.get(unit.building_id) || null;
+  const bType = String(b?.building_type || '').toLowerCase();
+  const bName = String(b?.name || '').toLowerCase();
+  const use = String(unit.property_use || '').toLowerCase();
+  return (
+    use === 'gun_shop' ||
+    bType === 'gunshop' ||
+    bType === 'gun_shop' ||
+    bName.includes('gun') ||
+    bName.includes('گان')
+  );
+}
+
+export async function loadStoreJobInquiry(userId, residentialCatalog = []) {
+  if (!supabase || !userId) {
+    return {
+      shopUnits: [],
+      gunShopUnits: [],
+      walletBalance: 0,
+      registeredStores: [],
+      storeTableReady: false,
+      loaded: false,
+    };
+  }
+
+  const buildingLookup = new Map((residentialCatalog || []).map((b) => [b.id, b]));
+
+  const [unitsRes, ecoRes, storesRes] = await Promise.all([
+    supabase
+      .from('residential_units')
+      .select('id,building_id,unit_number,floor_number,price,property_use,business_label,building:residential_buildings(name,building_type,building_number)')
+      .eq('owner_id', userId),
+    supabase.rpc('get_player_economy_snapshot'),
+    supabase
+      .from('player_store_jobs')
+      .select('id,store_type,store_name,category,unit_id,license_fee,status,created_at')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false }),
+  ]);
+
+  let unitRows = unitsRes.data || [];
+  if (unitsRes.error) {
+    // Fallback if business_label column or FK alias isn't exposed.
+    const fb = await supabase
+      .from('residential_units')
+      .select('id,building_id,unit_number,floor_number,price,property_use')
+      .eq('owner_id', userId);
+    unitRows = fb.data || [];
+  }
+
+  const storeTableReady = !storesRes.error;
+  const registeredStores = storeTableReady ? (storesRes.data || []) : [];
+  const usedUnitIds = new Set(registeredStores.map((s) => s.unit_id));
+
+  const missingBuildingIds = [
+    ...new Set(unitRows.filter((u) => !u.building && u.building_id && !buildingLookup.has(u.building_id)).map((u) => u.building_id)),
+  ];
+  if (missingBuildingIds.length) {
+    const { data: extra } = await supabase
+      .from('residential_buildings')
+      .select('id,name,building_type,building_number')
+      .in('id', missingBuildingIds);
+    (extra || []).forEach((b) => buildingLookup.set(b.id, b));
+  }
+
+  const vacantUnits = unitRows.filter((u) => {
+    const hasLabel = Boolean(u.business_label && String(u.business_label).trim());
+    return !hasLabel && !usedUnitIds.has(u.id);
+  });
+
+  const shopUnits = [];
+  const gunShopUnits = [];
+  for (const u of vacantUnits) {
+    const b = u.building || buildingLookup.get(u.building_id) || null;
+    const use = String(u.property_use || '').toLowerCase();
+    const gun = isGunShopUnit(u, buildingLookup);
+    const label = `${b?.name || 'Building'} · واحد ${u.unit_number} (طبقه ${u.floor_number})`;
+    const normalized = { id: u.id, label, labelEn: `${b?.name || 'Building'} · Unit ${u.unit_number}`, unitNumber: u.unit_number, floor: u.floor_number };
+    if (gun) {
+      gunShopUnits.push(normalized);
+    } else if (use === 'shop' || use === 'commercial') {
+      shopUnits.push(normalized);
+    }
+  }
+
+  const walletBalance = Number(ecoRes.data?.wallet_balance ?? 0) || 0;
+
+  return {
+    shopUnits,
+    gunShopUnits,
+    walletBalance,
+    registeredStores,
+    storeTableReady,
+    loaded: true,
+  };
+}
+
+export async function registerStoreJob({ storeType, storeName, category = null, unitId }, fa = true) {
+  if (!supabase) {
+    return { ok: false, error: fa ? 'اتصال به سرور برقرار نیست.' : 'Server unavailable.' };
+  }
+  const requestId = (typeof crypto !== 'undefined' && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
+  const { data, error } = await supabase.rpc('register_store_job_wallet_v1', {
+    p_store_type: storeType,
+    p_store_name: String(storeName || '').trim(),
+    p_category: storeType === 'regular_store' ? category : null,
+    p_unit_id: unitId,
+    p_request_id: requestId,
+  });
+
+  if (error) {
+    const raw = String(error.message || '');
+    const mapFa = {
+      AUTH_REQUIRED: 'ابتدا وارد حساب کاربری خود شوید.',
+      INVALID_STORE_TYPE: 'نوع فروشگاه نامعتبر است.',
+      INVALID_STORE_NAME: 'نام فروشگاه باید بین ۲ تا ۴۸ کاراکتر باشد.',
+      INVALID_STORE_CATEGORY: 'لطفاً حوزه فروش را انتخاب کنید.',
+      UNIT_REQUIRED: 'لطفاً یک واحد خالی انتخاب کنید.',
+      UNIT_NOT_OWNED: 'این واحد متعلق به حساب شما نیست.',
+      UNIT_NOT_VACANT: 'این واحد قبلاً برای کسب‌وکار دیگری ثبت شده است.',
+      SHOP_UNIT_REQUIRED: 'برای فروشگاه معمولی باید یک واحد خالی در سازه شاپ داشته باشید.',
+      GUN_SHOP_UNIT_REQUIRED: 'برای گان شاپ باید یک واحد خالی در سازه گان شاپ داشته باشید.',
+      CAPITAL_REQUIREMENT_NOT_MET: 'موجودی حساب شما کمتر از حداقل ۵۰,۰۰۰ دلار سرمایه مورد نیاز است.',
+      NOT_ENOUGH_CASH: 'موجودی حساب برای پرداخت هزینه مجوز کافی نیست.',
+      WALLET_NOT_FOUND: 'کیف‌پول بازیکن در سرور یافت نشد.',
+    };
+    const matched = Object.keys(mapFa).find((k) => raw.includes(k));
+    if (matched) return { ok: false, error: fa ? mapFa[matched] : matched };
+    if (raw.toLowerCase().includes('could not find the function')) {
+      return {
+        ok: false,
+        error: fa
+          ? 'ثبت فروشگاه هنوز در سرور فعال نشده است (فایل 20261223093000_store_jobs_registration_v1.sql را روی Supabase اجرا کنید).'
+          : 'Run migration 20261223093000_store_jobs_registration_v1.sql on Supabase first.',
+      };
+    }
+    return { ok: false, error: raw };
+  }
+
+  return { ok: true, data };
+}
+
+

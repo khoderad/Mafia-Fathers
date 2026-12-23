@@ -5,6 +5,8 @@ import { supabase } from './supabaseClient';
 import AuthGate, { ResetPassword } from './AuthGate.jsx';
 import {
   GOVERNMENT_JOBS,
+  STORE_CATEGORIES,
+  STORE_JOB_TYPES,
   confirmGovernmentJob,
   formatMoney,
   loadEconomySnapshot,
@@ -12,7 +14,9 @@ import {
   loadJobSummary,
   loadOwnedProperties,
   loadOwnedVehicles,
+  loadStoreJobInquiry,
   propertyUseLabel,
+  registerStoreJob,
   vehicleStatusLabel,
 } from './services/playerData.js';
 import './nexora-login.css';
@@ -49,6 +53,15 @@ export default function LandscapePreview() {
   const [jobInquiryLoading, setJobInquiryLoading] = useState(false);
   const [jobConfirmBusy, setJobConfirmBusy] = useState(false);
   const [jobNotice, setJobNotice] = useState(null);
+  const [selectedStoreType, setSelectedStoreType] = useState('regular_store');
+  const [storeName, setStoreName] = useState('');
+  const [storeCategory, setStoreCategory] = useState('jewelry');
+  const [selectedStoreUnitId, setSelectedStoreUnitId] = useState('');
+  const [acceptedStoreTerms, setAcceptedStoreTerms] = useState(false);
+  const [storeInquiry, setStoreInquiry] = useState(null);
+  const [storeInquiryLoading, setStoreInquiryLoading] = useState(false);
+  const [storeConfirmBusy, setStoreConfirmBusy] = useState(false);
+  const [storeNotice, setStoreNotice] = useState(null);
   const [ownedProperties, setOwnedProperties] = useState([]);
   const [propertiesLoading, setPropertiesLoading] = useState(false);
   const [propertiesError, setPropertiesError] = useState('');
@@ -389,6 +402,66 @@ export default function LandscapePreview() {
     await Promise.all([refreshJobInquiry(), refreshEconomyAndJobs()]);
   }
 
+  async function refreshStoreInquiry() {
+    const userId = chatSession?.user?.id;
+    if (!supabase || !userId) {
+      setStoreInquiry(null);
+      return;
+    }
+    setStoreInquiryLoading(true);
+    const inq = await loadStoreJobInquiry(userId, residentialCatalog);
+    setStoreInquiry(inq);
+    const pool = selectedStoreType === 'gun_shop' ? inq.gunShopUnits : inq.shopUnits;
+    setSelectedStoreUnitId((prev) => (pool.some((u) => u.id === prev) ? prev : (pool[0]?.id || '')));
+    setStoreInquiryLoading(false);
+  }
+
+  async function handleConfirmStoreJob() {
+    if (!acceptedStoreTerms || storeConfirmBusy) return;
+    if (!chatSession?.user?.id) {
+      setStoreNotice({ type: 'error', text: fa ? 'برای ثبت فروشگاه ابتدا وارد حساب کاربری شوید.' : 'Sign in first.' });
+      return;
+    }
+    if (storeName.trim().length < 2) {
+      setStoreNotice({ type: 'error', text: fa ? 'لطفاً نام معتبر (حداقل ۲ کاراکتر) وارد کنید.' : 'Enter a valid name (min 2 chars).' });
+      return;
+    }
+    const pool = selectedStoreType === 'gun_shop' ? (storeInquiry?.gunShopUnits || []) : (storeInquiry?.shopUnits || []);
+    const chosenUnitId = pool.some((u) => u.id === selectedStoreUnitId) ? selectedStoreUnitId : (pool[0]?.id || '');
+    if (!chosenUnitId) {
+      setStoreNotice({
+        type: 'error',
+        text: selectedStoreType === 'gun_shop'
+          ? (fa ? 'ابتدا یک واحد خالی در سازه گان شاپ خریداری کنید.' : 'Buy a vacant Gun Shop unit first.')
+          : (fa ? 'ابتدا یک واحد خالی در سازه شاپ خریداری کنید.' : 'Buy a vacant Shop unit first.'),
+      });
+      return;
+    }
+    setStoreConfirmBusy(true);
+    setStoreNotice(null);
+    const res = await registerStoreJob({
+      storeType: selectedStoreType,
+      storeName: storeName.trim(),
+      category: selectedStoreType === 'regular_store' ? storeCategory : null,
+      unitId: chosenUnitId,
+    }, fa);
+    setStoreConfirmBusy(false);
+    if (!res.ok) {
+      setStoreNotice({ type: 'error', text: res.error });
+      return;
+    }
+    const fee = selectedStoreType === 'gun_shop' ? 2000 : 1000;
+    setStoreNotice({
+      type: 'success',
+      text: fa
+        ? `شغل «${storeName.trim()}» با موفقیت ثبت شد و مبلغ ${formatMoney(fee, true)} دلار هزینه مجوز کسر گردید.`
+        : `"${storeName.trim()}" registered. $${fee.toLocaleString('en-US')} license fee deducted.`,
+    });
+    setStoreName('');
+    setAcceptedStoreTerms(false);
+    await Promise.all([refreshStoreInquiry(), refreshEconomyAndJobs(), refreshOwnedProperties()]);
+  }
+
   useEffect(() => {
     if (!chatSession?.user?.id) {
       setOwnedProperties([]);
@@ -396,6 +469,7 @@ export default function LandscapePreview() {
       setEconomySnapshot(null);
       setJobSummary(null);
       setJobInquiry(null);
+      setStoreInquiry(null);
       return;
     }
     refreshOwnedProperties();
@@ -407,14 +481,26 @@ export default function LandscapePreview() {
   useEffect(() => {
     if (myJobOpen) {
       setJobNotice(null);
+      setStoreNotice(null);
       setAcceptedGovTerms(false);
+      setAcceptedStoreTerms(false);
       if (chatSession?.user?.id) {
         refreshJobInquiry();
+        refreshStoreInquiry();
         refreshEconomyAndJobs();
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [myJobOpen]);
+
+  useEffect(() => {
+    if (!myJobOpen || jobPortalTab !== 'store' || !chatSession?.user?.id) return;
+    if (storeInquiry) {
+      const pool = selectedStoreType === 'gun_shop' ? storeInquiry.gunShopUnits : storeInquiry.shopUnits;
+      setSelectedStoreUnitId((prev) => (pool.some((u) => u.id === prev) ? prev : (pool[0]?.id || '')));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedStoreType, jobPortalTab, myJobOpen]);
 
   useEffect(() => {
     if (myPropertiesOpen && chatSession?.user?.id) refreshOwnedProperties();
@@ -1101,37 +1187,167 @@ export default function LandscapePreview() {
                 </footer>
               </>
             );
-          })() : (
-            <div className="nx-job-store-tab">
-              {jobLoading ? (
-                <p className="mf-mini-status">{fa ? 'در حال دریافت اطلاعات…' : 'Loading…'}</p>
-              ) : !chatSession ? (
-                <p className="mf-mini-status">{fa ? 'برای مشاهده مشاغل غیردولتی و پاره‌وقت وارد حساب شوید.' : 'Sign in to view store and part-time jobs.'}</p>
-              ) : (
-                <>
-                  <div className="mf-mini-stat-grid">
-                    <div className="mf-mini-stat-box">
-                      <small>{fa ? 'تسک پاره‌وقت امروز' : 'Part-time Today'}</small>
-                      <strong>{`${formatMoney(jobSummary?.completedToday ?? 0, fa)} / ${formatMoney(jobSummary?.dailyLimit ?? 10, fa)}`}</strong>
-                    </div>
-                    <div className="mf-mini-stat-box">
-                      <small>{fa ? 'شغل‌های فعال پاره‌وقت' : 'Active Part-time'}</small>
-                      <strong>{formatMoney(jobSummary?.partTimeJobs?.length ?? 0, fa)}</strong>
+          })() : (() => {
+            const isSignedIn = Boolean(chatSession?.user?.id);
+            const activeStore = STORE_JOB_TYPES.find((s) => s.id === selectedStoreType) || STORE_JOB_TYPES[0];
+            const isGun = activeStore.id === 'gun_shop';
+            const unitPool = isGun ? (storeInquiry?.gunShopUnits || []) : (storeInquiry?.shopUnits || []);
+            const hasVacantUnit = unitPool.length > 0;
+            const walletBal = Number(storeInquiry?.walletBalance ?? economySnapshot?.wallet_balance ?? 0);
+            const feeOk = walletBal >= activeStore.licenseFee;
+            const capitalOk = walletBal >= activeStore.requiredCapital;
+            const canSubmit = isSignedIn && acceptedStoreTerms && !storeConfirmBusy && storeName.trim().length >= 2 && hasVacantUnit && feeOk && capitalOk;
+
+            return (
+              <div className="nx-store-tab">
+                {/* Two boxes in one row */}
+                <div className="nx-store-choices">
+                  {STORE_JOB_TYPES.map((st) => {
+                    const selected = selectedStoreType === st.id;
+                    return (
+                      <button
+                        type="button"
+                        key={st.id}
+                        className={`nx-store-box ${selected ? 'is-selected' : ''}`}
+                        onClick={() => {
+                          setSelectedStoreType(st.id);
+                          setStoreNotice(null);
+                          setAcceptedStoreTerms(false);
+                        }}
+                      >
+                        <span className="nx-store-box-media">
+                          <img src={st.image} alt={fa ? st.titleFa : st.titleEn} />
+                        </span>
+                        <span className="nx-store-box-foot">
+                          <b>{fa ? st.titleFa : st.titleEn}</b>
+                          <small>{fa ? `مجوز: ${formatMoney(st.licenseFee, true)} دلار` : `Fee: $${st.licenseFee.toLocaleString('en-US')}`}</small>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Selected store form below */}
+                <div className="nx-store-form-card">
+                  <div className="nx-store-form-head">
+                    <img src={activeStore.image} alt="" className="nx-store-form-thumb" />
+                    <div className="nx-store-form-fields">
+                      <h3>{fa ? activeStore.titleFa : activeStore.titleEn}</h3>
+                      <div className={`nx-store-input-grid ${isGun ? 'is-single' : ''}`}>
+                        <label>
+                          <span>{isGun ? (fa ? 'نام گان شاپ:' : 'Gun shop name:') : (fa ? 'نام فروشگاه:' : 'Store name:')}</span>
+                          <input
+                            type="text"
+                            maxLength={48}
+                            value={storeName}
+                            onChange={(e) => setStoreName(e.target.value)}
+                            placeholder={isGun ? (fa ? 'مثلاً: آرموری نکسورا' : 'e.g. Nexora Armory') : (fa ? 'مثلاً: بوتیک راد' : 'e.g. Rad Boutique')}
+                          />
+                        </label>
+                        {!isGun && (
+                          <label>
+                            <span>{fa ? 'حوزه فروش:' : 'Category:'}</span>
+                            <select value={storeCategory} onChange={(e) => setStoreCategory(e.target.value)}>
+                              {STORE_CATEGORIES.map((cat) => (
+                                <option key={cat.id} value={cat.id}>{fa ? cat.labelFa : cat.labelEn}</option>
+                              ))}
+                            </select>
+                          </label>
+                        )}
+                      </div>
                     </div>
                   </div>
-                  {jobSummary?.partTimeJobs?.length > 0 ? (
+
+                  {/* Live requirements / inquiries */}
+                  <div className="nx-job-reqs nx-store-reqs">
+                    <div className="nx-job-req-row">
+                      <span>• {isGun ? (fa ? 'داشتن یک واحد در گان شاپ' : 'Own a vacant Gun Shop unit') : (fa ? 'داشتن یک واحد در شاپ' : 'Own a vacant Shop unit')}</span>
+                      {!isSignedIn ? (
+                        <em className="is-pending">{fa ? 'نیاز به ورود' : 'Sign in'}</em>
+                      ) : storeInquiryLoading ? (
+                        <em className="is-pending">{fa ? 'در حال استعلام…' : 'Checking…'}</em>
+                      ) : hasVacantUnit ? (
+                        <em className="is-ok">{fa ? `تایید شده (${formatMoney(unitPool.length, true)} واحد) ✓` : `Verified (${unitPool.length}) ✓`}</em>
+                      ) : (
+                        <em className="is-missing">{fa ? 'واحد خالی یافت نشد ✕' : 'No vacant unit ✕'}</em>
+                      )}
+                    </div>
+                    <p className="nx-store-unit-hint">({fa ? activeStore.unitHintFa : activeStore.unitHintEn})</p>
+
+                    {hasVacantUnit && (
+                      <label className="nx-store-unit-select">
+                        <span>{fa ? 'انتخاب واحد:' : 'Select unit:'}</span>
+                        <select value={selectedStoreUnitId} onChange={(e) => setSelectedStoreUnitId(e.target.value)}>
+                          {unitPool.map((u) => (
+                            <option key={u.id} value={u.id}>{fa ? u.label : u.labelEn}</option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+
+                    <div className="nx-job-req-row">
+                      <span>• {fa ? `${formatMoney(activeStore.licenseFee, true)} دلار هزینه مجوز (هنگام تأیید از حساب کم می‌شود)` : `$${activeStore.licenseFee.toLocaleString('en-US')} license fee (deducted on confirm)`}</span>
+                      {!isSignedIn ? (
+                        <em className="is-pending">{fa ? 'نیاز به ورود' : 'Sign in'}</em>
+                      ) : feeOk ? (
+                        <em className="is-ok">{fa ? 'موجودی کافی ✓' : 'Sufficient ✓'}</em>
+                      ) : (
+                        <em className="is-missing">{fa ? 'موجودی ناکافی ✕' : 'Insufficient ✕'}</em>
+                      )}
+                    </div>
+
+                    <div className="nx-job-req-row">
+                      <span>• {fa ? '۵۰٬۰۰۰ دلار سرمایه (فقط استعلام گرفته می‌شود)' : '$50,000 capital (inquiry only)'}</span>
+                      {!isSignedIn ? (
+                        <em className="is-pending">{fa ? 'نیاز به ورود' : 'Sign in'}</em>
+                      ) : capitalOk ? (
+                        <em className="is-ok">{fa ? `تایید شده ($${walletBal.toLocaleString('en-US')}) ✓` : `Verified ($${walletBal.toLocaleString('en-US')}) ✓`}</em>
+                      ) : (
+                        <em className="is-missing">{fa ? `کمتر از حد مجاز ($${walletBal.toLocaleString('en-US')}) ✕` : `Below $50,000 ✕`}</em>
+                      )}
+                    </div>
+                  </div>
+
+                  {storeInquiry?.registeredStores?.length > 0 && (
                     <div className="mf-mini-chip-row">
-                      {jobSummary.partTimeJobs.map((j, idx) => (
-                        <span className="mf-mini-chip" key={j.job_id || j.id || idx}>{j.title || j.job_id || (fa ? 'شغل پاره‌وقت' : 'Part-time')}</span>
+                      {storeInquiry.registeredStores.map((s) => (
+                        <span className="mf-mini-chip" key={s.id}>
+                          {s.store_type === 'gun_shop' ? '🔫 ' : '🏪 '}{s.store_name}
+                        </span>
                       ))}
                     </div>
-                  ) : (
-                    <p className="mf-mini-status">{fa ? 'بخش مشاغل فروشگاه و غیردولتی در مرحله بعدی تکمیل می‌شود. هم‌اکنون می‌توانید از تب «دولتی» شغل اصلی خود را بررسی کنید.' : 'Store & non-government job listings will be expanded next.'}</p>
                   )}
-                </>
-              )}
-            </div>
-          )}
+
+                  {storeNotice && (
+                    <div className={`nx-job-notice ${storeNotice.type === 'success' ? 'is-ok' : 'is-err'}`} role="status">
+                      {storeNotice.text}
+                    </div>
+                  )}
+
+                  <footer className="nx-job-footer">
+                    <label className="nx-job-terms-check">
+                      <input
+                        type="checkbox"
+                        checked={acceptedStoreTerms}
+                        onChange={(e) => setAcceptedStoreTerms(e.target.checked)}
+                      />
+                      <span>{fa ? 'موارد بالا را قبول دارم' : 'I accept the terms above'}</span>
+                    </label>
+                    <button
+                      type="button"
+                      className="nx-job-confirm-btn"
+                      disabled={!canSubmit}
+                      onClick={handleConfirmStoreJob}
+                    >
+                      {storeConfirmBusy
+                        ? (fa ? 'در حال ثبت…' : 'SUBMITTING…')
+                        : (fa ? `تأیید (${activeStore.titleFa})` : `CONFIRM (${activeStore.titleEn})`)}
+                    </button>
+                  </footer>
+                </div>
+              </div>
+            );
+          })()}
         </section>
       </div>}
 

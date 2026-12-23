@@ -3290,3 +3290,154 @@
   .landscape-preview-app .nx-admin-launch-btn{height:18px!important;font-size:7px!important}
 }
 
+/* =========================================================================
+   My Job -> Store tab (Regular Store & Gun Shop)
+   ========================================================================= */
+.landscape-preview-app .nx-store-tab{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:7px!important;
+}
+.landscape-preview-app .nx-store-choices{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:8px!important;
+}
+.landscape-preview-app .nx-store-box{
+  box-sizing:border-box!important;
+  padding:0!important;
+  margin:0!important;
+  overflow:hidden!important;
+  border-radius:12px!important;
+  border:1px solid rgba(185,226,255,.3)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(10,24,40,.34))!important;
+  display:flex!important;
+  flex-direction:column!important;
+  cursor:pointer!important;
+  transition:border-color .14s ease,box-shadow .14s ease,transform .12s ease!important;
+}
+.landscape-preview-app .nx-store-box.is-selected{
+  border-color:rgba(120,218,255,.92)!important;
+  box-shadow:0 0 0 1px rgba(100,210,255,.45),0 6px 16px rgba(0,0,0,.25)!important;
+}
+.landscape-preview-app .nx-store-box-media{
+  display:block!important;
+  width:100%!important;
+  height:72px!important;
+  overflow:hidden!important;
+  background:rgba(8,20,34,.5)!important;
+}
+.landscape-preview-app .nx-store-box-media img{
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  display:block!important;
+}
+.landscape-preview-app .nx-store-box-foot{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:6px!important;
+  padding:5px 9px!important;
+  background:rgba(8,20,36,.36)!important;
+  border-top:1px solid rgba(255,255,255,.18)!important;
+}
+.landscape-preview-app .nx-store-box-foot b{
+  font-size:10.5px!important;
+  font-weight:900!important;
+  color:#ffffff!important;
+  white-space:nowrap!important;
+}
+.landscape-preview-app .nx-store-box-foot small{
+  font-size:7.6px!important;
+  font-weight:800!important;
+  color:#8be8ff!important;
+  white-space:nowrap!important;
+}
+
+.landscape-preview-app .nx-store-form-card{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:6px!important;
+  padding:8px 10px!important;
+  border-radius:12px!important;
+  border:1px solid rgba(155,222,255,.34)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(8,20,36,.38))!important;
+}
+.landscape-preview-app .nx-store-form-head{
+  display:flex!important;
+  align-items:center!important;
+  gap:10px!important;
+}
+.landscape-preview-app .nx-store-form-thumb{
+  flex:0 0 88px!important;
+  width:88px!important;
+  height:56px!important;
+  object-fit:cover!important;
+  border-radius:8px!important;
+  border:1px solid rgba(185,226,255,.34)!important;
+}
+.landscape-preview-app .nx-store-form-fields{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:4px!important;
+}
+.landscape-preview-app .nx-store-form-fields h3{
+  margin:0!important;
+  font-size:11.5px!important;
+  font-weight:900!important;
+  color:#ffffff!important;
+}
+.landscape-preview-app .nx-store-input-grid{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:7px!important;
+}
+.landscape-preview-app .nx-store-input-grid.is-single{
+  grid-template-columns:1fr!important;
+}
+.landscape-preview-app .nx-store-input-grid label,
+.landscape-preview-app .nx-store-unit-select{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:2px!important;
+  font-size:7.6px!important;
+  font-weight:700!important;
+  color:#cde8ff!important;
+}
+.landscape-preview-app .nx-store-input-grid input,
+.landscape-preview-app .nx-store-input-grid select,
+.landscape-preview-app .nx-store-unit-select select{
+  height:27px!important;
+  padding:0 8px!important;
+  box-sizing:border-box!important;
+  border-radius:8px!important;
+  border:1px solid rgba(125,216,255,.38)!important;
+  background:rgba(6,18,34,.56)!important;
+  color:#ffffff!important;
+  font-size:9px!important;
+}
+.landscape-preview-app .nx-store-input-grid select option,
+.landscape-preview-app .nx-store-unit-select select option{
+  background:#0d2138!important;
+  color:#ffffff!important;
+}
+.landscape-preview-app .nx-store-reqs{gap:3px!important;padding:5px 7px!important}
+.landscape-preview-app .nx-store-unit-hint{
+  margin:0!important;
+  font-size:6.8px!important;
+  color:#b9d8f0!important;
+  line-height:1.3!important;
+}
+@media(max-height:430px){
+  .landscape-preview-app .nx-store-box-media{height:52px!important}
+  .landscape-preview-app .nx-store-form-thumb{flex:0 0 74px!important;width:74px!important;height:46px!important}
+  .landscape-preview-app .nx-store-form-card{padding:6px 8px!important;gap:4.5px!important}
+}
+@media(max-width:600px){
+  .landscape-preview-app .nx-store-input-grid{grid-template-columns:1fr!important}
+  .landscape-preview-app .nx-store-form-thumb{display:none!important}
+}
+
