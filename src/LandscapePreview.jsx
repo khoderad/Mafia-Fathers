@@ -150,14 +150,25 @@ export default function LandscapePreview() {
         return;
       }
       const userId = chatSession.user.id;
-      const [{ data: profile }, { data: membership, error: membershipError }] = await Promise.all([
+      let [{ data: profile }, { data: membership, error: membershipError }] = await Promise.all([
         supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
         supabase.from('family_memberships').select('family_id,role').eq('user_id', userId).maybeSingle()
       ]);
       if (!alive) return;
       const meta = chatSession.user.user_metadata || {};
+      if (!profile) {
+        const suggested = (meta.username || chatSession.user.email?.split('@')[0] || 'Player')
+          .replace(/[^A-Za-z0-9_]/g, '').slice(0, 24) || 'Player';
+        const { data: created, error: createError } = await supabase
+          .from('profiles')
+          .insert({ id: userId, username: suggested, family_name: meta.family_name || 'New Family' })
+          .select('*')
+          .maybeSingle();
+        if (!createError && created) profile = created;
+      }
+      if (!alive) return;
       setChatProfile({
-        ...(profile || { id: userId, username: chatSession.user.email?.split('@')[0] || 'PLAYER' }),
+        ...(profile || { id: userId, username: meta.username || chatSession.user.email?.split('@')[0] || 'PLAYER' }),
         avatar_url: profile?.avatar_url || meta.avatar_url || null,
       });
       if (membershipError) {
