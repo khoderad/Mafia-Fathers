@@ -486,71 +486,185 @@ export default function LandscapePreview() {
           </div>
         </div>
       </div>}
-      <section className="mf-preview-player-hud" aria-label={fa?'اطلاعات بازیکن و دارایی‌ها':'Player and resources'}>
-        <div className="mf-preview-profile-card">
-          <div className="mf-preview-avatar" aria-hidden="true">
-            <svg viewBox="0 0 100 100" role="img">
-              <defs>
-                <linearGradient id="mfAvatarBg" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#80d8ff"/><stop offset="1" stopColor="#07508e"/></linearGradient>
-                <linearGradient id="mfSkin" x1="0" y1="0" x2="0.8" y2="1"><stop stopColor="#f4c49b"/><stop offset="1" stopColor="#a85d3e"/></linearGradient>
-              </defs>
-              <circle cx="50" cy="50" r="49" fill="url(#mfAvatarBg)"/>
-              <path d="M12 100c4-21 17-31 38-31s34 10 38 31" fill="#17283c"/>
-              <path d="M31 39c0-19 9-29 20-29 15 0 23 12 21 31l-5 23c-4 9-11 14-18 14S35 69 32 58z" fill="url(#mfSkin)"/>
-              <path d="M27 43C21 18 39 5 54 7c19 1 27 17 20 39l-5-13-8-10c-9 8-20 10-34 9z" fill="#151a20"/>
-              <path d="M30 46c5-7 14-8 22-4 7-5 17-4 21 3l-3 11c-6 2-12 1-18-3-7 4-14 5-21 1z" fill="#171c24"/>
-              <path d="M31 59c3 17 12 25 20 25 10 0 18-9 21-25-7 6-14 8-21 7-7 1-14-1-20-7z" fill="#25252a"/>
-              <path d="M34 46h16l-2 10H35zM53 46h15l-1 10H54z" fill="#080e18" stroke="#90cfff" strokeWidth="2"/>
-              <path d="M49 49h5" stroke="#9bdcff" strokeWidth="3"/>
-              <path d="M43 69c5 4 11 4 16 0" fill="none" stroke="#e9b18a" strokeWidth="2"/>
-            </svg>
-          </div>
-          <div className="mf-preview-profile-info" dir="ltr">
-            <div className="mf-preview-profile-top">
-              <strong>{chatProfile?.username || 'MOHAMMAD'}</strong>
-              <span className="mf-preview-player-level">1</span>
-            </div>
-            <div className="mf-preview-profile-meta">
-              <span>{chatFamily?.name || 'FAMILY'}</span><i> - </i><span>{jobSummary?.regularJob?.title || jobSummary?.savedCareer?.title || (fa?'آزاد':'FREE')}</span>
-            </div>
-          </div>
-        </div>
-        <div className="mf-preview-stat-card mf-preview-money-card">
-          <span className="mf-preview-stat-icon mf-coin-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#ffca36" stroke="#fff0a0" strokeWidth="2"/><circle cx="20" cy="20" r="12" fill="none" stroke="#d88a08" strokeWidth="2"/><path d="m20 9 3.2 7 7.5.8-5.6 5 1.6 7.3-6.7-3.8-6.7 3.8 1.6-7.3-5.6-5 7.5-.8z" fill="#fff3a1" stroke="#d88a08" strokeWidth="1"/></svg></span>
-          {(() => {
-            const cashText = economySnapshot?.wallet_balance != null
-              ? Number(economySnapshot.wallet_balance).toLocaleString('en-US')
-              : '125,750';
-            return <strong style={{"--value-length": cashText.length}}>{cashText}</strong>;
-          })()}
-          <button type="button" aria-label={fa?'افزودن پول':'Add money'} title={fa?'افزودن':'Add'} onClick={() => { setManagementSection('safe'); setManagementOpen(true); }}>+</button>
-        </div>
-        <div className="mf-preview-stat-card mf-preview-credit-card">
-          <span className="mf-preview-stat-icon mf-gem-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M10 4h20l8 11-18 22L2 15z" fill="#9e32ff" stroke="#e9b8ff" strokeWidth="2"/><path d="M10 4 2 15h36L30 4z" fill="#d78cff"/><path d="m10 4 10 33L2 15z" fill="#7422d5"/><path d="m30 4-10 33 18-22z" fill="#c85bff"/></svg></span>
-          <strong style={{"--value-length":5}}>2,850</strong>
-          <button type="button" aria-label={fa?'افزودن اعتبار':'Add credit'} title={fa?'افزودن':'Add'}>+</button>
-        </div>
-        <div className="mf-preview-stat-card mf-preview-income-card">
-          <span className="mf-preview-stat-icon mf-energy-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M22 2 7 22h10l-2 16 18-23H22z" fill="#ffd52e" stroke="#ff9e00" strokeWidth="2" strokeLinejoin="round"/></svg></span>
-          <strong style={{"--value-length":6}}>85/100</strong>
-          <button type="button" aria-label={fa?'افزودن انرژی':'Add energy'} title={fa?'افزودن':'Add'}>+</button>
-        </div>
-      </section>
+      {(() => {
+        const anyPanelOpen = Boolean(
+          managementOpen ||
+          myPropertiesOpen ||
+          myParkingOpen ||
+          vehicleAction ||
+          propertyAction ||
+          settingsOpen ||
+          infoModal ||
+          chatOpen ||
+          apartmentBuilding
+        );
+        if (anyPanelOpen) return null;
 
-      <div className="mf-preview-quick-actions">
-        <button type="button" className="mf-preview-action mf-preview-chat-trigger mf-clear-glass-btn" aria-label={fa?'چت':'Chat'} title={fa?'چت':'Chat'} onClick={() => setChatOpen(v => !v)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5 4h14a2.5 2.5 0 0 1 2.5 2.5v8.2A2.5 2.5 0 0 1 19 17.2h-7.8l-4.4 3.4a.6.6 0 0 1-.96-.48v-2.92H5A2.5 2.5 0 0 1 2.5 14.7V6.5A2.5 2.5 0 0 1 5 4z"/></svg>
-          <span>{fa?'چت':'Chat'}</span>
-        </button>
-        <button type="button" className="mf-preview-action mf-preview-settings-trigger mf-clear-glass-btn" aria-label={fa?'تنظیمات':'Settings'} title={fa?'تنظیمات':'Settings'} onClick={(e) => { e.preventDefault(); e.stopPropagation(); setSettingsOpen(true); }}>
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 8.7A3.3 3.3 0 1 0 12 15.3 3.3 3.3 0 0 0 12 8.7zm8.9 2.3-1.7-.3a6.9 6.9 0 0 0-.6-1.5l1-1.4a.9.9 0 0 0-.1-1.1l-1.4-1.4a.9.9 0 0 0-1.1-.1l-1.4 1a6.9 6.9 0 0 0-1.5-.6L13.7 3a.9.9 0 0 0-.9-.7h-1.6a.9.9 0 0 0-.9.7L10 4.7a6.9 6.9 0 0 0-1.5.6l-1.4-1a.9.9 0 0 0-1.1.1L4.6 5.8a.9.9 0 0 0-.1 1.1l1 1.4a6.9 6.9 0 0 0-.6 1.5l-1.7.3a.9.9 0 0 0-.7.9v1.6a.9.9 0 0 0 .7.9l1.7.3c.15.53.36 1.03.6 1.5l-1 1.4a.9.9 0 0 0 .1 1.1l1.4 1.4a.9.9 0 0 0 1.1.1l1.4-1c.47.24.97.45 1.5.6l.3 1.7a.9.9 0 0 0 .9.7h1.6a.9.9 0 0 0 .9-.7l.3-1.7c.53-.15 1.03-.36 1.5-.6l1.4 1a.9.9 0 0 0 1.1-.1l1.4-1.4a.9.9 0 0 0 .1-1.1l-1-1.4c.24-.47.45-.97.6-1.5l1.7-.3a.9.9 0 0 0 .7-.9v-1.6a.9.9 0 0 0-.7-.9z"/></svg>
-          <span>{fa?'تنظیمات':'Set'}</span>
-        </button>
-      </div>
-      <button type="button" className="mf-management-shortcut mf-clear-glass-btn" aria-label={fa?'مدیریت':'Management'} title={fa?'مدیریت':'Management'} onClick={() => {setManagementSection('home');setManagementOpen(true);}}>
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 3.5h6A1.5 1.5 0 0 1 16.5 5v1.5h3A2 2 0 0 1 21.5 8.5v4.2l-6.6 1.6a1 1 0 0 0-.76.97v.43h-4.28v-.43a1 1 0 0 0-.76-.97L2.5 12.7V8.5a2 2 0 0 1 2-2h3V5A1.5 1.5 0 0 1 9 3.5zm0 1.5v1.5h6V5H9zm-6.5 9.2 6.08 1.48v1.22c0 .66.54 1.2 1.2 1.2h4.44c.66 0 1.2-.54 1.2-1.2v-1.22l6.08-1.48v4.3a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-4.3z"/></svg>
-        <span>{fa?'مدیریت':'Manage'}</span>
-      </button>
+        const playerName = (chatProfile?.username || 'KHODERAD').toUpperCase();
+        const familyTag = (chatFamily?.name || 'RAD').replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, '').slice(0, 3).toUpperCase() || 'RAD';
+        const roleLabel = (chatFamily?.role || (jobSummary?.regularJob?.title ? 'PRO' : 'DON')).toUpperCase().slice(0, 10);
+        const playerLevel = Number(economySnapshot?.level ?? economySnapshot?.player_level ?? 1) || 1;
+        const levelPct = Math.min(100, Math.max(8, Number(economySnapshot?.xp_percent ?? 78)));
+
+        const isSignedIn = Boolean(chatSession?.user?.id);
+        const rawCash = economySnapshot?.wallet_balance;
+        const cashValue = rawCash != null
+          ? Number(rawCash).toLocaleString('en-US')
+          : (isSignedIn ? '0' : '1,450,230');
+
+        const rawNc = economySnapshot?.nc_coin ?? economySnapshot?.nc_coins ?? economySnapshot?.coins;
+        const ncValue = rawNc != null
+          ? Number(rawNc).toLocaleString('en-US')
+          : (isSignedIn ? '0' : '12,850');
+
+        const rawCredit = economySnapshot?.credit ?? economySnapshot?.credits ?? economySnapshot?.bank_balance;
+        const creditValue = rawCredit != null
+          ? Number(rawCredit).toLocaleString('en-US')
+          : (isSignedIn ? '0' : '850,000');
+
+        const rawIncome = economySnapshot?.daily_income;
+        const incomeValue = rawIncome != null
+          ? Number(rawIncome).toLocaleString('en-US')
+          : (isSignedIn ? '0' : '45,200');
+
+        return (
+          <>
+            <section className="nx-hud-bar" aria-label={fa ? 'اطلاعات بازیکن و دارایی‌ها' : 'Player and resources'} dir="ltr">
+              <div className="nx-profile-card">
+                <div className="nx-avatar-wrap" aria-hidden="true">
+                  <div className="nx-avatar-circle">
+                    <svg viewBox="0 0 100 100" role="img">
+                      <defs>
+                        <linearGradient id="nxAvatarBg" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#2f5675"/><stop offset="1" stopColor="#0a1626"/></linearGradient>
+                        <linearGradient id="nxSkin" x1="0" y1="0" x2="0.8" y2="1"><stop stopColor="#f0bf96"/><stop offset="1" stopColor="#9c5e3f"/></linearGradient>
+                      </defs>
+                      <circle cx="50" cy="50" r="49" fill="url(#nxAvatarBg)"/>
+                      <path d="M10 102c5-24 19-34 40-34s35 10 40 34" fill="#141923"/>
+                      <path d="M36 72l14 20 14-20" fill="#232c3b"/>
+                      <path d="M44 68l6 14 6-14" fill="#0d1118"/>
+                      <path d="M32 40c0-18 8-28 19-28 14 0 21 11 20 29l-4 20c-4 9-10 13-17 13s-13-4-16-14z" fill="url(#nxSkin)"/>
+                      <path d="M29 41c-3-20 10-31 24-30 16 1 23 13 18 31l-4-11-9-9c-8 6-18 8-29 19z" fill="#151920"/>
+                      <path d="M33 58c3 13 10 19 17 19 8 0 14-6 18-19-5 4-11 6-18 6s-12-2-17-6z" fill="#26252b" opacity=".72"/>
+                      <path d="M38 45h10M54 45h10" stroke="#181c24" strokeWidth="3.2" strokeLinecap="round"/>
+                      <path d="M41 50h4M57 50h4" stroke="#12161d" strokeWidth="2.8" strokeLinecap="round"/>
+                      <path d="M43 65c4 2.5 10 2.5 14 0" fill="none" stroke="#c98566" strokeWidth="1.9" strokeLinecap="round"/>
+                    </svg>
+                  </div>
+                  <div className="nx-lvl-shield">
+                    <span className="nx-lvl-k">LVL</span>
+                    <strong>{playerLevel}</strong>
+                  </div>
+                </div>
+
+                <div className="nx-profile-body">
+                  <div className="nx-profile-top">
+                    <div className="nx-name-group">
+                      <strong className="nx-username">{playerName}</strong>
+                      <span className="nx-family-tag">[{familyTag}]</span>
+                    </div>
+                    <div className="nx-role-group">
+                      <span className="nx-role-pill">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-3 2-9 5 4 2-6 2 6 5-4 2 9H3z"/></svg>
+                        <b>{roleLabel}</b>
+                      </span>
+                      <span className="nx-role-divider" aria-hidden="true" />
+                      <svg className="nx-crest-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3z"/><path d="M8.5 11.5 12 8l3.5 3.5L12 15z" fill="currentColor" stroke="none"/></svg>
+                    </div>
+                  </div>
+                  <div className="nx-profile-bottom">
+                    <span className="nx-xp-label">LVL {playerLevel}</span>
+                    <div className="nx-xp-track" aria-hidden="true">
+                      <span className="nx-xp-fill" style={{ width: `${levelPct}%` }} />
+                    </div>
+                    <span className="nx-online-dot">
+                      <i aria-hidden="true" />ONLINE
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="nx-assets-row">
+                <div className="nx-asset-pill">
+                  <span className="nx-asset-icon" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none">
+                      <rect x="4" y="13" width="22" height="12" rx="2.5" stroke="#5bd4ff" strokeWidth="2" fill="rgba(56,189,248,.16)"/>
+                      <rect x="6" y="8" width="22" height="12" rx="2.5" stroke="#8de4ff" strokeWidth="2" fill="rgba(14,165,233,.28)"/>
+                      <circle cx="17" cy="14" r="3.2" stroke="#c8f2ff" strokeWidth="1.8"/>
+                      <path d="M9.5 11.5h1.5M23 16.5h1.5" stroke="#c8f2ff" strokeWidth="1.8" strokeLinecap="round"/>
+                    </svg>
+                  </span>
+                  <div className="nx-asset-copy">
+                    <span className="nx-asset-label">CASH{fa ? <em>پول</em> : null}</span>
+                    <strong className="nx-asset-value">${cashValue}</strong>
+                  </div>
+                  <button type="button" className="nx-asset-plus" aria-label={fa ? 'افزودن پول' : 'Add money'} onClick={() => { setManagementSection('safe'); setManagementOpen(true); }}>+</button>
+                </div>
+
+                <div className="nx-asset-pill">
+                  <span className="nx-asset-icon" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none">
+                      <path d="M16 3 27 9.3v13.4L16 29 5 22.7V9.3L16 3z" stroke="#7dd8ff" strokeWidth="2" fill="rgba(56,189,248,.22)"/>
+                      <path d="M16 6.8 23.6 11v10L16 25.2 8.4 21V11L16 6.8z" stroke="#baeaff" strokeWidth="1.3" fill="rgba(14,165,233,.22)"/>
+                      <text x="16" y="19.5" textAnchor="middle" fill="#e6f9ff" fontSize="9.5" fontWeight="900" fontFamily="system-ui,sans-serif">NC</text>
+                    </svg>
+                  </span>
+                  <div className="nx-asset-copy">
+                    <span className="nx-asset-label">NC COIN</span>
+                    <strong className="nx-asset-value">{ncValue} <i>NC</i></strong>
+                  </div>
+                  <button type="button" className="nx-asset-plus" aria-label={fa ? 'افزودن سکه' : 'Add NC Coin'} onClick={() => { setManagementSection('safe'); setManagementOpen(true); }}>+</button>
+                </div>
+
+                <div className="nx-asset-pill">
+                  <span className="nx-asset-icon" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none">
+                      <rect x="3.5" y="7.5" width="25" height="17" rx="3" stroke="#7dd8ff" strokeWidth="2" fill="rgba(56,189,248,.2)"/>
+                      <rect x="7" y="12.5" width="5.5" height="4.2" rx="1" fill="#baeaff"/>
+                      <path d="M22.2 11.2 25 12.2v2.1c0 1.8-1.1 3-2.8 3.6-1.7-.6-2.8-1.8-2.8-3.6v-2.1l2.8-1z" fill="#7dd8ff" opacity=".9"/>
+                      <path d="M7 20.5h12" stroke="#c8f2ff" strokeWidth="2" strokeLinecap="round" strokeDasharray="3 2.5"/>
+                    </svg>
+                  </span>
+                  <div className="nx-asset-copy">
+                    <span className="nx-asset-label">CREDIT{fa ? <em>اعتبار</em> : null}</span>
+                    <strong className="nx-asset-value">{creditValue} <i>CR</i></strong>
+                  </div>
+                </div>
+
+                <div className="nx-asset-pill nx-asset-income">
+                  <span className="nx-asset-icon" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none">
+                      <rect x="4" y="7.5" width="19" height="17" rx="2.6" stroke="#7dd8ff" strokeWidth="1.9" fill="rgba(56,189,248,.16)"/>
+                      <path d="M4 12.5h19M9 5.5v4M18 5.5v4" stroke="#baeaff" strokeWidth="1.9" strokeLinecap="round"/>
+                      <path d="M13 21.5 17 17.5l3 2.5 6.5-6.5" stroke="#6ee7ff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
+                      <path d="M22.5 13.5h4v4" stroke="#6ee7ff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
+                      <ellipse cx="23.5" cy="24.5" rx="4" ry="1.8" fill="#38bdf8" stroke="#c8f2ff" strokeWidth="1.2"/>
+                    </svg>
+                  </span>
+                  <div className="nx-asset-copy">
+                    <span className="nx-asset-label">DAILY INCOME{fa ? <em>درآمد</em> : null}</span>
+                    <strong className="nx-asset-value is-cyan">+${incomeValue}<i>/DAY</i></strong>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div className="mf-preview-quick-actions">
+              <button type="button" className="mf-preview-action mf-preview-chat-trigger mf-clear-glass-btn" aria-label={fa ? 'چت' : 'Chat'} title={fa ? 'چت' : 'Chat'} onClick={() => setChatOpen(v => !v)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5 4h14a2.5 2.5 0 0 1 2.5 2.5v8.2A2.5 2.5 0 0 1 19 17.2h-7.8l-4.4 3.4a.6.6 0 0 1-.96-.48v-2.92H5A2.5 2.5 0 0 1 2.5 14.7V6.5A2.5 2.5 0 0 1 5 4z"/></svg>
+                <span>{fa ? 'چت' : 'Chat'}</span>
+              </button>
+              <button type="button" className="mf-preview-action mf-preview-settings-trigger mf-clear-glass-btn" aria-label={fa ? 'تنظیمات' : 'Settings'} title={fa ? 'تنظیمات' : 'Settings'} onClick={(e) => { e.preventDefault(); e.stopPropagation(); setSettingsOpen(true); }}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 8.7A3.3 3.3 0 1 0 12 15.3 3.3 3.3 0 0 0 12 8.7zm8.9 2.3-1.7-.3a6.9 6.9 0 0 0-.6-1.5l1-1.4a.9.9 0 0 0-.1-1.1l-1.4-1.4a.9.9 0 0 0-1.1-.1l-1.4 1a6.9 6.9 0 0 0-1.5-.6L13.7 3a.9.9 0 0 0-.9-.7h-1.6a.9.9 0 0 0-.9.7L10 4.7a6.9 6.9 0 0 0-1.5.6l-1.4-1a.9.9 0 0 0-1.1.1L4.6 5.8a.9.9 0 0 0-.1 1.1l1 1.4a6.9 6.9 0 0 0-.6 1.5l-1.7.3a.9.9 0 0 0-.7.9v1.6a.9.9 0 0 0 .7.9l1.7.3c.15.53.36 1.03.6 1.5l-1 1.4a.9.9 0 0 0 .1 1.1l1.4 1.4a.9.9 0 0 0 1.1.1l1.4-1c.47.24.97.45 1.5.6l.3 1.7a.9.9 0 0 0 .9.7h1.6a.9.9 0 0 0 .9-.7l.3-1.7c.53-.15 1.03-.36 1.5-.6l1.4 1a.9.9 0 0 0 1.1-.1l1.4-1.4a.9.9 0 0 0 .1-1.1l-1-1.4c.24-.47.45-.97.6-1.5l1.7-.3a.9.9 0 0 0 .7-.9v-1.6a.9.9 0 0 0-.7-.9z"/></svg>
+                <span>{fa ? 'تنظیمات' : 'Set'}</span>
+              </button>
+            </div>
+            <button type="button" className="mf-management-shortcut mf-clear-glass-btn" aria-label={fa ? 'مدیریت' : 'Management'} title={fa ? 'مدیریت' : 'Management'} onClick={() => { setManagementSection('home'); setManagementOpen(true); }}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 3.5h6A1.5 1.5 0 0 1 16.5 5v1.5h3A2 2 0 0 1 21.5 8.5v4.2l-6.6 1.6a1 1 0 0 0-.76.97v.43h-4.28v-.43a1 1 0 0 0-.76-.97L2.5 12.7V8.5a2 2 0 0 1 2-2h3V5A1.5 1.5 0 0 1 9 3.5zm0 1.5v1.5h6V5H9zm-6.5 9.2 6.08 1.48v1.22c0 .66.54 1.2 1.2 1.2h4.44c.66 0 1.2-.54 1.2-1.2v-1.22l6.08-1.48v4.3a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-4.3z"/></svg>
+              <span>{fa ? 'مدیریت' : 'Manage'}</span>
+            </button>
+          </>
+        );
+      })()}
 
       {managementOpen && <div className="mf-management-overlay mf-glass-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setManagementOpen(false);}}>
         <section className="simple-panel manage-career-shell mf-glass-panel" role="dialog" aria-modal="true" aria-label={fa?'پنل مدیریت':'Management panel'} dir={fa?'rtl':'ltr'}>
@@ -762,52 +876,54 @@ export default function LandscapePreview() {
           {propertyAction.kind==='sell'?<><p>{fa?'با تأیید، درخواست فروش این ملک برای مشاور املاک ثبت می‌شود. در نسخه پیش‌نمایش عملیات واقعی انجام نمی‌شود.':'This is a preview-only confirmation; no live listing will be created.'}</p><button type="button" onClick={()=>setPropertyAction(null)}>{fa?'متوجه شدم':'GOT IT'}</button></>:<><label>{fa?'نام کاربری بازیکن مقصد':'Recipient player username'}</label><input value={transferUsername} onChange={e=>setTransferUsername(e.target.value)} placeholder={fa?'نام کاربری دقیق را وارد کنید':'Enter exact username'}/><p>{fa?'انتقال سند فقط پس از تأیید دو بازیکن و اتصال به سرور بازی انجام خواهد شد.':'A deed transfer requires both players’ confirmation and the live game server.'}</p><button type="button" disabled={!transferUsername.trim()} onClick={()=>setPropertyAction(null)}>{fa?'بررسی بازیکن (پیش‌نمایش)':'CHECK PLAYER (PREVIEW)'}</button></>}
         </section>
       </div>}
-      {chatOpen && <aside className="mf-preview-chat-drawer" role="dialog" aria-modal="false" aria-label={fa?'پنل چت':'Chat panel'}>
-        <header className="mf-preview-chat-head">
-          <div><small>NEXORA CITY · LIVE</small><h2>{fa?'گفت‌وگو':'CHAT'}</h2></div>
-          <button type="button" onClick={() => setChatOpen(false)} aria-label={fa?'بستن':'Close'}>×</button>
-        </header>
-        <div className="mf-preview-chat-tabs">
-          <button type="button" className={chatTab==='family'?'active':''} onClick={() => setChatTab('family')}>{fa?'چت فمیلی':'FAMILY CHAT'}</button>
-          <button type="button" className={chatTab==='global'?'active':''} onClick={() => setChatTab('global')}>{fa?'چت گلوبال':'GLOBAL CHAT'}</button>
-        </div>
-        {!chatSession ? (
-          <form className="mf-preview-chat-auth" onSubmit={signInForChat}>
-            <p>{fa?'برای ارسال و دریافت پیام، وارد حساب بازیکن خودت شو.':'Sign in to your player account to send and receive messages.'}</p>
-            <input type="email" autoComplete="email" value={chatEmail} onChange={e=>setChatEmail(e.target.value)} placeholder={fa?'ایمیل حساب':'Account email'} required />
-            <input type="password" autoComplete="current-password" value={chatPassword} onChange={e=>setChatPassword(e.target.value)} placeholder={fa?'رمز عبور':'Password'} required />
-            <button type="submit" disabled={chatAuthBusy || !chatEmail.trim() || !chatPassword}>{chatAuthBusy?(fa?'در حال ورود…':'SIGNING IN…'):(fa?'ورود به چت':'SIGN IN TO CHAT')}</button>
-            {chatError && <small role="alert">{chatError}</small>}
-          </form>
-        ) : (
-          <>
-            <div className="mf-preview-chat-account">
-              <span>{chatProfile?.username || chatSession.user.email}</span>
-              <button type="button" onClick={async()=>{await supabase.auth.signOut();setChatError('');}}>{fa?'خروج':'SIGN OUT'}</button>
-            </div>
-            <div className="mf-preview-chat-messages">
-              {chatTab==='family' && !chatFamily ? (
-                <p className="mf-preview-chat-unavailable">{fa?'برای استفاده از چت فمیلی باید عضو یک خانواده باشی.':'Join a family to unlock Family Chat.'}</p>
-              ) : chatLoading && !chatMessages.length ? (
-                <p className="mf-preview-chat-unavailable">{fa?'در حال دریافت پیام‌ها…':'Loading messages…'}</p>
-              ) : chatMessages.length ? chatMessages.map(message => (
-                <article className={'mf-preview-chat-message '+(message.sender_id===chatSession.user.id?'mine':'')} key={message.id}>
-                  <b>{message.username}</b>
-                  <p>{message.body}</p>
-                  <time>{new Date(message.created_at).toLocaleTimeString(fa?'fa-IR':undefined,{hour:'2-digit',minute:'2-digit'})}</time>
-                </article>
-              )) : (
-                <p className="mf-preview-chat-unavailable">{fa?'هنوز پیامی وجود ندارد. اولین پیام را بفرست.':'No messages yet. Start the conversation.'}</p>
-              )}
-            </div>
-            {chatError && <p className="mf-preview-chat-error" role="alert">{chatError}</p>}
-            <form className="mf-preview-chat-compose" onSubmit={sendChatMessage}>
-              <input value={chatDraft} onChange={e=>setChatDraft(e.target.value)} maxLength={1000} placeholder={fa?'پیامت را بنویس…':'Write a message…'} disabled={chatTab==='family'&&!chatFamily} />
-              <button type="submit" disabled={chatBusy || !chatDraft.trim() || (chatTab==='family'&&!chatFamily)}>{chatBusy?(fa?'…':'…'):(fa?'ارسال':'SEND')}</button>
+      {chatOpen && <div className="mf-chat-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) setChatOpen(false); }}>
+        <aside className="mf-preview-chat-drawer" role="dialog" aria-modal="true" aria-label={fa?'پنل چت':'Chat panel'} dir={fa?'rtl':'ltr'}>
+          <header className="mf-preview-chat-head">
+            <div><small>NEXORA CITY · LIVE</small><h2>{fa?'گفت‌وگو':'CHAT'}</h2></div>
+            <button type="button" onClick={() => setChatOpen(false)} aria-label={fa?'بستن':'Close'}>×</button>
+          </header>
+          <div className="mf-preview-chat-tabs">
+            <button type="button" className={chatTab==='family'?'active':''} onClick={() => setChatTab('family')}>{fa?'چت فمیلی':'FAMILY CHAT'}</button>
+            <button type="button" className={chatTab==='global'?'active':''} onClick={() => setChatTab('global')}>{fa?'چت گلوبال':'GLOBAL CHAT'}</button>
+          </div>
+          {!chatSession ? (
+            <form className="mf-preview-chat-auth" onSubmit={signInForChat}>
+              <p>{fa?'برای ارسال و دریافت پیام، وارد حساب بازیکن خودت شو.':'Sign in to your player account to send and receive messages.'}</p>
+              <input type="email" autoComplete="email" value={chatEmail} onChange={e=>setChatEmail(e.target.value)} placeholder={fa?'ایمیل حساب':'Account email'} required />
+              <input type="password" autoComplete="current-password" value={chatPassword} onChange={e=>setChatPassword(e.target.value)} placeholder={fa?'رمز عبور':'Password'} required />
+              <button type="submit" disabled={chatAuthBusy || !chatEmail.trim() || !chatPassword}>{chatAuthBusy?(fa?'در حال ورود…':'SIGNING IN…'):(fa?'ورود به چت':'SIGN IN TO CHAT')}</button>
+              {chatError && <small role="alert">{chatError}</small>}
             </form>
-          </>
-        )}
-      </aside>}
+          ) : (
+            <>
+              <div className="mf-preview-chat-account">
+                <span>{chatProfile?.username || chatSession.user.email}</span>
+                <button type="button" onClick={async()=>{await supabase.auth.signOut();setChatError('');}}>{fa?'خروج':'SIGN OUT'}</button>
+              </div>
+              <div className="mf-preview-chat-messages">
+                {chatTab==='family' && !chatFamily ? (
+                  <p className="mf-preview-chat-unavailable">{fa?'برای استفاده از چت فمیلی باید عضو یک خانواده باشی.':'Join a family to unlock Family Chat.'}</p>
+                ) : chatLoading && !chatMessages.length ? (
+                  <p className="mf-preview-chat-unavailable">{fa?'در حال دریافت پیام‌ها…':'Loading messages…'}</p>
+                ) : chatMessages.length ? chatMessages.map(message => (
+                  <article className={'mf-preview-chat-message '+(message.sender_id===chatSession.user.id?'mine':'')} key={message.id}>
+                    <b>{message.username}</b>
+                    <p>{message.body}</p>
+                    <time>{new Date(message.created_at).toLocaleTimeString(fa?'fa-IR':undefined,{hour:'2-digit',minute:'2-digit'})}</time>
+                  </article>
+                )) : (
+                  <p className="mf-preview-chat-unavailable">{fa?'هنوز پیامی وجود ندارد. اولین پیام را بفرست.':'No messages yet. Start the conversation.'}</p>
+                )}
+              </div>
+              {chatError && <p className="mf-preview-chat-error" role="alert">{chatError}</p>}
+              <form className="mf-preview-chat-compose" onSubmit={sendChatMessage}>
+                <input value={chatDraft} onChange={e=>setChatDraft(e.target.value)} maxLength={1000} placeholder={fa?'پیامت را بنویس…':'Write a message…'} disabled={chatTab==='family'&&!chatFamily} />
+                <button type="submit" disabled={chatBusy || !chatDraft.trim() || (chatTab==='family'&&!chatFamily)}>{chatBusy?'…':(fa?'ارسال':'SEND')}</button>
+              </form>
+            </>
+          )}
+        </aside>
+      </div>}
 
       {settingsOpen && <div className="mf-settings-overlay" onMouseDown={e => { if (e.target === e.currentTarget) setSettingsOpen(false); }}>
         <section className="mf-settings-modal" role="dialog" aria-modal="true" aria-labelledby="mf-settings-title">
