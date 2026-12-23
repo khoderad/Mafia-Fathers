@@ -538,10 +538,19 @@ export default function LandscapePreview() {
       </section>
 
       <div className="mf-preview-quick-actions">
-        <button type="button" className="mf-preview-action mf-preview-chat-trigger" aria-label={fa?'چت':'Chat'} title={fa?'چت':'Chat'} onClick={() => setChatOpen(v => !v)}><img src="/buttons/btn-chat.png" alt="" draggable="false" /></button>
-        <button type="button" className="mf-preview-action mf-preview-settings-trigger" aria-label={fa?'تنظیمات':'Settings'} title={fa?'تنظیمات':'Settings'} onClick={(e) => { e.preventDefault(); e.stopPropagation(); setSettingsOpen(true); }}><img src="/buttons/btn-settings.png" alt="" draggable="false" /></button>
+        <button type="button" className="mf-preview-action mf-preview-chat-trigger mf-clear-glass-btn" aria-label={fa?'چت':'Chat'} title={fa?'چت':'Chat'} onClick={() => setChatOpen(v => !v)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5 4h14a2.5 2.5 0 0 1 2.5 2.5v8.2A2.5 2.5 0 0 1 19 17.2h-7.8l-4.4 3.4a.6.6 0 0 1-.96-.48v-2.92H5A2.5 2.5 0 0 1 2.5 14.7V6.5A2.5 2.5 0 0 1 5 4z"/></svg>
+          <span>{fa?'چت':'Chat'}</span>
+        </button>
+        <button type="button" className="mf-preview-action mf-preview-settings-trigger mf-clear-glass-btn" aria-label={fa?'تنظیمات':'Settings'} title={fa?'تنظیمات':'Settings'} onClick={(e) => { e.preventDefault(); e.stopPropagation(); setSettingsOpen(true); }}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 8.7A3.3 3.3 0 1 0 12 15.3 3.3 3.3 0 0 0 12 8.7zm8.9 2.3-1.7-.3a6.9 6.9 0 0 0-.6-1.5l1-1.4a.9.9 0 0 0-.1-1.1l-1.4-1.4a.9.9 0 0 0-1.1-.1l-1.4 1a6.9 6.9 0 0 0-1.5-.6L13.7 3a.9.9 0 0 0-.9-.7h-1.6a.9.9 0 0 0-.9.7L10 4.7a6.9 6.9 0 0 0-1.5.6l-1.4-1a.9.9 0 0 0-1.1.1L4.6 5.8a.9.9 0 0 0-.1 1.1l1 1.4a6.9 6.9 0 0 0-.6 1.5l-1.7.3a.9.9 0 0 0-.7.9v1.6a.9.9 0 0 0 .7.9l1.7.3c.15.53.36 1.03.6 1.5l-1 1.4a.9.9 0 0 0 .1 1.1l1.4 1.4a.9.9 0 0 0 1.1.1l1.4-1c.47.24.97.45 1.5.6l.3 1.7a.9.9 0 0 0 .9.7h1.6a.9.9 0 0 0 .9-.7l.3-1.7c.53-.15 1.03-.36 1.5-.6l1.4 1a.9.9 0 0 0 1.1-.1l1.4-1.4a.9.9 0 0 0 .1-1.1l-1-1.4c.24-.47.45-.97.6-1.5l1.7-.3a.9.9 0 0 0 .7-.9v-1.6a.9.9 0 0 0-.7-.9z"/></svg>
+          <span>{fa?'تنظیمات':'Set'}</span>
+        </button>
       </div>
-      <button type="button" className="mf-management-shortcut" aria-label={fa?'مدیریت':'Management'} title={fa?'مدیریت':'Management'} onClick={() => {setManagementSection('home');setManagementOpen(true);}}><img src="/buttons/btn-manage.png" alt="" draggable="false" /></button>
+      <button type="button" className="mf-management-shortcut mf-clear-glass-btn" aria-label={fa?'مدیریت':'Management'} title={fa?'مدیریت':'Management'} onClick={() => {setManagementSection('home');setManagementOpen(true);}}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 3.5h6A1.5 1.5 0 0 1 16.5 5v1.5h3A2 2 0 0 1 21.5 8.5v4.2l-6.6 1.6a1 1 0 0 0-.76.97v.43h-4.28v-.43a1 1 0 0 0-.76-.97L2.5 12.7V8.5a2 2 0 0 1 2-2h3V5A1.5 1.5 0 0 1 9 3.5zm0 1.5v1.5h6V5H9zm-6.5 9.2 6.08 1.48v1.22c0 .66.54 1.2 1.2 1.2h4.44c.66 0 1.2-.54 1.2-1.2v-1.22l6.08-1.48v4.3a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-4.3z"/></svg>
+        <span>{fa?'مدیریت':'Manage'}</span>
+      </button>
 
       {managementOpen && <div className="mf-management-overlay mf-glass-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setManagementOpen(false);}}>
         <section className="simple-panel manage-career-shell mf-glass-panel" role="dialog" aria-modal="true" aria-label={fa?'پنل مدیریت':'Management panel'} dir={fa?'rtl':'ltr'}>

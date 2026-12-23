@@ -1554,57 +1554,175 @@
   }
 }
 
-/* Custom glass HUD action buttons: Chat 30x30, Settings 30x30, Management 60x60. */
-.landscape-preview-app .mf-preview-quick-actions .mf-preview-chat-trigger,
-.landscape-preview-app .mf-preview-quick-actions .mf-preview-settings-trigger{
+/* Light transparent frosted-glass theme (~30% blur = blur(6px)) for buttons, settings, management & sub-panels. */
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-chat-trigger.mf-clear-glass-btn,
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-settings-trigger.mf-clear-glass-btn{
+  box-sizing:border-box!important;
   width:30px!important;min-width:30px!important;max-width:30px!important;
   height:30px!important;min-height:30px!important;max-height:30px!important;
-  padding:0!important;
-  border:0!important;
-  border-radius:6px!important;
-  background:transparent!important;
-  box-shadow:0 4px 12px rgba(0,0,0,.4)!important;
-  overflow:hidden!important;
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
+  padding:3px 1px 2px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;
+  border-radius:8px!important;
+  border:1px solid rgba(255,255,255,.48)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.07))!important;
+  -webkit-backdrop-filter:blur(6px) saturate(1.2)!important;
+  backdrop-filter:blur(6px) saturate(1.2)!important;
+  box-shadow:0 4px 12px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.55)!important;
+  color:#ffffff!important;
   pointer-events:auto!important;
   cursor:pointer!important;
-  transition:transform .14s ease,filter .14s ease!important;
+  overflow:hidden!important;
+  transition:transform .14s ease,filter .14s ease,background .14s ease!important;
 }
-.landscape-preview-app .mf-management-shortcut{
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-chat-trigger.mf-clear-glass-btn>svg,
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-settings-trigger.mf-clear-glass-btn>svg{
+  display:block!important;
+  width:15px!important;height:15px!important;flex:0 0 15px!important;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.38))!important;
+}
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-chat-trigger.mf-clear-glass-btn>span,
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-settings-trigger.mf-clear-glass-btn>span{
+  display:block!important;
+  position:static!important;
+  flex:0 0 auto!important;
+  width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;
+  margin:0!important;padding:0!important;
+  font-size:5.5px!important;line-height:1!important;font-weight:800!important;
+  color:#ffffff!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.55)!important;
+  white-space:nowrap!important;
+  transform:none!important;
+}
+.landscape-preview-app .mf-management-shortcut.mf-clear-glass-btn{
+  box-sizing:border-box!important;
   width:60px!important;min-width:60px!important;max-width:60px!important;
   height:60px!important;min-height:60px!important;max-height:60px!important;
-  padding:0!important;
-  border:0!important;
-  border-radius:12px!important;
-  background:transparent!important;
-  box-shadow:0 6px 18px rgba(0,0,0,.45)!important;
-  overflow:hidden!important;
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
+  padding:6px 4px 5px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;
+  border-radius:14px!important;
+  border:1px solid rgba(255,255,255,.48)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.07))!important;
+  -webkit-backdrop-filter:blur(6px) saturate(1.2)!important;
+  backdrop-filter:blur(6px) saturate(1.2)!important;
+  box-shadow:0 6px 18px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.55)!important;
+  color:#ffffff!important;
   cursor:pointer!important;
-  transition:transform .14s ease,filter .14s ease!important;
+  overflow:hidden!important;
+  transition:transform .14s ease,filter .14s ease,background .14s ease!important;
 }
-.landscape-preview-app .mf-preview-quick-actions .mf-preview-chat-trigger>img,
-.landscape-preview-app .mf-preview-quick-actions .mf-preview-settings-trigger>img,
-.landscape-preview-app .mf-management-shortcut>img{
+.landscape-preview-app .mf-management-shortcut.mf-clear-glass-btn>svg{
   display:block!important;
-  width:100%!important;
-  height:100%!important;
-  object-fit:contain!important;
-  pointer-events:none!important;
-  user-select:none!important;
-  -webkit-user-select:none!important;
+  width:28px!important;height:28px!important;flex:0 0 28px!important;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.38))!important;
 }
-.landscape-preview-app .mf-preview-quick-actions .mf-preview-chat-trigger:hover,
-.landscape-preview-app .mf-preview-quick-actions .mf-preview-settings-trigger:hover,
-.landscape-preview-app .mf-management-shortcut:hover{
-  filter:brightness(1.08)!important;
+.landscape-preview-app .mf-management-shortcut.mf-clear-glass-btn>span{
+  display:block!important;
+  position:static!important;
+  flex:0 0 auto!important;
+  width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;
+  margin:0!important;padding:0!important;
+  font-size:10.5px!important;line-height:1.05!important;font-weight:800!important;
+  color:#ffffff!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.55)!important;
+  white-space:nowrap!important;
 }
-.landscape-preview-app .mf-preview-quick-actions .mf-preview-chat-trigger:active,
-.landscape-preview-app .mf-management-shortcut:active{
+.landscape-preview-app .mf-clear-glass-btn:hover{
+  background:linear-gradient(145deg,rgba(255,255,255,.3),rgba(255,255,255,.12))!important;
+}
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-chat-trigger.mf-clear-glass-btn:active,
+.landscape-preview-app .mf-management-shortcut.mf-clear-glass-btn:active{
   transform:scale(.94)!important;
 }
-.landscape-preview-app .mf-preview-quick-actions .mf-preview-settings-trigger:active{
+.landscape-preview-app .mf-preview-quick-actions .mf-preview-settings-trigger.mf-clear-glass-btn:active{
   transform:translateY(-50%) scale(.94)!important;
+}
+
+/* Shared airy frosted-glass backdrop (blur ~30% -> 6px) */
+.landscape-preview-app .mf-management-overlay,
+.landscape-preview-app .mf-management-overlay.mf-glass-backdrop,
+.landscape-preview-app .mf-settings-overlay{
+  background:rgba(10,24,40,.14)!important;
+  -webkit-backdrop-filter:blur(5px)!important;
+  backdrop-filter:blur(5px)!important;
+}
+
+/* Shared airy frosted-glass panels: Settings, Management, Properties, Parking, Action & Info modals */
+.landscape-preview-app .manage-career-shell.mf-glass-panel,
+.landscape-preview-app .mf-management-panel.mf-glass-panel,
+.landscape-preview-app .mf-settings-modal,
+.landscape-preview-app .mf-property-action-modal{
+  background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(14,34,54,.28))!important;
+  -webkit-backdrop-filter:blur(6px) saturate(1.2)!important;
+  backdrop-filter:blur(6px) saturate(1.2)!important;
+  border:1px solid rgba(255,255,255,.38)!important;
+  box-shadow:0 14px 36px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.42)!important;
+}
+.landscape-preview-app .mf-settings-modal{
+  color:#f8fbff!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.45)!important;
+}
+.landscape-preview-app .mf-settings-section{
+  border-bottom-color:rgba(255,255,255,.22)!important;
+}
+.landscape-preview-app .mf-settings-choice,
+.landscape-preview-app .mf-settings-footer button,
+.landscape-preview-app .mf-sound-toggle{
+  background:rgba(255,255,255,.12)!important;
+  border:1px solid rgba(255,255,255,.32)!important;
+  color:#ffffff!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.45)!important;
+}
+.landscape-preview-app .mf-settings-choice.active{
+  background:linear-gradient(135deg,rgba(24,152,255,.68),rgba(12,92,190,.64))!important;
+  border-color:rgba(165,226,255,.82)!important;
+  box-shadow:0 0 12px rgba(45,175,255,.42),inset 0 1px 0 rgba(255,255,255,.45)!important;
+}
+.landscape-preview-app .mf-settings-hint,
+.landscape-preview-app .mf-settings-version{
+  color:#eef6ff!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.5)!important;
+}
+.landscape-preview-app .mf-settings-close,
+.landscape-preview-app .mf-management-close,
+.landscape-preview-app .manage-return-city{
+  background:rgba(255,255,255,.14)!important;
+  border:1px solid rgba(255,255,255,.38)!important;
+  color:#ffffff!important;
+}
+
+/* Inner glass cards/rows inside Management & sub-panels */
+.landscape-preview-app .manage-home-grid button.manage-home-card{
+  background:rgba(255,255,255,.1)!important;
+  border:1px solid rgba(255,255,255,.36)!important;
+  box-shadow:0 6px 16px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.35)!important;
+}
+.landscape-preview-app .manage-home-grid button.manage-home-card>b{
+  background:rgba(10,26,44,.28)!important;
+  border-top:1px solid rgba(255,255,255,.26)!important;
+  color:#ffe9ad!important;
+  text-shadow:0 1px 4px rgba(0,0,0,.6)!important;
+}
+.landscape-preview-app .mf-property-row,
+.landscape-preview-app .mf-vehicle-row,
+.landscape-preview-app .mf-mini-stat-box,
+.landscape-preview-app .mf-properties-empty,
+.landscape-preview-app .mf-vehicles-empty,
+.landscape-preview-app .mf-mini-status{
+  background:rgba(12,30,48,.24)!important;
+  border:1px solid rgba(255,255,255,.28)!important;
+  color:#f2f8ff!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.45)!important;
+}
+.landscape-preview-app .mf-mini-stat-box.accent-gold{
+  background:rgba(255,208,100,.18)!important;
+  border-color:rgba(255,224,140,.58)!important;
+}
+.landscape-preview-app .mf-mini-stat-box.accent-cyan{
+  background:rgba(80,205,255,.18)!important;
+  border-color:rgba(145,228,255,.55)!important;
+}
+.landscape-preview-app .mf-property-action-modal input{
+  background:rgba(8,22,36,.32)!important;
+  border:1px solid rgba(255,255,255,.32)!important;
+  color:#fff!important;
 }
