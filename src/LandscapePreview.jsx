@@ -5,18 +5,24 @@ import { supabase } from './supabaseClient';
 import AuthGate, { ResetPassword } from './AuthGate.jsx';
 import {
   GOVERNMENT_JOBS,
+  ILLEGAL_JOBS,
   STORE_CATEGORIES,
   STORE_JOB_TYPES,
+  TAXI_JOB_CONFIG,
   confirmGovernmentJob,
   formatMoney,
   loadEconomySnapshot,
   loadGovernmentJobInquiry,
+  loadIllegalJobStatus,
   loadJobSummary,
   loadOwnedProperties,
   loadOwnedVehicles,
   loadStoreJobInquiry,
+  loadTaxiJobInquiry,
   propertyUseLabel,
+  registerIllegalJob,
   registerStoreJob,
+  registerTaxiJob,
   vehicleStatusLabel,
 } from './services/playerData.js';
 import './nexora-login.css';
@@ -62,6 +68,19 @@ export default function LandscapePreview() {
   const [storeInquiryLoading, setStoreInquiryLoading] = useState(false);
   const [storeConfirmBusy, setStoreConfirmBusy] = useState(false);
   const [storeNotice, setStoreNotice] = useState(null);
+  const [taxiCompanyName, setTaxiCompanyName] = useState('');
+  const [selectedTaxiUnitId, setSelectedTaxiUnitId] = useState('');
+  const [acceptedTaxiTerms, setAcceptedTaxiTerms] = useState(false);
+  const [taxiInquiry, setTaxiInquiry] = useState(null);
+  const [taxiInquiryLoading, setTaxiInquiryLoading] = useState(false);
+  const [taxiConfirmBusy, setTaxiConfirmBusy] = useState(false);
+  const [taxiNotice, setTaxiNotice] = useState(null);
+  const [selectedIllegalJob, setSelectedIllegalJob] = useState('');
+  const [acceptedIllegalTerms, setAcceptedIllegalTerms] = useState(false);
+  const [illegalStatus, setIllegalStatus] = useState(null);
+  const [illegalLoading, setIllegalLoading] = useState(false);
+  const [illegalConfirmBusy, setIllegalConfirmBusy] = useState(false);
+  const [illegalNotice, setIllegalNotice] = useState(null);
   const [ownedProperties, setOwnedProperties] = useState([]);
   const [propertiesLoading, setPropertiesLoading] = useState(false);
   const [propertiesError, setPropertiesError] = useState('');
@@ -462,6 +481,98 @@ export default function LandscapePreview() {
     await Promise.all([refreshStoreInquiry(), refreshEconomyAndJobs(), refreshOwnedProperties()]);
   }
 
+  async function refreshTaxiInquiry() {
+    const userId = chatSession?.user?.id;
+    if (!supabase || !userId) {
+      setTaxiInquiry(null);
+      return;
+    }
+    setTaxiInquiryLoading(true);
+    const inq = await loadTaxiJobInquiry(userId, residentialCatalog);
+    setTaxiInquiry(inq);
+    const pool = inq.taxiUnits || [];
+    setSelectedTaxiUnitId((prev) => (pool.some((u) => u.id === prev) ? prev : (pool[0]?.id || '')));
+    setTaxiInquiryLoading(false);
+  }
+
+  async function handleConfirmTaxiJob() {
+    if (!acceptedTaxiTerms || taxiConfirmBusy) return;
+    if (!chatSession?.user?.id) {
+      setTaxiNotice({ type: 'error', text: fa ? 'برای ثبت شرکت تاکسیرانی ابتدا وارد حساب کاربری شوید.' : 'Sign in first.' });
+      return;
+    }
+    if (taxiCompanyName.trim().length < 2) {
+      setTaxiNotice({ type: 'error', text: fa ? 'لطفاً نام شرکت تاکسیرانی (حداقل ۲ کاراکتر) را وارد کنید.' : 'Enter a valid company name.' });
+      return;
+    }
+    const pool = taxiInquiry?.taxiUnits || [];
+    const chosenUnitId = pool.some((u) => u.id === selectedTaxiUnitId) ? selectedTaxiUnitId : (pool[0]?.id || '');
+    if (!chosenUnitId) {
+      setTaxiNotice({ type: 'error', text: fa ? 'ابتدا یک واحد خالی در سازه تاکسی خریداری کنید.' : 'Buy a vacant Taxi building unit first.' });
+      return;
+    }
+    setTaxiConfirmBusy(true);
+    setTaxiNotice(null);
+    const res = await registerTaxiJob({
+      companyName: taxiCompanyName.trim(),
+      unitId: chosenUnitId,
+    }, fa);
+    setTaxiConfirmBusy(false);
+    if (!res.ok) {
+      setTaxiNotice({ type: 'error', text: res.error });
+      return;
+    }
+    setTaxiNotice({
+      type: 'success',
+      text: fa
+        ? `شرکت تاکسیرانی «${taxiCompanyName.trim()}» ثبت شد و مبلغ ${formatMoney(TAXI_JOB_CONFIG.licenseFee, true)} دلار هزینه مجوز کسر گردید.`
+        : `"${taxiCompanyName.trim()}" registered. $${TAXI_JOB_CONFIG.licenseFee.toLocaleString('en-US')} license fee deducted.`,
+    });
+    setTaxiCompanyName('');
+    setAcceptedTaxiTerms(false);
+    await Promise.all([refreshTaxiInquiry(), refreshEconomyAndJobs(), refreshOwnedProperties()]);
+  }
+
+  async function refreshIllegalStatus() {
+    const userId = chatSession?.user?.id;
+    if (!supabase || !userId) {
+      setIllegalStatus(null);
+      return;
+    }
+    setIllegalLoading(true);
+    const st = await loadIllegalJobStatus(userId);
+    setIllegalStatus(st);
+    setIllegalLoading(false);
+  }
+
+  async function handleConfirmIllegalJob() {
+    if (!acceptedIllegalTerms || !selectedIllegalJob || illegalConfirmBusy) return;
+    if (!chatSession?.user?.id) {
+      setIllegalNotice({ type: 'error', text: fa ? 'برای ثبت شغل ابتدا وارد حساب کاربری شوید.' : 'Sign in first.' });
+      return;
+    }
+    setIllegalConfirmBusy(true);
+    setIllegalNotice(null);
+    const res = await registerIllegalJob({
+      jobType: selectedIllegalJob,
+      acceptedTerms: acceptedIllegalTerms,
+    }, fa);
+    setIllegalConfirmBusy(false);
+    if (!res.ok) {
+      setIllegalNotice({ type: 'error', text: res.error });
+      return;
+    }
+    const jobMeta = ILLEGAL_JOBS.find((j) => j.id === selectedIllegalJob);
+    setIllegalNotice({
+      type: 'success',
+      text: fa
+        ? `شغل غیرقانونی «${jobMeta?.titleFa || ''}» با موفقیت ثبت شد.`
+        : `"${jobMeta?.titleEn || ''}" registered successfully.`,
+    });
+    setAcceptedIllegalTerms(false);
+    await refreshIllegalStatus();
+  }
+
   useEffect(() => {
     if (!chatSession?.user?.id) {
       setOwnedProperties([]);
@@ -470,6 +581,8 @@ export default function LandscapePreview() {
       setJobSummary(null);
       setJobInquiry(null);
       setStoreInquiry(null);
+      setTaxiInquiry(null);
+      setIllegalStatus(null);
       return;
     }
     refreshOwnedProperties();
@@ -482,11 +595,17 @@ export default function LandscapePreview() {
     if (myJobOpen) {
       setJobNotice(null);
       setStoreNotice(null);
+      setTaxiNotice(null);
+      setIllegalNotice(null);
       setAcceptedGovTerms(false);
       setAcceptedStoreTerms(false);
+      setAcceptedTaxiTerms(false);
+      setAcceptedIllegalTerms(false);
       if (chatSession?.user?.id) {
         refreshJobInquiry();
         refreshStoreInquiry();
+        refreshTaxiInquiry();
+        refreshIllegalStatus();
         refreshEconomyAndJobs();
       }
     }
@@ -1011,7 +1130,15 @@ export default function LandscapePreview() {
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 3.5h6A1.5 1.5 0 0 1 16.5 5v1.5h3A2 2 0 0 1 21.5 8.5v4.2l-6.6 1.6a1 1 0 0 0-.76.97v.43h-4.28v-.43a1 1 0 0 0-.76-.97L2.5 12.7V8.5a2 2 0 0 1 2-2h3V5A1.5 1.5 0 0 1 9 3.5zm0 1.5v1.5h6V5H9zm-6.5 9.2 6.08 1.48v1.22c0 .66.54 1.2 1.2 1.2h4.44c.66 0 1.2-.54 1.2-1.2v-1.22l6.08-1.48v4.3a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-4.3z"/></svg>
               <h2>{fa?'شغل من':'MY JOB'}</h2>
               <span className="nx-job-title-sep" aria-hidden="true">|</span>
-              <small>{fa?'سامانه استخدام مشاغل دولتی':'Government Employment Portal'}</small>
+              <small>
+                {jobPortalTab === 'store'
+                  ? (fa ? 'ثبت فروشگاه و گان شاپ' : 'Store & Gun Shop')
+                  : jobPortalTab === 'taxi'
+                    ? (fa ? 'تأسیس شرکت تاکسیرانی' : 'Taxi Company')
+                    : jobPortalTab === 'illegal'
+                      ? (fa ? 'مشاغل غیرقانونی شهر' : 'Illegal Jobs')
+                      : (fa ? 'سامانه استخدام مشاغل دولتی' : 'Government Employment Portal')}
+              </small>
             </div>
             <div className="nx-job-head-spacer" aria-hidden="true" />
           </header>
@@ -1024,6 +1151,14 @@ export default function LandscapePreview() {
             <button type="button" className={jobPortalTab==='store'?'active':''} onClick={()=>setJobPortalTab('store')}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 4h2l2.2 10.5a1 1 0 0 0 1 .8h9.6a1 1 0 0 0 1-.8L21 7H6"/><circle cx="9.5" cy="19.5" r="1.5" fill="currentColor"/><circle cx="17.5" cy="19.5" r="1.5" fill="currentColor"/></svg>
               <span>{fa?'فروشگاه':'Store'}</span>
+            </button>
+            <button type="button" className={jobPortalTab==='taxi'?'active':''} onClick={()=>setJobPortalTab('taxi')}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m5 11 2-5h10l2 5 2 2v5H3v-5zM5 11h14M7 18v2m10-2v2"/><path d="M9 3h6"/></svg>
+              <span>{fa?'تاکسی رانی':'Taxi'}</span>
+            </button>
+            <button type="button" className={jobPortalTab==='illegal'?'active':''} onClick={()=>setJobPortalTab('illegal')}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.4 8.4 8 9.5 4.6-1.1 8-4.5 8-9.5V7l-8-4z"/><path d="m9.5 11 5 5M14.5 11l-5 5"/></svg>
+              <span>{fa?'شغل غیر قانونی':'Illegal'}</span>
             </button>
           </div>
 
@@ -1187,7 +1322,7 @@ export default function LandscapePreview() {
                 </footer>
               </>
             );
-          })() : (() => {
+          })() : jobPortalTab === 'store' ? (() => {
             const isSignedIn = Boolean(chatSession?.user?.id);
             const activeStore = STORE_JOB_TYPES.find((s) => s.id === selectedStoreType) || STORE_JOB_TYPES[0];
             const isGun = activeStore.id === 'gun_shop';
@@ -1345,6 +1480,266 @@ export default function LandscapePreview() {
                     </button>
                   </footer>
                 </div>
+              </div>
+            );
+          })() : jobPortalTab === 'taxi' ? (() => {
+            const isSignedIn = Boolean(chatSession?.user?.id);
+            const taxiUnits = taxiInquiry?.taxiUnits || [];
+            const hasTaxiUnit = taxiUnits.length > 0;
+            const vehicleCount = Number(taxiInquiry?.vehicleCount ?? ownedVehicles.length ?? 0);
+            const vehiclesOk = vehicleCount >= TAXI_JOB_CONFIG.minVehicles;
+            const hasLicense = Boolean(taxiInquiry?.hasDrivingLicense);
+            const certsReady = Boolean(taxiInquiry?.certificatesReady);
+            const walletBal = Number(taxiInquiry?.walletBalance ?? economySnapshot?.wallet_balance ?? 0);
+            const feeOk = walletBal >= TAXI_JOB_CONFIG.licenseFee;
+            const canSubmit = isSignedIn && acceptedTaxiTerms && !taxiConfirmBusy && taxiCompanyName.trim().length >= 2 && hasTaxiUnit && vehiclesOk && hasLicense && feeOk;
+
+            return (
+              <div className="nx-store-tab nx-taxi-tab">
+                {/* Row 1: Taxi company image & name */}
+                <div className="nx-store-form-card nx-taxi-top-card">
+                  <div className="nx-store-form-head">
+                    <img src={TAXI_JOB_CONFIG.image} alt={fa ? 'تاکسی رانی' : 'Taxi Company'} className="nx-taxi-hero-thumb" />
+                    <div className="nx-store-form-fields">
+                      <h3>{fa ? 'تاکسی رانی' : 'Taxi Company'}</h3>
+                      <div className="nx-store-input-grid is-single">
+                        <label>
+                          <span>{fa ? 'نام شرکت تاکسی رانی:' : 'Taxi company name:'}</span>
+                          <input
+                            type="text"
+                            maxLength={48}
+                            value={taxiCompanyName}
+                            onChange={(e) => setTaxiCompanyName(e.target.value)}
+                            placeholder={fa ? 'مثلاً: تاکسیرانی نکسورا' : 'e.g. Nexora Cab'}
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Row 2: Requirements */}
+                <div className="nx-store-form-card">
+                  <div className="nx-taxi-req-title">{fa ? 'نیازمندی‌ها' : 'Requirements'}</div>
+                  <div className="nx-job-reqs nx-store-reqs">
+                    <div className="nx-job-req-row">
+                      <span>• {fa ? 'خرید یک واحد خالی در سازه تاکسی' : 'Own a vacant unit in Taxi building'}</span>
+                      {!isSignedIn ? (
+                        <em className="is-pending">{fa ? 'نیاز به ورود' : 'Sign in'}</em>
+                      ) : taxiInquiryLoading ? (
+                        <em className="is-pending">{fa ? 'در حال استعلام…' : 'Checking…'}</em>
+                      ) : hasTaxiUnit ? (
+                        <em className="is-ok">{fa ? `تایید شده (${formatMoney(taxiUnits.length, true)} واحد) ✓` : `Verified (${taxiUnits.length}) ✓`}</em>
+                      ) : (
+                        <em className="is-missing">{fa ? 'واحد خالی یافت نشد ✕' : 'No vacant unit ✕'}</em>
+                      )}
+                    </div>
+
+                    {hasTaxiUnit && (
+                      <label className="nx-store-unit-select">
+                        <span>{fa ? 'انتخاب واحد:' : 'Select unit:'}</span>
+                        <select value={selectedTaxiUnitId} onChange={(e) => setSelectedTaxiUnitId(e.target.value)}>
+                          {taxiUnits.map((u) => (
+                            <option key={u.id} value={u.id}>{fa ? u.label : u.labelEn}</option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+
+                    <div className="nx-job-req-row">
+                      <span>• {fa ? `هزینه مجوز: ${formatMoney(TAXI_JOB_CONFIG.licenseFee, true)} دلار` : `License fee: $${TAXI_JOB_CONFIG.licenseFee.toLocaleString('en-US')}`}</span>
+                      {!isSignedIn ? (
+                        <em className="is-pending">{fa ? 'نیاز به ورود' : 'Sign in'}</em>
+                      ) : feeOk ? (
+                        <em className="is-ok">{fa ? 'موجودی کافی ✓' : 'Sufficient ✓'}</em>
+                      ) : (
+                        <em className="is-missing">{fa ? 'موجودی ناکافی ✕' : 'Insufficient ✕'}</em>
+                      )}
+                    </div>
+
+                    <div className="nx-job-req-row">
+                      <span>• {fa ? 'حداقل ۵ خودرو در املاک بازیکن' : 'Minimum 5 owned vehicles'}</span>
+                      {!isSignedIn ? (
+                        <em className="is-pending">{fa ? 'نیاز به ورود' : 'Sign in'}</em>
+                      ) : taxiInquiryLoading ? (
+                        <em className="is-pending">{fa ? 'در حال استعلام…' : 'Checking…'}</em>
+                      ) : vehiclesOk ? (
+                        <em className="is-ok">{fa ? `${formatMoney(vehicleCount, true)} / ۵ ✓` : `${vehicleCount} / 5 ✓`}</em>
+                      ) : (
+                        <em className="is-missing">{fa ? `${formatMoney(vehicleCount, true)} / ۵ ✕` : `${vehicleCount} / 5 ✕`}</em>
+                      )}
+                    </div>
+
+                    <div className="nx-job-req-row">
+                      <span>• {fa ? 'گواهینامه رانندگی معتبر' : 'Valid driving license'}</span>
+                      {!isSignedIn ? (
+                        <em className="is-pending">{fa ? 'نیاز به ورود' : 'Sign in'}</em>
+                      ) : taxiInquiryLoading ? (
+                        <em className="is-pending">{fa ? 'در حال استعلام…' : 'Checking…'}</em>
+                      ) : !certsReady ? (
+                        <em className="is-pending">{fa ? 'در انتظار فعال‌سازی استعلام' : 'DB pending'}</em>
+                      ) : hasLicense ? (
+                        <em className="is-ok">{fa ? 'تایید شده ✓' : 'Verified ✓'}</em>
+                      ) : (
+                        <em className="is-missing">{fa ? 'گواهینامه ثبت نشده ✕' : 'Missing ✕'}</em>
+                      )}
+                    </div>
+                  </div>
+
+                  {taxiInquiry?.registeredCompanies?.length > 0 && (
+                    <div className="mf-mini-chip-row">
+                      {taxiInquiry.registeredCompanies.map((c) => (
+                        <span className="mf-mini-chip" key={c.id}>
+                          🚕 {c.company_name}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {taxiNotice && (
+                    <div className={`nx-job-notice ${taxiNotice.type === 'success' ? 'is-ok' : 'is-err'}`} role="status">
+                      {taxiNotice.text}
+                    </div>
+                  )}
+
+                  <footer className="nx-job-footer">
+                    <label className="nx-job-terms-check">
+                      <input
+                        type="checkbox"
+                        checked={acceptedTaxiTerms}
+                        onChange={(e) => setAcceptedTaxiTerms(e.target.checked)}
+                      />
+                      <span>{fa ? 'موارد بالا را قبول دارم' : 'I accept the terms above'}</span>
+                    </label>
+                    <button
+                      type="button"
+                      className="nx-job-confirm-btn"
+                      disabled={!canSubmit}
+                      onClick={handleConfirmTaxiJob}
+                    >
+                      {taxiConfirmBusy
+                        ? (fa ? 'در حال ثبت…' : 'SUBMITTING…')
+                        : (fa ? 'تأیید شغل' : 'CONFIRM JOB')}
+                    </button>
+                  </footer>
+                </div>
+              </div>
+            );
+          })() : (() => {
+            const isSignedIn = Boolean(chatSession?.user?.id);
+            const activeMeta = ILLEGAL_JOBS.find((j) => j.id === selectedIllegalJob) || null;
+            const registered = illegalStatus?.activeJob || null;
+            const isRegisteredSelected = Boolean(activeMeta && registered?.job_type === activeMeta.id);
+            const currentLvl = isRegisteredSelected ? Math.max(1, Math.min(3, Number(registered?.job_level || 1))) : 0;
+            const canSubmit = isSignedIn && Boolean(activeMeta) && acceptedIllegalTerms && !illegalConfirmBusy;
+
+            return (
+              <div className="nx-store-tab nx-illegal-tab">
+                {/* Row 1: 3 Illegal jobs */}
+                <div className="nx-illegal-choices">
+                  {ILLEGAL_JOBS.map((job) => {
+                    const selected = selectedIllegalJob === job.id;
+                    const isActive = registered?.job_type === job.id;
+                    return (
+                      <button
+                        type="button"
+                        key={job.id}
+                        className={`nx-illegal-box ${selected ? 'is-selected' : ''} ${isActive ? 'is-current' : ''}`}
+                        onClick={() => {
+                          setSelectedIllegalJob(job.id);
+                          setAcceptedIllegalTerms(false);
+                          setIllegalNotice(null);
+                        }}
+                      >
+                        <span className="nx-illegal-box-media">
+                          <img src={job.image} alt={fa ? job.titleFa : job.titleEn} />
+                          {isActive && <em className="nx-illegal-active-pill">{fa ? 'فعال' : 'ACTIVE'}</em>}
+                        </span>
+                        <span className="nx-illegal-box-foot">
+                          <b>{fa ? job.titleFa : job.titleEn}</b>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Row 2: Revealed upon selecting a job */}
+                {activeMeta ? (
+                  <div className="nx-store-form-card nx-illegal-detail">
+                    <div className="nx-illegal-detail-head">
+                      <img src={activeMeta.image} alt="" className="nx-store-form-thumb" />
+                      <div className="nx-illegal-head-copy">
+                        <div className="nx-illegal-title-row">
+                          <h3>{fa ? activeMeta.titleFa : activeMeta.titleEn}</h3>
+                          {isRegisteredSelected && (
+                            <span className="nx-job-current-badge">
+                              {fa ? `فعال · لول ${formatMoney(currentLvl, true)}` : `ACTIVE · LVL ${currentLvl}`}
+                            </span>
+                          )}
+                        </div>
+                        <div className="nx-illegal-rules">
+                          <b>{fa ? 'قوانین:' : 'Rules:'}</b>
+                          <ol>
+                            {(fa ? activeMeta.rulesFa : activeMeta.rulesEn).map((rule, idx) => (
+                              <li key={idx}>{rule}</li>
+                            ))}
+                          </ol>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="nx-illegal-levels">
+                      {activeMeta.levels.map((lv) => {
+                        const unlocked = isRegisteredSelected && lv.level <= currentLvl;
+                        return (
+                          <div key={lv.level} className={`nx-illegal-level-box ${unlocked ? 'is-unlocked' : ''}`}>
+                            <div className="nx-illegal-lvl-top">
+                              <span className="nx-illegal-lvl-badge">{fa ? `لول ${formatMoney(lv.level, true)}` : `LVL ${lv.level}`}</span>
+                              <span className="nx-illegal-risk">
+                                {fa ? `ریسک دستگیری: ${formatMoney(lv.riskPercent, true)}٪` : `Arrest risk: ${lv.riskPercent}%`}
+                              </span>
+                            </div>
+                            <h4>{fa ? lv.titleFa : lv.titleEn}</h4>
+                            <p className="nx-illegal-reward">{fa ? lv.rewardFa : lv.rewardEn}</p>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {illegalNotice && (
+                      <div className={`nx-job-notice ${illegalNotice.type === 'success' ? 'is-ok' : 'is-err'}`} role="status">
+                        {illegalNotice.text}
+                      </div>
+                    )}
+
+                    <footer className="nx-job-footer">
+                      <label className="nx-job-terms-check">
+                        <input
+                          type="checkbox"
+                          checked={acceptedIllegalTerms}
+                          onChange={(e) => setAcceptedIllegalTerms(e.target.checked)}
+                        />
+                        <span>{fa ? 'موارد بالا را قبول دارم' : 'I accept the terms above'}</span>
+                      </label>
+                      <button
+                        type="button"
+                        className="nx-job-confirm-btn nx-illegal-confirm"
+                        disabled={!canSubmit}
+                        onClick={handleConfirmIllegalJob}
+                      >
+                        {illegalConfirmBusy
+                          ? (fa ? 'در حال ثبت…' : 'SUBMITTING…')
+                          : (fa ? 'تأیید' : 'CONFIRM')}
+                      </button>
+                    </footer>
+                  </div>
+                ) : (
+                  <div className="nx-illegal-empty">
+                    {illegalLoading
+                      ? (fa ? 'در حال بررسی وضعیت شغل غیرقانونی…' : 'Loading status…')
+                      : (fa ? 'یکی از مشاغل بالا را انتخاب کنید تا قوانین و سطوح آن نمایش داده شود.' : 'Select a job above to view its rules and levels.')}
+                  </div>
+                )}
               </div>
             );
           })()}

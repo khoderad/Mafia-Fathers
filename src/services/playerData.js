@@ -503,4 +503,348 @@ export async function registerStoreJob({ storeType, storeName, category = null, 
   return { ok: true, data };
 }
 
+export const TAXI_JOB_CONFIG = {
+  licenseFee: 1000,
+  minVehicles: 5,
+  image: '/management/job-taxi.jpg',
+};
 
+function isTaxiUnit(unit, buildingLookup) {
+  const b = unit.building || buildingLookup.get(unit.building_id) || null;
+  const bType = String(b?.building_type || '').toLowerCase();
+  const bName = String(b?.name || '').toLowerCase();
+  const use = String(unit.property_use || '').toLowerCase();
+  return (
+    use === 'taxi' ||
+    use === 'taxi_office' ||
+    bType === 'taxi' ||
+    bType === 'taxi_office' ||
+    bName.includes('taxi') ||
+    bName.includes('تاکسی')
+  );
+}
+
+export async function loadTaxiJobInquiry(userId, residentialCatalog = []) {
+  if (!supabase || !userId) {
+    return {
+      taxiUnits: [],
+      vehicleCount: 0,
+      hasDrivingLicense: false,
+      certificatesReady: false,
+      walletBalance: 0,
+      registeredCompanies: [],
+      taxiTableReady: false,
+      loaded: false,
+    };
+  }
+
+  const buildingLookup = new Map((residentialCatalog || []).map((b) => [b.id, b]));
+
+  const [unitsRes, vehiclesRes, certsRes, ecoRes, companiesRes] = await Promise.all([
+    supabase
+      .from('residential_units')
+      .select('id,building_id,unit_number,floor_number,price,property_use,business_label,building:residential_buildings(name,building_type,building_number)')
+      .eq('owner_id', userId),
+    supabase.from('player_vehicles').select('id', { count: 'exact', head: true }).eq('owner_id', userId),
+    supabase.from('player_certificates').select('id,certificate_name,is_valid').eq('user_id', userId),
+    supabase.rpc('get_player_economy_snapshot'),
+    supabase
+      .from('player_taxi_companies')
+      .select('id,company_name,unit_id,license_fee,status,created_at')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false }),
+  ]);
+
+  let unitRows = unitsRes.data || [];
+  if (unitsRes.error) {
+    const fb = await supabase
+      .from('residential_units')
+      .select('id,building_id,unit_number,floor_number,price,property_use')
+      .eq('owner_id', userId);
+    unitRows = fb.data || [];
+  }
+
+  const taxiTableReady = !companiesRes.error;
+  const registeredCompanies = taxiTableReady ? (companiesRes.data || []) : [];
+  const usedUnitIds = new Set(registeredCompanies.map((c) => c.unit_id));
+
+  const missingBuildingIds = [
+    ...new Set(unitRows.filter((u) => !u.building && u.building_id && !buildingLookup.has(u.building_id)).map((u) => u.building_id)),
+  ];
+  if (missingBuildingIds.length) {
+    const { data: extra } = await supabase
+      .from('residential_buildings')
+      .select('id,name,building_type,building_number')
+      .in('id', missingBuildingIds);
+    (extra || []).forEach((b) => buildingLookup.set(b.id, b));
+  }
+
+  const taxiUnits = [];
+  for (const u of unitRows) {
+    const hasLabel = Boolean(u.business_label && String(u.business_label).trim());
+    if (hasLabel || usedUnitIds.has(u.id)) continue;
+    if (!isTaxiUnit(u, buildingLookup)) continue;
+    const b = u.building || buildingLookup.get(u.building_id) || null;
+    taxiUnits.push({
+      id: u.id,
+      label: `${b?.name || 'سازه تاکسی'} · واحد ${u.unit_number} (طبقه ${u.floor_number})`,
+      labelEn: `${b?.name || 'Taxi Building'} · Unit ${u.unit_number}`,
+    });
+  }
+
+  const certificatesReady = !certsRes.error;
+  const hasDrivingLicense = certificatesReady
+    ? (certsRes.data || []).some((c) => {
+        if (!c.is_valid) return false;
+        const name = String(c.certificate_name || '').toLowerCase();
+        return name.includes('driv') || name.includes('license') || name.includes('رانندگی') || name.includes('گواهینامه');
+      })
+    : false;
+
+  return {
+    taxiUnits,
+    vehicleCount: Number(vehiclesRes.count ?? 0) || 0,
+    hasDrivingLicense,
+    certificatesReady,
+    walletBalance: Number(ecoRes.data?.wallet_balance ?? 0) || 0,
+    registeredCompanies,
+    taxiTableReady,
+    loaded: true,
+  };
+}
+
+export async function registerTaxiJob({ companyName, unitId }, fa = true) {
+  if (!supabase) {
+    return { ok: false, error: fa ? 'اتصال به سرور برقرار نیست.' : 'Server unavailable.' };
+  }
+  const requestId = (typeof crypto !== 'undefined' && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
+  const { data, error } = await supabase.rpc('register_taxi_job_wallet_v1', {
+    p_company_name: String(companyName || '').trim(),
+    p_unit_id: unitId,
+    p_request_id: requestId,
+  });
+
+  if (error) {
+    const raw = String(error.message || '');
+    const mapFa = {
+      AUTH_REQUIRED: 'ابتدا وارد حساب کاربری خود شوید.',
+      INVALID_COMPANY_NAME: 'نام شرکت تاکسیرانی باید بین ۲ تا ۴۸ کاراکتر باشد.',
+      UNIT_REQUIRED: 'لطفاً یک واحد خالی در سازه تاکسی انتخاب کنید.',
+      UNIT_NOT_OWNED: 'این واحد متعلق به حساب شما نیست.',
+      UNIT_NOT_VACANT: 'این واحد قبلاً برای کسب‌وکار دیگری ثبت شده است.',
+      TAXI_UNIT_REQUIRED: 'واحد انتخاب‌شده مربوط به سازه تاکسی نیست.',
+      VEHICLES_DB_PENDING: 'جدول خودروها در سرور در دسترس نیست.',
+      MIN_VEHICLES_NOT_MET: 'حداقل ۵ خودرو در املاک بازیکن مورد نیاز است.',
+      CERTIFICATES_DB_PENDING: 'سیستم استعلام گواهینامه هنوز فعال نشده است.',
+      DRIVING_LICENSE_REQUIRED: 'گواهینامه رانندگی معتبر برای این حساب ثبت نشده است.',
+      NOT_ENOUGH_CASH: 'موجودی حساب برای پرداخت هزینه مجوز کافی نیست.',
+      WALLET_NOT_FOUND: 'کیف‌پول بازیکن در سرور یافت نشد.',
+    };
+    const matched = Object.keys(mapFa).find((k) => raw.includes(k));
+    if (matched) return { ok: false, error: fa ? mapFa[matched] : matched };
+    if (raw.toLowerCase().includes('could not find the function')) {
+      return {
+        ok: false,
+        error: fa
+          ? 'ثبت تاکسیرانی هنوز در سرور فعال نشده است (فایل 20261223133000_taxi_and_illegal_jobs_v1.sql را روی Supabase اجرا کنید).'
+          : 'Run migration 20261223133000_taxi_and_illegal_jobs_v1.sql on Supabase first.',
+      };
+    }
+    return { ok: false, error: raw };
+  }
+
+  return { ok: true, data };
+}
+
+export const ILLEGAL_JOBS = [
+  {
+    id: 'thief',
+    titleFa: 'سارق',
+    titleEn: 'Thief',
+    image: '/management/job-thief.jpg',
+    rewardUnitFa: 'هر سرقت',
+    rewardUnitEn: 'per heist',
+    rulesFa: [
+      'عضویت فقط در فمیلی‌های غیرقانونی',
+      'اگر سارق شغل دولتی داشته باشد با اولین دستگیری توسط پلیس از شغل دولتی اخراج می‌شود',
+    ],
+    rulesEn: [
+      'Membership is only allowed in illegal families',
+      'If holding a government job, the first police arrest causes immediate dismissal',
+    ],
+    levels: [
+      {
+        level: 1,
+        titleFa: 'جیب‌بری',
+        titleEn: 'Pickpocketing',
+        riskPercent: 20,
+        rewardFa: 'پاداش هر سرقت: ۱۵۰ دلار',
+        rewardEn: 'Reward: $150 per heist',
+        maxLabel: false,
+      },
+      {
+        level: 2,
+        titleFa: 'سرقت از خانه',
+        titleEn: 'House Burglary',
+        riskPercent: 40,
+        rewardFa: 'پاداش هر سرقت: تا ۵٬۰۰۰ دلار',
+        rewardEn: 'Reward: up to $5,000',
+        maxLabel: true,
+      },
+      {
+        level: 3,
+        titleFa: 'سرقت از بانک',
+        titleEn: 'Bank Heist',
+        riskPercent: 70,
+        rewardFa: 'پاداش هر سرقت: تا ۲۰٬۰۰۰ دلار',
+        rewardEn: 'Reward: up to $20,000',
+        maxLabel: true,
+      },
+    ],
+  },
+  {
+    id: 'arms_dealer',
+    titleFa: 'فروش اسلحه',
+    titleEn: 'Arms Dealer',
+    image: '/management/job-arms.jpg',
+    rewardUnitFa: 'هر فروش',
+    rewardUnitEn: 'per sale',
+    rulesFa: [
+      'عضویت فقط در فمیلی‌های غیرقانونی',
+      'اگر فروشنده اسلحه شغل دولتی داشته باشد با اولین دستگیری توسط پلیس از شغل دولتی اخراج می‌شود',
+    ],
+    rulesEn: [
+      'Membership is only allowed in illegal families',
+      'If holding a government job, the first police arrest causes immediate dismissal',
+    ],
+    levels: [
+      {
+        level: 1,
+        titleFa: 'فروش تکی',
+        titleEn: 'Single Sale',
+        riskPercent: 20,
+        rewardFa: 'پاداش هر فروش: ۱٬۵۰۰ دلار',
+        rewardEn: 'Reward: $1,500 per sale',
+        maxLabel: false,
+      },
+      {
+        level: 2,
+        titleFa: 'پخش اسلحه',
+        titleEn: 'Arms Distribution',
+        riskPercent: 40,
+        rewardFa: 'پاداش هر فروش: ۱۵٬۰۰۰ دلار',
+        rewardEn: 'Reward: $15,000 per deal',
+        maxLabel: false,
+      },
+      {
+        level: 3,
+        titleFa: 'صادرات اسلحه',
+        titleEn: 'Arms Export',
+        riskPercent: 50,
+        rewardFa: 'پاداش هر فروش: ۳۰٬۰۰۰ دلار',
+        rewardEn: 'Reward: $30,000 per deal',
+        maxLabel: false,
+      },
+    ],
+  },
+  {
+    id: 'drug_smuggler',
+    titleFa: 'قاچاق مواد مخدر',
+    titleEn: 'Drug Smuggler',
+    image: '/management/job-drugs.jpg',
+    rewardUnitFa: 'هر معامله',
+    rewardUnitEn: 'per deal',
+    rulesFa: [
+      'عضویت فقط در فمیلی‌های غیرقانونی',
+      'اگر قاچاقچی شغل دولتی داشته باشد با اولین دستگیری توسط پلیس از شغل دولتی اخراج می‌شود',
+    ],
+    rulesEn: [
+      'Membership is only allowed in illegal families',
+      'If holding a government job, the first police arrest causes immediate dismissal',
+    ],
+    levels: [
+      {
+        level: 1,
+        titleFa: 'ساقی محلی',
+        titleEn: 'Street Dealer',
+        riskPercent: 20,
+        rewardFa: 'پاداش هر معامله: ۵۰۰ دلار',
+        rewardEn: 'Reward: $500 per deal',
+        maxLabel: false,
+      },
+      {
+        level: 2,
+        titleFa: 'پخش شهری',
+        titleEn: 'City Distribution',
+        riskPercent: 30,
+        rewardFa: 'پاداش هر معامله: ۵٬۰۰۰ دلار',
+        rewardEn: 'Reward: $5,000 per deal',
+        maxLabel: false,
+      },
+      {
+        level: 3,
+        titleFa: 'لابراتور',
+        titleEn: 'Underground Lab',
+        riskPercent: 10,
+        rewardFa: 'پاداش هر معامله: ۲۵٬۰۰۰ دلار',
+        rewardEn: 'Reward: $25,000 per deal',
+        maxLabel: false,
+      },
+    ],
+  },
+];
+
+export async function loadIllegalJobStatus(userId) {
+  if (!supabase || !userId) {
+    return { activeJob: null, tableReady: false, loaded: false };
+  }
+  const { data, error } = await supabase
+    .from('player_illegal_jobs')
+    .select('id,job_type,job_level,completed_tasks,arrests_count,status,updated_at')
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (error) {
+    return { activeJob: null, tableReady: false, loaded: true };
+  }
+  return { activeJob: data || null, tableReady: true, loaded: true };
+}
+
+export async function registerIllegalJob({ jobType, acceptedTerms }, fa = true) {
+  if (!supabase) {
+    return { ok: false, error: fa ? 'اتصال به سرور برقرار نیست.' : 'Server unavailable.' };
+  }
+  const requestId = (typeof crypto !== 'undefined' && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
+  const { data, error } = await supabase.rpc('register_illegal_job_v1', {
+    p_job_type: jobType,
+    p_accepted_terms: Boolean(acceptedTerms),
+    p_request_id: requestId,
+  });
+
+  if (error) {
+    const raw = String(error.message || '');
+    const mapFa = {
+      AUTH_REQUIRED: 'ابتدا وارد حساب کاربری خود شوید.',
+      TERMS_REQUIRED: 'ابتدا تیک پذیرش موارد بالا را فعال کنید.',
+      INVALID_ILLEGAL_JOB: 'شغل غیرقانونی انتخاب‌شده نامعتبر است.',
+    };
+    const matched = Object.keys(mapFa).find((k) => raw.includes(k));
+    if (matched) return { ok: false, error: fa ? mapFa[matched] : matched };
+    if (raw.toLowerCase().includes('could not find the function')) {
+      return {
+        ok: false,
+        error: fa
+          ? 'ثبت شغل غیرقانونی هنوز در سرور فعال نشده است (فایل 20261223133000_taxi_and_illegal_jobs_v1.sql را روی Supabase اجرا کنید).'
+          : 'Run migration 20261223133000_taxi_and_illegal_jobs_v1.sql on Supabase first.',
+      };
+    }
+    return { ok: false, error: raw };
+  }
+
+  return { ok: true, data };
+}
