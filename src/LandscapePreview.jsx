@@ -17,6 +17,8 @@ import {
 } from './services/playerData.js';
 import './nexora-login.css';
 import ProfilePanel from './components/ProfilePanel.jsx';
+import AdminCenter from './components/AdminCenter.jsx';
+import { isOwnerEmailClientHint, pingPlayerPresence } from './services/adminData.js';
 const readLevels = () => {
   try { return { master:70, city:60, music:80, ...JSON.parse(localStorage.getItem('mf-sound-levels') || '{}') }; }
   catch { return { master:70, city:60, music:80 }; }
@@ -38,6 +40,7 @@ export default function LandscapePreview() {
   const [myPropertiesOpen, setMyPropertiesOpen] = useState(false);
   const [myParkingOpen, setMyParkingOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
   const [myJobOpen, setMyJobOpen] = useState(false);
   const [jobPortalTab, setJobPortalTab] = useState('government');
   const [selectedGovJob, setSelectedGovJob] = useState('hospital');
@@ -94,6 +97,7 @@ export default function LandscapePreview() {
       else if (propertyAction) setPropertyAction(null);
       else if (apartmentBuilding) setApartmentBuilding(null);
       else if (settingsOpen) setSettingsOpen(false);
+      else if (adminOpen) setAdminOpen(false);
       else if (profileOpen) setProfileOpen(false);
       else if (myJobOpen) setMyJobOpen(false);
       else if (myPropertiesOpen) setMyPropertiesOpen(false);
@@ -103,7 +107,7 @@ export default function LandscapePreview() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [infoModal, vehicleAction, propertyAction, apartmentBuilding, settingsOpen, profileOpen, myJobOpen, myPropertiesOpen, myParkingOpen, managementOpen, chatOpen]);
+  }, [infoModal, vehicleAction, propertyAction, apartmentBuilding, settingsOpen, adminOpen, profileOpen, myJobOpen, myPropertiesOpen, myParkingOpen, managementOpen, chatOpen]);
 
   useEffect(() => {
     if (!supabase) {
@@ -172,6 +176,23 @@ export default function LandscapePreview() {
     }
     loadChatIdentity();
     return () => { alive = false; };
+  }, [chatSession?.user?.id]);
+
+  // Live online presence heartbeat for signed-in players (powers Admin Center online counter).
+  useEffect(() => {
+    if (!supabase || !chatSession?.user?.id) return undefined;
+    pingPlayerPresence();
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') pingPlayerPresence();
+    }, 45_000);
+    const onVis = () => {
+      if (document.visibilityState === 'visible') pingPlayerPresence();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVis);
+    };
   }, [chatSession?.user?.id]);
 
   useEffect(() => {
@@ -567,6 +588,7 @@ export default function LandscapePreview() {
       {(() => {
         const anyPanelOpen = Boolean(
           managementOpen ||
+          adminOpen ||
           profileOpen ||
           myJobOpen ||
           myPropertiesOpen ||
@@ -579,6 +601,8 @@ export default function LandscapePreview() {
           apartmentBuilding
         );
         if (anyPanelOpen) return null;
+
+        const isOwnerUser = isOwnerEmailClientHint(chatSession?.user);
 
         const playerName = (chatProfile?.username || 'PLAYER').toUpperCase();
         const familyTag = (chatFamily?.name || 'RAD').replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, '').slice(0, 3).toUpperCase() || 'RAD';
@@ -614,70 +638,83 @@ export default function LandscapePreview() {
         return (
           <>
             <section className="nx-hud-bar" aria-label={fa ? 'اطلاعات بازیکن و دارایی‌ها' : 'Player and resources'} dir="ltr">
-              <div
-                className="nx-profile-card"
-                role="button"
-                tabIndex={0}
-                aria-label={fa ? 'باز کردن پروفایل' : 'Open profile'}
-                title={fa ? 'مشاهده پروفایل' : 'Open profile'}
-                onClick={() => setProfileOpen(true)}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setProfileOpen(true); } }}
-                style={{ cursor: 'pointer' }}
-              >
-                <div className="nx-avatar-wrap" aria-hidden="true">
-                  <div className="nx-avatar-circle">
-                    {chatProfile?.avatar_url ? (
-                      <img src={chatProfile.avatar_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                    ) : (
-                      <svg viewBox="0 0 100 100" role="img">
-                        <defs>
-                          <linearGradient id="nxAvatarBg" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#2f5675"/><stop offset="1" stopColor="#0a1626"/></linearGradient>
-                          <linearGradient id="nxSkin" x1="0" y1="0" x2="0.8" y2="1"><stop stopColor="#f0bf96"/><stop offset="1" stopColor="#9c5e3f"/></linearGradient>
-                        </defs>
-                        <circle cx="50" cy="50" r="49" fill="url(#nxAvatarBg)"/>
-                        <path d="M10 102c5-24 19-34 40-34s35 10 40 34" fill="#141923"/>
-                        <path d="M36 72l14 20 14-20" fill="#232c3b"/>
-                        <path d="M44 68l6 14 6-14" fill="#0d1118"/>
-                        <path d="M32 40c0-18 8-28 19-28 14 0 21 11 20 29l-4 20c-4 9-10 13-17 13s-13-4-16-14z" fill="url(#nxSkin)"/>
-                        <path d="M29 41c-3-20 10-31 24-30 16 1 23 13 18 31l-4-11-9-9c-8 6-18 8-29 19z" fill="#151920"/>
-                        <path d="M33 58c3 13 10 19 17 19 8 0 14-6 18-19-5 4-11 6-18 6s-12-2-17-6z" fill="#26252b" opacity=".72"/>
-                        <path d="M38 45h10M54 45h10" stroke="#181c24" strokeWidth="3.2" strokeLinecap="round"/>
-                        <path d="M41 50h4M57 50h4" stroke="#12161d" strokeWidth="2.8" strokeLinecap="round"/>
-                        <path d="M43 65c4 2.5 10 2.5 14 0" fill="none" stroke="#c98566" strokeWidth="1.9" strokeLinecap="round"/>
-                      </svg>
-                    )}
+              <div className="nx-profile-col">
+                <div
+                  className="nx-profile-card"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={fa ? 'باز کردن پروفایل' : 'Open profile'}
+                  title={fa ? 'مشاهده پروفایل' : 'Open profile'}
+                  onClick={() => setProfileOpen(true)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setProfileOpen(true); } }}
+                  style={{ cursor: 'pointer' }}
+                >
+                  <div className="nx-avatar-wrap" aria-hidden="true">
+                    <div className="nx-avatar-circle">
+                      {chatProfile?.avatar_url ? (
+                        <img src={chatProfile.avatar_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                      ) : (
+                        <svg viewBox="0 0 100 100" role="img">
+                          <defs>
+                            <linearGradient id="nxAvatarBg" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#2f5675"/><stop offset="1" stopColor="#0a1626"/></linearGradient>
+                            <linearGradient id="nxSkin" x1="0" y1="0" x2="0.8" y2="1"><stop stopColor="#f0bf96"/><stop offset="1" stopColor="#9c5e3f"/></linearGradient>
+                          </defs>
+                          <circle cx="50" cy="50" r="49" fill="url(#nxAvatarBg)"/>
+                          <path d="M10 102c5-24 19-34 40-34s35 10 40 34" fill="#141923"/>
+                          <path d="M36 72l14 20 14-20" fill="#232c3b"/>
+                          <path d="M44 68l6 14 6-14" fill="#0d1118"/>
+                          <path d="M32 40c0-18 8-28 19-28 14 0 21 11 20 29l-4 20c-4 9-10 13-17 13s-13-4-16-14z" fill="url(#nxSkin)"/>
+                          <path d="M29 41c-3-20 10-31 24-30 16 1 23 13 18 31l-4-11-9-9c-8 6-18 8-29 19z" fill="#151920"/>
+                          <path d="M33 58c3 13 10 19 17 19 8 0 14-6 18-19-5 4-11 6-18 6s-12-2-17-6z" fill="#26252b" opacity=".72"/>
+                          <path d="M38 45h10M54 45h10" stroke="#181c24" strokeWidth="3.2" strokeLinecap="round"/>
+                          <path d="M41 50h4M57 50h4" stroke="#12161d" strokeWidth="2.8" strokeLinecap="round"/>
+                          <path d="M43 65c4 2.5 10 2.5 14 0" fill="none" stroke="#c98566" strokeWidth="1.9" strokeLinecap="round"/>
+                        </svg>
+                      )}
+                    </div>
+                    <div className="nx-lvl-shield">
+                      <span className="nx-lvl-k">LVL</span>
+                      <strong>{playerLevel}</strong>
+                    </div>
                   </div>
-                  <div className="nx-lvl-shield">
-                    <span className="nx-lvl-k">LVL</span>
-                    <strong>{playerLevel}</strong>
-                  </div>
-                </div>
 
-                <div className="nx-profile-body">
-                  <div className="nx-profile-top">
-                    <div className="nx-name-group">
-                      <strong className="nx-username">{playerName}</strong>
-                      <span className="nx-family-tag">[{familyTag}]</span>
+                  <div className="nx-profile-body">
+                    <div className="nx-profile-top">
+                      <div className="nx-name-group">
+                        <strong className="nx-username">{playerName}</strong>
+                        <span className="nx-family-tag">[{familyTag}]</span>
+                      </div>
+                      <div className="nx-role-group">
+                        <span className="nx-role-pill">
+                          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-3 2-9 5 4 2-6 2 6 5-4 2 9H3z"/></svg>
+                          <b>{roleLabel}</b>
+                        </span>
+                        <span className="nx-role-divider" aria-hidden="true" />
+                        <svg className="nx-crest-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3z"/><path d="M8.5 11.5 12 8l3.5 3.5L12 15z" fill="currentColor" stroke="none"/></svg>
+                      </div>
                     </div>
-                    <div className="nx-role-group">
-                      <span className="nx-role-pill">
-                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-3 2-9 5 4 2-6 2 6 5-4 2 9H3z"/></svg>
-                        <b>{roleLabel}</b>
+                    <div className="nx-profile-bottom">
+                      <span className="nx-xp-label">LVL {playerLevel}</span>
+                      <div className="nx-xp-track" aria-hidden="true">
+                        <span className="nx-xp-fill" style={{ width: `${levelPct}%` }} />
+                      </div>
+                      <span className="nx-online-dot">
+                        <i aria-hidden="true" />ONLINE
                       </span>
-                      <span className="nx-role-divider" aria-hidden="true" />
-                      <svg className="nx-crest-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3z"/><path d="M8.5 11.5 12 8l3.5 3.5L12 15z" fill="currentColor" stroke="none"/></svg>
                     </div>
-                  </div>
-                  <div className="nx-profile-bottom">
-                    <span className="nx-xp-label">LVL {playerLevel}</span>
-                    <div className="nx-xp-track" aria-hidden="true">
-                      <span className="nx-xp-fill" style={{ width: `${levelPct}%` }} />
-                    </div>
-                    <span className="nx-online-dot">
-                      <i aria-hidden="true" />ONLINE
-                    </span>
                   </div>
                 </div>
+                {isOwnerUser && (
+                  <button
+                    type="button"
+                    className="nx-admin-launch-btn"
+                    onClick={() => setAdminOpen(true)}
+                    aria-label="پنل ادمین"
+                  >
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3zm-1 13l-3-3 1.4-1.4L11 12.2l4.6-4.6L17 9l-6 6z"/></svg>
+                    <span>پنل ادمین</span>
+                  </button>
+                )}
               </div>
 
               <div className="nx-assets-row">
@@ -1306,6 +1343,12 @@ export default function LandscapePreview() {
           onProfileUpdated={(patch) => {
             setChatProfile((prev) => ({ ...(prev || {}), ...patch }));
           }}
+        />
+      )}
+      {adminOpen && (
+        <AdminCenter
+          session={chatSession}
+          onClose={() => setAdminOpen(false)}
         />
       )}
     </main>

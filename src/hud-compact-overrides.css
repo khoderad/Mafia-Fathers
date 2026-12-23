@@ -3231,3 +3231,62 @@
   .landscape-preview-app .nx-job-title-pill small{display:none!important}
 }
 
+/* Owner-only Admin Center launch button directly beneath HUD profile card */
+.landscape-preview-app .nx-hud-bar{
+  align-items:flex-start!important;
+}
+.landscape-preview-app .nx-profile-col{
+  flex:0 0 clamp(174px,21vw,210px)!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:4px!important;
+  pointer-events:none!important;
+}
+.landscape-preview-app .nx-profile-col .nx-profile-card{
+  flex:0 0 auto!important;
+  width:100%!important;
+}
+.landscape-preview-app .nx-admin-launch-btn{
+  pointer-events:auto!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:22px!important;
+  padding:0 8px!important;
+  border-radius:8px!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:4px!important;
+  border:1px solid rgba(56,189,248,.68)!important;
+  background:linear-gradient(135deg,rgba(12,38,68,.58),rgba(8,24,48,.52))!important;
+  -webkit-backdrop-filter:blur(6px) saturate(1.25)!important;
+  backdrop-filter:blur(6px) saturate(1.25)!important;
+  box-shadow:0 0 10px rgba(0,200,255,.22),inset 0 1px 0 rgba(165,228,255,.32)!important;
+  color:#d9f4ff!important;
+  font-size:8px!important;
+  font-weight:800!important;
+  cursor:pointer!important;
+  transition:filter .12s ease,transform .12s ease!important;
+}
+.landscape-preview-app .nx-admin-launch-btn svg{
+  width:11px!important;
+  height:11px!important;
+  color:#5cd4ff!important;
+}
+.landscape-preview-app .nx-admin-launch-btn:hover{
+  filter:brightness(1.14)!important;
+}
+.landscape-preview-app .nx-admin-launch-btn:active{
+  transform:scale(.96)!important;
+}
+@media(max-width:960px){
+  .landscape-preview-app .nx-profile-col{
+    flex:0 0 clamp(150px,22vw,186px)!important;
+  }
+  .landscape-preview-app .nx-admin-launch-btn{height:20px!important;font-size:7.4px!important}
+}
+@media(max-width:700px){
+  .landscape-preview-app .nx-profile-col{flex:0 0 136px!important}
+  .landscape-preview-app .nx-admin-launch-btn{height:18px!important;font-size:7px!important}
+}
+
