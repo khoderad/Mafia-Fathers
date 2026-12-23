@@ -2454,3 +2454,148 @@
     padding:9px 10px!important;
   }
 }
+
+/* =========================================================================
+   Safe-area notch protection & ultra-compact HUD v2.1
+   ========================================================================= */
+.landscape-preview-app .mf-preview-quick-actions{
+  left:max(10px,calc(env(safe-area-inset-left) + 8px))!important;
+  right:max(10px,calc(env(safe-area-inset-right) + 8px))!important;
+}
+.landscape-preview-app .mf-management-shortcut.mf-clear-glass-btn{
+  left:max(10px,calc(env(safe-area-inset-left) + 8px))!important;
+  bottom:max(10px,calc(env(safe-area-inset-bottom) + 6px))!important;
+}
+.landscape-preview-app .mf-chat-backdrop,
+.landscape-preview-app .mf-settings-overlay,
+.landscape-preview-app .mf-management-overlay,
+.landscape-preview-app .mf-management-overlay.mf-glass-backdrop{
+  padding-left:max(12px,calc(env(safe-area-inset-left) + 8px))!important;
+  padding-right:max(12px,calc(env(safe-area-inset-right) + 8px))!important;
+  padding-top:max(8px,env(safe-area-inset-top))!important;
+  padding-bottom:max(8px,env(safe-area-inset-bottom))!important;
+}
+
+/* Ultra-compact HUD bar (safe from notch, grouped cleanly without stretching) */
+.landscape-preview-app .nx-hud-bar{
+  top:max(6px,env(safe-area-inset-top))!important;
+  left:max(10px,calc(env(safe-area-inset-left) + 8px))!important;
+  right:max(10px,calc(env(safe-area-inset-right) + 8px))!important;
+  gap:5px!important;
+  justify-content:flex-start!important;
+}
+.landscape-preview-app .nx-profile-card{
+  flex:0 0 clamp(174px,21vw,210px)!important;
+  height:37px!important;
+  border-radius:10px!important;
+  padding:2.5px 7px 2.5px 3.5px!important;
+  gap:5.5px!important;
+}
+.landscape-preview-app .nx-avatar-wrap{
+  flex:0 0 30px!important;
+  width:30px!important;
+  height:30px!important;
+}
+.landscape-preview-app .nx-lvl-shield{
+  min-width:14px!important;
+  height:14px!important;
+  padding:0 2px!important;
+  right:-2.5px!important;
+  bottom:-2px!important;
+  border-radius:4px 4px 6px 6px!important;
+}
+.landscape-preview-app .nx-lvl-shield .nx-lvl-k{font-size:3.5px!important}
+.landscape-preview-app .nx-lvl-shield strong{font-size:6.5px!important}
+.landscape-preview-app .nx-profile-body{gap:2.5px!important}
+.landscape-preview-app .nx-profile-top{gap:3.5px!important}
+.landscape-preview-app .nx-name-group{gap:3px!important}
+.landscape-preview-app .nx-username{font-size:clamp(8.2px,1vw,10px)!important;letter-spacing:.2px!important}
+.landscape-preview-app .nx-family-tag{font-size:5.5px!important;padding:.5px 3px!important;border-radius:3px!important}
+.landscape-preview-app .nx-role-group{gap:3px!important}
+.landscape-preview-app .nx-role-pill{height:12px!important;padding:0 4px!important;gap:2px!important}
+.landscape-preview-app .nx-role-pill svg{width:6.5px!important;height:6.5px!important}
+.landscape-preview-app .nx-role-pill b{font-size:5.5px!important;letter-spacing:.2px!important}
+.landscape-preview-app .nx-role-divider{height:9px!important}
+.landscape-preview-app .nx-crest-icon{width:9.5px!important;height:9.5px!important}
+.landscape-preview-app .nx-profile-bottom{gap:3.5px!important}
+.landscape-preview-app .nx-xp-label,.landscape-preview-app .nx-online-dot{font-size:5px!important}
+.landscape-preview-app .nx-online-dot{gap:2px!important}
+.landscape-preview-app .nx-online-dot i{width:3.5px!important;height:3.5px!important}
+.landscape-preview-app .nx-xp-track{height:2.5px!important;min-width:18px!important}
+
+/* Compact 4-pill asset row (auto-width pills, not stretched across screen) */
+.landscape-preview-app .nx-assets-row{
+  flex:0 1 auto!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:4.5px!important;
+  min-width:0!important;
+}
+.landscape-preview-app .nx-asset-pill{
+  flex:0 0 auto!important;
+  height:32px!important;
+  max-width:130px!important;
+  padding:2px 4px 2px 6px!important;
+  gap:4.5px!important;
+  border-radius:999px!important;
+}
+.landscape-preview-app .nx-asset-pill:not(:has(.nx-asset-plus)){
+  padding-right:8.5px!important;
+}
+.landscape-preview-app .nx-asset-icon{
+  flex:0 0 17px!important;
+  width:17px!important;
+  height:17px!important;
+}
+.landscape-preview-app .nx-asset-copy{gap:0!important;line-height:1.08!important}
+.landscape-preview-app .nx-asset-label{
+  font-size:5.5px!important;
+  gap:2.5px!important;
+  letter-spacing:.2px!important;
+}
+.landscape-preview-app .nx-asset-label em{font-size:5px!important}
+.landscape-preview-app .nx-asset-value{font-size:clamp(8.5px,1vw,10px)!important}
+.landscape-preview-app .nx-asset-plus{
+  flex:0 0 16px!important;
+  width:16px!important;
+  height:16px!important;
+  font-size:11.5px!important;
+}
+
+@media(max-width:960px){
+  .landscape-preview-app .nx-hud-bar{gap:4px!important}
+  .landscape-preview-app .nx-profile-card{
+    flex:0 0 clamp(150px,22vw,186px)!important;
+    height:33px!important;
+    padding:2px 6px 2px 3px!important;
+    gap:4.5px!important;
+  }
+  .landscape-preview-app .nx-avatar-wrap{flex:0 0 26px!important;width:26px!important;height:26px!important}
+  .landscape-preview-app .nx-role-divider,
+  .landscape-preview-app .nx-crest-icon{display:none!important}
+  .landscape-preview-app .nx-assets-row{gap:3.5px!important}
+  .landscape-preview-app .nx-asset-pill{
+    height:28px!important;
+    padding:1.5px 3.5px 1.5px 5px!important;
+    gap:3.5px!important;
+    max-width:112px!important;
+  }
+  .landscape-preview-app .nx-asset-pill:not(:has(.nx-asset-plus)){padding-right:7px!important}
+  .landscape-preview-app .nx-asset-icon{flex:0 0 15px!important;width:15px!important;height:15px!important}
+  .landscape-preview-app .nx-asset-label{font-size:5px!important;gap:2px!important}
+  .landscape-preview-app .nx-asset-label em{font-size:4.6px!important}
+  .landscape-preview-app .nx-asset-value{font-size:8.5px!important}
+  .landscape-preview-app .nx-asset-plus{flex:0 0 14.5px!important;width:14.5px!important;height:14.5px!important;font-size:10.5px!important}
+}
+@media(max-width:700px){
+  .landscape-preview-app .nx-profile-card{flex:0 0 136px!important;height:30px!important}
+  .landscape-preview-app .nx-avatar-wrap{flex:0 0 24px!important;width:24px!important;height:24px!important}
+  .landscape-preview-app .nx-username{font-size:7.6px!important}
+  .landscape-preview-app .nx-family-tag{display:none!important}
+  .landscape-preview-app .nx-asset-pill{height:26px!important;max-width:96px!important;padding:1.5px 3px 1.5px 4px!important;gap:3px!important}
+  .landscape-preview-app .nx-asset-pill:not(:has(.nx-asset-plus)){padding-right:6px!important}
+  .landscape-preview-app .nx-asset-icon{flex:0 0 13px!important;width:13px!important;height:13px!important}
+  .landscape-preview-app .nx-asset-value{font-size:7.6px!important}
+  .landscape-preview-app .nx-asset-plus{flex:0 0 13px!important;width:13px!important;height:13px!important;font-size:9.5px!important}
+}
+
