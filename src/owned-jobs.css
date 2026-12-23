@@ -1,0 +1,713 @@
+/* Owned Job Management Panels - Nexora City Glassmorphism */
+
+.nx-owned-tabs-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 8px;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+
+.nx-owned-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  background: rgba(15, 28, 48, 0.56);
+  color: #dbeafe;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.nx-owned-tab.active {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.38), rgba(37, 99, 235, 0.28));
+  border-color: #38bdf8;
+  color: #f0f9ff;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.28);
+}
+
+.nx-plus-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  min-width: 34px;
+  height: 28px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid #bfdbfe;
+  background: #ffffff;
+  color: #2563eb;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22);
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.nx-plus-tab:hover {
+  transform: scale(1.06);
+  background: #eff6ff;
+}
+
+.nx-plus-tab.active {
+  box-shadow: 0 0 0 2px #38bdf8, 0 2px 10px rgba(37, 99, 235, 0.35);
+}
+
+.nx-owned-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px 12px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.nx-owned-hero {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: rgba(12, 24, 42, 0.54);
+}
+
+.nx-owned-hero-img {
+  width: 58px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  flex-shrink: 0;
+}
+
+.nx-owned-hero-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.nx-owned-hero-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.nx-owned-hero-title h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: #f0f9ff;
+}
+
+.nx-owned-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(14, 165, 233, 0.22);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #bae6fd;
+}
+
+.nx-owned-badge.is-synergy {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(52, 211, 153, 0.5);
+  color: #a7f3d0;
+}
+
+.nx-owned-badge.is-warn {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(251, 191, 36, 0.5);
+  color: #fde68a;
+}
+
+.nx-lvl-progress {
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10.5px;
+  color: #cbd5e1;
+}
+
+.nx-lvl-bar {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.25);
+  overflow: hidden;
+}
+
+.nx-lvl-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0ea5e9, #38bdf8, #60a5fa);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
+}
+
+.nx-levels-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.nx-lvl-card {
+  position: relative;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: rgba(15, 23, 42, 0.52);
+  padding: 7px 8px;
+  overflow: hidden;
+}
+
+.nx-lvl-card.is-current {
+  border-color: #38bdf8;
+  background: rgba(14, 165, 233, 0.16);
+}
+
+.nx-lvl-card-inner {
+  transition: filter 0.2s ease;
+}
+
+.nx-lvl-card.is-locked .nx-lvl-card-inner {
+  filter: blur(3.5px);
+  user-select: none;
+  opacity: 0.58;
+}
+
+.nx-lvl-lock-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: rgba(10, 18, 34, 0.42);
+  color: #e2e8f0;
+  font-size: 10px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.nx-lvl-lock-overlay span {
+  font-size: 16px;
+}
+
+.nx-lvl-card h4 {
+  margin: 0 0 3px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #e0f2fe;
+}
+
+.nx-lvl-card p {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+
+.nx-night-closed-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(120, 53, 15, 0.36);
+  color: #fef3c7;
+  font-size: 11px;
+  flex-wrap: wrap;
+}
+
+.nx-night-closed-banner button,
+.nx-quick-bank-btn {
+  border-radius: 8px;
+  border: 1px solid #38bdf8;
+  background: rgba(14, 165, 233, 0.25);
+  color: #e0f2fe;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.nx-task-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: rgba(12, 24, 42, 0.56);
+}
+
+.nx-task-copy h4 {
+  margin: 0 0 2px;
+  font-size: 11.5px;
+  color: #f0f9ff;
+}
+
+.nx-task-copy small {
+  font-size: 10px;
+  color: #93c5fd;
+}
+
+.nx-task-btn {
+  flex-shrink: 0;
+  border-radius: 8px;
+  border: 1px solid #38bdf8;
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 6px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nx-task-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: rgba(51, 65, 85, 0.72);
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
+.nx-owned-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.nx-bm-btn {
+  border-radius: 8px;
+  border: 1px solid rgba(244, 63, 94, 0.65);
+  background: rgba(136, 19, 55, 0.55);
+  color: #ffe4e6;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 6px 11px;
+  cursor: pointer;
+}
+
+.nx-heist-btn {
+  border-radius: 8px;
+  border: 1px solid rgba(251, 146, 60, 0.75);
+  background: rgba(154, 52, 18, 0.58);
+  color: #ffedd5;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 6px 11px;
+  cursor: pointer;
+}
+
+.nx-weapon-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 10px;
+}
+
+.nx-weapon-chip {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #e2e8f0;
+}
+
+.nx-weapon-chip.is-bm {
+  border-color: rgba(244, 63, 94, 0.55);
+  color: #fecdd3;
+}
+
+/* Store / Gun Shop / Car Dealership Subtabs & Cards */
+.nx-store-subtabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.nx-store-subtabs button {
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: rgba(15, 23, 42, 0.52);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 11px;
+  cursor: pointer;
+}
+
+.nx-store-subtabs button.active {
+  background: rgba(14, 165, 233, 0.32);
+  border-color: #38bdf8;
+  color: #f0f9ff;
+}
+
+.nx-item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 7px;
+}
+
+.nx-item-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.26);
+  background: rgba(12, 24, 42, 0.56);
+  font-size: 10.5px;
+  color: #e2e8f0;
+}
+
+.nx-item-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nx-item-emoji {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: rgba(30, 41, 59, 0.72);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.nx-item-name {
+  font-weight: 700;
+  color: #f8fafc;
+  font-size: 10.5px;
+  line-height: 1.3;
+}
+
+.nx-item-price {
+  color: #7dd3fc;
+  font-weight: 800;
+  font-size: 10.5px;
+}
+
+.nx-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 7px;
+  padding: 2px;
+}
+
+.nx-stepper button {
+  width: 24px;
+  height: 22px;
+  border: none;
+  border-radius: 5px;
+  background: rgba(56, 189, 248, 0.22);
+  color: #e0f2fe;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.nx-stepper span {
+  font-size: 11px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.nx-item-card input[type="number"] {
+  width: 100%;
+  border-radius: 6px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(15, 23, 42, 0.7);
+  color: #f8fafc;
+  font-size: 10.5px;
+  padding: 3px 6px;
+  box-sizing: border-box;
+}
+
+.nx-mini-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.nx-mini-btn {
+  flex: 1;
+  border-radius: 6px;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: rgba(14, 165, 233, 0.26);
+  color: #f0f9ff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+
+.nx-mini-btn.is-danger {
+  border-color: rgba(248, 113, 113, 0.55);
+  background: rgba(153, 27, 27, 0.46);
+  color: #fee2e2;
+}
+
+.nx-mini-btn.is-success {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: rgba(6, 95, 70, 0.52);
+  color: #d1fae5;
+}
+
+/* Employee & Taxi Rows */
+.nx-row-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nx-taxi-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.nx-taxi-kpi {
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  background: rgba(12, 24, 42, 0.52);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nx-taxi-kpi small {
+  font-size: 9.5px;
+  color: #94a3b8;
+}
+
+.nx-taxi-kpi b {
+  font-size: 12px;
+  color: #7dd3fc;
+}
+
+.nx-taxi-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.26);
+  background: rgba(12, 24, 42, 0.56);
+  flex-wrap: wrap;
+}
+
+.nx-taxi-row.is-broken {
+  border-color: rgba(248, 113, 113, 0.65);
+  background: rgba(69, 10, 10, 0.42);
+}
+
+.nx-taxi-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 150px;
+}
+
+.nx-taxi-row-meta div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10px;
+  color: #cbd5e1;
+}
+
+.nx-taxi-row-meta b {
+  font-size: 11px;
+  color: #f8fafc;
+}
+
+.nx-taxi-row-btns {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.nx-service-btn {
+  border-radius: 7px;
+  border: 1px solid rgba(56, 189, 248, 0.48);
+  background: rgba(14, 165, 233, 0.28);
+  color: #f0f9ff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.nx-service-btn.is-broken {
+  border-color: #f87171;
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.nx-service-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.nx-add-car-bar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.nx-add-car-bar select {
+  flex: 1;
+  min-width: 140px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(15, 23, 42, 0.72);
+  color: #f8fafc;
+  font-size: 11px;
+  padding: 5px 8px;
+}
+
+/* Sub-modals: Sell Confirm, Black Market, Mobile Banking */
+.nx-submodal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 10, 22, 0.64);
+  backdrop-filter: blur(8px);
+  padding: 12px;
+}
+
+.nx-submodal-card {
+  width: min(440px, 94vw);
+  max-height: 86vh;
+  overflow-y: auto;
+  border-radius: 16px;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: rgba(10, 20, 38, 0.88);
+  backdrop-filter: blur(18px);
+  color: #f1f5f9;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nx-submodal-card.is-wide {
+  width: min(560px, 95vw);
+}
+
+.nx-submodal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nx-submodal-head h3 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #f0f9ff;
+}
+
+.nx-submodal-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(30, 41, 59, 0.65);
+  color: #e2e8f0;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.nx-submodal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.nx-submodal-field input {
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  background: rgba(15, 23, 42, 0.78);
+  color: #f8fafc;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+.nx-submodal-hint {
+  margin: 0;
+  font-size: 10.5px;
+  color: #93c5fd;
+  line-height: 1.5;
+}
+
+.nx-nc-clear-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(14, 165, 233, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  flex-wrap: wrap;
+}
+
+.nx-nc-clear-box button {
+  border-radius: 7px;
+  border: 1px solid #38bdf8;
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .nx-levels-grid {
+    grid-template-columns: 1fr;
+  }
+  .nx-taxi-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

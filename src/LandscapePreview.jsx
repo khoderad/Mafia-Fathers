@@ -38,8 +38,11 @@ import {
   registerRealtorJob,
 } from './services/realtorData.js';
 import './nexora-login.css';
+import './owned-jobs.css';
 import ProfilePanel from './components/ProfilePanel.jsx';
 import AdminCenter from './components/AdminCenter.jsx';
+import OwnedJobView, { MobileBankModal } from './components/OwnedJobPanels.jsx';
+import { clearCriminalRecordWithNC, loadOwnedJobsBundle } from './services/ownedJobsData.js';
 import { isOwnerEmailClientHint, pingPlayerPresence } from './services/adminData.js';
 const readLevels = () => {
   try { return { master:70, city:60, music:80, ...JSON.parse(localStorage.getItem('mf-sound-levels') || '{}') }; }
@@ -64,6 +67,12 @@ export default function LandscapePreview() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [myJobOpen, setMyJobOpen] = useState(false);
+  const [ownedJobsBundle, setOwnedJobsBundle] = useState(null);
+  const [myJobViewMode, setMyJobViewMode] = useState('owned');
+  const [activeOwnedJobId, setActiveOwnedJobId] = useState('');
+  const [mobileBankOpen, setMobileBankOpen] = useState(false);
+  const [ncClearBusy, setNcClearBusy] = useState(false);
+  const [plusTabNotice, setPlusTabNotice] = useState('');
   const [jobPortalTab, setJobPortalTab] = useState('government');
   const [selectedGovJob, setSelectedGovJob] = useState('hospital');
   const [acceptedGovTerms, setAcceptedGovTerms] = useState(false);
@@ -427,10 +436,54 @@ export default function LandscapePreview() {
     setJobInquiryLoading(false);
   }
 
+  async function refreshOwnedJobs(forceSelectOwned = false) {
+    const userId = chatSession?.user?.id;
+    if (!supabase || !userId) {
+      setOwnedJobsBundle(null);
+      return null;
+    }
+    const bundle = await loadOwnedJobsBundle(userId);
+    setOwnedJobsBundle(bundle);
+    if (bundle.jobs.length > 0) {
+      setActiveOwnedJobId((prev) => (bundle.jobs.some((j) => j.id === prev) ? prev : bundle.jobs[0].id));
+      if (forceSelectOwned) setMyJobViewMode('owned');
+    } else {
+      setMyJobViewMode('picker');
+    }
+    return bundle;
+  }
+
+  async function handleClearCriminalRecord() {
+    if (ncClearBusy) return;
+    setNcClearBusy(true);
+    setJobNotice(null);
+    const res = await clearCriminalRecordWithNC();
+    setNcClearBusy(false);
+    if (!res.ok) {
+      setJobNotice({ type: 'error', text: res.error });
+      return;
+    }
+    setJobNotice({
+      type: 'success',
+      text: fa
+        ? `سوءپیشینه با پرداخت ${formatMoney(res.data?.cost || 0, true)} سکه NC پاک شد.`
+        : `Criminal record cleared (${res.data?.cost || 0} NC).`,
+    });
+    await Promise.all([refreshJobInquiry(), refreshOwnedJobs(), refreshEconomyAndJobs()]);
+  }
+
   async function handleConfirmGovJob() {
     if (!selectedGovJob || !acceptedGovTerms || jobConfirmBusy) return;
     if (!chatSession?.user?.id) {
       setJobNotice({ type: 'error', text: fa ? 'برای ثبت شغل دولتی ابتدا وارد حساب کاربری شوید.' : 'Sign in to register a government job.' });
+      return;
+    }
+    if (ownedJobsBundle?.hasIllegalJob) {
+      setJobNotice({ type: 'error', text: fa ? 'شغل دولتی و شغل غیرقانونی هم‌زمان قابل انتخاب نیستند.' : 'Government and illegal jobs are mutually exclusive.' });
+      return;
+    }
+    if ((ownedJobsBundle?.jobs?.length || 0) >= 2 && !ownedJobsBundle?.hasGovJob) {
+      setJobNotice({ type: 'error', text: fa ? 'حداکثر ۲ شغل قابل ثبت است.' : 'Maximum 2 jobs allowed.' });
       return;
     }
     setJobConfirmBusy(true);
@@ -448,7 +501,7 @@ export default function LandscapePreview() {
         ? `شغل «${chosen?.titleFa || selectedGovJob}» با موفقیت ثبت شد.`
         : `"${chosen?.titleEn || selectedGovJob}" confirmed successfully.`,
     });
-    await Promise.all([refreshJobInquiry(), refreshEconomyAndJobs()]);
+    await Promise.all([refreshJobInquiry(), refreshEconomyAndJobs(), refreshOwnedJobs(true)]);
   }
 
   async function refreshStoreInquiry() {
@@ -508,7 +561,7 @@ export default function LandscapePreview() {
     });
     setStoreName('');
     setAcceptedStoreTerms(false);
-    await Promise.all([refreshStoreInquiry(), refreshEconomyAndJobs(), refreshOwnedProperties()]);
+    await Promise.all([refreshStoreInquiry(), refreshEconomyAndJobs(), refreshOwnedProperties(), refreshOwnedJobs(true)]);
   }
 
   async function refreshTaxiInquiry() {
@@ -650,7 +703,7 @@ export default function LandscapePreview() {
         : `Realtor job registered. $${REALTOR_JOB_CONFIG.licenseFee} deducted.`,
     });
     setAcceptedRealtorTerms(false);
-    await Promise.all([refreshRealtorAll(), refreshEconomyAndJobs(), refreshOwnedProperties()]);
+    await Promise.all([refreshRealtorAll(), refreshEconomyAndJobs(), refreshOwnedProperties(), refreshOwnedJobs(true)]);
   }
 
   async function handleOpenSellViaRealtor(item) {
@@ -755,12 +808,14 @@ export default function LandscapePreview() {
       setTaxiInquiry(null);
       setIllegalStatus(null);
       setRealtorInquiry(null);
+      setOwnedJobsBundle(null);
       setRealtorMarket({ activeListings: [], myListedUnitIds: [], unratedPurchases: [], myAgentListings: [], realtors: [], tableReady: false });
       return;
     }
     refreshOwnedProperties();
     refreshOwnedVehicles();
     refreshEconomyAndJobs();
+    refreshOwnedJobs(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatSession?.user?.id]);
 
@@ -771,6 +826,7 @@ export default function LandscapePreview() {
       setTaxiNotice(null);
       setIllegalNotice(null);
       setRealtorNotice(null);
+      setPlusTabNotice('');
       setAcceptedGovTerms(false);
       setAcceptedStoreTerms(false);
       setAcceptedTaxiTerms(false);
@@ -783,6 +839,7 @@ export default function LandscapePreview() {
         refreshIllegalStatus();
         refreshRealtorAll();
         refreshEconomyAndJobs();
+        refreshOwnedJobs(true);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1272,6 +1329,7 @@ export default function LandscapePreview() {
                   const vehVal = ownedVehicles.reduce((s, v) => s + v.price, 0);
                   const netWorth = cashVal + propVal + vehVal;
                   return (
+                    <>
                     <div className="mf-mini-stat-grid">
                       <div className="mf-mini-stat-box accent-gold">
                         <small>{fa?'موجودی نقد':'Cash Balance'}</small>
@@ -1290,6 +1348,12 @@ export default function LandscapePreview() {
                         <strong>$ {formatMoney(vehVal, fa)}</strong>
                       </div>
                     </div>
+                    <div className="nx-owned-actions-row" style={{ marginTop: 8 }}>
+                      <button type="button" className="nx-quick-bank-btn" onClick={() => setMobileBankOpen(true)}>
+                        📱 {fa ? 'همراه بانک (انتقال ۲۴ ساعته وجه)' : 'Mobile Banking (24/7 Transfer)'}
+                      </button>
+                    </div>
+                  </>
                   );
                 })()}
               </div>
@@ -1324,6 +1388,49 @@ export default function LandscapePreview() {
             <div className="nx-job-head-spacer" aria-hidden="true" />
           </header>
 
+          {(ownedJobsBundle?.jobs?.length || 0) > 0 && (
+            <div className="nx-owned-tabs-row">
+              {ownedJobsBundle.jobs.map((oj) => (
+                <button
+                  type="button"
+                  key={oj.id}
+                  className={`nx-owned-tab ${myJobViewMode === 'owned' && activeOwnedJobId === oj.id ? 'active' : ''}`}
+                  onClick={() => { setMyJobViewMode('owned'); setActiveOwnedJobId(oj.id); setPlusTabNotice(''); }}
+                >
+                  <span>{oj.label}</span>
+                </button>
+              ))}
+              <button
+                type="button"
+                className={`nx-plus-tab ${myJobViewMode === 'picker' ? 'active' : ''}`}
+                aria-label={fa ? 'انتخاب شغل دوم' : 'Add second job'}
+                title={fa ? 'افزودن شغل جدید' : 'Add new job'}
+                onClick={() => {
+                  if ((ownedJobsBundle?.jobs?.length || 0) >= 2) {
+                    setPlusTabNotice(fa ? 'حداکثر ۲ شغل قابل ثبت است.' : 'Maximum 2 jobs allowed.');
+                    return;
+                  }
+                  setPlusTabNotice('');
+                  setMyJobViewMode('picker');
+                }}
+              >
+                +
+              </button>
+              {plusTabNotice && <span className="nx-owned-badge is-warn">{plusTabNotice}</span>}
+            </div>
+          )}
+
+          {(ownedJobsBundle?.jobs?.length || 0) > 0 && myJobViewMode === 'owned' ? (
+            <OwnedJobView
+              job={ownedJobsBundle.jobs.find((j) => j.id === activeOwnedJobId) || ownedJobsBundle.jobs[0]}
+              bundle={ownedJobsBundle}
+              fa={fa}
+              onRefresh={async () => { await Promise.all([refreshOwnedJobs(false), refreshEconomyAndJobs()]); }}
+              onOpenMobileBank={() => setMobileBankOpen(true)}
+              onOpenRealtor={() => { setMyJobViewMode('picker'); setJobPortalTab('realtor'); setRealtorSubTab('office'); }}
+            />
+          ) : (
+          <>
           <div className="nx-job-tabs">
             <button type="button" className={jobPortalTab==='government'?'active':''} onClick={()=>setJobPortalTab('government')}>
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1h4a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a1 1 0 0 1 1-1h4V5a1 1 0 0 1 1-1zm1 2h4V5.5h-4V6z"/></svg>
@@ -1465,11 +1572,36 @@ export default function LandscapePreview() {
 
                 <div className={`nx-job-warning ${jobInquiry?.criminalRecord ? 'is-blocked' : ''}`}>
                   <span aria-hidden="true">⚠</span>
-                  <p>
-                    {jobInquiry?.criminalRecord
-                      ? (fa ? 'سابقه کیفری فعال است: به دلیل دستگیری در سرقت، امکان استخدام در مشاغل دولتی برای این حساب مسدود است.' : 'Active criminal record: government jobs are blocked for this account.')
-                      : (fa ? 'توجه: فردی با شغل دولتی اگر سرقت انجام دهد، با اولین دستگیری توسط پلیس از شغل دولتی اخراج می‌شود.' : 'Note: Government employees caught committing robbery are dismissed on the first arrest.')}
-                  </p>
+                  <div style={{ flex: 1 }}>
+                    <p style={{ margin: 0 }}>
+                      {jobInquiry?.criminalRecord
+                        ? (fa
+                          ? `سابقه کیفری فعال است: تا ${formatMoney(ownedJobsBundle?.arrestDaysLeft || 30, true)} روز آینده امکان استخدام در مشاغل دولتی وجود ندارد.`
+                          : `Active criminal record: ${ownedJobsBundle?.arrestDaysLeft || 30} days remaining before government job eligibility.`)
+                        : (fa ? 'توجه: فردی با شغل دولتی اگر سرقت انجام دهد، با اولین دستگیری توسط پلیس از شغل دولتی اخراج می‌شود.' : 'Note: Government employees caught committing robbery are dismissed on the first arrest.')}
+                    </p>
+                    {jobInquiry?.criminalRecord && (
+                      <div className="nx-nc-clear-box">
+                        <span style={{ fontSize: 10.5 }}>
+                          {fa
+                            ? `هزینه رفع سوءپیشینه: ${formatMoney(ownedJobsBundle?.arrestDaysLeft || 30, true)} NC Coin (موجودی: ${formatMoney(ownedJobsBundle?.ncCoins || 0, true)} NC)`
+                            : `Clear cost: ${ownedJobsBundle?.arrestDaysLeft || 30} NC (Balance: ${ownedJobsBundle?.ncCoins || 0} NC)`}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={ncClearBusy || (ownedJobsBundle?.ncCoins || 0) < (ownedJobsBundle?.arrestDaysLeft || 30)}
+                          onClick={handleClearCriminalRecord}
+                        >
+                          {ncClearBusy ? '…' : (fa ? 'رفع سوءپیشینه با NC Coin' : 'Clear with NC Coin')}
+                        </button>
+                      </div>
+                    )}
+                    {ownedJobsBundle?.hasIllegalJob && (
+                      <p style={{ margin: '4px 0 0', color: '#fda4af', fontSize: 10.5 }}>
+                        {fa ? 'شما دارای شغل غیرقانونی هستید؛ شغل دولتی و غیرقانونی هم‌زمان مجاز نیستند.' : 'Cannot hold government and illegal jobs simultaneously.'}
+                      </p>
+                    )}
+                  </div>
                 </div>
 
                 {jobNotice && (
@@ -2164,6 +2296,8 @@ export default function LandscapePreview() {
               </div>
             );
           })()}
+          </>
+          )}
         </section>
       </div>}
 
@@ -2509,6 +2643,12 @@ export default function LandscapePreview() {
           onClose={() => setAdminOpen(false)}
         />
       )}
+      <MobileBankModal
+        open={mobileBankOpen}
+        onClose={() => setMobileBankOpen(false)}
+        fa={fa}
+        onSuccess={async () => { await Promise.all([refreshEconomyAndJobs(), refreshOwnedJobs(false)]); }}
+      />
     </main>
   );
 }
