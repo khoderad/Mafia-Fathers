@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ThreeCityPreview from './ThreeCityPreview.jsx';
 import ResidentialCutaway from './ResidentialCutaway.jsx';
 import { supabase } from './supabaseClient';
@@ -65,6 +65,13 @@ export default function LandscapePreview() {
   const [soundLevels, setSoundLevels] = useState(readLevels);
   const [language, setLanguage] = useState(() => localStorage.getItem('mf-language') || 'fa');
   const fa = language === 'fa';
+  const chatMessagesRef = useRef(null);
+
+  useEffect(() => {
+    if (!chatOpen) return;
+    const el = chatMessagesRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [chatOpen, chatTab, chatMessages.length]);
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -879,8 +886,19 @@ export default function LandscapePreview() {
       {chatOpen && <div className="mf-chat-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) setChatOpen(false); }}>
         <aside className="mf-preview-chat-drawer" role="dialog" aria-modal="true" aria-label={fa?'پنل چت':'Chat panel'} dir={fa?'rtl':'ltr'}>
           <header className="mf-preview-chat-head">
-            <div><small>NEXORA CITY · LIVE</small><h2>{fa?'گفت‌وگو':'CHAT'}</h2></div>
-            <button type="button" onClick={() => setChatOpen(false)} aria-label={fa?'بستن':'Close'}>×</button>
+            <div className="mf-chat-head-title">
+              <h2>{fa?'گفت‌وگو':'CHAT'}</h2>
+              <small>LIVE</small>
+            </div>
+            <div className="mf-chat-head-right">
+              {chatSession && (
+                <div className="mf-chat-head-account">
+                  <span>{chatProfile?.username || chatSession.user.email}</span>
+                  <button type="button" onClick={async()=>{await supabase.auth.signOut();setChatError('');}}>{fa?'خروج':'OUT'}</button>
+                </div>
+              )}
+              <button type="button" className="mf-chat-close-btn" onClick={() => setChatOpen(false)} aria-label={fa?'بستن':'Close'}>×</button>
+            </div>
           </header>
           <div className="mf-preview-chat-tabs">
             <button type="button" className={chatTab==='family'?'active':''} onClick={() => setChatTab('family')}>{fa?'چت فمیلی':'FAMILY CHAT'}</button>
@@ -896,20 +914,18 @@ export default function LandscapePreview() {
             </form>
           ) : (
             <>
-              <div className="mf-preview-chat-account">
-                <span>{chatProfile?.username || chatSession.user.email}</span>
-                <button type="button" onClick={async()=>{await supabase.auth.signOut();setChatError('');}}>{fa?'خروج':'SIGN OUT'}</button>
-              </div>
-              <div className="mf-preview-chat-messages">
+              <div className="mf-preview-chat-messages" ref={chatMessagesRef}>
                 {chatTab==='family' && !chatFamily ? (
                   <p className="mf-preview-chat-unavailable">{fa?'برای استفاده از چت فمیلی باید عضو یک خانواده باشی.':'Join a family to unlock Family Chat.'}</p>
                 ) : chatLoading && !chatMessages.length ? (
                   <p className="mf-preview-chat-unavailable">{fa?'در حال دریافت پیام‌ها…':'Loading messages…'}</p>
                 ) : chatMessages.length ? chatMessages.map(message => (
                   <article className={'mf-preview-chat-message '+(message.sender_id===chatSession.user.id?'mine':'')} key={message.id}>
-                    <b>{message.username}</b>
-                    <p>{message.body}</p>
-                    <time>{new Date(message.created_at).toLocaleTimeString(fa?'fa-IR':undefined,{hour:'2-digit',minute:'2-digit'})}</time>
+                    <div className="mf-chat-msg-line">
+                      <b>{message.username}:</b>
+                      <p>{message.body}</p>
+                      <time>{new Date(message.created_at).toLocaleTimeString(fa?'fa-IR':undefined,{hour:'2-digit',minute:'2-digit'})}</time>
+                    </div>
                   </article>
                 )) : (
                   <p className="mf-preview-chat-unavailable">{fa?'هنوز پیامی وجود ندارد. اولین پیام را بفرست.':'No messages yet. Start the conversation.'}</p>
