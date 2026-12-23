@@ -2793,3 +2793,441 @@
   .landscape-preview-app .nx-asset-plus{flex:0 0 13px!important;width:13px!important;height:13px!important;font-size:9.5px!important}
 }
 
+/* =========================================================================
+   My Job — Government Employment Portal (matching Nexora frosted glass mockup)
+   ========================================================================= */
+.landscape-preview-app .nx-job-overlay{
+  padding:max(6px,env(safe-area-inset-top)) max(10px,calc(env(safe-area-inset-right) + 6px)) max(6px,env(safe-area-inset-bottom)) max(10px,calc(env(safe-area-inset-left) + 6px))!important;
+}
+.landscape-preview-app .nx-job-modal{
+  position:relative!important;
+  box-sizing:border-box!important;
+  width:min(860px,96vw)!important;
+  max-height:calc(100dvh - max(12px,calc(env(safe-area-inset-top) + env(safe-area-inset-bottom))))!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:6px!important;
+  padding:8px 11px 9px!important;
+  border-radius:18px!important;
+  border:1px solid rgba(180,226,255,.38)!important;
+  background:linear-gradient(155deg,rgba(24,48,74,.52),rgba(10,24,42,.56))!important;
+  -webkit-backdrop-filter:blur(8px) saturate(1.25)!important;
+  backdrop-filter:blur(8px) saturate(1.25)!important;
+  box-shadow:0 16px 44px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.36)!important;
+  color:#f4f9ff!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.42)!important;
+}
+.landscape-preview-app .nx-job-head{
+  flex:0 0 auto!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+}
+.landscape-preview-app .nx-job-head-actions{
+  display:flex!important;
+  align-items:center!important;
+  gap:5px!important;
+  flex:0 0 auto!important;
+}
+.landscape-preview-app .nx-job-head-spacer{
+  flex:0 0 53px!important;
+}
+.landscape-preview-app .nx-job-icon-btn{
+  width:24px!important;
+  height:24px!important;
+  padding:0!important;
+  border-radius:50%!important;
+  border:1px solid rgba(255,255,255,.38)!important;
+  background:rgba(255,255,255,.14)!important;
+  color:#fff!important;
+  font-size:15px!important;
+  line-height:1!important;
+  display:grid!important;
+  place-items:center!important;
+  cursor:pointer!important;
+}
+.landscape-preview-app .nx-job-title-pill{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  padding:4px 14px!important;
+  border-radius:999px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(20,52,88,.38))!important;
+  border:1px solid rgba(155,222,255,.52)!important;
+  box-shadow:0 0 14px rgba(56,189,248,.22),inset 0 1px 0 rgba(255,255,255,.36)!important;
+  min-width:0!important;
+}
+.landscape-preview-app .nx-job-title-pill svg{
+  width:15px!important;
+  height:15px!important;
+  color:#9ae2ff!important;
+  flex:0 0 15px!important;
+}
+.landscape-preview-app .nx-job-title-pill h2{
+  margin:0!important;
+  font-size:13px!important;
+  font-weight:900!important;
+  color:#ffffff!important;
+  white-space:nowrap!important;
+}
+.landscape-preview-app .nx-job-title-sep{
+  color:rgba(200,235,255,.45)!important;
+  font-size:10px!important;
+}
+.landscape-preview-app .nx-job-title-pill small{
+  font-size:9px!important;
+  font-weight:700!important;
+  color:#d7eeff!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+.landscape-preview-app .nx-job-tabs{
+  flex:0 0 auto!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+}
+.landscape-preview-app .nx-job-tabs button{
+  height:24px!important;
+  min-width:96px!important;
+  padding:0 12px!important;
+  border-radius:8px!important;
+  border:1px solid rgba(255,255,255,.28)!important;
+  background:rgba(255,255,255,.10)!important;
+  color:#e2f1ff!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:5px!important;
+  font-size:9.5px!important;
+  font-weight:800!important;
+  cursor:pointer!important;
+}
+.landscape-preview-app .nx-job-tabs button svg{
+  width:12px!important;
+  height:12px!important;
+}
+.landscape-preview-app .nx-job-tabs button.active{
+  background:linear-gradient(135deg,rgba(24,152,255,.78),rgba(12,92,190,.74))!important;
+  border-color:rgba(165,228,255,.9)!important;
+  color:#ffffff!important;
+  box-shadow:0 0 12px rgba(45,175,255,.45)!important;
+}
+
+/* 2x2 Government Job cards */
+.landscape-preview-app .nx-job-grid{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:7px!important;
+}
+.landscape-preview-app .nx-job-card{
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:5px!important;
+  padding:7px 8px!important;
+  border-radius:12px!important;
+  border:1px solid rgba(185,226,255,.28)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(10,24,40,.32))!important;
+  box-shadow:0 4px 12px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.22)!important;
+  cursor:pointer!important;
+  transition:border-color .14s ease,box-shadow .14s ease,transform .12s ease!important;
+}
+.landscape-preview-app .nx-job-card.is-selected{
+  border-color:rgba(120,218,255,.9)!important;
+  background:linear-gradient(145deg,rgba(56,160,245,.20),rgba(12,32,56,.42))!important;
+  box-shadow:0 0 0 1px rgba(100,210,255,.48),0 6px 18px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.35)!important;
+}
+.landscape-preview-app .nx-job-card-top{
+  display:flex!important;
+  align-items:stretch!important;
+  justify-content:space-between!important;
+  gap:7px!important;
+  min-width:0!important;
+}
+.landscape-preview-app .nx-job-card-copy{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  gap:3px!important;
+}
+.landscape-preview-app .nx-job-card-title{
+  display:flex!important;
+  align-items:center!important;
+  gap:4px!important;
+  min-width:0!important;
+}
+.landscape-preview-app .nx-job-card-icon{
+  flex:0 0 16px!important;
+  width:16px!important;
+  height:16px!important;
+  color:#8ce0ff!important;
+  display:grid!important;
+  place-items:center!important;
+}
+.landscape-preview-app .nx-job-card-icon svg{width:100%!important;height:100%!important}
+.landscape-preview-app .nx-job-card-title h3{
+  margin:0!important;
+  font-size:11.5px!important;
+  font-weight:900!important;
+  color:#ffffff!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+.landscape-preview-app .nx-job-current-badge{
+  padding:1px 5px!important;
+  border-radius:999px!important;
+  background:rgba(52,211,153,.24)!important;
+  border:1px solid rgba(110,231,183,.58)!important;
+  color:#d1fae5!important;
+  font-size:6.5px!important;
+  font-weight:800!important;
+}
+.landscape-preview-app .nx-job-salary{
+  display:flex!important;
+  align-items:center!important;
+  gap:3px!important;
+  font-size:9px!important;
+  color:#e2f2ff!important;
+  white-space:nowrap!important;
+}
+.landscape-preview-app .nx-job-dollar{
+  width:13px!important;
+  height:13px!important;
+  border-radius:50%!important;
+  background:rgba(56,189,248,.28)!important;
+  border:1px solid rgba(125,216,255,.55)!important;
+  color:#b6eeff!important;
+  font-size:8px!important;
+  font-weight:900!important;
+  display:grid!important;
+  place-items:center!important;
+}
+.landscape-preview-app .nx-job-salary b{
+  color:#86e6ff!important;
+  font-weight:900!important;
+}
+.landscape-preview-app .nx-job-secondary-pill{
+  align-self:flex-start!important;
+  padding:2px 6px!important;
+  border-radius:999px!important;
+  background:rgba(255,255,255,.10)!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+  color:#dcecff!important;
+  font-size:7.2px!important;
+  font-weight:700!important;
+  white-space:nowrap!important;
+}
+.landscape-preview-app .nx-job-card-media{
+  flex:0 0 112px!important;
+  width:112px!important;
+  height:58px!important;
+  border-radius:8px!important;
+  overflow:hidden!important;
+  border:1px solid rgba(190,228,255,.32)!important;
+  background:rgba(8,20,34,.45)!important;
+}
+.landscape-preview-app .nx-job-card-media img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+}
+
+/* Live eligibility requirement rows */
+.landscape-preview-app .nx-job-reqs{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:2.5px!important;
+  padding:4px 6px!important;
+  border-radius:8px!important;
+  background:rgba(8,20,36,.28)!important;
+  border:1px solid rgba(255,255,255,.16)!important;
+}
+.landscape-preview-app .nx-job-req-row{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:5px!important;
+  font-size:7.6px!important;
+  color:#e4f1ff!important;
+  line-height:1.25!important;
+}
+.landscape-preview-app .nx-job-req-row em{
+  font-style:normal!important;
+  font-size:7px!important;
+  font-weight:800!important;
+  white-space:nowrap!important;
+  padding:1px 5px!important;
+  border-radius:999px!important;
+}
+.landscape-preview-app .nx-job-req-row em.is-ok{
+  color:#bbf7d0!important;
+  background:rgba(22,163,74,.28)!important;
+  border:1px solid rgba(134,239,172,.52)!important;
+}
+.landscape-preview-app .nx-job-req-row em.is-missing{
+  color:#fecaca!important;
+  background:rgba(220,38,38,.26)!important;
+  border:1px solid rgba(252,165,165,.48)!important;
+}
+.landscape-preview-app .nx-job-req-row em.is-pending{
+  color:#fde68a!important;
+  background:rgba(217,119,6,.22)!important;
+  border:1px solid rgba(253,224,71,.4)!important;
+}
+
+/* 3-level progress bar */
+.landscape-preview-app .nx-job-level-box{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:2px!important;
+  padding-top:1px!important;
+}
+.landscape-preview-app .nx-job-level-labels{
+  display:flex!important;
+  align-items:center!important;
+  gap:4px!important;
+  font-size:7px!important;
+  font-weight:800!important;
+  color:#c5dcf0!important;
+}
+.landscape-preview-app .nx-job-level-labels .is-active{color:#9ce8ff!important}
+.landscape-preview-app .nx-job-lvl-sep{opacity:.45!important}
+.landscape-preview-app .nx-job-progress-track{
+  flex:1 1 auto!important;
+  height:3.5px!important;
+  border-radius:999px!important;
+  background:rgba(255,255,255,.16)!important;
+  overflow:hidden!important;
+}
+.landscape-preview-app .nx-job-progress-track span{
+  display:block!important;
+  height:100%!important;
+  border-radius:999px!important;
+  background:linear-gradient(90deg,#38bdf8,#93eaff)!important;
+  box-shadow:0 0 6px rgba(56,189,248,.65)!important;
+}
+.landscape-preview-app .nx-job-level-box p{
+  margin:0!important;
+  font-size:6.6px!important;
+  line-height:1.25!important;
+  color:#cfe3f4!important;
+  opacity:.9!important;
+}
+
+/* Warning bar, notice & footer */
+.landscape-preview-app .nx-job-warning{
+  display:flex!important;
+  align-items:center!important;
+  gap:6px!important;
+  padding:5px 9px!important;
+  border-radius:9px!important;
+  background:rgba(180,130,28,.22)!important;
+  border:1px solid rgba(250,204,95,.46)!important;
+  color:#ffefb3!important;
+}
+.landscape-preview-app .nx-job-warning.is-blocked{
+  background:rgba(190,42,42,.26)!important;
+  border-color:rgba(252,140,140,.58)!important;
+  color:#ffe2e2!important;
+}
+.landscape-preview-app .nx-job-warning p{
+  margin:0!important;
+  font-size:8px!important;
+  font-weight:700!important;
+  line-height:1.35!important;
+}
+.landscape-preview-app .nx-job-notice{
+  padding:5px 9px!important;
+  border-radius:9px!important;
+  font-size:8.5px!important;
+  font-weight:800!important;
+  text-align:center!important;
+}
+.landscape-preview-app .nx-job-notice.is-ok{
+  background:rgba(22,163,74,.28)!important;
+  border:1px solid rgba(134,239,172,.58)!important;
+  color:#dcfce7!important;
+}
+.landscape-preview-app .nx-job-notice.is-err{
+  background:rgba(220,38,38,.28)!important;
+  border:1px solid rgba(252,165,165,.55)!important;
+  color:#fee2e2!important;
+}
+.landscape-preview-app .nx-job-footer{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:10px!important;
+  flex-wrap:wrap!important;
+}
+.landscape-preview-app .nx-job-terms-check{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:6px!important;
+  font-size:9px!important;
+  font-weight:700!important;
+  color:#eef7ff!important;
+  cursor:pointer!important;
+}
+.landscape-preview-app .nx-job-terms-check input{
+  width:14px!important;
+  height:14px!important;
+  accent-color:#38bdf8!important;
+  margin:0!important;
+}
+.landscape-preview-app .nx-job-confirm-btn{
+  height:30px!important;
+  padding:0 18px!important;
+  border-radius:10px!important;
+  border:1px solid rgba(165,228,255,.88)!important;
+  background:linear-gradient(135deg,rgba(45,160,255,.78),rgba(20,96,195,.76))!important;
+  box-shadow:0 0 14px rgba(56,189,248,.42),inset 0 1px 0 rgba(255,255,255,.45)!important;
+  color:#ffffff!important;
+  font-size:10px!important;
+  font-weight:900!important;
+  cursor:pointer!important;
+  transition:filter .14s ease,opacity .14s ease!important;
+}
+.landscape-preview-app .nx-job-confirm-btn:disabled{
+  opacity:.46!important;
+  cursor:not-allowed!important;
+  box-shadow:none!important;
+}
+.landscape-preview-app .nx-job-store-tab{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:8px!important;
+  padding:6px 0!important;
+}
+
+@media(max-height:430px){
+  .landscape-preview-app .nx-job-modal{padding:6px 9px 7px!important;gap:4.5px!important}
+  .landscape-preview-app .nx-job-card{padding:5px 7px!important;gap:3.5px!important}
+  .landscape-preview-app .nx-job-card-media{flex:0 0 92px!important;width:92px!important;height:48px!important}
+  .landscape-preview-app .nx-job-card-title h3{font-size:10.5px!important}
+  .landscape-preview-app .nx-job-salary{font-size:8px!important}
+  .landscape-preview-app .nx-job-secondary-pill{font-size:6.5px!important;padding:1.5px 5px!important}
+  .landscape-preview-app .nx-job-req-row{font-size:7px!important}
+  .landscape-preview-app .nx-job-req-row em{font-size:6.4px!important}
+  .landscape-preview-app .nx-job-level-box p{font-size:6.2px!important}
+  .landscape-preview-app .nx-job-warning{padding:3.5px 7px!important}
+  .landscape-preview-app .nx-job-warning p{font-size:7.2px!important}
+  .landscape-preview-app .nx-job-confirm-btn{height:26px!important;font-size:9px!important;padding:0 14px!important}
+}
+@media(max-width:600px){
+  .landscape-preview-app .nx-job-grid{grid-template-columns:1fr!important}
+  .landscape-preview-app .nx-job-title-sep,
+  .landscape-preview-app .nx-job-title-pill small{display:none!important}
+}
+

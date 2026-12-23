@@ -179,3 +179,150 @@ export async function loadJobSummary(userId) {
       : null,
   };
 }
+
+export const GOVERNMENT_JOBS = [
+  {
+    id: 'hospital',
+    titleFa: 'بیمارستان',
+    titleEn: 'Hospital',
+    dailySalary: 800,
+    requiredDegree: 'nursing',
+    degreeLabelFa: 'مدرک دانشگاهی پرستاری',
+    degreeLabelEn: 'Nursing University Degree',
+    requiresGun: false,
+    image: '/management/job-hospital.jpg',
+    icon: 'hospital',
+  },
+  {
+    id: 'police',
+    titleFa: 'کارمند پلیس',
+    titleEn: 'Police Officer',
+    dailySalary: 800,
+    requiredDegree: 'officer',
+    degreeLabelFa: 'مدرک دانشگاهی افسری',
+    degreeLabelEn: 'Police Academy Degree',
+    requiresGun: true,
+    image: '/management/job-police.jpg',
+    icon: 'police',
+  },
+  {
+    id: 'municipal',
+    titleFa: 'کارمند شهرداری',
+    titleEn: 'Municipality',
+    dailySalary: 900,
+    requiredDegree: 'management',
+    degreeLabelFa: 'مدرک دانشگاهی مدیریت',
+    degreeLabelEn: 'Management University Degree',
+    requiresGun: false,
+    image: '/management/job-municipality.jpg',
+    icon: 'municipal',
+  },
+  {
+    id: 'bank',
+    titleFa: 'کارمند بانک',
+    titleEn: 'Bank Employee',
+    dailySalary: 700,
+    requiredDegree: 'management',
+    degreeLabelFa: 'مدرک دانشگاهی مدیریت',
+    degreeLabelEn: 'Management University Degree',
+    requiresGun: false,
+    image: '/management/job-bank.jpg',
+    icon: 'bank',
+  },
+];
+
+export async function loadGovernmentJobInquiry(userId) {
+  if (!supabase || !userId) {
+    return {
+      degrees: [],
+      degreesTableReady: false,
+      hasGunWeapon: false,
+      gunPurchaseCount: 0,
+      gunCheckReady: false,
+      activeCareerId: null,
+      activeCareerRank: 0,
+      criminalRecord: false,
+      jailedUntil: null,
+    };
+  }
+
+  const [degRes, gunRes, stateRes, saveRes] = await Promise.all([
+    supabase.from('player_degrees').select('degree_code').eq('user_id', userId),
+    supabase
+      .from('wallet_transactions')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', userId)
+      .eq('reference_type', 'gun_shop_purchase'),
+    supabase
+      .from('player_career_state')
+      .select('career_id,career_rank,criminal_record,jailed_until')
+      .eq('user_id', userId)
+      .maybeSingle(),
+    supabase.from('game_saves').select('save_data').eq('user_id', userId).maybeSingle(),
+  ]);
+
+  const degreesTableReady = !degRes.error;
+  const degrees = degreesTableReady ? (degRes.data || []).map((r) => r.degree_code) : [];
+
+  const gunCheckReady = !gunRes.error;
+  const gunPurchaseCount = gunCheckReady ? Number(gunRes.count || 0) : 0;
+
+  const savedData = saveRes.data?.save_data || {};
+  const careerRow = !stateRes.error && stateRes.data ? stateRes.data : null;
+
+  const activeCareerId = careerRow?.career_id || savedData?.career?.id || null;
+  const activeCareerRank = Number(careerRow?.career_rank ?? savedData?.career?.rank ?? 0) || 0;
+  const criminalRecord = Boolean(careerRow?.criminal_record ?? savedData?.criminalRecord ?? false);
+  const jailedUntil = careerRow?.jailed_until || savedData?.jailUntil || null;
+
+  return {
+    degrees,
+    degreesTableReady,
+    hasGunWeapon: gunPurchaseCount > 0,
+    gunPurchaseCount,
+    gunCheckReady,
+    activeCareerId,
+    activeCareerRank,
+    criminalRecord,
+    jailedUntil,
+  };
+}
+
+export async function confirmGovernmentJob(jobId, fa = true) {
+  if (!supabase) {
+    return { ok: false, error: fa ? 'اتصال به سرور برقرار نیست.' : 'Server connection unavailable.' };
+  }
+  const requestId = (typeof crypto !== 'undefined' && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
+  const { data, error } = await supabase.rpc('confirm_player_career_wallet_v1', {
+    p_career_id: jobId,
+    p_secondary_career: null,
+    p_request_id: requestId,
+  });
+
+  if (error) {
+    const code = String(error.message || '');
+    const mapFa = {
+      AUTH_REQUIRED: 'ابتدا وارد حساب کاربری خود شوید.',
+      CRIMINAL_RECORD_BLOCKS_GOVERNMENT_CAREER: 'به دلیل سابقه کیفری (دستگیری در سرقت)، امکان استخدام در مشاغل دولتی وجود ندارد.',
+      PART_TIME_JOBS_MUST_BE_REDUCED_TO_ONE: 'ابتدا تعداد مشاغل پاره‌وقت خود را به حداکثر ۱ مورد کاهش دهید.',
+      PLAYER_IS_IN_JAIL: 'در حال حاضر در زندان هستید و نمی‌توانید شغل ثبت کنید.',
+      ACTIVE_JOB_IN_PROGRESS: 'ابتدا مأموریت یا کار فعال فعلی خود را به پایان برسانید.',
+      INVALID_CAREER: 'ثبت این شغل هنوز در سرور فعال نشده است (migration بیمارستان باید روی Supabase اجرا شود).',
+      DEGREE_REQUIRED: 'مدرک دانشگاهی مورد نیاز برای این شغل تأیید نشده است.',
+      WEAPON_REQUIRED: 'خرید حداقل یک اسلحه از گان شاپ برای شغل پلیس الزامی است.',
+      WALLET_MODE_NOT_ACTIVE: 'حالت کیف‌پول سرور هنوز فعال نیست.',
+      PLAYER_SAVE_NOT_FOUND: 'اطلاعات ذخیره بازیکن در سرور یافت نشد.',
+    };
+    const matched = Object.keys(mapFa).find((k) => code.includes(k));
+    return {
+      ok: false,
+      error: matched ? (fa ? mapFa[matched] : matched) : code,
+    };
+  }
+
+  return { ok: true, data };
+}
+

@@ -4,8 +4,11 @@ import ResidentialCutaway from './ResidentialCutaway.jsx';
 import { supabase } from './supabaseClient';
 import AuthGate, { ResetPassword } from './AuthGate.jsx';
 import {
+  GOVERNMENT_JOBS,
+  confirmGovernmentJob,
   formatMoney,
   loadEconomySnapshot,
+  loadGovernmentJobInquiry,
   loadJobSummary,
   loadOwnedProperties,
   loadOwnedVehicles,
@@ -33,6 +36,14 @@ export default function LandscapePreview() {
   const [managementSection, setManagementSection] = useState('home');
   const [myPropertiesOpen, setMyPropertiesOpen] = useState(false);
   const [myParkingOpen, setMyParkingOpen] = useState(false);
+  const [myJobOpen, setMyJobOpen] = useState(false);
+  const [jobPortalTab, setJobPortalTab] = useState('government');
+  const [selectedGovJob, setSelectedGovJob] = useState('hospital');
+  const [acceptedGovTerms, setAcceptedGovTerms] = useState(false);
+  const [jobInquiry, setJobInquiry] = useState(null);
+  const [jobInquiryLoading, setJobInquiryLoading] = useState(false);
+  const [jobConfirmBusy, setJobConfirmBusy] = useState(false);
+  const [jobNotice, setJobNotice] = useState(null);
   const [ownedProperties, setOwnedProperties] = useState([]);
   const [propertiesLoading, setPropertiesLoading] = useState(false);
   const [propertiesError, setPropertiesError] = useState('');
@@ -81,6 +92,7 @@ export default function LandscapePreview() {
       else if (propertyAction) setPropertyAction(null);
       else if (apartmentBuilding) setApartmentBuilding(null);
       else if (settingsOpen) setSettingsOpen(false);
+      else if (myJobOpen) setMyJobOpen(false);
       else if (myPropertiesOpen) setMyPropertiesOpen(false);
       else if (myParkingOpen) setMyParkingOpen(false);
       else if (managementOpen) setManagementOpen(false);
@@ -88,7 +100,7 @@ export default function LandscapePreview() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [infoModal, vehicleAction, propertyAction, apartmentBuilding, settingsOpen, myPropertiesOpen, myParkingOpen, managementOpen, chatOpen]);
+  }, [infoModal, vehicleAction, propertyAction, apartmentBuilding, settingsOpen, myJobOpen, myPropertiesOpen, myParkingOpen, managementOpen, chatOpen]);
 
   useEffect(() => {
     if (!supabase) {
@@ -299,12 +311,52 @@ export default function LandscapePreview() {
     setJobLoading(false);
   }
 
+  async function refreshJobInquiry() {
+    const userId = chatSession?.user?.id;
+    if (!supabase || !userId) {
+      setJobInquiry(null);
+      return;
+    }
+    setJobInquiryLoading(true);
+    const inq = await loadGovernmentJobInquiry(userId);
+    setJobInquiry(inq);
+    if (inq?.activeCareerId && GOVERNMENT_JOBS.some((j) => j.id === inq.activeCareerId)) {
+      setSelectedGovJob(inq.activeCareerId);
+    }
+    setJobInquiryLoading(false);
+  }
+
+  async function handleConfirmGovJob() {
+    if (!selectedGovJob || !acceptedGovTerms || jobConfirmBusy) return;
+    if (!chatSession?.user?.id) {
+      setJobNotice({ type: 'error', text: fa ? 'برای ثبت شغل دولتی ابتدا وارد حساب کاربری شوید.' : 'Sign in to register a government job.' });
+      return;
+    }
+    setJobConfirmBusy(true);
+    setJobNotice(null);
+    const res = await confirmGovernmentJob(selectedGovJob, fa);
+    setJobConfirmBusy(false);
+    if (!res.ok) {
+      setJobNotice({ type: 'error', text: res.error });
+      return;
+    }
+    const chosen = GOVERNMENT_JOBS.find((j) => j.id === selectedGovJob);
+    setJobNotice({
+      type: 'success',
+      text: fa
+        ? `شغل «${chosen?.titleFa || selectedGovJob}» با موفقیت ثبت شد.`
+        : `"${chosen?.titleEn || selectedGovJob}" confirmed successfully.`,
+    });
+    await Promise.all([refreshJobInquiry(), refreshEconomyAndJobs()]);
+  }
+
   useEffect(() => {
     if (!chatSession?.user?.id) {
       setOwnedProperties([]);
       setOwnedVehicles([]);
       setEconomySnapshot(null);
       setJobSummary(null);
+      setJobInquiry(null);
       return;
     }
     refreshOwnedProperties();
@@ -312,6 +364,18 @@ export default function LandscapePreview() {
     refreshEconomyAndJobs();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatSession?.user?.id]);
+
+  useEffect(() => {
+    if (myJobOpen) {
+      setJobNotice(null);
+      setAcceptedGovTerms(false);
+      if (chatSession?.user?.id) {
+        refreshJobInquiry();
+        refreshEconomyAndJobs();
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [myJobOpen]);
 
   useEffect(() => {
     if (myPropertiesOpen && chatSession?.user?.id) refreshOwnedProperties();
@@ -496,6 +560,7 @@ export default function LandscapePreview() {
       {(() => {
         const anyPanelOpen = Boolean(
           managementOpen ||
+          myJobOpen ||
           myPropertiesOpen ||
           myParkingOpen ||
           vehicleAction ||
@@ -693,7 +758,7 @@ export default function LandscapePreview() {
               </button>
             </div>
             {managementSection==='home' ? <div className="manage-home-grid">
-              <button type="button" className="manage-home-card" onClick={()=>setManagementSection('job')} aria-label={fa?'شغل من':'My job'}>
+              <button type="button" className="manage-home-card" onClick={()=>{setManagementOpen(false);setJobPortalTab('government');setMyJobOpen(true);}} aria-label={fa?'شغل من':'My job'}>
                 <span className="manage-card-media"><img src="/management/card-job.jpg" alt="" /></span>
                 <b>{fa?'شغل من':'MY JOB'}</b>
               </button>
@@ -773,6 +838,227 @@ export default function LandscapePreview() {
               </div>
             )}
           </div>
+        </section>
+      </div>}
+
+      {myJobOpen && <div className="mf-management-overlay mf-glass-backdrop nx-job-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setMyJobOpen(false);}}>
+        <section className="nx-job-modal" role="dialog" aria-modal="true" aria-label={fa?'شغل من':'My job'} dir={fa?'rtl':'ltr'}>
+          <header className="nx-job-head">
+            <div className="nx-job-head-actions">
+              <button type="button" className="nx-job-icon-btn" onClick={()=>{setMyJobOpen(false);setManagementSection('home');setManagementOpen(true);}} aria-label={fa?'بازگشت':'Back'}>↶</button>
+              <button type="button" className="nx-job-icon-btn" onClick={()=>setMyJobOpen(false)} aria-label={fa?'بستن':'Close'}>×</button>
+            </div>
+            <div className="nx-job-title-pill">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 3.5h6A1.5 1.5 0 0 1 16.5 5v1.5h3A2 2 0 0 1 21.5 8.5v4.2l-6.6 1.6a1 1 0 0 0-.76.97v.43h-4.28v-.43a1 1 0 0 0-.76-.97L2.5 12.7V8.5a2 2 0 0 1 2-2h3V5A1.5 1.5 0 0 1 9 3.5zm0 1.5v1.5h6V5H9zm-6.5 9.2 6.08 1.48v1.22c0 .66.54 1.2 1.2 1.2h4.44c.66 0 1.2-.54 1.2-1.2v-1.22l6.08-1.48v4.3a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-4.3z"/></svg>
+              <h2>{fa?'شغل من':'MY JOB'}</h2>
+              <span className="nx-job-title-sep" aria-hidden="true">|</span>
+              <small>{fa?'سامانه استخدام مشاغل دولتی':'Government Employment Portal'}</small>
+            </div>
+            <div className="nx-job-head-spacer" aria-hidden="true" />
+          </header>
+
+          <div className="nx-job-tabs">
+            <button type="button" className={jobPortalTab==='government'?'active':''} onClick={()=>setJobPortalTab('government')}>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1h4a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a1 1 0 0 1 1-1h4V5a1 1 0 0 1 1-1zm1 2h4V5.5h-4V6z"/></svg>
+              <span>{fa?'دولتی':'Government'}</span>
+            </button>
+            <button type="button" className={jobPortalTab==='store'?'active':''} onClick={()=>setJobPortalTab('store')}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 4h2l2.2 10.5a1 1 0 0 0 1 .8h9.6a1 1 0 0 0 1-.8L21 7H6"/><circle cx="9.5" cy="19.5" r="1.5" fill="currentColor"/><circle cx="17.5" cy="19.5" r="1.5" fill="currentColor"/></svg>
+              <span>{fa?'فروشگاه':'Store'}</span>
+            </button>
+          </div>
+
+          {jobPortalTab === 'government' ? (() => {
+            const isSignedIn = Boolean(chatSession?.user?.id);
+            const activeId = jobInquiry?.activeCareerId;
+            const activeRank = Number(jobInquiry?.activeCareerRank || 0);
+            const hasDegree = (code) => Boolean(jobInquiry?.degrees?.includes(code));
+
+            const renderJobIcon = (icon) => {
+              if (icon === 'hospital') return (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8" strokeLinecap="round"/></svg>
+              );
+              if (icon === 'police') return (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3z"/><path d="m12 8.2 1.2 2.4 2.6.4-1.9 1.8.4 2.6L12 14.2 9.7 15.4l.4-2.6-1.9-1.8 2.6-.4L12 8.2z" fill="currentColor" stroke="none"/></svg>
+              );
+              if (icon === 'municipal') return (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 10 12 4l9 6H3z"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8M3 19h18" strokeLinecap="round"/></svg>
+              );
+              return (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 9 12 4l9 5H3z"/><path d="M6 9v8M10 9v8M14 9v8M18 9v8M3 18h18M4 20h16" strokeLinecap="round"/></svg>
+              );
+            };
+
+            const selectedJobObj = GOVERNMENT_JOBS.find((j) => j.id === selectedGovJob) || GOVERNMENT_JOBS[0];
+            const selectedHasDeg = hasDegree(selectedJobObj.requiredDegree);
+            const selectedHasGun = !selectedJobObj.requiresGun || Boolean(jobInquiry?.hasGunWeapon);
+
+            return (
+              <>
+                <div className="nx-job-grid">
+                  {GOVERNMENT_JOBS.map((job) => {
+                    const isSelected = selectedGovJob === job.id;
+                    const isCurrent = activeId === job.id;
+                    const degOk = hasDegree(job.requiredDegree);
+                    const gunOk = Boolean(jobInquiry?.hasGunWeapon);
+                    const lvl = isCurrent ? Math.min(3, Math.max(1, activeRank || 1)) : 1;
+                    const pct = isCurrent ? (lvl === 3 ? 100 : lvl === 2 ? 66 : 33) : 0;
+
+                    return (
+                      <article
+                        key={job.id}
+                        className={`nx-job-card ${isSelected ? 'is-selected' : ''} ${isCurrent ? 'is-current' : ''}`}
+                        onClick={() => { setSelectedGovJob(job.id); setJobNotice(null); }}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedGovJob(job.id); setJobNotice(null); } }}
+                      >
+                        <div className="nx-job-card-top">
+                          <div className="nx-job-card-copy">
+                            <div className="nx-job-card-title">
+                              <span className="nx-job-card-icon">{renderJobIcon(job.icon)}</span>
+                              <h3>{fa ? job.titleFa : job.titleEn}</h3>
+                              {isCurrent && <span className="nx-job-current-badge">{fa?'فعال':'ACTIVE'}</span>}
+                            </div>
+                            <div className="nx-job-salary">
+                              <span className="nx-job-dollar">$</span>
+                              <span>{fa ? 'حقوق روزانه:' : 'Daily salary:'}</span>
+                              <b>{formatMoney(job.dailySalary, fa)} {fa ? 'دلار' : 'USD'}</b>
+                            </div>
+                            <div className="nx-job-secondary-pill">
+                              {fa ? 'امکان انتخاب شغل دوم غیر دولتی' : 'Secondary non-gov job allowed'}
+                            </div>
+                          </div>
+                          <div className="nx-job-card-media">
+                            <img src={job.image} alt={fa ? job.titleFa : job.titleEn} />
+                          </div>
+                        </div>
+
+                        <div className="nx-job-reqs">
+                          <div className="nx-job-req-row">
+                            <span>• {fa ? job.degreeLabelFa : job.degreeLabelEn}</span>
+                            {!isSignedIn ? (
+                              <em className="is-pending">{fa ? 'نیاز به ورود' : 'Sign in'}</em>
+                            ) : jobInquiryLoading ? (
+                              <em className="is-pending">{fa ? 'در حال استعلام…' : 'Checking…'}</em>
+                            ) : !jobInquiry?.degreesTableReady ? (
+                              <em className="is-pending">{fa ? 'استعلام مدرک: در انتظار فعال‌سازی دانشگاه' : 'Degree DB pending'}</em>
+                            ) : degOk ? (
+                              <em className="is-ok">{fa ? 'تایید شده ✓' : 'Verified ✓'}</em>
+                            ) : (
+                              <em className="is-missing">{fa ? 'مدرک ثبت نشده ✕' : 'Missing ✕'}</em>
+                            )}
+                          </div>
+                          {job.requiresGun && (
+                            <div className="nx-job-req-row">
+                              <span>• {fa ? 'خرید یک اسلحه از گان شاپ' : 'Own 1 weapon from Gun Shop'}</span>
+                              {!isSignedIn ? (
+                                <em className="is-pending">{fa ? 'نیاز به ورود' : 'Sign in'}</em>
+                              ) : jobInquiryLoading ? (
+                                <em className="is-pending">{fa ? 'در حال استعلام…' : 'Checking…'}</em>
+                              ) : !jobInquiry?.gunCheckReady ? (
+                                <em className="is-pending">{fa ? 'استعلام در دسترس نیست' : 'Unavailable'}</em>
+                              ) : gunOk ? (
+                                <em className="is-ok">{fa ? `تایید شده (${formatMoney(jobInquiry.gunPurchaseCount, fa)}) ✓` : `Verified (${jobInquiry.gunPurchaseCount}) ✓`}</em>
+                              ) : (
+                                <em className="is-missing">{fa ? 'خریداری نشده ✕' : 'Not owned ✕'}</em>
+                              )}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="nx-job-level-box">
+                          <div className="nx-job-level-labels">
+                            <span className={lvl >= 1 ? 'is-active' : ''}>{fa ? 'لول ۱' : 'LVL 1'}</span>
+                            <div className="nx-job-progress-track">
+                              <span style={{ width: `${pct}%` }} />
+                            </div>
+                            <span className={lvl >= 2 ? 'is-active' : ''}>{fa ? 'لول ۲' : 'LVL 2'}</span>
+                            <span className="nx-job-lvl-sep">—</span>
+                            <span className={lvl >= 3 ? 'is-active' : ''}>{fa ? 'لول ۳' : 'LVL 3'}</span>
+                          </div>
+                          <p>{fa ? 'ارتقای سطح بر اساس انجام تسک‌ها و مدت زمان فعالیت در شغل انجام می‌شود.' : 'Level increases by completing tasks and time spent in this job.'}</p>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+
+                <div className={`nx-job-warning ${jobInquiry?.criminalRecord ? 'is-blocked' : ''}`}>
+                  <span aria-hidden="true">⚠</span>
+                  <p>
+                    {jobInquiry?.criminalRecord
+                      ? (fa ? 'سابقه کیفری فعال است: به دلیل دستگیری در سرقت، امکان استخدام در مشاغل دولتی برای این حساب مسدود است.' : 'Active criminal record: government jobs are blocked for this account.')
+                      : (fa ? 'توجه: فردی با شغل دولتی اگر سرقت انجام دهد، با اولین دستگیری توسط پلیس از شغل دولتی اخراج می‌شود.' : 'Note: Government employees caught committing robbery are dismissed on the first arrest.')}
+                  </p>
+                </div>
+
+                {jobNotice && (
+                  <div className={`nx-job-notice ${jobNotice.type === 'success' ? 'is-ok' : 'is-err'}`} role="status">
+                    {jobNotice.text}
+                  </div>
+                )}
+
+                <footer className="nx-job-footer">
+                  <label className="nx-job-terms-check">
+                    <input
+                      type="checkbox"
+                      checked={acceptedGovTerms}
+                      onChange={(e) => setAcceptedGovTerms(e.target.checked)}
+                    />
+                    <span>{fa ? 'موارد بالا را قبول دارم' : 'I accept the terms above'}</span>
+                  </label>
+                  <button
+                    type="button"
+                    className="nx-job-confirm-btn"
+                    disabled={
+                      !acceptedGovTerms ||
+                      jobConfirmBusy ||
+                      !isSignedIn ||
+                      Boolean(jobInquiry?.criminalRecord) ||
+                      (jobInquiry?.degreesTableReady && !selectedHasDeg) ||
+                      (selectedJobObj.requiresGun && jobInquiry?.gunCheckReady && !selectedHasGun)
+                    }
+                    onClick={handleConfirmGovJob}
+                  >
+                    {jobConfirmBusy
+                      ? (fa ? 'در حال ثبت…' : 'SUBMITTING…')
+                      : (fa ? `تأیید و ثبت شغل (${selectedJobObj.titleFa})` : `CONFIRM (${selectedJobObj.titleEn})`)}
+                  </button>
+                </footer>
+              </>
+            );
+          })() : (
+            <div className="nx-job-store-tab">
+              {jobLoading ? (
+                <p className="mf-mini-status">{fa ? 'در حال دریافت اطلاعات…' : 'Loading…'}</p>
+              ) : !chatSession ? (
+                <p className="mf-mini-status">{fa ? 'برای مشاهده مشاغل غیردولتی و پاره‌وقت وارد حساب شوید.' : 'Sign in to view store and part-time jobs.'}</p>
+              ) : (
+                <>
+                  <div className="mf-mini-stat-grid">
+                    <div className="mf-mini-stat-box">
+                      <small>{fa ? 'تسک پاره‌وقت امروز' : 'Part-time Today'}</small>
+                      <strong>{`${formatMoney(jobSummary?.completedToday ?? 0, fa)} / ${formatMoney(jobSummary?.dailyLimit ?? 10, fa)}`}</strong>
+                    </div>
+                    <div className="mf-mini-stat-box">
+                      <small>{fa ? 'شغل‌های فعال پاره‌وقت' : 'Active Part-time'}</small>
+                      <strong>{formatMoney(jobSummary?.partTimeJobs?.length ?? 0, fa)}</strong>
+                    </div>
+                  </div>
+                  {jobSummary?.partTimeJobs?.length > 0 ? (
+                    <div className="mf-mini-chip-row">
+                      {jobSummary.partTimeJobs.map((j, idx) => (
+                        <span className="mf-mini-chip" key={j.job_id || j.id || idx}>{j.title || j.job_id || (fa ? 'شغل پاره‌وقت' : 'Part-time')}</span>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="mf-mini-status">{fa ? 'بخش مشاغل فروشگاه و غیردولتی در مرحله بعدی تکمیل می‌شود. هم‌اکنون می‌توانید از تب «دولتی» شغل اصلی خود را بررسی کنید.' : 'Store & non-government job listings will be expanded next.'}</p>
+                  )}
+                </>
+              )}
+            </div>
+          )}
         </section>
       </div>}
 
