@@ -1,0 +1,476 @@
+/* Family Panel & Chat Entry Button - Nexora City Glassmorphism */
+
+.nx-chat-family-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  margin-bottom: 5px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(15, 28, 52, 0.65));
+  color: #f0f9ff;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.nx-chat-family-btn:hover {
+  border-color: #7dd3fc;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+}
+
+.nx-chat-family-btn small {
+  font-size: 9.5px;
+  color: #bae6fd;
+  font-weight: 700;
+}
+
+/* Pending family invite card inside Chat Messages box */
+.nx-chat-invite-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px 9px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.35), rgba(15, 23, 42, 0.72));
+  color: #e0f2fe;
+  font-size: 10.5px;
+}
+
+.nx-chat-invite-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.nx-chat-invite-actions button {
+  flex: 1;
+  border-radius: 7px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  padding: 4px 8px;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  color: #fff;
+  background: rgba(2, 132, 199, 0.68);
+}
+
+.nx-chat-invite-actions button.is-decline {
+  background: rgba(153, 27, 27, 0.52);
+  border-color: rgba(248, 113, 113, 0.55);
+}
+
+/* Main Family Panel Modal */
+.nx-fam-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1550;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 10, 22, 0.52);
+  backdrop-filter: blur(10px);
+  padding: 10px;
+}
+
+.nx-fam-modal {
+  width: min(640px, 95vw);
+  max-height: min(88vh, 520px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  border: 1px solid rgba(56, 189, 248, 0.44);
+  background: rgba(9, 18, 34, 0.84);
+  backdrop-filter: blur(22px);
+  color: #f1f5f9;
+  overflow: hidden;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48);
+}
+
+.nx-fam-header {
+  position: relative;
+  min-height: 112px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  flex-shrink: 0;
+}
+
+.nx-fam-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 14, 28, 0.45) 0%, rgba(6, 14, 28, 0.86) 100%);
+  pointer-events: none;
+}
+
+.nx-fam-header > * {
+  position: relative;
+  z-index: 1;
+}
+
+.nx-fam-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nx-fam-head-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nx-fam-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(186, 230, 253, 0.35);
+  background: rgba(10, 20, 38, 0.6);
+  color: #f0f9ff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nx-fam-icon-btn:hover {
+  border-color: #38bdf8;
+  background: rgba(14, 165, 233, 0.3);
+}
+
+.nx-fam-title-block h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: #f8fafc;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+.nx-fam-motto-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+}
+
+.nx-fam-motto-row p {
+  margin: 0;
+  font-size: 11.5px;
+  color: #bae6fd;
+}
+
+.nx-fam-pencil-btn {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(15, 23, 42, 0.68);
+  color: #7dd3fc;
+  font-size: 11px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.nx-fam-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+  background: rgba(12, 22, 40, 0.52);
+  flex-shrink: 0;
+}
+
+.nx-fam-action-btn {
+  flex: 1;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: rgba(14, 165, 233, 0.24);
+  color: #f0f9ff;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.nx-fam-action-btn.is-leave {
+  border-color: rgba(248, 113, 113, 0.52);
+  background: rgba(153, 27, 27, 0.42);
+  color: #fee2e2;
+}
+
+.nx-fam-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nx-fam-body {
+  padding: 10px 12px 12px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nx-fam-section-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: #93c5fd;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nx-fam-members-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nx-fam-member-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) auto auto auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  background: rgba(15, 28, 48, 0.55);
+  color: #e2e8f0;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.nx-fam-member-row:hover {
+  border-color: #38bdf8;
+  background: rgba(14, 165, 233, 0.18);
+}
+
+.nx-fam-member-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.nx-fam-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(30, 41, 59, 0.8);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #bae6fd;
+  flex-shrink: 0;
+}
+
+.nx-fam-name-stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nx-fam-name-stack b {
+  font-size: 11.5px;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nx-fam-role-pill {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.72);
+  color: #cbd5e1;
+}
+
+.nx-fam-role-pill.is-leader {
+  background: rgba(245, 158, 11, 0.24);
+  border-color: rgba(251, 191, 36, 0.65);
+  color: #fde68a;
+}
+
+.nx-fam-role-pill.is-counselor {
+  background: rgba(14, 165, 233, 0.24);
+  border-color: rgba(56, 189, 248, 0.6);
+  color: #bae6fd;
+}
+
+.nx-fam-role-pill.is-official {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(52, 211, 153, 0.5);
+  color: #a7f3d0;
+}
+
+.nx-fam-col-chip {
+  font-size: 10px;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+
+.nx-fam-presence {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  white-space: nowrap;
+  color: #94a3b8;
+}
+
+.nx-fam-presence i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #64748b;
+  display: inline-block;
+}
+
+.nx-fam-presence.is-online {
+  color: #6ee7b7;
+}
+
+.nx-fam-presence.is-online i {
+  background: #10b981;
+  box-shadow: 0 0 6px #10b981;
+}
+
+/* Row popover & action popups */
+.nx-fam-row-menu {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  margin-top: -3px;
+  border-radius: 0 0 10px 10px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-top: none;
+  background: rgba(8, 18, 34, 0.92);
+  flex-wrap: wrap;
+}
+
+.nx-fam-row-menu button {
+  flex: 1;
+  min-width: 90px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  background: rgba(14, 165, 233, 0.22);
+  color: #f0f9ff;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.nx-fam-row-menu button.is-danger {
+  border-color: rgba(248, 113, 113, 0.55);
+  background: rgba(153, 27, 27, 0.45);
+  color: #fee2e2;
+}
+
+.nx-fam-row-menu button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.nx-fam-rank-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.nx-fam-rank-btn {
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  background: rgba(15, 28, 48, 0.68);
+  color: #f0f9ff;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+}
+
+.nx-fam-rank-btn:hover:not(:disabled) {
+  border-color: #38bdf8;
+  background: rgba(14, 165, 233, 0.28);
+}
+
+.nx-fam-rank-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.nx-fam-rank-btn small {
+  font-size: 9.5px;
+  font-weight: 500;
+  color: #93c5fd;
+}
+
+.nx-fam-notice {
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.nx-fam-notice.is-ok {
+  background: rgba(6, 95, 70, 0.45);
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  color: #d1fae5;
+}
+
+.nx-fam-notice.is-err {
+  background: rgba(127, 29, 29, 0.48);
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  color: #fee2e2;
+}
+
+@media (max-width: 580px) {
+  .nx-fam-member-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 4px;
+  }
+  .nx-fam-col-chip {
+    font-size: 9.5px;
+  }
+}

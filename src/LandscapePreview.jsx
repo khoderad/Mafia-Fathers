@@ -39,10 +39,13 @@ import {
 } from './services/realtorData.js';
 import './nexora-login.css';
 import './owned-jobs.css';
+import './family-panel.css';
 import ProfilePanel from './components/ProfilePanel.jsx';
 import AdminCenter from './components/AdminCenter.jsx';
+import FamilyPanel from './components/FamilyPanel.jsx';
 import OwnedJobView, { MobileBankModal } from './components/OwnedJobPanels.jsx';
 import { clearCriminalRecordWithNC, loadOwnedJobsBundle } from './services/ownedJobsData.js';
+import { loadMyFamilyInvites, respondFamilyInvite } from './services/familyData.js';
 import { isOwnerEmailClientHint, pingPlayerPresence } from './services/adminData.js';
 const readLevels = () => {
   try { return { master:70, city:60, music:80, ...JSON.parse(localStorage.getItem('mf-sound-levels') || '{}') }; }
@@ -67,6 +70,10 @@ export default function LandscapePreview() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [myJobOpen, setMyJobOpen] = useState(false);
+  const [familyPanelOpen, setFamilyPanelOpen] = useState(false);
+  const [familyInvites, setFamilyInvites] = useState([]);
+  const [familyInviteBusyId, setFamilyInviteBusyId] = useState('');
+  const [familyRefreshKey, setFamilyRefreshKey] = useState(0);
   const [ownedJobsBundle, setOwnedJobsBundle] = useState(null);
   const [myJobViewMode, setMyJobViewMode] = useState('owned');
   const [activeOwnedJobId, setActiveOwnedJobId] = useState('');
@@ -170,6 +177,7 @@ export default function LandscapePreview() {
       else if (settingsOpen) setSettingsOpen(false);
       else if (adminOpen) setAdminOpen(false);
       else if (profileOpen) setProfileOpen(false);
+      else if (familyPanelOpen) setFamilyPanelOpen(false);
       else if (myJobOpen) setMyJobOpen(false);
       else if (myPropertiesOpen) setMyPropertiesOpen(false);
       else if (myParkingOpen) setMyParkingOpen(false);
@@ -178,7 +186,7 @@ export default function LandscapePreview() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [infoModal, vehicleAction, propertyAction, apartmentBuilding, settingsOpen, adminOpen, profileOpen, myJobOpen, myPropertiesOpen, myParkingOpen, managementOpen, chatOpen]);
+  }, [infoModal, vehicleAction, propertyAction, apartmentBuilding, settingsOpen, adminOpen, profileOpen, familyPanelOpen, myJobOpen, myPropertiesOpen, myParkingOpen, managementOpen, chatOpen]);
 
   useEffect(() => {
     if (!supabase) {
@@ -1048,6 +1056,7 @@ export default function LandscapePreview() {
           adminOpen ||
           profileOpen ||
           myJobOpen ||
+          familyPanelOpen ||
           myPropertiesOpen ||
           myParkingOpen ||
           vehicleAction ||
@@ -2558,6 +2567,18 @@ export default function LandscapePreview() {
               <button type="button" className="mf-chat-close-btn" onClick={() => setChatOpen(false)} aria-label={fa?'بستن':'Close'}>×</button>
             </div>
           </header>
+          <button
+            type="button"
+            className="nx-chat-family-btn"
+            onClick={() => setFamilyPanelOpen(true)}
+          >
+            <span>
+              {chatFamily?.name
+                ? (fa ? `فمیلی (${chatFamily.name})` : `Family (${chatFamily.name})`)
+                : (fa ? 'فمیلی (بدون فمیلی)' : 'Family (None)')}
+            </span>
+            <small>{fa ? 'باز کردن پنل ←' : 'Open →'}</small>
+          </button>
           <div className="mf-preview-chat-tabs">
             <button type="button" className={chatTab==='family'?'active':''} onClick={() => setChatTab('family')}>{fa?'چت فمیلی':'FAMILY CHAT'}</button>
             <button type="button" className={chatTab==='global'?'active':''} onClick={() => setChatTab('global')}>{fa?'چت گلوبال':'GLOBAL CHAT'}</button>
@@ -2573,6 +2594,45 @@ export default function LandscapePreview() {
           ) : (
             <>
               <div className="mf-preview-chat-messages" ref={chatMessagesRef}>
+                {familyInvites.map((inv) => (
+                  <div className="nx-chat-invite-card" key={inv.id}>
+                    <span>
+                      {fa
+                        ? `📨 دعوت به فمیلی «${inv.family_name}» از طرف ${inv.inviter_name}`
+                        : `📨 Invite to ${inv.family_name} from ${inv.inviter_name}`}
+                    </span>
+                    <div className="nx-chat-invite-actions">
+                      <button
+                        type="button"
+                        disabled={familyInviteBusyId === inv.id}
+                        onClick={async () => {
+                          setFamilyInviteBusyId(inv.id);
+                          const res = await respondFamilyInvite(inv.id, true, fa);
+                          setFamilyInviteBusyId('');
+                          if (!res.ok) { setChatError(res.error); return; }
+                          setFamilyRefreshKey((k) => k + 1);
+                          setChatTab('family');
+                        }}
+                      >
+                        {fa ? 'پذیرش' : 'Accept'}
+                      </button>
+                      <button
+                        type="button"
+                        className="is-decline"
+                        disabled={familyInviteBusyId === inv.id}
+                        onClick={async () => {
+                          setFamilyInviteBusyId(inv.id);
+                          const res = await respondFamilyInvite(inv.id, false, fa);
+                          setFamilyInviteBusyId('');
+                          if (!res.ok) { setChatError(res.error); return; }
+                          setFamilyRefreshKey((k) => k + 1);
+                        }}
+                      >
+                        {fa ? 'رد' : 'Decline'}
+                      </button>
+                    </div>
+                  </div>
+                ))}
                 {chatTab==='family' && !chatFamily ? (
                   <p className="mf-preview-chat-unavailable">{fa?'برای استفاده از چت فمیلی باید عضو یک خانواده باشی.':'Join a family to unlock Family Chat.'}</p>
                 ) : chatLoading && !chatMessages.length ? (
@@ -2666,6 +2726,13 @@ export default function LandscapePreview() {
         onClose={() => setMobileBankOpen(false)}
         fa={fa}
         onSuccess={async () => { await Promise.all([refreshEconomyAndJobs(), refreshOwnedJobs(false)]); }}
+      />
+      <FamilyPanel
+        open={familyPanelOpen}
+        onClose={() => setFamilyPanelOpen(false)}
+        session={chatSession}
+        fa={fa}
+        onFamilyChanged={() => setFamilyRefreshKey((k) => k + 1)}
       />
     </main>
   );
