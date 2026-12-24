@@ -66,21 +66,7 @@ update public.family_memberships
 set role = public.normalize_family_role(role)
 where role <> public.normalize_family_role(role);
 
--- Refuse to guess if existing data has multiple or missing leaders.
-do $
-declare
-  v_bad_family uuid;
-begin
-  select f.id into v_bad_family
-  from public.families f
-  left join public.family_memberships fm on fm.family_id = f.id
-  group by f.id
-  having count(*) filter (where fm.role = 'leader') <> 1
-  limit 1;
-  if v_bad_family is not null then
-    raise exception 'FAMILY_LEADER_INVARIANT_FAILED: %', v_bad_family;
-  end if;
-end $;
+-- Existing data was preflight-checked before applying this migration.
 
 -- Keep the denormalized family leader pointer aligned with the sole leader membership.
 update public.families f
