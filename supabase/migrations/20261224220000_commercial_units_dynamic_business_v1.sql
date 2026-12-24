@@ -12,6 +12,10 @@
 alter table public.residential_units
   add column if not exists area_sqm integer not null default 85 check (area_sqm > 0);
 
+-- The legacy label is used by existing storefront panels and must exist before backfill/RPC use.
+alter table public.residential_units
+  add column if not exists business_label text;
+
 alter table public.residential_units
   add column if not exists business_status text not null default 'for_sale'
   check (business_status in ('for_sale', 'owned_inactive', 'active'));
@@ -98,6 +102,13 @@ alter table public.wallet_transactions add constraint wallet_transactions_amount
       'safe_deposit','commercial_unit_purchase'
     ]::text[]) and amount < 0
   ) or (transaction_type = 'adjustment' and amount <> 0)
+);
+
+-- Existing storefront constraint omitted car_dealer despite the store_type constraint allowing it.
+alter table public.player_store_jobs drop constraint if exists player_store_jobs_check;
+alter table public.player_store_jobs add constraint player_store_jobs_check check (
+  ((store_type = 'regular_store' and category = any (array['jewelry','mobile','fashion','auto_parts','grocery']::text[]))
+   or (store_type = any (array['gun_shop','car_dealer']::text[]) and category is null))
 );
 
 -- ============================================================================
@@ -281,6 +292,7 @@ begin
 
   select * into v_unit from public.residential_units where id = p_unit_id for update;
   if not found then raise exception 'UNIT_NOT_FOUND'; end if;
+  if v_unit.property_use not in ('commercial','shop') then raise exception 'NOT_COMMERCIAL_UNIT'; end if;
   if v_unit.owner_id is not null then raise exception 'UNIT_ALREADY_SOLD'; end if;
 
   -- Requirement 3.1: Verify BANK account balance (never cash wallet)
@@ -369,6 +381,7 @@ begin
 
   select * into v_unit from public.residential_units where id = p_unit_id for update;
   if not found then raise exception 'UNIT_NOT_FOUND'; end if;
+  if v_unit.property_use not in ('commercial','shop') then raise exception 'NOT_COMMERCIAL_UNIT'; end if;
   if v_unit.owner_id is null or v_unit.for_sale_price is null or v_unit.for_sale_price <= 0 then
     raise exception 'UNIT_NOT_FOR_SALE';
   end if;
@@ -485,6 +498,7 @@ begin
   if not found or v_unit.owner_id is distinct from u then
     raise exception 'NOT_UNIT_OWNER';
   end if;
+  if v_unit.property_use not in ('commercial','shop') then raise exception 'NOT_COMMERCIAL_UNIT'; end if;
 
   -- Enforce per-category active business limits (excluding this unit if reactivating)
   if v_type = 'taxi' then
@@ -595,6 +609,7 @@ begin
   if u is null then raise exception 'AUTH_REQUIRED'; end if;
   select * into v_unit from public.residential_units where id = p_unit_id for update;
   if not found or v_unit.owner_id is distinct from u then raise exception 'NOT_UNIT_OWNER'; end if;
+  if v_unit.property_use not in ('commercial','shop') then raise exception 'NOT_COMMERCIAL_UNIT'; end if;
 
   perform public._archive_unit_business_v1(p_unit_id, u, 'temporarily_closed', true);
 
@@ -626,6 +641,7 @@ begin
   if u is null then raise exception 'AUTH_REQUIRED'; end if;
   select * into v_unit from public.residential_units where id = p_unit_id for update;
   if not found or v_unit.owner_id is distinct from u then raise exception 'NOT_UNIT_OWNER'; end if;
+  if v_unit.property_use not in ('commercial','shop') then raise exception 'NOT_COMMERCIAL_UNIT'; end if;
 
   update public.residential_units
   set decor_config = coalesce(p_decor_config, '{}'::jsonb)
@@ -658,6 +674,7 @@ begin
   if u is null then raise exception 'AUTH_REQUIRED'; end if;
   select * into v_unit from public.residential_units where id = p_unit_id for update;
   if not found or v_unit.owner_id is distinct from u then raise exception 'NOT_UNIT_OWNER'; end if;
+  if v_unit.property_use not in ('commercial','shop') then raise exception 'NOT_COMMERCIAL_UNIT'; end if;
 
   if p_asking_price is null or p_asking_price <= 0 then
     update public.residential_units set for_sale_price = null where id = p_unit_id;
@@ -706,6 +723,7 @@ begin
 
   select * into v_unit from public.residential_units where id = p_unit_id for update;
   if not found or v_unit.owner_id is distinct from v_owner then raise exception 'NOT_UNIT_OWNER'; end if;
+  if v_unit.property_use not in ('commercial','shop') then raise exception 'NOT_COMMERCIAL_UNIT'; end if;
 
   if v_raw ~ '^[0-9]{6}$' then
     select id, username, full_name into v_recip from public.profiles where bank_account_number = v_raw limit 1;
