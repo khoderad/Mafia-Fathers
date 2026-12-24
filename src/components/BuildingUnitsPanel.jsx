@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import ResidentialCutaway from '../ResidentialCutaway.jsx';
 import { supabase } from '../supabaseClient';
 import { formatMoney } from '../services/playerData.js';
 
@@ -9,13 +8,72 @@ function reqId() {
     : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
+function hashStr(str) {
+  let h = 2166136261;
+  const s = String(str || '');
+  for (let i = 0; i < s.length; i += 1) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
+
+// Select the exact photorealistic cutaway diorama matching building type & unit ownership state
+function pickCutawayAsset({ building, buildingType, unit, floorNumber, currentUserId }) {
+  const bType = String(building?.building_type || buildingType || '').toLowerCase();
+  const bName = String(building?.name || '').toLowerCase();
+  const uUse = String(unit?.property_use || '').toLowerCase();
+
+  // Adapt building interior visually by building type (non-residential buildings don't reuse homes!)
+  if (
+    uUse === 'shop' ||
+    uUse === 'commercial' ||
+    uUse === 'gun_shop' ||
+    bType.includes('shop') ||
+    bType.includes('commercial') ||
+    bName.includes('فروشگاه') ||
+    bName.includes('تجاری')
+  ) {
+    return '/cutaway/floor-commercial.jpg';
+  }
+  if (
+    uUse === 'office' ||
+    bType.includes('office') ||
+    bType.includes('bank') ||
+    bType.includes('townhall') ||
+    bName.includes('اداری') ||
+    bName.includes('دفتر')
+  ) {
+    return '/cutaway/floor-office.jpg';
+  }
+
+  const isOwned = Boolean(unit?.owner_id);
+  const isMine = Boolean(isOwned && currentUserId && unit.owner_id === currentUserId);
+
+  if (!isOwned) {
+    return (Number(floorNumber) % 2 === 0)
+      ? '/cutaway/floor-vacant-a.jpg'
+      : '/cutaway/floor-vacant-b.jpg';
+  }
+  if (isMine) {
+    return '/cutaway/floor-owned-self.jpg';
+  }
+  // Deterministic visual variety among the 3 owned interior states (seated, walking, furnished)
+  const variants = [
+    '/cutaway/floor-owned-sofa.jpg',
+    '/cutaway/floor-owned-walk.jpg',
+    '/cutaway/floor-owned-furnished.jpg',
+  ];
+  return variants[hashStr(unit?.id || `${building?.id}-${floorNumber}`) % variants.length];
+}
+
 function mapDeedError(err, fa = true) {
   const raw = String(err?.message || err || '');
   const map = {
     AUTH_REQUIRED: 'ابتدا وارد حساب کاربری خود شوید.',
     NOT_UNIT_OWNER: 'شما مالک این واحد نیستید و مجاز به انتقال سند نیستید.',
     UNIT_ACTIVE_LISTING: 'این واحد هم‌اکنون در لیست فروش مشاور املاک است؛ ابتدا آگهی را لغو کنید.',
-    RECIPIENT_NOT_FOUND: 'بازیکنی با این شناسه (Player ID) یافت نشد.',
+    RECIPIENT_NOT_FOUND: 'بازیکنی با این شماره حساب (شناسه بازیکن) یافت نشد.',
     CANNOT_TRANSFER_TO_SELF: 'نمی‌توانید سند را به حساب خودتان منتقل کنید.',
     UNIT_NOT_FOUND: 'واحد موردنظر در دیتابیس یافت نشد.',
   };
@@ -47,7 +105,7 @@ export default function BuildingUnitsPanel({
   const [playerIdInput, setPlayerIdInput] = useState('');
   const [lookupState, setLookupState] = useState({ status: 'idle', player: null, error: '' });
   const [deedBusy, setDeedBusy] = useState(false);
-  const [localNotice, setLocalNotice] = useState(null); // { type: 'ok'|'err', text }
+  const [localNotice, setLocalNotice] = useState(null);
   const [realtorConfirmUnit, setRealtorConfirmUnit] = useState(null);
 
   useEffect(() => {
@@ -58,7 +116,7 @@ export default function BuildingUnitsPanel({
     setLocalNotice(null);
   }, [building?.id]);
 
-  // Debounced live server validation of target Player ID (6-digit account, username, or UUID)
+  // Debounced live server check using the project's real 6-digit account number (bank_account_number)
   useEffect(() => {
     if (!deedUnit) return undefined;
     const raw = playerIdInput.trim();
@@ -91,11 +149,10 @@ export default function BuildingUnitsPanel({
 
   if (!building) return null;
 
+  // Strictly match real floor count from Supabase — NO fake floors
   const totalFloors = Math.max(1, Number(building.floors) || units.length || 1);
-  // Roof area matches ResidentialCutaway.jsx proportion (roofH=0.38, floorH=1.68)
-  const rowH = totalFloors <= 6 ? 72 : 68;
-  const roofPx = Math.round(rowH * (0.38 / 1.68));
-  const cutawayTotalPx = roofPx + totalFloors * rowH;
+  // Fit all 6 floors cleanly inside one desktop 720p cinematic view; smooth scroll for taller towers
+  const rowH = totalFloors <= 6 ? 76 : 72;
 
   const addressParts = [
     fa ? 'نکسورا سیتی' : 'Nexora City',
@@ -107,8 +164,7 @@ export default function BuildingUnitsPanel({
   const floorNumbers = Array.from({ length: totalFloors }, (_, idx) => totalFloors - idx);
 
   async function handleConfirmTransfer() {
-    if (!deedUnit || !playerIdInput.trim() || deedBusy) return;
-    if (lookupState.status !== 'valid') return;
+    if (!deedUnit || !playerIdInput.trim() || deedBusy || lookupState.status !== 'valid') return;
     setDeedBusy(true);
     setLocalNotice(null);
     const { data, error } = await supabase.rpc('transfer_residential_unit_deed_v1', {
@@ -147,26 +203,28 @@ export default function BuildingUnitsPanel({
       aria-label={building.name}
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      {/* Floating player balance badge (outside panel, matches reference) */}
+      {/* Floating top-right Player Balance badge (exact Reference 1 position) */}
       <div className="nx-units-balance-pill" dir={fa ? 'rtl' : 'ltr'}>
         <i aria-hidden="true">🪙</i>
         <span>{fa ? 'موجودی بازیکن:' : 'Balance:'}</span>
         <strong><bdi dir="ltr">${formatMoney(walletBalance, false)}</bdi></strong>
       </div>
 
-      <section className="nx-units-panel" dir={fa ? 'rtl' : 'ltr'}>
+      <section className="nx-units-panel">
         <header className="nx-units-header">
-          <button type="button" className="nx-units-back-btn" onClick={onClose}>
-            <span aria-hidden="true">←</span>
-            <span>{fa ? 'بازگشت به مپ' : 'Back to Map'}</span>
-          </button>
+          <span className="nx-units-head-left" dir={fa ? 'rtl' : 'ltr'}>
+            {fa ? `${formatMoney(totalFloors, true)} طبقه` : `${totalFloors} Floors`}
+          </span>
+
           <div className="nx-units-title-wrap">
             <h2>{building.name}</h2>
             <p>{fullAddress}</p>
           </div>
-          <div className="nx-units-head-spacer">
-            {fa ? `${formatMoney(totalFloors, true)} طبقه` : `${totalFloors} Floors`}
-          </div>
+
+          <button type="button" className="nx-units-back-btn" onClick={onClose}>
+            <span aria-hidden="true">←</span>
+            <span>{fa ? 'بازگشت به نقشه' : 'Back to Map'}</span>
+          </button>
         </header>
 
         {displayNotice && (
@@ -177,125 +235,120 @@ export default function BuildingUnitsPanel({
 
         <div className="nx-units-workspace">
           <div className="nx-units-scroll">
-            <div className="nx-units-grid-caption">
+            <div className="nx-units-stage-caption">
               <span />
               <span>{fa ? 'نمای سه‌بعدی نیمه‌باز' : '3D Cutaway View'}</span>
-              <span>{fa ? 'وضعیت و عملیات واحدها' : 'Unit Actions'}</span>
+              <span />
             </div>
 
-            <div className="nx-units-stage">
-              {/* Column 1: Floor Labels */}
-              <div className="nx-units-floor-labels" style={{ paddingTop: `${roofPx}px` }}>
-                {floorNumbers.map((f) => {
-                  const u = units.find((item) => Number(item.floor_number) === f);
-                  const isMine = Boolean(u?.owner_id && currentUserId && u.owner_id === currentUserId);
-                  return (
-                    <div
-                      key={f}
-                      className={`nx-units-floor-label ${isMine ? 'is-mine' : ''}`}
-                      style={{ height: `${rowH}px` }}
-                    >
+            {/* Architectural Roof Parapet + Elevator Penthouse Cap */}
+            <div className="nx-cutaway-roof-row">
+              <span />
+              <div className="nx-cutaway-roof" />
+              <span />
+            </div>
+
+            <div className="nx-cutaway-stack">
+              {floorNumbers.map((f) => {
+                const unit = units.find((item) => Number(item.floor_number) === f);
+                const isOwned = Boolean(unit?.owner_id);
+                const isMine = Boolean(isOwned && currentUserId && unit.owner_id === currentUserId);
+                const priceNum = Number(unit?.price || 0);
+                const sale90 = Math.round(priceNum * 0.9);
+                const assetUrl = pickCutawayAsset({
+                  building,
+                  buildingType,
+                  unit,
+                  floorNumber: f,
+                  currentUserId,
+                });
+
+                return (
+                  <div
+                    key={unit?.id || `floor-${f}`}
+                    className={`nx-floor-row ${isMine ? 'is-mine' : ''}`}
+                    style={{ height: `${rowH}px` }}
+                  >
+                    {/* 1. Floor Label Bracket (far LEFT matching Reference 1) */}
+                    <div className="nx-floor-label">
                       <span>{fa ? `طبقه ${formatMoney(f, true)}` : `F${f}`}</span>
                       {f === 1 && <small>{fa ? '(همکف)' : '(Ground)'}</small>}
                     </div>
-                  );
-                })}
-              </div>
 
-              {/* Column 2: True Three.js 3D Cutaway */}
-              <div className="nx-units-cutaway-box" style={{ height: `${cutawayTotalPx}px` }}>
-                <ResidentialCutaway
-                  floors={totalFloors}
-                  units={units}
-                  currentUserId={currentUserId}
-                  buildingType={buildingType}
-                  buildingSeed={Number(building.visual_lot_index || building.building_number || 0)}
-                  selectedFloor={deedUnit?.floor_number ?? null}
-                />
-              </div>
+                    {/* 2. Photorealistic Architectural Cutaway Diorama */}
+                    <div className="nx-floor-diorama">
+                      <img src={assetUrl} alt={fa ? `طبقه ${f}` : `Floor ${f}`} loading="eager" />
+                    </div>
 
-              {/* Column 3: Synchronized Unit Action Cards */}
-              <div className="nx-units-actions-col" style={{ paddingTop: `${roofPx}px` }}>
-                {floorNumbers.map((f) => {
-                  const unit = units.find((item) => Number(item.floor_number) === f);
-                  if (!unit) {
-                    return (
-                      <div key={f} className="nx-units-action-slot" style={{ height: `${rowH}px` }}>
-                        <article className="nx-unit-card">
-                          <span className="nx-unit-sub-meta">
-                            {busy ? (fa ? 'در حال بارگذاری…' : 'Loading…') : (fa ? 'ثبت‌نشده' : 'Unregistered')}
+                    {/* 3. Attached Frosted Glass Action Card (directly RIGHT of building) */}
+                    <article className={`nx-floor-card ${isMine ? 'is-mine' : isOwned ? 'is-owned' : 'is-vacant'}`}>
+                      {!unit ? (
+                        <span className="nx-unit-sub-meta">
+                          {busy ? (fa ? 'در حال بارگذاری…' : 'Loading…') : (fa ? 'واحد ثبت‌نشده' : 'Unregistered')}
+                        </span>
+                      ) : isMine ? (
+                        <>
+                          <span className="nx-unit-mine-tag">
+                            ★ {fa ? `واحد شما (${unit.unit_number})` : `Your Unit (${unit.unit_number})`}
                           </span>
-                        </article>
-                      </div>
-                    );
-                  }
-                  const isOwned = Boolean(unit.owner_id);
-                  const isMine = Boolean(isOwned && currentUserId && unit.owner_id === currentUserId);
-                  const priceNum = Number(unit.price || 0);
-                  const sale90 = Math.round(priceNum * 0.9);
-
-                  return (
-                    <div key={unit.id} className="nx-units-action-slot" style={{ height: `${rowH}px` }}>
-                      <article className={`nx-unit-card ${isMine ? 'is-mine' : isOwned ? 'is-owned' : 'is-vacant'}`}>
-                        {isMine ? (
-                          <>
-                            <span className="nx-unit-mine-tag">
-                              ★ {fa ? `واحد شما (${unit.unit_number})` : `Your Unit (${unit.unit_number})`}
-                            </span>
-                            <div className="nx-unit-owner-btns">
-                              <button
-                                type="button"
-                                className="nx-unit-owner-btn is-realtor"
-                                disabled={busy}
-                                onClick={() => { setDeedUnit(null); setRealtorConfirmUnit(unit); }}
-                              >
-                                {fa ? 'فروش توسط مشاور املاک | ' : 'Sell via Realtor | '}
-                                <bdi dir="ltr">${formatMoney(sale90, false)}</bdi>
-                              </button>
-                              <button
-                                type="button"
-                                className="nx-unit-owner-btn"
-                                disabled={busy}
-                                onClick={() => { setRealtorConfirmUnit(null); setPlayerIdInput(''); setLookupState({ status: 'idle', player: null, error: '' }); setDeedUnit(unit); }}
-                              >
-                                {fa ? 'انتقال سند به شخص' : 'Transfer Deed'}
-                              </button>
-                            </div>
-                          </>
-                        ) : isOwned ? (
-                          <>
-                            <button type="button" className="nx-unit-owned-btn" disabled>
-                              {fa ? 'مالک دارد' : 'OWNED'}
-                            </button>
-                            <span className="nx-unit-sub-meta">
-                              {fa ? `مالک: ${unit.owner_username || 'بازیکن'}` : `Owner: ${unit.owner_username || 'Player'}`}
-                            </span>
-                          </>
-                        ) : (
-                          <>
+                          <div className="nx-unit-owner-btns">
                             <button
                               type="button"
-                              className="nx-unit-buy-btn"
-                              disabled={busy || !currentUserId}
-                              onClick={() => onBuyUnit(unit)}
+                              className="nx-unit-owner-btn is-realtor"
+                              disabled={busy}
+                              onClick={() => { setDeedUnit(null); setRealtorConfirmUnit(unit); }}
                             >
-                              {fa ? 'خرید' : 'BUY'}
+                              {fa ? 'فروش توسط مشاور املاک | ' : 'Sell via Realtor | '}
+                              <bdi dir="ltr">${formatMoney(sale90, false)}</bdi>
                             </button>
-                            <span className="nx-unit-sub-meta">
-                              {fa ? 'قیمت: ' : 'Price: '}
-                              <bdi dir="ltr">${formatMoney(priceNum, false)}</bdi>
-                            </span>
-                          </>
-                        )}
-                      </article>
-                    </div>
-                  );
-                })}
-              </div>
+                            <button
+                              type="button"
+                              className="nx-unit-owner-btn"
+                              disabled={busy}
+                              onClick={() => {
+                                setRealtorConfirmUnit(null);
+                                setPlayerIdInput('');
+                                setLookupState({ status: 'idle', player: null, error: '' });
+                                setDeedUnit(unit);
+                              }}
+                            >
+                              {fa ? 'انتقال سند به شخص' : 'Transfer Deed'}
+                            </button>
+                          </div>
+                        </>
+                      ) : isOwned ? (
+                        <>
+                          <button type="button" className="nx-unit-owned-btn" disabled>
+                            {fa ? 'مالک دارد' : 'OWNED'}
+                          </button>
+                          <span className="nx-unit-sub-meta">
+                            {fa ? `مالک: ${unit.owner_username || 'بازیکن'}` : `Owner: ${unit.owner_username || 'Player'}`}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            className="nx-unit-buy-btn"
+                            disabled={busy || !currentUserId}
+                            onClick={() => onBuyUnit(unit)}
+                          >
+                            {fa ? 'خرید' : 'BUY'}
+                          </button>
+                          <span className="nx-unit-sub-meta">
+                            {fa ? 'قیمت: ' : 'Price: '}
+                            <bdi dir="ltr">${formatMoney(priceNum, false)}</bdi>
+                          </span>
+                        </>
+                      )}
+                    </article>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
-          {/* Side Glass Popup: Deed Transfer (matches attached reference image!) */}
+          {/* 4. Floating Dark Glass Deed Transfer Popup (exact Reference 1 right panel!) */}
           {deedUnit && (
             <div className="nx-deed-popup-wrap" onMouseDown={(e) => { if (e.target === e.currentTarget) setDeedUnit(null); }}>
               <div className="nx-deed-card">
@@ -305,12 +358,12 @@ export default function BuildingUnitsPanel({
                 </p>
 
                 <label className="nx-deed-field">
-                  <span>{fa ? 'شناسه بازیکن (Player ID):' : 'Player ID:'}</span>
+                  <span>{fa ? 'شناسه بازیکن (شماره حساب ۶ رقمی):' : 'Player ID (6-digit account):'}</span>
                   <input
                     type="text"
                     value={playerIdInput}
                     onChange={(e) => setPlayerIdInput(e.target.value)}
-                    placeholder={fa ? 'شماره ۶ رقمی یا نام کاربری' : '6-digit ID or username'}
+                    placeholder={fa ? 'مثال: 482910 یا نام کاربری' : 'e.g. 482910 or username'}
                     autoFocus
                   />
                 </label>
@@ -361,7 +414,7 @@ export default function BuildingUnitsPanel({
             </div>
           )}
 
-          {/* Confirm Realtor Sale Popup */}
+          {/* Floating Confirm Realtor Sale Popup */}
           {realtorConfirmUnit && (
             <div className="nx-deed-popup-wrap" onMouseDown={(e) => { if (e.target === e.currentTarget) setRealtorConfirmUnit(null); }}>
               <div className="nx-deed-card">
@@ -370,9 +423,19 @@ export default function BuildingUnitsPanel({
                   {fa ? `واحد ${realtorConfirmUnit.unit_number} - ${building.name}` : `Unit ${realtorConfirmUnit.unit_number}`}
                 </p>
                 <p className="nx-deed-summary" style={{ color: '#e0f2fe', fontSize: 11 }}>
-                  {fa
-                    ? `ارزش فعلی واحد: $${formatMoney(realtorConfirmUnit.price || 0, false)}\nقیمت فروش (۹۰٪): $${formatMoney(Math.round(Number(realtorConfirmUnit.price || 0) * 0.9), false)}\nکمیسیون مشاور (۱۰٪): $${formatMoney(Math.round(Number(realtorConfirmUnit.price || 0) * 0.1), false)}\nتا زمان تکمیل معامله، مالکیت واحد نزد شما باقی می‌ماند.`
-                    : `Sale price (90%): $${Math.round(Number(realtorConfirmUnit.price || 0) * 0.9).toLocaleString('en-US')}`}
+                  {fa ? (
+                    <>
+                      ارزش فعلی واحد: <bdi dir="ltr">${formatMoney(realtorConfirmUnit.price || 0, false)}</bdi>
+                      <br />
+                      قیمت فروش (۹۰٪): <bdi dir="ltr">${formatMoney(Math.round(Number(realtorConfirmUnit.price || 0) * 0.9), false)}</bdi>
+                      <br />
+                      کمیسیون مشاور (۱۰٪): <bdi dir="ltr">${formatMoney(Math.round(Number(realtorConfirmUnit.price || 0) * 0.1), false)}</bdi>
+                      <br />
+                      تا تکمیل معامله، مالکیت واحد نزد شما باقی می‌ماند.
+                    </>
+                  ) : (
+                    `Sale price (90%): $${Math.round(Number(realtorConfirmUnit.price || 0) * 0.9).toLocaleString('en-US')}`
+                  )}
                 </p>
                 <div className="nx-deed-actions">
                   <button
