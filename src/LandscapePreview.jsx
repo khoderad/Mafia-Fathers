@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import ThreeCityPreview from './ThreeCityPreview.jsx';
-import ResidentialCutaway from './ResidentialCutaway.jsx';
 import { supabase } from './supabaseClient';
 import AuthGate, { ResetPassword } from './AuthGate.jsx';
 import {
@@ -41,10 +40,12 @@ import './nexora-login.css';
 import './owned-jobs.css';
 import './family-panel.css';
 import './building-panels.css';
+import './building-units-panel.css';
 import ProfilePanel from './components/ProfilePanel.jsx';
 import AdminCenter from './components/AdminCenter.jsx';
 import FamilyPanel from './components/FamilyPanel.jsx';
 import CityBuildingModal from './components/CityBuildingPanels.jsx';
+import BuildingUnitsPanel from './components/BuildingUnitsPanel.jsx';
 import OwnedJobView, { MobileBankModal } from './components/OwnedJobPanels.jsx';
 import { clearCriminalRecordWithNC, loadOwnedJobsBundle } from './services/ownedJobsData.js';
 import { loadMyFamilyInvites, respondFamilyInvite } from './services/familyData.js';
@@ -1026,47 +1027,31 @@ export default function LandscapePreview() {
         </div>
       </section>
 
-      {apartmentBuilding && <div className="mf-apartment-overlay" role="dialog" aria-modal="true" aria-label={apartmentBuilding.name}>
-        <div className="mf-apartment-panel" dir={fa?'rtl':'ltr'}>
-          <button className="mf-apartment-close" type="button" onClick={()=>setApartmentBuilding(null)} aria-label={fa?'بستن':'Close'}>×</button>
-          <header className="mf-apartment-header">
-            <div className="mf-apartment-brand">NEXORA CITY</div>
-            <div className="mf-apartment-title-wrap">
-              <h2>{apartmentBuilding.name}</h2>
-              <p>{fa?'سازه':'BUILDING'} #{String(apartmentBuilding.building_number ?? apartmentBuilding.visual_lot_index+1).padStart(3,'0')} · {apartmentBuilding.city_streets?.label || apartmentBuilding.neighborhood || (fa?'خیابان مرکزی':'Central Avenue')}</p>
-            </div>
-          </header>
-          <div className="mf-apartment-content">
-            <div className="mf-apartment-visual" style={{height:`${Math.max(520,Number(apartmentBuilding.floors||1)*76)}px`}}>
-              <ResidentialCutaway floors={apartmentBuilding.floors} units={apartmentUnits} />
-              <div className="mf-apartment-visual-caption">{fa?'نمای سه‌بعدی برش‌خورده ساختمان':'3D BUILDING CUTAWAY'}</div>
-              <div className="mf-apartment-units-overlay">
-                <div className="mf-apartment-units-heading">{fa?'وضعیت واحدها':'UNIT STATUS'} <span>{apartmentBuilding.floors} {fa?'طبقه':'FLOORS'}</span></div>
-                {apartmentBusy && <div className="mf-apartment-loading">{fa?'در حال بارگذاری…':'Loading units…'}</div>}
-                {!apartmentBusy && apartmentUnits.map(unit=><article
-                  className={'mf-apartment-unit '+(unit.owner_id?'is-owned':'is-vacant')}
-                  key={unit.id}
-                  style={{top:`calc(${((Number(apartmentBuilding.floors)-Number(unit.floor_number))/Math.max(1,Number(apartmentBuilding.floors)))*100}% + 28px)`}}
-                >
-                  <div className="mf-apartment-floor">{fa?'طبقه':'FLOOR'} {unit.floor_number}</div>
-                  <div className="mf-apartment-unit-info">
-                    {unit.owner_id ? <>
-                      <strong className="mf-apartment-owned">{fa?'مالک دارد':'OWNED'}</strong>
-                      <span>{fa?'مالک: ':'Owner: '}{unit.owner_username}</span>
-                    </> : <>
-                      <strong>{fa?'واحد خالی':'AVAILABLE'}</strong>
-                      <span>{Number(unit.price).toLocaleString(fa?'fa-IR':'en-US')} {fa?'دلار':'USD'}</span>
-                      <button type="button" disabled={apartmentBusy} onClick={()=>buyApartmentUnit(unit)}>{fa?'خرید واحد':'BUY UNIT'}</button>
-                    </>}
-                  </div>
-                </article>)}
-                {!apartmentBusy && !apartmentUnits.length && <div className="mf-apartment-loading">{fa?'واحدی برای این ساختمان ثبت نشده است.':'No units are registered for this building.'}</div>}
-                {apartmentNotice && <p className="mf-apartment-notice">{apartmentNotice}</p>}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>}
+      {apartmentBuilding && (
+        <BuildingUnitsPanel
+          building={apartmentBuilding}
+          units={apartmentUnits}
+          busy={apartmentBusy}
+          notice={apartmentNotice}
+          currentUserId={chatSession?.user?.id || null}
+          walletBalance={Number(economySnapshot?.wallet_balance ?? 0)}
+          buildingType={selectedBuilding?.type || 'home'}
+          fa={fa}
+          onClose={() => setApartmentBuilding(null)}
+          onBuyUnit={buyApartmentUnit}
+          onSellViaRealtor={(unit) => {
+            setApartmentBuilding(null);
+            handleOpenSellViaRealtor(unit);
+          }}
+          onRefreshBuilding={async () => {
+            await Promise.all([
+              openApartmentBuilding(apartmentBuilding, { preserveNotice: true }),
+              refreshOwnedProperties(),
+              refreshEconomyAndJobs(),
+            ]);
+          }}
+        />
+      )}
       {(() => {
         const anyPanelOpen = Boolean(
           managementOpen ||

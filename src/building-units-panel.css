@@ -1,0 +1,529 @@
+/* Building Units Panel - Nexora City Dark Glassmorphism (matches reference layout) */
+
+.nx-units-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 540;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(3, 10, 22, 0.36);
+  backdrop-filter: blur(11px);
+  -webkit-backdrop-filter: blur(11px);
+}
+
+/* Floating top-left player balance badge (outside panel, matching reference) */
+.nx-units-balance-pill {
+  position: fixed;
+  top: 14px;
+  left: 16px;
+  z-index: 550;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 210, 255, 0.38);
+  background: rgba(8, 20, 36, 0.72);
+  backdrop-filter: blur(14px);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+
+.nx-units-balance-pill i {
+  font-style: normal;
+  font-size: 14px;
+}
+
+.nx-units-balance-pill strong {
+  color: #fde68a;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Center Dark Glassmorphism Panel (~2/3 of viewport) */
+.nx-units-panel {
+  position: relative;
+  width: min(1040px, 90vw);
+  height: min(640px, 86vh);
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  border: 1px solid rgba(90, 205, 255, 0.42);
+  background: linear-gradient(155deg, rgba(10, 26, 44, 0.76), rgba(6, 15, 28, 0.82));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #f0f9ff;
+  box-shadow:
+    inset 0 1px 0 rgba(165, 232, 255, 0.32),
+    0 0 34px rgba(56, 189, 248, 0.16),
+    0 24px 60px rgba(0, 0, 0, 0.48);
+  overflow: hidden;
+}
+
+.nx-units-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 18%;
+  right: 18%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #38bdf8, transparent);
+  pointer-events: none;
+}
+
+/* Header inside panel */
+.nx-units-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px 10px;
+  border-bottom: 1px solid rgba(120, 210, 255, 0.2);
+  flex-shrink: 0;
+}
+
+.nx-units-back-btn {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 218, 255, 0.4);
+  background: rgba(15, 32, 54, 0.62);
+  color: #e0f2fe;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.nx-units-back-btn:hover {
+  border-color: #38bdf8;
+  background: rgba(14, 165, 233, 0.28);
+}
+
+.nx-units-title-wrap {
+  text-align: center;
+  min-width: 0;
+}
+
+.nx-units-title-wrap h2 {
+  margin: 0;
+  font-size: clamp(16px, 2.2vw, 22px);
+  font-weight: 900;
+  color: #e0f9ff;
+  text-shadow: 0 2px 10px rgba(56, 189, 248, 0.28);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nx-units-title-wrap p {
+  margin: 3px 0 0;
+  font-size: 11px;
+  color: #9ec8df;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nx-units-head-spacer {
+  justify-self: end;
+  font-size: 10.5px;
+  color: #7dd3fc;
+  font-weight: 700;
+}
+
+/* Notice banner inside header/body */
+.nx-units-notice {
+  margin: 6px 16px 0;
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(14, 165, 233, 0.18);
+  color: #e0f2fe;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.nx-units-notice.is-err {
+  border-color: rgba(248, 113, 113, 0.6);
+  background: rgba(153, 27, 27, 0.36);
+  color: #fee2e2;
+}
+
+.nx-units-notice.is-ok {
+  border-color: rgba(52, 211, 153, 0.6);
+  background: rgba(6, 95, 70, 0.38);
+  color: #d1fae5;
+}
+
+/* Main Content Area: Cutaway Grid + Side Deed Transfer Popup */
+.nx-units-workspace {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  padding: 10px 16px 14px;
+  overflow: hidden;
+}
+
+.nx-units-scroll {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-inline-end: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.45) rgba(8, 22, 38, 0.4);
+}
+
+.nx-units-grid-caption {
+  display: grid;
+  grid-template-columns: 74px minmax(260px, 1.35fr) minmax(195px, 0.9fr);
+  gap: 10px;
+  padding-bottom: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #bae6fd;
+  text-align: center;
+}
+
+/* Exact 1:1 Floor Alignment Matrix */
+.nx-units-stage {
+  display: grid;
+  grid-template-columns: 74px minmax(260px, 1.35fr) minmax(195px, 0.9fr);
+  gap: 0 10px;
+  align-items: stretch;
+}
+
+.nx-units-floor-labels {
+  display: flex;
+  flex-direction: column;
+}
+
+.nx-units-floor-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #e0f2fe;
+  border-inline-start: 2px solid rgba(148, 210, 255, 0.35);
+  box-sizing: border-box;
+}
+
+.nx-units-floor-label.is-mine {
+  border-inline-start-color: #38bdf8;
+  color: #7dd3fc;
+}
+
+.nx-units-floor-label small {
+  font-size: 9px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+/* Three.js WebGL cutaway wrapper */
+.nx-units-cutaway-box {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(12, 26, 44, 0.6), rgba(6, 16, 28, 0.8));
+  border: 1px solid rgba(120, 210, 255, 0.25);
+}
+
+.nx-cutaway-canvas-host {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.nx-cutaway-canvas-host canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+/* Action cards column synchronized row-by-row with 3D floors */
+.nx-units-actions-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.nx-units-action-slot {
+  display: flex;
+  align-items: center;
+  padding: 3px 0;
+  box-sizing: border-box;
+}
+
+.nx-unit-card {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border-radius: 11px;
+  border: 1px solid rgba(148, 210, 255, 0.24);
+  background: rgba(14, 28, 46, 0.62);
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.nx-unit-card.is-mine {
+  border: 1.5px solid #38bdf8;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(8, 28, 52, 0.78));
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.28);
+}
+
+.nx-unit-mine-tag {
+  font-size: 10px;
+  font-weight: 800;
+  color: #fde68a;
+}
+
+.nx-unit-buy-btn {
+  min-width: 116px;
+  height: 28px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid #5eead4;
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.82), rgba(14, 116, 144, 0.85));
+  color: #f0fdfa;
+  font-size: 11.5px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.nx-unit-buy-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 0 12px rgba(45, 212, 191, 0.42);
+}
+
+.nx-unit-buy-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.nx-unit-owned-btn {
+  min-width: 116px;
+  height: 27px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.36);
+  background: rgba(51, 65, 85, 0.65);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: not-allowed;
+}
+
+.nx-unit-sub-meta {
+  font-size: 10px;
+  color: #bae6fd;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.nx-unit-owner-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+}
+
+.nx-unit-owner-btn {
+  width: 100%;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(56, 189, 248, 0.58);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.45), rgba(3, 105, 161, 0.55));
+  color: #f0f9ff;
+  font-size: 9.8px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nx-unit-owner-btn.is-realtor {
+  border-color: rgba(94, 234, 212, 0.6);
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.55), rgba(14, 116, 144, 0.62));
+}
+
+.nx-unit-owner-btn:hover {
+  filter: brightness(1.12);
+}
+
+/* Side Deed Transfer Glass Popup (matches reference image right box) */
+.nx-deed-popup-wrap {
+  width: 280px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.nx-deed-card {
+  width: 100%;
+  border-radius: 16px;
+  border: 1px solid rgba(90, 205, 255, 0.48);
+  background: linear-gradient(155deg, rgba(12, 26, 44, 0.88), rgba(6, 14, 26, 0.92));
+  backdrop-filter: blur(18px);
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: inset 0 1px 0 rgba(165, 232, 255, 0.25), 0 12px 30px rgba(0, 0, 0, 0.42);
+}
+
+.nx-deed-card h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 900;
+  color: #e0f9ff;
+  text-align: center;
+}
+
+.nx-deed-subtitle {
+  margin: -6px 0 0;
+  font-size: 10.5px;
+  color: #93c5fd;
+  text-align: center;
+}
+
+.nx-deed-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.nx-deed-field input {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 9px;
+  border: 1px solid rgba(90, 205, 255, 0.36);
+  background: rgba(15, 28, 46, 0.82);
+  color: #f8fafc;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  outline: none;
+}
+
+.nx-deed-field input:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+}
+
+.nx-deed-valid {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #6ee7b7;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nx-deed-invalid {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #fca5a5;
+}
+
+.nx-deed-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.nx-deed-confirm {
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid #5eead4;
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.85), rgba(14, 116, 144, 0.9));
+  color: #f0fdfa;
+  font-size: 11.5px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.nx-deed-confirm:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.nx-deed-cancel {
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  background: rgba(127, 29, 29, 0.58);
+  color: #fee2e2;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.nx-deed-summary {
+  margin: 0;
+  font-size: 9.8px;
+  color: #94a3b8;
+  text-align: center;
+  line-height: 1.55;
+}
+
+/* Mobile & small screens */
+@media (max-width: 820px) {
+  .nx-units-panel {
+    width: 96vw;
+    height: 88vh;
+  }
+  .nx-units-balance-pill {
+    top: 6px;
+    left: 8px;
+    padding: 4px 10px;
+    font-size: 10px;
+  }
+  .nx-units-grid-caption,
+  .nx-units-stage {
+    grid-template-columns: 50px minmax(180px, 1.15fr) minmax(150px, 0.95fr);
+    gap: 0 6px;
+  }
+  .nx-deed-popup-wrap {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    z-index: 620;
+    justify-content: center;
+    background: rgba(3, 10, 22, 0.62);
+    backdrop-filter: blur(8px);
+    padding: 16px;
+  }
+  .nx-deed-card {
+    max-width: 340px;
+  }
+}
