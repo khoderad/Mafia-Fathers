@@ -61,6 +61,37 @@ alter table public.family_memberships
     'member','capo','soldier','associate','recruit'
   ]::text[]));
 
+-- Normalize legacy labels before enforcing the one-leader invariant.
+update public.family_memberships
+set role = public.normalize_family_role(role)
+where role <> public.normalize_family_role(role);
+
+-- Refuse to guess if existing data has multiple or missing leaders.
+do $
+declare
+  v_bad_family uuid;
+begin
+  select f.id into v_bad_family
+  from public.families f
+  left join public.family_memberships fm on fm.family_id = f.id
+  group by f.id
+  having count(*) filter (where fm.role = 'leader') <> 1
+  limit 1;
+  if v_bad_family is not null then
+    raise exception 'FAMILY_LEADER_INVARIANT_FAILED: %', v_bad_family;
+  end if;
+end $;
+
+-- Keep the denormalized family leader pointer aligned with the sole leader membership.
+update public.families f
+set leader_id = fm.user_id
+from public.family_memberships fm
+where fm.family_id = f.id and fm.role = 'leader'
+  and f.leader_id is distinct from fm.user_id;
+
+create unique index if not exists family_memberships_one_leader_per_family_uidx
+  on public.family_memberships (family_id) where role = 'leader';
+
 -- 3. Family Invites Table (shown directly in Messages / Chat box)
 create table if not exists public.family_invites (
   id uuid primary key default gen_random_uuid(),
@@ -105,12 +136,51 @@ create policy family_banners_public_read on storage.objects
 drop policy if exists family_banners_owner_insert on storage.objects;
 create policy family_banners_owner_insert on storage.objects
   for insert to authenticated
-  with check (bucket_id = 'family-banners');
+  with check (
+    bucket_id = 'family-banners'
+    and (storage.foldername(name))[1] is not null
+    and exists (
+      select 1 from public.family_memberships fm
+      where fm.family_id::text = (storage.foldername(name))[1]
+        and fm.user_id = (select auth.uid())
+        and public.normalize_family_role(fm.role) = 'leader'
+    )
+  );
 
 drop policy if exists family_banners_owner_update on storage.objects;
 create policy family_banners_owner_update on storage.objects
   for update to authenticated
-  using (bucket_id = 'family-banners');
+  using (
+    bucket_id = 'family-banners'
+    and exists (
+      select 1 from public.family_memberships fm
+      where fm.family_id::text = (storage.foldername(name))[1]
+        and fm.user_id = (select auth.uid())
+        and public.normalize_family_role(fm.role) = 'leader'
+    )
+  )
+  with check (
+    bucket_id = 'family-banners'
+    and exists (
+      select 1 from public.family_memberships fm
+      where fm.family_id::text = (storage.foldername(name))[1]
+        and fm.user_id = (select auth.uid())
+        and public.normalize_family_role(fm.role) = 'leader'
+    )
+  );
+
+drop policy if exists family_banners_owner_delete on storage.objects;
+create policy family_banners_owner_delete on storage.objects
+  for delete to authenticated
+  using (
+    bucket_id = 'family-banners'
+    and exists (
+      select 1 from public.family_memberships fm
+      where fm.family_id::text = (storage.foldername(name))[1]
+        and fm.user_id = (select auth.uid())
+        and public.normalize_family_role(fm.role) = 'leader'
+    )
+  );
 
 -- 5. RPC: Create Family (creator automatically becomes 'leader')
 create or replace function public.create_family_v1(p_name text, p_motto text default '')
@@ -126,13 +196,13 @@ declare
   v_family_id uuid;
 begin
   if v_user is null then raise exception 'AUTH_REQUIRED'; end if;
-  if char_length(v_name) < 2 or char_length(v_name) > 40 then raise exception 'INVALID_FAMILY_NAME'; end if;
+  if char_length(v_name) < 3 or char_length(v_name) > 32 then raise exception 'INVALID_FAMILY_NAME'; end if;
   if exists (select 1 from public.family_memberships where user_id = v_user) then
     raise exception 'ALREADY_IN_FAMILY';
   end if;
 
-  insert into public.families (name, motto, created_by)
-  values (v_name, left(v_motto, 120), v_user)
+  insert into public.families (name, leader_id, motto, created_by)
+  values (v_name, v_user, left(v_motto, 120), v_user)
   returning id into v_family_id;
 
   insert into public.family_memberships (family_id, user_id, role)
@@ -216,7 +286,7 @@ begin
         when 'official' then 3
         else 4
       end as role_rank,
-      coalesce(fm.created_at, now()) as joined_at,
+      coalesce(fm.joined_at, now()) as joined_at,
       jsonb_build_object(
         'user_id', fm.user_id,
         'username', coalesce(pr.username, 'PLAYER'),
@@ -502,6 +572,10 @@ begin
   delete from public.family_memberships where family_id = v_mem.family_id and user_id = v_user;
   update public.profiles set family_name = null where id = v_user;
 
+  if v_role = 'leader' and v_others = 0 then
+    delete from public.families where id = v_mem.family_id;
+  end if;
+
   return jsonb_build_object('success', true);
 end;
 $function$;
@@ -548,6 +622,8 @@ begin
       where family_id = v_actor.family_id and user_id = v_user;
       update public.family_memberships set role = 'leader'
       where family_id = v_actor.family_id and user_id = p_target_user_id;
+      update public.families set leader_id = p_target_user_id
+      where id = v_actor.family_id;
     else
       update public.family_memberships set role = v_new
       where family_id = v_actor.family_id and user_id = p_target_user_id;
