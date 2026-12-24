@@ -13,6 +13,7 @@ declare
   v_raw text := trim(coalesce(p_identifier, ''));
   v_profile record;
   v_uuid uuid;
+  v_found boolean := false;
 begin
   if v_viewer is null then raise exception 'AUTH_REQUIRED'; end if;
   if v_raw = '' then return null; end if;
@@ -25,27 +26,30 @@ begin
     from public.profiles
     where id = v_uuid
     limit 1;
+    v_found := found;
   end if;
 
   -- Try 6-digit Player ID (bank_account_number)
-  if v_profile.id is null and v_raw ~ '^[0-9]{6}$' then
+  if not v_found and v_raw ~ '^[0-9]{6}$' then
     select id, username, full_name, bank_account_number
     into v_profile
     from public.profiles
     where bank_account_number = v_raw
     limit 1;
+    v_found := found;
   end if;
 
   -- Fallback: exact username (case-insensitive)
-  if v_profile.id is null then
+  if not v_found then
     select id, username, full_name, bank_account_number
     into v_profile
     from public.profiles
     where lower(username) = lower(v_raw)
     limit 1;
+    v_found := found;
   end if;
 
-  if v_profile.id is null then
+  if not v_found then
     return null;
   end if;
 
@@ -77,6 +81,7 @@ declare
   v_unit record;
   v_recip record;
   v_uuid uuid;
+  v_found boolean := false;
   v_owner_name text;
   v_bldg_name text;
   v_response jsonb;
@@ -116,19 +121,22 @@ begin
     v_uuid := v_raw::uuid;
     select id, username, full_name, bank_account_number into v_recip
     from public.profiles where id = v_uuid limit 1;
+    v_found := found;
   end if;
 
-  if v_recip.id is null and v_raw ~ '^[0-9]{6}$' then
+  if not v_found and v_raw ~ '^[0-9]{6}$' then
     select id, username, full_name, bank_account_number into v_recip
     from public.profiles where bank_account_number = v_raw limit 1;
+    v_found := found;
   end if;
 
-  if v_recip.id is null then
+  if not v_found then
     select id, username, full_name, bank_account_number into v_recip
     from public.profiles where lower(username) = lower(v_raw) limit 1;
+    v_found := found;
   end if;
 
-  if v_recip.id is null then raise exception 'RECIPIENT_NOT_FOUND'; end if;
+  if not v_found then raise exception 'RECIPIENT_NOT_FOUND'; end if;
   if v_recip.id = v_owner then raise exception 'CANNOT_TRANSFER_TO_SELF'; end if;
 
   -- Perform atomic ownership transfer
