@@ -40,12 +40,15 @@ import {
 import './nexora-login.css';
 import './owned-jobs.css';
 import './family-panel.css';
+import './building-panels.css';
 import ProfilePanel from './components/ProfilePanel.jsx';
 import AdminCenter from './components/AdminCenter.jsx';
 import FamilyPanel from './components/FamilyPanel.jsx';
+import CityBuildingModal from './components/CityBuildingPanels.jsx';
 import OwnedJobView, { MobileBankModal } from './components/OwnedJobPanels.jsx';
 import { clearCriminalRecordWithNC, loadOwnedJobsBundle } from './services/ownedJobsData.js';
 import { loadMyFamilyInvites, respondFamilyInvite } from './services/familyData.js';
+import { loadOwnedMobilesAndJewelry } from './services/buildingPanelsData.js';
 import { isOwnerEmailClientHint, pingPlayerPresence } from './services/adminData.js';
 const readLevels = () => {
   try { return { master:70, city:60, music:80, ...JSON.parse(localStorage.getItem('mf-sound-levels') || '{}') }; }
@@ -71,6 +74,9 @@ export default function LandscapePreview() {
   const [adminOpen, setAdminOpen] = useState(false);
   const [myJobOpen, setMyJobOpen] = useState(false);
   const [familyPanelOpen, setFamilyPanelOpen] = useState(false);
+  const [activeBuildingPanel, setActiveBuildingPanel] = useState(null);
+  const [ownedMobiles, setOwnedMobiles] = useState([]);
+  const [ownedJewelry, setOwnedJewelry] = useState([]);
   const [familyInvites, setFamilyInvites] = useState([]);
   const [familyInviteBusyId, setFamilyInviteBusyId] = useState('');
   const [familyRefreshKey, setFamilyRefreshKey] = useState(0);
@@ -177,6 +183,7 @@ export default function LandscapePreview() {
       else if (settingsOpen) setSettingsOpen(false);
       else if (adminOpen) setAdminOpen(false);
       else if (profileOpen) setProfileOpen(false);
+      else if (activeBuildingPanel) setActiveBuildingPanel(null);
       else if (familyPanelOpen) setFamilyPanelOpen(false);
       else if (myJobOpen) setMyJobOpen(false);
       else if (myPropertiesOpen) setMyPropertiesOpen(false);
@@ -186,7 +193,7 @@ export default function LandscapePreview() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [infoModal, vehicleAction, propertyAction, apartmentBuilding, settingsOpen, adminOpen, profileOpen, familyPanelOpen, myJobOpen, myPropertiesOpen, myParkingOpen, managementOpen, chatOpen]);
+  }, [infoModal, vehicleAction, propertyAction, apartmentBuilding, settingsOpen, adminOpen, profileOpen, activeBuildingPanel, familyPanelOpen, myJobOpen, myPropertiesOpen, myParkingOpen, managementOpen, chatOpen]);
 
   useEffect(() => {
     if (!supabase) {
@@ -822,6 +829,8 @@ export default function LandscapePreview() {
       setIllegalStatus(null);
       setRealtorInquiry(null);
       setOwnedJobsBundle(null);
+      setOwnedMobiles([]);
+      setOwnedJewelry([]);
       setRealtorMarket({ activeListings: [], myListedUnitIds: [], unratedPurchases: [], myAgentListings: [], realtors: [], tableReady: false });
       return;
     }
@@ -829,6 +838,10 @@ export default function LandscapePreview() {
     refreshOwnedVehicles();
     refreshEconomyAndJobs();
     refreshOwnedJobs(true);
+    loadOwnedMobilesAndJewelry(chatSession.user.id).then((res) => {
+      setOwnedMobiles(res.mobiles || []);
+      setOwnedJewelry(res.jewelry || []);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatSession?.user?.id]);
 
@@ -978,8 +991,12 @@ export default function LandscapePreview() {
           {selectedBuilding && <button type="button" className="mf-building-enter-button" aria-label={fa?'ورود':'Enter'} onClick={() => {
             const residential = ['home','largeHome','skylineHome'].includes(selectedBuilding.type);
             const record = residentialCatalog.find(item => Number(item.visual_lot_index) === Number(selectedBuilding.lotIndex));
-            if (residential && record) { window.dispatchEvent(new CustomEvent('mf-building-enter', { detail: selectedBuilding })); openApartmentBuilding(record); }
-            else window.dispatchEvent(new CustomEvent('mf-building-enter', { detail: selectedBuilding }));
+            window.dispatchEvent(new CustomEvent('mf-building-enter', { detail: selectedBuilding }));
+            if (residential && record) {
+              openApartmentBuilding(record);
+            } else if (['bank', 'townhall', 'police', 'hospital', 'taxi', 'shop', 'realtor'].includes(selectedBuilding.type)) {
+              setActiveBuildingPanel(selectedBuilding.type);
+            }
           }}>
             {(() => {
               const type = selectedBuilding.type;
@@ -1057,6 +1074,7 @@ export default function LandscapePreview() {
           profileOpen ||
           myJobOpen ||
           familyPanelOpen ||
+          Boolean(activeBuildingPanel) ||
           myPropertiesOpen ||
           myParkingOpen ||
           vehicleAction ||
@@ -1302,6 +1320,12 @@ export default function LandscapePreview() {
                 <span className="manage-card-media"><img src="/management/card-safe.jpg" alt="" /></span>
                 <b>{fa?'گاو صندوق من':'MY SAFE'}</b>
               </button>
+              {ownedMobiles.length > 0 && (
+                <button type="button" className="manage-home-card" onClick={() => { setManagementOpen(false); setMobileBankOpen(true); }} aria-label={fa?'موبایل من':'My mobile'}>
+                  <span className="manage-card-media" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 34, background: 'linear-gradient(135deg, rgba(14,165,233,.28), rgba(15,23,42,.82))' }}>📱</span>
+                  <b>{fa ? `موبایل من (${formatMoney(ownedMobiles.length, true)})` : `MY MOBILE (${ownedMobiles.length})`}</b>
+                </button>
+              )}
             </div> : managementSection==='job' ? (
               <div className="mf-mini-data-view">
                 {jobLoading ? (
@@ -1362,6 +1386,15 @@ export default function LandscapePreview() {
                         <strong>$ {formatMoney(vehVal, fa)}</strong>
                       </div>
                     </div>
+                    {ownedJewelry.length > 0 && (
+                      <div className="mf-mini-chip-row" style={{ marginTop: 8 }}>
+                        {ownedJewelry.map((j) => (
+                          <span className="mf-mini-chip" key={j.id}>
+                            💎 {j.item_name} (${formatMoney(j.price, fa)})
+                          </span>
+                        ))}
+                      </div>
+                    )}
                     <div className="nx-owned-actions-row" style={{ marginTop: 8 }}>
                       <button type="button" className="nx-quick-bank-btn" onClick={() => setMobileBankOpen(true)}>
                         📱 {fa ? 'همراه بانک (انتقال ۲۴ ساعته وجه)' : 'Mobile Banking (24/7 Transfer)'}
@@ -2733,6 +2766,23 @@ export default function LandscapePreview() {
         session={chatSession}
         fa={fa}
         onFamilyChanged={() => setFamilyRefreshKey((k) => k + 1)}
+      />
+      <CityBuildingModal
+        buildingType={activeBuildingPanel}
+        session={chatSession}
+        fa={fa}
+        onClose={() => setActiveBuildingPanel(null)}
+        onOpenMobileBank={() => setMobileBankOpen(true)}
+        onRefreshParent={async () => {
+          const uid = chatSession?.user?.id;
+          await Promise.all([
+            refreshEconomyAndJobs(),
+            refreshOwnedProperties(),
+            refreshOwnedVehicles(),
+            refreshOwnedJobs(false),
+            uid ? loadOwnedMobilesAndJewelry(uid).then((r) => { setOwnedMobiles(r.mobiles || []); setOwnedJewelry(r.jewelry || []); }) : null,
+          ]);
+        }}
       />
     </main>
   );
