@@ -193,7 +193,113 @@ export default function ThreeCityPreview({
     const handleExternalClear = () => clearSelection();
     window.addEventListener('mf-building-clear', handleExternalClear);
 
+    // Smooth camera focus state (used by City Directory navigation).
+    let focusAnim = null;
+    let pulseUntil = 0;
+
+    const cancelFocusAnim = () => {
+      focusAnim = null;
+    };
+    controls.addEventListener('start', cancelFocusAnim);
+
+    const applyBuildingSelection = (targetIndex, { emitEvents = true } = {}) => {
+      if (targetIndex === undefined || targetIndex === null || targetIndex < 0 || targetIndex >= city.buildingSpecs.length) {
+        return null;
+      }
+      clearSelection();
+      selectedIndex = targetIndex;
+      const spec = city.buildingSpecs[selectedIndex];
+      const lot = spec?.lot;
+      const isResidential = spec?.type === 'home' || spec?.type === 'largeHome' || spec?.type === 'skylineHome';
+
+      if (isResidential) {
+        const resMesh = city.residentialMeshes.find((m) => m.userData?.buildingIndex === selectedIndex);
+        if (resMesh) {
+          selectedResidential = resMesh;
+          if (resMesh.material?.emissive) {
+            resMesh.material.emissive.set('#167f91');
+            resMesh.material.emissiveIntensity = 0.28;
+          }
+        }
+      } else {
+        city.buildings.setColorAt(selectedIndex, new THREE.Color('#63eaf2'));
+        city.buildings.instanceColor.needsUpdate = true;
+      }
+
+      const width = spec?.width ?? 5;
+      const depth = spec?.depth ?? 5;
+      selectionGlow.position.set(lot?.x ?? 0, 0.82, lot?.z ?? 0);
+      selectionRing.scale.set(Math.max(width, depth) * 0.72, Math.max(width, depth) * 0.72, 1);
+      selectionCore.scale.set(Math.max(width, depth) * 0.65, Math.max(width, depth) * 0.65, 1);
+      selectionGlow.visible = true;
+
+      const detail = {
+        index: selectedIndex + 1,
+        lotIndex: lot?.index ?? null,
+        type: spec?.type ?? 'building',
+        x: lot?.x ?? 0,
+        z: lot?.z ?? 0,
+      };
+      if (emitEvents) {
+        onSelectRef.current?.(detail);
+        window.dispatchEvent(
+          new CustomEvent('mf-building-select', { detail: { ...detail, isNight: nightRef.current } })
+        );
+      }
+      return detail;
+    };
+
+    const handleDirectoryFocus = (event) => {
+      const req = event?.detail || {};
+      const hasLot = req.lotIndex !== null && req.lotIndex !== undefined && Number.isFinite(Number(req.lotIndex));
+      let matchedIndex = -1;
+      if (hasLot) {
+        matchedIndex = city.buildingSpecs.findIndex((s) => Number(s?.lot?.index) === Number(req.lotIndex));
+      }
+      if (matchedIndex < 0 && Number.isFinite(Number(req.index))) {
+        const candidate = Number(req.index) - 1;
+        if (candidate >= 0 && candidate < city.buildingSpecs.length) matchedIndex = candidate;
+      }
+
+      const spec = matchedIndex >= 0 ? city.buildingSpecs[matchedIndex] : null;
+      const targetX = spec?.lot?.x ?? Number(req.x);
+      const targetZ = spec?.lot?.z ?? Number(req.z);
+      if (!Number.isFinite(targetX) || !Number.isFinite(targetZ)) return;
+
+      const endTarget = new THREE.Vector3(targetX, 0, targetZ);
+      const offset = camera.position.clone().sub(controls.target);
+      const endPos = endTarget.clone().add(offset);
+      const targetZoom = Math.max(controls.minZoom, Math.min(controls.maxZoom, Math.max(camera.zoom, 1.55)));
+
+      focusAnim = {
+        startTime: performance.now(),
+        duration: 820,
+        startTarget: controls.target.clone(),
+        endTarget,
+        startPos: camera.position.clone(),
+        endPos,
+        startZoom: camera.zoom,
+        endZoom: targetZoom,
+        matchedIndex,
+        requestDetail: req,
+      };
+
+      // Temporary subtle beacon highlight even for non-building landmarks like parks
+      if (matchedIndex < 0) {
+        clearSelection();
+        selectionGlow.position.set(targetX, 0.82, targetZ);
+        selectionRing.scale.set(4.5, 4.5, 1);
+        selectionCore.scale.set(4.0, 4.0, 1);
+        selectionGlow.visible = true;
+      } else {
+        applyBuildingSelection(matchedIndex, { emitEvents: false });
+      }
+      pulseUntil = performance.now() + 3400;
+    };
+    window.addEventListener('mf-directory-focus-building', handleDirectoryFocus);
+
     const handlePointerDown = (event) => {
+      cancelFocusAnim();
       pointerStart = {
         x: event.clientX,
         y: event.clientY,
@@ -339,13 +445,39 @@ export default function ThreeCityPreview({
         lastTelemetryTime = elapsed;
       }
 
+      if (focusAnim) {
+        const nowMs = performance.now();
+        const rawT = Math.min(1, Math.max(0, (nowMs - focusAnim.startTime) / focusAnim.duration));
+        // Cubic ease-out for silky architectural glide
+        const t = 1 - Math.pow(1 - rawT, 3);
+        controls.target.lerpVectors(focusAnim.startTarget, focusAnim.endTarget, t);
+        camera.position.lerpVectors(focusAnim.startPos, focusAnim.endPos, t);
+        camera.zoom = focusAnim.startZoom + (focusAnim.endZoom - focusAnim.startZoom) * t;
+        camera.updateProjectionMatrix();
+        if (rawT >= 1) {
+          const completed = focusAnim;
+          focusAnim = null;
+          if (completed.matchedIndex >= 0) {
+            const detail = applyBuildingSelection(completed.matchedIndex, { emitEvents: true });
+            if (detail) {
+              window.dispatchEvent(new CustomEvent('mf-directory-arrived', {
+                detail: { ...detail, openPanel: completed.requestDetail?.openPanel !== false },
+              }));
+            }
+          }
+        }
+      }
+
       controls.update();
       if (compassNeedleRef.current) {
         const heading = (-controls.getAzimuthalAngle() * 180) / Math.PI;
         compassNeedleRef.current.style.transform = `rotate(${heading}deg)`;
       }
       if (selectionGlow.visible) {
-        selectionRing.material.opacity = 0.78 + Math.sin(elapsed * 4) * 0.17;
+        const boosting = performance.now() < pulseUntil;
+        selectionRing.material.opacity = boosting
+          ? 0.65 + Math.abs(Math.sin(elapsed * 7)) * 0.35
+          : 0.78 + Math.sin(elapsed * 4) * 0.17;
       }
 
       renderer.render(scene, camera);
@@ -362,6 +494,8 @@ export default function ThreeCityPreview({
       renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored);
       window.removeEventListener('mf-building-clear', handleExternalClear);
+      window.removeEventListener('mf-directory-focus-building', handleDirectoryFocus);
+      controls.removeEventListener('start', cancelFocusAnim);
       controls.dispose();
 
       // Dispose deduplicated geometries, materials, textures, and PMREM envmaps.

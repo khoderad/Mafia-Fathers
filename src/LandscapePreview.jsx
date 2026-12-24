@@ -43,12 +43,14 @@ import './building-panels.css';
 import './building-units-panel.css';
 import './safe-panel.css';
 import './commercial-units-panel.css';
+import './city-directory.css';
 import ProfilePanel from './components/ProfilePanel.jsx';
 import AdminCenter from './components/AdminCenter.jsx';
 import FamilyPanel from './components/FamilyPanel.jsx';
 import CityBuildingModal from './components/CityBuildingPanels.jsx';
 import BuildingUnitsPanel from './components/BuildingUnitsPanel.jsx';
 import CommercialUnitsPanel from './components/CommercialUnitsPanel.jsx';
+import CityDirectoryPanel from './components/CityDirectoryPanel.jsx';
 import SafePanel from './components/SafePanel.jsx';
 import OwnedJobView, { MobileBankModal } from './components/OwnedJobPanels.jsx';
 import { clearCriminalRecordWithNC, loadOwnedJobsBundle } from './services/ownedJobsData.js';
@@ -82,6 +84,8 @@ export default function LandscapePreview() {
   const [myJobOpen, setMyJobOpen] = useState(false);
   const [familyPanelOpen, setFamilyPanelOpen] = useState(false);
   const [activeBuildingPanel, setActiveBuildingPanel] = useState(null);
+  const [directoryOpen, setDirectoryOpen] = useState(false);
+  const [directoryBizState, setDirectoryBizState] = useState({ stores: [], taxis: [], units: [] });
   const [ownedMobiles, setOwnedMobiles] = useState([]);
   const [ownedJewelry, setOwnedJewelry] = useState([]);
   const [familyInvites, setFamilyInvites] = useState([]);
@@ -186,6 +190,7 @@ export default function LandscapePreview() {
       if (infoModal) setInfoModal(null);
       else if (vehicleAction) setVehicleAction(null);
       else if (propertyAction) setPropertyAction(null);
+      else if (directoryOpen) setDirectoryOpen(false);
       else if (commercialBuilding) setCommercialBuilding(null);
       else if (apartmentBuilding) setApartmentBuilding(null);
       else if (settingsOpen) setSettingsOpen(false);
@@ -201,7 +206,7 @@ export default function LandscapePreview() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [infoModal, vehicleAction, propertyAction, commercialBuilding, apartmentBuilding, settingsOpen, adminOpen, profileOpen, activeBuildingPanel, familyPanelOpen, myJobOpen, myPropertiesOpen, myParkingOpen, managementOpen, chatOpen]);
+  }, [infoModal, vehicleAction, propertyAction, directoryOpen, commercialBuilding, apartmentBuilding, settingsOpen, adminOpen, profileOpen, activeBuildingPanel, familyPanelOpen, myJobOpen, myPropertiesOpen, myParkingOpen, managementOpen, chatOpen]);
 
   useEffect(() => {
     if (!supabase) {
@@ -967,6 +972,71 @@ export default function LandscapePreview() {
     ]);
   }
 
+  // Single shared building entry handler used by BOTH direct map clicks and City Directory navigation.
+  function enterBuilding(detail) {
+    if (!detail) return;
+    const residential = ['home', 'largeHome', 'skylineHome'].includes(detail.type);
+    const commercialTypes = ['shop', 'gunshop', 'taxi', 'realtor', 'tower'];
+    const record = residentialCatalog.find((item) => Number(item.visual_lot_index) === Number(detail.lotIndex));
+    window.dispatchEvent(new CustomEvent('mf-building-enter', { detail }));
+    if (residential && record) {
+      openApartmentBuilding(record);
+    } else if (commercialTypes.includes(detail.type)) {
+      const typeMatch = (b) => {
+        const bt = String(b.building_type || '').toLowerCase();
+        if (detail.type === 'gunshop') return bt.includes('gun');
+        if (detail.type === 'taxi') return bt.includes('taxi');
+        if (detail.type === 'realtor') return bt.includes('realtor') || bt.includes('real_estate');
+        return bt === 'shop' || bt === 'commercial' || bt === 'retail' || bt === 'office';
+      };
+      const comRecord =
+        allBuildingsCatalog.find((b) => b.visual_lot_index != null && Number(b.visual_lot_index) === Number(detail.lotIndex)) ||
+        allBuildingsCatalog.find(typeMatch) ||
+        null;
+      setCommercialBuilding({
+        ...(comRecord || {}),
+        id: comRecord?.id || null,
+        mapType: detail.type,
+        floors: Number(comRecord?.floors) || (detail.type === 'tower' ? 5 : detail.type === 'taxi' ? 3 : 4),
+      });
+    } else if (['bank', 'townhall', 'police', 'hospital'].includes(detail.type)) {
+      setActiveBuildingPanel(detail.type);
+    }
+  }
+
+  const enterBuildingRef = useRef(enterBuilding);
+  enterBuildingRef.current = enterBuilding;
+
+  // Listen for ThreeCityPreview smooth camera arrival triggered by City Directory.
+  useEffect(() => {
+    const onArrived = (event) => {
+      const detail = event?.detail;
+      if (!detail || detail.openPanel === false) return;
+      enterBuildingRef.current(detail);
+    };
+    window.addEventListener('mf-directory-arrived', onArrived);
+    return () => window.removeEventListener('mf-directory-arrived', onArrived);
+  }, []);
+
+  // Load real active business categories whenever City Directory opens (non-blocking).
+  useEffect(() => {
+    if (!directoryOpen || !supabase) return undefined;
+    let alive = true;
+    Promise.all([
+      supabase.from('player_store_jobs').select('store_type,category,status').eq('status', 'active'),
+      supabase.from('player_taxi_companies').select('status').eq('status', 'active'),
+      supabase.from('residential_units').select('business_status,business_type').eq('business_status', 'active'),
+    ]).then(([sRes, tRes, uRes]) => {
+      if (!alive) return;
+      setDirectoryBizState({
+        stores: sRes.error ? [] : (sRes.data || []),
+        taxis: tRes.error ? [] : (tRes.data || []),
+        units: uRes.error ? [] : (uRes.data || []),
+      });
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [directoryOpen]);
+
   useEffect(() => { localStorage.setItem('mf-theme-mode', themeMode); }, [themeMode]);
   useEffect(() => { localStorage.setItem('mf-sound-enabled', String(soundEnabled)); }, [soundEnabled]);
   useEffect(() => {
@@ -1000,35 +1070,7 @@ export default function LandscapePreview() {
           <div className="landscape-renderer-viewport">
             <ThreeCityPreview onSelect={detail => { setSelectedBuilding(detail); }} themeMode={themeMode} />
           </div>
-          {selectedBuilding && <button type="button" className="mf-building-enter-button" aria-label={fa?'ورود':'Enter'} onClick={() => {
-            const residential = ['home','largeHome','skylineHome'].includes(selectedBuilding.type);
-            const commercialTypes = ['shop', 'gunshop', 'taxi', 'realtor', 'tower'];
-            const record = residentialCatalog.find(item => Number(item.visual_lot_index) === Number(selectedBuilding.lotIndex));
-            window.dispatchEvent(new CustomEvent('mf-building-enter', { detail: selectedBuilding }));
-            if (residential && record) {
-              openApartmentBuilding(record);
-            } else if (commercialTypes.includes(selectedBuilding.type)) {
-              const typeMatch = (b) => {
-                const bt = String(b.building_type || '').toLowerCase();
-                if (selectedBuilding.type === 'gunshop') return bt.includes('gun');
-                if (selectedBuilding.type === 'taxi') return bt.includes('taxi');
-                if (selectedBuilding.type === 'realtor') return bt.includes('realtor') || bt.includes('real_estate');
-                return bt === 'shop' || bt === 'commercial' || bt === 'retail' || bt === 'office';
-              };
-              const comRecord =
-                allBuildingsCatalog.find((b) => b.visual_lot_index != null && Number(b.visual_lot_index) === Number(selectedBuilding.lotIndex)) ||
-                allBuildingsCatalog.find(typeMatch) ||
-                null;
-              setCommercialBuilding({
-                ...(comRecord || {}),
-                id: comRecord?.id || null,
-                mapType: selectedBuilding.type,
-                floors: Number(comRecord?.floors) || (selectedBuilding.type === 'tower' ? 5 : selectedBuilding.type === 'taxi' ? 3 : 4),
-              });
-            } else if (['bank', 'townhall', 'police', 'hospital'].includes(selectedBuilding.type)) {
-              setActiveBuildingPanel(selectedBuilding.type);
-            }
-          }}>
+          {selectedBuilding && <button type="button" className="mf-building-enter-button" aria-label={fa?'ورود':'Enter'} onClick={() => enterBuilding(selectedBuilding)}>
             {(() => {
               const type = selectedBuilding.type;
               const paths = {
@@ -1056,6 +1098,28 @@ export default function LandscapePreview() {
           </button>}
         </div>
       </section>
+
+      <CityDirectoryPanel
+        open={directoryOpen}
+        buildingsCatalog={allBuildingsCatalog}
+        activeStores={directoryBizState.stores}
+        activeTaxis={directoryBizState.taxis}
+        activeUnits={directoryBizState.units}
+        fa={fa}
+        onClose={() => setDirectoryOpen(false)}
+        onSelectBuilding={(item) => {
+          // Stage 3: Smoothly glide Three.js camera to real coordinates, select building, and open its native panel.
+          window.dispatchEvent(new CustomEvent('mf-directory-focus-building', {
+            detail: {
+              lotIndex: item.lotIndex,
+              type: item.type,
+              x: item.x,
+              z: item.z,
+              openPanel: true,
+            },
+          }));
+        }}
+      />
 
       {commercialBuilding && (
         <CommercialUnitsPanel
@@ -1129,7 +1193,8 @@ export default function LandscapePreview() {
           infoModal ||
           chatOpen ||
           apartmentBuilding ||
-          commercialBuilding
+          commercialBuilding ||
+          directoryOpen
         );
         if (anyPanelOpen) return null;
 
@@ -1326,6 +1391,36 @@ export default function LandscapePreview() {
             <button type="button" className="mf-management-shortcut mf-clear-glass-btn" aria-label={fa ? 'مدیریت' : 'Management'} title={fa ? 'مدیریت' : 'Management'} onClick={() => { setManagementSection('home'); setManagementOpen(true); }}>
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 3.5h6A1.5 1.5 0 0 1 16.5 5v1.5h3A2 2 0 0 1 21.5 8.5v4.2l-6.6 1.6a1 1 0 0 0-.76.97v.43h-4.28v-.43a1 1 0 0 0-.76-.97L2.5 12.7V8.5a2 2 0 0 1 2-2h3V5A1.5 1.5 0 0 1 9 3.5zm0 1.5v1.5h6V5H9zm-6.5 9.2 6.08 1.48v1.22c0 .66.54 1.2 1.2 1.2h4.44c.66 0 1.2-.54 1.2-1.2v-1.22l6.08-1.48v4.3a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-4.3z"/></svg>
               <span>{fa ? 'مدیریت' : 'Manage'}</span>
+            </button>
+            <button
+              type="button"
+              className="mf-directory-shortcut mf-clear-glass-btn"
+              aria-label={fa ? 'راهنمای شهر' : 'City Directory'}
+              title={fa ? 'راهنمای شهر' : 'City Directory'}
+              onClick={() => setDirectoryOpen(true)}
+            >
+              <svg viewBox="0 0 48 48" aria-hidden="true" fill="none">
+                <defs>
+                  <linearGradient id="nxDirGrad" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#9be7ff" />
+                    <stop offset="55%" stopColor="#ffffff" />
+                    <stop offset="100%" stopColor="#ffd79a" />
+                  </linearGradient>
+                </defs>
+                {/* Folded isometric city map */}
+                <path d="M7 36.5 17 31l14 4.5 10-5.5 2 6.5-12 5.5-14-4.5L5 42l2-5.5Z" stroke="url(#nxDirGrad)" strokeWidth="2.1" strokeLinejoin="round" />
+                <path d="M17 31v7.5M31 35.5V42M11 38l11-2 13 3" stroke="url(#nxDirGrad)" strokeWidth="1.4" strokeLinecap="round" opacity="0.72" />
+                {/* Skyline buildings */}
+                <path d="M10 34V18l6-2.5V31.5" stroke="url(#nxDirGrad)" strokeWidth="2" strokeLinejoin="round" />
+                <path d="M17 31V11.5h3V7h1.6v4.5H24V33" stroke="url(#nxDirGrad)" strokeWidth="2" strokeLinejoin="round" />
+                <path d="M24.5 22l4 2v10.5" stroke="url(#nxDirGrad)" strokeWidth="1.8" strokeLinejoin="round" />
+                <path d="M12.5 22h1.2M12.5 25.5h1.2M19.5 15.5h2M19.5 19.5h2M19.5 23.5h2" stroke="url(#nxDirGrad)" strokeWidth="1.6" strokeLinecap="round" />
+                {/* Location pin with info 'i' */}
+                <path d="M34 9.5c-4.4 0-8 3.45-8 7.7 0 5.4 8 13.3 8 13.3s8-7.9 8-13.3c0-4.25-3.6-7.7-8-7.7Z" stroke="url(#nxDirGrad)" strokeWidth="2.1" strokeLinejoin="round" />
+                <circle cx="34" cy="17.2" r="4.6" stroke="url(#nxDirGrad)" strokeWidth="1.4" opacity="0.85" />
+                <path d="M34 16.6v3.1" stroke="url(#nxDirGrad)" strokeWidth="2" strokeLinecap="round" />
+                <circle cx="34" cy="14.3" r="0.9" fill="url(#nxDirGrad)" />
+              </svg>
             </button>
           </>
         );
