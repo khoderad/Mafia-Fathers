@@ -1,0 +1,627 @@
+/* Nexora City — Safe Vault Panel (Dark Glassmorphism Box Layout) */
+
+.nx-safe-root {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  text-align: right;
+  font-family: 'Estedad', 'Vazirmatn', system-ui, -apple-system, sans-serif;
+}
+
+.nx-safe-root[dir='ltr'] {
+  text-align: left;
+}
+
+.nx-safe-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  background: rgba(6, 20, 36, 0.5);
+  backdrop-filter: blur(12px);
+}
+
+.nx-safe-rule-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fde68a;
+}
+
+.nx-safe-rule-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #f59e0b;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.75);
+  flex-shrink: 0;
+}
+
+.nx-safe-topbar-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.nx-safe-mini-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.62);
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.nx-safe-mini-pill strong {
+  color: #7dd3fc;
+  font-weight: 700;
+}
+
+.nx-safe-mini-pill.is-gold strong {
+  color: #fcd34d;
+}
+
+.nx-safe-notice {
+  padding: 7px 11px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(8, 30, 52, 0.72);
+  color: #e0f2fe;
+}
+
+.nx-safe-notice.is-ok {
+  border-color: rgba(52, 211, 153, 0.5);
+  background: rgba(6, 78, 59, 0.42);
+  color: #a7f3d0;
+}
+
+.nx-safe-notice.is-err {
+  border-color: rgba(248, 113, 113, 0.52);
+  background: rgba(127, 29, 29, 0.42);
+  color: #fecaca;
+}
+
+.nx-safe-notice.is-warn {
+  border-color: rgba(251, 191, 36, 0.52);
+  background: rgba(120, 53, 15, 0.38);
+  color: #fef3c7;
+}
+
+/* Grid of Safe boxes (Money ALWAYS first, then 1 box per jewelry item) */
+.nx-safe-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-height: min(46dvh, 360px);
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.nx-safe-grid::-webkit-scrollbar {
+  width: 5px;
+}
+
+.nx-safe-grid::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.35);
+  border-radius: 999px;
+}
+
+.nx-safe-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  background: linear-gradient(155deg, rgba(14, 30, 50, 0.72), rgba(7, 16, 30, 0.86));
+  backdrop-filter: blur(18px);
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.nx-safe-card:hover {
+  border-color: rgba(103, 232, 249, 0.65);
+}
+
+.nx-safe-card.is-cash {
+  border-color: rgba(251, 191, 36, 0.52);
+  background: linear-gradient(155deg, rgba(24, 34, 48, 0.78), rgba(9, 17, 29, 0.9));
+  box-shadow: inset 0 0 24px rgba(251, 191, 36, 0.08);
+}
+
+.nx-safe-card.is-cash:hover {
+  border-color: rgba(252, 211, 77, 0.82);
+}
+
+.nx-safe-card-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 98px;
+  overflow: hidden;
+  background: #071220;
+}
+
+.nx-safe-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 46%;
+  display: block;
+}
+
+.nx-safe-card-badge {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #f8fafc;
+  background: rgba(6, 18, 34, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  backdrop-filter: blur(8px);
+}
+
+.nx-safe-root[dir='ltr'] .nx-safe-card-badge {
+  right: auto;
+  left: 7px;
+}
+
+.nx-safe-card.is-cash .nx-safe-card-badge {
+  border-color: rgba(251, 191, 36, 0.65);
+  color: #fef08a;
+}
+
+.nx-safe-card-icon-chip {
+  position: absolute;
+  bottom: 6px;
+  left: 7px;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  background: rgba(6, 18, 34, 0.78);
+  border: 1px solid rgba(103, 232, 249, 0.4);
+  backdrop-filter: blur(6px);
+}
+
+.nx-safe-root[dir='ltr'] .nx-safe-card-icon-chip {
+  left: auto;
+  right: 7px;
+}
+
+.nx-safe-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 9px 9px;
+  flex: 1;
+}
+
+.nx-safe-card-title {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #f1f5f9;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nx-safe-card-value-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.nx-safe-card-value-label {
+  font-size: 10px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.nx-safe-card-value {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #67e8f9;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.nx-safe-card.is-cash .nx-safe-card-value {
+  color: #fcd34d;
+  font-size: 14.5px;
+}
+
+.nx-safe-card-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: auto;
+}
+
+.nx-safe-btn {
+  border-radius: 9px;
+  padding: 6px 6px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(14, 165, 233, 0.2);
+  color: #e0f2fe;
+  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nx-safe-btn:hover:not(:disabled) {
+  background: rgba(14, 165, 233, 0.34);
+  border-color: rgba(125, 211, 252, 0.85);
+}
+
+.nx-safe-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.nx-safe-btn.is-deposit {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: rgba(16, 185, 129, 0.22);
+  color: #d1fae5;
+}
+
+.nx-safe-btn.is-deposit:hover:not(:disabled) {
+  background: rgba(16, 185, 129, 0.36);
+  border-color: rgba(110, 231, 183, 0.85);
+}
+
+.nx-safe-btn.is-withdraw {
+  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(245, 158, 11, 0.22);
+  color: #fef3c7;
+}
+
+.nx-safe-btn.is-withdraw:hover:not(:disabled) {
+  background: rgba(245, 158, 11, 0.36);
+  border-color: rgba(253, 224, 71, 0.88);
+}
+
+.nx-safe-btn.is-sell {
+  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(245, 158, 11, 0.2);
+  color: #fef3c7;
+}
+
+.nx-safe-btn.is-sell:hover:not(:disabled) {
+  background: rgba(245, 158, 11, 0.35);
+}
+
+.nx-safe-btn.is-transfer {
+  border-color: rgba(56, 189, 248, 0.52);
+  background: rgba(14, 165, 233, 0.22);
+  color: #e0f2fe;
+}
+
+.nx-safe-btn.is-ghost {
+  border-color: rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.55);
+  color: #cbd5e1;
+}
+
+.nx-safe-empty-jewelry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 12px;
+  border-radius: 14px;
+  border: 1px dashed rgba(103, 232, 249, 0.3);
+  background: rgba(8, 22, 38, 0.42);
+  color: #94a3b8;
+  font-size: 11.5px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.nx-safe-empty-jewelry strong {
+  color: #e2e8f0;
+  font-size: 12px;
+}
+
+.nx-safe-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.nx-safe-footer-note {
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
+.nx-safe-bank-link {
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 9px;
+  background: rgba(14, 165, 233, 0.16);
+  color: #bae6fd;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.nx-safe-bank-link:hover {
+  background: rgba(14, 165, 233, 0.28);
+}
+
+/* Modal Popups (Deposit, Withdraw, Sell confirm, Transfer by username) */
+.nx-safe-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(2, 8, 18, 0.62);
+  backdrop-filter: blur(10px);
+}
+
+.nx-safe-modal {
+  width: min(370px, 100%);
+  border-radius: 16px;
+  padding: 14px 15px;
+  border: 1px solid rgba(56, 189, 248, 0.48);
+  background: linear-gradient(155deg, rgba(13, 28, 48, 0.92), rgba(7, 16, 30, 0.96));
+  backdrop-filter: blur(20px);
+  color: #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.nx-safe-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nx-safe-modal-head h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.nx-safe-modal-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.7);
+  color: #e2e8f0;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.nx-safe-modal-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  background: rgba(6, 18, 34, 0.65);
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+
+.nx-safe-modal-info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.nx-safe-modal-info-row strong {
+  color: #fde68a;
+  font-weight: 700;
+}
+
+.nx-safe-modal-warn {
+  font-size: 11px;
+  color: #fde68a;
+  background: rgba(120, 53, 15, 0.32);
+  border: 1px solid rgba(251, 191, 36, 0.36);
+  border-radius: 9px;
+  padding: 6px 9px;
+  line-height: 1.45;
+}
+
+.nx-safe-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.nx-safe-field label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #bae6fd;
+}
+
+.nx-safe-input-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.nx-safe-input {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(5, 14, 26, 0.85);
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 10px;
+  outline: none;
+  direction: ltr;
+  text-align: left;
+}
+
+.nx-safe-input:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+}
+
+.nx-safe-quick-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.nx-safe-quick-chip {
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: rgba(15, 23, 42, 0.72);
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 4px 2px;
+  cursor: pointer;
+}
+
+.nx-safe-quick-chip:hover {
+  border-color: rgba(56, 189, 248, 0.7);
+  color: #f8fafc;
+}
+
+.nx-safe-lookup-box {
+  font-size: 11.5px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  background: rgba(6, 78, 59, 0.34);
+  color: #a7f3d0;
+}
+
+.nx-safe-lookup-box.is-err {
+  border-color: rgba(248, 113, 113, 0.45);
+  background: rgba(127, 29, 29, 0.36);
+  color: #fecaca;
+}
+
+.nx-safe-modal-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 2px;
+}
+
+/* Desktop 3-column grid when wider */
+@media (min-width: 900px) {
+  .nx-safe-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-height: min(50dvh, 400px);
+  }
+
+  .nx-safe-card-media {
+    max-height: 112px;
+  }
+}
+
+/* Compact mobile landscape tuning (e.g. 844x390) */
+@media (max-height: 440px) and (orientation: landscape) {
+  .nx-safe-root {
+    gap: 6px;
+  }
+
+  .nx-safe-topbar {
+    padding: 5px 8px;
+  }
+
+  .nx-safe-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-height: 52dvh;
+    gap: 7px;
+  }
+
+  .nx-safe-card-media {
+    max-height: 86px;
+  }
+
+  .nx-safe-card-body {
+    padding: 6px 7px 7px;
+    gap: 4px;
+  }
+
+  .nx-safe-card-title {
+    font-size: 11px;
+  }
+
+  .nx-safe-card-value {
+    font-size: 12px;
+  }
+
+  .nx-safe-btn {
+    padding: 4px 4px;
+    font-size: 10px;
+  }
+
+  .nx-safe-modal {
+    padding: 10px 12px;
+    gap: 7px;
+  }
+}
+
+.game-app .manage-career-shell.is-safe-view {
+  width: min(760px, calc(100% - 20px)) !important;
+  max-width: 92vw !important;
+  padding: 14px 16px !important;
+}
+
+@media (max-height: 440px) and (orientation: landscape) {
+  .game-app .manage-career-shell.is-safe-view {
+    width: min(720px, calc(100% - 28px)) !important;
+    max-height: calc(100dvh - 18px) !important;
+    padding: 10px 14px !important;
+  }
+}
+

@@ -41,11 +41,13 @@ import './owned-jobs.css';
 import './family-panel.css';
 import './building-panels.css';
 import './building-units-panel.css';
+import './safe-panel.css';
 import ProfilePanel from './components/ProfilePanel.jsx';
 import AdminCenter from './components/AdminCenter.jsx';
 import FamilyPanel from './components/FamilyPanel.jsx';
 import CityBuildingModal from './components/CityBuildingPanels.jsx';
 import BuildingUnitsPanel from './components/BuildingUnitsPanel.jsx';
+import SafePanel from './components/SafePanel.jsx';
 import OwnedJobView, { MobileBankModal } from './components/OwnedJobPanels.jsx';
 import { clearCriminalRecordWithNC, loadOwnedJobsBundle } from './services/ownedJobsData.js';
 import { loadMyFamilyInvites, respondFamilyInvite } from './services/familyData.js';
@@ -1270,7 +1272,7 @@ export default function LandscapePreview() {
       })()}
 
       {managementOpen && <div className="mf-management-overlay mf-glass-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setManagementOpen(false);}}>
-        <section className="simple-panel manage-career-shell mf-glass-panel" role="dialog" aria-modal="true" aria-label={fa?'پنل مدیریت':'Management panel'} dir={fa?'rtl':'ltr'}>
+        <section className={`simple-panel manage-career-shell mf-glass-panel${managementSection === 'safe' ? ' is-safe-view' : ''}`} role="dialog" aria-modal="true" aria-label={fa?'پنل مدیریت':'Management panel'} dir={fa?'rtl':'ltr'}>
           <div className="manage-home-menu">
             <div className="manage-panel-title-row">
               <h2>{managementSection==='home'
@@ -1343,52 +1345,25 @@ export default function LandscapePreview() {
                 )}
               </div>
             ) : (
-              <div className="mf-mini-data-view">
-                {!chatSession ? (
-                  <p className="mf-mini-status">{fa?'برای مشاهده گاو صندوق وارد حساب شوید.':'Sign in to view your safe.'}</p>
-                ) : (() => {
-                  const cashVal = Number(economySnapshot?.wallet_balance ?? 0);
-                  const propVal = ownedProperties.reduce((s, p) => s + p.price, 0);
-                  const vehVal = ownedVehicles.reduce((s, v) => s + v.price, 0);
-                  const netWorth = cashVal + propVal + vehVal;
-                  return (
-                    <>
-                    <div className="mf-mini-stat-grid">
-                      <div className="mf-mini-stat-box accent-gold">
-                        <small>{fa?'موجودی نقد':'Cash Balance'}</small>
-                        <strong>$ {formatMoney(cashVal, fa)}</strong>
-                      </div>
-                      <div className="mf-mini-stat-box accent-cyan">
-                        <small>{fa?'ارزش کل دارایی':'Net Worth'}</small>
-                        <strong>$ {formatMoney(netWorth, fa)}</strong>
-                      </div>
-                      <div className="mf-mini-stat-box">
-                        <small>{fa?`املاک (${ownedProperties.length})`:`Properties (${ownedProperties.length})`}</small>
-                        <strong>$ {formatMoney(propVal, fa)}</strong>
-                      </div>
-                      <div className="mf-mini-stat-box">
-                        <small>{fa?`خودروها (${ownedVehicles.length})`:`Vehicles (${ownedVehicles.length})`}</small>
-                        <strong>$ {formatMoney(vehVal, fa)}</strong>
-                      </div>
-                    </div>
-                    {ownedJewelry.length > 0 && (
-                      <div className="mf-mini-chip-row" style={{ marginTop: 8 }}>
-                        {ownedJewelry.map((j) => (
-                          <span className="mf-mini-chip" key={j.id}>
-                            💎 {j.item_name} (${formatMoney(j.price, fa)})
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    <div className="nx-owned-actions-row" style={{ marginTop: 8 }}>
-                      <button type="button" className="nx-quick-bank-btn" onClick={() => setMobileBankOpen(true)}>
-                        📱 {fa ? 'همراه بانک (انتقال ۲۴ ساعته وجه)' : 'Mobile Banking (24/7 Transfer)'}
-                      </button>
-                    </div>
-                  </>
-                  );
-                })()}
-              </div>
+              <SafePanel
+                session={chatSession}
+                fa={fa}
+                fallbackCash={Number(economySnapshot?.wallet_balance ?? 0)}
+                fallbackJewelry={ownedJewelry}
+                onOpenMobileBank={() => setMobileBankOpen(true)}
+                onChanged={async () => {
+                  const uid = chatSession?.user?.id;
+                  await Promise.all([
+                    refreshEconomyAndJobs(),
+                    uid
+                      ? loadOwnedMobilesAndJewelry(uid).then((r) => {
+                          setOwnedMobiles(r.mobiles || []);
+                          setOwnedJewelry(r.jewelry || []);
+                        })
+                      : null,
+                  ]);
+                }}
+              />
             )}
           </div>
         </section>
