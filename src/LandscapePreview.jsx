@@ -42,11 +42,13 @@ import './family-panel.css';
 import './building-panels.css';
 import './building-units-panel.css';
 import './safe-panel.css';
+import './commercial-units-panel.css';
 import ProfilePanel from './components/ProfilePanel.jsx';
 import AdminCenter from './components/AdminCenter.jsx';
 import FamilyPanel from './components/FamilyPanel.jsx';
 import CityBuildingModal from './components/CityBuildingPanels.jsx';
 import BuildingUnitsPanel from './components/BuildingUnitsPanel.jsx';
+import CommercialUnitsPanel from './components/CommercialUnitsPanel.jsx';
 import SafePanel from './components/SafePanel.jsx';
 import OwnedJobView, { MobileBankModal } from './components/OwnedJobPanels.jsx';
 import { clearCriminalRecordWithNC, loadOwnedJobsBundle } from './services/ownedJobsData.js';
@@ -62,6 +64,8 @@ const isPreviewBypass = import.meta.env.VITE_LANDSCAPE_PREVIEW === 'true';
 export default function LandscapePreview() {
   const [selectedBuilding, setSelectedBuilding] = useState(null);
   const [residentialCatalog, setResidentialCatalog] = useState([]);
+  const [allBuildingsCatalog, setAllBuildingsCatalog] = useState([]);
+  const [commercialBuilding, setCommercialBuilding] = useState(null);
   const [apartmentBuilding, setApartmentBuilding] = useState(null);
   const [apartmentUnits, setApartmentUnits] = useState([]);
   const [apartmentBusy, setApartmentBusy] = useState(false);
@@ -182,6 +186,7 @@ export default function LandscapePreview() {
       if (infoModal) setInfoModal(null);
       else if (vehicleAction) setVehicleAction(null);
       else if (propertyAction) setPropertyAction(null);
+      else if (commercialBuilding) setCommercialBuilding(null);
       else if (apartmentBuilding) setApartmentBuilding(null);
       else if (settingsOpen) setSettingsOpen(false);
       else if (adminOpen) setAdminOpen(false);
@@ -196,7 +201,7 @@ export default function LandscapePreview() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [infoModal, vehicleAction, propertyAction, apartmentBuilding, settingsOpen, adminOpen, profileOpen, activeBuildingPanel, familyPanelOpen, myJobOpen, myPropertiesOpen, myParkingOpen, managementOpen, chatOpen]);
+  }, [infoModal, vehicleAction, propertyAction, commercialBuilding, apartmentBuilding, settingsOpen, adminOpen, profileOpen, activeBuildingPanel, familyPanelOpen, myJobOpen, myPropertiesOpen, myParkingOpen, managementOpen, chatOpen]);
 
   useEffect(() => {
     if (!supabase) {
@@ -393,16 +398,20 @@ export default function LandscapePreview() {
   }
 
   useEffect(() => {
-    if (!supabase || !chatSession?.user?.id) { setResidentialCatalog([]); return undefined; }
+    if (!supabase || !chatSession?.user?.id) {
+      setResidentialCatalog([]);
+      setAllBuildingsCatalog([]);
+      return undefined;
+    }
     let alive = true;
     supabase.from('residential_buildings')
       .select('*, city_streets(label)')
-      .eq('building_type','residential')
-      .not('visual_lot_index','is',null)
-      .then(({data,error}) => {
+      .then(({ data, error }) => {
         if (!alive) return;
-        if (error) { console.error('Residential catalog load failed:', error.message); return; }
-        setResidentialCatalog(data || []);
+        if (error) { console.error('Buildings catalog load failed:', error.message); return; }
+        const rows = data || [];
+        setAllBuildingsCatalog(rows);
+        setResidentialCatalog(rows.filter((b) => b.building_type === 'residential' && b.visual_lot_index != null));
       });
     return () => { alive = false; };
   }, [chatSession?.user?.id]);
@@ -993,11 +1002,30 @@ export default function LandscapePreview() {
           </div>
           {selectedBuilding && <button type="button" className="mf-building-enter-button" aria-label={fa?'ورود':'Enter'} onClick={() => {
             const residential = ['home','largeHome','skylineHome'].includes(selectedBuilding.type);
+            const commercialTypes = ['shop', 'gunshop', 'taxi', 'realtor', 'tower'];
             const record = residentialCatalog.find(item => Number(item.visual_lot_index) === Number(selectedBuilding.lotIndex));
             window.dispatchEvent(new CustomEvent('mf-building-enter', { detail: selectedBuilding }));
             if (residential && record) {
               openApartmentBuilding(record);
-            } else if (['bank', 'townhall', 'police', 'hospital', 'taxi', 'shop', 'realtor'].includes(selectedBuilding.type)) {
+            } else if (commercialTypes.includes(selectedBuilding.type)) {
+              const typeMatch = (b) => {
+                const bt = String(b.building_type || '').toLowerCase();
+                if (selectedBuilding.type === 'gunshop') return bt.includes('gun');
+                if (selectedBuilding.type === 'taxi') return bt.includes('taxi');
+                if (selectedBuilding.type === 'realtor') return bt.includes('realtor') || bt.includes('real_estate');
+                return bt === 'shop' || bt === 'commercial' || bt === 'retail' || bt === 'office';
+              };
+              const comRecord =
+                allBuildingsCatalog.find((b) => b.visual_lot_index != null && Number(b.visual_lot_index) === Number(selectedBuilding.lotIndex)) ||
+                allBuildingsCatalog.find(typeMatch) ||
+                null;
+              setCommercialBuilding({
+                ...(comRecord || {}),
+                id: comRecord?.id || null,
+                mapType: selectedBuilding.type,
+                floors: Number(comRecord?.floors) || (selectedBuilding.type === 'tower' ? 5 : selectedBuilding.type === 'taxi' ? 3 : 4),
+              });
+            } else if (['bank', 'townhall', 'police', 'hospital'].includes(selectedBuilding.type)) {
               setActiveBuildingPanel(selectedBuilding.type);
             }
           }}>
@@ -1028,6 +1056,37 @@ export default function LandscapePreview() {
           </button>}
         </div>
       </section>
+
+      {commercialBuilding && (
+        <CommercialUnitsPanel
+          building={commercialBuilding}
+          buildingType={commercialBuilding.mapType || 'shop'}
+          session={chatSession}
+          fa={fa}
+          onClose={() => setCommercialBuilding(null)}
+          onOpenDirectory={
+            ['shop', 'taxi', 'realtor'].includes(commercialBuilding.mapType)
+              ? () => {
+                  const dirType = commercialBuilding.mapType;
+                  setCommercialBuilding(null);
+                  setActiveBuildingPanel(dirType);
+                }
+              : undefined
+          }
+          onOpenMyJob={() => {
+            setCommercialBuilding(null);
+            setMyJobViewMode('owned');
+            setMyJobOpen(true);
+          }}
+          onRefreshParent={async () => {
+            await Promise.all([
+              refreshOwnedProperties(),
+              refreshEconomyAndJobs(),
+              refreshOwnedJobs(false),
+            ]);
+          }}
+        />
+      )}
 
       {apartmentBuilding && (
         <BuildingUnitsPanel
@@ -1069,7 +1128,8 @@ export default function LandscapePreview() {
           settingsOpen ||
           infoModal ||
           chatOpen ||
-          apartmentBuilding
+          apartmentBuilding ||
+          commercialBuilding
         );
         if (anyPanelOpen) return null;
 
