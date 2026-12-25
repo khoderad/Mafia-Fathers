@@ -75,8 +75,8 @@ export function mapCommercialErr(err, fa = true) {
   if (hit) return fa ? map[hit] : hit;
   if (raw.toLowerCase().includes('could not find the function') || raw.toLowerCase().includes('does not exist')) {
     return fa
-      ? 'فایل مایگریشن 20261224220000_commercial_units_dynamic_business_v1.sql هنوز روی Supabase اجرا نشده است.'
-      : 'Run migration 20261224220000_commercial_units_dynamic_business_v1.sql first.';
+      ? 'تابع موردنیاز این عملیات در سرور در دسترس نیست؛ نسخه و دسترسی توابع دیتابیس باید بررسی شود.'
+      : 'The required server operation is unavailable. Verify the deployed database RPC version and permissions.';
   }
   return raw;
 }
