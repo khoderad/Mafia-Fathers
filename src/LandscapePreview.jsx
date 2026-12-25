@@ -2762,24 +2762,26 @@ export default function LandscapePreview() {
             </span>
             <small>{fa ? 'باز کردن پنل ←' : 'Open →'}</small>
           </button>
-          <div className="nx-social-chat-row">
-            <button
-              type="button"
-              className="nx-social-chat-btn"
-              onClick={() => setFamiliesHubOpen(true)}
-            >
-              <span aria-hidden="true">🛡️</span>
-              <span>{fa ? 'فمیلی‌ها' : 'Families'}</span>
-            </button>
-            <button
-              type="button"
-              className="nx-social-chat-btn is-wealth"
-              onClick={() => setWealthHubOpen(true)}
-            >
-              <span aria-hidden="true">👑</span>
-              <span>{fa ? 'ثروتمندان' : 'Richest'}</span>
-            </button>
-          </div>
+          {chatTab === 'global' && (
+            <div className="nx-social-chat-row">
+              <button
+                type="button"
+                className="nx-social-chat-btn"
+                onClick={() => setFamiliesHubOpen(true)}
+              >
+                <span aria-hidden="true">🛡️</span>
+                <span>{fa ? 'فمیلی‌ها' : 'Families'}</span>
+              </button>
+              <button
+                type="button"
+                className="nx-social-chat-btn is-wealth"
+                onClick={() => setWealthHubOpen(true)}
+              >
+                <span aria-hidden="true">👑</span>
+                <span>{fa ? 'ثروتمندان' : 'Richest'}</span>
+              </button>
+            </div>
+          )}
           <div className="mf-preview-chat-tabs">
             <button type="button" className={chatTab==='family'?'active':''} onClick={() => setChatTab('family')}>{fa?'چت فمیلی':'FAMILY CHAT'}</button>
             <button type="button" className={chatTab==='global'?'active':''} onClick={() => setChatTab('global')}>{fa?'چت گلوبال':'GLOBAL CHAT'}</button>
