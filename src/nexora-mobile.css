@@ -1,0 +1,983 @@
+/* ============================================================================
+   NEXORA MOBILE OS — Official Luxury Dark Glassmorphism Smartphone Design System
+   Matches attached reference screens 1:1 (Home, Contacts, Notifications, Bank, Crypto Wallet/Market, Market)
+   ============================================================================ */
+
+/* HUD Button: bottom-right, directly ABOVE City Directory, aligned right, exact 30x30 with 20x20 icon */
+.landscape-preview-app .mf-mobile-shortcut {
+  position: fixed !important;
+  right: max(10px, calc(env(safe-area-inset-right) + 8px)) !important;
+  left: auto !important;
+  bottom: calc(max(10px, env(safe-area-inset-bottom) + 6px) + 68px) !important;
+  z-index: 265 !important;
+  box-sizing: border-box !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 9px !important;
+  border: 1px solid rgba(56, 189, 248, 0.58) !important;
+  background: linear-gradient(145deg, rgba(14, 24, 40, 0.62), rgba(7, 14, 26, 0.72)) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.25) !important;
+  backdrop-filter: blur(8px) saturate(1.25) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32), 0 0 8px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(186, 230, 253, 0.35) !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease !important;
+}
+
+.landscape-preview-app .mf-mobile-shortcut:hover {
+  border-color: rgba(125, 211, 252, 0.92) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38), 0 0 12px rgba(56, 189, 248, 0.45) !important;
+  transform: scale(1.06);
+}
+
+.landscape-preview-app .mf-mobile-shortcut:active {
+  transform: scale(0.94);
+}
+
+.landscape-preview-app .mf-mobile-shortcut img {
+  display: block !important;
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: 4px !important;
+  object-fit: cover !important;
+  pointer-events: none !important;
+}
+
+.mf-mobile-hud-badge {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: #ef4444;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  color: #fff;
+  font-size: 8.5px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.65);
+}
+
+/* Fullscreen blur backdrop keeping live 3D island visible */
+.nxm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1280;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(10px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left));
+  background: rgba(2, 8, 18, 0.42);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  animation: nxmFadeIn 0.2s ease-out;
+}
+
+@keyframes nxmFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes nxmPhonePop {
+  from { opacity: 0; transform: translateY(18px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Outer metallic smartphone frame */
+.nxm-device-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: nxmPhonePop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nxm-phone-frame {
+  position: relative;
+  width: min(330px, 86vw);
+  height: min(690px, calc(100dvh - 22px));
+  aspect-ratio: 9 / 19.2;
+  max-height: calc(100dvh - 22px);
+  border-radius: 44px;
+  padding: 9px;
+  box-sizing: border-box;
+  background: linear-gradient(145deg, #2b3340 0%, #0a0e14 38%, #1e2633 70%, #090c11 100%);
+  border: 1.5px solid rgba(148, 163, 184, 0.42);
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(0, 0, 0, 0.85),
+    0 0 28px rgba(56, 189, 248, 0.16),
+    inset 0 1px 1px rgba(255, 255, 255, 0.24);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Side hardware buttons */
+.nxm-phone-frame::before,
+.nxm-phone-frame::after {
+  content: "";
+  position: absolute;
+  width: 3px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #334155, #0f172a, #334155);
+}
+.nxm-phone-frame::before { left: -3.5px; top: 130px; height: 48px; }
+.nxm-phone-frame::after { right: -3.5px; top: 165px; height: 68px; }
+
+/* Inner screen surface */
+.nxm-screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 36px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #06101e;
+  color: #f1f5f9;
+  font-family: 'Dana', 'Estedad', system-ui, -apple-system, sans-serif;
+  border: 1px solid rgba(56, 189, 248, 0.18);
+}
+
+.nxm-screen.is-home {
+  background:
+    linear-gradient(180deg, rgba(4, 12, 26, 0.88) 0%, rgba(5, 16, 34, 0.54) 55%, rgba(4, 11, 22, 0.35) 100%),
+    url('/mobile/wallpaper-skyline.jpg') center bottom / cover no-repeat,
+    #06101e;
+}
+
+.nxm-screen:not(.is-home) {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(14, 116, 204, 0.22), transparent 55%),
+    linear-gradient(180deg, #071326 0%, #040b16 100%);
+}
+
+/* Close phone floating button outside bezel */
+.nxm-close-outside {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(125, 211, 252, 0.52);
+  background: rgba(8, 22, 42, 0.78);
+  color: #e0f2fe;
+  font-size: 20px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: background 0.14s ease, transform 0.14s ease;
+  align-self: flex-start;
+  margin-top: 10px;
+}
+.nxm-close-outside:hover { background: rgba(14, 116, 204, 0.55); transform: scale(1.06); }
+
+/* Status Bar with live Iran time & Dynamic Island */
+.nxm-statusbar {
+  position: relative;
+  flex: 0 0 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 22px 0;
+  direction: ltr;
+  font-size: 11px;
+  font-weight: 800;
+  color: #f8fafc;
+  z-index: 4;
+}
+
+.nxm-island {
+  position: absolute;
+  left: 50%;
+  top: 7px;
+  transform: translateX(-50%);
+  width: 82px;
+  height: 22px;
+  border-radius: 999px;
+  background: #020408;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-inline-end: 8px;
+  box-sizing: border-box;
+}
+
+.nxm-island-cam {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #38bdf8, #0f172a 65%);
+}
+
+.nxm-status-icons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+}
+
+.nxm-signal {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 9px;
+}
+.nxm-signal i {
+  display: block;
+  width: 2px;
+  border-radius: 1px;
+  background: #f8fafc;
+}
+.nxm-signal i:nth-child(1) { height: 3px; }
+.nxm-signal i:nth-child(2) { height: 5px; }
+.nxm-signal i:nth-child(3) { height: 7px; }
+.nxm-signal i:nth-child(4) { height: 9px; }
+
+.nxm-battery {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(34, 197, 94, 0.85);
+  color: #022c22;
+  font-size: 7.8px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.nxm-status-notif-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 13px;
+  height: 13px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 7.5px;
+  font-weight: 900;
+  margin-inline-start: 4px;
+}
+
+/* Home Screen Brand Header */
+.nxm-home-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px 12px;
+  direction: ltr;
+}
+
+.nxm-home-brand-shield {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  color: #7dd3fc;
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.55));
+}
+
+.nxm-home-brand span {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+  color: #f0f9ff;
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+}
+
+/* EXACT 3x2 App Grid (matches reference L→R): Row 1 [آگهی‌ها, مخاطبین, اعلان‌ها] / Row 2 [EMPTY, بازار ارز دیجیتال, همراه بانک] */
+.nxm-home-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 12px;
+  row-gap: 18px;
+  padding: 12px 20px 10px;
+  direction: ltr;
+}
+
+.nxm-app-slot-empty {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.nxm-app-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #e2e8f0;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.nxm-app-tile:not(:disabled):hover { transform: translateY(-2px) scale(1.03); }
+.nxm-app-tile:not(:disabled):active { transform: scale(0.95); }
+.nxm-app-tile:disabled { cursor: not-allowed; }
+
+.nxm-app-icon-box {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 19px;
+  overflow: visible;
+  background: transparent;
+}
+
+.nxm-app-icon-clip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 19px;
+  overflow: hidden;
+  border: 1.2px solid rgba(125, 211, 252, 0.48);
+  background: rgba(8, 22, 42, 0.85);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.nxm-app-icon-clip img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: filter 0.2s ease, opacity 0.2s ease;
+}
+
+.nxm-app-tile.is-locked .nxm-app-icon-clip img {
+  filter: blur(4px) brightness(0.45) saturate(0.5);
+  transform: scale(1.06);
+}
+
+.nxm-app-lock-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(6, 14, 28, 0.46);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  color: #f8fafc;
+}
+
+.nxm-app-lock-overlay svg {
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65));
+}
+
+.nxm-app-lvl-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  left: auto;
+  z-index: 3;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  border: 1px solid #fef08a;
+  color: #1c1917;
+  font-size: 8px;
+  font-weight: 900;
+  line-height: 1.2;
+  direction: ltr;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.5);
+}
+
+.nxm-app-unread-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  left: auto;
+  z-index: 4;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f87171, #dc2626);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.72);
+}
+
+.nxm-app-title {
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  direction: rtl;
+  color: #f1f5f9;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  max-width: 82px;
+}
+
+.nxm-app-tile.is-locked .nxm-app-title { color: #cbd5e1; }
+
+.nxm-home-spacer { flex: 1; }
+
+.nxm-home-dots {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 6px;
+}
+.nxm-home-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e0f2fe;
+  box-shadow: 0 0 6px rgba(125, 211, 252, 0.7);
+}
+
+/* Home indicator bar (NO dock!) */
+.nxm-home-indicator-wrap {
+  flex: 0 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+.nxm-home-indicator {
+  width: 108px;
+  height: 4px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: rgba(241, 245, 249, 0.62);
+  cursor: pointer;
+}
+.nxm-home-indicator:hover { background: #7dd3fc; }
+
+/* App Top Header Bar */
+.nxm-app-head {
+  flex: 0 0 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+  direction: rtl;
+}
+
+.nxm-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #7dd3fc;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.nxm-back-btn:hover { background: rgba(56, 189, 248, 0.14); }
+
+.nxm-app-head h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 900;
+  color: #f8fafc;
+}
+
+.nxm-app-head-icon {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: rgba(14, 116, 204, 0.22);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #7dd3fc;
+  font-size: 14px;
+}
+
+/* Scrollable App Content */
+.nxm-app-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  direction: rtl;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.35) transparent;
+}
+
+/* Shared Glass Elements */
+.nxm-glass-card {
+  padding: 9px 10px;
+  border-radius: 13px;
+  background: linear-gradient(145deg, rgba(16, 34, 58, 0.72), rgba(8, 18, 34, 0.84));
+  border: 1px solid rgba(125, 211, 252, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nxm-input,
+.nxm-select,
+.nxm-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  background: rgba(6, 15, 28, 0.78);
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 11px;
+  padding: 7px 10px;
+  outline: none;
+}
+.nxm-input:focus, .nxm-select:focus, .nxm-textarea:focus {
+  border-color: #7dd3fc;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16);
+}
+
+.nxm-btn {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(125, 211, 252, 0.55);
+  background: linear-gradient(135deg, rgba(14, 152, 235, 0.85), rgba(8, 86, 168, 0.9));
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.nxm-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+.nxm-btn.is-green {
+  border-color: rgba(74, 222, 128, 0.72);
+  background: linear-gradient(135deg, #16a34a, #15803d);
+}
+.nxm-btn.is-red {
+  border-color: rgba(248, 113, 113, 0.72);
+  background: linear-gradient(135deg, #dc2626, #991b1b);
+}
+.nxm-btn.is-ghost {
+  border-color: rgba(148, 163, 184, 0.4);
+  background: rgba(15, 23, 42, 0.65);
+  color: #cbd5e1;
+}
+.nxm-btn.is-sm { height: 25px; padding: 0 9px; font-size: 9.5px; border-radius: 8px; }
+
+.nxm-notice {
+  padding: 6px 9px;
+  border-radius: 9px;
+  font-size: 9.8px;
+  font-weight: 700;
+  text-align: center;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(8, 30, 52, 0.75);
+  color: #e0f2fe;
+}
+.nxm-notice.is-ok { border-color: rgba(52, 211, 153, 0.6); background: rgba(6, 78, 59, 0.5); color: #bbf7d0; }
+.nxm-notice.is-err { border-color: rgba(248, 113, 113, 0.6); background: rgba(127, 29, 29, 0.5); color: #fecaca; }
+.nxm-notice.is-warn { border-color: rgba(251, 191, 36, 0.6); background: rgba(120, 53, 15, 0.46); color: #fef3c7; }
+
+.nxm-empty {
+  padding: 20px 12px;
+  border-radius: 12px;
+  border: 1px dashed rgba(125, 211, 252, 0.25);
+  background: rgba(8, 20, 38, 0.45);
+  text-align: center;
+  color: #94a3b8;
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+/* Contacts App */
+.nxm-contact-card {
+  border-radius: 13px;
+  border: 1px solid rgba(125, 211, 252, 0.18);
+  background: rgba(10, 22, 40, 0.74);
+  overflow: hidden;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.nxm-contact-card.is-expanded {
+  border-color: rgba(56, 189, 248, 0.78);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.2);
+}
+.nxm-contact-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.nxm-avatar-wrap {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+}
+.nxm-avatar-wrap img,
+.nxm-avatar-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.2px solid rgba(125, 211, 252, 0.5);
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #1e3a5f, #0a1628);
+  font-size: 14px;
+}
+.nxm-presence-dot {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid #071326;
+  background: #64748b;
+}
+.nxm-presence-dot.is-on { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+.nxm-contact-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.nxm-contact-meta b { font-size: 11px; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nxm-contact-meta small { font-size: 9px; color: #94a3b8; }
+.nxm-contact-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 9px 9px;
+  flex-wrap: wrap;
+}
+
+/* DM Chat inside phone */
+.nxm-dm-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 2px;
+}
+.nxm-dm-bubble {
+  max-width: 82%;
+  padding: 7px 9px;
+  border-radius: 12px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  align-self: flex-start;
+  background: rgba(16, 36, 62, 0.85);
+  border: 1px solid rgba(125, 211, 252, 0.25);
+}
+.nxm-dm-bubble.is-mine {
+  align-self: flex-end;
+  background: linear-gradient(135deg, rgba(14, 116, 204, 0.78), rgba(10, 74, 148, 0.88));
+  border-color: rgba(125, 211, 252, 0.52);
+}
+.nxm-dm-bubble small {
+  display: block;
+  margin-top: 2px;
+  font-size: 8px;
+  color: rgba(226, 232, 240, 0.72);
+  direction: ltr;
+  text-align: end;
+}
+.nxm-dm-compose {
+  display: flex;
+  gap: 5px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(56, 189, 248, 0.2);
+}
+
+/* Notifications App */
+.nxm-notif-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.nxm-notif-card {
+  padding: 9px 10px;
+  border-radius: 13px;
+  border: 1px solid rgba(125, 211, 252, 0.22);
+  background: linear-gradient(145deg, rgba(14, 30, 52, 0.78), rgba(8, 17, 32, 0.9));
+  display: flex;
+  gap: 8px;
+}
+.nxm-notif-card.is-unread {
+  border-color: rgba(56, 189, 248, 0.65);
+  box-shadow: inset 3px 0 0 #38bdf8;
+}
+.nxm-notif-ico {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(14, 116, 204, 0.24);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  font-size: 16px;
+}
+.nxm-notif-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.nxm-notif-content b { font-size: 10.8px; color: #f8fafc; }
+.nxm-notif-content p { margin: 0; font-size: 9.5px; color: #cbd5e1; line-height: 1.45; }
+.nxm-notif-content small { font-size: 8.5px; color: #94a3b8; }
+
+/* Nexora Bank Card */
+.nxm-bank-card {
+  position: relative;
+  padding: 13px;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.32), transparent 55%),
+    linear-gradient(135deg, #102a4e 0%, #07162c 60%, #0d2240 100%);
+  border: 1px solid rgba(125, 211, 252, 0.48);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nxm-bank-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nxm-bank-chip {
+  width: 32px;
+  height: 23px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #fde047, #ca8a04);
+  border: 1px solid rgba(254, 240, 138, 0.8);
+  position: relative;
+}
+.nxm-bank-chip::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(113, 63, 18, 0.55);
+  border-radius: 2px;
+}
+.nxm-bank-bal {
+  font-size: 20px;
+  font-weight: 900;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+}
+.nxm-tx-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(8, 20, 38, 0.72);
+  border: 1px solid rgba(125, 211, 252, 0.14);
+}
+.nxm-tx-arrow {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 900;
+}
+.nxm-tx-arrow.is-in { background: rgba(22, 163, 74, 0.22); color: #4ade80; }
+.nxm-tx-arrow.is-out { background: rgba(220, 38, 38, 0.22); color: #f87171; }
+.nxm-tx-info { flex: 1; min-width: 0; }
+.nxm-tx-info b { display: block; font-size: 9.8px; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nxm-tx-info small { font-size: 8px; color: #94a3b8; }
+.nxm-tx-amt { font-size: 10px; font-weight: 900; direction: ltr; }
+.nxm-tx-amt.is-in { color: #4ade80; }
+.nxm-tx-amt.is-out { color: #f87171; }
+
+/* Crypto Wallet & Market (single app, 2 internal bottom tabs) */
+.nxm-crypto-tabs {
+  flex: 0 0 46px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-top: 1px solid rgba(56, 189, 248, 0.25);
+  background: rgba(5, 13, 26, 0.94);
+}
+.nxm-crypto-tabs button {
+  position: relative;
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 9.5px;
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+}
+.nxm-crypto-tabs button.active {
+  color: #7dd3fc;
+}
+.nxm-crypto-tabs button.active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22%;
+  right: 22%;
+  height: 2px;
+  background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8;
+}
+
+.nxm-coin-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px;
+  border-radius: 12px;
+  border: 1px solid rgba(125, 211, 252, 0.18);
+  background: rgba(10, 22, 42, 0.72);
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.nxm-coin-row.active {
+  border-color: rgba(56, 189, 248, 0.8);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.22);
+}
+.nxm-coin-badge {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 13px;
+  color: #fff;
+}
+.nxm-coin-badge.is-BTC { background: linear-gradient(135deg, #f59e0b, #d97706); }
+.nxm-coin-badge.is-USDT { background: linear-gradient(135deg, #10b981, #047857); }
+.nxm-coin-badge.is-NC { background: linear-gradient(135deg, #38bdf8, #0369a1); }
+
+.nxm-tf-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  direction: ltr;
+}
+.nxm-tf-row button {
+  height: 22px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.nxm-tf-row button.active {
+  border-color: rgba(56, 189, 248, 0.6);
+  background: rgba(14, 116, 204, 0.28);
+  color: #e0f2fe;
+}
+
+/* Segmented pills (Market tabs) */
+.nxm-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(6, 15, 28, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+}
+.nxm-seg button {
+  height: 25px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 9.2px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.nxm-seg button.active {
+  background: linear-gradient(135deg, rgba(14, 116, 204, 0.75), rgba(8, 72, 140, 0.85));
+  color: #f8fafc;
+}
+
+.nxm-listing-card {
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(125, 211, 252, 0.22);
+  background: rgba(10, 22, 42, 0.76);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.nxm-listing-top { display: flex; gap: 8px; align-items: center; }
+.nxm-listing-top img {
+  width: 58px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  flex-shrink: 0;
+}
+
+/* Mobile landscape adjustment so phone fits comfortably in short viewports */
+@media (max-height: 460px) and (orientation: landscape) {
+  .nxm-phone-frame {
+    height: calc(100dvh - 14px);
+    width: auto;
+    aspect-ratio: 9 / 17.5;
+    border-radius: 30px;
+    padding: 6px;
+  }
+  .nxm-screen { border-radius: 25px; }
+  .nxm-app-icon-box { width: 48px; height: 48px; border-radius: 14px; }
+  .nxm-home-grid { row-gap: 10px; column-gap: 8px; padding: 6px 12px; }
+  .nxm-app-title { font-size: 8.5px; }
+}

@@ -16,7 +16,6 @@ export default function SafePanel({
   fa = true,
   fallbackCash = 0,
   fallbackJewelry = [],
-  onOpenMobileBank,
   onChanged,
 }) {
   const userId = session?.user?.id || null;
@@ -345,11 +344,6 @@ export default function SafePanel({
             ? (fa ? 'در حال به‌روزرسانی گاوصندوق…' : 'Syncing safe…')
             : (fa ? 'هر واریز نقدی به همان باکس اول اضافه می‌شود.' : 'Repeated cash deposits accumulate into Box 1.')}
         </span>
-        {onOpenMobileBank && (
-          <button type="button" className="nx-safe-bank-link" onClick={onOpenMobileBank}>
-            📱 {fa ? 'همراه بانک ۲۴ ساعته' : '24/7 Mobile Banking'}
-          </button>
-        )}
       </div>
 
       {modal && typeof document !== 'undefined' && createPortal(

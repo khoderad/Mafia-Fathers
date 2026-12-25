@@ -54,8 +54,9 @@ import CommercialUnitsPanel from './components/CommercialUnitsPanel.jsx';
 import CityDirectoryPanel from './components/CityDirectoryPanel.jsx';
 import FamiliesHubModal from './components/FamiliesHubModal.jsx';
 import WealthLeaderboardModal from './components/WealthLeaderboardModal.jsx';
+import NexoraMobile from './components/NexoraMobile.jsx';
 import SafePanel from './components/SafePanel.jsx';
-import OwnedJobView, { MobileBankModal } from './components/OwnedJobPanels.jsx';
+import OwnedJobView from './components/OwnedJobPanels.jsx';
 import { clearCriminalRecordWithNC, loadOwnedJobsBundle } from './services/ownedJobsData.js';
 import { loadMyFamilyInvites, respondFamilyInvite } from './services/familyData.js';
 import { loadFamilyPendingJoinRequests, reviewFamilyJoinRequest } from './services/socialHubData.js';
@@ -103,7 +104,13 @@ export default function LandscapePreview() {
   const [ownedJobsBundle, setOwnedJobsBundle] = useState(null);
   const [myJobViewMode, setMyJobViewMode] = useState('owned');
   const [activeOwnedJobId, setActiveOwnedJobId] = useState('');
-  const [mobileBankOpen, setMobileBankOpen] = useState(false);
+  const [nexoraMobileOpen, setNexoraMobileOpen] = useState(false);
+  const [nexoraMobileApp, setNexoraMobileApp] = useState('home');
+  const [mobileUnreadCount, setMobileUnreadCount] = useState(0);
+  const openNexoraMobile = (app = 'home') => {
+    setNexoraMobileApp(app);
+    setNexoraMobileOpen(true);
+  };
   const [ncClearBusy, setNcClearBusy] = useState(false);
   const [plusTabNotice, setPlusTabNotice] = useState('');
   const [jobPortalTab, setJobPortalTab] = useState('government');
@@ -207,6 +214,7 @@ export default function LandscapePreview() {
     const onKeyDown = (event) => {
       if (event.key !== 'Escape') return;
       if (viewedProfileUserId) setViewedProfileUserId(null);
+      else if (nexoraMobileOpen) setNexoraMobileOpen(false);
       else if (infoModal) setInfoModal(null);
       else if (familiesHubOpen) setFamiliesHubOpen(false);
       else if (wealthHubOpen) setWealthHubOpen(false);
@@ -228,7 +236,27 @@ export default function LandscapePreview() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [viewedProfileUserId, infoModal, familiesHubOpen, wealthHubOpen, vehicleAction, propertyAction, directoryOpen, commercialBuilding, apartmentBuilding, settingsOpen, adminOpen, profileOpen, activeBuildingPanel, familyPanelOpen, myJobOpen, myPropertiesOpen, myParkingOpen, managementOpen, chatOpen]);
+  }, [viewedProfileUserId, nexoraMobileOpen, infoModal, familiesHubOpen, wealthHubOpen, vehicleAction, propertyAction, directoryOpen, commercialBuilding, apartmentBuilding, settingsOpen, adminOpen, profileOpen, activeBuildingPanel, familyPanelOpen, myJobOpen, myPropertiesOpen, myParkingOpen, managementOpen, chatOpen]);
+
+  useEffect(() => {
+    const uid = chatSession?.user?.id;
+    if (!supabase || !uid) { setMobileUnreadCount(0); return undefined; }
+    let alive = true;
+    const loadCount = async () => {
+      const { count, error } = await supabase
+        .from('player_notifications')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', uid)
+        .eq('is_read', false);
+      if (alive && !error) setMobileUnreadCount(Number(count || 0));
+    };
+    loadCount();
+    const channel = supabase
+      .channel(`nxm-notif-count-${uid}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'player_notifications', filter: `user_id=eq.${uid}` }, loadCount)
+      .subscribe();
+    return () => { alive = false; supabase.removeChannel(channel); };
+  }, [chatSession?.user?.id]);
 
   useEffect(() => {
     if (!supabase) {
@@ -1230,6 +1258,7 @@ export default function LandscapePreview() {
           adminOpen ||
           profileOpen ||
           viewedProfileUserId ||
+          nexoraMobileOpen ||
           myJobOpen ||
           familyPanelOpen ||
           Boolean(activeBuildingPanel) ||
@@ -1442,6 +1471,18 @@ export default function LandscapePreview() {
             </button>
             <button
               type="button"
+              className="mf-mobile-shortcut"
+              aria-label="NEXORA MOBILE"
+              title="NEXORA MOBILE"
+              onClick={() => openNexoraMobile('home')}
+            >
+              <img src="/mobile/hud-phone-icon.png" alt="Mobile" />
+              {mobileUnreadCount > 0 && (
+                <span className="mf-mobile-hud-badge">{mobileUnreadCount > 9 ? '9+' : mobileUnreadCount}</span>
+              )}
+            </button>
+            <button
+              type="button"
               className="mf-directory-shortcut mf-clear-glass-btn"
               aria-label={fa ? 'راهنمای شهر' : 'City Directory'}
               title={fa ? 'راهنمای شهر' : 'City Directory'}
@@ -1511,7 +1552,7 @@ export default function LandscapePreview() {
                 <b>{fa?'گاو صندوق من':'MY SAFE'}</b>
               </button>
               {ownedMobiles.length > 0 && (
-                <button type="button" className="manage-home-card" onClick={() => { setManagementOpen(false); setMobileBankOpen(true); }} aria-label={fa?'موبایل من':'My mobile'}>
+                <button type="button" className="manage-home-card" onClick={() => { setManagementOpen(false); openNexoraMobile('home'); }} aria-label={fa?'موبایل من':'My mobile'}>
                   <span className="manage-card-media" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 34, background: 'linear-gradient(135deg, rgba(14,165,233,.28), rgba(15,23,42,.82))' }}>📱</span>
                   <b>{fa ? `موبایل من (${formatMoney(ownedMobiles.length, true)})` : `MY MOBILE (${ownedMobiles.length})`}</b>
                 </button>
@@ -1553,7 +1594,6 @@ export default function LandscapePreview() {
                 fa={fa}
                 fallbackCash={Number(economySnapshot?.wallet_balance ?? 0)}
                 fallbackJewelry={ownedJewelry}
-                onOpenMobileBank={() => setMobileBankOpen(true)}
                 onChanged={async () => {
                   const uid = chatSession?.user?.id;
                   await Promise.all([
@@ -1636,7 +1676,7 @@ export default function LandscapePreview() {
               bundle={ownedJobsBundle}
               fa={fa}
               onRefresh={async () => { await Promise.all([refreshOwnedJobs(false), refreshEconomyAndJobs()]); }}
-              onOpenMobileBank={() => setMobileBankOpen(true)}
+              onOpenMobileBank={() => openNexoraMobile('bank')}
               onOpenRealtor={() => { setMyJobViewMode('picker'); setJobPortalTab('realtor'); setRealtorSubTab('office'); }}
             />
           ) : (
@@ -3006,11 +3046,27 @@ export default function LandscapePreview() {
           onClose={() => setAdminOpen(false)}
         />
       )}
-      <MobileBankModal
-        open={mobileBankOpen}
-        onClose={() => setMobileBankOpen(false)}
+      <NexoraMobile
+        open={nexoraMobileOpen}
+        initialApp={nexoraMobileApp}
+        session={chatSession}
+        playerLevel={Number(chatProfile?.level ?? chatSession?.user?.user_metadata?.level ?? 1)}
+        unreadNotifications={mobileUnreadCount}
+        ownedProperties={ownedProperties}
+        ownedVehicles={ownedVehicles}
         fa={fa}
-        onSuccess={async () => { await Promise.all([refreshEconomyAndJobs(), refreshOwnedJobs(false)]); }}
+        onClose={() => setNexoraMobileOpen(false)}
+        onOpenProfile={openPlayerProfile}
+        onUnreadChange={setMobileUnreadCount}
+        onRefreshGame={async () => {
+          await Promise.all([
+            refreshEconomyAndJobs(),
+            refreshOwnedProperties(),
+            refreshOwnedVehicles(),
+            refreshOwnedJobs(false),
+          ]);
+          setFamilyRefreshKey((k) => k + 1);
+        }}
       />
       <FamilyPanel
         open={familyPanelOpen}
@@ -3038,7 +3094,7 @@ export default function LandscapePreview() {
         session={chatSession}
         fa={fa}
         onClose={() => setActiveBuildingPanel(null)}
-        onOpenMobileBank={() => setMobileBankOpen(true)}
+        onOpenMobileBank={() => openNexoraMobile('bank')}
         onRefreshParent={async () => {
           const uid = chatSession?.user?.id;
           await Promise.all([
