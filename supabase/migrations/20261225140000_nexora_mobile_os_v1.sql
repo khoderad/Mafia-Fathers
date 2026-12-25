@@ -396,11 +396,11 @@ begin
 
   with peers as (
     select
-      case when f.requester_id = v_user then f.addressee_id else f.requester_id end as peer_id,
+      case when f.requester_id = v_user then f.recipient_id else f.requester_id end as peer_id,
       f.id as friendship_id,
       f.status as friendship_status
     from public.player_friendships f
-    where (f.requester_id = v_user or f.addressee_id = v_user)
+    where (f.requester_id = v_user or f.recipient_id = v_user)
       and f.status = 'accepted'
   ),
   enriched as (
@@ -553,8 +553,8 @@ begin
 
   if p_action = 'remove' then
     delete from public.player_friendships
-    where least(requester_id, addressee_id) = least(v_user, p_target_id)
-      and greatest(requester_id, addressee_id) = greatest(v_user, p_target_id);
+    where least(requester_id, recipient_id) = least(v_user, p_target_id)
+      and greatest(requester_id, recipient_id) = greatest(v_user, p_target_id);
     return jsonb_build_object('ok', true, 'action', 'remove');
   elsif p_action = 'block' then
     insert into public.player_blocks(blocker_id, blocked_id)
