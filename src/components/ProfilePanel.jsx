@@ -375,38 +375,6 @@ export default function ProfilePanel({
               )}
             </div>
 
-            {user && (
-              <div className="nx-prof-meta-chips">
-                <span className="nx-prof-chip" dir="ltr">
-                  <small>@</small>
-                  <b>{displayUsername || '—'}</b>
-                  <button
-                    type="button"
-                    className="nx-prof-copy-btn"
-                    onClick={() => handleCopy(displayUsername, 'username')}
-                    aria-label={fa ? 'کپی نام کاربری' : 'Copy username'}
-                    title={fa ? 'کپی نام کاربری' : 'Copy username'}
-                  >
-                    <CopyIcon />
-                  </button>
-                </span>
-
-                <span className="nx-prof-chip">
-                  <small>{fa ? 'حساب:' : 'ACC:'}</small>
-                  <b dir="ltr">{bankAcc || '—'}</b>
-                  <button
-                    type="button"
-                    className="nx-prof-copy-btn"
-                    onClick={() => handleCopy(bankAcc, 'bank')}
-                    aria-label={fa ? 'کپی شماره حساب بانکی' : 'Copy bank account'}
-                    title={fa ? 'کپی شماره حساب بانکی' : 'Copy bank account'}
-                  >
-                    <CopyIcon />
-                  </button>
-                </span>
-              </div>
-            )}
-
             <div className="nx-prof-xp-row">
               <span className="nx-prof-xp-lbl">XP</span>
               <div className="nx-prof-xp-bar" aria-hidden="true">
@@ -477,6 +445,38 @@ export default function ProfilePanel({
                 <div className="nx-prof-field">
                   <small>{fa ? 'سطح فعلی بازیکن' : 'Current Level'}</small>
                   <strong>{fa ? `سطح ${Number(profile?.level || 1).toLocaleString('fa-IR')}` : `Level ${profile?.level || 1}`}</strong>
+                </div>
+
+                <div className="nx-prof-field">
+                  <small>{fa ? 'نام کاربری' : 'Username'}</small>
+                  <div className="nx-prof-field-val">
+                    <strong dir="ltr">{displayUsername || '—'}</strong>
+                    <button
+                      type="button"
+                      className="nx-prof-copy-btn"
+                      onClick={() => handleCopy(displayUsername, 'username')}
+                      aria-label={fa ? 'کپی نام کاربری' : 'Copy username'}
+                      title={fa ? 'کپی نام کاربری' : 'Copy username'}
+                    >
+                      <CopyIcon />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="nx-prof-field">
+                  <small>{fa ? 'شماره حساب بانکی' : 'Bank Account Number'}</small>
+                  <div className="nx-prof-field-val">
+                    <strong dir="ltr">{bankAcc || '—'}</strong>
+                    <button
+                      type="button"
+                      className="nx-prof-copy-btn"
+                      onClick={() => handleCopy(bankAcc, 'bank')}
+                      aria-label={fa ? 'کپی شماره حساب بانکی' : 'Copy bank account'}
+                      title={fa ? 'کپی شماره حساب بانکی' : 'Copy bank account'}
+                    >
+                      <CopyIcon />
+                    </button>
+                  </div>
                 </div>
               </div>
 
