@@ -310,7 +310,7 @@ export async function confirmGovernmentJob(jobId, fa = true) {
       PART_TIME_JOBS_MUST_BE_REDUCED_TO_ONE: 'ابتدا تعداد مشاغل پاره‌وقت خود را به حداکثر ۱ مورد کاهش دهید.',
       PLAYER_IS_IN_JAIL: 'در حال حاضر در زندان هستید و نمی‌توانید شغل ثبت کنید.',
       ACTIVE_JOB_IN_PROGRESS: 'ابتدا مأموریت یا کار فعال فعلی خود را به پایان برسانید.',
-      INVALID_CAREER: 'ثبت این شغل هنوز در سرور فعال نشده است (migration بیمارستان باید روی Supabase اجرا شود).',
+      INVALID_CAREER: 'این شغل در حال حاضر توسط سرور پذیرفته نمی‌شود؛ تنظیمات شغل و پاسخ سرور را بررسی کنید.',
       DEGREE_REQUIRED: 'مدرک دانشگاهی مورد نیاز برای این شغل تأیید نشده است.',
       WEAPON_REQUIRED: 'خرید حداقل یک اسلحه از گان شاپ برای شغل پلیس الزامی است.',
       WALLET_MODE_NOT_ACTIVE: 'حالت کیف‌پول سرور هنوز فعال نیست.',
@@ -503,8 +503,8 @@ export async function registerStoreJob({ storeType, storeName, category = null, 
       return {
         ok: false,
         error: fa
-          ? 'ثبت فروشگاه هنوز در سرور فعال نشده است (فایل 20261223093000_store_jobs_registration_v1.sql را روی Supabase اجرا کنید).'
-          : 'Run migration 20261223093000_store_jobs_registration_v1.sql on Supabase first.',
+          ? 'عملیات ثبت فروشگاه در سرور در دسترس نیست؛ نسخه و دسترسی تابع دیتابیس باید بررسی شود.'
+          : 'The store-registration server operation is unavailable. Verify the deployed database RPC version and permissions.',
       };
     }
     return { ok: false, error: raw };
@@ -659,8 +659,8 @@ export async function registerTaxiJob({ companyName, unitId }, fa = true) {
       return {
         ok: false,
         error: fa
-          ? 'ثبت تاکسیرانی هنوز در سرور فعال نشده است (فایل 20261223133000_taxi_and_illegal_jobs_v1.sql را روی Supabase اجرا کنید).'
-          : 'Run migration 20261223133000_taxi_and_illegal_jobs_v1.sql on Supabase first.',
+          ? 'عملیات ثبت تاکسیرانی در سرور در دسترس نیست؛ نسخه و دسترسی تابع دیتابیس باید بررسی شود.'
+          : 'The taxi-registration server operation is unavailable. Verify the deployed database RPC version and permissions.',
       };
     }
     return { ok: false, error: raw };
@@ -849,8 +849,8 @@ export async function registerIllegalJob({ jobType, acceptedTerms }, fa = true) 
       return {
         ok: false,
         error: fa
-          ? 'ثبت شغل غیرقانونی هنوز در سرور فعال نشده است (فایل 20261223133000_taxi_and_illegal_jobs_v1.sql را روی Supabase اجرا کنید).'
-          : 'Run migration 20261223133000_taxi_and_illegal_jobs_v1.sql on Supabase first.',
+          ? 'عملیات ثبت این شغل در سرور در دسترس نیست؛ نسخه و دسترسی تابع دیتابیس باید بررسی شود.'
+          : 'The taxi-registration server operation is unavailable. Verify the deployed database RPC version and permissions.',
       };
     }
     return { ok: false, error: raw };
