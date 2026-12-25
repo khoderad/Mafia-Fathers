@@ -40,7 +40,7 @@ begin
       check (transaction_type in (
         'deposit','withdrawal','transfer_out','transfer_in',
         'investment_open','investment_payout',
-        'market_buy','market_sell','crypto_deposit','crypto_withdraw','salary','fee'
+        'market_buy','market_sell','crypto_deposit','crypto_withdraw','salary','fee','fine'
       ));
   end if;
 end $$;
@@ -396,11 +396,11 @@ begin
 
   with peers as (
     select
-      case when f.requester_id = v_user then f.recipient_id else f.requester_id end as peer_id,
+      case when f.requester_id = v_user then f.addressee_id else f.requester_id end as peer_id,
       f.id as friendship_id,
       f.status as friendship_status
     from public.player_friendships f
-    where (f.requester_id = v_user or f.recipient_id = v_user)
+    where (f.requester_id = v_user or f.addressee_id = v_user)
       and f.status = 'accepted'
   ),
   enriched as (
@@ -553,8 +553,8 @@ begin
 
   if p_action = 'remove' then
     delete from public.player_friendships
-    where least(requester_id, recipient_id) = least(v_user, p_target_id)
-      and greatest(requester_id, recipient_id) = greatest(v_user, p_target_id);
+    where least(requester_id, addressee_id) = least(v_user, p_target_id)
+      and greatest(requester_id, addressee_id) = greatest(v_user, p_target_id);
     return jsonb_build_object('ok', true, 'action', 'remove');
   elsif p_action = 'block' then
     insert into public.player_blocks(blocker_id, blocked_id)
@@ -1098,6 +1098,19 @@ create table if not exists public.crypto_trades (
   unique (user_id, request_id)
 );
 
+-- Idempotency ledger for bank <-> crypto cash transfers.
+create table if not exists public.crypto_wallet_transfers (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  request_id uuid not null,
+  direction text not null check (direction in ('deposit','withdraw')),
+  amount bigint not null check (amount > 0),
+  created_at timestamptz not null default now(),
+  unique (user_id, request_id)
+);
+alter table public.crypto_wallet_transfers enable row level security;
+revoke all on public.crypto_wallet_transfers from public, anon, authenticated;
+
 alter table public.crypto_trades enable row level security;
 revoke all on public.crypto_trades from public, anon, authenticated;
 grant select on public.crypto_trades to authenticated;
@@ -1220,14 +1233,27 @@ as $function$
 declare
   v_user uuid := auth.uid();
   v_w public.player_wallets%rowtype;
+  v_existing public.crypto_wallet_transfers%rowtype;
   v_k text;
 begin
   if v_user is null then raise exception 'AUTH_REQUIRED'; end if;
   if public._nx_player_level_v1(v_user) < 5 then raise exception 'LEVEL_REQUIRED_5'; end if;
   if p_request_id is null or p_amount is null or p_amount <= 0 then raise exception 'INVALID_AMOUNT'; end if;
+  if p_direction not in ('deposit','withdraw') then raise exception 'INVALID_DIRECTION'; end if;
 
   select * into v_w from public.player_wallets where user_id = v_user for update;
   if not found then raise exception 'WALLET_NOT_FOUND'; end if;
+
+  select * into v_existing from public.crypto_wallet_transfers
+  where user_id = v_user and request_id = p_request_id;
+  if found then
+    if v_existing.direction <> p_direction or v_existing.amount <> p_amount then
+      raise exception 'IDEMPOTENCY_KEY_REUSED';
+    end if;
+    return jsonb_build_object('ok', true, 'replayed', true,
+      'bank_account_balance', v_w.bank_account_balance,
+      'crypto_usd_balance', v_w.crypto_usd_balance);
+  end if;
 
   v_k := 'mobile:crypto_usd:' || p_request_id::text;
 
@@ -1259,8 +1285,12 @@ begin
     raise exception 'INVALID_DIRECTION';
   end if;
 
+  insert into public.crypto_wallet_transfers(user_id, request_id, direction, amount)
+  values (v_user, p_request_id, p_direction, p_amount);
+
   return jsonb_build_object(
     'ok', true,
+    'replayed', false,
     'bank_account_balance', v_w.bank_account_balance,
     'crypto_usd_balance', v_w.crypto_usd_balance
   );
