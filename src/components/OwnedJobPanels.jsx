@@ -22,6 +22,11 @@ import {
   withdrawTaxiEarnings,
 } from '../services/ownedJobsData.js';
 import { formatMoney } from '../services/playerData.js';
+import {
+  isCentralCatalogStore,
+  loadBusinessPurchaseCatalog,
+  purchaseBusinessProduct,
+} from '../services/productCatalogData.js';
 
 const STORE_CATEGORY_LABELS = {
   jewelry: 'جواهرات',
@@ -187,28 +192,89 @@ function BlackMarketModal({ open, onClose, fa, onRefresh, onNotice }) {
   );
 }
 
-function ShopManageView({ shopType, shopRef, title, subtitle, image, catalog, inventories, employees, fa, onRefresh, onNotice, hasDrivingLicense, showCarDealerTabs }) {
-  const [subTab, setSubTab] = useState(shopType === 'regular_store' ? 'showcase' : 'showcase');
+function ShopManageView({ shopType, shopRef, storeCategory = null, title, subtitle, image, catalog, inventories, employees, fa, onRefresh, onNotice, hasDrivingLicense, showCarDealerTabs }) {
+  const [subTab, setSubTab] = useState('showcase');
   const [qtyMap, setQtyMap] = useState({});
   const [priceEdits, setPriceEdits] = useState({});
   const [busyId, setBusyId] = useState('');
+  const [centralCatalog, setCentralCatalog] = useState({ loading: false, error: '', items: [] });
+
+  const useCentral = Boolean(
+    shopRef && shopRef !== 'default' && isCentralCatalogStore(shopType, storeCategory),
+  );
+  const maxQty = useCentral ? 50 : 20;
+
+  async function refreshCentralCatalog() {
+    if (!useCentral) return;
+    setCentralCatalog((prev) => ({ ...prev, loading: true, error: '' }));
+    const res = await loadBusinessPurchaseCatalog(shopRef, fa);
+    if (!res.ok) {
+      setCentralCatalog({ loading: false, error: res.error || (fa ? 'خطا در دریافت لیست محصولات.' : 'Failed to load catalog.'), items: [] });
+      return;
+    }
+    setCentralCatalog({ loading: false, error: '', items: res.data || [] });
+  }
+
+  useEffect(() => {
+    let alive = true;
+    if (!useCentral) {
+      setCentralCatalog({ loading: false, error: '', items: [] });
+      return () => { alive = false; };
+    }
+    setCentralCatalog((prev) => ({ ...prev, loading: true, error: '' }));
+    loadBusinessPurchaseCatalog(shopRef, fa).then((res) => {
+      if (!alive) return;
+      if (!res.ok) {
+        setCentralCatalog({ loading: false, error: res.error || (fa ? 'خطا در دریافت لیست محصولات.' : 'Failed to load catalog.'), items: [] });
+        return;
+      }
+      setCentralCatalog({ loading: false, error: '', items: res.data || [] });
+    });
+    return () => { alive = false; };
+  }, [useCentral, shopRef, fa, subTab]);
 
   const myItems = useMemo(
     () => (inventories || []).filter((i) => i.shop_type === shopType && (!shopRef || i.shop_ref === shopRef)),
     [inventories, shopType, shopRef],
   );
 
-  const getQty = (key) => Math.max(1, qtyMap[key] || 1);
+  const getQty = (key) => Math.max(1, Math.min(maxQty, qtyMap[key] || 1));
   const bumpQty = (key, delta) => {
-    setQtyMap((prev) => ({ ...prev, [key]: Math.min(20, Math.max(1, (prev[key] || 1) + delta)) }));
+    setQtyMap((prev) => ({ ...prev, [key]: Math.min(maxQty, Math.max(1, (prev[key] || 1) + delta)) }));
   };
 
   async function handleWholesaleBuy(item) {
-    const qty = getQty(item.key);
+    const qty = getQty(useCentral ? item.id : item.key);
     if (shopType === 'car_dealer' && !hasDrivingLicense) {
       onNotice({ type: 'error', text: fa ? 'برای خرید خودرو داشتن گواهینامه رانندگی معتبر الزامی است.' : 'Valid driving license required.' });
       return;
     }
+    if (useCentral) {
+      setBusyId(item.id);
+      const res = await purchaseBusinessProduct({
+        storeId: shopRef,
+        productId: item.id,
+        qty,
+      }, fa);
+      setBusyId('');
+      if (!res.ok) {
+        onNotice({ type: 'error', text: res.error });
+        await refreshCentralCatalog();
+        return;
+      }
+      const totalCost = res.data?.total_cost ?? (Number(item.price) * qty);
+      setQtyMap((prev) => ({ ...prev, [item.id]: 1 }));
+      onNotice({
+        type: 'success',
+        text: fa
+          ? `${formatMoney(qty, true)} عدد «${res.data?.product_name || item.name}» با مبلغ $${formatMoney(totalCost, true)} خریداری و به ویترین اضافه شد.`
+          : `Bought ${qty}x ${res.data?.product_name || item.name} for $${totalCost}.`,
+      });
+      await onRefresh();
+      await refreshCentralCatalog();
+      return;
+    }
+
     setBusyId(item.key);
     const res = await buyWholesaleItem({
       shopType,
@@ -365,17 +431,21 @@ function ShopManageView({ shopType, shopRef, title, subtitle, image, catalog, in
               return (
                 <article className="nx-item-card" key={item.id}>
                   <div className="nx-item-top">
-                    <span className="nx-item-emoji">{shopType === 'car_dealer' ? '🚗' : shopType === 'gun_shop' ? '🔫' : '📦'}</span>
+                    {item.image_url ? (
+                      <img src={item.image_url} alt={item.item_name} className="nx-item-thumb" loading="lazy" />
+                    ) : (
+                      <span className="nx-item-emoji">{shopType === 'car_dealer' ? '🚗' : shopType === 'gun_shop' ? '🔫' : '📦'}</span>
+                    )}
                     <div>
                       <div className="nx-item-name">{item.item_name}</div>
                       <small>{fa ? `موجودی: ${formatMoney(item.stock_qty, true)}` : `Qty: ${item.stock_qty}`}</small>
                     </div>
                   </div>
                   <div className="nx-item-price">
-                    {fa ? `فروش: $${formatMoney(item.sale_price, true)}` : `Sale: $${item.sale_price}`}
+                    {fa ? <>فروش: <bdi dir="ltr">${formatMoney(item.sale_price, true)}</bdi></> : `Sale: $${item.sale_price}`}
                   </div>
                   <small style={{ fontSize: 9.5, color: '#94a3b8' }}>
-                    {fa ? `مجاز: $${formatMoney(item.purchase_price, true)} تا $${formatMoney(maxPrice, true)}` : `Range: $${item.purchase_price}–$${maxPrice}`}
+                    {fa ? <>خرید اولیه: <bdi dir="ltr">${formatMoney(item.purchase_price, true)}</bdi> · مجاز تا <bdi dir="ltr">${formatMoney(maxPrice, true)}</bdi></> : `Cost: $${item.purchase_price} · Max: $${maxPrice}`}
                   </small>
                   <input
                     type="number"
@@ -400,37 +470,95 @@ function ShopManageView({ shopType, shopRef, title, subtitle, image, catalog, in
       )}
 
       {subTab === 'buy' && (
-        <div className="nx-item-grid">
-          {catalog.map((item) => {
-            const q = getQty(item.key);
-            return (
-              <article className="nx-item-card" key={item.key}>
-                <div className="nx-item-top">
-                  <span className="nx-item-emoji">{item.icon}</span>
-                  <div>
+        useCentral ? (
+          centralCatalog.loading ? (
+            <div className="nx-illegal-empty">{fa ? 'در حال دریافت محصولات مرکزی…' : 'Loading central catalog…'}</div>
+          ) : centralCatalog.error ? (
+            <div className="nx-illegal-empty" style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center' }}>
+              <span>{centralCatalog.error}</span>
+              <button type="button" className="nx-mini-btn" onClick={refreshCentralCatalog}>
+                {fa ? 'تلاش مجدد' : 'Retry'}
+              </button>
+            </div>
+          ) : centralCatalog.items.length === 0 ? (
+            <div className="nx-illegal-empty">
+              {fa
+                ? 'در حال حاضر محصول فعالی برای این دسته‌بندی ثبت نشده است.'
+                : 'No active products are currently published for this category.'}
+            </div>
+          ) : (
+            <div className="nx-item-grid">
+              {centralCatalog.items.map((item) => {
+                const q = getQty(item.id);
+                const unitPrice = Number(item.price || 0);
+                const tier = item.metadata?.tier;
+                const kind = item.metadata?.kind;
+                return (
+                  <article className="nx-item-card" key={item.id}>
+                    <div className="nx-item-photo-wrap">
+                      <img src={item.image_url} alt={item.name} className="nx-item-photo" loading="lazy" />
+                    </div>
                     <div className="nx-item-name">{item.name}</div>
-                    {item.tier && <small>{item.tier}</small>}
-                    {item.kind && <small>{item.kind === 'cold' ? (fa ? 'سلاح سرد' : 'Cold') : (fa ? 'سلاح گرم' : 'Firearm')}</small>}
+                    {tier && <small style={{ fontSize: 9.5, color: '#94a3b8' }}>{tier}</small>}
+                    {kind && <small style={{ fontSize: 9.5, color: '#94a3b8' }}>{kind === 'cold' ? (fa ? 'سلاح سرد' : 'Cold') : (fa ? 'سلاح گرم' : 'Firearm')}</small>}
+                    <div className="nx-item-price">
+                      {fa ? `قیمت خرید: $${formatMoney(unitPrice, true)}` : `Unit: $${unitPrice}`}
+                    </div>
+                    <div className="nx-stepper">
+                      <button type="button" onClick={() => bumpQty(item.id, -1)} aria-label="Decrease">−</button>
+                      <span>{formatMoney(q, fa)}</span>
+                      <button type="button" onClick={() => bumpQty(item.id, 1)} aria-label="Increase">+</button>
+                    </div>
+                    <div className="nx-item-total-row">
+                      <span>{fa ? 'مبلغ کل:' : 'Total:'}</span>
+                      <b>${formatMoney(unitPrice * q, fa)}</b>
+                    </div>
+                    <button
+                      type="button"
+                      className="nx-mini-btn"
+                      disabled={busyId === item.id}
+                      onClick={() => handleWholesaleBuy(item)}
+                    >
+                      {busyId === item.id ? '…' : (fa ? 'خرید موجودی' : 'Buy Stock')}
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+          )
+        ) : (
+          <div className="nx-item-grid">
+            {catalog.map((item) => {
+              const q = getQty(item.key);
+              return (
+                <article className="nx-item-card" key={item.key}>
+                  <div className="nx-item-top">
+                    <span className="nx-item-emoji">{item.icon}</span>
+                    <div>
+                      <div className="nx-item-name">{item.name}</div>
+                      {item.tier && <small>{item.tier}</small>}
+                      {item.kind && <small>{item.kind === 'cold' ? (fa ? 'سلاح سرد' : 'Cold') : (fa ? 'سلاح گرم' : 'Firearm')}</small>}
+                    </div>
                   </div>
-                </div>
-                <div className="nx-item-price">${formatMoney(item.price, fa)}</div>
-                <div className="nx-stepper">
-                  <button type="button" onClick={() => bumpQty(item.key, -1)} aria-label="Decrease">−</button>
-                  <span>{formatMoney(q, fa)}</span>
-                  <button type="button" onClick={() => bumpQty(item.key, 1)} aria-label="Increase">+</button>
-                </div>
-                <button
-                  type="button"
-                  className="nx-mini-btn"
-                  disabled={busyId === item.key}
-                  onClick={() => handleWholesaleBuy(item)}
-                >
-                  {busyId === item.key ? '…' : (fa ? `خرید ($${formatMoney(item.price * q, true)})` : `Buy ($${item.price * q})`)}
-                </button>
-              </article>
-            );
-          })}
-        </div>
+                  <div className="nx-item-price">${formatMoney(item.price, fa)}</div>
+                  <div className="nx-stepper">
+                    <button type="button" onClick={() => bumpQty(item.key, -1)} aria-label="Decrease">−</button>
+                    <span>{formatMoney(q, fa)}</span>
+                    <button type="button" onClick={() => bumpQty(item.key, 1)} aria-label="Increase">+</button>
+                  </div>
+                  <button
+                    type="button"
+                    className="nx-mini-btn"
+                    disabled={busyId === item.key}
+                    onClick={() => handleWholesaleBuy(item)}
+                  >
+                    {busyId === item.key ? '…' : (fa ? `خرید ($${formatMoney(item.price * q, true)})` : `Buy ($${item.price * q})`)}
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+        )
       )}
     </>
   );
@@ -699,6 +827,7 @@ export default function OwnedJobView({
         <ShopManageView
           shopType="car_dealer"
           shopRef={job.store?.id || 'default'}
+          storeCategory="car_dealer"
           title={job.store?.store_name || (fa ? 'نمایشگاه خودرو' : 'Car Dealership')}
           subtitle={fa ? 'سوپر لاکچری · لاکچری · مناسب · اقتصادی' : 'Dealership'}
           image="/management/job-cardealer.jpg"
@@ -746,6 +875,7 @@ export default function OwnedJobView({
         <ShopManageView
           shopType="regular_store"
           shopRef={job.store?.id || 'default'}
+          storeCategory={cat}
           title={job.store?.store_name || (fa ? 'فروشگاه' : 'Store')}
           subtitle={STORE_CATEGORY_LABELS[cat] || cat}
           image="/management/job-store.jpg"
@@ -768,6 +898,7 @@ export default function OwnedJobView({
         <ShopManageView
           shopType="gun_shop"
           shopRef={job.store?.id || 'default'}
+          storeCategory="gun_shop"
           title={job.store?.store_name || (fa ? 'گان شاپ' : 'Gun Shop')}
           subtitle={fa ? 'سلاح گرم و سرد' : 'Weapons'}
           image="/management/job-gunshop.jpg"

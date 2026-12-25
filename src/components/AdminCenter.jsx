@@ -16,6 +16,7 @@ import {
   updateSystemSettings,
   verifyAdminAccess,
 } from '../services/adminData.js';
+import AdminProductsTab from './AdminProductsTab.jsx';
 import '../admin-center.css';
 
 const TABS = [
@@ -23,6 +24,7 @@ const TABS = [
   { id: 'players', label: 'مدیریت بازیکنان', icon: 'players' },
   { id: 'economy', label: 'اقتصاد و بانک', icon: 'economy' },
   { id: 'jobs', label: 'مدیریت مشاغل', icon: 'jobs' },
+  { id: 'products', label: 'محصولات', icon: 'products' },
   { id: 'properties', label: 'املاک و ساختمان‌ها', icon: 'properties' },
   { id: 'vehicles', label: 'وسایل نقلیه', icon: 'vehicles' },
   { id: 'police', label: 'پلیس و امنیت', icon: 'police' },
@@ -41,6 +43,7 @@ function TabIcon({ name }) {
     players: <path d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-8 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.7 0-8 1.3-8 4v2h10v-2c0-1.4.7-2.6 1.8-3.4A12 12 0 0 0 8 13zm8 0c-3 0-9 1.5-9 4.5V20h18v-2.5c0-3-6-4.5-9-4.5z" />,
     economy: <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15v1h-2v-1a3.2 3.2 0 0 1-2.6-2l1.8-.8a1.6 1.6 0 0 0 1.8 1c1 0 1.6-.4 1.6-1s-.6-1-2-1.4c-1.8-.5-3-1.2-3-2.9a2.8 2.8 0 0 1 2.4-2.8V6h2v1a3 3 0 0 1 2.3 1.7l-1.7.8A1.5 1.5 0 0 0 12 8.7c-.8 0-1.4.4-1.4.9s.5.9 2 1.3c1.9.5 3 1.3 3 3a2.9 2.9 0 0 1-2.6 3.1z" />,
     jobs: <path d="M9 3h6a2 2 0 0 1 2 2v2h4a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a1 1 0 0 1 1-1h4V5a2 2 0 0 1 2-2zm0 4h6V5H9v2z" />,
+    products: <path d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.3L18.4 8 12 11.7 5.6 8 12 4.3zM5 9.6l6 3.4v6.6l-6-3.3V9.6zm14 6.7l-6 3.3V13l6-3.4v6.7z" />,
     properties: <path d="M3 21h18v-2h-1V7l-8-4-8 4v12H3v2zm6-11h2v2H9v-2zm4 0h2v2h-2v-2zm-4 4h2v2H9v-2zm4 0h2v2h-2v-2z" />,
     vehicles: <path d="M5 11l1.8-4.5A2 2 0 0 1 8.6 5h6.8a2 2 0 0 1 1.8 1.5L19 11h1a1 1 0 0 1 1 1v6h-2v1a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H8v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-1H3v-6a1 1 0 0 1 1-1h1zm2.5 4a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm9 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" />,
     police: <path d="M12 2L4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3zm0 5l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4L9.4 15.2l.5-3-2.2-2.1 3-.4L12 7z" />,
@@ -943,6 +946,10 @@ export default function AdminCenter({ session, onClose }) {
                     <EconomyLineChart series={ecoData?.series || []} />
                   </div>
                 </div>
+              )}
+
+              {activeTab === 'products' && (
+                <AdminProductsTab onNotice={setNotice} />
               )}
 
               <footer className="nx-adm-foot">

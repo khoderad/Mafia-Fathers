@@ -264,3 +264,303 @@
   .nx-adm-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .nx-adm-sidebar button{font-size:7.6px;height:25px;padding:0 5px;gap:4px}
 }
+
+/* Central Product Management Tab (محصولات) — native dark glass + neon blue */
+.nx-adm-products-shell{
+  display:grid;
+  grid-template-columns:minmax(240px,0.95fr) minmax(0,1.25fr);
+  gap:10px;
+  min-height:0;
+  flex:1 1 auto;
+}
+.nx-adm-prod-cats,
+.nx-adm-prod-panel{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding:10px;
+  border-radius:13px;
+  border:1px solid rgba(56,189,248,.28);
+  background:linear-gradient(160deg,rgba(10,24,44,.64),rgba(5,12,24,.76));
+  min-width:0;
+}
+.nx-adm-prod-col-head h2,
+.nx-adm-prod-head h2{
+  margin:0;
+  font-size:11.5px;
+  font-weight:900;
+  color:#f0f9ff;
+}
+.nx-adm-prod-col-head small,
+.nx-adm-prod-head small{
+  font-size:7.8px;
+  color:#94b8d6;
+}
+.nx-adm-cat-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+.nx-adm-cat-card{
+  position:relative;
+  aspect-ratio:4 / 3.1;
+  border-radius:12px;
+  overflow:hidden;
+  padding:0;
+  border:1px solid rgba(125,211,252,.28);
+  background:#071426;
+  cursor:pointer;
+  transition:border-color .16s ease,box-shadow .16s ease,transform .14s ease;
+}
+.nx-adm-cat-card:hover{
+  border-color:rgba(125,211,252,.72);
+  transform:translateY(-1px);
+}
+.nx-adm-cat-card.is-selected{
+  border-color:#38bdf8;
+  box-shadow:0 0 14px rgba(56,189,248,.34),inset 0 0 0 1px rgba(186,230,253,.45);
+}
+.nx-adm-cat-card img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.nx-adm-cat-shade{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(180deg,rgba(4,12,24,.12) 0%,rgba(4,12,24,.35) 55%,rgba(4,10,20,.9) 100%);
+}
+.nx-adm-cat-badge{
+  position:absolute;
+  top:6px;
+  left:6px;
+  padding:2px 7px;
+  border-radius:999px;
+  font-size:7.2px;
+  font-weight:800;
+  background:rgba(14,165,233,.88);
+  border:1px solid rgba(186,230,253,.9);
+  color:#fff;
+  box-shadow:0 0 8px rgba(56,189,248,.5);
+}
+.nx-adm-cat-info{
+  position:absolute;
+  right:8px;
+  left:8px;
+  bottom:7px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  text-align:right;
+}
+.nx-adm-cat-info b{font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+.nx-adm-cat-info small{font-size:7.5px;color:#bfe6ff;font-weight:700}
+
+.nx-adm-prod-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.nx-adm-btn.is-primary{
+  background:linear-gradient(135deg,rgba(14,165,233,.78),rgba(3,105,161,.85));
+  border-color:rgba(125,211,252,.85);
+  color:#fff;
+  font-weight:800;
+}
+.nx-adm-btn.is-danger{
+  background:linear-gradient(135deg,rgba(220,38,38,.78),rgba(153,27,27,.88));
+  border-color:rgba(252,165,165,.78);
+  color:#fff;
+}
+.nx-adm-prod-toolbar{
+  display:flex;
+  gap:6px;
+}
+.nx-adm-prod-search,
+.nx-adm-prod-filter{
+  height:28px;
+  border-radius:8px;
+  border:1px solid rgba(56,189,248,.32);
+  background:rgba(6,16,30,.72);
+  color:#f1f5f9;
+  font-family:inherit;
+  font-size:8.6px;
+  padding:0 9px;
+  outline:none;
+}
+.nx-adm-prod-search{flex:1;min-width:0}
+.nx-adm-prod-list{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  max-height:310px;
+  overflow-y:auto;
+  padding-inline-end:2px;
+}
+.nx-adm-prod-card{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:6px 8px;
+  border-radius:11px;
+  border:1px solid rgba(125,211,252,.24);
+  background:linear-gradient(145deg,rgba(14,30,52,.66),rgba(7,16,30,.78));
+}
+.nx-adm-prod-card.is-inactive{
+  opacity:.7;
+  border-color:rgba(148,163,184,.28);
+}
+.nx-adm-prod-thumb{
+  width:48px;
+  height:42px;
+  flex:0 0 48px;
+  border-radius:8px;
+  overflow:hidden;
+  border:1px solid rgba(125,211,252,.32);
+  background:#061224;
+}
+.nx-adm-prod-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.nx-adm-prod-meta{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.nx-adm-prod-meta b{
+  font-size:9.5px;
+  font-weight:900;
+  color:#f8fafc;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.nx-adm-prod-price{font-size:8.4px;color:#7dd3fc;font-weight:800}
+.nx-adm-prod-hist-tag{font-size:7px;color:#fde68a}
+.nx-adm-prod-side{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:4px;
+  flex-shrink:0;
+}
+.nx-adm-status-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:7.6px;
+  font-weight:800;
+  cursor:pointer;
+  border:1px solid transparent;
+}
+.nx-adm-status-pill i{width:6px;height:6px;border-radius:50%;display:block}
+.nx-adm-status-pill.is-on{background:rgba(22,163,74,.22);border-color:rgba(74,222,128,.55);color:#bbf7d0}
+.nx-adm-status-pill.is-on i{background:#22c55e;box-shadow:0 0 6px #22c55e}
+.nx-adm-status-pill.is-off{background:rgba(100,116,139,.22);border-color:rgba(148,163,184,.45);color:#cbd5e1}
+.nx-adm-status-pill.is-off i{background:#94a3b8}
+.nx-adm-prod-actions{display:flex;gap:4px}
+.nx-adm-mini-act{
+  height:21px;
+  padding:0 8px;
+  border-radius:6px;
+  border:1px solid rgba(56,189,248,.38);
+  background:rgba(12,38,68,.7);
+  color:#e0f2fe;
+  font-family:inherit;
+  font-size:7.5px;
+  font-weight:700;
+  cursor:pointer;
+}
+.nx-adm-mini-act.is-del{
+  border-color:rgba(248,113,113,.45);
+  background:rgba(127,29,29,.42);
+  color:#fecaca;
+}
+.nx-adm-prod-add-bar{
+  height:29px;
+  border-radius:9px;
+  border:1px dashed rgba(56,189,248,.48);
+  background:rgba(14,116,204,.14);
+  color:#bae6fd;
+  font-family:inherit;
+  font-size:8.6px;
+  font-weight:800;
+  cursor:pointer;
+  margin-top:auto;
+}
+.nx-adm-prod-add-bar:hover{background:rgba(14,116,204,.28)}
+
+/* Sub-modal for Add / Edit / Delete */
+.nx-adm-sub-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:1120;
+  display:grid;
+  place-items:center;
+  padding:14px;
+  background:rgba(2,8,18,.62);
+  -webkit-backdrop-filter:blur(6px);
+  backdrop-filter:blur(6px);
+}
+.nx-adm-sub-modal{
+  width:min(460px,92vw);
+  max-height:88dvh;
+  overflow-y:auto;
+  padding:12px 14px;
+  border-radius:15px;
+  border:1px solid rgba(56,189,248,.55);
+  background:linear-gradient(155deg,rgba(12,26,48,.92),rgba(6,13,26,.96));
+  color:#f0f9ff;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  box-shadow:0 14px 40px rgba(0,0,0,.55),0 0 18px rgba(56,189,248,.18);
+}
+.nx-adm-sub-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid rgba(56,189,248,.22);
+  padding-bottom:6px;
+}
+.nx-adm-sub-head h3{margin:0;font-size:12px;font-weight:900}
+.nx-adm-sub-head button{
+  width:26px;height:26px;border-radius:50%;border:1px solid rgba(125,211,252,.4);
+  background:rgba(255,255,255,.08);color:#fff;font-size:16px;cursor:pointer;
+}
+.nx-adm-form-grid{display:flex;flex-direction:column;gap:8px}
+.nx-adm-form-grid label{display:flex;flex-direction:column;gap:3px;font-size:8.6px;font-weight:700;color:#bae6fd}
+.nx-adm-form-grid input[type="text"],
+.nx-adm-form-grid input[type="number"],
+.nx-adm-form-grid select{
+  height:30px;padding:0 9px;border-radius:8px;
+  border:1px solid rgba(56,189,248,.38);background:rgba(6,16,30,.78);color:#fff;
+  font-family:inherit;font-size:9.5px;outline:none;
+}
+.nx-adm-toggle-line{flex-direction:row !important;align-items:center;gap:6px !important;cursor:pointer}
+.nx-adm-upload-box{
+  display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;
+  border:1px dashed rgba(56,189,248,.38);background:rgba(6,16,30,.48);
+}
+.nx-adm-upload-preview{
+  width:64px;height:56px;flex:0 0 64px;border-radius:8px;overflow:hidden;
+  border:1px solid rgba(125,211,252,.35);background:#071426;
+  display:grid;place-items:center;font-size:7.6px;color:#94a3b8;text-align:center;
+}
+.nx-adm-upload-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.nx-adm-upload-controls{display:flex;flex-direction:column;gap:4px;min-width:0}
+.nx-adm-upload-controls small{font-size:7.3px;color:#94b8d6}
+.nx-adm-form-hint{margin:0;font-size:8px;color:#fde68a;line-height:1.5}
+.nx-adm-sub-foot{display:flex;justify-content:flex-end;gap:6px;padding-top:4px;border-top:1px solid rgba(56,189,248,.18)}
+
+@media(max-width:860px){
+  .nx-adm-products-shell{grid-template-columns:1fr}
+}
+
