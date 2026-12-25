@@ -974,7 +974,7 @@ begin
     where id = v_l.asset_id and owner_id = v_l.seller_id;
     if not found then raise exception 'ASSET_OWNERSHIP_CHANGED'; end if;
   elsif v_l.asset_type = 'property' then
-    update public.residential_units set owner_id = v_buyer, for_sale = false, for_sale_price = null
+    update public.residential_units set owner_id = v_buyer, for_sale_price = null
     where id = v_l.asset_id and owner_id = v_l.seller_id;
     if not found then raise exception 'ASSET_OWNERSHIP_CHANGED'; end if;
   else
@@ -1489,7 +1489,7 @@ begin
     where id = v_l.asset_id and owner_id = v_seller;
     if not found then raise exception 'ASSET_OWNERSHIP_CHANGED'; end if;
   elsif v_l.asset_type = 'property' then
-    update public.residential_units set owner_id = v_o.buyer_id, for_sale = false, for_sale_price = null
+    update public.residential_units set owner_id = v_o.buyer_id, for_sale_price = null
     where id = v_l.asset_id and owner_id = v_seller;
     if not found then raise exception 'ASSET_OWNERSHIP_CHANGED'; end if;
   else
