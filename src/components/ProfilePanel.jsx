@@ -72,6 +72,7 @@ function DefaultAvatarSvg() {
 
 export default function ProfilePanel({
   session,
+  viewedUserId = null,
   fa = true,
   onClose,
   onSignOut,
@@ -357,7 +358,7 @@ export default function ProfilePanel({
                 </button>
               </>
             )}
-            {user && (
+            {user && viewedUserId && viewedUserId !== user.id && (
               <button type="button" className={`nx-prof-friend-btn ${friendAdded ? 'is-added' : ''}`} onClick={() => setFriendAdded(true)} disabled={friendAdded}>
                 {friendAdded ? (fa ? 'دوست شما' : 'Your Friend') : (fa ? 'افزودن به دوستان' : 'Add Friend')}
               </button>
