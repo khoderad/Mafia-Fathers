@@ -367,7 +367,7 @@ export default function ProfilePanel({
 
           <div className="nx-prof-identity">
             <div className="nx-prof-name-row">
-              <h2>{user ? (fa ? 'پروفایل بازیکن' : 'Player Profile') : (fa ? 'حساب مهمان' : 'Guest')}</h2>
+              <h2>{user ? (displayUsername || '—') : (fa ? 'حساب مهمان' : 'Guest')}</h2>
               {user && (
                 <span className="nx-prof-lvl-pill">
                   {fa ? `سطح ${Number(profile?.level || 1).toLocaleString('fa-IR')}` : `LVL ${profile?.level || 1}`}
