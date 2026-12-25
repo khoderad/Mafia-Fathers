@@ -27,9 +27,53 @@ create table if not exists public.family_join_requests (
 );
 
 alter table public.family_join_requests
+  add column if not exists user_id uuid,
   add column if not exists reviewed_by uuid references auth.users(id) on delete set null,
   add column if not exists reviewed_at timestamptz,
   add column if not exists updated_at timestamptz not null default now();
+
+-- Backward compatibility: the existing production table uses requester_id.
+-- Keep both columns synchronized so legacy accept_family_join_request(uuid)
+-- and the new social-hub RPCs can coexist.
+update public.family_join_requests
+set user_id = requester_id
+where user_id is null and requester_id is not null;
+
+do $
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.family_join_requests'::regclass
+      and conname = 'family_join_requests_user_id_fkey'
+  ) then
+    alter table public.family_join_requests
+      add constraint family_join_requests_user_id_fkey
+      foreign key (user_id) references auth.users(id) on delete cascade;
+  end if;
+end $;
+
+create or replace function public._sync_family_join_request_user_columns_v1()
+returns trigger
+language plpgsql
+set search_path = ''
+as $function$
+begin
+  if TG_OP = 'INSERT' then
+    NEW.user_id := coalesce(NEW.user_id, NEW.requester_id);
+    NEW.requester_id := coalesce(NEW.requester_id, NEW.user_id);
+  elsif NEW.user_id is distinct from OLD.user_id then
+    NEW.requester_id := NEW.user_id;
+  elsif NEW.requester_id is distinct from OLD.requester_id then
+    NEW.user_id := NEW.requester_id;
+  end if;
+  return NEW;
+end;
+$function$;
+
+drop trigger if exists trg_sync_family_join_request_user_columns on public.family_join_requests;
+create trigger trg_sync_family_join_request_user_columns
+  before insert or update of user_id, requester_id on public.family_join_requests
+  for each row execute function public._sync_family_join_request_user_columns_v1();
 
 -- Ensure status constraint includes 'cancelled' and 'rejected'
 do $$
