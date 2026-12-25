@@ -417,7 +417,7 @@ export default function AdminCenter({ session, onClose }) {
                   : authState.authorized
                     ? authState.role
                     : authState.missingMigration
-                      ? 'نیاز به Migration'
+                      ? 'محدودیت API سرور'
                       : 'دسترسی غیرمجاز'}
               </small>
             </div>
@@ -447,10 +447,10 @@ export default function AdminCenter({ session, onClose }) {
           <div className="nx-adm-gate">در حال بررسی هویت و مجوز مدیریتی در سرور…</div>
         ) : !authState.authorized ? (
           <div className="nx-adm-gate is-denied">
-            <h2>دسترسی غیرمجاز یا نیازمند اجرای Migration</h2>
+            <h2>دسترسی غیرمجاز یا اختلال در API مدیریتی</h2>
             <p>
               {authState.missingMigration
-                ? <>برای فعال‌سازی کامل سیستم مجوزهای سمت سرور، فایل migration پنل ادمین <code dir="ltr">20261223073000_admin_center_v1.sql</code> را در SQL Editor پنل Supabase اجرا کنید.</>
+                ? <>تابع تأیید دسترسی مدیریتی از API دیتابیس در دسترس نیست. وجود تابع، مجوز اجرای آن و تازه‌سازی schema cache باید بررسی شود؛ از اجرای دوباره مایگریشن‌های قدیمی خودداری کنید.</>
                 : 'دسترسی به پنل مدیریت فقط پس از تأیید سمت سرور (جدول admin_members) مجاز است.'}
             </p>
             <button type="button" className="nx-adm-btn" onClick={onClose}>بازگشت</button>
@@ -476,7 +476,7 @@ export default function AdminCenter({ session, onClose }) {
             <main className="nx-adm-main">
               {authState.missingMigration && (
                 <div className="nx-adm-banner" role="status">
-                  حالت موقت فقط‌خواندنی (تأیید‌شده با <code dir="ltr">is_city_admin()</code>): برای فعال‌سازی کامل لاگ‌ها، حضور آنلاین، نمودار اقتصاد و عملیات مدیریتی، فایل <code dir="ltr">supabase/migrations/20261223073000_admin_center_v1.sql</code> را روی Supabase اجرا کنید.
+                  حالت محدود: دسترسی مالک از مسیر جایگزین تأیید شده است، اما تابع اصلی تأیید دسترسی از API پاسخ نداده است. برای رفع مشکل، وضعیت RPC، مجوزها و schema cache بررسی می‌شود؛ مایگریشن قدیمی را دوباره اجرا نکنید.
                 </div>
               )}
               {notice && (
