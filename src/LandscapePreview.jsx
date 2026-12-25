@@ -44,6 +44,7 @@ import './building-units-panel.css';
 import './safe-panel.css';
 import './commercial-units-panel.css';
 import './city-directory.css';
+import './social-hub.css';
 import ProfilePanel from './components/ProfilePanel.jsx';
 import AdminCenter from './components/AdminCenter.jsx';
 import FamilyPanel from './components/FamilyPanel.jsx';
@@ -51,10 +52,13 @@ import CityBuildingModal from './components/CityBuildingPanels.jsx';
 import BuildingUnitsPanel from './components/BuildingUnitsPanel.jsx';
 import CommercialUnitsPanel from './components/CommercialUnitsPanel.jsx';
 import CityDirectoryPanel from './components/CityDirectoryPanel.jsx';
+import FamiliesHubModal from './components/FamiliesHubModal.jsx';
+import WealthLeaderboardModal from './components/WealthLeaderboardModal.jsx';
 import SafePanel from './components/SafePanel.jsx';
 import OwnedJobView, { MobileBankModal } from './components/OwnedJobPanels.jsx';
 import { clearCriminalRecordWithNC, loadOwnedJobsBundle } from './services/ownedJobsData.js';
 import { loadMyFamilyInvites, respondFamilyInvite } from './services/familyData.js';
+import { loadFamilyPendingJoinRequests, reviewFamilyJoinRequest } from './services/socialHubData.js';
 import { loadOwnedMobilesAndJewelry } from './services/buildingPanelsData.js';
 import { isOwnerEmailClientHint, pingPlayerPresence } from './services/adminData.js';
 const readLevels = () => {
@@ -86,6 +90,10 @@ export default function LandscapePreview() {
   const [activeBuildingPanel, setActiveBuildingPanel] = useState(null);
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const [directoryBizState, setDirectoryBizState] = useState({ stores: [], taxis: [], units: [] });
+  const [familiesHubOpen, setFamiliesHubOpen] = useState(false);
+  const [wealthHubOpen, setWealthHubOpen] = useState(false);
+  const [familyJoinRequests, setFamilyJoinRequests] = useState([]);
+  const [familyJoinBusyId, setFamilyJoinBusyId] = useState('');
   const [ownedMobiles, setOwnedMobiles] = useState([]);
   const [ownedJewelry, setOwnedJewelry] = useState([]);
   const [familyInvites, setFamilyInvites] = useState([]);
@@ -188,6 +196,8 @@ export default function LandscapePreview() {
     const onKeyDown = (event) => {
       if (event.key !== 'Escape') return;
       if (infoModal) setInfoModal(null);
+      else if (familiesHubOpen) setFamiliesHubOpen(false);
+      else if (wealthHubOpen) setWealthHubOpen(false);
       else if (vehicleAction) setVehicleAction(null);
       else if (propertyAction) setPropertyAction(null);
       else if (directoryOpen) setDirectoryOpen(false);
@@ -206,7 +216,7 @@ export default function LandscapePreview() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [infoModal, vehicleAction, propertyAction, directoryOpen, commercialBuilding, apartmentBuilding, settingsOpen, adminOpen, profileOpen, activeBuildingPanel, familyPanelOpen, myJobOpen, myPropertiesOpen, myParkingOpen, managementOpen, chatOpen]);
+  }, [infoModal, familiesHubOpen, wealthHubOpen, vehicleAction, propertyAction, directoryOpen, commercialBuilding, apartmentBuilding, settingsOpen, adminOpen, profileOpen, activeBuildingPanel, familyPanelOpen, myJobOpen, myPropertiesOpen, myParkingOpen, managementOpen, chatOpen]);
 
   useEffect(() => {
     if (!supabase) {
@@ -363,6 +373,31 @@ export default function LandscapePreview() {
       .subscribe();
     return () => { alive = false; supabase.removeChannel(channel); };
   }, [chatOpen, chatTab, chatSession?.user?.id, chatFamily?.id, chatProfile?.username]);
+
+  // Load pending join requests inside Family Chat (server RPC returns rows ONLY for leader/counselor/official)
+  useEffect(() => {
+    if (!supabase || !chatOpen || chatTab !== 'family' || !chatFamily?.id || !chatSession?.user?.id) {
+      setFamilyJoinRequests([]);
+      return undefined;
+    }
+    let alive = true;
+    const refreshReqs = () => {
+      loadFamilyPendingJoinRequests(chatFamily.id).then((rows) => {
+        if (alive) setFamilyJoinRequests(rows);
+      });
+    };
+    refreshReqs();
+    const ch = supabase
+      .channel(`nexora-family-join-reqs-${chatFamily.id}`)
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'family_join_requests',
+        filter: `family_id=eq.${chatFamily.id}`,
+      }, refreshReqs)
+      .subscribe();
+    return () => { alive = false; supabase.removeChannel(ch); };
+  }, [chatOpen, chatTab, chatFamily?.id, chatSession?.user?.id, familyRefreshKey]);
 
   async function signInForChat(event) {
     event.preventDefault();
@@ -2727,6 +2762,24 @@ export default function LandscapePreview() {
             </span>
             <small>{fa ? 'باز کردن پنل ←' : 'Open →'}</small>
           </button>
+          <div className="nx-social-chat-row">
+            <button
+              type="button"
+              className="nx-social-chat-btn"
+              onClick={() => setFamiliesHubOpen(true)}
+            >
+              <span aria-hidden="true">🛡️</span>
+              <span>{fa ? 'فمیلی‌ها' : 'Families'}</span>
+            </button>
+            <button
+              type="button"
+              className="nx-social-chat-btn is-wealth"
+              onClick={() => setWealthHubOpen(true)}
+            >
+              <span aria-hidden="true">👑</span>
+              <span>{fa ? 'ثروتمندان' : 'Richest'}</span>
+            </button>
+          </div>
           <div className="mf-preview-chat-tabs">
             <button type="button" className={chatTab==='family'?'active':''} onClick={() => setChatTab('family')}>{fa?'چت فمیلی':'FAMILY CHAT'}</button>
             <button type="button" className={chatTab==='global'?'active':''} onClick={() => setChatTab('global')}>{fa?'چت گلوبال':'GLOBAL CHAT'}</button>
@@ -2742,6 +2795,53 @@ export default function LandscapePreview() {
           ) : (
             <>
               <div className="mf-preview-chat-messages" ref={chatMessagesRef}>
+                {chatTab === 'family' && familyJoinRequests.map((req) => (
+                  <div className="nx-chat-join-req-card" key={req.id}>
+                    <div className="nx-chat-join-req-head">
+                      <span className="nx-chat-join-req-avatar">
+                        {req.avatar_url ? <img src={req.avatar_url} alt={req.username} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 7 }} /> : '👤'}
+                      </span>
+                      <div className="nx-chat-join-req-copy">
+                        <strong>{fa ? `درخواست عضویت: ${req.username}` : `Join Request: ${req.username}`}</strong>
+                        <small>
+                          {req.family_name} · {new Date(req.created_at).toLocaleString(fa ? 'fa-IR' : undefined, { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' })}
+                        </small>
+                      </div>
+                    </div>
+                    <div className="nx-chat-join-req-actions">
+                      <button
+                        type="button"
+                        disabled={familyJoinBusyId === req.id}
+                        onClick={async () => {
+                          setFamilyJoinBusyId(req.id);
+                          setChatError('');
+                          const res = await reviewFamilyJoinRequest(req.id, true, fa);
+                          setFamilyJoinBusyId('');
+                          if (!res.ok) { setChatError(res.error); return; }
+                          setFamilyJoinRequests((prev) => prev.filter((x) => x.id !== req.id));
+                          setFamilyRefreshKey((k) => k + 1);
+                        }}
+                      >
+                        {fa ? 'قبول درخواست' : 'Accept'}
+                      </button>
+                      <button
+                        type="button"
+                        className="is-reject"
+                        disabled={familyJoinBusyId === req.id}
+                        onClick={async () => {
+                          setFamilyJoinBusyId(req.id);
+                          setChatError('');
+                          const res = await reviewFamilyJoinRequest(req.id, false, fa);
+                          setFamilyJoinBusyId('');
+                          if (!res.ok) { setChatError(res.error); return; }
+                          setFamilyJoinRequests((prev) => prev.filter((x) => x.id !== req.id));
+                        }}
+                      >
+                        {fa ? 'رد درخواست' : 'Reject'}
+                      </button>
+                    </div>
+                  </div>
+                ))}
                 {familyInvites.map((inv) => (
                   <div className="nx-chat-invite-card" key={inv.id}>
                     <span>
@@ -2881,6 +2981,17 @@ export default function LandscapePreview() {
         session={chatSession}
         fa={fa}
         onFamilyChanged={() => setFamilyRefreshKey((k) => k + 1)}
+      />
+      <FamiliesHubModal
+        open={familiesHubOpen}
+        fa={fa}
+        onClose={() => setFamiliesHubOpen(false)}
+        onFamilyUpdated={() => setFamilyRefreshKey((k) => k + 1)}
+      />
+      <WealthLeaderboardModal
+        open={wealthHubOpen}
+        fa={fa}
+        onClose={() => setWealthHubOpen(false)}
       />
       <CityBuildingModal
         buildingType={activeBuildingPanel}

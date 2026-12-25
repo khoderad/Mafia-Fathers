@@ -1,0 +1,562 @@
+/* Nexora City — Global Chat Social Hub: Families Directory & Wealth Leaderboard */
+
+/* Two crisp buttons inside top of Global Chat */
+.nx-social-chat-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 5px;
+  flex-shrink: 0;
+}
+
+.nx-social-chat-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.28), rgba(8, 22, 40, 0.68));
+  color: #e0f2fe;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+
+.nx-social-chat-btn:hover {
+  border-color: #7ee8ff;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.36), rgba(10, 28, 50, 0.78));
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+}
+
+.nx-social-chat-btn.is-wealth {
+  border-color: rgba(251, 191, 36, 0.44);
+  background: linear-gradient(135deg, rgba(180, 83, 9, 0.24), rgba(10, 20, 34, 0.72));
+  color: #fef3c7;
+}
+
+.nx-social-chat-btn.is-wealth:hover {
+  border-color: #fcd34d;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.26);
+}
+
+/* Pending Join Request Card inside Family Chat */
+.nx-chat-join-req-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 9px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.56);
+  background: linear-gradient(135deg, rgba(12, 52, 82, 0.42), rgba(7, 16, 30, 0.82));
+  color: #f0f9ff;
+  font-size: 10.5px;
+}
+
+.nx-chat-join-req-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nx-chat-join-req-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid rgba(103, 232, 249, 0.45);
+  background: rgba(15, 23, 42, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.nx-chat-join-req-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.nx-chat-join-req-copy strong {
+  font-size: 11px;
+  color: #f8fafc;
+}
+
+.nx-chat-join-req-copy small {
+  font-size: 9px;
+  color: #94a3b8;
+}
+
+.nx-chat-join-req-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.nx-chat-join-req-actions button {
+  padding: 5px 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(52, 211, 153, 0.6);
+  background: rgba(16, 185, 129, 0.25);
+  color: #d1fae5;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.nx-chat-join-req-actions button.is-reject {
+  border-color: rgba(248, 113, 113, 0.56);
+  background: rgba(185, 28, 28, 0.26);
+  color: #fee2e2;
+}
+
+/* Shared Dark Glassmorphism Modal Overlay */
+.nx-hub-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1260;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(10px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  background: rgba(3, 8, 18, 0.48);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: nxHubFade 0.18s ease-out;
+  font-family: 'Dana', 'Estedad', system-ui, -apple-system, sans-serif;
+  box-sizing: border-box;
+}
+
+@keyframes nxHubFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.nx-hub-panel {
+  width: min(760px, 95vw);
+  max-height: min(610px, 88dvh);
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  border: 1px solid rgba(103, 232, 249, 0.42);
+  background: linear-gradient(155deg, rgba(10, 22, 38, 0.82), rgba(4, 10, 20, 0.92));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: #f0f9ff;
+  box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.25), 0 22px 62px rgba(0, 0, 0, 0.56);
+  overflow: hidden;
+  direction: rtl;
+  box-sizing: border-box;
+  animation: nxHubRise 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes nxHubRise {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.nx-hub-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 15px;
+  border-bottom: 1px solid rgba(125, 211, 252, 0.2);
+  flex-shrink: 0;
+}
+
+.nx-hub-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.nx-hub-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(14, 165, 233, 0.2);
+  flex-shrink: 0;
+}
+
+.nx-hub-title-wrap h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 900;
+  color: #f8fafc;
+}
+
+.nx-hub-title-wrap small {
+  display: block;
+  font-size: 10px;
+  color: #7dd3fc;
+  font-weight: 600;
+}
+
+.nx-hub-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 214, 255, 0.36);
+  background: rgba(15, 30, 50, 0.72);
+  color: #f0f9ff;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.nx-hub-close:hover {
+  border-color: #7ee8ff;
+  background: rgba(14, 165, 233, 0.26);
+}
+
+/* Search & filter bar */
+.nx-hub-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 15px;
+  border-bottom: 1px solid rgba(125, 211, 252, 0.12);
+  flex-shrink: 0;
+}
+
+.nx-hub-search-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 200px;
+}
+
+.nx-hub-input {
+  flex: 1;
+  min-width: 0;
+  border-radius: 9px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(5, 14, 26, 0.8);
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 12px;
+  padding: 7px 10px;
+  outline: none;
+}
+
+.nx-hub-input:focus {
+  border-color: #7ee8ff;
+}
+
+.nx-hub-btn {
+  border-radius: 9px;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  background: rgba(14, 165, 233, 0.24);
+  color: #e0f2fe;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 6px 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: filter 0.14s ease, border-color 0.14s ease;
+}
+
+.nx-hub-btn:hover:not(:disabled) {
+  filter: brightness(1.12);
+  border-color: #7ee8ff;
+}
+
+.nx-hub-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.nx-hub-btn.is-green {
+  border-color: rgba(52, 211, 153, 0.58);
+  background: rgba(16, 185, 129, 0.24);
+  color: #d1fae5;
+}
+
+.nx-hub-btn.is-red {
+  border-color: rgba(248, 113, 113, 0.58);
+  background: rgba(185, 28, 28, 0.26);
+  color: #fee2e2;
+}
+
+.nx-hub-btn.is-amber {
+  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(180, 83, 9, 0.24);
+  color: #fef3c7;
+}
+
+.nx-hub-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(248, 113, 113, 0.34);
+  background: rgba(127, 29, 29, 0.22);
+  font-size: 11px;
+  font-weight: 700;
+  color: #fecaca;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nx-hub-rule-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  background: rgba(120, 53, 15, 0.28);
+  color: #fde68a;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.nx-hub-notice {
+  margin: 8px 15px 0;
+  padding: 6px 11px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(8, 30, 52, 0.72);
+  color: #e0f2fe;
+}
+
+.nx-hub-notice.is-ok { border-color: rgba(52, 211, 153, 0.56); background: rgba(6, 78, 59, 0.42); color: #a7f3d0; }
+.nx-hub-notice.is-err { border-color: rgba(248, 113, 113, 0.56); background: rgba(127, 29, 29, 0.42); color: #fecaca; }
+.nx-hub-notice.is-warn { border-color: rgba(251, 191, 36, 0.56); background: rgba(120, 53, 15, 0.38); color: #fef3c7; }
+
+/* Scrollable rows list */
+.nx-hub-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 15px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.42) rgba(8, 22, 38, 0.25);
+}
+
+.nx-hub-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(125, 211, 252, 0.22);
+  background: linear-gradient(145deg, rgba(14, 30, 50, 0.62), rgba(7, 16, 30, 0.78));
+  transition: border-color 0.14s ease;
+}
+
+.nx-hub-row:hover {
+  border-color: rgba(125, 211, 252, 0.54);
+}
+
+/* Top 3 Wealth Leaderboard styling: Gold, Silver, Bronze */
+.nx-hub-row.is-rank-1 {
+  border-color: rgba(251, 191, 36, 0.78);
+  background: linear-gradient(135deg, rgba(120, 82, 12, 0.36), rgba(10, 20, 34, 0.84));
+  box-shadow: inset 0 0 18px rgba(251, 191, 36, 0.1);
+}
+
+.nx-hub-row.is-rank-2 {
+  border-color: rgba(203, 213, 225, 0.68);
+  background: linear-gradient(135deg, rgba(71, 85, 105, 0.38), rgba(10, 20, 34, 0.84));
+}
+
+.nx-hub-row.is-rank-3 {
+  border-color: rgba(217, 119, 6, 0.68);
+  background: linear-gradient(135deg, rgba(124, 58, 18, 0.34), rgba(10, 20, 34, 0.84));
+}
+
+.nx-hub-rank {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 900;
+  border: 1px solid rgba(125, 211, 252, 0.3);
+  background: rgba(8, 22, 38, 0.82);
+  color: #7dd3fc;
+  flex-shrink: 0;
+}
+
+.nx-hub-row.is-rank-1 .nx-hub-rank { border-color: #fbbf24; color: #fde68a; background: rgba(120, 53, 15, 0.55); font-size: 15px; }
+.nx-hub-row.is-rank-2 .nx-hub-rank { border-color: #e2e8f0; color: #f8fafc; background: rgba(71, 85, 105, 0.55); font-size: 15px; }
+.nx-hub-row.is-rank-3 .nx-hub-rank { border-color: #f59e0b; color: #fed7aa; background: rgba(124, 45, 18, 0.55); font-size: 15px; }
+
+.nx-hub-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  background: rgba(15, 29, 48, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.nx-hub-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nx-hub-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.nx-hub-name-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.nx-hub-name {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nx-hub-tag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.nx-hub-tag.is-illegal {
+  border: 1px solid rgba(248, 113, 113, 0.62);
+  background: rgba(127, 29, 29, 0.45);
+  color: #fecaca;
+}
+
+.nx-hub-meta {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.nx-hub-meta strong {
+  color: #e2e8f0;
+  font-weight: 700;
+}
+
+.nx-hub-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.nx-hub-worth {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #fcd34d;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+.nx-hub-empty {
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 12px;
+  color: #94a3b8;
+  border-radius: 12px;
+  border: 1px dashed rgba(125, 211, 252, 0.25);
+  background: rgba(8, 22, 38, 0.35);
+}
+
+/* Public wealth profile sub-popup */
+.nx-hub-profile-card {
+  width: min(360px, 94vw);
+  border-radius: 16px;
+  border: 1px solid rgba(103, 232, 249, 0.5);
+  background: linear-gradient(155deg, rgba(12, 26, 44, 0.94), rgba(6, 14, 26, 0.97));
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: #f0f9ff;
+  box-shadow: 0 22px 56px rgba(0, 0, 0, 0.6);
+  direction: rtl;
+}
+
+.nx-hub-profile-stats {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.nx-hub-pstat {
+  border-radius: 10px;
+  border: 1px solid rgba(125, 211, 252, 0.25);
+  background: rgba(8, 22, 38, 0.72);
+  padding: 8px 6px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nx-hub-pstat small { font-size: 9.5px; color: #94a3b8; }
+.nx-hub-pstat strong { font-size: 14px; color: #7dd3fc; font-weight: 900; }
+
+/* Mobile landscape optimization */
+@media (max-height: 450px) and (orientation: landscape) {
+  .nx-hub-panel { width: min(740px, 94vw); max-height: 90dvh; }
+  .nx-hub-head { padding: 7px 12px; }
+  .nx-hub-toolbar { padding: 6px 12px; gap: 6px; }
+  .nx-hub-list { padding: 7px 12px 10px; gap: 5px; }
+  .nx-hub-row { padding: 6px 8px; gap: 8px; }
+  .nx-hub-avatar { width: 32px; height: 32px; }
+  .nx-hub-rank { width: 28px; height: 28px; font-size: 10.5px; }
+}
