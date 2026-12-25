@@ -357,9 +357,13 @@ export default function CommercialUnitsPanel({
 
       {(isShellPreview || !schemaReady) && (
         <div className="nx-com-banner is-warn">
-          {fa
-            ? 'حالت نمایش ساختار سه‌بعدی: برای فعال‌سازی خرید/فروش/راه‌اندازی واقعی و ذخیره دائمی، فایل مایگریشن 20261224220000_commercial_units_dynamic_business_v1.sql را در Supabase اجرا کنید.'
-            : 'Preview shell mode: run migration 20261224220000_commercial_units_dynamic_business_v1.sql in Supabase.'}
+          {!schemaReady
+            ? (fa
+              ? 'اطلاعات واحدهای این ساختمان از دیتابیس دریافت نشد؛ اتصال سرور و دسترسی به جدول واحدها را بررسی کنید.'
+              : 'Units for this building could not be loaded from the database. Check the server connection and unit-table access.')
+            : (fa
+              ? 'این ساختمان فعلاً در حالت پیش‌نمایش است؛ هنوز واحد قابل‌مدیریتی برای آن در دیتابیس ثبت نشده است.'
+              : 'This building is in preview mode because no manageable units are currently registered for it.')}
         </div>
       )}
       {notice && (
