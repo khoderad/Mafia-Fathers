@@ -68,8 +68,8 @@ function mapRealtorError(raw, fa = true) {
   if (hit) return fa ? mapFa[hit] : hit;
   if (msg.toLowerCase().includes('could not find the function') || msg.toLowerCase().includes('does not exist')) {
     return fa
-      ? 'سیستم مشاور املاک هنوز در دیتابیس فعال نشده است (فایل 20261223143000_real_estate_agent_system_v1.sql را روی Supabase اجرا کنید).'
-      : 'Run migration 20261223143000_real_estate_agent_system_v1.sql on Supabase first.';
+      ? 'عملیات مشاور املاک در سرور در دسترس نیست؛ نسخه و دسترسی توابع دیتابیس باید بررسی شود.'
+      : 'The realtor server operation is unavailable. Verify the deployed database RPC version and permissions.';
   }
   return msg;
 }
