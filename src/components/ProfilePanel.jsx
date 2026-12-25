@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { supabase } from '../supabaseClient';
 import {
   DEGREE_META,
   JOB_META,
@@ -7,7 +8,6 @@ import {
   endReasonLabel,
   formatDurationSince,
   formatJoinDate,
-  genderLabel,
   updatePlayerGender,
   loadFullProfileData,
   updatePlayerEmail,
@@ -302,7 +302,6 @@ export default function ProfilePanel({
     { id: 'account', label: fa ? 'حساب کاربری' : 'Account' },
   ];
 
-  const displayName = profile?.fullName || (fa ? 'ثبت نشده' : 'Not set');
   const displayUsername = profile?.username || '';
   const bankAcc = profile?.bankAccountNumber || '';
 
