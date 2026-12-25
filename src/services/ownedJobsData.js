@@ -389,8 +389,8 @@ function mapErr(err, fa = true) {
   if (hit) return fa ? map[hit] : hit;
   if (raw.toLowerCase().includes('could not find the function') || raw.toLowerCase().includes('does not exist')) {
     return fa
-      ? 'فایل مایگریشن 20261223190000_owned_job_management_panels_v1.sql هنوز روی Supabase اجرا نشده است.'
-      : 'Run migration 20261223190000_owned_job_management_panels_v1.sql on Supabase first.';
+      ? 'عملیات شغل‌های فعال در سرور در دسترس نیست؛ نسخه و دسترسی توابع دیتابیس باید بررسی شود.'
+      : 'Owned-job server operations are unavailable. Verify the deployed database RPC version and permissions.';
   }
   return raw;
 }
