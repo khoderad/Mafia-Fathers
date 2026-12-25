@@ -240,8 +240,8 @@ export default function SafePanel({
       {migrationMissing && (
         <div className="nx-safe-notice is-warn">
           {fa
-            ? 'برای فعال‌سازی کامل واریز/برداشت نقدی گاوصندوق و فروش/انتقال جواهرات، فایل مایگریشن 20261224180000_safe_vault_and_jewelry_v1.sql را در Supabase اجرا کنید.'
-            : 'Run migration 20261224180000_safe_vault_and_jewelry_v1.sql in Supabase to enable safe transactions.'}
+            ? 'عملیات گاوصندوق یا جواهرات از سرور در دسترس نیست؛ اتصال، دسترسی و نسخه توابع دیتابیس را بررسی کنید.'
+            : 'Safe or jewelry operations are unavailable from the server. Check the connection, access, and deployed database RPCs.'}
         </div>
       )}
 
