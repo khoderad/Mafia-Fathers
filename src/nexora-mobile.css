@@ -3,7 +3,7 @@
    Matches attached reference screens 1:1 (Home, Contacts, Notifications, Bank, Crypto Wallet/Market, Market)
    ============================================================================ */
 
-/* HUD Button: bottom-right, directly ABOVE City Directory, aligned right, 60x60 with a centered 28x28 phone icon */
+/* HUD Button: bottom-right, directly ABOVE City Directory, aligned right, exact 30x30 with 20x20 icon */
 .landscape-preview-app .mf-mobile-shortcut {
   position: fixed !important;
   right: max(10px, calc(env(safe-area-inset-right) + 8px)) !important;
@@ -11,17 +11,17 @@
   bottom: calc(max(10px, env(safe-area-inset-bottom) + 6px) + 68px) !important;
   z-index: 265 !important;
   box-sizing: border-box !important;
-  width: 60px !important;
-  min-width: 60px !important;
-  max-width: 60px !important;
-  height: 60px !important;
-  min-height: 60px !important;
-  max-height: 60px !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
   padding: 0 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  border-radius: 15px !important;
+  border-radius: 9px !important;
   border: 1px solid rgba(56, 189, 248, 0.58) !important;
   background: linear-gradient(145deg, rgba(14, 24, 40, 0.62), rgba(7, 14, 26, 0.72)) !important;
   -webkit-backdrop-filter: blur(8px) saturate(1.25) !important;
@@ -44,10 +44,10 @@
 
 .landscape-preview-app .mf-mobile-shortcut img {
   display: block !important;
-  width: 28px !important;
-  height: 28px !important;
-  border-radius: 0 !important;
-  object-fit: contain !important;
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: 4px !important;
+  object-fit: cover !important;
   pointer-events: none !important;
 }
 
