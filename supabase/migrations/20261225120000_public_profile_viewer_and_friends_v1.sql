@@ -20,6 +20,30 @@ create table if not exists public.player_friendships (
   constraint player_friendships_no_self check (requester_id <> recipient_id)
 );
 
+-- Backward compatibility: older deployments used addressee_id and lacked responded_at.
+do $migration$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'player_friendships'
+      and column_name = 'addressee_id'
+  ) and not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'player_friendships'
+      and column_name = 'recipient_id'
+  ) then
+    alter table public.player_friendships rename column addressee_id to recipient_id;
+  end if;
+end;
+$migration$;
+
+alter table public.player_friendships
+  add column if not exists responded_at timestamptz;
+
+update public.player_friendships
+set responded_at = coalesce(updated_at, created_at)
+where status in ('accepted', 'rejected') and responded_at is null;
+
 -- Unordered pair uniqueness: prevents duplicate or reversed duplicate requests/friendships.
 create unique index if not exists player_friendships_pair_uidx
   on public.player_friendships (least(requester_id, recipient_id), greatest(requester_id, recipient_id));
@@ -34,6 +58,10 @@ alter table public.player_friendships enable row level security;
 revoke all on public.player_friendships from public, anon, authenticated;
 grant select on public.player_friendships to authenticated;
 
+-- Remove legacy direct-write policies; all mutations must go through the validated RPCs.
+drop policy if exists "friendships read participants" on public.player_friendships;
+drop policy if exists "friendships respond request" on public.player_friendships;
+drop policy if exists "friendships send request" on public.player_friendships;
 drop policy if exists player_friendships_read_own on public.player_friendships;
 create policy player_friendships_read_own on public.player_friendships
   for select to authenticated
