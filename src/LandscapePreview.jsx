@@ -2512,7 +2512,7 @@ export default function LandscapePreview() {
                     {realtorMarketLoading ? (
                       <div className="nx-illegal-empty">{fa ? 'در حال دریافت فهرست املاک مشاوران…' : 'Loading listings…'}</div>
                     ) : !realtorMarket.tableReady ? (
-                      <div className="nx-illegal-empty">{fa ? 'برای نمایش بازار املاک، مایگریشن 20261223143000_real_estate_agent_system_v1.sql را روی Supabase اجرا کنید.' : 'Run migration 20261223143000_real_estate_agent_system_v1.sql first.'}</div>
+                      <div className="nx-illegal-empty">{fa ? 'اطلاعات بازار املاک از سرور دریافت نشد؛ اتصال، دسترسی جدول آگهی‌ها و تابع فهرست مشاوران را بررسی کنید.' : 'The realtor marketplace could not load from the server. Check the connection, listing-table access, and realtor-directory RPC.'}</div>
                     ) : realtorMarket.activeListings.length === 0 ? (
                       <div className="nx-illegal-empty">{fa ? 'در حال حاضر ملکی برای فروش توسط مشاوران ثبت نشده است.' : 'No active listings right now.'}</div>
                     ) : (
