@@ -94,7 +94,7 @@ export default function ThreeCityPreview({
     controls.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
     controls.minPolarAngle = Math.PI / 5.2;
     controls.maxPolarAngle = Math.PI / 2.15;
-    controls.minZoom = 0.62;
+    controls.minZoom = 0.78;
     controls.maxZoom = 2.3;
     controls.zoomSpeed = 0.8;
     controls.rotateSpeed = 0.55;
