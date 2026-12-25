@@ -625,7 +625,7 @@
   border:1px solid rgba(56,189,248,.58);
   background:rgba(7,42,70,.9);
   color:#b9edff;
-  font:700 7px/1 inherit;
+  font-family:'Dana','Estedad',system-ui,sans-serif;font-size:7px;font-weight:700;line-height:1;
   white-space:nowrap;
   cursor:pointer;
 }
