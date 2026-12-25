@@ -33,8 +33,8 @@ function mapSocialErr(err, fa = true) {
   if (hit) return fa ? map[hit] : hit;
   if (raw.toLowerCase().includes('could not find the function') || raw.toLowerCase().includes('does not exist')) {
     return fa
-      ? 'فایل مایگریشن 20261225103000_social_families_and_wealth_hub_v1.sql هنوز روی Supabase اجرا نشده است.'
-      : 'Run migration 20261225103000_social_families_and_wealth_hub_v1.sql in Supabase first.';
+      ? 'عملیات مرکز اجتماعی شهر در سرور در دسترس نیست؛ نسخه و دسترسی توابع دیتابیس باید بررسی شود.'
+      : 'Social hub server operations are unavailable. Verify the deployed database RPC version and permissions.';
   }
   return raw;
 }
