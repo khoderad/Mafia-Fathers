@@ -84,6 +84,7 @@ export default function LandscapePreview() {
   const [myPropertiesOpen, setMyPropertiesOpen] = useState(false);
   const [myParkingOpen, setMyParkingOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [viewedProfileUserId, setViewedProfileUserId] = useState(null);
   const [adminOpen, setAdminOpen] = useState(false);
   const [myJobOpen, setMyJobOpen] = useState(false);
   const [familyPanelOpen, setFamilyPanelOpen] = useState(false);
@@ -167,6 +168,16 @@ export default function LandscapePreview() {
   const [transferUsername, setTransferUsername] = useState('');
   const [chatTab, setChatTab] = useState('family');
   const [chatSession, setChatSession] = useState(null);
+  const openPlayerProfile = (targetUserId) => {
+    const cleanId = targetUserId ? String(targetUserId).trim() : '';
+    if (!cleanId) return;
+    if (chatSession?.user?.id && cleanId === chatSession.user.id) {
+      setViewedProfileUserId(null);
+      setProfileOpen(true);
+    } else {
+      setViewedProfileUserId(cleanId);
+    }
+  };
   const [authReady, setAuthReady] = useState(() => !supabase || isPreviewBypass);
   const [recoveryMode, setRecoveryMode] = useState(false);
   const [chatProfile, setChatProfile] = useState(null);
@@ -195,7 +206,8 @@ export default function LandscapePreview() {
   useEffect(() => {
     const onKeyDown = (event) => {
       if (event.key !== 'Escape') return;
-      if (infoModal) setInfoModal(null);
+      if (viewedProfileUserId) setViewedProfileUserId(null);
+      else if (infoModal) setInfoModal(null);
       else if (familiesHubOpen) setFamiliesHubOpen(false);
       else if (wealthHubOpen) setWealthHubOpen(false);
       else if (vehicleAction) setVehicleAction(null);
@@ -216,7 +228,7 @@ export default function LandscapePreview() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [infoModal, familiesHubOpen, wealthHubOpen, vehicleAction, propertyAction, directoryOpen, commercialBuilding, apartmentBuilding, settingsOpen, adminOpen, profileOpen, activeBuildingPanel, familyPanelOpen, myJobOpen, myPropertiesOpen, myParkingOpen, managementOpen, chatOpen]);
+  }, [viewedProfileUserId, infoModal, familiesHubOpen, wealthHubOpen, vehicleAction, propertyAction, directoryOpen, commercialBuilding, apartmentBuilding, settingsOpen, adminOpen, profileOpen, activeBuildingPanel, familyPanelOpen, myJobOpen, myPropertiesOpen, myParkingOpen, managementOpen, chatOpen]);
 
   useEffect(() => {
     if (!supabase) {
@@ -1217,6 +1229,7 @@ export default function LandscapePreview() {
           managementOpen ||
           adminOpen ||
           profileOpen ||
+          viewedProfileUserId ||
           myJobOpen ||
           familyPanelOpen ||
           Boolean(activeBuildingPanel) ||
@@ -2799,7 +2812,12 @@ export default function LandscapePreview() {
               <div className="mf-preview-chat-messages" ref={chatMessagesRef}>
                 {chatTab === 'family' && familyJoinRequests.map((req) => (
                   <div className="nx-chat-join-req-card" key={req.id}>
-                    <div className="nx-chat-join-req-head">
+                    <button
+                      type="button"
+                      className="nx-chat-join-req-head nx-chat-join-req-head-btn"
+                      onClick={() => openPlayerProfile(req.user_id || req.requester_id)}
+                      title={fa ? 'مشاهده پروفایل' : 'View Profile'}
+                    >
                       <span className="nx-chat-join-req-avatar">
                         {req.avatar_url ? <img src={req.avatar_url} alt={req.username} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 7 }} /> : '👤'}
                       </span>
@@ -2809,7 +2827,7 @@ export default function LandscapePreview() {
                           {req.family_name} · {new Date(req.created_at).toLocaleString(fa ? 'fa-IR' : undefined, { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' })}
                         </small>
                       </div>
-                    </div>
+                    </button>
                     <div className="nx-chat-join-req-actions">
                       <button
                         type="button"
@@ -2890,7 +2908,16 @@ export default function LandscapePreview() {
                 ) : chatMessages.length ? chatMessages.map(message => (
                   <article className={'mf-preview-chat-message '+(message.sender_id===chatSession.user.id?'mine':'')} key={message.id}>
                     <div className="mf-chat-msg-line">
-                      <b>{message.username}:</b>
+                      <b>
+                        <button
+                          type="button"
+                          className="mf-chat-user-btn"
+                          onClick={() => openPlayerProfile(message.sender_id)}
+                          title={fa ? 'مشاهده پروفایل' : 'View Profile'}
+                        >
+                          {message.username}:
+                        </button>
+                      </b>
                       <p>{message.body}</p>
                       <time>{new Date(message.created_at).toLocaleTimeString(fa?'fa-IR':undefined,{hour:'2-digit',minute:'2-digit'})}</time>
                     </div>
@@ -2965,6 +2992,14 @@ export default function LandscapePreview() {
           }}
         />
       )}
+      {viewedProfileUserId && (
+        <ProfilePanel
+          session={chatSession}
+          viewedUserId={viewedProfileUserId}
+          fa={fa}
+          onClose={() => setViewedProfileUserId(null)}
+        />
+      )}
       {adminOpen && (
         <AdminCenter
           session={chatSession}
@@ -2983,17 +3018,20 @@ export default function LandscapePreview() {
         session={chatSession}
         fa={fa}
         onFamilyChanged={() => setFamilyRefreshKey((k) => k + 1)}
+        onOpenPlayerProfile={openPlayerProfile}
       />
       <FamiliesHubModal
         open={familiesHubOpen}
         fa={fa}
         onClose={() => setFamiliesHubOpen(false)}
         onFamilyUpdated={() => setFamilyRefreshKey((k) => k + 1)}
+        onOpenPlayerProfile={openPlayerProfile}
       />
       <WealthLeaderboardModal
         open={wealthHubOpen}
         fa={fa}
         onClose={() => setWealthHubOpen(false)}
+        onOpenPlayerProfile={openPlayerProfile}
       />
       <CityBuildingModal
         buildingType={activeBuildingPanel}

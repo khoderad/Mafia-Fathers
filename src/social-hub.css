@@ -560,3 +560,49 @@
   .nx-hub-avatar { width: 32px; height: 32px; }
   .nx-hub-rank { width: 28px; height: 28px; font-size: 10.5px; }
 }
+
+/* Clickable player usernames across chat, join requests, and directories */
+.nx-inline-user-link,
+.mf-chat-user-btn {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: #7dd3fc;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.12s ease, text-shadow 0.12s ease;
+}
+
+.nx-inline-user-link:hover,
+.mf-chat-user-btn:hover {
+  color: #e0f2fe;
+  text-decoration: underline;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
+}
+
+.mf-preview-chat-message.mine .mf-chat-user-btn {
+  color: #fde68a;
+}
+
+.nx-chat-join-req-head-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  width: 100%;
+}
+
+.nx-chat-join-req-head-btn:hover .nx-chat-join-req-copy strong {
+  color: #bae6fd;
+  text-decoration: underline;
+}
+

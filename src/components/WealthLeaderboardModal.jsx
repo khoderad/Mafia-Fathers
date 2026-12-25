@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { formatMoney } from '../services/playerData.js';
-import { listWealthLeaderboard, loadPublicWealthProfile } from '../services/socialHubData.js';
+import { listWealthLeaderboard } from '../services/socialHubData.js';
 
 function rankBadge(rank) {
   if (rank === 1) return '🥇';
@@ -10,14 +9,12 @@ function rankBadge(rank) {
   return `#${rank}`;
 }
 
-export default function WealthLeaderboardModal({ open, fa = true, onClose }) {
+export default function WealthLeaderboardModal({ open, fa = true, onClose, onOpenPlayerProfile }) {
   const [searchInput, setSearchInput] = useState('');
   const [appliedSearch, setAppliedSearch] = useState('');
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState('');
-  const [profile, setProfile] = useState(null);
-  const [profileBusy, setProfileBusy] = useState(false);
 
   const fetchRows = useCallback(async (q = appliedSearch) => {
     setLoading(true);
@@ -39,11 +36,9 @@ export default function WealthLeaderboardModal({ open, fa = true, onClose }) {
 
   if (!open) return null;
 
-  async function handleViewProfile(row) {
-    setProfileBusy(true);
-    const res = await loadPublicWealthProfile(row.user_id, fa);
-    setProfileBusy(false);
-    setProfile(res.ok ? res.data : row);
+  function handleViewProfile(row) {
+    if (!row?.user_id) return;
+    onOpenPlayerProfile?.(row.user_id);
   }
 
   return (
@@ -119,7 +114,6 @@ export default function WealthLeaderboardModal({ open, fa = true, onClose }) {
                   <button
                     type="button"
                     className="nx-hub-btn"
-                    disabled={profileBusy}
                     onClick={() => handleViewProfile(row)}
                   >
                     {fa ? 'مشاهده پروفایل' : 'View Profile'}
@@ -130,51 +124,6 @@ export default function WealthLeaderboardModal({ open, fa = true, onClose }) {
           )}
         </div>
       </section>
-
-      {/* Public Wealth Profile Popup — NEVER exposes cash, bank, or safe contents */}
-      {profile && typeof document !== 'undefined' && createPortal(
-        <div
-          className="nx-hub-backdrop"
-          style={{ zIndex: 1360 }}
-          onMouseDown={(e) => { if (e.target === e.currentTarget) setProfile(null); }}
-        >
-          <div className="nx-hub-profile-card" role="dialog" aria-modal="true">
-            <div className="nx-hub-avatar" style={{ width: 64, height: 64, fontSize: 28 }}>
-              {profile.avatar_url ? <img src={profile.avatar_url} alt={profile.username} /> : '👤'}
-            </div>
-            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 900 }}>{profile.username}</h3>
-            <span className="nx-hub-rule-chip">
-              {fa ? `رتبه ثروت در شهر: ${rankBadge(profile.rank)}` : `City Rank: ${rankBadge(profile.rank)}`}
-            </span>
-            <div className="nx-hub-worth" style={{ fontSize: 19 }}>
-              <bdi dir="ltr">${formatMoney(profile.net_worth || 0, false)}</bdi>
-            </div>
-            <div className="nx-hub-profile-stats">
-              <div className="nx-hub-pstat">
-                <small>{fa ? 'املاک' : 'Properties'}</small>
-                <strong>{formatMoney(profile.properties_count || 0, fa)}</strong>
-              </div>
-              <div className="nx-hub-pstat">
-                <small>{fa ? 'خودروها' : 'Vehicles'}</small>
-                <strong>{formatMoney(profile.vehicles_count || 0, fa)}</strong>
-              </div>
-              <div className="nx-hub-pstat">
-                <small>{fa ? 'کسب‌وکارها' : 'Businesses'}</small>
-                <strong>{formatMoney(profile.businesses_count || 0, fa)}</strong>
-              </div>
-            </div>
-            <small style={{ fontSize: 9.5, color: '#94a3b8', textAlign: 'center', lineHeight: 1.5 }}>
-              {fa
-                ? 'اطلاعات خصوصی (موجودی نقد، حساب بانکی و محتویات گاوصندوق) نمایش داده نمی‌شوند.'
-                : 'Private cash, bank balance, and safe contents are hidden.'}
-            </small>
-            <button type="button" className="nx-hub-btn" style={{ width: '100%' }} onClick={() => setProfile(null)}>
-              {fa ? 'بستن پروفایل' : 'Close'}
-            </button>
-          </div>
-        </div>,
-        document.body
-      )}
     </div>
   );
 }

@@ -11,7 +11,6 @@ import {
   kickFamilyMember,
   leaveFamily,
   loadFamilyPanelBundle,
-  loadPublicPlayerProfile,
   respondFamilyInvite,
   sendFamilyInvite,
   setFamilyMemberRole,
@@ -20,7 +19,7 @@ import {
 } from '../services/familyData.js';
 import { formatMoney } from '../services/playerData.js';
 
-export default function FamilyPanel({ open, onClose, session, fa = true, onFamilyChanged }) {
+export default function FamilyPanel({ open, onClose, session, fa = true, onFamilyChanged, onOpenPlayerProfile }) {
   const [bundle, setBundle] = useState(null);
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState(null);
@@ -34,9 +33,6 @@ export default function FamilyPanel({ open, onClose, session, fa = true, onFamil
   const [mottoDraft, setMottoDraft] = useState('');
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
   const [rankTarget, setRankTarget] = useState(null);
-  const [profileTarget, setProfileTarget] = useState(null);
-  const [profileData, setProfileData] = useState(null);
-  const [profileLoading, setProfileLoading] = useState(false);
 
   // Create family form (if player is not yet in any family)
   const [newFamName, setNewFamName] = useState('');
@@ -64,7 +60,6 @@ export default function FamilyPanel({ open, onClose, session, fa = true, onFamil
     setMottoOpen(false);
     setLeaveConfirmOpen(false);
     setRankTarget(null);
-    setProfileTarget(null);
     if (session?.user?.id) refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, session?.user?.id]);
@@ -182,13 +177,10 @@ export default function FamilyPanel({ open, onClose, session, fa = true, onFamil
     await refresh();
   }
 
-  async function handleOpenProfile(member) {
-    setProfileTarget(member);
-    setProfileData(null);
-    setProfileLoading(true);
-    const res = await loadPublicPlayerProfile(member.user_id, fa);
-    setProfileLoading(false);
-    if (res.ok) setProfileData(res.data);
+  function handleOpenProfile(member) {
+    if (!member?.user_id) return;
+    setSelectedUserId('');
+    onOpenPlayerProfile?.(member.user_id);
   }
 
   async function handleCreateFamily(e) {
@@ -524,34 +516,6 @@ export default function FamilyPanel({ open, onClose, session, fa = true, onFamil
         </div>
       )}
 
-      {/* Public Player Profile Popup (respects privacy flags) */}
-      {profileTarget && (
-        <div className="nx-submodal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setProfileTarget(null); }}>
-          <div className="nx-submodal-card" dir={fa ? 'rtl' : 'ltr'}>
-            <div className="nx-submodal-head">
-              <h3>{fa ? `پروفایل: ${profileTarget.full_name || profileTarget.username}` : profileTarget.username}</h3>
-              <button type="button" className="nx-submodal-close" onClick={() => setProfileTarget(null)}>×</button>
-            </div>
-            {profileLoading ? (
-              <p className="nx-submodal-hint">{fa ? 'در حال دریافت اطلاعات…' : 'Loading…'}</p>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 11.5 }}>
-                <span>{fa ? `نام کاربری: ${profileData?.username || profileTarget.username}` : `Username: ${profileTarget.username}`}</span>
-                <span>{fa ? `سطح: ${formatMoney(profileData?.level || profileTarget.level || 1, true)}` : `Level: ${profileTarget.level || 1}`}</span>
-                <span>{fa ? `شغل اول: ${profileTarget.primary_job || 'بیکار'}` : `Primary Job: ${profileTarget.primary_job || 'None'}`}</span>
-                <span>{fa ? `رتبه در فمیلی: ${getFamilyRoleMeta(profileTarget.role).labelFa}` : getFamilyRoleMeta(profileTarget.role).labelEn}</span>
-                {profileData?.show_resume_public ? (
-                  <span style={{ color: '#93c5fd' }}>
-                    {fa ? `مدارک: ${(profileData.degrees || []).length} · گواهینامه‌ها: ${(profileData.certificates || []).length}` : 'Resume visible'}
-                  </span>
-                ) : (
-                  <span style={{ color: '#94a3b8' }}>{fa ? 'رزومه این بازیکن خصوصی است.' : 'Resume is private.'}</span>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

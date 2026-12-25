@@ -524,3 +524,214 @@ export async function updatePlayerPassword({ currentEmail, currentPassword, newP
     message: fa ? 'رمز عبور با موفقیت تغییر کرد.' : 'Password updated successfully.',
   };
 }
+
+function mapFriendErr(err, fa = true) {
+  const raw = String(err?.message || err || '');
+  const map = {
+    AUTH_REQUIRED: ['ابتدا وارد حساب کاربری خود شوید.', 'Please sign in first.'],
+    PLAYER_NOT_FOUND: ['بازیکن موردنظر یافت نشد.', 'Player not found.'],
+    SELF_REQUEST_NOT_ALLOWED: ['امکان ارسال درخواست دوستی به خودتان وجود ندارد.', 'You cannot add yourself as a friend.'],
+    ALREADY_FRIENDS: ['این بازیکن هم‌اکنون در لیست دوستان شماست.', 'Already friends.'],
+    FRIEND_REQUEST_ALREADY_SENT: ['درخواست دوستی قبلاً ارسال شده و در انتظار پاسخ است.', 'Friend request already sent.'],
+    FRIEND_REQUEST_INCOMING: ['این بازیکن برای شما درخواست دوستی ارسال کرده است.', 'This player already sent you a friend request.'],
+    FRIEND_REQUEST_NOT_FOUND: ['درخواست دوستی یافت نشد.', 'Friend request not found.'],
+    FRIEND_REQUEST_NOT_PENDING: ['این درخواست دیگر در انتظار بررسی نیست.', 'This request is no longer pending.'],
+    FORBIDDEN_FRIEND_ACTION: ['اجازه انجام این عملیات را ندارید.', 'Forbidden action.'],
+  };
+  const key = Object.keys(map).find((k) => raw.includes(k));
+  if (key) return fa ? map[key][0] : map[key][1];
+  const low = raw.toLowerCase();
+  if (low.includes('could not find the function') || low.includes('does not exist') || low.includes('schema cache')) {
+    return fa
+      ? 'فایل مایگریشن 20261225120000_public_profile_viewer_and_friends_v1.sql هنوز روی Supabase اجرا نشده است.'
+      : 'Run migration 20261225120000_public_profile_viewer_and_friends_v1.sql in Supabase first.';
+  }
+  return raw || (fa ? 'خطا در ارتباط با سرور.' : 'Server error.');
+}
+
+/**
+ * Load another player's profile exclusively via privacy-enforced RPC.
+ * Never reads auth email, wallet balances, safe contents, or hidden resume/job rows.
+ */
+export async function loadPublicProfileData(targetUserId, fa = true) {
+  if (!supabase || !targetUserId) {
+    return {
+      ok: false,
+      error: fa ? 'شناسه بازیکن معتبر نیست.' : 'Invalid player identifier.',
+      profile: null,
+      degrees: [],
+      degreesReady: false,
+      certificates: [],
+      certificatesReady: false,
+      currentJob: null,
+      pastJobs: [],
+      jobHistoryReady: false,
+      isSelf: false,
+      friendshipStatus: 'none',
+      friendshipId: null,
+    };
+  }
+
+  const { data: row, error } = await supabase.rpc('get_public_player_profile_v1', {
+    p_target_user_id: targetUserId,
+  });
+
+  if (error) {
+    return {
+      ok: false,
+      error: mapFriendErr(error, fa),
+      profile: null,
+      degrees: [],
+      degreesReady: false,
+      certificates: [],
+      certificatesReady: false,
+      currentJob: null,
+      pastJobs: [],
+      jobHistoryReady: false,
+      isSelf: false,
+      friendshipStatus: 'none',
+      friendshipId: null,
+    };
+  }
+
+  if (!row) {
+    return {
+      ok: false,
+      error: fa ? 'پروفایل بازیکن یافت نشد.' : 'Player profile not found.',
+      profile: null,
+      degrees: [],
+      degreesReady: false,
+      certificates: [],
+      certificatesReady: false,
+      currentJob: null,
+      pastJobs: [],
+      jobHistoryReady: false,
+      isSelf: false,
+      friendshipStatus: 'none',
+      friendshipId: null,
+    };
+  }
+
+  const isSelf = Boolean(row.is_self);
+  const showResumePublic = Boolean(row.show_resume_public);
+  const showJobHistoryPublic = Boolean(row.show_job_history_public);
+
+  const xp = Number(row.xp ?? 0) || 0;
+  const level = Number(row.level ?? 1) || 1;
+  const xpForNext = Math.max(100, level * 100);
+  const xpPercent = Math.min(100, Math.max(0, Math.round((xp % xpForNext) / xpForNext * 100)));
+
+  // Defense-in-depth: even if an older server RPC version is live, never expose hidden tabs in client state.
+  const canSeeResume = isSelf || showResumePublic;
+  const canSeeJobs = isSelf || showJobHistoryPublic;
+
+  const degrees = canSeeResume && Array.isArray(row.degrees)
+    ? row.degrees.map((d) => ({
+        code: d.degree_code,
+        issuedAt: d.issued_at,
+        valid: true,
+      }))
+    : [];
+
+  const certificates = canSeeResume && Array.isArray(row.certificates)
+    ? row.certificates.map((c) => ({
+        id: c.id,
+        name: c.certificate_name,
+        issuedAt: c.issued_at,
+        valid: Boolean(c.is_valid),
+      }))
+    : [];
+
+  const jobRows = canSeeJobs && Array.isArray(row.job_history) ? row.job_history : [];
+  const currentJob = jobRows.find((j) => j.is_current) || null;
+  const pastJobs = jobRows.filter((j) => !j.is_current);
+
+  const rawFriendStatus = String(row.friendship_status || 'none');
+  const friendshipStatus = ['self', 'none', 'pending_outgoing', 'pending_incoming', 'friends'].includes(rawFriendStatus)
+    ? rawFriendStatus
+    : 'none';
+
+  return {
+    ok: true,
+    isSelf,
+    friendshipStatus,
+    friendshipId: row.friendship_id || null,
+    profile: {
+      username: row.username || '',
+      fullName: row.full_name || '',
+      avatarUrl: row.avatar_url || null,
+      bankAccountNumber: row.bank_account_number || null,
+      characterAge: row.character_age ?? null,
+      characterGender: row.character_gender || null,
+      joinedAt: row.created_at || null,
+      level,
+      xp,
+      xpForNext,
+      xpPercent,
+      showResumePublic,
+      showJobHistoryPublic,
+      maskedEmail: '',
+      rawEmail: '',
+    },
+    degrees,
+    degreesReady: typeof row.degrees_ready === 'boolean' ? row.degrees_ready : true,
+    certificates,
+    certificatesReady: typeof row.certificates_ready === 'boolean' ? row.certificates_ready : true,
+    currentJob,
+    pastJobs,
+    jobHistoryReady: typeof row.job_history_ready === 'boolean' ? row.job_history_ready : true,
+    schemaExtended: true,
+  };
+}
+
+export async function sendFriendRequest(targetUserId, fa = true) {
+  if (!supabase || !targetUserId) {
+    return { ok: false, error: fa ? 'شناسه بازیکن نامعتبر است.' : 'Invalid player ID.' };
+  }
+  const { data, error } = await supabase.rpc('send_friend_request_v1', {
+    p_target_user_id: targetUserId,
+  });
+  if (error) return { ok: false, error: mapFriendErr(error, fa) };
+  return {
+    ok: true,
+    friendshipId: data?.friendship_id || null,
+    status: data?.status || 'pending_outgoing',
+    message: fa ? 'درخواست دوستی ارسال شد.' : 'Friend request sent.',
+  };
+}
+
+export async function respondFriendRequest(friendshipId, accept, fa = true) {
+  if (!supabase || !friendshipId) {
+    return { ok: false, error: fa ? 'درخواست دوستی نامعتبر است.' : 'Invalid friend request.' };
+  }
+  const { data, error } = await supabase.rpc('respond_friend_request_v1', {
+    p_friendship_id: friendshipId,
+    p_accept: Boolean(accept),
+  });
+  if (error) return { ok: false, error: mapFriendErr(error, fa) };
+  return {
+    ok: true,
+    friendshipId: data?.friendship_id || null,
+    status: data?.status || (accept ? 'friends' : 'none'),
+    message: accept
+      ? (fa ? 'درخواست دوستی پذیرفته شد.' : 'Friend request accepted.')
+      : (fa ? 'درخواست دوستی رد شد.' : 'Friend request declined.'),
+  };
+}
+
+export async function cancelFriendRequest(friendshipId, fa = true) {
+  if (!supabase || !friendshipId) {
+    return { ok: false, error: fa ? 'درخواست دوستی نامعتبر است.' : 'Invalid friend request.' };
+  }
+  const { data, error } = await supabase.rpc('cancel_friend_request_v1', {
+    p_friendship_id: friendshipId,
+  });
+  if (error) return { ok: false, error: mapFriendErr(error, fa) };
+  return {
+    ok: true,
+    friendshipId: null,
+    status: data?.status || 'none',
+    message: fa ? 'درخواست دوستی لغو شد.' : 'Friend request cancelled.',
+  };
+}
+

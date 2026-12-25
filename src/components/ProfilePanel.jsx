@@ -3,14 +3,19 @@ import { supabase } from '../supabaseClient';
 import {
   DEGREE_META,
   JOB_META,
+  cancelFriendRequest,
   checkUsernameAvailability,
   copyToClipboard,
   endReasonLabel,
   formatDurationSince,
   formatJoinDate,
-  updatePlayerGender,
+  genderLabel,
   loadFullProfileData,
+  loadPublicProfileData,
+  respondFriendRequest,
+  sendFriendRequest,
   updatePlayerEmail,
+  updatePlayerGender,
   updatePlayerPassword,
   updatePlayerUsername,
   updatePrivacySetting,
@@ -79,19 +84,25 @@ export default function ProfilePanel({
   onProfileUpdated,
 }) {
   const user = session?.user || null;
+  const normalizedViewedId = viewedUserId ? String(viewedUserId).trim() : '';
+  const isOwnProfile = !normalizedViewedId || Boolean(user?.id && normalizedViewedId === user.id);
+
   const [activeTab, setActiveTab] = useState('personal');
   const [loading, setLoading] = useState(Boolean(user));
   const [data, setData] = useState(null);
+  const [loadError, setLoadError] = useState('');
   const [copyToast, setCopyToast] = useState('');
   const [feedback, setFeedback] = useState(null); // { scope, type, text }
   const [avatarBusy, setAvatarBusy] = useState(false);
-  const [friendAdded, setFriendAdded] = useState(false);
+  const [friendStatus, setFriendStatus] = useState('none'); // none|pending_outgoing|pending_incoming|friends|self
+  const [friendId, setFriendId] = useState(null);
+  const [friendBusy, setFriendBusy] = useState(false);
   const [genderBusy, setGenderBusy] = useState(false);
   const [privacyBusy, setPrivacyBusy] = useState('');
   const fileInputRef = useRef(null);
   const copyTimerRef = useRef(null);
 
-  // Account tab forms
+  // Account tab forms (owner only)
   const [newEmail, setNewEmail] = useState('');
   const [emailBusy, setEmailBusy] = useState(false);
 
@@ -107,18 +118,59 @@ export default function ProfilePanel({
   const [usernameStatus, setUsernameStatus] = useState('idle'); // idle|checking|available|taken|invalid|error
   const [usernameBusy, setUsernameBusy] = useState(false);
 
+  const canMutate = isOwnProfile && Boolean(user?.id) && data?.isSelf !== false;
+
+  // Never allow account tab to stay selected when switching into viewer mode.
+  useEffect(() => {
+    if (!isOwnProfile && activeTab === 'account') {
+      setActiveTab('personal');
+    }
+  }, [isOwnProfile, activeTab]);
+
+  // Reset transient state when switching target profile.
+  useEffect(() => {
+    setActiveTab('personal');
+    setFeedback(null);
+    setCopyToast('');
+    setLoadError('');
+    setFriendStatus(isOwnProfile ? 'self' : 'none');
+    setFriendId(null);
+  }, [normalizedViewedId, isOwnProfile]);
+
   useEffect(() => {
     let alive = true;
     async function load() {
       if (!user?.id) {
         setData(null);
+        setLoadError('');
         setLoading(false);
         return;
       }
       setLoading(true);
-      const res = await loadFullProfileData(user);
+      setLoadError('');
+
+      if (isOwnProfile) {
+        const res = await loadFullProfileData(user);
+        if (!alive) return;
+        setData({ ...res, isSelf: true });
+        setFriendStatus('self');
+        setFriendId(null);
+        setLoading(false);
+        return;
+      }
+
+      const res = await loadPublicProfileData(normalizedViewedId, fa);
       if (!alive) return;
-      setData(res);
+      if (!res.ok) {
+        setData(null);
+        setLoadError(res.error || (fa ? 'دریافت پروفایل ناموفق بود.' : 'Failed to load profile.'));
+        setFriendStatus('none');
+        setFriendId(null);
+      } else {
+        setData(res);
+        setFriendStatus(res.friendshipStatus || 'none');
+        setFriendId(res.friendshipId || null);
+      }
       setLoading(false);
     }
     load();
@@ -126,15 +178,16 @@ export default function ProfilePanel({
       alive = false;
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
-  }, [user?.id]);
+  }, [user?.id, normalizedViewedId, isOwnProfile, fa]);
 
-  // Keep the profile level and XP bar synchronized with live player progress.
+  // Keep the OWNER profile level and XP bar synchronized with live player progress.
+  // Never subscribe when viewing another player's profile.
   useEffect(() => {
-    if (!user?.id || !supabase) return undefined;
+    if (!isOwnProfile || !user?.id || !supabase) return undefined;
     let alive = true;
     const refresh = async () => {
       const latest = await loadFullProfileData(user);
-      if (alive && latest?.profile) setData(latest);
+      if (alive && latest?.profile) setData({ ...latest, isSelf: true });
     };
     const channel = supabase.channel(`profile-xp-${user.id}`)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles', filter: `id=eq.${user.id}` }, refresh)
@@ -142,10 +195,14 @@ export default function ProfilePanel({
     const onFocus = () => refresh();
     window.addEventListener('focus', onFocus);
     return () => { alive = false; window.removeEventListener('focus', onFocus); supabase.removeChannel(channel); };
-  }, [user?.id]);
+  }, [user?.id, isOwnProfile]);
 
-  // Debounced username uniqueness check
+  // Debounced username uniqueness check (owner only).
   useEffect(() => {
+    if (!isOwnProfile) {
+      setUsernameStatus('idle');
+      return undefined;
+    }
     const clean = newUsername.trim();
     const current = data?.profile?.username || '';
     if (!clean || clean.toLowerCase() === current.toLowerCase()) {
@@ -163,7 +220,7 @@ export default function ProfilePanel({
       setUsernameStatus(res.status);
     }, 350);
     return () => clearTimeout(timer);
-  }, [newUsername, data?.profile?.username, user?.id]);
+  }, [newUsername, data?.profile?.username, user?.id, isOwnProfile]);
 
   async function handleCopy(value, key) {
     if (!value) {
@@ -183,7 +240,55 @@ export default function ProfilePanel({
     }
   }
 
+  async function handleSendFriendRequest() {
+    if (isOwnProfile || !user?.id || !normalizedViewedId || friendBusy) return;
+    setFriendBusy(true);
+    setFeedback(null);
+    const res = await sendFriendRequest(normalizedViewedId, fa);
+    setFriendBusy(false);
+    if (!res.ok) {
+      if (String(res.error || '').includes('قبلاً ارسال شده')) setFriendStatus('pending_outgoing');
+      if (String(res.error || '').includes('در لیست دوستان')) setFriendStatus('friends');
+      setFeedback({ scope: 'friend', type: 'error', text: res.error });
+      return;
+    }
+    setFriendStatus(res.status || 'pending_outgoing');
+    setFriendId(res.friendshipId || null);
+    setFeedback({ scope: 'friend', type: 'success', text: res.message });
+  }
+
+  async function handleCancelFriendRequest() {
+    if (isOwnProfile || !friendId || friendBusy) return;
+    setFriendBusy(true);
+    setFeedback(null);
+    const res = await cancelFriendRequest(friendId, fa);
+    setFriendBusy(false);
+    if (!res.ok) {
+      setFeedback({ scope: 'friend', type: 'error', text: res.error });
+      return;
+    }
+    setFriendStatus('none');
+    setFriendId(null);
+    setFeedback({ scope: 'friend', type: 'success', text: res.message });
+  }
+
+  async function handleRespondFriendRequest(accept) {
+    if (isOwnProfile || !friendId || friendBusy) return;
+    setFriendBusy(true);
+    setFeedback(null);
+    const res = await respondFriendRequest(friendId, accept, fa);
+    setFriendBusy(false);
+    if (!res.ok) {
+      setFeedback({ scope: 'friend', type: 'error', text: res.error });
+      return;
+    }
+    setFriendStatus(res.status || (accept ? 'friends' : 'none'));
+    setFriendId(accept ? (res.friendshipId || friendId) : null);
+    setFeedback({ scope: 'friend', type: 'success', text: res.message });
+  }
+
   async function handleAvatarChange(event) {
+    if (!canMutate) return;
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file || !user?.id || avatarBusy) return;
@@ -204,7 +309,7 @@ export default function ProfilePanel({
   }
 
   async function handleGenderChange(nextGender) {
-    if (!user?.id || genderBusy || !['male', 'female'].includes(nextGender)) return;
+    if (!canMutate || !user?.id || genderBusy || !['male', 'female'].includes(nextGender)) return;
     setGenderBusy(true);
     setFeedback(null);
     const res = await updatePlayerGender(user.id, nextGender, fa);
@@ -218,7 +323,7 @@ export default function ProfilePanel({
   }
 
   async function handlePrivacyToggle(field) {
-    if (!user?.id || !data?.profile || privacyBusy) return;
+    if (!canMutate || !user?.id || !data?.profile || privacyBusy) return;
     const key = field === 'resume' ? 'show_resume_public' : 'show_job_history_public';
     const prop = field === 'resume' ? 'showResumePublic' : 'showJobHistoryPublic';
     const nextVal = !data.profile[prop];
@@ -239,7 +344,7 @@ export default function ProfilePanel({
 
   async function handleEmailSubmit(e) {
     e.preventDefault();
-    if (emailBusy) return;
+    if (!canMutate || emailBusy) return;
     setEmailBusy(true);
     setFeedback(null);
     const res = await updatePlayerEmail(newEmail, fa);
@@ -254,7 +359,7 @@ export default function ProfilePanel({
 
   async function handlePasswordSubmit(e) {
     e.preventDefault();
-    if (pwBusy) return;
+    if (!canMutate || pwBusy) return;
     setPwBusy(true);
     setFeedback(null);
     const res = await updatePlayerPassword({
@@ -276,7 +381,7 @@ export default function ProfilePanel({
 
   async function handleUsernameSubmit(e) {
     e.preventDefault();
-    if (!user?.id || usernameBusy) return;
+    if (!canMutate || !user?.id || usernameBusy) return;
     setUsernameBusy(true);
     setFeedback(null);
     const res = await updatePlayerUsername(user.id, newUsername, fa);
@@ -296,19 +401,32 @@ export default function ProfilePanel({
   }
 
   const profile = data?.profile || null;
-  const tabs = [
-    { id: 'personal', label: fa ? 'اطلاعات شخصی' : 'Personal' },
-    { id: 'resume', label: fa ? 'رزومه' : 'Resume' },
-    { id: 'jobs', label: fa ? 'سابقه شغلی' : 'Job History' },
-    { id: 'account', label: fa ? 'حساب کاربری' : 'Account' },
-  ];
+  const tabs = isOwnProfile
+    ? [
+        { id: 'personal', label: fa ? 'اطلاعات شخصی' : 'Personal' },
+        { id: 'resume', label: fa ? 'رزومه' : 'Resume' },
+        { id: 'jobs', label: fa ? 'سابقه شغلی' : 'Job History' },
+        { id: 'account', label: fa ? 'حساب کاربری' : 'Account' },
+      ]
+    : [
+        { id: 'personal', label: fa ? 'اطلاعات شخصی' : 'Personal' },
+        { id: 'resume', label: fa ? 'رزومه' : 'Resume' },
+        { id: 'jobs', label: fa ? 'سابقه شغلی' : 'Job History' },
+      ];
 
   const displayUsername = profile?.username || '';
   const bankAcc = profile?.bankAccountNumber || '';
+  const canViewResume = isOwnProfile || Boolean(profile?.showResumePublic);
+  const canViewJobs = isOwnProfile || Boolean(profile?.showJobHistoryPublic);
+  const formatJobTitle = (j, m) => (
+    fa
+      ? ((j.job_title && j.job_title !== j.job_id) ? j.job_title : (m.titleFa || j.job_title))
+      : (m.titleEn || j.job_title)
+  );
 
   return (
     <div
-      className="nx-prof-overlay"
+      className={`nx-prof-overlay ${isOwnProfile ? '' : 'is-viewer'}`}
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose?.(); }}
       role="presentation"
     >
@@ -316,7 +434,7 @@ export default function ProfilePanel({
         className="nx-prof-panel"
         role="dialog"
         aria-modal="true"
-        aria-label={fa ? 'پنل پروفایل بازیکن' : 'Player profile'}
+        aria-label={isOwnProfile ? (fa ? 'پنل پروفایل بازیکن' : 'Player profile') : (fa ? 'مشاهده پروفایل بازیکن' : 'View player profile')}
         dir={fa ? 'rtl' : 'ltr'}
       >
         {/* Toast notification for clipboard copy */}
@@ -326,7 +444,7 @@ export default function ProfilePanel({
 
         {/* Header */}
         <header className="nx-prof-head">
-          <div className="nx-prof-avatar-box">
+          <div className="nx-prof-avatar-box" style={isOwnProfile ? undefined : { marginBottom: 0 }}>
             <div className="nx-prof-avatar">
               {profile?.avatarUrl ? (
                 <img src={profile.avatarUrl} alt={displayUsername || 'Avatar'} />
@@ -334,7 +452,7 @@ export default function ProfilePanel({
                 <DefaultAvatarSvg />
               )}
             </div>
-            {user && (
+            {canMutate && (
               <>
                 <input
                   ref={fileInputRef}
@@ -358,19 +476,14 @@ export default function ProfilePanel({
                 </button>
               </>
             )}
-            {user && viewedUserId && viewedUserId !== user.id && (
-              <button type="button" className={`nx-prof-friend-btn ${friendAdded ? 'is-added' : ''}`} onClick={() => setFriendAdded(true)} disabled={friendAdded}>
-                {friendAdded ? (fa ? 'دوست شما' : 'Your Friend') : (fa ? 'افزودن به دوستان' : 'Add Friend')}
-              </button>
-            )}
           </div>
 
           <div className="nx-prof-identity">
             <div className="nx-prof-name-row">
-              <h2>{user ? (displayUsername || '—') : (fa ? 'حساب مهمان' : 'Guest')}</h2>
-              {user && (
+              <h2>{user ? (displayUsername || (loading ? '…' : '—')) : (fa ? 'حساب مهمان' : 'Guest')}</h2>
+              {user && profile && (
                 <span className="nx-prof-lvl-pill">
-                  {fa ? `سطح ${Number(profile?.level || 1).toLocaleString('fa-IR')}` : `LVL ${profile?.level || 1}`}
+                  {fa ? `سطح ${Number(profile.level || 1).toLocaleString('fa-IR')}` : `LVL ${profile.level || 1}`}
                 </span>
               )}
             </div>
@@ -394,14 +507,14 @@ export default function ProfilePanel({
           </button>
         </header>
 
-        {feedback?.scope === 'header' && (
+        {canMutate && feedback?.scope === 'header' && (
           <div className={`nx-prof-msg ${feedback.type === 'success' ? 'is-ok' : 'is-err'}`} role="status">
             {feedback.text}
           </div>
         )}
 
-        {/* 4 Horizontal Tabs */}
-        <nav className="nx-prof-tabs" aria-label={fa ? 'بخش‌های پروفایل' : 'Profile sections'}>
+        {/* Horizontal Tabs: 4 for owner, strictly 3 for viewer */}
+        <nav className={`nx-prof-tabs ${isOwnProfile ? '' : 'is-three'}`} aria-label={fa ? 'بخش‌های پروفایل' : 'Profile sections'}>
           {tabs.map((t) => (
             <button
               key={t.id}
@@ -419,22 +532,33 @@ export default function ProfilePanel({
           {!user ? (
             <div className="nx-prof-empty">
               {fa
-                ? 'برای مشاهده اطلاعات واقعی پروفایل، رزومه، سابقه شغلی و تنظیمات حساب، ابتدا وارد حساب کاربری خود شوید.'
-                : 'Sign in to view your real profile, resume, job history, and account settings.'}
+                ? 'برای مشاهده اطلاعات واقعی پروفایل، ابتدا وارد حساب کاربری خود شوید.'
+                : 'Sign in to view player profiles.'}
             </div>
           ) : loading ? (
             <div className="nx-prof-empty">{fa ? 'در حال دریافت اطلاعات پروفایل…' : 'Loading profile…'}</div>
+          ) : !isOwnProfile && loadError ? (
+            <div className="nx-prof-empty">{loadError}</div>
           ) : activeTab === 'personal' ? (
             <div className="nx-prof-personal">
-              {feedback?.scope === 'gender' && <div className={`nx-prof-msg ${feedback.type === 'success' ? 'is-ok' : 'is-err'}`} role="status">{feedback.text}</div>}
+              {canMutate && feedback?.scope === 'gender' && (
+                <div className={`nx-prof-msg ${feedback.type === 'success' ? 'is-ok' : 'is-err'}`} role="status">{feedback.text}</div>
+              )}
+              {!isOwnProfile && feedback?.scope === 'friend' && (
+                <div className={`nx-prof-msg ${feedback.type === 'success' ? 'is-ok' : 'is-err'}`} role="status">{feedback.text}</div>
+              )}
               <div className="nx-prof-info-grid">
                 <div className="nx-prof-field">
                   <small>{fa ? 'جنسیت کاراکتر' : 'Character Gender'}</small>
-                  <select value={profile?.characterGender || ''} disabled={genderBusy} onChange={(e) => handleGenderChange(e.target.value)}>
-                    <option value="">{fa ? 'انتخاب جنسیت' : 'Select gender'}</option>
-                    <option value="male">{fa ? 'مرد' : 'Male'}</option>
-                    <option value="female">{fa ? 'زن' : 'Female'}</option>
-                  </select>
+                  {canMutate ? (
+                    <select value={profile?.characterGender || ''} disabled={genderBusy} onChange={(e) => handleGenderChange(e.target.value)}>
+                      <option value="">{fa ? 'انتخاب جنسیت' : 'Select gender'}</option>
+                      <option value="male">{fa ? 'مرد' : 'Male'}</option>
+                      <option value="female">{fa ? 'زن' : 'Female'}</option>
+                    </select>
+                  ) : (
+                    <strong>{genderLabel(profile?.characterGender, fa)}</strong>
+                  )}
                 </div>
 
                 <div className="nx-prof-field">
@@ -480,156 +604,251 @@ export default function ProfilePanel({
                 </div>
               </div>
 
+              {!isOwnProfile && user?.id && (
+                <div className="nx-prof-viewer-friend-row">
+                  <div className="nx-prof-viewer-friend-info">
+                    <span aria-hidden="true">🤝</span>
+                    <span>
+                      {friendStatus === 'friends'
+                        ? (fa ? 'شما و این بازیکن دوست هستید.' : 'You are friends with this player.')
+                        : friendStatus === 'pending_outgoing'
+                          ? (fa ? 'درخواست دوستی ارسال شده و در انتظار پاسخ است.' : 'Friend request sent and awaiting response.')
+                          : friendStatus === 'pending_incoming'
+                            ? (fa ? 'این بازیکن برای شما درخواست دوستی ارسال کرده است.' : 'This player sent you a friend request.')
+                            : (fa ? 'این بازیکن را به لیست دوستان خود اضافه کنید.' : 'Add this player to your friends list.')}
+                    </span>
+                  </div>
+                  <div className="nx-prof-viewer-friend-actions">
+                    {friendStatus === 'friends' ? (
+                      <button type="button" className="nx-prof-action-btn is-friends" disabled>
+                        {fa ? 'دوست شما ✓' : 'Friends ✓'}
+                      </button>
+                    ) : friendStatus === 'pending_outgoing' ? (
+                      <>
+                        <button type="button" className="nx-prof-action-btn is-pending" disabled>
+                          {fa ? 'درخواست ارسال شد' : 'Request Sent'}
+                        </button>
+                        <button
+                          type="button"
+                          className="nx-prof-action-btn is-danger"
+                          disabled={friendBusy}
+                          onClick={handleCancelFriendRequest}
+                        >
+                          {friendBusy ? '…' : (fa ? 'لغو درخواست' : 'Cancel')}
+                        </button>
+                      </>
+                    ) : friendStatus === 'pending_incoming' ? (
+                      <>
+                        <button
+                          type="button"
+                          className="nx-prof-action-btn"
+                          disabled={friendBusy}
+                          onClick={() => handleRespondFriendRequest(true)}
+                        >
+                          {friendBusy ? '…' : (fa ? 'پذیرش درخواست' : 'Accept')}
+                        </button>
+                        <button
+                          type="button"
+                          className="nx-prof-action-btn is-danger"
+                          disabled={friendBusy}
+                          onClick={() => handleRespondFriendRequest(false)}
+                        >
+                          {fa ? 'رد' : 'Decline'}
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        className="nx-prof-action-btn"
+                        disabled={friendBusy}
+                        onClick={handleSendFriendRequest}
+                      >
+                        {friendBusy ? '…' : (fa ? 'افزودن به دوستان' : 'Add Friend')}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           ) : activeTab === 'resume' ? (
             <div className="nx-prof-stack">
-              <div className="nx-prof-toggle-bar">
-                <span>{fa ? 'نمایش رزومه برای سایر بازیکنان' : 'Show resume to other players'}</span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={Boolean(profile?.showResumePublic)}
-                  disabled={privacyBusy === 'resume'}
-                  className={`nx-prof-switch ${profile?.showResumePublic ? 'is-on' : ''}`}
-                  onClick={() => handlePrivacyToggle('resume')}
-                >
-                  <i />
-                </button>
-              </div>
-              {feedback?.scope === 'resume' && (
+              {canMutate && (
+                <div className="nx-prof-toggle-bar">
+                  <span>{fa ? 'نمایش رزومه برای سایر بازیکنان' : 'Show resume to other players'}</span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={Boolean(profile?.showResumePublic)}
+                    disabled={privacyBusy === 'resume'}
+                    className={`nx-prof-switch ${profile?.showResumePublic ? 'is-on' : ''}`}
+                    onClick={() => handlePrivacyToggle('resume')}
+                  >
+                    <i />
+                  </button>
+                </div>
+              )}
+              {canMutate && feedback?.scope === 'resume' && (
                 <div className={`nx-prof-msg ${feedback.type === 'success' ? 'is-ok' : 'is-err'}`} role="status">
                   {feedback.text}
                 </div>
               )}
 
-              <div className="nx-prof-section">
-                <h3>{fa ? 'مدارک تحصیلی' : 'Educational Degrees'}</h3>
-                {!data?.degreesReady ? (
-                  <p className="nx-prof-note">{fa ? 'جدول مدارک تحصیلی هنوز روی سرور فعال نشده است.' : 'Degrees table is not yet active on the server.'}</p>
-                ) : data.degrees.length === 0 ? (
-                  <p className="nx-prof-note">{fa ? 'هنوز مدرک تحصیلی برای این حساب ثبت نشده است.' : 'No degrees registered yet.'}</p>
-                ) : (
-                  <div className="nx-prof-list">
-                    {data.degrees.map((d, i) => {
-                      const m = DEGREE_META[d.code] || { nameFa: d.code, nameEn: d.code, fieldFa: '—', fieldEn: '—', levelFa: '—', levelEn: '—' };
-                      return (
-                        <article className="nx-prof-item" key={`${d.code}-${i}`}>
-                          <div className="nx-prof-item-main">
-                            <b>{fa ? m.nameFa : m.nameEn}</b>
-                            <small>{fa ? `${m.fieldFa} · مقطع: ${m.levelFa}` : `${m.fieldEn} · ${m.levelEn}`}</small>
-                          </div>
-                          <span className={`nx-prof-status ${d.valid ? 'is-ok' : 'is-err'}`}>
-                            {d.valid ? (fa ? 'معتبر ✓' : 'Valid ✓') : (fa ? 'نامعتبر' : 'Invalid')}
-                          </span>
-                        </article>
-                      );
-                    })}
+              {!canViewResume ? (
+                <div className="nx-prof-privacy-lock" role="status">
+                  <span aria-hidden="true">🔒</span>
+                  <p style={{ margin: 0 }}>
+                    {fa
+                      ? 'این بازیکن نمایش رزومه خود را برای سایر بازیکنان غیرفعال کرده است.'
+                      : 'This player has hidden their resume from other players.'}
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div className="nx-prof-section">
+                    <h3>{fa ? 'مدارک تحصیلی' : 'Educational Degrees'}</h3>
+                    {!data?.degreesReady ? (
+                      <p className="nx-prof-note">{fa ? 'جدول مدارک تحصیلی هنوز روی سرور فعال نشده است.' : 'Degrees table is not yet active on the server.'}</p>
+                    ) : data.degrees.length === 0 ? (
+                      <p className="nx-prof-note">{fa ? 'هنوز مدرک تحصیلی برای این حساب ثبت نشده است.' : 'No degrees registered yet.'}</p>
+                    ) : (
+                      <div className="nx-prof-list">
+                        {data.degrees.map((d, i) => {
+                          const m = DEGREE_META[d.code] || { nameFa: d.code, nameEn: d.code, fieldFa: '—', fieldEn: '—', levelFa: '—', levelEn: '—' };
+                          return (
+                            <article className="nx-prof-item" key={`${d.code}-${i}`}>
+                              <div className="nx-prof-item-main">
+                                <b>{fa ? m.nameFa : m.nameEn}</b>
+                                <small>{fa ? `${m.fieldFa} · مقطع: ${m.levelFa}` : `${m.fieldEn} · ${m.levelEn}`}</small>
+                              </div>
+                              <span className={`nx-prof-status ${d.valid ? 'is-ok' : 'is-err'}`}>
+                                {d.valid ? (fa ? 'معتبر ✓' : 'Valid ✓') : (fa ? 'نامعتبر' : 'Invalid')}
+                              </span>
+                            </article>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
 
-              <div className="nx-prof-section">
-                <h3>{fa ? 'گواهینامه‌ها' : 'Certificates & Licenses'}</h3>
-                {!data?.certificatesReady ? (
-                  <p className="nx-prof-note">{fa ? 'جدول گواهینامه‌ها هنوز روی سرور فعال نشده است.' : 'Certificates table is not yet active on the server.'}</p>
-                ) : data.certificates.length === 0 ? (
-                  <p className="nx-prof-note">{fa ? 'هنوز گواهینامه‌ای برای این حساب ثبت نشده است.' : 'No certificates registered yet.'}</p>
-                ) : (
-                  <div className="nx-prof-list">
-                    {data.certificates.map((c) => (
-                      <article className="nx-prof-item" key={c.id}>
-                        <div className="nx-prof-item-main">
-                          <b>{c.name}</b>
-                          <small>{fa ? `تاریخ دریافت: ${formatJoinDate(c.issuedAt, true)}` : `Issued: ${formatJoinDate(c.issuedAt, false)}`}</small>
-                        </div>
-                        <span className={`nx-prof-status ${c.valid ? 'is-ok' : 'is-err'}`}>
-                          {c.valid ? (fa ? 'معتبر ✓' : 'Valid ✓') : (fa ? 'منقضی' : 'Expired')}
-                        </span>
-                      </article>
-                    ))}
+                  <div className="nx-prof-section">
+                    <h3>{fa ? 'گواهینامه‌ها' : 'Certificates & Licenses'}</h3>
+                    {!data?.certificatesReady ? (
+                      <p className="nx-prof-note">{fa ? 'جدول گواهینامه‌ها هنوز روی سرور فعال نشده است.' : 'Certificates table is not yet active on the server.'}</p>
+                    ) : data.certificates.length === 0 ? (
+                      <p className="nx-prof-note">{fa ? 'هنوز گواهینامه‌ای برای این حساب ثبت نشده است.' : 'No certificates registered yet.'}</p>
+                    ) : (
+                      <div className="nx-prof-list">
+                        {data.certificates.map((c) => (
+                          <article className="nx-prof-item" key={c.id}>
+                            <div className="nx-prof-item-main">
+                              <b>{c.name}</b>
+                              <small>{fa ? `تاریخ دریافت: ${formatJoinDate(c.issuedAt, true)}` : `Issued: ${formatJoinDate(c.issuedAt, false)}`}</small>
+                            </div>
+                            <span className={`nx-prof-status ${c.valid ? 'is-ok' : 'is-err'}`}>
+                              {c.valid ? (fa ? 'معتبر ✓' : 'Valid ✓') : (fa ? 'منقضی' : 'Expired')}
+                            </span>
+                          </article>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
+                </>
+              )}
             </div>
           ) : activeTab === 'jobs' ? (
             <div className="nx-prof-stack">
-              <div className="nx-prof-toggle-bar">
-                <span>{fa ? 'نمایش سابقه شغلی برای سایر بازیکنان' : 'Show job history to other players'}</span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={Boolean(profile?.showJobHistoryPublic)}
-                  disabled={privacyBusy === 'jobs'}
-                  className={`nx-prof-switch ${profile?.showJobHistoryPublic ? 'is-on' : ''}`}
-                  onClick={() => handlePrivacyToggle('jobs')}
-                >
-                  <i />
-                </button>
-              </div>
-              {feedback?.scope === 'jobs' && (
+              {canMutate && (
+                <div className="nx-prof-toggle-bar">
+                  <span>{fa ? 'نمایش سابقه شغلی برای سایر بازیکنان' : 'Show job history to other players'}</span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={Boolean(profile?.showJobHistoryPublic)}
+                    disabled={privacyBusy === 'jobs'}
+                    className={`nx-prof-switch ${profile?.showJobHistoryPublic ? 'is-on' : ''}`}
+                    onClick={() => handlePrivacyToggle('jobs')}
+                  >
+                    <i />
+                  </button>
+                </div>
+              )}
+              {canMutate && feedback?.scope === 'jobs' && (
                 <div className={`nx-prof-msg ${feedback.type === 'success' ? 'is-ok' : 'is-err'}`} role="status">
                   {feedback.text}
                 </div>
               )}
 
-              <div className="nx-prof-section">
-                <h3>{fa ? 'شغل فعلی' : 'Current Job'}</h3>
-                {!data?.currentJob ? (
-                  <p className="nx-prof-note">{fa ? 'در حال حاضر شغل فعالی برای این حساب ثبت نشده است.' : 'No active job registered.'}</p>
-                ) : (() => {
-                  const j = data.currentJob;
-                  const m = JOB_META[j.job_id] || { titleFa: j.job_title, titleEn: j.job_title, image: null, icon: j.job_icon || '💼' };
-                  const lvl = Math.min(3, Math.max(1, Number(j.last_level || 1)));
-                  return (
-                    <article className="nx-prof-item is-current">
-                      <div className="nx-prof-job-thumb">
-                        {m.image ? <img src={m.image} alt="" /> : <span>{m.icon}</span>}
-                      </div>
-                      <div className="nx-prof-item-main">
-                        <b>{fa ? (j.job_title || m.titleFa) : m.titleEn}</b>
-                        <small>{fa ? `مدت فعالیت: ${formatDurationSince(j.started_at, null, true)}` : `Duration: ${formatDurationSince(j.started_at, null, false)}`}</small>
-                      </div>
-                      <span className="nx-prof-lvl-badge">{fa ? `لول ${lvl.toLocaleString('fa-IR')}` : `LVL ${lvl}`}</span>
-                    </article>
-                  );
-                })()}
-              </div>
-
-              <div className="nx-prof-section">
-                <h3>{fa ? 'شغل‌های گذشته' : 'Past Jobs'}</h3>
-                {!data?.jobHistoryReady ? (
-                  <p className="nx-prof-note">{fa ? 'جدول سوابق شغلی گذشته هنوز روی سرور فعال نشده است.' : 'Job history table is not yet active on the server.'}</p>
-                ) : data.pastJobs.length === 0 ? (
-                  <p className="nx-prof-note">{fa ? 'سابقه شغل قبلی ثبت نشده است.' : 'No past jobs recorded.'}</p>
-                ) : (
-                  <div className="nx-prof-list">
-                    {data.pastJobs.map((j) => {
+              {!canViewJobs ? (
+                <div className="nx-prof-privacy-lock" role="status">
+                  <span aria-hidden="true">🔒</span>
+                  <p style={{ margin: 0 }}>
+                    {fa
+                      ? 'این بازیکن نمایش سابقه شغلی خود را برای سایر بازیکنان غیرفعال کرده است.'
+                      : 'This player has hidden their job history from other players.'}
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div className="nx-prof-section">
+                    <h3>{fa ? 'شغل فعلی' : 'Current Job'}</h3>
+                    {!data?.currentJob ? (
+                      <p className="nx-prof-note">{fa ? 'در حال حاضر شغل فعالی برای این حساب ثبت نشده است.' : 'No active job registered.'}</p>
+                    ) : (() => {
+                      const j = data.currentJob;
                       const m = JOB_META[j.job_id] || { titleFa: j.job_title, titleEn: j.job_title, image: null, icon: j.job_icon || '💼' };
                       const lvl = Math.min(3, Math.max(1, Number(j.last_level || 1)));
                       return (
-                        <article className="nx-prof-item" key={j.id}>
+                        <article className="nx-prof-item is-current">
                           <div className="nx-prof-job-thumb">
                             {m.image ? <img src={m.image} alt="" /> : <span>{m.icon}</span>}
                           </div>
                           <div className="nx-prof-item-main">
-                            <b>{fa ? (j.job_title || m.titleFa) : m.titleEn}</b>
-                            <small>
-                              {fa
-                                ? `مدت: ${formatDurationSince(j.started_at, j.ended_at, true)} · آخرین سطح: لول ${lvl.toLocaleString('fa-IR')}`
-                                : `${formatDurationSince(j.started_at, j.ended_at, false)} · LVL ${lvl}`}
-                            </small>
+                            <b>{formatJobTitle(j, m)}</b>
+                            <small>{fa ? `مدت فعالیت: ${formatDurationSince(j.started_at, null, true)}` : `Duration: ${formatDurationSince(j.started_at, null, false)}`}</small>
                           </div>
-                          <span className={`nx-prof-status ${j.end_reason === 'dismissed' ? 'is-err' : 'is-neutral'}`}>
-                            {endReasonLabel(j.end_reason, fa)}
-                          </span>
+                          <span className="nx-prof-lvl-badge">{fa ? `لول ${lvl.toLocaleString('fa-IR')}` : `LVL ${lvl}`}</span>
                         </article>
                       );
-                    })}
+                    })()}
                   </div>
-                )}
-              </div>
+
+                  <div className="nx-prof-section">
+                    <h3>{fa ? 'شغل‌های گذشته' : 'Past Jobs'}</h3>
+                    {!data?.jobHistoryReady ? (
+                      <p className="nx-prof-note">{fa ? 'جدول سوابق شغلی گذشته هنوز روی سرور فعال نشده است.' : 'Job history table is not yet active on the server.'}</p>
+                    ) : data.pastJobs.length === 0 ? (
+                      <p className="nx-prof-note">{fa ? 'سابقه شغل قبلی ثبت نشده است.' : 'No past jobs recorded.'}</p>
+                    ) : (
+                      <div className="nx-prof-list">
+                        {data.pastJobs.map((j) => {
+                          const m = JOB_META[j.job_id] || { titleFa: j.job_title, titleEn: j.job_title, image: null, icon: j.job_icon || '💼' };
+                          const lvl = Math.min(3, Math.max(1, Number(j.last_level || 1)));
+                          return (
+                            <article className="nx-prof-item" key={j.id}>
+                              <div className="nx-prof-job-thumb">
+                                {m.image ? <img src={m.image} alt="" /> : <span>{m.icon}</span>}
+                              </div>
+                              <div className="nx-prof-item-main">
+                                <b>{formatJobTitle(j, m)}</b>
+                                <small>
+                                  {fa
+                                    ? `مدت: ${formatDurationSince(j.started_at, j.ended_at, true)} · آخرین سطح: لول ${lvl.toLocaleString('fa-IR')}`
+                                    : `${formatDurationSince(j.started_at, j.ended_at, false)} · LVL ${lvl}`}
+                                </small>
+                              </div>
+                              <span className={`nx-prof-status ${j.end_reason === 'dismissed' ? 'is-err' : 'is-neutral'}`}>
+                                {endReasonLabel(j.end_reason, fa)}
+                              </span>
+                            </article>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
-          ) : (
+          ) : isOwnProfile && activeTab === 'account' ? (
             <div className="nx-prof-account-grid">
               {/* 1. Change Email */}
               <form className="nx-prof-form-card" onSubmit={handleEmailSubmit}>
@@ -752,7 +971,7 @@ export default function ProfilePanel({
                 <button type="button" onClick={onSignOut}>{fa ? 'خروج از حساب کاربری' : 'SIGN OUT OF ACCOUNT'}</button>
               </div>
             </div>
-          )}
+          ) : null}
         </div>
       </section>
     </div>

@@ -670,3 +670,96 @@
   border-color:#fca5a5;
   background:rgba(185,28,28,.58);
 }
+
+/* Shared viewer mode styles — preserves exact same panel design and Glassmorphism */
+.nx-prof-overlay.is-viewer{
+  z-index:1620;
+}
+.nx-prof-tabs.is-three{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.nx-prof-viewer-friend-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:6px;
+  padding:6px 9px;
+  border-radius:10px;
+  background:rgba(10,26,46,.42);
+  border:1px solid rgba(56,189,248,.28);
+}
+.nx-prof-viewer-friend-info{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:8.5px;
+  font-weight:700;
+  color:#d9f0ff;
+}
+.nx-prof-viewer-friend-actions{
+  display:flex;
+  align-items:center;
+  gap:5px;
+}
+.nx-prof-action-btn{
+  height:25px;
+  padding:0 12px;
+  border-radius:8px;
+  border:1px solid rgba(110,218,255,.78);
+  background:linear-gradient(135deg,rgba(14,152,235,.68),rgba(10,82,165,.72));
+  color:#f0f9ff;
+  font-family:'Dana','Estedad',system-ui,sans-serif;
+  font-size:8.5px;
+  font-weight:800;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:filter .14s ease,border-color .14s ease;
+}
+.nx-prof-action-btn:hover:not(:disabled){
+  filter:brightness(1.14);
+}
+.nx-prof-action-btn:disabled{
+  opacity:.6;
+  cursor:not-allowed;
+}
+.nx-prof-action-btn.is-friends{
+  border-color:rgba(52,211,153,.62);
+  background:rgba(6,78,59,.56);
+  color:#bbf7d0;
+  opacity:1;
+  cursor:default;
+}
+.nx-prof-action-btn.is-pending{
+  border-color:rgba(251,191,36,.62);
+  background:rgba(120,53,15,.48);
+  color:#fde68a;
+  opacity:1;
+  cursor:default;
+}
+.nx-prof-action-btn.is-danger{
+  border-color:rgba(248,113,113,.64);
+  background:rgba(153,27,27,.42);
+  color:#fee2e2;
+}
+.nx-prof-privacy-lock{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:22px 14px;
+  border-radius:12px;
+  background:rgba(8,20,36,.42);
+  border:1px solid rgba(56,189,248,.24);
+  text-align:center;
+  color:#cfe5f8;
+  font-size:9.2px;
+  font-weight:700;
+  line-height:1.6;
+}
+.nx-prof-privacy-lock span{
+  font-size:20px;
+  opacity:.85;
+}
+

@@ -7,7 +7,7 @@ import {
   requestJoinFamily,
 } from '../services/socialHubData.js';
 
-export default function FamiliesHubModal({ open, fa = true, onClose, onFamilyUpdated }) {
+export default function FamiliesHubModal({ open, fa = true, onClose, onFamilyUpdated, onOpenPlayerProfile }) {
   const [searchInput, setSearchInput] = useState('');
   const [appliedSearch, setAppliedSearch] = useState('');
   const [illegalOnly, setIllegalOnly] = useState(false);
@@ -151,7 +151,20 @@ export default function FamiliesHubModal({ open, fa = true, onClose, onFamilyUpd
                       )}
                     </div>
                     <div className="nx-hub-meta">
-                      <span>{fa ? 'رهبر:' : 'Leader:'} <strong>{fam.leader_username}</strong></span>
+                      <span>
+                        {fa ? 'رهبر:' : 'Leader:'}{' '}
+                        {fam.leader_id && onOpenPlayerProfile ? (
+                          <button
+                            type="button"
+                            className="nx-inline-user-link"
+                            onClick={() => onOpenPlayerProfile(fam.leader_id)}
+                          >
+                            {fam.leader_username}
+                          </button>
+                        ) : (
+                          <strong>{fam.leader_username}</strong>
+                        )}
+                      </span>
                       <span>
                         {fa ? 'اعضا:' : 'Members:'}{' '}
                         <strong>{formatMoney(fam.member_count, fa)} / {formatMoney(fam.member_capacity, fa)}</strong>
