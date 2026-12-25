@@ -29,6 +29,7 @@ export default function ContactsApp({ userId, fa = true, onBackHome, onOpenProfi
       setNotice({ type: 'warn', text: res.error });
       return;
     }
+    setNotice(null);
     setSummary(res.data);
   }, [search, fa]);
 
