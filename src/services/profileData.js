@@ -366,6 +366,21 @@ export async function uploadPlayerAvatar(userId, file, fa = true) {
   }
 }
 
+export async function updatePlayerGender(userId, gender, fa = true) {
+  if (!supabase || !userId) return { ok: false, error: fa ? 'ابتدا وارد حساب کاربری شوید.' : 'Please sign in first.' };
+  if (!['male', 'female'].includes(gender)) return { ok: false, error: 'INVALID_GENDER' };
+  const profileRes = await supabase.from('profiles')
+    .update({ character_gender: gender, updated_at: new Date().toISOString() })
+    .eq('id', userId);
+  let dbSaved = !profileRes.error;
+  if (profileRes.error && !isMissingColumnOrTableError(profileRes.error)) {
+    return { ok: false, error: profileRes.error.message };
+  }
+  const authRes = await supabase.auth.updateUser({ data: { character_gender: gender } });
+  if (authRes.error && !dbSaved) return { ok: false, error: authRes.error.message };
+  return { ok: true, message: fa ? 'جنسیت کاراکتر ذخیره شد.' : 'Character gender saved.' };
+}
+
 export async function updatePrivacySetting(userId, key, value, fa = true) {
   if (!supabase || !userId) {
     return { ok: false, error: fa ? 'ابتدا وارد حساب کاربری شوید.' : 'Please sign in first.' };
