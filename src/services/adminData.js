@@ -12,7 +12,7 @@ export async function pingPlayerPresence() {
     const label = /mobile|iphone|android/i.test(navigator.userAgent || '') ? 'mobile' : 'desktop';
     await supabase.rpc('ping_player_presence_v1', { p_device_label: label });
   } catch {
-    // Non-blocking heartbeat before migration is applied
+    // Non-blocking heartbeat; presence failures must not block gameplay
   }
 }
 
@@ -36,8 +36,8 @@ function mapAdminError(error, fa = true) {
   if (key) return fa ? mapFa[key] : key;
   if (raw.toLowerCase().includes('could not find the function') || raw.toLowerCase().includes('does not exist')) {
     return fa
-      ? 'زیرساخت سروری این بخش هنوز روی Supabase اجرا نشده است (migration پنل ادمین را اجرا کنید).'
-      : 'Admin RPC/table not yet migrated on Supabase.';
+      ? 'عملیات مدیریتی موردنیاز از API دیتابیس در دسترس نیست؛ وضعیت RPCها، مجوزها و schema cache را بررسی کنید.'
+      : 'Required admin RPC or table is unavailable through the API. Verify database permissions and the PostgREST schema cache.';
   }
   return raw || (fa ? 'خطای نامشخص در ارتباط با سرور' : 'Unknown server error');
 }
@@ -86,7 +86,7 @@ export async function fetchDashboardStats() {
   const { data, error } = await supabase.rpc('admin_get_dashboard_stats_v1');
   if (!error && data) return { data, error: null };
 
-  // Safe read-only fallback against existing tables when admin migration hasn't run yet.
+  // Safe read-only fallback when the admin dashboard RPC is unavailable.
   const [pCnt, fCnt, uCnt, vCnt, wRows] = await Promise.all([
     supabase.from('profiles').select('id', { count: 'exact', head: true }),
     supabase.from('families').select('id', { count: 'exact', head: true }),
@@ -125,7 +125,7 @@ export async function searchAdminPlayers(query = '', limit = 40) {
   });
   if (!error && data) return { players: data.players || [], error: null };
 
-  // Safe fallback against existing profiles table before migration is applied
+  // Safe fallback against the existing profiles table when the admin search RPC is unavailable
   const clean = String(query || '').trim();
   let q = supabase.from('profiles').select('id,username,created_at').order('created_at', { ascending: false }).limit(limit);
   if (clean) q = q.ilike('username', `%${clean}%`);
