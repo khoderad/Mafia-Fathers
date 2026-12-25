@@ -39,18 +39,9 @@ update public.family_join_requests
 set user_id = requester_id
 where user_id is null and requester_id is not null;
 
-do $
-begin
-  if not exists (
-    select 1 from pg_constraint
-    where conrelid = 'public.family_join_requests'::regclass
-      and conname = 'family_join_requests_user_id_fkey'
-  ) then
-    alter table public.family_join_requests
-      add constraint family_join_requests_user_id_fkey
-      foreign key (user_id) references auth.users(id) on delete cascade;
-  end if;
-end $;
+alter table public.family_join_requests
+  add constraint family_join_requests_user_id_fkey
+  foreign key (user_id) references auth.users(id) on delete cascade;
 
 create or replace function public._sync_family_join_request_user_columns_v1()
 returns trigger
