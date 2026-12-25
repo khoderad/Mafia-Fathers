@@ -8,6 +8,7 @@ import {
   formatDurationSince,
   formatJoinDate,
   genderLabel,
+  updatePlayerGender,
   loadFullProfileData,
   updatePlayerEmail,
   updatePlayerPassword,
@@ -83,6 +84,8 @@ export default function ProfilePanel({
   const [copyToast, setCopyToast] = useState('');
   const [feedback, setFeedback] = useState(null); // { scope, type, text }
   const [avatarBusy, setAvatarBusy] = useState(false);
+  const [friendAdded, setFriendAdded] = useState(false);
+  const [genderBusy, setGenderBusy] = useState(false);
   const [privacyBusy, setPrivacyBusy] = useState('');
   const fileInputRef = useRef(null);
   const copyTimerRef = useRef(null);
@@ -122,6 +125,22 @@ export default function ProfilePanel({
       alive = false;
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
+  }, [user?.id]);
+
+  // Keep the profile level and XP bar synchronized with live player progress.
+  useEffect(() => {
+    if (!user?.id || !supabase) return undefined;
+    let alive = true;
+    const refresh = async () => {
+      const latest = await loadFullProfileData(user);
+      if (alive && latest?.profile) setData(latest);
+    };
+    const channel = supabase.channel(`profile-xp-${user.id}`)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles', filter: `id=eq.${user.id}` }, refresh)
+      .subscribe();
+    const onFocus = () => refresh();
+    window.addEventListener('focus', onFocus);
+    return () => { alive = false; window.removeEventListener('focus', onFocus); supabase.removeChannel(channel); };
   }, [user?.id]);
 
   // Debounced username uniqueness check
@@ -181,6 +200,20 @@ export default function ProfilePanel({
     } : prev);
     onProfileUpdated?.({ avatar_url: res.avatarUrl });
     setFeedback({ scope: 'header', type: 'success', text: res.message });
+  }
+
+  async function handleGenderChange(nextGender) {
+    if (!user?.id || genderBusy || !['male', 'female'].includes(nextGender)) return;
+    setGenderBusy(true);
+    setFeedback(null);
+    const res = await updatePlayerGender(user.id, nextGender, fa);
+    setGenderBusy(false);
+    if (!res.ok) {
+      setFeedback({ scope: 'gender', type: 'error', text: res.error });
+      return;
+    }
+    setData((prev) => prev ? { ...prev, profile: { ...prev.profile, characterGender: nextGender } } : prev);
+    setFeedback({ scope: 'gender', type: 'success', text: res.message });
   }
 
   async function handlePrivacyToggle(field) {
@@ -325,11 +358,16 @@ export default function ProfilePanel({
                 </button>
               </>
             )}
+            {user && (
+              <button type="button" className={`nx-prof-friend-btn ${friendAdded ? 'is-added' : ''}`} onClick={() => setFriendAdded(true)} disabled={friendAdded}>
+                {friendAdded ? (fa ? 'دوست شما' : 'Your Friend') : (fa ? 'افزودن به دوستان' : 'Add Friend')}
+              </button>
+            )}
           </div>
 
           <div className="nx-prof-identity">
             <div className="nx-prof-name-row">
-              <h2>{user ? (profile?.fullName || displayUsername || '—') : (fa ? 'حساب مهمان' : 'Guest')}</h2>
+              <h2>{user ? (displayUsername || '—') : (fa ? 'حساب مهمان' : 'Guest')}</h2>
               {user && (
                 <span className="nx-prof-lvl-pill">
                   {fa ? `سطح ${Number(profile?.level || 1).toLocaleString('fa-IR')}` : `LVL ${profile?.level || 1}`}
@@ -420,54 +458,15 @@ export default function ProfilePanel({
             <div className="nx-prof-empty">{fa ? 'در حال دریافت اطلاعات پروفایل…' : 'Loading profile…'}</div>
           ) : activeTab === 'personal' ? (
             <div className="nx-prof-personal">
+              {feedback?.scope === 'gender' && <div className={`nx-prof-msg ${feedback.type === 'success' ? 'is-ok' : 'is-err'}`} role="status">{feedback.text}</div>}
               <div className="nx-prof-info-grid">
                 <div className="nx-prof-field">
-                  <small>{fa ? 'نام و نام خانوادگی' : 'Full Name'}</small>
-                  <strong>{displayName}</strong>
-                </div>
-
-                <div className="nx-prof-field">
-                  <small>{fa ? 'نام کاربری' : 'Username'}</small>
-                  <div className="nx-prof-field-val" dir="ltr">
-                    <strong>{displayUsername || '—'}</strong>
-                    <button
-                      type="button"
-                      className="nx-prof-copy-btn"
-                      onClick={() => handleCopy(displayUsername, 'username-tab')}
-                      aria-label={fa ? 'کپی نام کاربری' : 'Copy username'}
-                    >
-                      <CopyIcon />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="nx-prof-field">
-                  <small>{fa ? 'شماره حساب بانکی (۶ رقمی)' : 'Bank Account (6-digit)'}</small>
-                  <div className="nx-prof-field-val" dir="ltr">
-                    <strong>{bankAcc || (fa ? 'در انتظار migration' : 'Not assigned')}</strong>
-                    <button
-                      type="button"
-                      className="nx-prof-copy-btn"
-                      onClick={() => handleCopy(bankAcc, 'bank-tab')}
-                      aria-label={fa ? 'کپی شماره حساب بانکی' : 'Copy bank account'}
-                    >
-                      <CopyIcon />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="nx-prof-field">
-                  <small>{fa ? 'سن کاراکتر' : 'Character Age'}</small>
-                  <strong>
-                    {profile?.characterAge != null
-                      ? (fa ? `${Number(profile.characterAge).toLocaleString('fa-IR')} سال` : `${profile.characterAge}`)
-                      : (fa ? 'ثبت نشده' : 'Not set')}
-                  </strong>
-                </div>
-
-                <div className="nx-prof-field">
                   <small>{fa ? 'جنسیت کاراکتر' : 'Character Gender'}</small>
-                  <strong>{genderLabel(profile?.characterGender, fa)}</strong>
+                  <select value={profile?.characterGender || ''} disabled={genderBusy} onChange={(e) => handleGenderChange(e.target.value)}>
+                    <option value="">{fa ? 'انتخاب جنسیت' : 'Select gender'}</option>
+                    <option value="male">{fa ? 'مرد' : 'Male'}</option>
+                    <option value="female">{fa ? 'زن' : 'Female'}</option>
+                  </select>
                 </div>
 
                 <div className="nx-prof-field">
@@ -481,11 +480,6 @@ export default function ProfilePanel({
                 </div>
               </div>
 
-              <div className="nx-prof-signout-row">
-                <button type="button" className="nx-prof-signout-btn" onClick={onSignOut}>
-                  {fa ? 'خروج' : 'SIGN OUT'}
-                </button>
-              </div>
             </div>
           ) : activeTab === 'resume' ? (
             <div className="nx-prof-stack">
@@ -754,6 +748,9 @@ export default function ProfilePanel({
                   {pwBusy ? (fa ? 'در حال تغییر…' : 'Updating…') : (fa ? 'تغییر رمز عبور' : 'UPDATE PASSWORD')}
                 </button>
               </form>
+              <div className="nx-prof-account-signout">
+                <button type="button" onClick={onSignOut}>{fa ? 'خروج از حساب کاربری' : 'SIGN OUT OF ACCOUNT'}</button>
+              </div>
             </div>
           )}
         </div>
