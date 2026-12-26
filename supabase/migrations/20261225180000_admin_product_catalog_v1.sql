@@ -55,6 +55,7 @@ as $function$
     or public.has_admin_permission('economy');
 $function$;
 revoke all on function public._is_product_admin_v1() from public, anon, authenticated;
+grant execute on function public._is_product_admin_v1() to authenticated;
 
 drop policy if exists business_products_read_policy on public.business_products;
 create policy business_products_read_policy on public.business_products
@@ -240,7 +241,11 @@ begin
     v_cat, v_key, v_name, v_img, p_purchase_price, coalesce(p_metadata, '{}'::jsonb), coalesce(p_is_active, true), v_admin, v_admin
   ) returning * into v_row;
 
-  select email, role into v_email, v_role from public.admin_members where user_id = v_admin limit 1;
+  select u.email, m.role into v_email, v_role
+  from public.admin_members m
+  left join auth.users u on u.id = m.user_id
+  where m.user_id = v_admin
+  limit 1;
   if to_regclass('public.admin_audit_logs') is not null then
     insert into public.admin_audit_logs (admin_user_id, admin_email, admin_role, action, target_type, target_id, reason, new_value)
     values (
@@ -299,7 +304,11 @@ begin
   where id = p_product_id
   returning * into v_next;
 
-  select email, role into v_email, v_role from public.admin_members where user_id = v_admin limit 1;
+  select u.email, m.role into v_email, v_role
+  from public.admin_members m
+  left join auth.users u on u.id = m.user_id
+  where m.user_id = v_admin
+  limit 1;
   if to_regclass('public.admin_audit_logs') is not null then
     insert into public.admin_audit_logs (admin_user_id, admin_email, admin_role, action, target_type, target_id, reason, previous_value, new_value)
     values (
@@ -352,7 +361,11 @@ begin
     v_mode := 'deleted';
   end if;
 
-  select email, role into v_email, v_role from public.admin_members where user_id = v_admin limit 1;
+  select u.email, m.role into v_email, v_role
+  from public.admin_members m
+  left join auth.users u on u.id = m.user_id
+  where m.user_id = v_admin
+  limit 1;
   if to_regclass('public.admin_audit_logs') is not null then
     insert into public.admin_audit_logs (admin_user_id, admin_email, admin_role, action, target_type, target_id, reason, previous_value)
     values (
