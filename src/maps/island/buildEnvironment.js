@@ -4,16 +4,14 @@ import {
   LAND_Y,
   WATER_Y,
   getIslandSignedDist,
+  getMountainRiverCurve,
+  getRiverDist,
   getTerrainHeight,
 } from './islandMath.js';
 
 const WORLD_SPAN_X = 240;
 const WORLD_SPAN_Z = 210;
 
-/**
- * Bakes a smooth 128x128 signed coast distance lookup texture so the ocean shader
- * hugs every bay, mountain cape, harbor basin, and north canal with turquoise reef shallows.
- */
 function createCoastDistanceTexture() {
   const size = 128;
   const data = new Uint8Array(size * size * 4);
@@ -24,7 +22,6 @@ function createCoastDistanceTexture() {
       const u = col / (size - 1);
       const x = (u - 0.5) * WORLD_SPAN_X;
       const d = getIslandSignedDist(x, z);
-      // Map [-30..+45] -> [0..255]
       const norm = THREE.MathUtils.clamp((d + 30) / 75, 0, 1);
       const byte = Math.round(norm * 255);
       const idx = (row * size + col) * 4;
@@ -122,13 +119,12 @@ function createIslandOceanMaterial(coastTex, isNight = false) {
         float coastNorm = texture2D(uCoastMap, uvCoast).r;
         float coastD = coastNorm * 75.0 - 30.0;
 
-        float shallow = 1.0 - smoothstep(-1.5, 19.0, coastD);
+        float shallow = 1.0 - smoothstep(-1.5, 20.0, coastD);
 
         vec2 slope = waveSlope(p, uTime);
         vec3 N = normalize(vec3(-slope.x, 1.0, -slope.y));
         vec3 V = normalize(cameraPosition - vWorldPos);
 
-        // Soft animated turquoise lagoon caustics near coves & boardwalk
         float c1 = sin(dot(p, vec2(0.28, 0.25)) + uTime * 0.88 + sin(p.x * 0.14 - p.y * 0.18) * 1.8);
         float c2 = sin(dot(p, vec2(-0.26, 0.33)) - uTime * 0.74 + cos(p.x * 0.16 + p.y * 0.12) * 1.6);
         float caustic = pow(clamp((c1 * 0.5 + 0.5) * (c2 * 0.5 + 0.5), 0.0, 1.0), 1.6) * shallow * (1.0 - uNight * 0.72);
@@ -136,17 +132,14 @@ function createIslandOceanMaterial(coastTex, isNight = false) {
         vec3 baseWater = mix(uDeepColor, uShallowColor, shallow * 0.95);
         baseWater += vec3(0.06, 0.15, 0.17) * (vWaveH * 1.8 + 0.14) + vec3(0.15, 0.28, 0.27) * caustic;
 
-        // Fresnel grazing sky bounce
         float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.2);
         vec3 col = mix(baseWater, uSkyColor, clamp(fresnel * 0.54, 0.04, 0.6));
 
-        // Sunlight specular sparkle
         vec3 H = normalize(uSunDir + V);
         float specBroad = pow(max(dot(N, H), 0.0), 32.0);
         float specSharp = pow(max(dot(N, H), 0.0), 210.0);
         col += uSunColor * (specBroad * mix(0.28, 0.15, uNight) + specSharp * mix(0.95, 0.45, uNight));
 
-        // Shoreline surf bands hugging exact SDF contours
         float surfMask = (1.0 - smoothstep(0.0, 5.5, abs(coastD - 0.8)));
         float surfWave = sin(coastD * 2.2 - uTime * 2.2 + sin(dot(p, vec2(0.18, 0.21))) * 2.6) * 0.5 + 0.5;
         float foam = surfMask * smoothstep(0.45, 0.92, surfWave) * mix(0.58, 0.26, uNight);
@@ -163,9 +156,9 @@ function createIslandOceanMaterial(coastTex, isNight = false) {
   });
 }
 
-function buildSculptedTerrain(scene, textures, islandTex) {
-  const cols = 148;
-  const rows = 128;
+function buildSculptedTerrain(scene, textures) {
+  const cols = 156;
+  const rows = 136;
   const positions = [];
   const colors = [];
   const uvs = [];
@@ -173,11 +166,11 @@ function buildSculptedTerrain(scene, textures, islandTex) {
 
   const lushGrass = new THREE.Color('#5a9846');
   const parklandGrass = new THREE.Color('#6db455');
-  const darkAlpine = new THREE.Color('#2d5932');
-  const mossColor = new THREE.Color('#7ca34b');
-  const rockLight = new THREE.Color('#b6ac99');
-  const rockSlate = new THREE.Color('#4f5960');
-  const ridgeCap = new THREE.Color('#e8e1d5');
+  const darkAlpine = new THREE.Color('#2c5631');
+  const rockLight = new THREE.Color('#8a8174');
+  const rockSlate = new THREE.Color('#42484e');
+  const snowWhite = new THREE.Color('#f4f8fc');
+  const wetRiverBed = new THREE.Color('#58767d');
   const drySand = new THREE.Color('#efd9aa');
   const wetSand = new THREE.Color('#b79b6f');
   const harborConcrete = new THREE.Color('#adb0ab');
@@ -191,7 +184,7 @@ function buildSculptedTerrain(scene, textures, islandTex) {
       const x = (u - 0.5) * WORLD_SPAN_X;
       const y = getTerrainHeight(x, z);
       positions.push(x, y, z);
-      uvs.push(u * 20, v * 18);
+      uvs.push(u * 22, v * 20);
 
       const eps = 0.55;
       const hx = (getTerrainHeight(x + eps, z) - getTerrainHeight(x - eps, z)) / (eps * 2);
@@ -199,52 +192,59 @@ function buildSculptedTerrain(scene, textures, islandTex) {
       const slope = Math.hypot(hx, hz);
       const coastD = getIslandSignedDist(x, z);
 
-      // Start with rich tonal grass variation across the island
       const grassVar = fbm2(x * 0.055 + 2.1, z * 0.055 - 1.3, 3, 7.1);
       tmpColor.copy(lushGrass).lerp(parklandGrass, THREE.MathUtils.smoothstep(grassVar, 0.35, 0.72));
 
-      // Gentle suburban lawn sheen near villas & central core
       if (Math.hypot(x, z) < 42) {
         tmpColor.lerp(parklandGrass, 0.35);
       }
 
-      // SE industrial harbor concrete apron tint
       const inQuay = x > 36 && x < 86 && z > 20 && z < 60 && coastD < -0.6;
       if (inQuay) {
         tmpColor.lerp(harborConcrete, 0.88);
       }
 
-      // Sunlit golden sandy beaches tapering inland into grass & outward into wet surf sand
-      if (coastD > -9.4 && !inQuay) {
-        const sandAmt = THREE.MathUtils.smoothstep(coastD, -9.4, -3.4);
+      // Wide golden sandy beaches tapering naturally to turf grass
+      if (coastD > -9.8 && !inQuay) {
+        const sandAmt = THREE.MathUtils.smoothstep(coastD, -9.8, -3.2);
         const wetMix = THREE.MathUtils.smoothstep(y, WATER_Y + 0.75, WATER_Y - 0.7);
         const sandCol = drySand.clone().lerp(wetSand, wetMix);
         tmpColor.lerp(sandCol, THREE.MathUtils.clamp(sandAmt, 0, 1));
       }
 
-      // Mountain alpine gradient: emerald forest slope -> strata cliffs -> highland crag caps
-      if (y > 0.9) {
-        const rel = y - 0.9;
-        tmpColor.lerp(darkAlpine, THREE.MathUtils.smoothstep(rel, 0.5, 5.5) * 0.78);
-        const strata = Math.sin(rel * 1.45 + grassVar * 3.4) * 0.5 + 0.5;
-        const rockCol = rockLight.clone().lerp(rockSlate, 0.25 + 0.52 * strata);
+      // Reference #590 & #591 layered alpine granite cliffs + snow-capped crests
+      if (y > 0.7) {
+        const rel = y - 0.7;
+        tmpColor.lerp(darkAlpine, THREE.MathUtils.smoothstep(rel, 0.3, 4.6) * 0.76);
+        const strata = Math.sin(rel * 1.65 + grassVar * 3.8) * 0.5 + 0.5;
+        const rockCol = rockLight.clone().lerp(rockSlate, 0.28 + 0.58 * strata);
         const rockMask = THREE.MathUtils.clamp(
           Math.max(
-            THREE.MathUtils.smoothstep(rel, 2.2, 9.5) * 0.98,
-            THREE.MathUtils.smoothstep(slope, 0.24, 0.68) * 0.95
+            THREE.MathUtils.smoothstep(rel, 3.6, 10.5) * 0.98,
+            THREE.MathUtils.smoothstep(slope, 0.28, 0.72) * 0.96
           ),
           0,
-          0.98
+          0.99
         );
         tmpColor.lerp(rockCol, rockMask);
-        if (rel > 2.0 && rel < 13 && slope < 0.45) {
-          tmpColor.lerp(mossColor, 0.28);
+
+        // Crisp alpine snowpack concentrated on upper 30% peaks & high ridges (#590 & #591)
+        const snowThresh = 24.5 + (grassVar - 0.5) * 4.5;
+        if (rel > snowThresh) {
+          const snowSlopeHold = 1.0 - THREE.MathUtils.smoothstep(slope, 0.78, 1.48) * 0.55;
+          const snowAmt = THREE.MathUtils.smoothstep(rel, snowThresh, snowThresh + 7.5) * snowSlopeHold;
+          tmpColor.lerp(snowWhite, THREE.MathUtils.clamp(snowAmt, 0, 0.96));
         }
-        if (rel > 18) {
-          tmpColor.lerp(ridgeCap, THREE.MathUtils.smoothstep(rel, 18, 33) * 0.84);
-        }
-        // Subtle crevice AO
+
         tmpColor.multiplyScalar(0.86 + Math.min(0.14, rel * 0.004));
+      }
+
+      // Damp river bed boulders inside alpine gorge
+      if (x < -48 && z < 4 && z > -34) {
+        const { dist } = getRiverDist(x, z);
+        if (dist < 2.6) {
+          tmpColor.lerp(wetRiverBed, 1 - THREE.MathUtils.smoothstep(dist, 0.9, 2.6));
+        }
       }
 
       colors.push(tmpColor.r, tmpColor.g, tmpColor.b);
@@ -268,13 +268,14 @@ function buildSculptedTerrain(scene, textures, islandTex) {
   geo.setIndex(indices);
   geo.computeVertexNormals();
 
+  // Neutral grayscale micro-detail map so vertexColors render true white snow, gray granite, golden sand, and rich grass!
   const mat = new THREE.MeshStandardMaterial({
     vertexColors: true,
-    map: textures?.grassMap || null,
+    map: textures?.rockDetailMap || null,
     bumpMap: textures?.rockBump || textures?.grassBump || null,
-    bumpScale: 0.16,
-    roughness: 0.93,
-    metalness: 0.01,
+    bumpScale: 0.24,
+    roughness: 0.9,
+    metalness: 0.02,
   });
 
   const terrainMesh = new THREE.Mesh(geo, mat);
@@ -286,14 +287,135 @@ function buildSculptedTerrain(scene, textures, islandTex) {
   return terrainMesh;
 }
 
-function addCoastalPiersAndUmbrellas(scene, textures, islandTex) {
+/**
+ * Reference #590 & #591: Twin Cascading Waterfalls & Flowing Mountain River into NW Ocean Bay
+ */
+function addAlpineWaterfallsAndRiver(scene, islandTex) {
+  const wfGroup = new THREE.Group();
+  wfGroup.name = 'island-alpine-waterfalls';
+
+  const waterfallTex = islandTex.waterfallMap.clone();
+  waterfallTex.needsUpdate = true;
+  const wfMat = new THREE.MeshBasicMaterial({
+    map: waterfallTex,
+    color: '#e5f8ff',
+    transparent: true,
+    opacity: 0.88,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+
+  const riverMat = new THREE.MeshStandardMaterial({
+    color: '#46b8ce',
+    emissive: '#104654',
+    emissiveIntensity: 0.14,
+    roughness: 0.12,
+    metalness: 0.3,
+    transparent: true,
+    opacity: 0.88,
+  });
+
+  const mistMat = new THREE.MeshBasicMaterial({
+    color: '#f2faff',
+    transparent: true,
+    opacity: 0.45,
+    depthWrite: false,
+  });
+
+  // Main upper cascade down Matterhorn cliff + lower cascade into gorge pool (#591)
+  const cliffRockMat = new THREE.MeshStandardMaterial({ color: '#7a756c', roughness: 0.92 });
+  const cascades = [
+    { x: -55.0, topY: 21.8, botY: 13.6, z: -27.2, w: 2.6, rotY: 0.55 },
+    { x: -60.2, topY: 13.4, botY: 6.4, z: -20.5, w: 2.9, rotY: 0.62 },
+  ];
+  const mistRings = [];
+  cascades.forEach((c) => {
+    const h = c.topY - c.botY;
+    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(c.w, h * 1.15, 4, 8), wfMat);
+    sheet.position.set(c.x, c.botY + h * 0.48, c.z);
+    sheet.rotation.y = c.rotY;
+    sheet.rotation.x = -0.36;
+    wfGroup.add(sheet);
+
+    // Flanking rocky cliff buttresses cradling the waterfall chute cleanly into slope
+    for (const side of [-1, 1]) {
+      const buttress = new THREE.Mesh(new THREE.DodecahedronGeometry(1.5, 1), cliffRockMat);
+      buttress.scale.set(1.1, 2.2, 1.1);
+      buttress.position.set(c.x + Math.cos(c.rotY) * side * (c.w * 0.68), c.botY + h * 0.35, c.z - Math.sin(c.rotY) * side * (c.w * 0.68));
+      wfGroup.add(buttress);
+    }
+
+    const splash = new THREE.Mesh(new THREE.CylinderGeometry(c.w * 0.65, c.w * 0.85, 0.38, 14), mistMat);
+    splash.position.set(c.x - 0.6, c.botY + 0.15, c.z + 0.6);
+    wfGroup.add(splash);
+    mistRings.push(splash);
+  });
+
+  // Flowing river ribbon seamlessly joining the coastal bay
+  const riverCurve = getMountainRiverCurve();
+  const pts = riverCurve.getSpacedPoints(48);
+  const rPos = [];
+  const rIdx = [];
+  for (let i = 0; i < pts.length; i += 1) {
+    const p = pts[i];
+    const next = pts[Math.min(pts.length - 1, i + 1)];
+    const prev = pts[Math.max(0, i - 1)];
+    const tx = next.x - prev.x;
+    const tz = next.z - prev.z;
+    const len = Math.hypot(tx, tz) || 1;
+    const nx = -tz / len;
+    const nz = tx / len;
+    const halfW = 1.65 + (i / (pts.length - 1)) * 1.4;
+    const elev = Math.max(WATER_Y + 0.08, getTerrainHeight(p.x, p.z) + 0.42);
+    rPos.push(p.x + nx * halfW, elev, p.z + nz * halfW, p.x - nx * halfW, elev, p.z - nz * halfW);
+    if (i < pts.length - 1) {
+      const a = i * 2;
+      rIdx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+    }
+  }
+  const rGeo = new THREE.BufferGeometry();
+  rGeo.setAttribute('position', new THREE.Float32BufferAttribute(rPos, 3));
+  rGeo.setIndex(rIdx);
+  rGeo.computeVertexNormals();
+  const riverMesh = new THREE.Mesh(rGeo, riverMat);
+  wfGroup.add(riverMesh);
+
+  // Subtle translucent mountain cloud collars on tallest summit (#591)
+  const collarMat = new THREE.MeshBasicMaterial({
+    color: '#ffffff',
+    transparent: true,
+    opacity: 0.2,
+    depthWrite: false,
+  });
+  [
+    [-64, 29, -31, 5.8],
+    [-51, 31, -35, 5.0],
+    [-56, 33, -25, 4.4],
+  ].forEach(([cx, cy, cz, cr]) => {
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(cr, 12, 8), collarMat);
+    puff.scale.set(1.6, 0.32, 1.3);
+    puff.position.set(cx, cy, cz);
+    wfGroup.add(puff);
+  });
+
+  scene.add(wfGroup);
+  return { waterfallTex, mistRings, collarMat };
+}
+
+/**
+ * Reference #592 Coastal Beaches (Cabanas, Lifeguard Tower, Volleyball Court, Surfboards, Kayaks & Umbrellas)
+ * Placed continuously directly onto the island's sandy coastlines without artificial diorama borders.
+ */
+function addCoastalPiersAndBeachResorts(scene, textures, islandTex) {
+  const unitBox = new THREE.BoxGeometry(1, 1, 1);
   const woodMat = new THREE.MeshStandardMaterial({
     color: '#a37b52',
     map: textures?.woodMap || islandTex?.boardwalkMap || null,
     bumpMap: textures?.woodBump || null,
     bumpScale: 0.06,
-    roughness: 0.85,
+    roughness: 0.84,
   });
+  const teakMat = new THREE.MeshStandardMaterial({ color: '#8f653e', roughness: 0.78 });
   const pilingMat = new THREE.MeshStandardMaterial({ color: '#4f3a26', roughness: 0.92 });
   const stoneMat = new THREE.MeshStandardMaterial({
     color: '#918d82',
@@ -302,13 +424,12 @@ function addCoastalPiersAndUmbrellas(scene, textures, islandTex) {
     bumpScale: 0.12,
     roughness: 0.92,
   });
-  const boatHullMat = new THREE.MeshStandardMaterial({ color: '#f6f3ec', roughness: 0.35, metalness: 0.08 });
-  const sailMat = new THREE.MeshStandardMaterial({ color: '#fffaf0', roughness: 0.6, side: THREE.DoubleSide });
+  const canvasMat = new THREE.MeshStandardMaterial({ color: '#f5efe2', roughness: 0.85, side: THREE.DoubleSide });
+  const thatchMat = new THREE.MeshStandardMaterial({ color: '#c4a66a', roughness: 0.95 });
+  const redMat = new THREE.MeshStandardMaterial({ color: '#e03e3e', roughness: 0.5 });
 
-  const unitBox = new THREE.BoxGeometry(1, 1, 1);
+  // 1. Wooden Beach Piers + Mooring Bollards (#592 / #586)
   const poleGeo = new THREE.CylinderGeometry(0.11, 0.13, 2.7, 7);
-
-  // Wooden coastal beach piers (West beach, SW Villa cove, South resort beach, North marina cove)
   const piers = [
     { x: -75.5, z: 32.0, angle: 0.6, len: 14.0, w: 2.3 },
     { x: -34.0, z: 65.5, angle: 1.32, len: 13.5, w: 2.2 },
@@ -328,7 +449,6 @@ function addCoastalPiersAndUmbrellas(scene, textures, islandTex) {
     deck.receiveShadow = true;
     g.add(deck);
 
-    // Crosshead T-end dock
     const tBar = new THREE.Mesh(unitBox, woodMat);
     tBar.scale.set(2.4, 0.24, p.w * 2.5);
     tBar.position.x = p.len * 0.92;
@@ -341,30 +461,127 @@ function addCoastalPiersAndUmbrellas(scene, textures, islandTex) {
         post.position.set(px, -0.75, pz);
         post.castShadow = true;
         g.add(post);
+
+        const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.38, 7), pilingMat);
+        bollard.position.set(px, 0.32, pz);
+        g.add(bollard);
       }
     }
+    scene.add(g);
+  });
 
-    // Small moored recreational sailboat beside the T-pier
-    const boat = new THREE.Group();
-    boat.position.set(p.len * 0.8, -0.25, p.w * 1.45);
-    const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.85, 3.6, 8), boatHullMat);
-    hull.rotation.z = Math.PI / 2;
-    hull.scale.set(0.65, 1, 1.35);
-    hull.castShadow = true;
-    boat.add(hull);
-    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 3.8, 6), pilingMat);
-    mast.position.set(0.1, 2.0, 0);
-    boat.add(mast);
-    const sail = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 3.0), sailMat);
-    sail.position.set(-0.65, 2.15, 0);
-    sail.rotation.y = 0.25;
-    boat.add(sail);
-    g.add(boat);
+  // 2. Lifeguard Towers + Surfboard Racks + Volleyball Court (#592 Sample 3) placed seamlessly on South & West Beaches
+  [
+    { x: -17.0, z: 63.5, rot: -0.18 },
+    { x: -69.5, z: 39.5, rot: 0.78 },
+  ].forEach((lg) => {
+    const ly = Math.max(WATER_Y + 0.45, getTerrainHeight(lg.x, lg.z));
+    const g = new THREE.Group();
+    g.position.set(lg.x, ly, lg.z);
+    g.rotation.y = lg.rot;
+
+    // 4 stilted legs + elevated booth + red flag + lifebuoy
+    for (const lx of [-0.65, 0.65]) {
+      for (const lz of [-0.65, 0.65]) {
+        const leg = new THREE.Mesh(unitBox, teakMat);
+        leg.scale.set(0.12, 1.65, 0.12);
+        leg.position.set(lx, 0.82, lz);
+        leg.castShadow = true;
+        g.add(leg);
+      }
+    }
+    const booth = new THREE.Mesh(unitBox, canvasMat);
+    booth.scale.set(1.5, 1.35, 1.5);
+    booth.position.y = 2.3;
+    booth.castShadow = true;
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.3, 0.6, 4), stoneMat);
+    roof.position.y = 3.25;
+    roof.rotation.y = Math.PI / 4;
+    const flagPole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.1, 6), stoneMat);
+    flagPole.position.set(0.7, 3.4, 0.7);
+    const flag = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.35, 0.04), redMat);
+    flag.position.set(0.96, 3.78, 0.7);
+    const buoy = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.07, 6, 14), redMat);
+    buoy.position.set(0, 1.9, 0.78);
+    g.add(booth, roof, flagPole, flag, buoy);
+
+    // Surfboard rack alongside tower
+    const surfColors = ['#f94144', '#f8961e', '#43aa8b', '#277da1'];
+    surfColors.forEach((sc, idx) => {
+      const board = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, 1.45, 0.06),
+        new THREE.MeshStandardMaterial({ color: sc, roughness: 0.35 })
+      );
+      board.position.set(1.65 + idx * 0.38, 0.75, 0.1);
+      board.rotation.x = -0.18;
+      board.castShadow = true;
+      g.add(board);
+    });
+
+    // Volleyball net posts & mesh net next to Lifeguard post
+    const vPostL = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.85, 6), teakMat);
+    vPostL.position.set(-3.2, 0.9, 1.2);
+    const vPostR = vPostL.clone();
+    vPostR.position.set(-6.6, 0.9, 1.2);
+    const vNet = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.4, 0.65),
+      new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.75, side: THREE.DoubleSide })
+    );
+    vNet.position.set(-4.9, 1.38, 1.2);
+    g.add(vPostL, vPostR, vNet);
 
     scene.add(g);
   });
 
-  // SE Commercial Harbor Stone Breakwater Jetty + Coastal Beacon Lighthouse
+  // 3. Luxury Draped Beachfront Cabanas & Kayaks (#592 Samples 2 & 4)
+  [
+    { x: -5.5, z: 65.5, rot: -0.08 },
+    { x: -49.0, z: 59.5, rot: 0.62 },
+    { x: 24.0, z: 62.5, rot: -0.25 },
+    { x: 80.5, z: -11.5, rot: -0.55 },
+  ].forEach((cb) => {
+    const cy = Math.max(WATER_Y + 0.42, getTerrainHeight(cb.x, cb.z));
+    const g = new THREE.Group();
+    g.position.set(cb.x, cy, cb.z);
+    g.rotation.y = cb.rot;
+
+    const base = new THREE.Mesh(unitBox, woodMat);
+    base.scale.set(2.5, 0.22, 2.2);
+    base.position.y = 0.12;
+    g.add(base);
+    for (const cx of [-1.1, 1.1]) {
+      for (const cz of [-0.95, 0.95]) {
+        const post = new THREE.Mesh(unitBox, teakMat);
+        post.scale.set(0.11, 1.75, 0.11);
+        post.position.set(cx, 1.0, cz);
+        post.castShadow = true;
+        g.add(post);
+      }
+    }
+    const canopy = new THREE.Mesh(unitBox, canvasMat);
+    canopy.scale.set(2.6, 0.12, 2.3);
+    canopy.position.y = 1.9;
+    canopy.castShadow = true;
+    const cushion = new THREE.Mesh(unitBox, canvasMat);
+    cushion.scale.set(2.1, 0.25, 1.8);
+    cushion.position.y = 0.35;
+    g.add(canopy, cushion);
+
+    // Colorful beach kayaks pulled onto the shoreline nearby
+    const k1 = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 2.1, 8), new THREE.MeshStandardMaterial({ color: '#f9a826', roughness: 0.38 }));
+    k1.rotation.z = Math.PI / 2;
+    k1.rotation.y = 0.45;
+    k1.scale.set(0.55, 1, 1.2);
+    k1.position.set(2.8, 0.18, 1.8);
+    const k2 = k1.clone();
+    k2.material = new THREE.MeshStandardMaterial({ color: '#2ea8d8', roughness: 0.38 });
+    k2.position.set(3.4, 0.18, 2.35);
+    g.add(k1, k2);
+
+    scene.add(g);
+  });
+
+  // 4. SE Harbor Stone Breakwater Jetty + Coastal Beacon Lighthouse
   const jettyCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(88, WATER_Y + 0.35, 34),
     new THREE.Vector3(98, WATER_Y + 0.35, 38),
@@ -385,14 +602,12 @@ function addCoastalPiersAndUmbrellas(scene, textures, islandTex) {
     scene.add(arm);
   }
 
-  // Harbor entrance striped lighthouse at breakwater tip (92, 62)
   const lhGroup = new THREE.Group();
   lhGroup.position.set(92, WATER_Y + 1.25, 62);
   const lhBase = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 2.1, 1.2, 12), stoneMat);
   lhBase.position.y = 0.6;
   lhGroup.add(lhBase);
-  const redWhite = ['#f8f4ea', '#dc4640', '#f8f4ea', '#dc4640'];
-  redWhite.forEach((col, i) => {
+  ['#f8f4ea', '#dc4640', '#f8f4ea', '#dc4640'].forEach((col, i) => {
     const seg = new THREE.Mesh(
       new THREE.CylinderGeometry(1.12 - i * 0.14, 1.26 - i * 0.14, 1.5, 12),
       new THREE.MeshStandardMaterial({ color: col, roughness: 0.55 })
@@ -410,19 +625,14 @@ function addCoastalPiersAndUmbrellas(scene, textures, islandTex) {
   lanternMat.name = 'mf-ship-lamps';
   const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 1.0, 12), lanternMat);
   lantern.position.y = 7.7;
-  lhGroup.add(lantern);
-  const lhCap = new THREE.Mesh(
-    new THREE.ConeGeometry(0.95, 1.0, 12),
-    new THREE.MeshStandardMaterial({ color: '#c43e38', roughness: 0.5 })
-  );
+  const lhCap = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.0, 12), redMat);
   lhCap.position.y = 8.6;
-  lhGroup.add(lhCap);
+  lhGroup.add(lantern, lhCap);
   scene.add(lhGroup);
 
-  // Instanced Beach Umbrellas along West, South, and East sandy beaches
+  // 5. Instanced Beach Umbrellas + Sunbed Loungers (#592 Sample 1)
   const umbrellaSpots = [];
-  for (let angle = -0.2; angle <= Math.PI * 1.08; angle += 0.1) {
-    // South + West arc (skip harbor pocket)
+  for (let angle = -0.2; angle <= Math.PI * 1.08; angle += 0.11) {
     if (angle > 0.25 && angle < 0.72) continue;
     for (let j = 0; j < 2; j += 1) {
       const a = angle + j * 0.032;
@@ -434,35 +644,31 @@ function addCoastalPiersAndUmbrellas(scene, textures, islandTex) {
       const bz = Math.sin(a) * (rProbe - 2.3);
       const by = getTerrainHeight(bx, bz);
       if (by > WATER_Y + 0.45 && by < LAND_Y + 0.3) {
-        umbrellaSpots.push({ x: bx, y: by, z: bz });
+        umbrellaSpots.push({ x: bx, y: by, z: bz, rot: -a + Math.PI / 2 });
       }
     }
   }
-  // Extra umbrellas near East amusement cove sand
   [
     [79, -15], [82, -13], [80, -10], [83, -7], [78, -5],
   ].forEach(([bx, bz]) => {
     const by = getTerrainHeight(bx, bz);
-    if (by > WATER_Y + 0.35) umbrellaSpots.push({ x: bx, y: by, z: bz });
+    if (by > WATER_Y + 0.35) umbrellaSpots.push({ x: bx, y: by, z: bz, rot: 0.4 });
   });
 
   if (umbrellaSpots.length > 0) {
-    const poleInst = new THREE.InstancedMesh(
-      new THREE.CylinderGeometry(0.04, 0.04, 1.4, 6),
-      new THREE.MeshStandardMaterial({ color: '#e6ded0', roughness: 0.6 }),
-      umbrellaSpots.length
-    );
-    const canopyInst = new THREE.InstancedMesh(
-      new THREE.ConeGeometry(0.92, 0.45, 8),
-      new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.75 }),
-      umbrellaSpots.length
-    );
+    const poleInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.04, 0.04, 1.4, 6), stoneMat, umbrellaSpots.length);
+    const canopyInst = new THREE.InstancedMesh(new THREE.ConeGeometry(0.92, 0.45, 8), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.75 }), umbrellaSpots.length);
+    const bedInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.65, 0.16, 1.42), teakMat, umbrellaSpots.length * 2);
+    const towelInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.56, 0.08, 1.22), canvasMat, umbrellaSpots.length * 2);
+
     const colors = ['#f15b6c', '#3dc1d3', '#f7b731', '#ff793f', '#706fd3', '#33d9b2'];
     const dummy = new THREE.Object3D();
     const tmpCol = new THREE.Color();
+    let bIdx = 0;
+
     umbrellaSpots.forEach((spot, idx) => {
       dummy.position.set(spot.x, spot.y + 0.65, spot.z);
-      dummy.rotation.set(0, hash2(idx, 1, 9) * Math.PI, 0);
+      dummy.rotation.set(0, spot.rot, 0);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
       poleInst.setMatrixAt(idx, dummy.matrix);
@@ -471,18 +677,33 @@ function addCoastalPiersAndUmbrellas(scene, textures, islandTex) {
       dummy.updateMatrix();
       canopyInst.setMatrixAt(idx, dummy.matrix);
       canopyInst.setColorAt(idx, tmpCol.set(colors[idx % colors.length]));
+
+      // Pair of coastal sunbeds tucked beneath each umbrella (#592 Sample 1)
+      const ca = Math.cos(spot.rot);
+      const sa = Math.sin(spot.rot);
+      for (const side of [-0.46, 0.46]) {
+        dummy.position.set(spot.x + ca * side, spot.y + 0.14, spot.z - sa * side);
+        dummy.rotation.set(0, spot.rot, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        bedInst.setMatrixAt(bIdx, dummy.matrix);
+
+        dummy.position.set(spot.x + ca * side, spot.y + 0.24, spot.z - sa * side);
+        dummy.updateMatrix();
+        towelInst.setMatrixAt(bIdx, dummy.matrix);
+        bIdx += 1;
+      }
     });
-    poleInst.instanceMatrix.needsUpdate = true;
-    canopyInst.instanceMatrix.needsUpdate = true;
+    [poleInst, canopyInst, bedInst, towelInst].forEach((m) => { m.instanceMatrix.needsUpdate = true; });
     if (canopyInst.instanceColor) canopyInst.instanceColor.needsUpdate = true;
     canopyInst.castShadow = true;
-    scene.add(poleInst, canopyInst);
+    scene.add(poleInst, canopyInst, bedInst, towelInst);
   }
 
-  // Instanced coastal boulders around NW cliff capes and stone breakwater
+  // 6. Instanced Coastal Boulders along NW rocky headlands & river gorge mouth
   const boulders = [];
-  for (let i = 0; i < 85; i += 1) {
-    const a = -2.95 + (i / 85) * 1.95; // NW cliff arc & rocky shores
+  for (let i = 0; i < 95; i += 1) {
+    const a = -3.0 + (i / 95) * 2.0;
     let r = 68;
     while (r < 112 && getIslandSignedDist(Math.cos(a) * r, Math.sin(a) * r) < 0.2) r += 1.0;
     const rx = Math.cos(a) * (r + (hash2(i, 3, 21) - 0.5) * 3.5);
@@ -498,9 +719,9 @@ function addCoastalPiersAndUmbrellas(scene, textures, islandTex) {
   const boulderMesh = new THREE.InstancedMesh(
     new THREE.DodecahedronGeometry(0.95, 1),
     new THREE.MeshStandardMaterial({
-      color: '#8e897c',
+      color: '#888378',
       bumpMap: textures?.rockBump || null,
-      bumpScale: 0.15,
+      bumpScale: 0.16,
       roughness: 0.94,
     }),
     boulders.length
@@ -529,10 +750,10 @@ export function addIslandEnvironment(scene, textures, islandTex, isNight = false
   ocean.position.y = WATER_Y;
   scene.add(ocean);
 
-  const terrainMesh = buildSculptedTerrain(scene, textures, islandTex);
-  addCoastalPiersAndUmbrellas(scene, textures, islandTex);
+  const terrainMesh = buildSculptedTerrain(scene, textures);
+  const wfSys = addAlpineWaterfallsAndRiver(scene, islandTex);
+  addCoastalPiersAndBeachResorts(scene, textures, islandTex);
 
-  // Subtle twinkling star sphere at night + soft high clouds by day
   const starGeo = new THREE.BufferGeometry();
   const starPos = [];
   for (let i = 0; i < 420; i += 1) {
@@ -587,6 +808,12 @@ export function addIslandEnvironment(scene, textures, islandTex, isNight = false
     update(elapsed, delta, night) {
       oceanMaterial.uniforms.uTime.value = elapsed;
       starMat.opacity = night ? 0.82 : 0.0;
+      wfSys.waterfallTex.offset.y = -elapsed * 1.45;
+      wfSys.collarMat.opacity = night ? 0.04 : 0.22;
+      wfSys.mistRings.forEach((m, idx) => {
+        const s = 0.92 + Math.sin(elapsed * 4.2 + idx) * 0.12;
+        m.scale.set(s, 1, s);
+      });
       for (let i = 0; i < clouds.length; i += 1) {
         const puff = clouds[i];
         puff.position.x += puff.userData.speed * delta;

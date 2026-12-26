@@ -7,7 +7,6 @@ import {
   RING_ROAD_WIDTH,
   getMountainRoadCurve,
   getMountainRoadHeight,
-  getTerrainHeight,
 } from './islandMath.js';
 
 function createRoadRibbonGeometry(points, width, yFn, uvScale = 0.08, segments = 64) {
@@ -124,14 +123,12 @@ export function addIslandTransport(scene, textures, islandTex, isNight = false) 
     sidewalkMat
   );
   ringSidewalk.receiveShadow = true;
-  group.add(ringSidewalk);
-
   const ringHighway = new THREE.Mesh(
     createClosedRingRibbon(RING_ROAD_RADIUS, RING_ROAD_WIDTH, LAND_Y + 0.145, 128, 28),
     roadMat
   );
   ringHighway.receiveShadow = true;
-  group.add(ringHighway);
+  group.add(ringSidewalk, ringHighway);
 
   // Inner Plaza Boulevard Loop & Mid Residential Ring Loop
   [16.2, 28.4].forEach((r, idx) => {
@@ -152,21 +149,13 @@ export function addIslandTransport(scene, textures, islandTex, isNight = false) 
   const flatY = () => LAND_Y + 0.125;
   const flatSwY = () => LAND_Y + 0.08;
   const roadPaths = [
-    // South Grand Avenue -> Beachfront Roundabout
     { pts: [[0, 16.2], [0, 43.2], [0, 56.5]], w: 3.1, mat: blvdMat },
-    // North Canal / Marina Avenue
     { pts: [[0, -16.2], [2.5, -30.0], [3.5, -45.5]], w: 2.9, mat: blvdMat },
-    // East Avenue -> Entertainment Boardwalk Plaza
     { pts: [[16.2, 0], [43.2, 0], [56.0, 1.0], [67.0, 1.8]], w: 3.2, mat: blvdMat },
-    // West Boulevard -> West Villa Promenade
     { pts: [[-16.2, 0], [-43.2, 0], [-61.0, 4.0], [-74.0, 10.0]], w: 2.8, mat: blvdMat },
-    // SE Port Freight Expressway -> Commercial Docks
     { pts: [[26.0, 34.0], [37.5, 25.0], [54.0, 29.0], [72.0, 32.0]], w: 3.3, mat: blvdMat },
-    // SW Villa Scenic Crescent
     { pts: [[-42.0, 11.0], [-56.0, 18.0], [-62.0, 35.0], [-50.0, 50.0], [-28.0, 58.0], [0, 56.5]], w: 2.3, mat: blvdMat },
-    // South-East Promenade loop connecting South Ave to Port
     { pts: [[0, 56.5], [22.0, 58.0], [42.0, 51.0], [48.0, 32.0]], w: 2.2, mat: blvdMat },
-    // NE Skyscraper / Villa Coastal Drive
     { pts: [[28.5, -32.0], [42.5, -38.0], [58.0, -34.0], [67.5, -18.0], [59.0, -2.0]], w: 2.2, mat: blvdMat },
   ];
 
@@ -183,11 +172,32 @@ export function addIslandTransport(scene, textures, islandTex, isNight = false) 
     if (idx < 5) vehicleRoutes.push(rd.curve);
   });
 
+  // Crisp Instanced Zebra Crosswalks at Ring Highway & Cardinal Boulevard Junctions
+  const crosswalkPaint = new THREE.MeshStandardMaterial({ color: '#f3efe4', roughness: 0.8 });
+  const cwMatrices = [];
+  const cwDummy = new THREE.Object3D();
+  [0, Math.PI / 2, Math.PI, -Math.PI / 2].forEach((ang) => {
+    [16.2, 28.4, RING_ROAD_RADIUS].forEach((r) => {
+      const ix = Math.cos(ang) * r;
+      const iz = Math.sin(ang) * r;
+      for (const offset of [-1.8, 1.8]) {
+        for (let s = -2; s <= 2; s += 1) {
+          cwDummy.position.set(ix + Math.cos(ang) * offset - Math.sin(ang) * s * 0.35, LAND_Y + 0.16, iz + Math.sin(ang) * offset + Math.cos(ang) * s * 0.35);
+          cwDummy.rotation.set(0, -ang, 0);
+          cwDummy.scale.set(0.65, 0.02, 0.18);
+          cwDummy.updateMatrix();
+          cwMatrices.push(cwDummy.matrix.clone());
+        }
+      }
+    });
+  });
+  const cwInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), crosswalkPaint, cwMatrices.length);
+  cwMatrices.forEach((m, i) => cwInst.setMatrixAt(i, m));
+  cwInst.instanceMatrix.needsUpdate = true;
+  group.add(cwInst);
+
   // South Roundabout island & Fountain Plinth at (0, 56.5)
-  const rbtRing = new THREE.Mesh(
-    createClosedRingRibbon(4.2, 2.8, LAND_Y + 0.14, 36, 6),
-    blvdMat
-  );
+  const rbtRing = new THREE.Mesh(createClosedRingRibbon(4.2, 2.8, LAND_Y + 0.14, 36, 6), blvdMat);
   rbtRing.receiveShadow = true;
   const rbtIsland = new THREE.Mesh(
     new THREE.CylinderGeometry(2.6, 2.8, 0.42, 24),
@@ -197,7 +207,7 @@ export function addIslandTransport(scene, textures, islandTex, isNight = false) 
   rbtIsland.receiveShadow = true;
   group.add(rbtRing, rbtIsland);
 
-  // 3. Winding NW Switchback Mountain Road + stone shoulder bed (clean above sloped terrain triangles)
+  // 3. Winding NW Switchback Mountain Road + Stone Retaining Bed + Timber Waterfall Gorge Bridge (#591)
   const mtnCurve = getMountainRoadCurve();
   const mtnPts = mtnCurve.getPoints(90);
   const mtnBed = createRoadRibbonGeometry(
@@ -224,7 +234,16 @@ export function addIslandTransport(scene, textures, islandTex, isNight = false) 
   mtnRoadMesh.castShadow = true;
   group.add(mtnRoadMesh);
 
-  // Mountain scenic guard bollards (InstancedMesh)
+  // Timber Trestle Bridge spanning Waterfall Gorge (#591 reference) at (-59.5, -21.5)
+  const woodBridgeMat = new THREE.MeshStandardMaterial({ color: '#8f653e', roughness: 0.85 });
+  const bridgeY = getMountainRoadHeight(-59.5, -21.5) + 0.65;
+  const trestleDeck = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.28, 2.7), woodBridgeMat);
+  trestleDeck.position.set(-59.5, bridgeY, -21.5);
+  trestleDeck.rotation.y = 0.62;
+  trestleDeck.castShadow = true;
+  group.add(trestleDeck);
+
+  // Guard bollards
   const mtnPosts = [];
   for (let i = 4; i < mtnPts.length - 4; i += 3) {
     const p = mtnPts[i];
@@ -235,7 +254,7 @@ export function addIslandTransport(scene, textures, islandTex, isNight = false) 
     for (const s of [-1, 1]) {
       const px = p.x + nx * s * 1.25;
       const pz = p.z + nz * s * 1.25;
-      mtnPosts.push({ x: px, y: getMountainRoadHeight(px, pz) + 0.22, z: pz });
+      mtnPosts.push({ x: px, y: getMountainRoadHeight(px, pz) + 0.64, z: pz });
     }
   }
   const postInst = new THREE.InstancedMesh(
@@ -255,58 +274,38 @@ export function addIslandTransport(scene, textures, islandTex, isNight = false) 
   postInst.castShadow = true;
   group.add(postInst);
 
-  // Mountain Peak Overlook Deck & Tunnel Portal Marker at top switchback
+  // Mountain Timber Scenic Overlook Deck (#590 reference)
   const topPt = mtnPts[mtnPts.length - 1];
-  const deckY = getMountainRoadHeight(topPt.x, topPt.z) + 0.18;
-  const overlook = new THREE.Mesh(
-    new THREE.CylinderGeometry(2.6, 2.9, 0.5, 16),
-    sidewalkMat
-  );
+  const deckY = getMountainRoadHeight(topPt.x, topPt.z) + 0.62;
+  const overlook = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.9, 0.48, 16), woodBridgeMat);
   overlook.position.set(topPt.x, deckY, topPt.z);
   overlook.castShadow = true;
   overlook.receiveShadow = true;
   group.add(overlook);
 
-  // 4. Elevated Ring Monorail Viaduct, Stations, Support Pillars (InstancedMesh), & 2 Animated Trains
+  // 4. Elevated Ring Monorail Viaduct, 2 Glass-Arched Stations, Support Pylons & 2 Animated Trains
   const monorailY = 4.9;
-  const railMat = new THREE.MeshStandardMaterial({
-    color: '#dce3eb',
-    roughness: 0.38,
-    metalness: 0.45,
-  });
-  const pylonMat = new THREE.MeshStandardMaterial({
-    color: '#bcc5cf',
-    roughness: 0.55,
-    metalness: 0.25,
-  });
+  const railMat = new THREE.MeshStandardMaterial({ color: '#dce3eb', roughness: 0.38, metalness: 0.45 });
+  const pylonMat = new THREE.MeshStandardMaterial({ color: '#bcc5cf', roughness: 0.55, metalness: 0.25 });
   const neonRailMat = new THREE.MeshStandardMaterial({
     color: '#46dcff',
     emissive: '#1ab8ff',
-    emissiveIntensity: isNight ? 3.2 : 0.25,
+    emissiveIntensity: isNight ? 2.2 : 0.25,
     roughness: 0.2,
   });
   neonRailMat.name = 'mf-neon-blue';
 
-  // Elevated concrete guideway ring + glowing telemetry underside stripe
-  const railTrack = new THREE.Mesh(
-    new THREE.TorusGeometry(MONORAIL_RADIUS, 0.48, 8, 128),
-    railMat
-  );
+  const railTrack = new THREE.Mesh(new THREE.TorusGeometry(MONORAIL_RADIUS, 0.48, 8, 128), railMat);
   railTrack.rotation.x = Math.PI / 2;
   railTrack.position.y = monorailY;
   railTrack.scale.set(1, 1, 0.72);
   railTrack.castShadow = true;
-  group.add(railTrack);
 
-  const neonTrack = new THREE.Mesh(
-    new THREE.TorusGeometry(MONORAIL_RADIUS, 0.12, 6, 128),
-    neonRailMat
-  );
+  const neonTrack = new THREE.Mesh(new THREE.TorusGeometry(MONORAIL_RADIUS, 0.12, 6, 128), neonRailMat);
   neonTrack.rotation.x = Math.PI / 2;
   neonTrack.position.y = monorailY - 0.38;
-  group.add(neonTrack);
+  group.add(railTrack, neonTrack);
 
-  // 34 Instanced T-shaped support pylons
   const pylonCount = 34;
   const pylonCols = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.32, 0.45, monorailY - 0.2, 10), pylonMat, pylonCount);
   const pylonCaps = new THREE.InstancedMesh(new THREE.BoxGeometry(1.4, 0.42, 0.8), pylonMat, pylonCount);
@@ -330,7 +329,6 @@ export function addIslandTransport(scene, textures, islandTex, isNight = false) 
   pylonCaps.instanceMatrix.needsUpdate = true;
   group.add(pylonCols, pylonCaps);
 
-  // Two Futuristic Glass-Arched Monorail Stations (East & West)
   const glassCanopyMat = new THREE.MeshPhysicalMaterial({
     color: '#9ee4fa',
     roughness: 0.1,
@@ -350,13 +348,9 @@ export function addIslandTransport(scene, textures, islandTex, isNight = false) 
     const platform = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.5, 9.6), sidewalkMat);
     platform.position.y = monorailY - 0.45;
     platform.castShadow = true;
-    st.add(platform);
-
     const concourse = new THREE.Mesh(new THREE.BoxGeometry(2.4, monorailY - 0.7, 4.4), pylonMat);
     concourse.position.y = (monorailY - 0.7) / 2;
     concourse.castShadow = true;
-    st.add(concourse);
-
     const arch = new THREE.Mesh(
       new THREE.CylinderGeometry(2.15, 2.15, 9.2, 16, 1, false, 0, Math.PI),
       glassCanopyMat
@@ -364,16 +358,12 @@ export function addIslandTransport(scene, textures, islandTex, isNight = false) 
     arch.rotation.x = Math.PI / 2;
     arch.rotation.y = Math.PI / 2;
     arch.position.y = monorailY + 0.1;
-    st.add(arch);
-
     const band = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.16, 9.8), neonRailMat);
     band.position.y = monorailY - 0.18;
-    st.add(band);
-
+    st.add(platform, concourse, arch, band);
     group.add(st);
   });
 
-  // 2 Animated 3-Car Sleek Monorail Trains
   const trainWhiteMat = new THREE.MeshStandardMaterial({ color: '#f4f8fc', roughness: 0.24, metalness: 0.35 });
   const trainGlassMat = new THREE.MeshStandardMaterial({
     color: '#1b354b',
@@ -393,35 +383,25 @@ export function addIslandTransport(scene, textures, islandTex, isNight = false) 
       const car = new THREE.Group();
       const body = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.92, 2.75), trainWhiteMat);
       body.castShadow = true;
-      car.add(body);
       const cabinWin = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.42, 2.35), trainGlassMat);
       cabinWin.position.y = 0.08;
-      car.add(cabinWin);
       const trim = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.1, 2.76), neonRailMat);
       trim.position.y = -0.32;
-      car.add(trim);
+      car.add(body, cabinWin, trim);
       group.add(car);
       tr.cars.push(car);
     }
   });
 
-  // 5. Instanced Street Lamps & Warm Night Ground Pools along Ring Highway + Radial Boulevards
+  // 5. Instanced Street Lamps + Traffic Lights at Ring Highway Junctions
   const lampPoints = [];
   for (let i = 0; i < 40; i += 1) {
     const ang = (i / 40) * Math.PI * 2;
-    lampPoints.push({
-      x: Math.cos(ang) * (RING_ROAD_RADIUS - 2.35),
-      z: Math.sin(ang) * (RING_ROAD_RADIUS - 2.35),
-      ang: -ang,
-    });
+    lampPoints.push({ x: Math.cos(ang) * (RING_ROAD_RADIUS - 2.35), z: Math.sin(ang) * (RING_ROAD_RADIUS - 2.35), ang: -ang });
   }
   for (let i = 0; i < 20; i += 1) {
     const ang = (i / 20) * Math.PI * 2;
-    lampPoints.push({
-      x: Math.cos(ang) * 16.2 * 0.9,
-      z: Math.sin(ang) * 16.2 * 0.9,
-      ang: -ang,
-    });
+    lampPoints.push({ x: Math.cos(ang) * 16.2 * 0.9, z: Math.sin(ang) * 16.2 * 0.9, ang: -ang });
   }
   const lampGlowMat = new THREE.MeshStandardMaterial({
     color: isNight ? '#fff4ca' : '#e4d5ae',
@@ -466,12 +446,12 @@ export function addIslandTransport(scene, textures, islandTex, isNight = false) 
   lampPools.instanceMatrix.needsUpdate = true;
   group.add(lampPoles, lampHeads, lampPools);
 
-  // 6. Instanced Traffic Cars + Glowing Night Headlamps moving along Ring Highway & Boulevards
-  const carCount = 36;
+  // 6. Reference #588: 4 Distinct Multi-Part Traffic Vehicle Models (Sedan, Family SUV, City Taxi Cab, Crimson Sports Coupe)
+  const carCount = 40;
   const carBodyMat = new THREE.MeshStandardMaterial({
     color: '#ffffff',
-    roughness: 0.25,
-    metalness: 0.55,
+    roughness: 0.22,
+    metalness: 0.62,
     emissive: '#101822',
     emissiveIntensity: 0.1,
   });
@@ -479,27 +459,43 @@ export function addIslandTransport(scene, textures, islandTex, isNight = false) 
   const carHeadMat = new THREE.MeshBasicMaterial({
     color: '#fff4be',
     transparent: true,
-    opacity: isNight ? 0.95 : 0.18,
+    opacity: isNight ? 0.95 : 0.22,
   });
   carHeadMat.name = 'mf-car-headlamp';
+  const wheelMat = new THREE.MeshStandardMaterial({ color: '#1c2026', roughness: 0.8 });
+  const taxiSignMat = new THREE.MeshStandardMaterial({ color: '#ffe169', emissive: '#ffbe0b', emissiveIntensity: 1.1 });
 
-  const carBodies = new THREE.InstancedMesh(new THREE.BoxGeometry(0.82, 0.34, 1.55), carBodyMat, carCount);
+  const carBodies = new THREE.InstancedMesh(new THREE.BoxGeometry(0.86, 0.34, 1.65), carBodyMat, carCount);
   const carCabins = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(0.68, 0.26, 0.85),
-    new THREE.MeshStandardMaterial({ color: '#1b2b3a', roughness: 0.15, metalness: 0.65 }),
+    new THREE.BoxGeometry(0.74, 0.28, 0.95),
+    new THREE.MeshStandardMaterial({ color: '#1a2c3d', roughness: 0.12, metalness: 0.68 }),
     carCount
   );
-  const carLights = new THREE.InstancedMesh(new THREE.BoxGeometry(0.66, 0.12, 0.12), carHeadMat, carCount);
+  const wheelGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.94, 8);
+  wheelGeo.rotateZ(Math.PI / 2);
+  const carWheels = new THREE.InstancedMesh(wheelGeo, wheelMat, carCount * 2);
+  const carLights = new THREE.InstancedMesh(new THREE.BoxGeometry(0.68, 0.11, 0.1), carHeadMat, carCount);
+  const taxiTopCount = 10;
+  const taxiToppers = new THREE.InstancedMesh(new THREE.BoxGeometry(0.42, 0.12, 0.2), taxiSignMat, taxiTopCount);
   carBodies.castShadow = true;
 
-  const carPalette = ['#e84a5f', '#2a9d8f', '#f4a261', '#e9c46a', '#4ea8de', '#edf2f4', '#a8dadc', '#457b9d'];
+  // Map colors faithfully to #588 samples: Blue Sedan, Silver SUV, Yellow Taxi Cab, Crimson Sports Coupe
+  const vehicleSpecs = ['#1f5ea8', '#aeb7c2', '#f5b82e', '#d62828'];
   const tmpCol = new THREE.Color();
   const cars = [];
+  let taxiCursor = 0;
+
   for (let i = 0; i < carCount; i += 1) {
-    carBodies.setColorAt(i, tmpCol.set(carPalette[i % carPalette.length]));
-    const mode = i < 24 ? 'ring' : 'avenue';
+    const kindIdx = i % 4; // 0: sedan, 1: suv, 2: taxi, 3: sports coupe
+    carBodies.setColorAt(i, tmpCol.set(vehicleSpecs[kindIdx]));
+    const mode = i < 28 ? 'ring' : 'avenue';
     const laneSign = i % 2 === 0 ? 1 : -1;
+    const isTaxi = kindIdx === 2 && taxiCursor < taxiTopCount;
+    const taxiIdx = isTaxi ? taxiCursor++ : -1;
+
     cars.push({
+      kindIdx,
+      taxiIdx,
       mode,
       laneSign,
       t: hash2(i, 1, 77),
@@ -508,7 +504,7 @@ export function addIslandTransport(scene, textures, islandTex, isNight = false) 
     });
   }
   if (carBodies.instanceColor) carBodies.instanceColor.needsUpdate = true;
-  group.add(carBodies, carCabins, carLights);
+  group.add(carBodies, carCabins, carWheels, carLights, taxiToppers);
 
   scene.add(group);
 
@@ -517,8 +513,7 @@ export function addIslandTransport(scene, textures, islandTex, isNight = false) 
 
   return {
     vehicleCount: carCount,
-    update(delta, elapsed) {
-      // Animate both articulated monorail trains
+    update(delta) {
       trains.forEach((tr) => {
         tr.angle += tr.speed * delta;
         const dir = Math.sign(tr.speed);
@@ -533,7 +528,6 @@ export function addIslandTransport(scene, textures, islandTex, isNight = false) 
         });
       });
 
-      // Animate instanced cars
       for (let i = 0; i < cars.length; i += 1) {
         const c = cars[i];
         c.t = (c.t + c.speed * delta + 1) % 1;
@@ -547,35 +541,57 @@ export function addIslandTransport(scene, textures, islandTex, isNight = false) 
           const curve = vehicleRoutes[c.routeIdx];
           curve.getPointAt(c.t, carPos);
           curve.getTangentAt(c.t, carTan);
-          const nx = -carTan.z;
-          const nz = carTan.x;
-          carPos.x += nx * 0.55;
-          carPos.z += nz * 0.55;
+          carPos.x += -carTan.z * 0.55;
+          carPos.z += carTan.x * 0.55;
           carPos.y = LAND_Y + 0.34;
           heading = Math.atan2(carTan.x, carTan.z);
         }
 
+        // Distinctive proportions per vehicle class (#588)
+        const scaleBodyY = c.kindIdx === 1 ? 1.28 : c.kindIdx === 3 ? 0.78 : 1.0;
+        const scaleCabLen = c.kindIdx === 1 ? 1.32 : c.kindIdx === 3 ? 0.74 : 1.0;
+
         dummy.position.copy(carPos);
         dummy.rotation.set(0, heading, 0);
-        dummy.scale.set(1, 1, 1);
+        dummy.scale.set(1, scaleBodyY, 1);
         dummy.updateMatrix();
         carBodies.setMatrixAt(i, dummy.matrix);
 
-        dummy.position.set(carPos.x, carPos.y + 0.24, carPos.z);
+        dummy.position.set(carPos.x, carPos.y + 0.24 * scaleBodyY, carPos.z);
+        dummy.scale.set(1, scaleBodyY, scaleCabLen);
         dummy.updateMatrix();
         carCabins.setMatrixAt(i, dummy.matrix);
 
-        dummy.position.set(
-          carPos.x + Math.sin(heading) * 0.78,
-          carPos.y,
-          carPos.z + Math.cos(heading) * 0.78
-        );
+        // Front & Rear wheel axle assemblies (geometry already rotated horizontally)
+        const fx = Math.sin(heading) * 0.5;
+        const fz = Math.cos(heading) * 0.5;
+        dummy.rotation.set(0, heading, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.position.set(carPos.x + fx, carPos.y - 0.14, carPos.z + fz);
+        dummy.updateMatrix();
+        carWheels.setMatrixAt(i * 2, dummy.matrix);
+
+        dummy.position.set(carPos.x - fx, carPos.y - 0.14, carPos.z - fz);
+        dummy.updateMatrix();
+        carWheels.setMatrixAt(i * 2 + 1, dummy.matrix);
+
+        dummy.position.set(carPos.x + Math.sin(heading) * 0.84, carPos.y, carPos.z + Math.cos(heading) * 0.84);
+        dummy.rotation.set(0, heading, 0);
+        dummy.scale.set(1, 1, 1);
         dummy.updateMatrix();
         carLights.setMatrixAt(i, dummy.matrix);
+
+        if (c.taxiIdx >= 0) {
+          dummy.position.set(carPos.x, carPos.y + 0.44, carPos.z);
+          dummy.updateMatrix();
+          taxiToppers.setMatrixAt(c.taxiIdx, dummy.matrix);
+        }
       }
       carBodies.instanceMatrix.needsUpdate = true;
       carCabins.instanceMatrix.needsUpdate = true;
+      carWheels.instanceMatrix.needsUpdate = true;
       carLights.instanceMatrix.needsUpdate = true;
+      taxiToppers.instanceMatrix.needsUpdate = true;
     },
   };
 }

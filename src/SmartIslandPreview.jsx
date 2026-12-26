@@ -93,11 +93,11 @@ export default function SmartIslandPreview({
     renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored, false);
 
     // Panoramic architectural perspective framing matching reference aerial composition:
-    // Elevated South view overlooking Town Hall, North/NE skyscrapers, NW peaks, SW villas, SE port, and E boardwalk.
+    // Elevated South view overlooking Town Hall, Burj Khalifa, N/NE skyscrapers, NW peaks, SW villas, SE port, and E boardwalk.
     const width0 = Math.max(1, host.clientWidth);
     const height0 = Math.max(1, host.clientHeight);
     const camera = new THREE.PerspectiveCamera(35, width0 / height0, 1.5, 920);
-    camera.position.set(8, 120, 166);
+    camera.position.set(10, 122, 172);
     camera.lookAt(2, 2, -2);
 
     const controls = new OrbitControls(camera, renderer.domElement);

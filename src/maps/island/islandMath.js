@@ -4,7 +4,7 @@ import { fbm2, ridgedFbm2 } from '../../world/materials.js';
 export const WATER_Y = -2.25;
 export const LAND_Y = 0.0;
 
-// Ring Highway and Elevated Monorail radii matching reference city map
+// Ring Highway and Elevated Monorail radii matching canonical island layout
 export const RING_ROAD_RADIUS = 43.2;
 export const RING_ROAD_WIDTH = 4.2;
 export const MONORAIL_RADIUS = 46.8;
@@ -12,16 +12,17 @@ export const INNER_PLAZA_RADIUS = 16.2;
 export const INNER_RING_RADIUS = 23.0;
 export const OUTER_RING_RADIUS = 33.4;
 
+// Reference #590 & #591 alpine summits in NW mountain massif
 export const HERO_PEAKS = [
-  { x: -58, z: -32, height: 39.5, rx: 16.5, rz: 14.5 },
-  { x: -43, z: -45, height: 31.0, rx: 14.0, rz: 12.5 },
-  { x: -73, z: -18, height: 24.5, rx: 13.5, rz: 12.0 },
-  { x: -50, z: -18, height: 14.5, rx: 11.5, rz: 10.5 },
+  { x: -58, z: -32, height: 42.5, rx: 16.5, rz: 14.5 }, // Tall Matterhorn-style spire (#591)
+  { x: -42, z: -46, height: 32.5, rx: 13.5, rz: 12.0 }, // Flanking lower crag peak (#590)
+  { x: -74, z: -18, height: 25.0, rx: 13.0, rz: 11.5 }, // West bluff ridge
+  { x: -50, z: -17, height: 13.5, rx: 11.0, rz: 10.0 }, // Foothill shoulder
 ];
 
 export const BOARDWALK_CENTER = { x: 75.5, z: 2.0 };
 
-// Switchback mountain scenic drive climbing up the NW peak before descending to the ring road
+// Switchback mountain scenic drive climbing up the NW peak & crossing waterfall gorge bridge
 export const MOUNTAIN_ROAD_WAYPOINTS = [
   [-41.5, -9.5],
   [-48.0, -7.2],
@@ -34,12 +35,21 @@ export const MOUNTAIN_ROAD_WAYPOINTS = [
   [-58.5, -35.8],
 ];
 
+// Mountain stream & waterfall gorge path (#590 / #591) winding down into NW coastal bay
+export const MOUNTAIN_RIVER_POINTS = [
+  [-55.0, -28.0],
+  [-59.5, -21.5],
+  [-64.5, -14.5],
+  [-70.5, -9.5],
+  [-78.0, -5.5],
+  [-86.0, -2.5],
+];
+
 const smooth = (a, b, v) => {
   const t = THREE.MathUtils.clamp((v - a) / (b - a), 0, 1);
   return t * t * (3 - 2 * t);
 };
 
-// Distance to polyline segment
 function distToSegmentSq(px, pz, ax, az, bx, bz) {
   const vx = bx - ax;
   const vz = bz - az;
@@ -66,41 +76,56 @@ export function getMountainRoadCurve() {
 
 function getMountainSamples() {
   if (!cachedMountainSamples) {
-    const curve = getMountainRoadCurve();
-    cachedMountainSamples = curve.getPoints(90);
+    cachedMountainSamples = getMountainRoadCurve().getPoints(90);
   }
   return cachedMountainSamples;
 }
 
-/**
- * Signed coast distance (< 0 inside main landmass, 0 at shore, > 0 in open sea).
- * Crafted to match reference artwork:
- * - Large rounded urban island core
- * - NW rocky headland peninsula
- * - North scenic canal bay between skyscrapers & marina headland
- * - East crescent cove separating NE coast & SE port
- * - SE dredged rectangular harbor basin
- * - Smooth W/SW golden beach coves
- */
+let cachedRiverSamples = null;
+export function getMountainRiverCurve() {
+  return new THREE.CatmullRomCurve3(
+    MOUNTAIN_RIVER_POINTS.map(([x, z]) => new THREE.Vector3(x, 0, z)),
+    false,
+    'catmullrom',
+    0.45
+  );
+}
+
+function getRiverSamples() {
+  if (!cachedRiverSamples) {
+    cachedRiverSamples = getMountainRiverCurve().getPoints(48);
+  }
+  return cachedRiverSamples;
+}
+
+export function getRiverDist(x, z) {
+  const pts = getRiverSamples();
+  let bestSq = Infinity;
+  let bestT = 0;
+  for (let i = 0; i < pts.length - 1; i += 1) {
+    const res = distToSegmentSq(x, z, pts[i].x, pts[i].z, pts[i + 1].x, pts[i + 1].z);
+    if (res.distSq < bestSq) {
+      bestSq = res.distSq;
+      bestT = (i + res.t) / (pts.length - 1);
+    }
+  }
+  return { dist: Math.sqrt(bestSq), t: bestT };
+}
+
 export function getIslandSignedDist(x, z) {
-  // Base organic coastline radius as a function of polar angle
   const angle = Math.atan2(z, x);
   const r = Math.hypot(x, z);
 
-  // Directional asymmetry: wider East/West (~86), generous North/South (~68-74)
   const rx = 86.0;
   const rz = 69.0;
   const baseRadius = (rx * rz) / Math.hypot(rz * Math.cos(angle), rx * Math.sin(angle));
 
-  // Headland bulge toward NW mountains (angle around -2.4 rad)
   const nwAngleDiff = Math.atan2(Math.sin(angle + 2.48), Math.cos(angle + 2.48));
   const nwHeadland = 15.5 * Math.exp(-(nwAngleDiff * nwAngleDiff) / 0.24);
 
-  // SE Commercial Port headland bulge (angle around +0.46 rad)
   const seAngleDiff = Math.atan2(Math.sin(angle - 0.48), Math.cos(angle - 0.48));
   const sePortPeninsula = 8.5 * Math.exp(-(seAngleDiff * seAngleDiff) / 0.16);
 
-  // Gentle organic coastline bays
   const coastWave =
     2.4 * Math.sin(angle * 5 + 0.7) +
     1.35 * Math.cos(angle * 9 - 0.9) +
@@ -108,36 +133,29 @@ export function getIslandSignedDist(x, z) {
 
   let d = r - (baseRadius + nwHeadland + sePortPeninsula + coastWave);
 
-  // Carve North Waterfront Bay & Canal leading toward twin glass towers
-  // North canal inlet: x near [0..8], z from -46 out to ocean
   if (z < -42 && Math.abs(x - 3.5) < 12) {
     const canalD = 6.2 - Math.abs(x - 3.5);
     const northReach = smooth(-38, -48, z);
     d = Math.max(d, canalD * northReach - 1.5);
   }
 
-  // Carve East Entertainment Crescent Bay behind boardwalk pier & Ferris wheel
   const bayMask = Math.exp(-Math.pow((z - 1.5) / 20.5, 2));
   if (x > 58) {
     d = Math.max(d, x - (86.0 - 20.5 * bayMask));
   }
 
-  // Carve SE Harbor Basin slip for berthed cruise & cargo ships
   const inHarborX = x > 54 && x < 92;
   const inHarborZ = z > 35 && z < 60;
   if (inHarborX && inHarborZ) {
     const bx = Math.min(x - 54, 92 - x);
     const bz = Math.min(z - 35, 60 - z);
-    const harborDepth = Math.min(bx, bz);
-    d = Math.max(d, harborDepth);
+    d = Math.max(d, Math.min(bx, bz));
   }
 
   return d;
 }
 
 function rawMountainElevation(x, z) {
-  // Only NW quadrant (-96..-26, -72..+8) rises cleanly into alpine hills
-  const edgeCalm = 1 - smooth(41.5, 45.5, Math.hypot(x, z));
   let h = 0;
 
   for (let i = 0; i < HERO_PEAKS.length; i += 1) {
@@ -145,68 +163,65 @@ function rawMountainElevation(x, z) {
     const dx = (x - p.x) / p.rx;
     const dz = (z - p.z) / p.rz;
     const radial = Math.sqrt(dx * dx + dz * dz);
-    const peak = Math.exp(-Math.pow(radial, 1.48));
-    // Flanking buttress ridge
-    const ridge = 0.24 * Math.exp(-Math.pow((x - p.x - 4) / (p.rx * 0.6), 2) - Math.pow((z - p.z + 4) / (p.rz * 0.6), 2));
+    const peak = Math.exp(-Math.pow(radial, 1.38));
+    const ridge = 0.26 * Math.exp(-Math.pow((x - p.x - 3.8) / (p.rx * 0.55), 2) - Math.pow((z - p.z + 4.2) / (p.rz * 0.55), 2));
     h += p.height * (peak + ridge);
   }
 
-  // Crisp rocky crag modulation via ridged FBM
-  if (h > 0.8) {
-    const ridge = ridgedFbm2(x * 0.08 + 2.7, z * 0.08 - 1.4, 3, 18.2);
-    const detail = fbm2(x * 0.19 - 3.1, z * 0.19 + 4.9, 3, 31.4);
-    const mask = smooth(1.2, 10.0, h);
-    const strata = h > 6 ? Math.sin(h * 0.62 + detail * 1.5) * 0.34 : 0;
-    h += (ridge * 1.45 + (detail - 0.5) * 0.95) * (0.4 + mask * 3.8) + strata * mask;
+  // Dramatic craggy strata + Matterhorn facet sculpting (#590 & #591)
+  if (h > 0.7) {
+    const ridge = ridgedFbm2(x * 0.095 + 2.7, z * 0.095 - 1.4, 3, 18.2);
+    const detail = fbm2(x * 0.21 - 3.1, z * 0.21 + 4.9, 3, 31.4);
+    const mask = smooth(1.0, 9.0, h);
+    const strata = h > 5 ? Math.sin(h * 0.68 + detail * 1.6) * 0.42 : 0;
+    h += (ridge * 1.85 + (detail - 0.5) * 1.15) * (0.45 + mask * 4.4) + strata * mask;
   }
 
-  // Keep the inner city & ring highway completely flat
   const distCenter = Math.hypot(x, z);
   const cityFlatMask = smooth(45.5, 53.0, distCenter);
-  return h * cityFlatMask * (1 - edgeCalm * 0.0);
+  return h * cityFlatMask;
 }
 
-/**
- * Unified island surface elevation at (x, z).
- * Smoothly blends deep seabed (-5.5) -> sandy beach -> urban plateau (+0.05) -> NW peaks (+40)
- * while carving a smooth road bench for the mountain switchback highway!
- */
 export function getTerrainHeight(x, z) {
   const coastD = getIslandSignedDist(x, z);
 
-  // Submerged continental shelf -> shoreline -> coastal bluff/plateau
   if (coastD >= 4.5) {
     return -5.2;
   }
 
   let baseH;
   if (coastD > 0) {
-    // Underwater sandy shoal sloping gently toward surf line
     const t = 1 - smooth(0, 4.5, coastD);
     baseH = THREE.MathUtils.lerp(-5.2, WATER_Y + 0.1, t);
-  } else if (coastD > -5.5) {
-    // Golden sandy beach slope rising softly to island grass plateau
-    const t = smooth(0, -5.5, coastD);
+  } else if (coastD > -6.5) {
+    const t = smooth(0, -6.5, coastD);
     baseH = THREE.MathUtils.lerp(WATER_Y + 0.1, LAND_Y + 0.06, t);
   } else {
     baseH = LAND_Y + 0.06;
   }
 
-  // Keep SE industrial harbor quay flat concrete
   const inQuay = x > 36 && x < 86 && z > 20 && z < 60 && coastD < -0.5;
   if (inQuay) {
     baseH = Math.max(baseH, LAND_Y + 0.25);
   }
 
-  // Keep NE slight villa bluff slightly elevated (+0.5m) for visual layering
   const neLift = smooth(49, 60, Math.hypot(x - 10, z + 10)) * smooth(30, 52, x) * smooth(-12, -46, z) * smooth(-2, -8, coastD);
   baseH += neLift * 1.1;
 
-  // NW mountain elevation outside urban ring road
   const mtn = rawMountainElevation(x, z) * smooth(-1.5, -6.0, coastD);
   let totalH = baseH + mtn;
 
-  // Flatten curved mountain road shelf smoothly onto the mountainside
+  // Carve alpine river gorge channel cleanly down NW flank into ocean (#590 & #591)
+  if (x < -48 && z < 4 && z > -34) {
+    const { dist, t } = getRiverDist(x, z);
+    if (dist < 4.5) {
+      const bankCarve = 1 - smooth(1.2, 4.5, dist);
+      const bedElev = THREE.MathUtils.lerp(13.5, WATER_Y - 0.85, Math.pow(t, 0.72));
+      totalH = THREE.MathUtils.lerp(totalH, Math.min(totalH, bedElev), bankCarve * 0.86);
+    }
+  }
+
+  // Smooth switchback road shelf across mountainside
   if (x < -34 && z < -4 && coastD < -2.0 && totalH > 0.4) {
     const pts = getMountainSamples();
     let bestSq = Infinity;

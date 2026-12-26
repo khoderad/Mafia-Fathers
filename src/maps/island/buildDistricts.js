@@ -13,13 +13,92 @@ function boxMesh(geo, mat, x, y, z, sx, sy, sz, ry = 0) {
   return m;
 }
 
+/**
+ * Reference #586 Vessel Builders:
+ * 1) Luxury Motor Yacht, 2) Traditional Fishing Trawler, 3) Classic Sailboat, 4) Sport Speedboat
+ */
+function buildWatercraft(kind, mats, wakeMat, unitBox) {
+  const g = new THREE.Group();
+
+  if (kind === 'yacht') {
+    const hull = boxMesh(unitBox, mats.white, 0, 0.42, 0, 2.1, 0.85, 6.2);
+    const sheer = new THREE.Mesh(new THREE.ConeGeometry(1.15, 2.2, 8), mats.white);
+    sheer.rotation.x = Math.PI / 2;
+    sheer.scale.set(0.92, 1, 0.45);
+    sheer.position.set(0, 0.44, 4.1);
+    const blackStripe = boxMesh(unitBox, mats.darkMetal, 0, 0.48, -0.2, 2.16, 0.22, 5.2);
+    const teakDeck = boxMesh(unitBox, mats.wood, 0, 0.88, 1.5, 1.75, 0.08, 2.4);
+    const mainSalon = boxMesh(unitBox, mats.white, 0, 1.25, -0.8, 1.72, 0.72, 3.3);
+    const salonGlass = boxMesh(unitBox, mats.shipWin, 0, 1.28, -0.5, 1.76, 0.42, 2.6);
+    const flybridge = boxMesh(unitBox, mats.white, 0, 1.85, -1.2, 1.4, 0.38, 2.1);
+    const radar = boxMesh(unitBox, mats.white, 0, 2.35, -1.4, 1.15, 0.14, 0.25);
+    g.add(hull, sheer, blackStripe, teakDeck, mainSalon, salonGlass, flybridge, radar);
+  } else if (kind === 'trawler') {
+    const greenHull = new THREE.MeshStandardMaterial({ color: '#2b5e46', roughness: 0.75 });
+    const hull = boxMesh(unitBox, greenHull, 0, 0.42, 0, 2.0, 0.9, 5.4);
+    const trim = boxMesh(unitBox, mats.redHull, 0, 0.12, 0, 2.04, 0.28, 5.5);
+    const wheelhouse = boxMesh(unitBox, mats.white, 0, 1.25, 0.7, 1.45, 1.0, 1.6);
+    const whGlass = boxMesh(unitBox, mats.shipWin, 0, 1.4, 1.0, 1.48, 0.42, 1.1);
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 2.9, 6), mats.steel);
+    mast.position.set(0, 2.1, -0.35);
+    const boom = boxMesh(unitBox, mats.steel, 0, 2.6, -1.25, 0.12, 0.12, 2.3);
+    boom.rotation.x = 0.25;
+    const netDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 1.3, 8), mats.darkMetal);
+    netDrum.rotation.z = Math.PI / 2;
+    netDrum.position.set(0, 1.1, -1.8);
+    g.add(hull, trim, wheelhouse, whGlass, mast, boom, netDrum);
+  } else if (kind === 'sailboat') {
+    const hull = boxMesh(unitBox, mats.white, 0, 0.34, 0, 1.55, 0.72, 5.0);
+    const bow = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.9, 8), mats.white);
+    bow.rotation.x = Math.PI / 2;
+    bow.scale.set(0.92, 1, 0.45);
+    bow.position.set(0, 0.36, 3.4);
+    const deck = boxMesh(unitBox, mats.wood, 0, 0.72, 0, 1.38, 0.06, 4.4);
+    const cabin = boxMesh(unitBox, mats.white, 0, 0.92, -0.2, 1.05, 0.36, 1.9);
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 5.6, 8), mats.steel);
+    mast.position.set(0, 3.5, 0.2);
+    const sailShape = new THREE.Shape();
+    sailShape.moveTo(0, 0);
+    sailShape.lineTo(-2.1, 0.3);
+    sailShape.lineTo(0, 4.6);
+    sailShape.closePath();
+    const mainsail = new THREE.Mesh(
+      new THREE.ShapeGeometry(sailShape),
+      new THREE.MeshStandardMaterial({ color: '#fbf8f0', roughness: 0.65, side: THREE.DoubleSide })
+    );
+    mainsail.rotation.y = Math.PI / 2;
+    mainsail.position.set(0.06, 1.3, 0.15);
+    g.add(hull, bow, deck, cabin, mast, mainsail);
+  } else {
+    // Sport Speedboat / Runabout (#586 Sample 4)
+    const hull = boxMesh(unitBox, mats.white, 0, 0.28, 0, 1.45, 0.54, 4.2);
+    const redHull = boxMesh(unitBox, mats.craneOrange, 0, 0.22, 0, 1.48, 0.3, 4.25);
+    const bow = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.5, 8), mats.white);
+    bow.rotation.x = Math.PI / 2;
+    bow.scale.set(0.96, 1, 0.42);
+    bow.position.set(0, 0.3, 2.8);
+    const windshield = boxMesh(unitBox, mats.shipWin, 0, 0.72, 0.35, 1.25, 0.34, 1.15);
+    const seats = boxMesh(unitBox, mats.tanTrim, 0, 0.58, -0.45, 1.15, 0.26, 1.5);
+    const ob1 = boxMesh(unitBox, mats.darkMetal, -0.28, 0.45, -2.18, 0.22, 0.45, 0.3);
+    const ob2 = boxMesh(unitBox, mats.darkMetal, 0.28, 0.45, -2.18, 0.22, 0.45, 0.3);
+    g.add(hull, redHull, bow, windshield, seats, ob1, ob2);
+  }
+
+  const wake = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 9.5), wakeMat);
+  wake.rotation.x = -Math.PI / 2;
+  wake.position.set(0, 0.04, -6.2);
+  g.add(wake);
+
+  return g;
+}
+
 export function addIslandDistricts(scene, textures, islandTex, allocator, registry, isNight = false) {
   const group = new THREE.Group();
   group.name = 'island-port-and-entertainment';
   const unitBox = new THREE.BoxGeometry(1, 1, 1);
 
   const concreteMat = new THREE.MeshStandardMaterial({
-    color: '#c2bfb4',
+    color: '#c4c1b7',
     map: textures?.sidewalkMap || null,
     bumpMap: textures?.sidewalkBump || null,
     bumpScale: 0.05,
@@ -43,6 +122,7 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
   const steelMat = new THREE.MeshStandardMaterial({ color: '#b4c0ca', roughness: 0.36, metalness: 0.62 });
   const darkMetalMat = new THREE.MeshStandardMaterial({ color: '#27313b', roughness: 0.48, metalness: 0.55 });
   const whiteMat = new THREE.MeshStandardMaterial({ color: '#f5f6f7', roughness: 0.35, metalness: 0.14 });
+  const tanTrimMat = new THREE.MeshStandardMaterial({ color: '#e3cba6', roughness: 0.68 });
   const navyMat = new THREE.MeshStandardMaterial({
     color: '#1b3d5c',
     bumpMap: textures?.hullBump || null,
@@ -50,7 +130,8 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
     roughness: 0.46,
     metalness: 0.35,
   });
-  const redHullMat = new THREE.MeshStandardMaterial({ color: '#a83630', roughness: 0.58 });
+  const redHullMat = new THREE.MeshStandardMaterial({ color: '#b43932', roughness: 0.55 });
+  const yellowSafetyMat = new THREE.MeshStandardMaterial({ color: '#f3b73f', roughness: 0.55 });
   const awningMat = new THREE.MeshStandardMaterial({
     map: islandTex.carnivalStripesMap,
     roughness: 0.72,
@@ -60,7 +141,7 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
   const neonPurpleMat = new THREE.MeshStandardMaterial({
     color: '#cf74ff',
     emissive: '#a12eff',
-    emissiveIntensity: isNight ? 3.9 : 0.25,
+    emissiveIntensity: isNight ? 2.2 : 0.25,
     roughness: 0.18,
   });
   neonPurpleMat.name = 'mf-neon-purple';
@@ -68,63 +149,65 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
   const neonBlueMat = new THREE.MeshStandardMaterial({
     color: '#4de4ff',
     emissive: '#14beff',
-    emissiveIntensity: isNight ? 3.8 : 0.22,
+    emissiveIntensity: isNight ? 2.2 : 0.22,
     roughness: 0.18,
   });
   neonBlueMat.name = 'mf-neon-blue';
 
   const shipWinMat = new THREE.MeshStandardMaterial({
-    color: '#9ce6ff',
+    color: '#88d6ef',
     emissive: isNight ? '#ffd480' : '#082032',
-    emissiveIntensity: isNight ? 1.2 : 0.12,
+    emissiveIntensity: isNight ? 1.15 : 0.12,
     roughness: 0.12,
-    metalness: 0.55,
+    metalness: 0.58,
   });
   shipWinMat.name = 'mf-ship-windows';
 
   // ============================================================================
-  // PART A: SOUTHEAST COMMERCIAL PORT, CRANES, WAREHOUSES, CONTAINERS & SHIPS
+  // PART A: CONTINUOUS SE PORT CONCRETE APRON, QUAY WALLS, CRANES, WAREHOUSES & SHIPS
   // ============================================================================
   const portGroup = new THREE.Group();
   portGroup.name = 'island-commercial-port';
 
-  // Sturdily constructed wharf deck aprons framing the dredged slip (x: 54..92, z: 35..60)
   const northWharf = boxMesh(unitBox, concreteMat, 66.0, -0.5, 31.0, 42.0, 3.6, 10.0);
   const westWharf = boxMesh(unitBox, concreteMat, 47.0, -0.5, 45.5, 14.5, 3.6, 31.0);
   portGroup.add(northWharf, westWharf);
 
-  // Wharf pilings along water edge
+  // Yellow safety dock curbing + mooring bollards + rubber dock fenders along quay edges
+  portGroup.add(boxMesh(unitBox, yellowSafetyMat, 66.0, LAND_Y + 0.34, 35.8, 38.0, 0.12, 0.35));
+  portGroup.add(boxMesh(unitBox, yellowSafetyMat, 54.0, LAND_Y + 0.34, 46.5, 0.35, 0.12, 21.0));
+
   const pilingGeo = new THREE.CylinderGeometry(0.18, 0.2, 3.4, 8);
-  for (let px = 56; px <= 84; px += 4.5) {
+  for (let px = 55; px <= 85; px += 4.2) {
     const pil = new THREE.Mesh(pilingGeo, darkMetalMat);
-    pil.position.set(px, WATER_Y + 1.0, 35.8);
+    pil.position.set(px, WATER_Y + 1.0, 35.9);
     portGroup.add(pil);
+    const bol = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.45, 8), darkMetalMat);
+    bol.position.set(px, LAND_Y + 0.52, 35.4);
+    portGroup.add(bol);
   }
 
-  // Twin Towering Orange-Red Lattice Gantry Cranes on the North Wharf (overlooking Cargo Ship)
+  // Twin High-Detail Lattice Gantry Cranes on North Wharf (#595 / harbor)
   [64.5, 76.5].forEach((cx, idx) => {
     const crane = new THREE.Group();
     crane.position.set(cx, LAND_Y + 0.3, 33.5);
     const craneParts = [];
     const addCrane = (m) => { crane.add(m); craneParts.push(m); };
 
-    // 4 A-frame legs
     for (const lx of [-1.6, 1.6]) {
       for (const lz of [-1.8, 1.8]) {
         addCrane(boxMesh(unitBox, craneOrangeMat, lx, 5.2, lz, 0.42, 10.4, 0.42));
       }
     }
-    // Cross trusses & machinery deck
     addCrane(boxMesh(unitBox, craneOrangeMat, 0, 5.2, 0, 3.6, 0.45, 3.8));
     addCrane(boxMesh(unitBox, craneOrangeMat, 0, 10.4, 0, 3.9, 0.55, 4.1));
-    // Long cantilevered steel boom overhanging harbor slip (+Z toward Cargo Ship)
     addCrane(boxMesh(unitBox, craneOrangeMat, 0, 9.6, 3.8, 1.35, 0.65, 13.8));
-    // Stay cables & top A-frame mast
+    // Operator cab suspended on gantry trolley
+    addCrane(boxMesh(unitBox, whiteMat, 1.1, 8.8, 2.2, 0.85, 0.95, 1.05));
     addCrane(boxMesh(unitBox, craneOrangeMat, 0, 12.6, -0.8, 0.35, 4.4, 0.35));
     const stayF = boxMesh(unitBox, steelMat, 0, 11.8, 3.5, 0.12, 0.12, 9.6);
     stayF.rotation.x = 0.42;
     crane.add(stayF);
-    // Suspended container spreader + container over water
     addCrane(boxMesh(unitBox, steelMat, 0, 6.2, 7.2, 1.5, 0.45, 2.8));
     addCrane(boxMesh(unitBox, new THREE.MeshStandardMaterial({ color: idx === 0 ? '#2b8a9e' : '#e0a93b', roughness: 0.5 }), 0, 4.9, 7.2, 1.45, 1.25, 2.75));
     addCrane(boxMesh(unitBox, darkMetalMat, 0, 7.9, 7.2, 0.1, 3.2, 0.1));
@@ -145,7 +228,7 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
     });
   });
 
-  // Gabled Brick/Steel Port Warehouses + Harbor Master Office
+  // Symmetrical Gabled Brick & Corrugated Steel Port Warehouses + Loading Docks
   [
     { x: 46.5, z: 34.0, w: 6.4, d: 8.8, h: 3.4, type: 'factory', name: 'East Port Warehouse A' },
     { x: 46.0, z: 45.5, w: 6.2, d: 8.2, h: 3.4, type: 'factory', name: 'Marine Freight Depot' },
@@ -185,7 +268,7 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
     });
   });
 
-  // Cargo Container Ship moored under Twin Gantry Cranes (70.5, 42.0)
+  // Cargo Container Ship moored under Twin Cranes
   const cargoShip = new THREE.Group();
   cargoShip.position.set(70.5, WATER_Y + 0.4, 41.8);
   const csHull = boxMesh(unitBox, navyMat, 0, 1.35, 0, 21.5, 2.3, 5.4);
@@ -200,38 +283,52 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
   cargoShip.add(csHull, csBow, csWaterline, csBridge, csBridgeWin, csFunnel);
   portGroup.add(cargoShip);
 
-  // Detailed Multi-Deck White Cruise Liner moored at South-West Berth (57.0, 52.8)
+  // Reference #595: Hero Luxury Cruise Liner (Flared Navy Bow, Red Boot Stripe, Stepped Cabins, Orange Lifeboats, Twin Pools, Slide & Winged Funnel)
   const cruiseGroup = new THREE.Group();
-  cruiseGroup.position.set(57.2, WATER_Y + 0.4, 52.8);
+  cruiseGroup.position.set(57.5, WATER_Y + 0.4, 52.8);
   const crMeshes = [];
   const addCr = (m) => { cruiseGroup.add(m); crMeshes.push(m); };
-  addCr(boxMesh(unitBox, whiteMat, 0, 1.4, 0, 22.0, 2.4, 5.0));
-  const crBow = new THREE.Mesh(new THREE.ConeGeometry(2.55, 5.2, 10), whiteMat);
+  addCr(boxMesh(unitBox, navyMat, 0, 1.2, 0, 22.5, 2.1, 5.1));
+  addCr(boxMesh(unitBox, redHullMat, 0, 0.24, 0, 22.9, 0.48, 5.22));
+  const crBow = new THREE.Mesh(new THREE.ConeGeometry(2.6, 5.4, 10), navyMat);
   crBow.rotation.z = -Math.PI / 2;
-  crBow.position.set(13.4, 1.45, 0);
-  crBow.scale.set(0.5, 1, 0.96);
+  crBow.position.set(13.8, 1.25, 0);
+  crBow.scale.set(0.46, 1, 0.96);
   addCr(crBow);
-  addCr(boxMesh(unitBox, navyMat, 0, 0.35, 0, 22.4, 0.7, 5.12));
-  // 3 stepped promenade cabin decks with lit glass bands
+  // White hull upper flank
+  addCr(boxMesh(unitBox, whiteMat, 0.2, 2.55, 0, 22.6, 0.72, 5.05));
+  // Lifeboats row along both port/starboard promenade decks (#595 signature orange lifeboats)
+  for (let lb = -6.5; lb <= 5.5; lb += 2.4) {
+    for (const sideZ of [-2.45, 2.45]) {
+      const boat = boxMesh(unitBox, craneOrangeMat, lb, 2.55, sideZ, 1.35, 0.48, 0.56);
+      addCr(boat);
+    }
+  }
+  // 3 stepped white promenade cabin decks + glowing dark glass bridge
   [
-    { y: 3.1, l: 18.0, w: 4.4, h: 1.25 },
-    { y: 4.2, l: 14.5, w: 3.9, h: 1.1 },
-    { y: 5.15, l: 10.2, w: 3.2, h: 0.95 },
+    { y: 3.35, l: 19.2, w: 4.5, h: 1.05 },
+    { y: 4.35, l: 15.8, w: 4.0, h: 0.95 },
+    { y: 5.25, l: 11.4, w: 3.4, h: 0.85 },
   ].forEach((dk) => {
-    addCr(boxMesh(unitBox, whiteMat, -1.0, dk.y, 0, dk.l, dk.h, dk.w));
-    addCr(boxMesh(unitBox, shipWinMat, -1.0, dk.y + 0.05, 0, dk.l - 0.5, dk.h * 0.5, dk.w + 0.14));
+    addCr(boxMesh(unitBox, whiteMat, -0.8, dk.y, 0, dk.l, dk.h, dk.w));
+    addCr(boxMesh(unitBox, shipWinMat, -0.8, dk.y + 0.05, 0, dk.l - 0.5, dk.h * 0.52, dk.w + 0.14));
   });
-  // Cruise pool & funnels
-  addCr(boxMesh(unitBox, new THREE.MeshStandardMaterial({ color: '#31d8ea', roughness: 0.12 }), 2.2, 5.68, 0, 2.6, 0.14, 1.8));
-  addCr(boxMesh(unitBox, neonBlueMat, -4.5, 6.45, 0, 1.5, 1.7, 1.4));
-  addCr(boxMesh(unitBox, whiteMat, -1.2, 6.6, 0, 0.25, 2.2, 0.25));
+  // Twin Upper Turquoise Cruise Pools + Yellow Spiral Water Slide + Sun Deck + Iconic Funnel (#595)
+  const cPoolMat = new THREE.MeshStandardMaterial({ color: '#31d8ea', roughness: 0.1 });
+  addCr(boxMesh(unitBox, cPoolMat, 2.2, 5.72, 0, 2.4, 0.14, 1.7));
+  addCr(boxMesh(unitBox, cPoolMat, -1.6, 5.72, 0, 2.0, 0.14, 1.5));
+  addCr(boxMesh(unitBox, yellowSafetyMat, -3.5, 6.2, 0.65, 1.6, 0.85, 0.45));
+  addCr(boxMesh(unitBox, neonBlueMat, -4.6, 6.55, 0, 1.7, 1.85, 1.5));
+  addCr(boxMesh(unitBox, navyMat, -4.6, 7.55, 0, 2.5, 0.3, 1.8));
+  addCr(boxMesh(unitBox, whiteMat, 0.6, 6.65, 0, 0.25, 2.1, 0.25));
   portGroup.add(cruiseGroup);
+
   registerInteractiveSpec(registry, {
     id: 'port-cruise-liner',
     name: 'Nexora Star Cruise Terminal',
     type: 'casino',
     lotIndex: allocator.take('casino'),
-    x: 57.2,
+    x: 57.5,
     y: WATER_Y + 0.4,
     z: 52.8,
     width: 22,
@@ -240,18 +337,13 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
     meshes: crMeshes,
   });
 
-  // Instanced Ribbed Shipping Containers (Terminal stacks + Cargo Ship deck load)
+  // Instanced Ribbed Shipping Containers
   const containerSlots = [];
   for (let row = 0; row < 4; row += 1) {
     for (let col = 0; col < 5; col += 1) {
       const tiers = 1 + Math.floor(hash2(col, row, 88) * 2.4);
       for (let t = 0; t < tiers; t += 1) {
-        containerSlots.push({
-          x: 53.5 + col * 3.1,
-          y: LAND_Y + 0.3 + 0.65 + t * 1.28,
-          z: 28.0 + row * 1.8,
-          rot: 0,
-        });
+        containerSlots.push({ x: 53.5 + col * 3.1, y: LAND_Y + 0.3 + 0.65 + t * 1.28, z: 28.0 + row * 1.8 });
       }
     }
   }
@@ -259,12 +351,7 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
     for (let r = -1; r <= 1; r += 2) {
       const tiers = 1 + ((col + r) % 2 === 0 ? 1 : 0);
       for (let t = 0; t < tiers; t += 1) {
-        containerSlots.push({
-          x: 64.5 + col * 3.05,
-          y: WATER_Y + 3.0 + t * 1.28,
-          z: 41.8 + r * 1.15,
-          rot: 0,
-        });
+        containerSlots.push({ x: 64.5 + col * 3.05, y: WATER_Y + 3.0 + t * 1.28, z: 41.8 + r * 1.15 });
       }
     }
   }
@@ -281,7 +368,7 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
   const cPalette = ['#d64541', '#2980b9', '#16a085', '#f39c12', '#2c3e50', '#c0392b', '#27ae60'];
   containerSlots.forEach((slot, idx) => {
     cDummy.position.set(slot.x, slot.y, slot.z);
-    cDummy.rotation.set(0, slot.rot, 0);
+    cDummy.rotation.set(0, 0, 0);
     cDummy.scale.set(1, 1, 1);
     cDummy.updateMatrix();
     containerInst.setMatrixAt(idx, cDummy.matrix);
@@ -296,12 +383,8 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
   group.add(portGroup);
 
   // ============================================================================
-  // PART B: ANIMATED OFFSHORE YACHTS & SPEEDBOATS WITH FOAM WAKES
+  // PART B: 4 REFERENCE WATERCRAFT (#586) — YACHT, FISHING TRAWLER, SAILBOAT, SPEEDBOAT
   // ============================================================================
-  const boatConfigs = [
-    { cx: 18, cz: 82, rx: 48, rz: 14, speed: 0.22, phase: 0.2 },
-    { cx: 92, cz: -28, rx: 14, rz: 30, speed: -0.26, phase: 2.1 },
-  ];
   const wakeMat = new THREE.MeshBasicMaterial({
     map: textures?.foamMap || null,
     transparent: true,
@@ -309,33 +392,53 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
     depthWrite: false,
     side: THREE.DoubleSide,
   });
-  const activeBoats = boatConfigs.map((cfg) => {
-    const boat = new THREE.Group();
-    const hull = boxMesh(unitBox, whiteMat, 0, 0.28, 0, 1.45, 0.65, 4.2);
-    const cabin = boxMesh(unitBox, shipWinMat, 0, 0.78, -0.35, 1.05, 0.5, 1.8);
-    const stripe = boxMesh(unitBox, navyMat, 0, 0.35, 0, 1.5, 0.14, 4.25);
-    const wake = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 8.2), wakeMat);
-    wake.rotation.x = -Math.PI / 2;
-    wake.position.set(0, 0.04, -5.8);
-    boat.add(hull, cabin, stripe, wake);
-    group.add(boat);
-    return { ...cfg, mesh: boat };
+  const boatMats = {
+    white: whiteMat,
+    darkMetal: darkMetalMat,
+    wood: woodMat,
+    shipWin: shipWinMat,
+    redHull: redHullMat,
+    steel: steelMat,
+    craneOrange: craneOrangeMat,
+    tanTrim: tanTrimMat,
+  };
+
+  // Moored Pier Fleet (static gentle bob beside beaches/canal)
+  [
+    { kind: 'sailboat', x: -79.5, z: 36.0, rot: 0.6 },
+    { kind: 'sailboat', x: -30.0, z: 75.0, rot: 1.3 },
+    { kind: 'trawler', x: 86.0, z: 58.0, rot: 2.4 },
+    { kind: 'yacht', x: 4.5, z: -56.0, rot: 0.1 },
+  ].forEach((m) => {
+    const vessel = buildWatercraft(m.kind, boatMats, wakeMat, unitBox);
+    vessel.position.set(m.x, WATER_Y + 0.05, m.z);
+    vessel.rotation.y = m.rot;
+    group.add(vessel);
+  });
+
+  // Animated Moving Fleet patrolling coastal seas with wakes (#586)
+  const movingBoats = [
+    { kind: 'yacht', cx: 18, cz: 84, rx: 52, rz: 14, speed: 0.19, phase: 0.2 },
+    { kind: 'speedboat', cx: 92, cz: -32, rx: 14, rz: 28, speed: -0.34, phase: 2.1 },
+    { kind: 'trawler', cx: -88, cz: 10, rx: 12, rz: 30, speed: 0.14, phase: 1.1 },
+    { kind: 'sailboat', cx: 48, cz: -66, rx: 24, rz: 10, speed: -0.16, phase: 3.4 },
+  ].map((cfg) => {
+    const vessel = buildWatercraft(cfg.kind, boatMats, wakeMat, unitBox);
+    group.add(vessel);
+    return { ...cfg, mesh: vessel };
   });
 
   // ============================================================================
-  // PART C: EAST ENTERTAINMENT BOARDWALK, FERRIS WHEEL, ROLLER COASTER & DISCO
+  // PART C: EAST ENTERTAINMENT BOARDWALK, FERRIS WHEEL, ROLLER COASTER & NEON CLUBS
   // ============================================================================
   const entGroup = new THREE.Group();
   entGroup.name = 'island-entertainment-district';
 
-  // Main Timber Amusement Pier bridging smoothly off East Cove & Shore (63..93, -12..+18)
   const pierDeck = boxMesh(unitBox, woodMat, 79.0, LAND_Y + 0.18, 2.0, 29.0, 0.48, 28.0);
   pierDeck.receiveShadow = true;
-  entGroup.add(pierDeck);
   const pierApron = boxMesh(unitBox, concreteMat, 61.5, LAND_Y + 0.12, 2.0, 9.5, 0.38, 24.0);
-  entGroup.add(pierApron);
+  entGroup.add(pierDeck, pierApron);
 
-  // Under-pier sturdy timber support pilings
   for (let px = 67; px <= 92; px += 4.8) {
     for (let pz = -10; pz <= 14; pz += 5.5) {
       const pPost = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 3.0, 7), darkMetalMat);
@@ -344,19 +447,16 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
     }
   }
 
-  // 1. GIANT ILLUMINATED FERRIS WHEEL (x: 84.5, z: -4.0)
+  // 1. GIANT ILLUMINATED FERRIS WHEEL
   const ferrisGroup = new THREE.Group();
   ferrisGroup.position.set(84.5, LAND_Y + 0.42, -4.0);
   const fwY = 10.6;
   const fwR = 8.4;
-  // Crisp white steel A-frame support legs
   for (const side of [-1.75, 1.75]) {
-    const legA = boxMesh(unitBox, whiteMat, 0, fwY * 0.5, side, 0.36, fwY * 1.12, 0.36);
+    const legA = boxMesh(unitBox, whiteMat, -fwY * 0.12, fwY * 0.5, side, 0.36, fwY * 1.12, 0.36);
     legA.rotation.z = 0.24;
-    legA.position.x = -fwY * 0.12;
-    const legB = boxMesh(unitBox, whiteMat, 0, fwY * 0.5, side, 0.36, fwY * 1.12, 0.36);
+    const legB = boxMesh(unitBox, whiteMat, fwY * 0.12, fwY * 0.5, side, 0.36, fwY * 1.12, 0.36);
     legB.rotation.z = -0.24;
-    legB.position.x = fwY * 0.12;
     ferrisGroup.add(legA, legB);
   }
 
@@ -364,17 +464,14 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
   ferrisRotor.position.set(0, fwY, 0);
   ferrisGroup.add(ferrisRotor);
 
-  // Dual steel outer wheel rims + glowing cyan/purple light rings
   [-0.95, 0.95].forEach((rz) => {
     const rim = new THREE.Mesh(new THREE.TorusGeometry(fwR, 0.2, 8, 48), whiteMat);
     rim.position.z = rz;
-    ferrisRotor.add(rim);
     const neonRim = new THREE.Mesh(new THREE.TorusGeometry(fwR - 0.55, 0.09, 6, 48), rz < 0 ? neonBlueMat : neonPurpleMat);
     neonRim.position.z = rz;
-    ferrisRotor.add(neonRim);
+    ferrisRotor.add(rim, neonRim);
   });
 
-  // 16 Radial spokes + 16 pivoting upright colorful passenger gondolas
   const gondolaCount = 16;
   const gondolaPalette = ['#f15b6c', '#3dc1d3', '#ffd166', '#9b5de5', '#00bbf9', '#00f5d4'];
   const gondolas = [];
@@ -382,13 +479,11 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
     const a = (i / gondolaCount) * Math.PI * 2;
     const cx = Math.cos(a) * fwR;
     const cy = Math.sin(a) * fwR;
-
     for (const sz of [-0.92, 0.92]) {
       const spoke = boxMesh(unitBox, steelMat, cx * 0.5, cy * 0.5, sz, 0.08, fwR, 0.08);
       spoke.rotation.z = a - Math.PI / 2;
       ferrisRotor.add(spoke);
     }
-
     const pod = new THREE.Group();
     pod.position.set(cx, cy, 0);
     const cabin = boxMesh(
@@ -405,7 +500,6 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
   axle.rotation.x = Math.PI / 2;
   ferrisRotor.add(axle);
 
-  // Invisible interactive hit box + register as playable Club/Carnival hub
   const fwHit = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 8.5, 18.0, 12), new THREE.MeshBasicMaterial({ visible: false }));
   fwHit.position.y = 9.0;
   ferrisGroup.add(fwHit);
@@ -424,15 +518,15 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
     meshes: [fwHit],
   });
 
-  // 2. TWISTING STEEL ROLLER COASTER + ANIMATED TRAIN (x: 68..91, z: +4..+15)
+  // 2. TWISTING STEEL ROLLER COASTER + ANIMATED TRAIN
   const coasterCurve = new THREE.CatmullRomCurve3(
     [
       new THREE.Vector3(67.5, LAND_Y + 1.2, 6.0),
-      new THREE.Vector3(73.0, LAND_Y + 8.8, 5.2),  // Soaring camelback peak
-      new THREE.Vector3(80.5, LAND_Y + 4.0, 4.8),  // Fast dip
-      new THREE.Vector3(88.5, LAND_Y + 6.4, 8.5),  // Banked seaward turn
-      new THREE.Vector3(89.5, LAND_Y + 2.8, 13.8), // Lower helix bend
-      new THREE.Vector3(81.5, LAND_Y + 5.2, 14.5), // Double airtime hill
+      new THREE.Vector3(73.0, LAND_Y + 8.8, 5.2),
+      new THREE.Vector3(80.5, LAND_Y + 4.0, 4.8),
+      new THREE.Vector3(88.5, LAND_Y + 6.4, 8.5),
+      new THREE.Vector3(89.5, LAND_Y + 2.8, 13.8),
+      new THREE.Vector3(81.5, LAND_Y + 5.2, 14.5),
       new THREE.Vector3(73.5, LAND_Y + 2.2, 12.6),
       new THREE.Vector3(67.2, LAND_Y + 1.4, 10.0),
     ],
@@ -452,30 +546,23 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
   coasterTrack.castShadow = true;
   entGroup.add(coasterTrack);
 
-  // Coaster support columns down to pier deck
   const trackPts = coasterCurve.getSpacedPoints(26);
   for (let i = 0; i < trackPts.length; i += 1) {
     const p = trackPts[i];
     const h = p.y - (LAND_Y + 0.4);
     if (h > 0.3) {
-      const col = boxMesh(unitBox, steelMat, p.x, LAND_Y + 0.4 + h / 2, p.z, 0.22, h, 0.22);
-      entGroup.add(col);
+      entGroup.add(boxMesh(unitBox, steelMat, p.x, LAND_Y + 0.4 + h / 2, p.z, 0.22, h, 0.22));
     }
   }
 
-  // Animated 4-car Coaster Train
   const coasterCars = [];
   for (let c = 0; c < 4; c += 1) {
-    const car = boxMesh(
-      unitBox,
-      c === 0 ? neonBlueMat : whiteMat,
-      0, 0, 0, 0.72, 0.56, 1.15
-    );
+    const car = boxMesh(unitBox, c === 0 ? neonBlueMat : whiteMat, 0, 0, 0, 0.72, 0.56, 1.15);
     entGroup.add(car);
     coasterCars.push(car);
   }
 
-  // 3. SPINNING CARNIVAL CAROUSEL PAVILION (x: 69.5, z: -6.5)
+  // 3. SPINNING CARNIVAL CAROUSEL PAVILION
   const carouselGroup = new THREE.Group();
   carouselGroup.position.set(69.5, LAND_Y + 0.42, -6.5);
   const carBase = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.6, 0.45, 24), woodMat);
@@ -497,15 +584,13 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
   carouselGroup.add(carBase, carRotor);
   entGroup.add(carouselGroup);
 
-  // 4. MODERN NEON PURPLE & BLUE DISCO ARENAS + NIGHTCLUB ESPLANADE (x: 53..62, z: -11..+14)
+  // 4. MODERN SMOKED-GLASS NEON PURPLE & BLUE DISCO & NIGHTCLUBS
   const clubs = [
     { x: 54.5, z: -10.5, r: 4.4, h: 6.4, mat: neonPurpleMat, accent: neonBlueMat, type: 'club', name: 'Nebula Neon Disco' },
     { x: 55.0, z: 10.5, r: 4.8, h: 7.4, mat: neonBlueMat, accent: neonPurpleMat, type: 'casino', name: 'Boardwalk Velvet Club' },
     { x: 52.5, z: 0.2, r: 3.4, h: 4.8, mat: neonPurpleMat, accent: neonBlueMat, type: 'shop', name: 'Arcade & Music Pier' },
   ];
-  const clubLightPoints = [];
   const lightBeams = [];
-
   const clubGlassMat = new THREE.MeshStandardMaterial({
     color: '#111b2c',
     emissive: '#1e1036',
@@ -526,16 +611,12 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
     core.castShadow = true;
     addM(core);
 
-    // Smoked obsidian glass curtain wrap + crisp purple & cyan neon rings + vertical neon fins
     const glassWrap = new THREE.Mesh(new THREE.CylinderGeometry(cl.r * 0.95, cl.r * 0.95, cl.h * 0.72, 24), clubGlassMat);
     glassWrap.position.y = cl.h * 0.48;
     addM(glassWrap);
 
     [cl.h * 0.25, cl.h * 0.58, cl.h * 0.92].forEach((ry, ringIdx) => {
-      const nRing = new THREE.Mesh(
-        new THREE.TorusGeometry(cl.r * 0.98, 0.14, 8, 28),
-        ringIdx % 2 === 0 ? cl.mat : cl.accent
-      );
+      const nRing = new THREE.Mesh(new THREE.TorusGeometry(cl.r * 0.98, 0.14, 8, 28), ringIdx % 2 === 0 ? cl.mat : cl.accent);
       nRing.rotation.x = Math.PI / 2;
       nRing.position.y = ry;
       addM(nRing);
@@ -543,20 +624,9 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
 
     for (let b = 0; b < 6; b += 1) {
       const ang = (b / 6) * Math.PI * 2;
-      const strip = boxMesh(
-        unitBox,
-        b % 2 === 0 ? cl.mat : cl.accent,
-        Math.cos(ang) * (cl.r * 0.98),
-        cl.h * 0.52,
-        Math.sin(ang) * (cl.r * 0.98),
-        0.16,
-        cl.h * 0.65,
-        0.16
-      );
-      addM(strip);
+      addM(boxMesh(unitBox, b % 2 === 0 ? cl.mat : cl.accent, Math.cos(ang) * (cl.r * 0.98), cl.h * 0.52, Math.sin(ang) * (cl.r * 0.98), 0.16, cl.h * 0.65, 0.16));
     }
 
-    // Translucent upward disco sky-beams visible at night
     const beamMat = new THREE.MeshBasicMaterial({
       color: idx % 2 === 0 ? '#bd5cff' : '#35dcff',
       transparent: true,
@@ -572,12 +642,10 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
     g.add(beam);
     lightBeams.push(beam);
 
-    // Balanced night PointLight illuminating boardwalk cleanly without overexposure
     const pLight = new THREE.PointLight(idx % 2 === 0 ? '#b74dff' : '#26d6ff', isNight ? 10 : 0, 22, 1.8);
     pLight.position.set(0, cl.h + 1.5, 0);
     pLight.userData.nightIntensity = 10;
     g.add(pLight);
-    clubLightPoints.push(pLight);
 
     entGroup.add(g);
     registerInteractiveSpec(registry, {
@@ -595,10 +663,9 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
     });
   });
 
-  // Night festival PointLight over Ferris Wheel & Roller Coaster
-  const pierGlowLight = new THREE.PointLight('#ff6be3', isNight ? 20 : 0, 34, 1.5);
+  const pierGlowLight = new THREE.PointLight('#ff6be3', isNight ? 18 : 0, 34, 1.5);
   pierGlowLight.position.set(78, LAND_Y + 11, 2);
-  pierGlowLight.userData.nightIntensity = 20;
+  pierGlowLight.userData.nightIntensity = 18;
   entGroup.add(pierGlowLight);
 
   group.add(entGroup);
@@ -610,17 +677,12 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
 
   return {
     update(delta, elapsed, night = isNight) {
-      // Rotate Ferris Wheel & counter-rotate gondolas so cabins stay upright!
-      const wheelSpeed = 0.24;
-      ferrisRotor.rotation.z = elapsed * wheelSpeed;
+      ferrisRotor.rotation.z = elapsed * 0.24;
       for (let i = 0; i < gondolas.length; i += 1) {
         gondolas[i].rotation.z = -ferrisRotor.rotation.z;
       }
-
-      // Rotate Carousel
       carRotor.rotation.y = elapsed * 0.65;
 
-      // Animate Roller Coaster Train
       coasterT = (coasterT + delta * 0.14) % 1;
       for (let c = 0; c < coasterCars.length; c += 1) {
         const tCar = (coasterT - c * 0.025 + 1) % 1;
@@ -630,8 +692,7 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
         coasterCars[c].lookAt(cPos.clone().add(cTan));
       }
 
-      // Animate offshore yachts & wakes
-      activeBoats.forEach((b) => {
+      movingBoats.forEach((b) => {
         const a = elapsed * b.speed + b.phase;
         const nx = b.cx + Math.cos(a) * b.rx;
         const nz = b.cz + Math.sin(a) * b.rz;
@@ -641,7 +702,6 @@ export function addIslandDistricts(scene, textures, islandTex, allocator, regist
         b.mesh.rotation.y = Math.atan2(dx, dz);
       });
 
-      // Animate Disco sky-beams gently swaying & visible at night
       lightBeams.forEach((bm, idx) => {
         bm.material.opacity = night ? 0.22 + Math.sin(elapsed * 3.5 + idx) * 0.06 : 0;
         bm.rotation.z = Math.sin(elapsed * 1.4 + idx * 1.5) * 0.35;
