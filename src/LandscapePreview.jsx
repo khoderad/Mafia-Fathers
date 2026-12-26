@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import ThreeCityPreview from './ThreeCityPreview.jsx';
+import SmartIslandPreview from './SmartIslandPreview.jsx';
+import { useAppRoute } from './router/useAppRoute.js';
 import { supabase } from './supabaseClient';
 import AuthGate, { ResetPassword } from './AuthGate.jsx';
 import {
@@ -69,7 +71,12 @@ const readLevels = () => {
 const isPreviewBypass = import.meta.env.VITE_LANDSCAPE_PREVIEW === 'true';
 
 export default function LandscapePreview() {
+  const { isTestIsland } = useAppRoute();
   const [selectedBuilding, setSelectedBuilding] = useState(null);
+
+  useEffect(() => {
+    setSelectedBuilding(null);
+  }, [isTestIsland]);
   const [residentialCatalog, setResidentialCatalog] = useState([]);
   const [allBuildingsCatalog, setAllBuildingsCatalog] = useState([]);
   const [commercialBuilding, setCommercialBuilding] = useState(null);
@@ -1143,7 +1150,11 @@ export default function LandscapePreview() {
             <div><p className="eyebrow">NEXORA CITY · THREE.JS</p><h2>YOUR CITY</h2></div>
           </div>
           <div className="landscape-renderer-viewport">
-            <ThreeCityPreview onSelect={detail => { setSelectedBuilding(detail); }} themeMode={themeMode} />
+            {isTestIsland ? (
+              <SmartIslandPreview onSelect={detail => { setSelectedBuilding(detail); }} themeMode={themeMode} />
+            ) : (
+              <ThreeCityPreview onSelect={detail => { setSelectedBuilding(detail); }} themeMode={themeMode} />
+            )}
           </div>
           {selectedBuilding && <button type="button" className="mf-building-enter-button" aria-label={fa?'ورود':'Enter'} onClick={() => enterBuilding(selectedBuilding)}>
             {(() => {
