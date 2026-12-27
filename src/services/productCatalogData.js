@@ -84,10 +84,30 @@ function mapProductErr(err, fa = true) {
   const hit = Object.keys(map).find((k) => raw.includes(k));
   if (hit) return fa ? map[hit][0] : map[hit][1];
   const low = raw.toLowerCase();
+  if (
+    low.includes('list_car_dealer_showcase_v1') ||
+    low.includes('buy_car_dealer_showcase_v1') ||
+    low.includes('car_dealer_sales')
+  ) {
+    return fa
+      ? 'زیرساخت ویترین نمایشگاه خودرو در دیتابیس در دسترس نیست؛ مایگریشن 20261227190000_car_dealer_showcase_flow_v1.sql را بررسی کنید.'
+      : 'Car dealership showcase database migration is unavailable; check 20261227190000_car_dealer_showcase_flow_v1.sql.';
+  }
+  if (
+    low.includes('admin_list_products_v1') ||
+    low.includes('admin_create_product_v1') ||
+    low.includes('list_business_purchase_catalog_v1') ||
+    low.includes('business_products') ||
+    low.includes('business_product_purchases')
+  ) {
+    return fa
+      ? 'زیرساخت کاتالوگ محصولات در دیتابیس در دسترس نیست؛ مایگریشن 20261225180000_admin_product_catalog_v1.sql را بررسی کنید.'
+      : 'Product catalog database migration is unavailable; check 20261225180000_admin_product_catalog_v1.sql.';
+  }
   if (low.includes('could not find the function') || low.includes('does not exist') || low.includes('schema cache')) {
     return fa
-      ? 'فایل مایگریشن 20261225180000_admin_product_catalog_v1.sql هنوز روی Supabase اجرا نشده است.'
-      : 'Run migration 20261225180000_admin_product_catalog_v1.sql in Supabase first.';
+      ? 'یکی از توابع دیتابیس در دسترس نیست. نام تابع و وضعیت مایگریشن‌های Supabase را بررسی کنید.'
+      : 'A database function is unavailable. Check the function name and applied Supabase migrations.';
   }
   return raw || (fa ? 'خطا در ارتباط با سرور.' : 'Server error.');
 }
