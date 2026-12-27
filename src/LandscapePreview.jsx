@@ -60,7 +60,8 @@ import OwnedJobView from './components/OwnedJobPanels.jsx';
 import { clearCriminalRecordWithNC, loadOwnedJobsBundle } from './services/ownedJobsData.js';
 import { loadMyFamilyInvites, respondFamilyInvite } from './services/familyData.js';
 import { loadFamilyPendingJoinRequests, reviewFamilyJoinRequest } from './services/socialHubData.js';
-import { loadOwnedMobilesAndJewelry } from './services/buildingPanelsData.js';
+import { loadOwnedMobilesAndJewelry, loadShopDirectory } from './services/buildingPanelsData.js';
+import CarDealerShowroom from './components/CarDealerShowroom.jsx';
 import { isOwnerEmailClientHint, pingPlayerPresence } from './services/adminData.js';
 const readLevels = () => {
   try { return { master:70, city:60, music:80, ...JSON.parse(localStorage.getItem('mf-sound-levels') || '{}') }; }
@@ -84,6 +85,10 @@ export default function LandscapePreview() {
   const [managementSection, setManagementSection] = useState('home');
   const [myPropertiesOpen, setMyPropertiesOpen] = useState(false);
   const [myParkingOpen, setMyParkingOpen] = useState(false);
+  const [parkingDealerView, setParkingDealerView] = useState(null);
+  const [parkingDealers, setParkingDealers] = useState([]);
+  const [parkingDealersLoading, setParkingDealersLoading] = useState(false);
+  const [selectedParkingDealer, setSelectedParkingDealer] = useState(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [viewedProfileUserId, setViewedProfileUserId] = useState(null);
   const [adminOpen, setAdminOpen] = useState(false);
@@ -520,6 +525,15 @@ export default function LandscapePreview() {
     if (error) setVehiclesError(error);
     else setOwnedVehicles(data);
     setVehiclesLoading(false);
+  }
+
+  async function openParkingDealerDirectory() {
+    setParkingDealerView('list');
+    setSelectedParkingDealer(null);
+    setParkingDealersLoading(true);
+    const rows = await loadShopDirectory();
+    setParkingDealers((Array.isArray(rows) ? rows : []).filter((store) => store.store_type === 'car_dealer' && store.id));
+    setParkingDealersLoading(false);
   }
 
   async function refreshEconomyAndJobs() {
@@ -2686,7 +2700,33 @@ export default function LandscapePreview() {
               <button type="button" className="mf-management-close" onClick={()=>{setMyParkingOpen(false);setVehicleAction(null);}} aria-label={fa?'بستن':'Close'}>×</button>
             </div>
           </header>
-          {vehiclesLoading ? (
+          {parkingDealerView === 'showroom' && selectedParkingDealer ? (
+            <>
+              <button type="button" className="mf-vehicle-transfer" onClick={() => { setSelectedParkingDealer(null); setParkingDealerView('list'); }} style={{ margin: 12, padding: '9px 14px' }}>{fa ? '← بازگشت به نمایشگاه‌ها' : '← Back to dealerships'}</button>
+              <CarDealerShowroom store={selectedParkingDealer} fa={fa} onRefreshParent={refreshOwnedVehicles} />
+            </>
+          ) : parkingDealerView === 'list' ? (
+            <>
+              <button type="button" className="mf-vehicle-transfer" onClick={() => setParkingDealerView(null)} style={{ margin: 12, padding: '9px 14px' }}>{fa ? '← بازگشت به پارکینگ من' : '← Back to my parking'}</button>
+              {parkingDealersLoading ? (
+                <div className="mf-vehicles-empty" role="status">{fa ? 'در حال دریافت نمایشگاه‌های فعال…' : 'Loading active dealerships…'}</div>
+              ) : parkingDealers.length === 0 ? (
+                <div className="mf-vehicles-empty" role="status">{fa ? 'در حال حاضر نمایشگاه خودروی فعالی ثبت نشده است.' : 'There are no active car dealerships yet.'}</div>
+              ) : (
+                <div className="nx-row-list" style={{ padding: 12 }}>
+                  {parkingDealers.map((store) => (
+                    <div className="nx-list-row" key={store.id}>
+                      <span><b>{store.store_name || (fa ? 'نمایشگاه خودرو' : 'Car Dealership')}</b><small>{store.owner_name || ''}</small></span>
+                      <button type="button" className="nx-bldg-btn" onClick={() => { setSelectedParkingDealer(store); setParkingDealerView('showroom'); }}>{fa ? 'ورود' : 'ENTER'}</button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <button type="button" className="mf-vehicle-transfer" onClick={openParkingDealerDirectory} style={{ display: 'block', width: 'calc(100% - 28px)', margin: '12px 14px', padding: '12px 16px', border: '1px solid rgba(56,189,248,.42)', borderRadius: 12, background: 'linear-gradient(135deg, rgba(14,165,233,.22), rgba(15,23,42,.72))', color: '#e0f2fe', fontWeight: 800, cursor: 'pointer' }}>🚗 {fa ? 'نمایشگاه خودرو' : 'CAR DEALERSHIPS'}</button>
+              {vehiclesLoading ? (
             <div className="mf-vehicles-empty" role="status">{fa?'در حال بارگذاری خودروها…':'Loading your vehicles…'}</div>
           ) : vehiclesError ? (
             <div className="mf-vehicles-empty" role="alert">{fa?'خطا در بارگذاری خودروها: ':'Failed to load vehicles: '}{vehiclesError}</div>
@@ -2717,6 +2757,8 @@ export default function LandscapePreview() {
                 ? (fa?'برای مشاهده خودروهای خود وارد حساب شوید.':'Sign in to see your vehicles.')
                 : (fa?'هنوز وسیله نقلیه‌ای خریداری نکرده‌اید. وسایل نقلیه خریداری‌شده شما در این بخش نمایش داده می‌شوند.':'You have not purchased any vehicles yet.')}
             </div>
+          )}
+            </>
           )}
         </section>
       </div>}
