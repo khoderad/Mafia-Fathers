@@ -2688,7 +2688,7 @@ export default function LandscapePreview() {
           )}
         </section>
       </div>}
-      {myParkingOpen && <div className="mf-management-overlay mf-glass-backdrop mf-properties-overlay mf-parking-overlay" onMouseDown={e=>{if(e.target===e.currentTarget){setMyParkingOpen(false);setVehicleAction(null);}}}>
+      {myParkingOpen && <div className="mf-management-overlay mf-glass-backdrop mf-properties-overlay mf-parking-overlay" onMouseDown={e=>{if(e.target===e.currentTarget){setMyParkingOpen(false);setVehicleAction(null);setParkingDealerView(null);setSelectedParkingDealer(null);}}}>
         <section className="mf-management-panel mf-properties-panel mf-parking-panel mf-glass-panel" role="dialog" aria-modal="true" aria-label={fa?'پارکینگ من':'My parking'} dir={fa?'rtl':'ltr'}>
           <header className="mf-management-header">
             <div>
@@ -2696,8 +2696,8 @@ export default function LandscapePreview() {
               <h2>{fa?`پارکینگ من (${ownedVehicles.length})`:`MY PARKING (${ownedVehicles.length})`}</h2>
             </div>
             <div className="mf-header-btn-group">
-              <button type="button" className="mf-management-close" onClick={()=>{setMyParkingOpen(false);setVehicleAction(null);setManagementSection('home');setManagementOpen(true);}} aria-label={fa?'بازگشت':'Back'}>↶</button>
-              <button type="button" className="mf-management-close" onClick={()=>{setMyParkingOpen(false);setVehicleAction(null);}} aria-label={fa?'بستن':'Close'}>×</button>
+              <button type="button" className="mf-management-close" onClick={()=>{setMyParkingOpen(false);setVehicleAction(null);setParkingDealerView(null);setSelectedParkingDealer(null);setManagementSection('home');setManagementOpen(true);}} aria-label={fa?'بازگشت':'Back'}>↶</button>
+              <button type="button" className="mf-management-close" onClick={()=>{setMyParkingOpen(false);setVehicleAction(null);setParkingDealerView(null);setSelectedParkingDealer(null);}} aria-label={fa?'بستن':'Close'}>×</button>
             </div>
           </header>
           {parkingDealerView === 'showroom' && selectedParkingDealer ? (
