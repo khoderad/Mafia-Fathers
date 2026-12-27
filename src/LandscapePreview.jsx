@@ -188,6 +188,7 @@ export default function LandscapePreview() {
   const [authReady, setAuthReady] = useState(() => !supabase || isPreviewBypass);
   const [gameLoading, setGameLoading] = useState(true);
   const [loadingProgress, setLoadingProgress] = useState(0);
+  const loadingStartedAtRef = useRef(Date.now());
   const loadingHideTimerRef = useRef(null);
   const [recoveryMode, setRecoveryMode] = useState(false);
   const [chatProfile, setChatProfile] = useState(null);
@@ -1118,8 +1119,9 @@ export default function LandscapePreview() {
   useEffect(() => {
     if (!gameLoading) return undefined;
     const timer = window.setInterval(() => {
-      setLoadingProgress((current) => current >= 90 ? 90 : Math.min(90, current + Math.max(1, (90 - current) * 0.035)));
-    }, 120);
+      const elapsed = Date.now() - loadingStartedAtRef.current;
+      setLoadingProgress(Math.min(99, Math.floor((elapsed / 3000) * 99)));
+    }, 30);
     return () => window.clearInterval(timer);
   }, [gameLoading]);
 
@@ -1128,10 +1130,12 @@ export default function LandscapePreview() {
   }, []);
 
   const handleGameReady = () => {
-    if (!gameLoading) return;
-    setLoadingProgress(100);
-    if (loadingHideTimerRef.current) window.clearTimeout(loadingHideTimerRef.current);
-    loadingHideTimerRef.current = window.setTimeout(() => setGameLoading(false), 420);
+    if (!gameLoading || loadingHideTimerRef.current) return;
+    const remaining = Math.max(0, 3000 - (Date.now() - loadingStartedAtRef.current));
+    loadingHideTimerRef.current = window.setTimeout(() => {
+      setLoadingProgress(100);
+      loadingHideTimerRef.current = window.setTimeout(() => setGameLoading(false), 420);
+    }, remaining);
   };
 
   useEffect(() => { localStorage.setItem('mf-theme-mode', themeMode); }, [themeMode]);
