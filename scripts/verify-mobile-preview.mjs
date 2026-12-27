@@ -55,6 +55,59 @@ try {
     throw new Error(`App did not render. url=${page.url()} body=${JSON.stringify(bodyText.slice(0, 300))} pageErrors=${JSON.stringify(pageErrors)} consoleErrors=${JSON.stringify(consoleErrors)}`);
   }
 
+  const landscapeSizes = [
+    { width: 568, height: 320, label: 'compact phone' },
+    { width: 844, height: 390, label: 'standard phone' },
+    { width: 1180, height: 820, label: 'large landscape tablet' },
+  ];
+  const verifyLandscapeSizes = async () => {
+    for (const size of landscapeSizes) {
+      await page.setViewportSize({ width: size.width, height: size.height });
+      await page.waitForTimeout(100);
+      const metrics = await page.evaluate(() => {
+        const rect = element => {
+          if (!element) return null;
+          const box = element.getBoundingClientRect();
+          return { left: box.left, right: box.right, width: box.width, height: box.height };
+        };
+        return {
+          documentWidth: document.documentElement.scrollWidth,
+          viewportWidth: window.innerWidth,
+          loginPanel: rect(document.querySelector('.nexora-login-panel')),
+          renderer: rect(document.querySelector('.landscape-renderer-viewport')),
+          canvas: rect(document.querySelector('.landscape-renderer-viewport canvas')),
+        };
+      });
+      if (metrics.documentWidth > metrics.viewportWidth + 1) {
+        throw new Error(`Horizontal overflow at ${size.label}: ${JSON.stringify(metrics)}`);
+      }
+      if (metrics.loginPanel &&
+          (metrics.loginPanel.left < -1 || metrics.loginPanel.right > size.width + 1)) {
+        throw new Error(`Login panel exceeds ${size.label} viewport: ${JSON.stringify(metrics.loginPanel)}`);
+      }
+      if (metrics.renderer &&
+          (Math.abs(metrics.renderer.width - size.width) > 2 ||
+           Math.abs(metrics.renderer.height - size.height) > 2)) {
+        throw new Error(`3D renderer does not fill ${size.label} viewport: ${JSON.stringify(metrics.renderer)}`);
+      }
+      if (metrics.canvas &&
+          (metrics.canvas.width < size.width - 2 || metrics.canvas.height < size.height - 2)) {
+        throw new Error(`Three.js canvas is undersized at ${size.label}: ${JSON.stringify(metrics.canvas)}`);
+      }
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(100);
+    const rotatePrompt = await page.evaluate(() =>
+      getComputedStyle(document.body, '::after').content
+    );
+    if (!rotatePrompt.includes('افقی')) {
+      throw new Error(`Portrait orientation did not show the rotate-device prompt: ${rotatePrompt}`);
+    }
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForTimeout(100);
+  };
+
   const isAuthScreen = (await page.locator('main.nexora-auth-screen').count()) > 0;
   if (isAuthScreen) {
     await page.locator('input[type="email"]').waitFor({ state: 'visible', timeout: 10_000 });
@@ -68,6 +121,8 @@ try {
     await page.locator('button.nexora-auth-secondary').click();
     await page.locator('button.nexora-login-register').waitFor({ state: 'visible', timeout: 5_000 });
 
+    await verifyLandscapeSizes();
+    await verifyLandscapeSizes();
     await page.screenshot({ path: 'landscape-preview-mobile.png' });
     if (pageErrors.length) {
       throw new Error(`Auth screen JavaScript errors: ${pageErrors.join(' | ')}`);

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import LandscapePreview from './LandscapePreview.jsx';
 import './styles.css';
 import './hud-compact-overrides.css';
+import './mobile-first-landscape.css';
 
 
 class AppErrorBoundary extends React.Component {

@@ -1,0 +1,447 @@
+/* Nexora City — Mobile-first Landscape layout contract.
+   Loaded after legacy styles so this file only normalizes responsive behavior. */
+:root {
+  color-scheme: dark;
+  --nx-safe-top: env(safe-area-inset-top, 0px);
+  --nx-safe-right: env(safe-area-inset-right, 0px);
+  --nx-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nx-safe-left: env(safe-area-inset-left, 0px);
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+
+html,
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+.landscape-preview-app,
+.landscape-preview-app.game-app {
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.landscape-preview-app .city-screen,
+.landscape-preview-app .map-full-panel,
+.landscape-preview-app .landscape-renderer-viewport {
+  min-width: 0;
+  min-height: 0;
+}
+
+.landscape-preview-app .city-screen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.landscape-preview-app .map-full-panel,
+.landscape-preview-app .landscape-renderer-viewport {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.landscape-preview-app .landscape-renderer-viewport canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none;
+  max-height: none;
+  touch-action: none;
+}
+
+.nexora-login-screen {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding:
+    max(8px, var(--nx-safe-top))
+    max(8px, var(--nx-safe-right))
+    max(8px, var(--nx-safe-bottom))
+    max(8px, var(--nx-safe-left));
+  box-sizing: border-box;
+}
+
+.nexora-login-content,
+.nexora-login-panel,
+.nexora-login-field,
+.nexora-login-field input {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.nexora-login-panel {
+  max-width: 100%;
+}
+
+.nx-prof-overlay,
+.nx-adm-overlay,
+.nx-dir-backdrop,
+.nx-units-overlay,
+.nx-bldg-overlay,
+.nx-fam-overlay,
+.nx-hub-backdrop {
+  box-sizing: border-box;
+  padding:
+    max(6px, var(--nx-safe-top))
+    max(8px, var(--nx-safe-right))
+    max(6px, var(--nx-safe-bottom))
+    max(8px, var(--nx-safe-left));
+}
+
+.nx-prof-panel,
+.nx-adm-shell,
+.nx-dir-panel,
+.nx-units-panel,
+.nx-bldg-modal,
+.nx-fam-modal,
+.nx-hub-panel {
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.nx-prof-panel,
+.nx-adm-shell,
+.nx-dir-panel,
+.nx-units-panel,
+.nx-bldg-modal,
+.nx-fam-modal,
+.nx-hub-panel,
+.nx-adm-main,
+.nx-dir-body,
+.nx-units-body,
+.nx-bldg-body,
+.nx-fam-body {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (orientation: portrait) and (pointer: coarse) {
+  body::after {
+    content: "برای ادامه بازی، دستگاه را افقی کنید";
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    box-sizing: border-box;
+    background: radial-gradient(ellipse at 50% 35%, rgba(12, 45, 72, .98), rgba(3, 9, 18, .99));
+    color: #eaf7ff;
+    border: 1px solid rgba(56, 189, 248, .45);
+    font: 800 17px/1.8 'Estedad', sans-serif;
+    text-align: center;
+    direction: rtl;
+  }
+}
+
+@media (orientation: landscape) {
+  .nexora-login-screen {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .nexora-login-content {
+    flex-shrink: 0;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 900px) {
+  .landscape-preview-app .mf-preview-player-hud {
+    top: max(6px, var(--nx-safe-top)) !important;
+    left: max(7px, var(--nx-safe-left)) !important;
+    right: max(7px, var(--nx-safe-right)) !important;
+    max-width: calc(100vw - var(--nx-safe-left) - var(--nx-safe-right) - 14px) !important;
+    gap: 4px !important;
+  }
+
+  .landscape-preview-app .mf-preview-profile-card {
+    flex: 0 1 clamp(112px, 22vw, 190px) !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 46px !important;
+    gap: 6px !important;
+    padding: 4px 7px !important;
+    border-radius: 24px 12px 12px 24px !important;
+  }
+
+  .landscape-preview-app .mf-preview-avatar {
+    flex: 0 0 36px !important;
+    width: 36px !important;
+    height: 36px !important;
+    border-width: 2px !important;
+  }
+
+  .landscape-preview-app .mf-preview-profile-info {
+    gap: 3px !important;
+  }
+
+  .landscape-preview-app .mf-preview-profile-info > strong {
+    font-size: clamp(9px, 1.8vw, 13px) !important;
+  }
+
+  .landscape-preview-app .mf-preview-profile-meta {
+    gap: 3px !important;
+    font-size: 7px !important;
+  }
+
+  .landscape-preview-app .mf-preview-stat-card {
+    flex: 0 1 clamp(66px, 12vw, 104px) !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 42px !important;
+    gap: 4px !important;
+    padding: 4px 6px !important;
+    border-radius: 12px !important;
+  }
+
+  .landscape-preview-app .mf-preview-stat-icon {
+    flex: 0 0 20px !important;
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .landscape-preview-app .mf-preview-stat-card > strong {
+    min-width: 0 !important;
+    font-size: clamp(8px, 1.6vw, 12px) !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .landscape-preview-app .mf-management-shortcut.mf-clear-glass-btn,
+  .landscape-preview-app .mf-directory-shortcut.mf-clear-glass-btn {
+    width: 46px !important;
+    min-width: 46px !important;
+    max-width: 46px !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    max-height: 46px !important;
+    border-radius: 11px !important;
+  }
+
+  .landscape-preview-app .mf-management-shortcut.mf-clear-glass-btn svg,
+  .landscape-preview-app .mf-directory-shortcut.mf-clear-glass-btn > svg {
+    width: 30px !important;
+    height: 30px !important;
+    flex-basis: 30px !important;
+  }
+
+  .landscape-preview-app .mf-management-shortcut.mf-clear-glass-btn span {
+    display: none !important;
+  }
+
+  .landscape-preview-app .mf-mobile-shortcut {
+    bottom: calc(max(8px, var(--nx-safe-bottom) + 6px) + 54px) !important;
+  }
+
+  .landscape-preview-app .mf-preview-chat-drawer {
+    width: min(330px, 48vw) !important;
+    max-width: calc(100vw - 20px) !important;
+    height: calc(100dvh - var(--nx-safe-top) - var(--nx-safe-bottom) - 12px) !important;
+    min-height: 0 !important;
+  }
+
+  .game-app .mf-settings-overlay {
+    padding:
+      max(6px, var(--nx-safe-top))
+      max(8px, var(--nx-safe-right))
+      max(6px, var(--nx-safe-bottom))
+      max(8px, var(--nx-safe-left)) !important;
+  }
+
+  .game-app .mf-settings-modal {
+    width: min(760px, 94vw) !important;
+    max-width: 100% !important;
+    max-height: calc(100dvh - var(--nx-safe-top) - var(--nx-safe-bottom) - 12px) !important;
+    overflow: auto !important;
+    padding: 12px 16px !important;
+    border-radius: 16px !important;
+  }
+
+  .nx-prof-panel {
+    width: min(760px, 92vw) !important;
+    height: calc(100dvh - var(--nx-safe-top) - var(--nx-safe-bottom) - 12px) !important;
+    min-height: 0 !important;
+  }
+
+  .nx-adm-shell,
+  .nx-dir-panel,
+  .nx-units-panel,
+  .nx-bldg-modal,
+  .nx-fam-modal,
+  .nx-hub-panel {
+    max-height: calc(100dvh - var(--nx-safe-top) - var(--nx-safe-bottom) - 12px) !important;
+  }
+
+  .nx-adm-shell {
+    height: calc(100dvh - var(--nx-safe-top) - var(--nx-safe-bottom) - 12px) !important;
+  }
+
+  .nx-dir-panel,
+  .nx-units-panel,
+  .nx-bldg-modal,
+  .nx-fam-modal,
+  .nx-hub-panel {
+    height: auto;
+  }
+
+  .nx-adm-main,
+  .nx-dir-body,
+  .nx-units-body,
+  .nx-bldg-body,
+  .nx-fam-body {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .nexora-login-screen {
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+
+  .nexora-login-content {
+    width: min(440px, calc(100% - 24px));
+    padding-top: max(6px, var(--nx-safe-top));
+    padding-bottom: max(42px, var(--nx-safe-bottom));
+  }
+
+  .nexora-login-brand {
+    margin-bottom: 5px;
+  }
+
+  .nexora-login-panel {
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 16px;
+  }
+
+  .nexora-login-field {
+    height: 34px;
+    min-height: 34px;
+  }
+
+  .nexora-login-primary,
+  .nexora-login-register,
+  .nexora-login-secondary {
+    min-height: 34px;
+    font-size: 13px;
+  }
+
+  .nexora-login-version {
+    left: max(8px, var(--nx-safe-left));
+    bottom: max(5px, var(--nx-safe-bottom));
+  }
+
+  .game-app .hud-stats {
+    top: max(54px, calc(var(--nx-safe-top) + 48px)) !important;
+  }
+
+  .landscape-preview-app .mf-preview-player-hud {
+    top: max(4px, var(--nx-safe-top)) !important;
+  }
+
+  .landscape-preview-app .mf-management-shortcut.mf-clear-glass-btn,
+  .landscape-preview-app .mf-directory-shortcut.mf-clear-glass-btn {
+    bottom: max(7px, var(--nx-safe-bottom) + 5px) !important;
+  }
+
+  .nx-prof-panel {
+    padding: 6px 9px 7px !important;
+    gap: 4px !important;
+  }
+
+  .nx-adm-topbar {
+    padding: 5px 8px;
+  }
+
+  .nx-adm-main {
+    padding: 6px 8px;
+    gap: 5px;
+  }
+
+  .nx-adm-products-shell {
+    min-height: 0;
+  }
+
+  .nx-adm-prod-list {
+    max-height: none;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 380px) {
+  .landscape-preview-app .mf-preview-profile-card {
+    flex-basis: clamp(96px, 19vw, 150px) !important;
+    height: 40px !important;
+  }
+
+  .landscape-preview-app .mf-preview-avatar {
+    flex-basis: 30px !important;
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  .landscape-preview-app .mf-preview-stat-card {
+    height: 36px !important;
+  }
+
+  .landscape-preview-app .mf-preview-stat-icon {
+    flex-basis: 17px !important;
+    width: 17px !important;
+    height: 17px !important;
+  }
+
+  .nx-adm-kpi-grid {
+    gap: 4px;
+  }
+
+  .nx-adm-kpi {
+    padding: 4px 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
