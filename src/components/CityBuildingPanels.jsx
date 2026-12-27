@@ -359,6 +359,7 @@ function ShopHubView({ userId, initialSection = 'hub', fa, onRefreshParent }) {
   const [listings, setListings] = useState([]);
   const [pickedRealtor, setPickedRealtor] = useState(null);
   const [pickedDealer, setPickedDealer] = useState(null);
+  const [pickedStore, setPickedStore] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
 
@@ -366,6 +367,7 @@ function ShopHubView({ userId, initialSection = 'hub', fa, onRefreshParent }) {
     setSection(initialSection);
     setPickedRealtor(null);
     setPickedDealer(null);
+    setPickedStore(null);
   }, [initialSection]);
 
   useEffect(() => {
@@ -388,7 +390,8 @@ function ShopHubView({ userId, initialSection = 'hub', fa, onRefreshParent }) {
       {section !== 'hub' && (
         <button type="button" className="nx-bldg-btn is-secondary" style={{ alignSelf: 'flex-start' }} onClick={() => {
           if (section === 'car_dealer' && pickedDealer) { setPickedDealer(null); setNotice(null); }
-          else { setSection('hub'); setPickedRealtor(null); setPickedDealer(null); setNotice(null); }
+          else if ((section === 'mobile' || section === 'jewelry') && pickedStore) { setPickedStore(null); setNotice(null); }
+          else { setSection('hub'); setPickedRealtor(null); setPickedDealer(null); setPickedStore(null); setNotice(null); }
         }}>
           {section === 'car_dealer' && pickedDealer ? (fa ? '← بازگشت به نمایشگاه‌ها' : '← Back to Dealerships') : (fa ? '← بازگشت به فهرست فروشگاه‌ها' : '← Back to Shops')}
         </button>
@@ -403,28 +406,28 @@ function ShopHubView({ userId, initialSection = 'hub', fa, onRefreshParent }) {
             <button type="button" className="nx-shop-hub-btn" onClick={() => setSection('car_dealer')}><span>🚗</span><b>{fa ? 'نمایشگاه خودرو' : 'Car Dealership'}</b></button>
             <button type="button" className="nx-shop-hub-btn" onClick={() => setSection('realtor')}><span>🏠</span><b>{fa ? 'مشاور املاک' : 'Real Estate'}</b></button>
           </div>
-          {stores.length > 0 && (
-            <div className="nx-bldg-card">
-              <h4>{fa ? 'فروشگاه‌های ثبت‌شده بازیکنان' : 'Player Stores'}</h4>
-              {stores.map((s) => (
-                <div className="nx-list-row" key={s.id}>
-                  <b>{s.store_name}</b>
-                  <button type="button" className="nx-bldg-btn is-secondary"
-                    onClick={() => {
-                      if (s.store_type === 'car_dealer') { setPickedDealer(s); setSection('car_dealer'); }
-                      else setSection(s.category === 'jewelry' ? 'jewelry' : 'mobile');
-                    }}>
-                    {fa ? 'ورود' : 'Enter'}
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
+
         </>
       )}
 
-      {section === 'mobile' && (
-        <div className="nx-item-grid">
+      {(section === 'mobile' || section === 'jewelry') && !pickedStore && (
+        <div className="nx-bldg-card">
+          <h4>{fa ? (section === 'mobile' ? 'موبایل‌فروشی‌های فعال' : 'جواهرفروشی‌های فعال') : (section === 'mobile' ? 'Active Mobile Shops' : 'Active Jewelry Shops')}</h4>
+          {stores.filter((s) => s.store_type === 'regular_store' && s.category === section).length === 0 ? (
+            <small style={{ color: '#94a3b8' }}>{fa ? 'هنوز فروشگاه فعالی در این دسته ثبت نشده است.' : 'No active stores in this category yet.'}</small>
+          ) : stores.filter((s) => s.store_type === 'regular_store' && s.category === section).map((s) => (
+            <div className="nx-list-row" key={s.id}>
+              <span><b>{s.store_name}</b><small>{s.owner_name || ''}</small></span>
+              <button type="button" className="nx-bldg-btn" onClick={() => setPickedStore(s)}>{fa ? 'ورود' : 'Enter'}</button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {section === 'mobile' && pickedStore && (
+        <>
+          <div className="nx-bldg-card"><h4>{pickedStore.store_name}</h4></div>
+          <div className="nx-item-grid">
           {SHOP_MOBILE_LIST.map((m) => (
             <article className="nx-item-card" key={m.key}>
               <div className="nx-item-top"><span className="nx-item-emoji">{m.icon}</span><div className="nx-item-name">{m.name}</div></div>
@@ -435,11 +438,14 @@ function ShopHubView({ userId, initialSection = 'hub', fa, onRefreshParent }) {
               </button>
             </article>
           ))}
-        </div>
+          </div>
+        </>
       )}
 
-      {section === 'jewelry' && (
-        <div className="nx-item-grid">
+      {section === 'jewelry' && pickedStore && (
+        <>
+          <div className="nx-bldg-card"><h4>{pickedStore.store_name}</h4></div>
+          <div className="nx-item-grid">
           {SHOP_JEWELRY_LIST.map((j) => (
             <article className="nx-item-card" key={j.key}>
               <div className="nx-item-top"><span className="nx-item-emoji">{j.icon}</span><div className="nx-item-name">{j.name}</div></div>
@@ -450,7 +456,8 @@ function ShopHubView({ userId, initialSection = 'hub', fa, onRefreshParent }) {
               </button>
             </article>
           ))}
-        </div>
+          </div>
+        </>
       )}
 
       {section === 'car_dealer' && (
