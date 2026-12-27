@@ -92,6 +92,5 @@ jobs:
           {
             echo '### Nexora City deployed with Login & Accounts enabled'
             echo
-            echo "- Main URL: [$MAIN_URL]($MAIN_URL)"
             echo "- Preview URL: [$PREVIEW_URL]($PREVIEW_URL)"
           } >> "$GITHUB_STEP_SUMMARY"
