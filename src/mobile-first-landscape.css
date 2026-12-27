@@ -178,66 +178,104 @@ textarea {
 }
 
 @media (orientation: landscape) and (max-width: 900px) {
-  .landscape-preview-app .mf-preview-player-hud {
+  .landscape-preview-app .nx-hud-bar {
     top: max(6px, var(--nx-safe-top)) !important;
     left: max(7px, var(--nx-safe-left)) !important;
     right: max(7px, var(--nx-safe-right)) !important;
     max-width: calc(100vw - var(--nx-safe-left) - var(--nx-safe-right) - 14px) !important;
-    gap: 4px !important;
+    gap: 5px !important;
+    align-items: flex-start !important;
   }
 
-  .landscape-preview-app .mf-preview-profile-card {
-    flex: 0 1 clamp(112px, 22vw, 190px) !important;
+  .landscape-preview-app .nx-profile-col {
+    flex: 0 0 clamp(116px, 23vw, 190px) !important;
     width: auto !important;
     min-width: 0 !important;
-    height: 46px !important;
-    gap: 6px !important;
-    padding: 4px 7px !important;
-    border-radius: 24px 12px 12px 24px !important;
-  }
-
-  .landscape-preview-app .mf-preview-avatar {
-    flex: 0 0 36px !important;
-    width: 36px !important;
-    height: 36px !important;
-    border-width: 2px !important;
-  }
-
-  .landscape-preview-app .mf-preview-profile-info {
     gap: 3px !important;
   }
 
-  .landscape-preview-app .mf-preview-profile-info > strong {
-    font-size: clamp(9px, 1.8vw, 13px) !important;
-  }
-
-  .landscape-preview-app .mf-preview-profile-meta {
-    gap: 3px !important;
-    font-size: 7px !important;
-  }
-
-  .landscape-preview-app .mf-preview-stat-card {
-    flex: 0 1 clamp(66px, 12vw, 104px) !important;
-    width: auto !important;
+  .landscape-preview-app .nx-profile-col .nx-profile-card {
+    width: 100% !important;
     min-width: 0 !important;
-    max-width: none !important;
-    height: 42px !important;
-    gap: 4px !important;
+    min-height: 42px !important;
     padding: 4px 6px !important;
+    gap: 5px !important;
     border-radius: 12px !important;
   }
 
-  .landscape-preview-app .mf-preview-stat-icon {
-    flex: 0 0 20px !important;
-    width: 20px !important;
-    height: 20px !important;
+  .landscape-preview-app .nx-avatar-wrap {
+    flex: 0 0 32px !important;
+    width: 32px !important;
+    height: 32px !important;
   }
 
-  .landscape-preview-app .mf-preview-stat-card > strong {
+  .landscape-preview-app .nx-profile-body,
+  .landscape-preview-app .nx-profile-top,
+  .landscape-preview-app .nx-profile-bottom,
+  .landscape-preview-app .nx-name-group,
+  .landscape-preview-app .nx-role-group {
     min-width: 0 !important;
+    gap: 3px !important;
+  }
+
+  .landscape-preview-app .nx-username {
     font-size: clamp(8px, 1.6vw, 12px) !important;
+  }
+
+  .landscape-preview-app .nx-family-tag,
+  .landscape-preview-app .nx-role-pill,
+  .landscape-preview-app .nx-xp-label,
+  .landscape-preview-app .nx-online-dot {
+    font-size: 6px !important;
+  }
+
+  .landscape-preview-app .nx-xp-track {
+    min-width: 12px !important;
+  }
+
+  .landscape-preview-app .nx-admin-launch-btn {
+    height: 17px !important;
+    min-height: 17px !important;
+    font-size: 7px !important;
+  }
+
+  .landscape-preview-app .nx-assets-row {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+  }
+
+  .landscape-preview-app .nx-asset-pill {
+    min-width: 0 !important;
+    height: 40px !important;
+    padding: 3px 5px !important;
+    gap: 4px !important;
+    border-radius: 10px !important;
+  }
+
+  .landscape-preview-app .nx-asset-icon {
+    flex: 0 0 18px !important;
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  .landscape-preview-app .nx-asset-copy {
+    min-width: 0 !important;
+    gap: 1px !important;
+  }
+
+  .landscape-preview-app .nx-asset-label {
+    font-size: 5.5px !important;
+    letter-spacing: 0 !important;
+  }
+
+  .landscape-preview-app .nx-asset-value {
+    min-width: 0 !important;
+    font-size: clamp(7px, 1.3vw, 10px) !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
+    white-space: nowrap !important;
   }
 
   .landscape-preview-app .mf-management-shortcut.mf-clear-glass-btn,
@@ -405,25 +443,30 @@ textarea {
 }
 
 @media (orientation: landscape) and (max-height: 380px) {
-  .landscape-preview-app .mf-preview-profile-card {
-    flex-basis: clamp(96px, 19vw, 150px) !important;
-    height: 40px !important;
+  .landscape-preview-app .nx-profile-col {
+    flex-basis: clamp(104px, 20vw, 150px) !important;
   }
 
-  .landscape-preview-app .mf-preview-avatar {
-    flex-basis: 30px !important;
-    width: 30px !important;
-    height: 30px !important;
+  .landscape-preview-app .nx-profile-col .nx-profile-card {
+    min-height: 36px !important;
+    padding: 3px 5px !important;
   }
 
-  .landscape-preview-app .mf-preview-stat-card {
-    height: 36px !important;
+  .landscape-preview-app .nx-avatar-wrap {
+    flex-basis: 27px !important;
+    width: 27px !important;
+    height: 27px !important;
   }
 
-  .landscape-preview-app .mf-preview-stat-icon {
-    flex-basis: 17px !important;
-    width: 17px !important;
-    height: 17px !important;
+  .landscape-preview-app .nx-asset-pill {
+    height: 34px !important;
+    padding: 2px 4px !important;
+  }
+
+  .landscape-preview-app .nx-asset-icon {
+    flex-basis: 15px !important;
+    width: 15px !important;
+    height: 15px !important;
   }
 
   .nx-adm-kpi-grid {
