@@ -28,3 +28,70 @@
 .nexora-login-message.is-err{border-color:rgba(252,165,165,.72);background:rgba(105,22,26,.68);color:#fee2e2}
 @media(max-width:700px){.nexora-login-world{background-position:center center}.nexora-login-shade{background:linear-gradient(0deg,rgba(0,20,48,.38),rgba(0,24,55,.05) 58%,rgba(0,20,48,.16))}.nexora-language-wrap{top:9px;right:9px;padding:5px 8px}.nexora-login-content{width:calc(100% - 26px);padding:48px 0 68px}.nexora-login-brand{margin-bottom:11px}.nexora-auth-logo{min-width:205px;padding:7px 22px 11px;border-radius:16px 16px 26px 26px}.nexora-auth-logo span{font-size:42px}.nexora-auth-logo strong{font-size:32px}.nexora-login-panel{padding:16px 13px 15px;gap:10px;border-radius:23px}.nexora-login-field{height:49px;gap:10px;padding:0 10px}.nexora-field-icon{width:30px;height:30px;flex-basis:30px;font-size:20px}.nexora-login-field input{font-size:14px}.nexora-login-primary,.nexora-login-register,.nexora-login-secondary{min-height:49px;font-size:16px}.nexora-login-forgot{font-size:12px}.nexora-login-version{left:12px;bottom:10px}.nexora-login-version b{font-size:11px}.nexora-login-version small{font-size:9px}}
 @media(orientation:landscape) and (max-height:600px){.nexora-login-screen{align-items:flex-start}.nexora-login-content{width:min(450px,calc(100% - 28px));padding:8px 0 48px}.nexora-auth-logo{min-width:155px;padding:5px 18px 8px}.nexora-auth-logo span{font-size:30px}.nexora-auth-logo strong{font-size:23px}.nexora-login-brand{margin-bottom:6px}.nexora-login-panel{width:min(390px,100%);padding:9px 14px;gap:6px;border-radius:18px}.nexora-login-field{height:34px}.nexora-field-icon{width:24px;height:24px;flex-basis:24px;font-size:16px}.nexora-login-field input{font-size:12px}.nexora-login-primary,.nexora-login-register,.nexora-login-secondary{min-height:35px;font-size:13px}.nexora-login-forgot{font-size:10px}.nexora-login-version{left:9px;bottom:7px}.nexora-login-version b{font-size:10px}.nexora-login-version small{font-size:8px}}
+
+
+/* Nexora City startup loading screen — uses the approved in-game artwork. */
+.nexora-loading-screen,
+.nexora-loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 6000;
+  overflow: hidden;
+  background-color: #061725;
+  background-image: url('/85381AE1-4EF9-4C0B-BEB3-EEAA52FBD5CA.png');
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+.nexora-loading-screen {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.nexora-loading-overlay {
+  z-index: 6000;
+  transition: opacity .35s ease;
+}
+.nexora-loading-progress {
+  position: absolute;
+  left: 50%;
+  bottom: 3.4%;
+  width: min(30vw, 360px);
+  min-width: 150px;
+  height: 7px;
+  border: 1px solid rgba(166, 230, 255, .55);
+  border-radius: 999px;
+  overflow: visible;
+  transform: translateX(-50%);
+  background: rgba(1, 22, 40, .76);
+  box-shadow: 0 0 12px rgba(18, 180, 255, .2), inset 0 1px 2px rgba(255,255,255,.12);
+}
+.nexora-loading-progress::before {
+  content: '';
+  display: block;
+  width: var(--loading-progress, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #087fce, #42d8ff);
+  box-shadow: 0 0 10px rgba(48, 197, 255, .75);
+  transition: width .16s linear;
+}
+.nexora-loading-progress span {
+  position: absolute;
+  left: 50%;
+  bottom: 13px;
+  transform: translateX(-50%);
+  color: #effaff;
+  font: 700 10px/1 Arial, sans-serif;
+  text-shadow: 0 1px 5px #001426;
+}
+@media (orientation: portrait) and (pointer: coarse) {
+  .nexora-loading-screen {
+    top: 0 !important;
+    left: 100vw !important;
+    width: 100dvh !important;
+    height: 100vw !important;
+    transform: rotate(90deg) !important;
+    transform-origin: top left !important;
+  }
+}
