@@ -186,6 +186,9 @@ export default function LandscapePreview() {
     }
   };
   const [authReady, setAuthReady] = useState(() => !supabase || isPreviewBypass);
+  const [gameLoading, setGameLoading] = useState(true);
+  const [loadingProgress, setLoadingProgress] = useState(0);
+  const loadingHideTimerRef = useRef(null);
   const [recoveryMode, setRecoveryMode] = useState(false);
   const [chatProfile, setChatProfile] = useState(null);
   const [chatFamily, setChatFamily] = useState(null);
@@ -1112,6 +1115,25 @@ export default function LandscapePreview() {
     return () => { alive = false; };
   }, [directoryOpen]);
 
+  useEffect(() => {
+    if (!gameLoading) return undefined;
+    const timer = window.setInterval(() => {
+      setLoadingProgress((current) => current >= 90 ? 90 : Math.min(90, current + Math.max(1, (90 - current) * 0.035)));
+    }, 120);
+    return () => window.clearInterval(timer);
+  }, [gameLoading]);
+
+  useEffect(() => () => {
+    if (loadingHideTimerRef.current) window.clearTimeout(loadingHideTimerRef.current);
+  }, []);
+
+  const handleGameReady = () => {
+    if (!gameLoading) return;
+    setLoadingProgress(100);
+    if (loadingHideTimerRef.current) window.clearTimeout(loadingHideTimerRef.current);
+    loadingHideTimerRef.current = window.setTimeout(() => setGameLoading(false), 420);
+  };
+
   useEffect(() => { localStorage.setItem('mf-theme-mode', themeMode); }, [themeMode]);
   useEffect(() => { localStorage.setItem('mf-sound-enabled', String(soundEnabled)); }, [soundEnabled]);
   useEffect(() => {
@@ -1120,7 +1142,7 @@ export default function LandscapePreview() {
   }, [soundEnabled, soundLevels]);
   useEffect(() => { localStorage.setItem('mf-language', language); document.documentElement.lang = language; }, [language]);
 
-  if (!authReady) return <main className="nexora-login-screen"><div className="nexora-login-shade"/><div style={{position:'relative',zIndex:1,color:'#fff',fontWeight:800}}>NEXORA CITY</div></main>;
+  if (!authReady) return <main className="nexora-loading-screen"><div className="nexora-loading-progress" style={{'--loading-progress': `${loadingProgress}%`}}><span>{Math.round(loadingProgress)}%</span></div></main>;
   if (!supabase && !isPreviewBypass) {
     return (
       <main className="nexora-login-screen" dir={fa?'rtl':'ltr'}>
@@ -1137,13 +1159,14 @@ export default function LandscapePreview() {
 
   return (
     <main className="app game-app landscape-preview-app">
+      {gameLoading && <div className="nexora-loading-overlay" aria-label={fa ? 'در حال بارگذاری بازی' : 'Loading game'}><div className="nexora-loading-progress" style={{'--loading-progress': `${loadingProgress}%`}}><span>{Math.round(loadingProgress)}%</span></div></div>}
       <section className="content-grid city-screen">
         <div className="city-panel map-full-panel">
           <div className="panel-heading map-heading" style={{ position: 'absolute', zIndex: 100, pointerEvents: 'none' }}>
             <div><p className="eyebrow">NEXORA CITY · THREE.JS</p><h2>YOUR CITY</h2></div>
           </div>
           <div className="landscape-renderer-viewport">
-            <ThreeCityPreview onSelect={detail => { setSelectedBuilding(detail); }} themeMode={themeMode} />
+            <ThreeCityPreview onSelect={detail => { setSelectedBuilding(detail); }} onReady={handleGameReady} themeMode={themeMode} />
           </div>
           {selectedBuilding && <button type="button" className="mf-building-enter-button" aria-label={fa?'ورود':'Enter'} onClick={() => enterBuilding(selectedBuilding)}>
             {(() => {
