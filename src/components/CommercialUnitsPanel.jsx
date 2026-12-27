@@ -488,6 +488,15 @@ export default function CommercialUnitsPanel({
                 </div>
 
                 <div className="nx-com-actions">
+                  {selStatus === 'active' && selectedUnit.business_type === 'car_dealer' && onOpenDirectory && (
+                    <button
+                      type="button"
+                      className="nx-com-btn is-blue"
+                      onClick={onOpenDirectory}
+                    >
+                      {fa ? 'ورود به نمایشگاه خودرو' : 'Enter Car Dealership'}
+                    </button>
+                  )}
                   {selStatus === 'for_sale' && (
                     <button
                       type="button"
