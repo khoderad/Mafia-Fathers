@@ -1306,7 +1306,8 @@ export default function LandscapePreview() {
 
         const playerName = (chatProfile?.username || 'PLAYER').toUpperCase();
         const familyTag = (chatFamily?.name || 'RAD').replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, '').slice(0, 3).toUpperCase() || 'RAD';
-        const roleLabel = (chatFamily?.role || (jobSummary?.regularJob?.title ? 'PRO' : 'DON')).toUpperCase().slice(0, 10);
+        const isGodfather = ['leader', 'boss', 'owner', 'don'].includes(String(chatFamily?.role || '').toLowerCase());
+        const roleLabel = isGodfather ? 'DON' : '';
         const playerLevel = Number(chatProfile?.level ?? economySnapshot?.level ?? economySnapshot?.player_level ?? 1) || 1;
         const rawXp = Number(chatProfile?.xp ?? 0) || 0;
         const xpNext = Math.max(100, playerLevel * 100);
@@ -1325,12 +1326,20 @@ export default function LandscapePreview() {
           ? Number(rawNc).toLocaleString('en-US')
           : (isSignedIn ? '0' : '12,850');
 
-        const rawCredit = economySnapshot?.credit ?? economySnapshot?.credits ?? economySnapshot?.bank_balance;
-        const creditValue = rawCredit != null
-          ? Number(rawCredit).toLocaleString('en-US')
-          : (isSignedIn ? '0' : '850,000');
+        // Credit advances by 10 for each player level and is capped at 100.
+        const creditValue = Math.min(100, Math.max(0, playerLevel * 10)).toLocaleString('en-US');
 
-        const rawIncome = economySnapshot?.daily_income;
+        const regularJobSalary = Number(
+          jobSummary?.regularJob?.daily_salary ??
+          jobSummary?.regularJob?.dailySalary ??
+          0
+        );
+        const fixedSalaryByCareer = { hospital: 800, police: 800, municipal: 900, bank: 700 };
+        const activeCareerId = String(jobSummary?.regularJob?.career_id || jobSummary?.regularJob?.careerId || jobInquiry?.activeCareerId || '');
+        const fixedDailySalary = regularJobSalary > 0
+          ? regularJobSalary
+          : (fixedSalaryByCareer[activeCareerId] || 0);
+        const rawIncome = fixedDailySalary > 0 ? fixedDailySalary : economySnapshot?.daily_income;
         const incomeValue = rawIncome != null
           ? Number(rawIncome).toLocaleString('en-US')
           : (isSignedIn ? '0' : '45,200');
@@ -1385,12 +1394,16 @@ export default function LandscapePreview() {
                         <span className="nx-family-tag">[{familyTag}]</span>
                       </div>
                       <div className="nx-role-group">
-                        <span className="nx-role-pill">
-                          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-3 2-9 5 4 2-6 2 6 5-4 2 9H3z"/></svg>
-                          <b>{roleLabel}</b>
-                        </span>
-                        <span className="nx-role-divider" aria-hidden="true" />
-                        <svg className="nx-crest-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3z"/><path d="M8.5 11.5 12 8l3.5 3.5L12 15z" fill="currentColor" stroke="none"/></svg>
+                        {isGodfather && (
+                          <>
+                            <span className="nx-role-pill">
+                              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-3 2-9 5 4 2-6 2 6 5-4 2 9H3z"/></svg>
+                              <b>{roleLabel}</b>
+                            </span>
+                            <span className="nx-role-divider" aria-hidden="true" />
+                            <svg className="nx-crest-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3z"/><path d="M8.5 11.5 12 8l3.5 3.5L12 15z" fill="currentColor" stroke="none"/></svg>
+                          </>
+                        )}
                       </div>
                     </div>
                     <div className="nx-profile-bottom">
@@ -1428,7 +1441,7 @@ export default function LandscapePreview() {
                     </svg>
                   </span>
                   <div className="nx-asset-copy">
-                    <span className="nx-asset-label">CASH{fa ? <em>پول</em> : null}</span>
+                    <span className="nx-asset-label">{fa ? 'پول' : 'CASH'}</span>
                     <strong className="nx-asset-value">${cashValue}</strong>
                   </div>
                   <button type="button" className="nx-asset-plus" aria-label={fa ? 'افزودن پول' : 'Add money'} onClick={() => { setManagementSection('safe'); setManagementOpen(true); }}>+</button>
@@ -1443,8 +1456,8 @@ export default function LandscapePreview() {
                     </svg>
                   </span>
                   <div className="nx-asset-copy">
-                    <span className="nx-asset-label">NC COIN</span>
-                    <strong className="nx-asset-value">{ncValue} <i>NC</i></strong>
+                    <span className="nx-asset-label">{fa ? 'سکه' : 'NC COIN'}</span>
+                    <strong className="nx-asset-value">{ncValue}{!fa && <i> NC</i>}</strong>
                   </div>
                   <button type="button" className="nx-asset-plus" aria-label={fa ? 'افزودن سکه' : 'Add NC Coin'} onClick={() => { setManagementSection('safe'); setManagementOpen(true); }}>+</button>
                 </div>
@@ -1459,8 +1472,8 @@ export default function LandscapePreview() {
                     </svg>
                   </span>
                   <div className="nx-asset-copy">
-                    <span className="nx-asset-label">CREDIT{fa ? <em>اعتبار</em> : null}</span>
-                    <strong className="nx-asset-value">{creditValue} <i>CR</i></strong>
+                    <span className="nx-asset-label">{fa ? 'اعتبار' : 'CREDIT'}</span>
+                    <strong className="nx-asset-value">{creditValue}{!fa && <i> CR</i>}</strong>
                   </div>
                 </div>
 
@@ -1475,8 +1488,8 @@ export default function LandscapePreview() {
                     </svg>
                   </span>
                   <div className="nx-asset-copy">
-                    <span className="nx-asset-label">DAILY INCOME{fa ? <em>درآمد</em> : null}</span>
-                    <strong className="nx-asset-value is-cyan">+${incomeValue}<i>/DAY</i></strong>
+                    <span className="nx-asset-label">{fa ? 'درآمد روزانه' : 'DAILY INCOME'}</span>
+                    <strong className="nx-asset-value is-cyan">+${incomeValue}{!fa && <i>/DAY</i>}</strong>
                   </div>
                 </div>
               </div>
