@@ -42,6 +42,9 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
 
+      - name: Run database cache unit tests
+        run: npm test
+
       - name: Build Nexora City with Login & Accounts enabled
         run: npm run build
 

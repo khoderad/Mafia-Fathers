@@ -75,3 +75,33 @@ test('does not cache failed responses', async () => {
   await cache.fetch(url);
   assert.equal(calls, 2);
 });
+
+test('HEAD count requests do not invalidate cached reads', async () => {
+  let calls = 0;
+  const cache = createDatabaseFetchCache(async () => response({ call: ++calls }));
+  const readUrl = 'https://example.supabase.co/rest/v1/profiles?select=id';
+  await cache.fetch(readUrl);
+  await cache.fetch('https://example.supabase.co/rest/v1/player_wallets?select=id', { method: 'HEAD' });
+  await cache.fetch(readUrl);
+  assert.equal(calls, 2);
+});
+
+test('a read started before invalidation cannot repopulate stale cache', async () => {
+  let resolveRead;
+  let calls = 0;
+  const cache = createDatabaseFetchCache((url, init) => {
+    if (!init?.method || init.method === 'GET') {
+      calls += 1;
+      if (calls === 1) return new Promise((resolve) => { resolveRead = resolve; });
+    }
+    return Promise.resolve(response({ call: calls }));
+  });
+  const url = 'https://example.supabase.co/rest/v1/profiles?select=id';
+  const pending = cache.fetch(url);
+  await Promise.resolve();
+  await cache.fetch('https://example.supabase.co/rest/v1/profiles?id=eq.1', { method: 'PATCH' });
+  resolveRead(response({ call: 1 }));
+  await pending;
+  await cache.fetch(url);
+  assert.equal(calls, 2);
+});

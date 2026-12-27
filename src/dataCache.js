@@ -80,7 +80,8 @@ export function createDatabaseFetchCache(fetchImpl = globalThis.fetch, {
 
     if (!isCacheableRead) {
       const response = await fetchImpl(input, init);
-      if (isRestRequest && response.ok && details.method !== 'GET') invalidate();
+      const isWrite = ['POST', 'PATCH', 'PUT', 'DELETE'].includes(details.method);
+      if (isRestRequest && response.ok && isWrite) invalidate();
       return response;
     }
 
