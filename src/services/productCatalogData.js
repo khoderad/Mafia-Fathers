@@ -75,6 +75,11 @@ function mapProductErr(err, fa = true) {
     DRIVING_LICENSE_REQUIRED: ['برای خرید خودرو داشتن گواهینامه رانندگی معتبر الزامی است.', 'Valid driving license required.'],
     NOT_ENOUGH_CASH: ['موجودی نقدی شما برای این خرید کافی نیست.', 'Insufficient balance.'],
     WALLET_NOT_FOUND: ['کیف پول بازیکن یافت نشد.', 'Wallet not found.'],
+    STORE_NOT_FOUND: ['نمایشگاه موردنظر فعال نیست یا یافت نشد.', 'Dealership not found.'],
+    SHOWCASE_ITEM_NOT_FOUND: ['این خودرو دیگر در ویترین موجود نیست.', 'Vehicle is no longer available.'],
+    CANNOT_BUY_OWN_CAR: ['مالک نمایشگاه نمی‌تواند خودروی ویترین خودش را بخرد.', 'You cannot buy from your own dealership.'],
+    SELLER_WALLET_NOT_FOUND: ['کیف پول مالک نمایشگاه یافت نشد.', 'Dealership owner wallet not found.'],
+    PRICE_OUT_OF_RANGE: ['قیمت فروش باید بین قیمت خرید و حداکثر ۲۰٪ بیشتر از آن باشد.', 'Sale price is outside the allowed range.'],
   };
   const hit = Object.keys(map).find((k) => raw.includes(k));
   if (hit) return fa ? map[hit][0] : map[hit][1];
@@ -206,6 +211,32 @@ export async function loadBusinessPurchaseCatalog(storeId, fa = true) {
   const { data, error } = await supabase.rpc('list_business_purchase_catalog_v1', { p_store_id: storeId });
   if (error) return { ok: false, error: mapProductErr(error, fa), data: [] };
   return { ok: true, data: Array.isArray(data) ? data : [] };
+}
+
+export async function loadCarDealerShowcase(storeId, fa = true) {
+  if (!supabase || !storeId) return { ok: false, error: fa ? 'نمایشگاه نامعتبر است.' : 'Invalid dealership.', data: [] };
+  const { data, error } = await supabase.rpc('list_car_dealer_showcase_v1', { p_store_id: storeId });
+  if (error) return { ok: false, error: mapProductErr(error, fa), data: [] };
+  return { ok: true, data: Array.isArray(data) ? data : [] };
+}
+
+export async function buyCarDealerShowcaseCar(storeId, inventoryId, fa = true) {
+  if (!supabase || !storeId || !inventoryId) return { ok: false, error: fa ? 'اطلاعات خرید خودرو ناقص است.' : 'Invalid vehicle purchase.' };
+  const { data, error } = await supabase.rpc('buy_car_dealer_showcase_v1', {
+    p_store_id: storeId,
+    p_inventory_id: inventoryId,
+    p_request_id: makeRequestId(),
+  });
+  return error ? { ok: false, error: mapProductErr(error, fa) } : { ok: true, data };
+}
+
+export async function updateCarDealerShowcasePrice(itemId, salePrice, fa = true) {
+  if (!supabase || !itemId) return { ok: false, error: fa ? 'خودرو نامعتبر است.' : 'Invalid vehicle.' };
+  const { data, error } = await supabase.rpc('shop_update_price_v1', {
+    p_item_id: itemId,
+    p_new_price: Math.floor(Number(salePrice)),
+  });
+  return error ? { ok: false, error: mapProductErr(error, fa) } : { ok: true, data };
 }
 
 export async function purchaseBusinessProduct({ storeId, productId, qty }, fa = true) {

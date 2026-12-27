@@ -25,6 +25,8 @@ export default function AdminProductsTab({ onNotice }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [formName, setFormName] = useState('');
+  const [formBrand, setFormBrand] = useState('');
+  const [formModel, setFormModel] = useState('');
   const [formPrice, setFormPrice] = useState('');
   const [formCategory, setFormCategory] = useState('mobile');
   const [formActive, setFormActive] = useState(true);
@@ -61,7 +63,8 @@ export default function AdminProductsTab({ onNotice }) {
     return products.filter((p) => {
       if (statusFilter === 'active' && !p.is_active) return false;
       if (statusFilter === 'inactive' && p.is_active) return false;
-      if (q && !String(p.name || '').toLowerCase().includes(q)) return false;
+      const searchable = [p.name, p.metadata?.brand, p.metadata?.model].filter(Boolean).join(' ').toLowerCase();
+      if (q && !searchable.includes(q)) return false;
       return true;
     });
   }, [products, search, statusFilter]);
@@ -69,6 +72,8 @@ export default function AdminProductsTab({ onNotice }) {
   function openCreateModal() {
     setEditing(null);
     setFormName('');
+    setFormBrand('');
+    setFormModel('');
     setFormPrice('');
     setFormCategory(selectedCategory);
     setFormActive(true);
@@ -80,6 +85,8 @@ export default function AdminProductsTab({ onNotice }) {
   function openEditModal(product) {
     setEditing(product);
     setFormName(product.name || '');
+    setFormBrand(String(product.metadata?.brand || ''));
+    setFormModel(String(product.metadata?.model || ''));
     setFormPrice(String(product.purchase_price || ''));
     setFormCategory(product.category || selectedCategory);
     setFormActive(Boolean(product.is_active));
@@ -106,9 +113,17 @@ export default function AdminProductsTab({ onNotice }) {
   async function handleSaveProduct(e) {
     e.preventDefault();
     setFormErr('');
-    const cleanName = formName.trim();
+    const isCar = formCategory === 'car_dealer';
+    const cleanBrand = formBrand.trim();
+    const cleanModel = formModel.trim();
+    const cleanName = isCar ? (cleanBrand + ' ' + cleanModel).trim() : formName.trim();
+    const metadata = isCar ? { ...(editing?.metadata || {}), brand: cleanBrand, model: cleanModel } : null;
     const numPrice = Math.floor(Number(String(formPrice).replace(/[,_\s]/g, '')));
 
+    if (isCar && (!cleanBrand || !cleanModel)) {
+      setFormErr('برند و مدل خودرو را وارد کنید.');
+      return;
+    }
     if (cleanName.length < 2 || cleanName.length > 80) {
       setFormErr('نام محصول باید بین ۲ تا ۸۰ کاراکتر باشد.');
       return;
@@ -130,6 +145,7 @@ export default function AdminProductsTab({ onNotice }) {
           imageUrl: formImageUrl.trim(),
           purchasePrice: numPrice,
           isActive: formActive,
+          metadata,
         })
       : await adminCreateProduct({
           category: formCategory,
@@ -137,6 +153,7 @@ export default function AdminProductsTab({ onNotice }) {
           imageUrl: formImageUrl.trim(),
           purchasePrice: numPrice,
           isActive: formActive,
+          metadata: metadata || {},
         });
     setSaving(false);
 
@@ -326,17 +343,14 @@ export default function AdminProductsTab({ onNotice }) {
             </header>
 
             <div className="nx-adm-form-grid">
-              <label>
-                <span>نام محصول</span>
-                <input
-                  type="text"
-                  maxLength={80}
-                  value={formName}
-                  onChange={(e) => setFormName(e.target.value)}
-                  placeholder="مثلاً: Apple iPhone 16 Pro"
-                  required
-                />
-              </label>
+              {formCategory === 'car_dealer' ? (
+                <>
+                  <label><span>برند خودرو</span><input type="text" maxLength={40} value={formBrand} onChange={(e) => setFormBrand(e.target.value)} placeholder="مثلاً: Mercedes-Benz" required /></label>
+                  <label><span>مدل خودرو</span><input type="text" maxLength={40} value={formModel} onChange={(e) => setFormModel(e.target.value)} placeholder="مثلاً: G 63 Mansory" required /></label>
+                </>
+              ) : (
+                <label><span>نام محصول</span><input type="text" maxLength={80} value={formName} onChange={(e) => setFormName(e.target.value)} placeholder="مثلاً: Apple iPhone 16 Pro" required /></label>
+              )}
 
               <label>
                 <span>دسته‌بندی</span>

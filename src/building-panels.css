@@ -260,3 +260,27 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Nexora Motors dealership showroom */
+.nx-car-dealer-body { gap: 10px; }
+.nx-car-dealer-title { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border:1px solid rgba(56,189,248,.24); border-radius:12px; background:rgba(12,24,42,.58); }
+.nx-car-dealer-title small { color:#7dd3fc; font-size:9px; letter-spacing:2px; font-weight:800; }
+.nx-car-dealer-title h3 { margin:3px 0 0; color:#f8fafc; font-size:14px; }
+.nx-car-dealer-title > span { color:#93c5fd; font-size:9px; font-weight:800; }
+.nx-car-dealer-tabs { display:flex; gap:7px; }
+.nx-car-dealer-tabs button { flex:1; border:1px solid rgba(125,211,252,.22); border-radius:9px; padding:8px; color:#cbd5e1; background:rgba(15,23,42,.55); font:inherit; font-size:11px; cursor:pointer; }
+.nx-car-dealer-tabs button.is-active { color:#e0f2fe; border-color:rgba(56,189,248,.7); background:rgba(14,116,144,.28); }
+.nx-car-dealer-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:9px; }
+.nx-car-dealer-card { min-width:0; display:flex; flex-direction:column; gap:8px; padding:8px; border:1px solid rgba(56,189,248,.22); border-radius:12px; background:rgba(10,20,37,.68); }
+.nx-car-dealer-card > img { width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:8px; background:rgba(2,6,23,.5); }
+.nx-car-dealer-card-copy { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.nx-car-dealer-card-copy b { color:#f1f5f9; font-size:12px; overflow-wrap:anywhere; }
+.nx-car-dealer-card-copy small { color:#94a3b8; font-size:9px; }
+.nx-car-dealer-card-copy strong { color:#7dd3fc; font-size:13px; direction:ltr; text-align:right; }
+.nx-car-dealer-price-edit { display:flex; gap:6px; align-items:center; }
+.nx-car-dealer-price-edit input { min-width:0; width:100%; flex:1; border:1px solid rgba(125,211,252,.2); border-radius:8px; padding:7px; color:#e2e8f0; background:rgba(2,6,23,.5); font:inherit; font-size:11px; }
+@media (max-width:520px) {
+  .nx-car-dealer-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  .nx-car-dealer-card { padding:6px; }
+  .nx-car-dealer-title h3 { font-size:12px; }
+}
