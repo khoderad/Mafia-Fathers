@@ -9,6 +9,27 @@ function reqId() {
 // ============================================================================
 // Random Persian Task Catalogs & Level Definitions
 // ============================================================================
+export const OWNED_JOB_XP_RULES = [
+  { level: 1, taskXp: 25, maxXp: 250, previousMaxXp: 0 },
+  { level: 2, taskXp: 35, maxXp: 550, previousMaxXp: 250 },
+  { level: 3, taskXp: 40, maxXp: 800, previousMaxXp: 550 },
+];
+
+export function getOwnedJobXpProgress(level, totalXp) {
+  const safeLevel = Math.min(3, Math.max(1, Number(level) || 1));
+  const rule = OWNED_JOB_XP_RULES[safeLevel - 1];
+  const xp = Math.min(rule.maxXp, Math.max(0, Number(totalXp) || 0));
+  const levelXp = Math.max(0, xp - rule.previousMaxXp);
+  const requiredXp = rule.maxXp - rule.previousMaxXp;
+  return {
+    ...rule,
+    xp,
+    levelXp,
+    requiredXp,
+    percent: Math.min(100, Math.round((levelXp / requiredXp) * 100)),
+  };
+}
+
 export const OWNED_JOB_META = {
   police: {
     key: 'police',
