@@ -29,7 +29,6 @@ jobs:
     env:
       CF_PAGES_PROJECT: mafia-fathers-landscape-test
       CF_PAGES_BRANCH: threejs-migration-preview
-      MAIN_URL: https://mafia-fathers-landscape-test.pages.dev
       PREVIEW_URL: https://threejs-migration-preview.mafia-fathers-landscape-test.pages.dev
     steps:
       - name: Check out target branch
@@ -69,12 +68,6 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.TEST_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.TEST_CLOUDFLARE_ACCOUNT_ID }}
 
-      - name: Deploy build to main Cloudflare Pages URL
-        run: npx --yes wrangler@4 pages deploy dist --project-name "$CF_PAGES_PROJECT" --branch main
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.TEST_CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.TEST_CLOUDFLARE_ACCOUNT_ID }}
-
       - name: Deploy build to branch preview URL
         run: npx --yes wrangler@4 pages deploy dist --project-name "$CF_PAGES_PROJECT" --branch "$CF_PAGES_BRANCH"
         env:
@@ -84,7 +77,7 @@ jobs:
       - name: Verify live URL in mobile landscape Chromium
         run: node scripts/verify-mobile-preview.mjs
         env:
-          PREVIEW_URL: ${{ env.MAIN_URL }}
+          PREVIEW_URL: ${{ env.PREVIEW_URL }}
 
       - name: Save mobile screenshot for review
         if: always()

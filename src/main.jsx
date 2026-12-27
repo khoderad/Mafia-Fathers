@@ -30,6 +30,33 @@ class AppErrorBoundary extends React.Component {
   }
 }
 
+// Request browser fullscreen on the first meaningful mobile interaction.
+// Installed PWAs use the manifest fullscreen mode; native APKs use Android immersive mode.
+function enableBrowserFullscreenOnFirstGesture() {
+  if (window.Capacitor?.isNativePlatform?.()) return;
+  const standalone = window.matchMedia?.('(display-mode: fullscreen)').matches ||
+    window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone;
+  if (standalone) return;
+  const root = document.documentElement;
+  if (typeof root.requestFullscreen !== 'function') return;
+  const onFirstGesture = (event) => {
+    if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (document.fullscreenElement) { window.removeEventListener('pointerdown', onFirstGesture, true); return; }
+    try {
+      const result = root.requestFullscreen({ navigationUI: 'hide' });
+      Promise.resolve(result).then(
+        () => window.removeEventListener('pointerdown', onFirstGesture, true),
+        () => { /* Keep listening to retry after a denied request. */ }
+      );
+    } catch {
+      try { Promise.resolve(root.requestFullscreen()).then(() => window.removeEventListener('pointerdown', onFirstGesture, true), () => {}); }
+      catch { /* Fullscreen is optional; the game remains usable. */ }
+    }
+  };
+  window.addEventListener('pointerdown', onFirstGesture, true);
+}
+enableBrowserFullscreenOnFirstGesture();
+
 createRoot(document.getElementById('root')).render(
   <React.StrictMode><AppErrorBoundary><LandscapePreview /></AppErrorBoundary></React.StrictMode>
 );
