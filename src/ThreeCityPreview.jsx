@@ -12,6 +12,7 @@ import { createCityEnvironment, createCityTextureLibrary, createSkyDome } from '
 
 export default function ThreeCityPreview({
   onSelect,
+  onReady,
   themeMode = 'auto',
   silent = false,
   showCompass = true,
@@ -20,6 +21,8 @@ export default function ThreeCityPreview({
   const compassNeedleRef = useRef(null);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
 
   const [isNight, setIsNight] = useState(() => isTehranNight(themeMode));
   const [contextLost, setContextLost] = useState(false);
@@ -481,6 +484,10 @@ export default function ThreeCityPreview({
       }
 
       renderer.render(scene, camera);
+      if (!renderer.domElement.dataset.firstFrameRendered) {
+        renderer.domElement.dataset.firstFrameRendered = 'true';
+        onReadyRef.current?.();
+      }
     };
     animate();
 
