@@ -214,17 +214,6 @@ begin
   if not found then raise exception 'STORE_NOT_FOUND'; end if;
   if v_store.user_id = v_user then raise exception 'CANNOT_BUY_OWN_CAR'; end if;
 
-  select * into v_item from public.shop_inventory
-  where id = p_inventory_id and owner_id = v_store.user_id
-    and shop_type = 'car_dealer' and shop_ref = v_store.id::text and stock_qty > 0
-  for update;
-  if not found then raise exception 'SHOWCASE_ITEM_NOT_FOUND'; end if;
-
-  -- Recheck after locking stock so retries cannot double-charge or double-sell.
-  select response into v_existing from public.building_service_requests
-  where user_id = v_user and operation = 'showcase_car_buy' and request_id = p_request_id;
-  if found then return v_existing || jsonb_build_object('replayed', true); end if;
-
   select exists (
     select 1 from public.player_certificates c
     where c.user_id = v_user and c.is_valid = true
@@ -234,6 +223,7 @@ begin
   ) into v_has_license;
   if not v_has_license then raise exception 'DRIVING_LICENSE_REQUIRED'; end if;
 
+  -- Lock wallets before stock rows (same order as wholesale stocking) to avoid owner/buyer deadlocks.
   for v_lock in
     select uid from unnest(array[v_user, v_store.user_id]) as wallets(uid) order by uid
   loop
@@ -244,6 +234,17 @@ begin
   if not found then raise exception 'WALLET_NOT_FOUND'; end if;
   select balance into v_seller_balance from public.player_wallets where user_id = v_store.user_id;
   if not found then raise exception 'SELLER_WALLET_NOT_FOUND'; end if;
+
+  select * into v_item from public.shop_inventory
+  where id = p_inventory_id and owner_id = v_store.user_id
+    and shop_type = 'car_dealer' and shop_ref = v_store.id::text and stock_qty > 0
+  for update;
+  if not found then raise exception 'SHOWCASE_ITEM_NOT_FOUND'; end if;
+
+  -- Recheck after both locks so retries cannot double-charge or double-sell.
+  select response into v_existing from public.building_service_requests
+  where user_id = v_user and operation = 'showcase_car_buy' and request_id = p_request_id;
+  if found then return v_existing || jsonb_build_object('replayed', true); end if;
   if v_buyer_balance < v_item.sale_price then raise exception 'NOT_ENOUGH_CASH'; end if;
 
   v_buyer_new_balance := v_buyer_balance - v_item.sale_price;
