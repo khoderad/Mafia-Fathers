@@ -4,6 +4,7 @@ import {
   CAR_DEALER_CATALOG,
   GUN_SHOP_CATALOG,
   OWNED_JOB_META,
+  getOwnedJobXpProgress,
   STORE_WHOLESALE_CATALOG,
   actOnStoreEmployee,
   addTaxiManagedVehicle,
@@ -938,7 +939,7 @@ export default function OwnedJobView({
   const state = bundle?.taskStates?.[job.key] || {};
   const level = Math.min(3, Math.max(1, Number(state.level || job.rank || 1)));
   const xp = Number(state.xp || 0);
-  const pct = Math.min(100, Math.round((xp % 100)));
+  const xpProgress = getOwnedJobXpProgress(level, xp);
   const countdown = formatRemainingCountdown(state.next_task_at);
   const closedNow = Boolean(meta.closedAtNight && bundle?.isNight);
   const availableTasks = meta.tasks.filter((t) => !t.minLevel || t.minLevel <= level);
@@ -1029,9 +1030,9 @@ export default function OwnedJobView({
             )}
           </div>
           <div className="nx-lvl-progress">
-            <span>XP {formatMoney(xp, fa)}</span>
-            <div className="nx-lvl-bar"><i style={{ width: `${level === 3 ? 100 : Math.max(12, pct)}%` }} /></div>
-            <span>{level === 3 ? 'MAX' : `${pct}%`}</span>
+            <span>XP {formatMoney(xp, fa)} / {formatMoney(xpProgress.maxXp, fa)}</span>
+            <div className="nx-lvl-bar"><i style={{ width: `${xpProgress.percent}%` }} /></div>
+            <span>{level === 3 && xp >= 800 ? 'MAX' : `${xpProgress.percent}%`}</span>
           </div>
         </div>
       </div>
@@ -1097,8 +1098,8 @@ export default function OwnedJobView({
           <h4>{currentTask.title}</h4>
           <small>
             {fa
-              ? `پاداش: $${formatMoney(currentTask.reward, true)}${currentTask.risk ? ` · ریسک پایه: ${formatMoney(currentTask.risk, true)}٪` : ''}`
-              : `Reward: $${currentTask.reward}${currentTask.risk ? ` · Risk: ${currentTask.risk}%` : ''}`}
+              ? `پاداش: ${formatMoney(currentTask.reward, true)} · ${formatMoney(xpProgress.taskXp, true)} XP${currentTask.risk ? ` · ریسک پایه: ${formatMoney(currentTask.risk, true)}٪` : ''}`
+              : `Reward: ${currentTask.reward} · +${xpProgress.taskXp} XP${currentTask.risk ? ` · Risk: ${currentTask.risk}%` : ''}`}
           </small>
         </div>
         <button
