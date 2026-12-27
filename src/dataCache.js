@@ -56,9 +56,12 @@ export function createDatabaseFetchCache(fetchImpl = globalThis.fetch, {
 } = {}) {
   const entries = new Map();
   const inFlight = new Map();
+  let generation = 0;
 
   function invalidate() {
+    generation += 1;
     entries.clear();
+    inFlight.clear();
   }
 
   function store(key, response) {
@@ -89,10 +92,15 @@ export function createDatabaseFetchCache(fetchImpl = globalThis.fetch, {
     const pending = inFlight.get(key);
     if (pending) return (await pending).clone();
 
+    const requestGeneration = generation;
     const request = fetchImpl(input, init).then((response) => {
-      if (response.ok && response.status !== 204) store(key, response);
+      if (response.ok && response.status !== 204 && requestGeneration === generation) {
+        store(key, response);
+      }
       return response;
-    }).finally(() => inFlight.delete(key));
+    }).finally(() => {
+      if (inFlight.get(key) === request) inFlight.delete(key);
+    });
 
     inFlight.set(key, request);
     return (await request).clone();
