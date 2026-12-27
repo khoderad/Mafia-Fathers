@@ -91,7 +91,7 @@ export default function CarDealerShowroom({ store, fa = true, onRefreshParent })
   };
 
   return (
-    <div className="nx-bldg-body nx-car-dealer-body">
+    <div className="nx-car-dealer-body">
       <div className="nx-car-dealer-title">
         <div><small>NEXORA MOTORS</small><h3>{store.store_name}</h3></div>
         <span>{fa ? 'نمایشگاه خودرو' : 'CAR DEALERSHIP'}</span>

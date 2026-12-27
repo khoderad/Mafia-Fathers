@@ -262,7 +262,7 @@
 }
 
 /* Nexora Motors dealership showroom */
-.nx-car-dealer-body { gap: 10px; }
+.nx-car-dealer-body { display:flex; flex-direction:column; gap:10px; min-width:0; }
 .nx-car-dealer-title { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border:1px solid rgba(56,189,248,.24); border-radius:12px; background:rgba(12,24,42,.58); }
 .nx-car-dealer-title small { color:#7dd3fc; font-size:9px; letter-spacing:2px; font-weight:800; }
 .nx-car-dealer-title h3 { margin:3px 0 0; color:#f8fafc; font-size:14px; }
