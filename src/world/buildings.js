@@ -578,7 +578,7 @@ export function addCityDistrict(scene, isNight = false, textures = null) {
   const isTreeOnRoad = (x, z, radius) => {
     const mapX = 1300 + z / MAP_SCALE;
     const mapY = 1350 - x / MAP_SCALE;
-    const roadHalfWidth = ROAD_WIDTH / 2 + radius / MAP_SCALE;
+    const roadHalfWidth = (ROAD_WIDTH / 2 + radius) / MAP_SCALE;
     const within = (value, min, max) => value >= min - roadHalfWidth && value <= max + roadHalfWidth;
     const horizontal = within(mapX, ROAD_BOUNDS.x1, ROAD_BOUNDS.x2) &&
       HORIZONTAL_ROADS.some((roadY) => Math.abs(mapY - roadY) < roadHalfWidth);
