@@ -56,6 +56,12 @@ function mapErr(err, fa = true) {
     ACCOUNT_NOT_FOUND: 'شماره حساب بانکی یافت نشد.',
     CANNOT_TRANSFER_TO_SELF: 'نمی‌توانید به حساب خودتان انتقال دهید.',
     DEGREE_ALREADY_OWNED: 'شما این مدرک را قبلاً دریافت کرده‌اید.',
+    DEGREE_COOLDOWN_ACTIVE: 'برای دریافت مدرک دانشگاهی بعدی باید ۷ روز از دریافت آخرین مدرک بگذرد.',
+    LICENSE_ALREADY_OWNED: 'این سطح از گواهینامه را قبلاً دریافت کرده‌اید.',
+    LICENSE_LEVEL_1_REQUIRED: 'ابتدا باید گواهینامه سطح ۱ را دریافت کنید.',
+    LICENSE_LEVELS_1_AND_2_REQUIRED: 'برای دریافت سطح ۳ ابتدا باید گواهینامه‌های سطح ۱ و ۲ را دریافت کنید.',
+    LICENSE_COOLDOWN_3_DAYS: 'برای درخواست گواهینامه سطح ۲ باید ۳ روز کامل از دریافت سطح ۱ گذشته باشد.',
+    LICENSE_COOLDOWN_5_DAYS: 'برای درخواست گواهینامه سطح ۳ باید ۵ روز کامل از دریافت سطح ۲ گذشته باشد.',
     ENROLLMENT_IN_PROGRESS: 'دوره این مدرک/گواهینامه هم‌اکنون در حال گذراندن است.',
     NOT_READY_YET: 'مدت زمان دوره هنوز به پایان نرسیده است.',
     INVESTMENT_NOT_MATURED: 'سررسید این سرمایه‌گذاری هنوز فرا نرسیده است.',
@@ -123,10 +129,10 @@ export async function bankTransferByAccount(accountNumber, amount) {
 }
 
 export async function loadMunicipalityState(userId) {
-  if (!supabase || !userId) return { degrees: [], enrollments: [], licenses: [] };
+  if (!supabase || !userId) return { degrees: [], degreeRecords: [], enrollments: [], licenses: [] };
   const [degRes, enrRes, storesRes, taxiRes, realRes] = await Promise.all([
-    supabase.from('player_degrees').select('degree_code,issued_at').eq('user_id', userId),
-    supabase.from('player_degree_enrollments').select('*').eq('user_id', userId).eq('status', 'in_progress'),
+    supabase.from('player_degrees').select('degree_code,issued_at').eq('user_id', userId).order('issued_at', { ascending: false }),
+    supabase.from('player_degree_enrollments').select('*').eq('user_id', userId).eq('status', 'in_progress').order('started_at', { ascending: false }),
     supabase.from('player_store_jobs').select('id,store_name,store_type,status').eq('user_id', userId),
     supabase.from('player_taxi_companies').select('id,company_name,status').eq('user_id', userId),
     supabase.from('player_realtors').select('id,status').eq('user_id', userId),
@@ -138,6 +144,7 @@ export async function loadMunicipalityState(userId) {
   ];
   return {
     degrees: (degRes.data || []).map((d) => d.degree_code),
+    degreeRecords: degRes.data || [],
     enrollments: enrRes.data || [],
     licenses,
   };
@@ -161,8 +168,8 @@ export async function renewPlayerLicense(type, id) {
 export async function loadPoliceState(userId) {
   if (!supabase || !userId) return { certificates: [], enrollments: [], career: null };
   const [certRes, enrRes, careerRes] = await Promise.all([
-    supabase.from('player_certificates').select('certificate_name,issued_at,is_valid').eq('user_id', userId),
-    supabase.from('player_license_enrollments').select('*').eq('user_id', userId).eq('status', 'in_progress'),
+    supabase.from('player_certificates').select('certificate_name,issued_at,is_valid').eq('user_id', userId).order('issued_at', { ascending: false }),
+    supabase.from('player_license_enrollments').select('*').eq('user_id', userId).eq('status', 'in_progress').order('started_at', { ascending: false }),
     supabase.from('player_career_state').select('criminal_record,last_arrested_at').eq('user_id', userId).maybeSingle(),
   ]);
   return {

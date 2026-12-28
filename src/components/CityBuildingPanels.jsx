@@ -165,7 +165,7 @@ function BankView({ userId, fa, onRefreshParent, onOpenMobileBank }) {
 }
 
 function MunicipalityView({ userId, fa, onRefreshParent }) {
-  const [state, setState] = useState({ degrees: [], enrollments: [], licenses: [] });
+  const [state, setState] = useState({ degrees: [], degreeRecords: [], enrollments: [], licenses: [] });
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
   const [, setTick] = useState(0);
@@ -213,13 +213,21 @@ function MunicipalityView({ userId, fa, onRefreshParent }) {
         {DEGREE_PROGRAMS.map((deg) => {
           const owned = state.degrees.includes(deg.code);
           const enr = state.enrollments.find((e) => e.degree_code === deg.code);
+          const otherEnrollment = state.enrollments.find((e) => e.degree_code !== deg.code);
           const cd = enr ? formatRemainingCountdown(enr.completes_at) : '';
           const ready = enr && !cd;
+          const latestDegree = state.degreeRecords.reduce((latest, item) => {
+            const issued = new Date(item.issued_at).getTime();
+            return Number.isFinite(issued) && issued > latest ? issued : latest;
+          }, 0);
+          const degreeCooldown = latestDegree
+            ? formatRemainingCountdown(new Date(latestDegree + 7 * 86400000).toISOString())
+            : '';
           return (
             <div className="nx-list-row" key={deg.code}>
               <div>
                 <b>{deg.icon} {deg.titleFa}</b>
-                <div><small>{fa ? `هزینه: $${formatMoney(deg.fee, true)} · زمان: ${formatMoney(deg.hours, true)} ساعت` : `$${deg.fee} · ${deg.hours}h`}</small></div>
+                <div><small>{fa ? `هزینه: ${formatMoney(deg.fee, true)} · زمان دوره: ${formatMoney(deg.hours, true)} ساعت` : `${deg.fee} · ${deg.hours}h`}</small></div>
               </div>
               {owned ? (
                 <span className="nx-acct-owner-pill">{fa ? 'دریافت‌شده ✓' : 'Owned ✓'}</span>
@@ -230,10 +238,14 @@ function MunicipalityView({ userId, fa, onRefreshParent }) {
                 </button>
               ) : enr ? (
                 <span className="nx-owned-badge">⏳ {cd}</span>
+              ) : otherEnrollment ? (
+                <span className="nx-owned-badge">{fa ? 'درخواست مدرک دیگری در حال انجام است' : 'Another degree is in progress'}</span>
+              ) : degreeCooldown ? (
+                <span className="nx-owned-badge">⏳ {fa ? `درخواست مدرک بعدی تا ${degreeCooldown}` : `Next degree in ${degreeCooldown}`}</span>
               ) : (
                 <button type="button" className="nx-bldg-btn" disabled={busy}
                   onClick={() => act(() => startDegreeEnrollment(deg.code), fa ? `ثبت‌نام مدرک ${deg.titleFa} انجام شد.` : 'Enrolled!')}>
-                  {fa ? `دریافت ($${formatMoney(deg.fee, true)})` : `Enroll ($${deg.fee})`}
+                  {fa ? `دریافت (${formatMoney(deg.fee, true)})` : `Enroll (${deg.fee})`}
                 </button>
               )}
             </div>
@@ -291,15 +303,31 @@ function PoliceView({ userId, fa, onRefreshParent }) {
       <div className="nx-bldg-card">
         <h4>🪪 {fa ? 'دریافت گواهینامه رانندگی (در رزومه نمایش داده می‌شود)' : 'Driving Licenses'}</h4>
         {DRIVING_LICENSE_TIERS.map((tier) => {
-          const owned = state.certificates.some((c) => String(c.certificate_name || '').includes(`سطح ${tier.level}`));
+          const findLicense = (level) => state.certificates.find((c) =>
+            c.is_valid && String(c.certificate_name || '').includes(`سطح ${level}`)
+          ) || null;
+          const owned = Boolean(findLicense(tier.level));
           const enr = state.enrollments.find((e) => Number(e.license_level) === tier.level);
+          const otherEnrollment = state.enrollments.find((e) => Number(e.license_level) !== tier.level);
           const cd = enr ? formatRemainingCountdown(enr.completes_at) : '';
           const ready = enr && !cd;
+          const prerequisite = tier.level === 2 ? findLicense(1) : tier.level === 3 ? findLicense(2) : null;
+          const missingPrerequisite = tier.level === 2
+            ? !findLicense(1)
+            : tier.level === 3
+              ? !findLicense(1) || !findLicense(2)
+              : false;
+          const waitDays = tier.level === 2 ? 3 : tier.level === 3 ? 5 : 0;
+          const unlockAt = prerequisite && waitDays
+            ? new Date(new Date(prerequisite.issued_at).getTime() + waitDays * 86400000).toISOString()
+            : null;
+          const waitCountdown = unlockAt ? formatRemainingCountdown(unlockAt) : '';
           return (
             <div className="nx-list-row" key={tier.level}>
               <div>
                 <b>{tier.icon} {tier.titleFa}</b>
-                <div><small>{fa ? `هزینه: $${formatMoney(tier.fee, true)} · زمان: ${formatMoney(tier.hours, true)} ساعت` : `$${tier.fee} · ${tier.hours}h`}</small></div>
+                <div><small>{fa ? `هزینه: ${formatMoney(tier.fee, true)} · زمان دوره: ${formatMoney(tier.hours, true)} ساعت` : `${tier.fee} · ${tier.hours}h`}</small></div>
+                {tier.level > 1 && <div><small>{fa ? `پیش‌نیاز: سطح ${tier.level - 1} + ${waitDays} روز انتظار` : `Prerequisite: level ${tier.level - 1} + ${waitDays} days`}</small></div>}
               </div>
               {owned ? (
                 <span className="nx-acct-owner-pill">{fa ? 'صادر شده ✓' : 'Issued ✓'}</span>
@@ -310,10 +338,16 @@ function PoliceView({ userId, fa, onRefreshParent }) {
                 </button>
               ) : enr ? (
                 <span className="nx-owned-badge">⏳ {cd}</span>
+              ) : missingPrerequisite ? (
+                <span className="nx-owned-badge">{fa ? (tier.level === 2 ? 'ابتدا گواهینامه سطح ۱ را دریافت کنید' : 'ابتدا گواهینامه‌های سطح ۱ و ۲ را دریافت کنید') : (tier.level === 2 ? 'Obtain level 1 first' : 'Obtain levels 1 and 2 first')}</span>
+              ) : waitCountdown ? (
+                <span className="nx-owned-badge">⏳ {fa ? `امکان درخواست پس از ${waitCountdown}` : `Available in ${waitCountdown}`}</span>
+              ) : otherEnrollment ? (
+                <span className="nx-owned-badge">{fa ? 'درخواست گواهینامه دیگری در حال انجام است' : 'Another license is in progress'}</span>
               ) : (
                 <button type="button" className="nx-bldg-btn" disabled={busy}
                   onClick={() => act(() => startDrivingLicense(tier.level), fa ? `درخواست ${tier.titleFa} ثبت شد.` : 'Started!')}>
-                  {fa ? `دریافت ($${formatMoney(tier.fee, true)})` : `Apply ($${tier.fee})`}
+                  {fa ? `دریافت (${formatMoney(tier.fee, true)})` : `Apply (${tier.fee})`}
                 </button>
               )}
             </div>
