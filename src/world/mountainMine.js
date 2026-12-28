@@ -401,16 +401,31 @@ export function addMountainAndMine(scene, landMaterial, textures = null) {
       const p = mountainPoint(localX, z);
       branchPoints.push(new THREE.Vector3(p.x, railY, p.y));
     }
-    for (const side of [-1, 1]) {
-      const railPoints = branchPoints.map((p) => new THREE.Vector3(p.x + side * 0.62, p.y, p.z));
-      scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railPoints, false, 'centripetal', 0.08), 36, 0.105, 6, false), mineRail));
+    // Two independent tracks: outbound and return. Each track has its own rail pair.
+    const trackLaneOffset = 1.35;
+    const offsetTrack = (points, laneSide, railSide) => points.map((p, i) => {
+      const before = points[Math.max(0, i - 1)];
+      const after = points[Math.min(points.length - 1, i + 1)];
+      const tangent = new THREE.Vector2(after.x - before.x, after.z - before.z).normalize();
+      const offset = laneSide * trackLaneOffset + railSide * 0.62;
+      return new THREE.Vector3(p.x - tangent.y * offset, p.y + 0.08, p.z + tangent.x * offset);
+    });
+    for (const laneSide of [-1, 1]) {
+      for (const railSide of [-1, 1]) {
+        const railPoints = offsetTrack(branchPoints, laneSide, railSide);
+        scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railPoints, false, 'centripetal', 0.08), 36, 0.105, 6, false), mineRail));
+      }
     }
     for (let i = 1; i < branchPoints.length - 1; i += 2) {
       const p = branchPoints[i];
-      const tie = new THREE.Mesh(unitBox, mineSleeper);
-      tie.scale.set(1.72, 0.12, 0.24);
-      tie.position.set(p.x, p.y - 0.13, p.z);
-      scene.add(tie);
+      for (const laneSide of [-1, 1]) {
+        const tangent = new THREE.Vector2(branchPoints[Math.min(branchPoints.length - 1, i + 1)].x - branchPoints[i - 1].x,
+          branchPoints[Math.min(branchPoints.length - 1, i + 1)].z - branchPoints[i - 1].z).normalize();
+        const tie = new THREE.Mesh(unitBox, mineSleeper);
+        tie.scale.set(1.72, 0.12, 0.24);
+        tie.position.set(p.x - tangent.y * laneSide * trackLaneOffset, p.y - 0.13, p.z + tangent.x * laneSide * trackLaneOffset);
+        scene.add(tie);
+      }
     }
 
     const cartZ = point.y + 1.85;
@@ -461,7 +476,7 @@ export function addMountainAndMine(scene, landMaterial, textures = null) {
       oreLumps.push(lump);
     }
 
-    const cartOrigin = new THREE.Vector3(point.x, cartY, cartZ);
+    const cartOrigin = new THREE.Vector3(point.x + trackLaneOffset, cartY, cartZ);
     oreCartGroup.position.copy(cartOrigin);
     scene.add(oreCartGroup);
     mineOreCarts.push({ group: oreCartGroup, index, start: cartOrigin.clone(), oreLumps });
@@ -486,22 +501,30 @@ export function addMountainAndMine(scene, landMaterial, textures = null) {
     const p = mountainPoint(x, z);
     railCurvePoints.push(new THREE.Vector3(p.x, mountainHeightAt(x, z) + 0.28, p.y));
   }
-  const offsetTrack = (points, sign) =>
+  const trackLaneOffset = 1.35;
+  const offsetTrack = (points, laneSide, railSide) =>
     points.map((p, i) => {
       const before = points[Math.max(0, i - 1)];
       const after = points[Math.min(points.length - 1, i + 1)];
       const tangent = new THREE.Vector2(after.x - before.x, after.z - before.z).normalize();
-      return new THREE.Vector3(p.x - tangent.y * 0.62 * sign, p.y + 0.08, p.z + tangent.x * 0.62 * sign);
+      const offset = laneSide * trackLaneOffset + railSide * 0.62;
+      return new THREE.Vector3(p.x - tangent.y * offset, p.y + 0.08, p.z + tangent.x * offset);
     });
-  scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(offsetTrack(railCurvePoints, 1)), 72, 0.105, 6, false), mineRail));
-  scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(offsetTrack(railCurvePoints, -1)), 72, 0.105, 6, false), mineRail));
+  for (const laneSide of [-1, 1]) {
+    for (const railSide of [-1, 1]) {
+      const curve = new THREE.CatmullRomCurve3(offsetTrack(railCurvePoints, laneSide, railSide));
+      scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 72, 0.105, 6, false), mineRail));
+    }
+  }
   for (let x = -19.5; x <= 19.6; x += 1.8) {
     const z = mineRailZ + 0.12 * Math.sin(x * 0.12);
     const p = mountainPoint(x, z);
-    const tie = new THREE.Mesh(unitBox, mineSleeper);
-    tie.scale.set(1.75, 0.12, 0.24);
-    tie.position.set(p.x, mountainHeightAt(x, z) + 0.12, p.y);
-    scene.add(tie);
+    for (const laneSide of [-1, 1]) {
+      const tie = new THREE.Mesh(unitBox, mineSleeper);
+      tie.scale.set(1.75, 0.12, 0.24);
+      tie.position.set(p.x + laneSide * trackLaneOffset, mountainHeightAt(x, z) + 0.12, p.y);
+      scene.add(tie);
+    }
   }
 
   // Descending switchback to unloading depot.
@@ -516,17 +539,24 @@ export function addMountainAndMine(scene, landMaterial, textures = null) {
     0.12
   );
   const exitSamples = mineExitCurve.getPoints(90);
-  scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(offsetTrack(exitSamples, 1)), 80, 0.11, 6, false), mineRail));
-  scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(offsetTrack(exitSamples, -1)), 80, 0.11, 6, false), mineRail));
+  for (const laneSide of [-1, 1]) {
+    for (const railSide of [-1, 1]) {
+      const curve = new THREE.CatmullRomCurve3(offsetTrack(exitSamples, laneSide, railSide));
+      scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 80, 0.11, 6, false), mineRail));
+    }
+  }
   for (let i = 3; i < exitSamples.length - 2; i += 5) {
     const p = exitSamples[i];
     const before = exitSamples[i - 1];
     const after = exitSamples[i + 1];
-    const sleeper = new THREE.Mesh(unitBox, mineSleeper);
-    sleeper.scale.set(1.85, 0.13, 0.25);
-    sleeper.position.set(p.x, p.y - 0.13, p.z);
-    sleeper.rotation.y = Math.atan2(after.x - before.x, after.z - before.z);
-    scene.add(sleeper);
+    const tangent = new THREE.Vector2(after.x - before.x, after.z - before.z).normalize();
+    for (const laneSide of [-1, 1]) {
+      const sleeper = new THREE.Mesh(unitBox, mineSleeper);
+      sleeper.scale.set(1.85, 0.13, 0.25);
+      sleeper.position.set(p.x - tangent.y * laneSide * trackLaneOffset, p.y - 0.13, p.z + tangent.x * laneSide * trackLaneOffset);
+      sleeper.rotation.y = Math.atan2(after.x - before.x, after.z - before.z);
+      scene.add(sleeper);
+    }
   }
 
   const depotLocal = mountainPoint(0, 52.2);
@@ -585,7 +615,6 @@ export function addMountainAndMine(scene, landMaterial, textures = null) {
       const p = mountainPoint(x, z);
       return new THREE.Vector3(p.x, mountainHeightAt(x, z) + 0.42, p.y);
     });
-    points[0].copy(cart.start);
     return new THREE.CatmullRomCurve3(points, false, 'centripetal', 0.08);
   });
 
@@ -601,6 +630,8 @@ export function addMountainAndMine(scene, landMaterial, textures = null) {
       dispatch.progress = Math.min(1, dispatch.progress + delta * haulSpeed);
       const point = activeRoute.getPointAt(dispatch.progress);
       const tangent = activeRoute.getTangentAt(Math.min(0.999, dispatch.progress));
+      point.x -= tangent.z * trackLaneOffset;
+      point.z += tangent.x * trackLaneOffset;
       activeCart.group.position.copy(point);
       activeCart.group.rotation.y = Math.atan2(tangent.x, tangent.z);
       if (dispatch.progress >= 1) {
@@ -627,6 +658,8 @@ export function addMountainAndMine(scene, landMaterial, textures = null) {
       dispatch.progress = Math.max(0, dispatch.progress - delta * haulSpeed);
       const point = activeRoute.getPointAt(dispatch.progress);
       const tangent = activeRoute.getTangentAt(Math.max(0.001, dispatch.progress));
+      point.x += tangent.z * trackLaneOffset;
+      point.z -= tangent.x * trackLaneOffset;
       activeCart.group.position.copy(point);
       activeCart.group.rotation.y = Math.atan2(-tangent.x, -tangent.z);
       if (dispatch.progress <= 0) {
