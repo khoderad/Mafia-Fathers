@@ -203,9 +203,9 @@ export function buildLotLayout() {
       })[0];
 
     if (destination) {
-      const previousType = destination.type;
       destination.type = home.type;
-      home.type = previousType;
+      // Leave a clear coastal buffer instead of relocating the park/occupied plot to the shoreline.
+      home.type = 'empty';
     } else {
       home.type = 'empty';
     }
