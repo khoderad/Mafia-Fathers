@@ -813,8 +813,9 @@ export function addCityDistrict(scene, isNight = false, textures = null) {
     const cos = Math.abs(Math.cos(rotation));
     const sin = Math.abs(Math.sin(rotation));
     return {
-      halfX: (cos * spec.width + sin * spec.depth) / 2,
-      halfZ: (sin * spec.width + cos * spec.depth) / 2,
+      // Include roof overhangs, balconies, canopies and facade details in the occupied envelope.
+      halfX: (cos * (spec.width + 0.9) + sin * (spec.depth + 0.9)) / 2,
+      halfZ: (sin * (spec.width + 0.9) + cos * (spec.depth + 0.9)) / 2,
     };
   };
   const hasBuildingClearance = (candidate) => {
