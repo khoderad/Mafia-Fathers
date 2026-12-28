@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { HORIZONTAL_ROADS, VERTICAL_ROADS, toWorld } from './cityPlan.js';
+import { HORIZONTAL_ROADS, VERTICAL_ROADS, ROAD_BOUNDS, ROAD_WIDTH, toWorld } from './cityPlan.js';
 
 export function addTrafficSystem(scene, innerIslandPoints, textures = null) {
   let randomSeed = 20261215;
@@ -21,6 +21,24 @@ export function addTrafficSystem(scene, innerIslandPoints, textures = null) {
     return inside;
   };
 
+  // Traffic is constrained to the asphalt footprint, never merely to the island polygon.
+  const isOnRoadSurface = (worldX, worldZ) => {
+    const mapX = 1300 + worldZ / 0.04;
+    const mapY = 1350 - worldX / 0.04;
+    const halfRoad = ROAD_WIDTH / 2 - 0.1;
+    const within = (value, min, max) => value >= min - halfRoad && value <= max + halfRoad;
+    const onHorizontal = within(mapX, ROAD_BOUNDS.x1, ROAD_BOUNDS.x2) &&
+      HORIZONTAL_ROADS.some((roadY) => Math.abs(mapY - roadY) <= halfRoad);
+    const onVertical = within(mapY, ROAD_BOUNDS.y1, ROAD_BOUNDS.y2) &&
+      VERTICAL_ROADS.some((roadX) => Math.abs(mapX - roadX) <= halfRoad);
+    const onPerimeter =
+      (within(mapY, ROAD_BOUNDS.y1, ROAD_BOUNDS.y2) &&
+        (Math.abs(mapX - ROAD_BOUNDS.x1) <= halfRoad || Math.abs(mapX - ROAD_BOUNDS.x2) <= halfRoad)) ||
+      (within(mapX, ROAD_BOUNDS.x1, ROAD_BOUNDS.x2) &&
+        (Math.abs(mapY - ROAD_BOUNDS.y1) <= halfRoad || Math.abs(mapY - ROAD_BOUNDS.y2) <= halfRoad));
+    return onHorizontal || onVertical || onPerimeter;
+  };
+
   const routeDefinitions = [];
   HORIZONTAL_ROADS.forEach((y, row) => {
     routeDefinitions.push({ x1: 520, y1: y, x2: 2100, y2: y, laneSide: 1, axis: 'mainA', row });
@@ -29,6 +47,16 @@ export function addTrafficSystem(scene, innerIslandPoints, textures = null) {
   VERTICAL_ROADS.forEach((x, col) => {
     routeDefinitions.push({ x1: x, y1: 620, x2: x, y2: 2580, laneSide: 1, axis: 'mainB', col });
     routeDefinitions.push({ x1: x, y1: 2580, x2: x, y2: 620, laneSide: 1, axis: 'mainB', col });
+  });
+  // Add the four visible perimeter streets as one-way lanes in both directions.
+  const { x1: roadX1, x2: roadX2, y1: roadY1, y2: roadY2 } = ROAD_BOUNDS;
+  [
+    [roadX1, roadY1, roadX2, roadY1], [roadX2, roadY1, roadX1, roadY1],
+    [roadX2, roadY1, roadX2, roadY2], [roadX2, roadY2, roadX2, roadY1],
+    [roadX2, roadY2, roadX1, roadY2], [roadX1, roadY2, roadX2, roadY2],
+    [roadX1, roadY2, roadX1, roadY1], [roadX1, roadY1, roadX1, roadY2],
+  ].forEach(([x1, y1, x2, y2]) => {
+    routeDefinitions.push({ x1, y1, x2, y2, laneSide: 1, axis: 'perimeter' });
   });
   for (let i = routeDefinitions.length - 1; i > 0; i -= 1) {
     const j = Math.floor(random() * (i + 1));
@@ -186,7 +214,9 @@ export function addTrafficSystem(scene, innerIslandPoints, textures = null) {
     const safeSamples = [];
     for (let sample = 0; sample <= 200; sample += 1) {
       const t = sample / 200;
-      if (isInsideIsland(route.startX + (route.endX - route.startX) * t, route.startZ + (route.endZ - route.startZ) * t)) {
+      const sampleX = route.startX + (route.endX - route.startX) * t;
+      const sampleZ = route.startZ + (route.endZ - route.startZ) * t;
+      if (isInsideIsland(sampleX, sampleZ) && isOnRoadSurface(sampleX, sampleZ)) {
         safeSamples.push(t);
       }
     }
