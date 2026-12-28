@@ -519,10 +519,14 @@ export function addMountainAndMine(scene, landMaterial, textures = null) {
   for (let x = -19.5; x <= 19.6; x += 1.8) {
     const z = mineRailZ + 0.12 * Math.sin(x * 0.12);
     const p = mountainPoint(x, z);
+    const before = mountainPoint(Math.max(-19.5, x - 0.6), mineRailZ + 0.12 * Math.sin(Math.max(-19.5, x - 0.6) * 0.12));
+    const after = mountainPoint(Math.min(19.6, x + 0.6), mineRailZ + 0.12 * Math.sin(Math.min(19.6, x + 0.6) * 0.12));
+    const tangent = new THREE.Vector2(after.x - before.x, after.y - before.y).normalize();
     for (const laneSide of [-1, 1]) {
       const tie = new THREE.Mesh(unitBox, mineSleeper);
-      tie.scale.set(1.75, 0.12, 0.24);
-      tie.position.set(p.x + laneSide * trackLaneOffset, mountainHeightAt(x, z) + 0.12, p.y);
+      tie.scale.set(0.24, 0.12, 1.75);
+      tie.position.set(p.x - tangent.y * laneSide * trackLaneOffset, mountainHeightAt(x, z) + 0.12, p.y + tangent.x * laneSide * trackLaneOffset);
+      tie.rotation.y = Math.atan2(-tangent.x, -tangent.y);
       scene.add(tie);
     }
   }
@@ -554,7 +558,7 @@ export function addMountainAndMine(scene, landMaterial, textures = null) {
       const sleeper = new THREE.Mesh(unitBox, mineSleeper);
       sleeper.scale.set(1.85, 0.13, 0.25);
       sleeper.position.set(p.x - tangent.y * laneSide * trackLaneOffset, p.y - 0.13, p.z + tangent.x * laneSide * trackLaneOffset);
-      sleeper.rotation.y = Math.atan2(after.x - before.x, after.z - before.z);
+      sleeper.rotation.y = Math.atan2(-tangent.x, -tangent.y);
       scene.add(sleeper);
     }
   }
