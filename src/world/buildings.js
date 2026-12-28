@@ -354,6 +354,26 @@ export function addCityDistrict(scene, isNight = false, textures = null) {
   drawStreet(rx1, ry2, rx1, ry1);
   scene.add(streetGroup);
 
+  // Raised-to-road-level asphalt junction pads visually connect each crossing.
+  const junctionMaterial = new THREE.MeshStandardMaterial({ color: '#30373d', map: textures?.asphaltMap || null, roughness: 0.9 });
+  const junctionMesh = new THREE.InstancedMesh(unitBox, junctionMaterial, HORIZONTAL_ROADS.length * VERTICAL_ROADS.length);
+  const junctionDummy = new THREE.Object3D();
+  let junctionIndex = 0;
+  HORIZONTAL_ROADS.forEach((hy) => {
+    VERTICAL_ROADS.forEach((vx) => {
+      const point = toWorld(vx, hy);
+      junctionDummy.position.set(point.x, 1.006, point.z);
+      junctionDummy.scale.set(ROAD_WIDTH + 0.22, 0.025, ROAD_WIDTH + 0.22);
+      junctionDummy.rotation.set(0, 0, 0);
+      junctionDummy.updateMatrix();
+      junctionMesh.setMatrixAt(junctionIndex++, junctionDummy.matrix);
+    });
+  });
+  junctionMesh.instanceMatrix.needsUpdate = true;
+  junctionMesh.receiveShadow = true;
+  junctionMesh.name = '25-connected-road-junctions';
+  scene.add(junctionMesh);
+
   // Crisp instanced zebra crosswalks at all 25 major intersections.
   const cwMatrices = [];
   const cwDummy = new THREE.Object3D();
@@ -363,13 +383,13 @@ export function addCityDistrict(scene, isNight = false, textures = null) {
       for (const offset of [-0.95, 0.95]) {
         for (let s = -2; s <= 2; s += 1) {
           // Across horizontal road (bars along x)
-          cwDummy.position.set(p.x + s * 0.21, 1.01, p.z + offset);
+          cwDummy.position.set(p.x + s * 0.21, 1.03, p.z + offset);
           cwDummy.scale.set(0.11, 0.015, 0.42);
           cwDummy.rotation.set(0, 0, 0);
           cwDummy.updateMatrix();
           cwMatrices.push(cwDummy.matrix.clone());
           // Across vertical road (bars along z)
-          cwDummy.position.set(p.x + offset, 1.01, p.z + s * 0.21);
+          cwDummy.position.set(p.x + offset, 1.03, p.z + s * 0.21);
           cwDummy.scale.set(0.42, 0.015, 0.11);
           cwDummy.updateMatrix();
           cwMatrices.push(cwDummy.matrix.clone());
