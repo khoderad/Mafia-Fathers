@@ -291,7 +291,16 @@ export function addTrafficSystem(scene, innerIslandPoints, textures = null) {
       car.add(beam);
 
       car.scale.set(0.78, 0.9, 0.72);
-      const progress = route.safeStart + random() * (route.safeEnd - route.safeStart);
+      let progress = route.safeStart + random() * (route.safeEnd - route.safeStart);
+      // Never spawn a vehicle inside an intersection conflict zone.
+      for (const crossing of route.crossings) {
+        const clearRadius = 4.2 / route.length;
+        if (Math.abs(progress - crossing.t) < clearRadius) {
+          progress = crossing.t + clearRadius;
+          if (progress > route.safeEnd) progress = crossing.t - clearRadius;
+          progress = Math.max(route.safeStart, Math.min(route.safeEnd, progress));
+        }
+      }
       const lateralJitter = (random() - 0.5) * 0.08;
       car.position.set(
         route.startX + (route.endX - route.startX) * progress + nx * lateralJitter,
@@ -353,25 +362,68 @@ export function addTrafficSystem(scene, innerIslandPoints, textures = null) {
     let stoppedCount = 0;
     let totalProgress = 0;
 
+    // Reserve each intersection for one axis at a time. Vehicles already past
+    // the stop line retain the intersection until their rear has cleared it.
+    const intersectionReservations = new Map();
+    for (const vehicle of trafficVehicles) {
+      for (const crossing of vehicle.route.crossings) {
+        const stopLine = crossing.t - 1.35 / vehicle.route.length;
+        const clearLine = crossing.t + 2.85 / vehicle.route.length;
+        if (vehicle.progress >= stopLine && vehicle.progress <= clearLine) {
+          const reservedAxis = intersectionReservations.get(crossing.signalIndex);
+          if (!reservedAxis || reservedAxis === vehicle.route.axis) {
+            intersectionReservations.set(crossing.signalIndex, vehicle.route.axis);
+          }
+        }
+      }
+    }
+
     for (let r = 0; r < routeGroups.length; r += 1) {
       const { route, vehicles, gap } = routeGroups[r];
       for (let i = 0; i < vehicles.length; i += 1) {
         const vehicle = vehicles[i];
         let nextProgress = vehicle.progress + (vehicle.speed * delta) / route.length;
         if (nextProgress > route.safeEnd) nextProgress = route.safeStart;
-        let stopAt = null;
+        let blockedAt = null;
+
         for (let c = 0; c < route.crossings.length; c += 1) {
           const crossing = route.crossings[c];
-          if (crossing.t >= vehicle.progress - 0.002) {
-            if (getSignalState(elapsed, route.axis, crossing.signalIndex) !== 'green') {
-              stopAt = crossing.t - 1.35 / route.length;
+          const stopLine = crossing.t - 1.35 / route.length;
+          const clearLine = crossing.t + 2.85 / route.length;
+
+          // Once the vehicle has crossed the stop line it must clear the box,
+          // even if the light changes to yellow/red while it is inside.
+          if (vehicle.progress >= stopLine) {
+            if (vehicle.progress <= clearLine) {
+              const reservedAxis = intersectionReservations.get(crossing.signalIndex);
+              if (!reservedAxis || reservedAxis === route.axis) {
+                intersectionReservations.set(crossing.signalIndex, route.axis);
+              }
+            }
+            continue;
+          }
+
+          if (nextProgress > stopLine) {
+            const signalIsGreen =
+              getSignalState(elapsed, route.axis, crossing.signalIndex) === 'green';
+            const reservedAxis = intersectionReservations.get(crossing.signalIndex);
+            const conflictIsClear = !reservedAxis || reservedAxis === route.axis;
+
+            if (!signalIsGreen || !conflictIsClear) {
+              blockedAt = stopLine;
               break;
             }
-            if (crossing.t > vehicle.progress + 0.015) break;
+
+            // Claim the crossing immediately so a perpendicular route processed
+            // later in this frame cannot enter the same intersection.
+            intersectionReservations.set(crossing.signalIndex, route.axis);
           }
+
+          if (crossing.t > vehicle.progress + 0.015) break;
         }
-        if (stopAt !== null && nextProgress > stopAt) {
-          nextProgress = Math.max(vehicle.progress, stopAt);
+
+        if (blockedAt !== null && nextProgress > blockedAt) {
+          nextProgress = Math.max(vehicle.progress, blockedAt);
           vehicle.stopped = true;
         } else {
           vehicle.stopped = false;
