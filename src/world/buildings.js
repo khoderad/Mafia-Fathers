@@ -551,7 +551,15 @@ export function addCityDistrict(scene, isNight = false, textures = null) {
     return mesh;
   };
 
+  const buildingLotCenters = lotCenters.filter(
+    (lot) => !['park', 'green', 'empty', 'occupied'].includes(lot.type)
+  );
   const makeParkTree = (x, z, groundY, size = 1, seed = 0, species = 'auto') => {
+    // Never place a tree trunk/canopy inside a building footprint.
+    const overlapsBuilding = buildingLotCenters.some((lot) =>
+      Math.hypot(lot.x - x, lot.z - z) < 4.8 + size * 0.9
+    );
+    if (overlapsBuilding) return;
     const pick = species === 'auto' ? (seed % 5 === 0 ? 'palm' : seed % 3 === 0 ? 'cypress' : 'oak') : species;
     const tree = new THREE.Group();
     tree.position.set(x, groundY, z);
