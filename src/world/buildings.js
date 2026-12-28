@@ -554,12 +554,34 @@ export function addCityDistrict(scene, isNight = false, textures = null) {
   const buildingLotCenters = lotCenters.filter(
     (lot) => !['park', 'green', 'empty', 'occupied'].includes(lot.type)
   );
+  const placedTreeFootprints = [];
+  const isTreeOnRoad = (x, z, radius) => {
+    const mapX = 1300 + z / MAP_SCALE;
+    const mapY = 1350 - x / MAP_SCALE;
+    const roadHalfWidth = ROAD_WIDTH / 2 + radius / MAP_SCALE;
+    const within = (value, min, max) => value >= min - roadHalfWidth && value <= max + roadHalfWidth;
+    const horizontal = within(mapX, ROAD_BOUNDS.x1, ROAD_BOUNDS.x2) &&
+      HORIZONTAL_ROADS.some((roadY) => Math.abs(mapY - roadY) < roadHalfWidth);
+    const vertical = within(mapY, ROAD_BOUNDS.y1, ROAD_BOUNDS.y2) &&
+      VERTICAL_ROADS.some((roadX) => Math.abs(mapX - roadX) < roadHalfWidth);
+    const perimeter =
+      (within(mapY, ROAD_BOUNDS.y1, ROAD_BOUNDS.y2) &&
+        (Math.abs(mapX - ROAD_BOUNDS.x1) < roadHalfWidth || Math.abs(mapX - ROAD_BOUNDS.x2) < roadHalfWidth)) ||
+      (within(mapX, ROAD_BOUNDS.x1, ROAD_BOUNDS.x2) &&
+        (Math.abs(mapY - ROAD_BOUNDS.y1) < roadHalfWidth || Math.abs(mapY - ROAD_BOUNDS.y2) < roadHalfWidth));
+    return horizontal || vertical || perimeter;
+  };
   const makeParkTree = (x, z, groundY, size = 1, seed = 0, species = 'auto') => {
-    // Never place a tree trunk/canopy inside a building footprint.
+    const treeRadius = 1.45 * size;
+    // Keep tree canopies clear of building lots, asphalt, and previously placed trees.
     const overlapsBuilding = buildingLotCenters.some((lot) =>
       Math.hypot(lot.x - x, lot.z - z) < 4.8 + size * 0.9
     );
-    if (overlapsBuilding) return;
+    const overlapsTree = placedTreeFootprints.some((tree) =>
+      Math.hypot(tree.x - x, tree.z - z) < tree.radius + treeRadius + 0.25
+    );
+    if (overlapsBuilding || overlapsTree || isTreeOnRoad(x, z, treeRadius)) return;
+    placedTreeFootprints.push({ x, z, radius: treeRadius });
     const pick = species === 'auto' ? (seed % 5 === 0 ? 'palm' : seed % 3 === 0 ? 'cypress' : 'oak') : species;
     const tree = new THREE.Group();
     tree.position.set(x, groundY, z);
@@ -765,6 +787,25 @@ export function addCityDistrict(scene, isNight = false, textures = null) {
   roofs.receiveShadow = true;
   const buildingColors = [];
   const buildingSpecs = [];
+  const BUILDING_CLEARANCE = 0.65;
+  const footprintExtents = (spec) => {
+    const rotation = spec.rotation || 0;
+    const cos = Math.abs(Math.cos(rotation));
+    const sin = Math.abs(Math.sin(rotation));
+    return {
+      halfX: (cos * spec.width + sin * spec.depth) / 2,
+      halfZ: (sin * spec.width + cos * spec.depth) / 2,
+    };
+  };
+  const hasBuildingClearance = (candidate) => {
+    const extents = footprintExtents(candidate);
+    return buildingSpecs.every((existing) => {
+      const other = footprintExtents(existing);
+      const overlapX = Math.abs(candidate.lot.x - existing.lot.x) < extents.halfX + other.halfX + BUILDING_CLEARANCE;
+      const overlapZ = Math.abs(candidate.lot.z - existing.lot.z) < extents.halfZ + other.halfZ + BUILDING_CLEARANCE;
+      return !(overlapX && overlapZ);
+    });
+  };
 
   buildingIndices.forEach((lotId, buildingIndex) => {
     const lot = lotCenters[lotId];
@@ -790,21 +831,32 @@ export function addCityDistrict(scene, isNight = false, textures = null) {
       : lot.type === 'hospital' || lot.type === 'police' || lot.type === 'bank' ? 5.2
       : 3.6 + (seed % 4) * 0.58;
 
+    const isResidential = lot.type === 'home' || lot.type === 'largeHome' || lot.type === 'skylineHome';
+    const rotation = isResidential ? 0 : ((seed % 4) * Math.PI) / 2;
+    const candidate = { lot, width, depth, rotation };
+    // Preserve the lot center; shrink only the footprint if a future city-plan edit violates clearance.
+    let fitAttempts = 0;
+    while (!hasBuildingClearance(candidate) && fitAttempts < 24) {
+      candidate.width *= 0.94;
+      candidate.depth *= 0.94;
+      fitAttempts += 1;
+    }
+    width = candidate.width;
+    depth = candidate.depth;
     const color = new THREE.Color(BUILDING_TYPE_COLORS[lot.type] || CITY_PALETTE[seed % CITY_PALETTE.length]);
     buildingColors.push(color.clone());
-    buildingSpecs.push({ lot, width, depth, height, type: lot.type, seed });
-    const isResidential = lot.type === 'home' || lot.type === 'largeHome' || lot.type === 'skylineHome';
+    buildingSpecs.push({ lot, width, depth, height, type: lot.type, seed, rotation, clearance: BUILDING_CLEARANCE });
 
     dummy.position.set(lot.x, 0.72 + height / 2, lot.z);
     dummy.scale.set(isResidential ? 0 : width, height, depth);
-    dummy.rotation.set(0, ((seed % 4) * Math.PI) / 2, 0);
+    dummy.rotation.set(0, rotation, 0);
     dummy.updateMatrix();
     buildings.setMatrixAt(buildingIndex, dummy.matrix);
     buildings.setColorAt(buildingIndex, color);
 
     dummy.position.set(lot.x, 0.72 + height + 0.09, lot.z);
     dummy.scale.set(isResidential ? 0 : width * 1.08, 0.18, depth * 1.08);
-    dummy.rotation.set(0, 0, 0);
+    dummy.rotation.set(0, rotation, 0);
     dummy.updateMatrix();
     roofs.setMatrixAt(buildingIndex, dummy.matrix);
 
