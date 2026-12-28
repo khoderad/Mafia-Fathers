@@ -82,8 +82,9 @@ function tileNoise(u, v, freq, seed) {
 }
 
 export function createCityTextureLibrary(isMobile = false) {
-  const maxAniso = isMobile ? 2 : 4;
-  const size = isMobile ? 256 : 256;
+  const maxAniso = isMobile ? 2 : 8;
+  // Keep mobile texture memory bounded while giving desktop terrain finer surface detail.
+  const size = isMobile ? 256 : 512;
   const owned = [];
   const track = (tex) => {
     owned.push(tex);
@@ -104,10 +105,13 @@ export function createCityTextureLibrary(isMobile = false) {
       const med = tileNoise(u, v, 6, 4.7) * 0.5 + 0.5;
       const blade = hash2(x, y, 7.1);
       const tuft = Math.sin(x * 0.72 + y * 0.31) * 0.5 + 0.5;
-      const mix = macro * 0.42 + med * 0.3 + blade * 0.18 + tuft * 0.1;
-      gImg.data[i] = Math.round(74 + mix * 48 + (blade > 0.86 ? 12 : 0));
-      gImg.data[i + 1] = Math.round(112 + mix * 60 + (blade > 0.82 ? 10 : 0));
-      gImg.data[i + 2] = Math.round(52 + mix * 30);
+      const micro = hash2(x * 1.7, y * 1.9, 17.3);
+      const mix = macro * 0.36 + med * 0.28 + blade * 0.16 + tuft * 0.08 + micro * 0.12;
+      const bladeHighlight = blade > 0.9 ? 9 + micro * 7 : 0;
+      const soilShade = micro < 0.16 ? -5 : 0;
+      gImg.data[i] = Math.round(72 + mix * 49 + bladeHighlight + soilShade);
+      gImg.data[i + 1] = Math.round(108 + mix * 62 + bladeHighlight + soilShade);
+      gImg.data[i + 2] = Math.round(49 + mix * 32 + soilShade * 0.45);
       gImg.data[i + 3] = 255;
 
       const bump = Math.round(90 + blade * 105 + med * 55);
@@ -117,7 +121,7 @@ export function createCityTextureLibrary(isMobile = false) {
   }
   grassC.ctx.putImageData(gImg, 0, 0);
   grassB.ctx.putImageData(gbImg, 0, 0);
-  const grassMap = track(configureTexture(grassC.canvas, { repeatX: 0.16, repeatY: 0.16, anisotropy: maxAniso }));
+  const grassMap = track(configureTexture(grassC.canvas, { repeatX: 0.3, repeatY: 0.3, anisotropy: maxAniso }));
   const grassBump = track(configureTexture(grassB.canvas, { repeatX: 0.16, repeatY: 0.16, isSRGB: false, anisotropy: maxAniso }));
   const parkGrassMap = track(configureTexture(grassC.canvas, { repeatX: 2.2, repeatY: 2.2, anisotropy: maxAniso }));
 
@@ -145,8 +149,8 @@ export function createCityTextureLibrary(isMobile = false) {
   }
   sandC.ctx.putImageData(sImg, 0, 0);
   sandB.ctx.putImageData(sbImg, 0, 0);
-  const sandMap = track(configureTexture(sandC.canvas, { repeatX: 0.22, repeatY: 0.22, anisotropy: maxAniso }));
-  const sandBump = track(configureTexture(sandB.canvas, { repeatX: 0.22, repeatY: 0.22, isSRGB: false, anisotropy: maxAniso }));
+  const sandMap = track(configureTexture(sandC.canvas, { repeatX: 0.32, repeatY: 0.32, anisotropy: maxAniso }));
+  const sandBump = track(configureTexture(sandB.canvas, { repeatX: 0.32, repeatY: 0.32, isSRGB: false, anisotropy: maxAniso }));
 
   // 3. Asphalt road grain (map + bump)
   const aspC = makeCanvas(size);

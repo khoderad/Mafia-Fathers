@@ -238,9 +238,12 @@ export function addIslandAndOcean(scene, textures = null, isNight = false) {
   const wetShore = new THREE.Mesh(
     wetGeo,
     new THREE.MeshStandardMaterial({
-      color: '#a38d65',
-      roughness: 0.42,
-      metalness: 0.04,
+      color: '#b7a17b',
+      map: textures?.sandMap || null,
+      bumpMap: textures?.sandBump || null,
+      bumpScale: 0.025,
+      roughness: 0.62,
+      metalness: 0.02,
     })
   );
   wetShore.position.y = -2.18;
@@ -283,7 +286,7 @@ export function addIslandAndOcean(scene, textures = null, isNight = false) {
   const landMaterial = new THREE.MeshStandardMaterial({
     map: grassTexture,
     bumpMap: textures?.grassBump || null,
-    bumpScale: 0.09,
+    bumpScale: 0.12,
     color: '#ffffff',
     roughness: 0.94,
     metalness: 0.0,
