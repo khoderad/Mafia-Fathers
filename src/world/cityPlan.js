@@ -94,6 +94,66 @@ export const FIXED_PARK_FOOTPRINTS = [
   { x: 1217, y: 573, rx: 130, ry: 165 },
 ];
 
+// Coastline reference mirrors the quadratic shoreline used by terrain.js.
+const ISLAND_PATH = [
+  [470,105],[650,55,820,105],[1010,50,1190,95],[1380,45,1570,100],
+  [1770,55,1940,120],[2290,170,2440,470],[2500,650,2450,850],
+  [2510,1040,2455,1240],[2510,1450,2450,1660],[2500,1880,2440,2070],
+  [2500,2320,2350,2580],[2240,2800,1980,2920],[1780,3020,1570,2990],
+  [1350,3080,1160,3015],[950,3090,770,3015],[500,3060,290,2860],
+  [95,2670,145,2420],[80,2200,140,1990],[80,1780,140,1570],
+  [75,1360,135,1150],[70,920,150,710],[120,420,300,230],[380,145,470,105],
+];
+
+function getIslandShoreSamples() {
+  const points = [ISLAND_PATH[0]];
+  let current = ISLAND_PATH[0];
+  for (let i = 1; i < ISLAND_PATH.length; i += 1) {
+    const segment = ISLAND_PATH[i];
+    const control = [segment[0], segment[1]];
+    const end = [segment[2], segment[3]];
+    for (let step = 1; step <= 12; step += 1) {
+      const t = step / 12;
+      const mt = 1 - t;
+      points.push([
+        mt * mt * current[0] + 2 * mt * t * control[0] + t * t * end[0],
+        mt * mt * current[1] + 2 * mt * t * control[1] + t * t * end[1],
+      ]);
+    }
+    current = end;
+  }
+  return points;
+}
+
+const ISLAND_SHORE_SAMPLES = getIslandShoreSamples();
+const COASTAL_BUILDING_SETBACK = 150;
+
+function getShoreDistance(point) {
+  let minimum = Infinity;
+  for (let i = 0; i < ISLAND_SHORE_SAMPLES.length; i += 1) {
+    const a = ISLAND_SHORE_SAMPLES[i];
+    const b = ISLAND_SHORE_SAMPLES[(i + 1) % ISLAND_SHORE_SAMPLES.length];
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const lengthSq = dx * dx + dy * dy;
+    const t = lengthSq === 0 ? 0 : Math.max(0, Math.min(1,
+      ((point.x - a[0]) * dx + (point.y - a[1]) * dy) / lengthSq));
+    minimum = Math.min(minimum, Math.hypot(point.x - a[0] - dx * t, point.y - a[1] - dy * t));
+  }
+  return minimum;
+}
+
+function isInsideIsland(point) {
+  let inside = false;
+  for (let i = 0, j = ISLAND_SHORE_SAMPLES.length - 1; i < ISLAND_SHORE_SAMPLES.length; j = i++) {
+    const a = ISLAND_SHORE_SAMPLES[i];
+    const b = ISLAND_SHORE_SAMPLES[j];
+    if ((a[1] > point.y) !== (b[1] > point.y) &&
+      point.x < ((b[0] - a[0]) * (point.y - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
+  }
+  return inside;
+}
+
 export function buildLotLayout() {
   const lotCenters = [];
   let lotIndex = 0;
@@ -118,6 +178,38 @@ export function buildLotLayout() {
       }
     });
   });
+
+  // Move residential lots away from the shoreline into unoccupied inland plots.
+  // Swap plot types rather than shifting coordinates, preserving the existing grid and spacing.
+  const coastalHomes = lotCenters
+    .filter((lot) => ['home', 'largeHome'].includes(lot.type))
+    .filter((lot) => {
+      const mapPoint = { x: 1300 + lot.z / MAP_SCALE, y: 1350 - lot.x / MAP_SCALE };
+      return !isInsideIsland(mapPoint) || getShoreDistance(mapPoint) < COASTAL_BUILDING_SETBACK;
+    })
+    .sort((a, b) => a.index - b.index);
+
+  for (const home of coastalHomes) {
+    const destination = lotCenters
+      .filter((lot) => ['occupied', 'park', 'empty'].includes(lot.type))
+      .filter((lot) => {
+        const mapPoint = { x: 1300 + lot.z / MAP_SCALE, y: 1350 - lot.x / MAP_SCALE };
+        return isInsideIsland(mapPoint) && getShoreDistance(mapPoint) >= COASTAL_BUILDING_SETBACK;
+      })
+      .sort((a, b) => {
+        const aDistance = Math.hypot(a.x - home.x, a.z - home.z);
+        const bDistance = Math.hypot(b.x - home.x, b.z - home.z);
+        return aDistance - bDistance || a.index - b.index;
+      })[0];
+
+    if (destination) {
+      const previousType = destination.type;
+      destination.type = home.type;
+      home.type = previousType;
+    } else {
+      home.type = 'empty';
+    }
+  }
 
   // Promote 6 landmark-adjacent residential lots + deterministic share to skyline towers.
   const townHallAnchor = toWorld(TOWN_HALL_MAP_POINT.x, TOWN_HALL_MAP_POINT.y);
