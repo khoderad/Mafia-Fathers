@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { HORIZONTAL_ROADS, VERTICAL_ROADS, ROAD_BOUNDS, ROAD_WIDTH, toWorld } from './cityPlan.js';
+import { HORIZONTAL_ROADS, VERTICAL_ROADS, ROAD_BOUNDS, ROAD_WIDTH, MAP_SCALE, toWorld } from './cityPlan.js';
 
 export function addTrafficSystem(scene, innerIslandPoints, textures = null) {
   let randomSeed = 20261215;
@@ -25,7 +25,7 @@ export function addTrafficSystem(scene, innerIslandPoints, textures = null) {
   const isOnRoadSurface = (worldX, worldZ) => {
     const mapX = 1300 + worldZ / 0.04;
     const mapY = 1350 - worldX / 0.04;
-    const halfRoad = ROAD_WIDTH / 2 - 0.1;
+    const halfRoad = (ROAD_WIDTH / 2 - 0.1) / MAP_SCALE;
     const within = (value, min, max) => value >= min - halfRoad && value <= max + halfRoad;
     const onHorizontal = within(mapX, ROAD_BOUNDS.x1, ROAD_BOUNDS.x2) &&
       HORIZONTAL_ROADS.some((roadY) => Math.abs(mapY - roadY) <= halfRoad);
