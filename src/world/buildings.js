@@ -810,13 +810,13 @@ export function addCityDistrict(scene, isNight = false, textures = null) {
   buildingIndices.forEach((lotId, buildingIndex) => {
     const lot = lotCenters[lotId];
     const seed = lotId * 17 + 11;
-    const width =
+    let width =
       lot.type === 'townhall' ? 6.9
       : lot.type === 'tower' ? 4.55
       : lot.type === 'skylineHome' ? 5.15
       : lot.type === 'largeHome' ? 4.65
       : 4.05 + (seed % 3) * 0.22;
-    const depth =
+    let depth =
       lot.type === 'townhall' ? 7.6
       : lot.type === 'tower' ? 4.55
       : lot.type === 'skylineHome' ? 4.95
