@@ -509,18 +509,21 @@ export function addOilTanker(scene, isNight = false, textures = null) {
 
   const voyageRoute = new THREE.CatmullRomCurve3(
     [
-      new THREE.Vector3(25, -2.35, -70),
-      new THREE.Vector3(0, -2.35, -70),
-      new THREE.Vector3(-42, -2.35, -70),
-      new THREE.Vector3(-76, -2.35, -70),
-      new THREE.Vector3(-87, -2.35, -76),
-      new THREE.Vector3(-87, -2.35, -84),
-      new THREE.Vector3(-76, -2.35, -90),
-      new THREE.Vector3(-42, -2.35, -90),
-      new THREE.Vector3(0, -2.35, -90),
-      new THREE.Vector3(25, -2.35, -90),
-      new THREE.Vector3(36, -2.35, -84),
-      new THREE.Vector3(36, -2.35, -76),
+      // Keep the entire vessel route in the offshore shipping corridor.
+      // The mountain peninsula begins east of x≈43; this route stays west of it,
+      // with enough clearance for the full hull while remaining well beyond the coast.
+      new THREE.Vector3(5, -2.35, -72),
+      new THREE.Vector3(-14, -2.35, -72),
+      new THREE.Vector3(-48, -2.35, -72),
+      new THREE.Vector3(-82, -2.35, -72),
+      new THREE.Vector3(-94, -2.35, -78),
+      new THREE.Vector3(-94, -2.35, -88),
+      new THREE.Vector3(-82, -2.35, -96),
+      new THREE.Vector3(-48, -2.35, -96),
+      new THREE.Vector3(-14, -2.35, -96),
+      new THREE.Vector3(5, -2.35, -96),
+      new THREE.Vector3(12, -2.35, -88),
+      new THREE.Vector3(12, -2.35, -78),
     ],
     true,
     'centripetal',
