@@ -27,9 +27,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      CF_PAGES_PROJECT: mafia-fathers-landscape-test
-      CF_PAGES_BRANCH: threejs-migration-preview
-      PREVIEW_URL: https://threejs-migration-preview.mafia-fathers-landscape-test.pages.dev
+      CF_PAGES_PROJECT: mafia-fathers
+      CF_PAGES_BRANCH: test-island
+      PREVIEW_URL: https://test-island.mafia-fathers.pages.dev/test-island
     steps:
       - name: Check out target branch
         uses: actions/checkout@v4
