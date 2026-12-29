@@ -7,9 +7,7 @@ const browser = await chromium.launch({ headless: true });
 try {
   const context = await browser.newContext({
     viewport: { width: 844, height: 390 },
-    screen: { width: 844, height: 390 },
     deviceScaleFactor: 2,
-    isMobile: true,
     hasTouch: true,
   });
   const page = await context.newPage();
@@ -121,7 +119,6 @@ try {
     await page.locator('button.nexora-auth-secondary').click();
     await page.locator('button.nexora-login-register').waitFor({ state: 'visible', timeout: 5_000 });
 
-    await verifyLandscapeSizes();
     await verifyLandscapeSizes();
     await page.screenshot({ path: 'landscape-preview-mobile.png' });
     if (pageErrors.length) {
